@@ -1,10 +1,11 @@
 // Refined 3Blue1Brown Cinema vector kit for Forge Post-Training Infra (Part 1).
 // Luminous smooth adjacent-hue gradients, crisp 1px borders, zero glass walls, zero rect/text glow.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
+import {PAPER_INK} from '../../paper-texture';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
 
-export {Clock, Stage, clamp, ease, mix, P, measureTex};
+export {Clock, Stage, clamp, ease, mix, P, PAPER_INK, measureTex};
 export type {Bounds, Point};
 export type XY = Point;
 export type Ink = string;
@@ -22,8 +23,6 @@ export const pulse = (f: number, period = 120, offset = 0) => 0.5 + 0.5 * Math.s
 export const spot = (focusWeight: number, low = 0.25) => mix(low, 1, clamp(focusWeight));
 
 // ── Typography (pure 3B1B crisp ink) ────────────────────────────────────────
-const HAN = /\p{Script=Han}/u;
-
 export function ink(
   g: Stage,
   s: string,
@@ -43,7 +42,7 @@ export function ink(
     align,
     font: 'math',
     weight,
-    rise: HAN.test(s) ? clamp(4 * a) : 1,
+    rise: 1,
   });
 }
 
@@ -73,6 +72,7 @@ export function tex(
     color = P.white as Ink,
     align = 'center' as 'left' | 'center' | 'right',
     role = 'formula' as TextRole,
+    ink: inkMode = undefined as 'default' | 'fountain' | undefined,
   } = {},
 ) {
   if (a <= 0.002 || write <= 0) return;
@@ -81,6 +81,7 @@ export function tex(
     write: clamp(write),
     color,
     align,
+    ink: inkMode,
   });
 }
 

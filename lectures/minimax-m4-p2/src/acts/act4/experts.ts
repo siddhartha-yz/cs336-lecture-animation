@@ -8,9 +8,10 @@ import {drawSurfaces3D, makeCam3D} from '../../cinema3d';
 import {
   JEWEL,
   P,
+  PAPER_INK,
+  along,
   axesGrid,
   bez,
-  blendBox,
   cite,
   clamp,
   col,
@@ -189,9 +190,8 @@ export const checkpointServicePlane: Draw = (g, b) => {
   ink(g, 'Checkpoint Service', pMid.x, pMid.y - 12, 22, aConv, P.gold, 'center', 'anchor', 700);
   ink(g, 'Format Converter', pMid.x, pMid.y + 19, 20, aConv * 0.92, P.white);
 
-  // Top centered concise label (stacked bilingual, zero middots!).
-  ink(g, 'Unified Checkpoint Service', 960, 88, 28, env * 0.94, P.white, 'center', 'anchor', 700);
-  ink(g, '统一存储与格式转换平面', 960, 124, 20, env * 0.72, P.gloss);
+  // Top centered concise label (pure English, ultra-sparse).
+  ink(g, 'Unified Checkpoint Service', 960, 96, 28, env * 0.94, P.white, 'center', 'anchor', 700);
 
   // ── Left Endpoint: Trainer (x = 125..365) ───────────────────────────────
   const aEnd = env * mix(0.65, 1, Math.max(mismatchBeat, convBeat));
@@ -263,7 +263,7 @@ export const checkpointServicePlane: Draw = (g, b) => {
 
   // Quiet bottom caption when incompatible layouts are mentioned (@744..1060), zero middots!
   ink(g, 'Incompatible Tensor Layouts', 960, 816, 22, env * mismatchBeat, P.coral, 'center', 'anchor', 700);
-  ink(g, 'Weight Sync   /   Expert Swap   /   Recovery Pull', 960, 816, 22, env * ramp(f, 1840, 38), P.lightCyan);
+  ink(g, 'Weight Sync  /  Expert Swap  /  Recovery Pull', 960, 816, 22, env * ramp(f, 1840, 38), P.lightCyan);
 };
 
 // ── Scene 10 · mopd_40_experts_time_multiplex_fig23 (2300f, stable=[1065, 1955]) ──
@@ -328,8 +328,7 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
 
   // Idle Silicon callout during dedicated-pool beat (@740..1140)
   if (idleOn > 0.01) {
-    ink(g, 'Idle Dedicated Silicon', hx0 + hW * 0.62, hy0 - hH * 0.54, 23, aLeft * idleOn, P.coral, 'center', 'anchor', 700);
-    ink(g, '算力空转', hx0 + hW * 0.62, hy0 - hH * 0.44, 20, aLeft * idleOn * 0.88, P.coral);
+    ink(g, 'Idle Dedicated Silicon', hx0 + hW * 0.62, hy0 - hH * 0.49, 24, aLeft * idleOn, P.coral, 'center', 'anchor', 700);
   }
 
   // Compact Time-Multiplexed Shared Expert Pool ribbon below histogram (y = 604..682)
@@ -359,8 +358,7 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
     curX += sw;
   }
   surround(g, [muxX - 6, muxY - 6, muxW + 8, muxH + 12], P.gold, aLeft * muxOn * fall(f, 1510, 40) * 0.85, 1.5, false);
-  ink(g, 'Time-Multiplexed Shared Expert Pool', hCx, muxY + muxH + 34, 22, aLeft * mix(0.38, 1, muxOn), P.green, 'center', 'anchor', 700);
-  ink(g, '时分复用', hCx, muxY + muxH + 64, 20, aLeft * mix(0.32, 0.86, muxOn), P.gloss);
+  ink(g, 'Time-Multiplexed Shared Pool', hCx, muxY + muxH + 38, 23, aLeft * mix(0.38, 1, muxOn), P.green, 'center', 'anchor', 700);
 
   // ── RIGHT APPARATUS: Dramatic 2-Bar 3T Weight Swap Latency Drop (x=1245..1795) ──
   const rx0 = 1245;
@@ -370,7 +368,6 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   const rCx = rx0 + rW * 0.5;
 
   ink(g, '3T Weight Swap Latency', rCx, 112, 27, aRight, P.white, 'center', 'anchor', 700);
-  ink(g, '单次 3T 权重切换耗时', rCx, 148, 20, aRight * 0.78, P.gloss);
 
   axesGrid(g, rx0, ry0, rW, rH, 4, aRight);
   mono(g, '100 s', rx0 - 12, ry0 - 400, 20, aRight * 0.75, P.gloss, 'right');
@@ -423,19 +420,19 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
 };
 
 // ── Scene 11 · delta_hot_switching_and_blocking_fig24_paper (2326f, stable=[1069, 1977]) ──
-// WARM #F2F1EC .paper() CARD #2 (Sole paper card in this part — museum-grade clean academic figure!)
+// 300gsm Archival Cotton Paper + Watercolor Wash + Fountain-Pen Ink (ZERO P.white text on paper!)
 export const deltaBlockingPaperFig24: Draw = (g, b) => {
   const f = b.frame;
   const env = b.intro(0.45);
   if (env <= 0.002) return;
 
-  // Warm museum paper sheet with generous >= 60px interior margins (w = 88.3%, h = 84.0% <= 86%).
-  g.paper([112, 72, 1696, 748], env);
+  // 300gsm Arches warm cotton rag sheet with generous >= 60px interior margins (w = 88.3%, h = 84.0% <= 86%).
+  g.paper([112, 72, 1696, 748], env, 411);
 
-  // Quiet academic running reference inside top-right paper edge (dark muted ink, NO pill, NO middot!).
-  g.text('MiniMax-M4 §6.4.1, Fig 24', 1748, 114, 18, 'source', {
-    a: env * 0.72,
-    color: P.axis,
+  // Quiet academic running reference inside top-right paper edge (archival sepia ink).
+  g.text('MiniMax-M4 §6.4.1, Fig 24', 1746, 114, 18, 'source', {
+    a: env * 0.85,
+    color: PAPER_INK.sepia,
     align: 'right',
     font: 'math',
   });
@@ -453,153 +450,236 @@ export const deltaBlockingPaperFig24: Draw = (g, b) => {
   const aBlock = env * spot(Math.max(introA, sBlock, sDelta * 0.45), 0.34);
   const aDelta = env * spot(Math.max(introA * 0.5, sDelta), 0.34);
 
-  // Crisp academic figure header on paper (dark ink P.bg, zero middots!).
-  ink(g, 'Fig 24: Expert Scheduling Modes & Delta Hot-Switching', 174, 116, 26, env * 0.94, P.bg, 'left', 'anchor', 700);
+  // Crisp academic figure header on paper in deep archival carbon fountain-pen ink.
+  ink(g, 'Fig 24: Expert Scheduling Modes & Delta Hot-Switching', 174, 114, 26, env * 0.96, PAPER_INK.carbon, 'left', 'anchor', 700);
 
-  // Crisp thin horizontal rule separating Upper (Fig 24a/b) and Lower (Delta Hot-Switching).
-  g.line([174, 464, 1746, 464], P.axis, 1.0, env * 0.45);
-  // Crisp thin vertical separator between Fig 24a and Fig 24b.
-  g.line([960, 154, 960, 440], P.axis, 1.0, env * 0.35);
+  // Authentic booktabs double top rule & single mid rule + subtle vertical fountain-pen divider.
+  g.booktabsRule(174, 1746, 140, PAPER_INK.carbon, {a: env * 0.88, t: b.intro(0.55), double: true, seed: 411});
+  g.booktabsRule(174, 1746, 464, PAPER_INK.faintRule, {a: env * 0.76, t: b.intro(0.6), double: false, seed: 412});
+  g.inkLine([960, 162, 960, 444], PAPER_INK.faintRule, {
+    st: 1.25,
+    a: env * 0.58,
+    wobble: 0.4,
+    wetTip: false,
+    seed: 413,
+  });
 
   // ── UPPER LEFT: Fig 24a · Normal Mode (Max-Queue Swap, x = 174..920) ────
-  ink(g, '(a) Normal Mode: Max-Queue Swap', 178, 176, 23, aNorm, P.bg, 'left', 'anchor', 700);
+  ink(g, '(a) Normal Mode: Max-Queue Swap', 178, 178, 23, aNorm, PAPER_INK.carbon, 'left', 'anchor', 700);
 
-  // Clean horizontal candidate queue bars on paper (dark axis + matte bars)
   const qX0 = 290;
   const qGrow = Math.max(0.3, ramp(f, 650, 56));
   const swapArrowA = ramp(f, 770, 40);
 
-  // Active expert queue (short)
-  ink(g, 'Active', 274, 246, 21, aNorm, P.blue, 'right', 'anchor', 700);
-  matteBox(g, [qX0, 224, 165, 40], P.blue, aNorm, {fillA: 0.88, line: P.bg, st: 1.2, main: true});
-  ink(g, 'Low Queue', qX0 + 180, 246, 20, aNorm * 0.82, P.bg, 'left');
+  // Active expert queue (short Prussian watercolor wash + crisp archival ink outline)
+  ink(g, 'Active', 274, 246, 21, aNorm, PAPER_INK.prussian, 'right', 'anchor', 700);
+  g.watercolor([qX0, 224, 165, 40], PAPER_INK.prussianWash, {a: aNorm, t: 1, style: 'wash', seed: 421, main: true});
+  g.rect([qX0, 224, 165, 40], PAPER_INK.prussian, 1.35, aNorm * 0.88, true);
+  ink(g, 'Low Queue', qX0 + 180, 246, 20, aNorm * 0.88, PAPER_INK.sepia, 'left');
 
-  // Waiting expert queue (tall — substantially outgrows active!)
-  ink(g, 'Waiting', 274, 328, 21, aNorm, P.orange, 'right', 'anchor', 700);
-  matteBox(g, [qX0, 306, 470 * qGrow, 40], P.orange, aNorm, {fillA: 0.88, line: P.bg, st: 1.2, main: true});
+  // Waiting expert queue (tall Ochre watercolor wash — outgrows active!)
+  ink(g, 'Waiting', 274, 328, 21, aNorm, PAPER_INK.ochre, 'right', 'anchor', 700);
+  const waitW = 470 * qGrow;
+  g.watercolor([qX0, 306, waitW, 40], PAPER_INK.ochreWash, {a: aNorm, t: 1, style: 'wash', seed: 422, main: true});
+  g.rect([qX0, 306, waitW, 40], PAPER_INK.ochre, 1.35, aNorm * 0.88, true);
 
-  // Swap threshold vertical dashed hairline
+  // Swap threshold vertical dashed fountain-pen line
   const threshX = qX0 + 328;
-  g.line([threshX, 210, threshX, 362], P.coral, 1.4, aNorm * 0.8, false, false, true);
-  ink(g, 'Swap Threshold', threshX, 386, 20, aNorm * 0.85, P.coral);
+  g.inkLine([threshX, 208, threshX, 362], PAPER_INK.vermilion, {
+    st: 1.5,
+    a: aNorm * 0.88,
+    dashed: true,
+    wobble: 0.35,
+    wetTip: false,
+    seed: 423,
+  });
+  ink(g, 'Swap Threshold', threshX, 386, 20, aNorm * 0.92, PAPER_INK.vermilion);
 
-  // Crisp swap relation formula on paper in dark ink
-  tex(g, `${col(P.orange, 'Q_{\\text{wait}}')} \\gg ${col(P.blue, 'Q_{\\text{active}}')}`, 600, 424, 26, {
-    a: aNorm * mix(0.45, 1, swapArrowA),
-    color: P.bg,
+  // Crisp swap relation formula on paper in fountain-pen ink + subtle gold watercolor underline
+  const eqNormA = aNorm * mix(0.48, 1, swapArrowA);
+  g.watercolor([500, 434, 200, 8], PAPER_INK.goldWash, {a: eqNormA * 0.85, t: Math.max(0.2, swapArrowA), style: 'underline', seed: 424});
+  tex(g, `${col(PAPER_INK.ochre, 'Q_{\\text{wait}}')} \\gg ${col(PAPER_INK.prussian, 'Q_{\\text{active}}')}`, 600, 422, 26, {
+    a: eqNormA,
+    color: PAPER_INK.carbon,
     write: 1,
+    ink: 'fountain',
   });
 
   // ── UPPER RIGHT: Fig 24b · Blocking Mode (Preemptive FIFO Unblock, x=1000..1746) ──
-  ink(g, '(b) Blocking Mode: Preemptive FIFO Unblock', 1004, 176, 23, aBlock, P.bg, 'left', 'anchor', 700);
+  ink(g, '(b) Blocking Mode: Preemptive FIFO Unblock', 1004, 178, 23, aBlock, PAPER_INK.carbon, 'left', 'anchor', 700);
 
-  // Mini Windowed FIFO strip on paper: Head trajectory blocked on Expert E_h!
   const bX0 = 1018;
   const unblockU = ramp(f, 1295, 56);
   const blockedLblA = aBlock * fall(f, 1290, 24); // reaches 0 at f=1314
   const unblockedLblA = aBlock * ramp(f, 1326, 24); // starts at f=1326 (12f clean gap — ZERO overlap!)
   const headW = 450;
 
-  // Head-of-Window bar smoothly cross-fading coral (blocked) -> green (unblocked!)
-  blendBox(g, [bX0, 222, headW, 42], P.coral, P.green, unblockU, aBlock, {
-    fillA: 0.88,
-    line: P.bg,
-    st: 1.3,
-    main: true,
-  });
-  ink(g, 'Head-of-Window (Blocked)', bX0 + headW * 0.5, 244, 20, blockedLblA, P.white, 'center', 'anchor', 700);
-  ink(g, 'Head Unblocked', bX0 + headW * 0.5, 244, 20, unblockedLblA, P.bg, 'center', 'anchor', 700);
+  // Head-of-Window bar smoothly cross-fading vermilion wash (blocked) -> emerald wash (unblocked!)
+  if (1 - unblockU > 0.004) {
+    g.watercolor([bX0, 222, headW, 42], PAPER_INK.vermilionWash, {
+      a: aBlock * (1 - unblockU),
+      t: 1,
+      style: 'wash',
+      seed: 425,
+      main: true,
+    });
+    g.rect([bX0, 222, headW, 42], PAPER_INK.vermilion, 1.4, aBlock * (1 - unblockU) * 0.9, true);
+  }
+  if (unblockU > 0.004) {
+    g.watercolor([bX0, 222, headW, 42], PAPER_INK.emeraldWash, {
+      a: aBlock * unblockU,
+      t: 1,
+      style: 'wash',
+      seed: 426,
+      main: true,
+    });
+    g.rect([bX0, 222, headW, 42], PAPER_INK.emerald, 1.4, aBlock * unblockU * 0.9, true);
+  }
+  ink(g, 'Head-of-Window (Blocked)', bX0 + headW * 0.5, 244, 20, blockedLblA, PAPER_INK.carbon, 'center', 'anchor', 700);
+  ink(g, 'Head Unblocked', bX0 + headW * 0.5, 244, 20, unblockedLblA, PAPER_INK.carbon, 'center', 'anchor', 700);
 
-  // Thin dark-coral highlight frame around head bar
-  surround(g, [bX0 - 6, 216, headW + 12, 54], P.coral, aBlock * (1 - unblockU * 0.7), 1.5, false, true);
+  // Thin archival vermilion dashed callout frame around head bar while blocked
+  surround(g, [bX0 - 6, 216, headW + 12, 54], PAPER_INK.vermilion, aBlock * (1 - unblockU * 0.72), 1.4, false, true);
 
-  // Other waiting FIFO bars beneath
+  // Other waiting FIFO bars beneath (subtle Prussian wash)
   for (let i = 0; i < 3; i++) {
     const wy = 282 + i * 31;
-    matteBox(g, [bX0, wy, 285 + i * 40, 21], P.blue, aBlock * mix(0.45, 0.85, unblockU), {
-      fillA: 0.72,
-      line: P.bg,
-      st: 1.0,
-      main: false,
-    });
+    const ww = 285 + i * 40;
+    const wa = aBlock * mix(0.48, 0.9, unblockU);
+    g.watercolor([bX0, wy, ww, 21], PAPER_INK.prussianWash, {a: wa * 0.85, t: 1, style: 'wash', seed: 427 + i, main: false});
+    g.rect([bX0, wy, ww, 21], PAPER_INK.prussian, 1.0, wa * 0.75, false);
   }
 
-  // Right-side Expert Node switching straight to E_h
+  // Right-side Expert Node switching straight to E_h (gold wash -> emerald wash, dark carbon ink)
   const exX = 1545;
   const exW = 190;
-  blendBox(g, [exX, 236, exW, 114], P.axis, P.green, unblockU, aBlock, {
-    fillA: 0.86,
-    line: P.bg,
-    st: 1.35,
-    main: true,
+  if (1 - unblockU > 0.004) {
+    g.watercolor([exX, 236, exW, 114], PAPER_INK.goldWash, {a: aBlock * (1 - unblockU) * 0.72, t: 1, style: 'wash', seed: 431, main: true});
+  }
+  if (unblockU > 0.004) {
+    g.watercolor([exX, 236, exW, 114], PAPER_INK.emeraldWash, {a: aBlock * unblockU, t: 1, style: 'wash', seed: 432, main: true});
+  }
+  g.rect([exX, 236, exW, 114], PAPER_INK.carbon, 1.4, aBlock * 0.9, true);
+  ink(g, 'Expert Node', exX + exW * 0.5, 274, 21, aBlock, PAPER_INK.carbon, 'center', 'anchor', 700);
+  tex(g, `${col(PAPER_INK.carbon, 'E_h')}`, exX + exW * 0.5, 316, 28, {
+    a: aBlock,
+    color: PAPER_INK.carbon,
+    write: 1,
+    ink: 'fountain',
   });
-  ink(g, 'Expert Node', exX + exW * 0.5, 274, 21, aBlock, P.bg, 'center', 'anchor', 700);
-  tex(g, `${col(P.bg, 'E_h')}`, exX + exW * 0.5, 316, 28, {a: aBlock, color: P.bg, write: 1});
 
-  // Preemptive override arrow
+  // Preemptive override calligraphic arrow
   const preOn = ramp(f, 1040, 44);
   if (preOn > 0.01) {
-    g.line([bX0 + headW + 12, 243, exX - 8, 282], P.coral, 2.2, aBlock * preOn, true);
-    ink(g, 'Preempt', 1508, 222, 20, aBlock * preOn, P.coral, 'center', 'anchor', 700);
+    g.inkLine([bX0 + headW + 12, 243, exX - 8, 282], PAPER_INK.vermilion, {
+      st: 2.2,
+      a: aBlock * preOn,
+      t: preOn,
+      arrow: true,
+      seed: 433,
+    });
+    ink(g, 'Preempt', 1518, 214, 20, aBlock * preOn, PAPER_INK.vermilion, 'center', 'anchor', 700);
   }
-  ink(g, 'Pipeline Unblocked', 1375, 422, 21, aBlock * mix(0.4, 1, unblockU), P.green, 'center', 'anchor', 700);
+  const unblockLblA2 = aBlock * mix(0.42, 1, unblockU);
+  g.watercolor([1276, 434, 198, 7], PAPER_INK.emeraldWash, {
+    a: unblockLblA2 * 0.85,
+    t: Math.max(0.2, unblockU),
+    style: 'underline',
+    seed: 434,
+  });
+  ink(g, 'Pipeline Unblocked', 1375, 422, 21, unblockLblA2, PAPER_INK.emerald, 'center', 'anchor', 700);
 
   // ── LOWER HALF: Delta-Based Expert Hot-Switching (y = 488..792) ─────────
-  ink(g, 'Delta-Based Expert Hot-Switching', 178, 504, 24, aDelta, P.bg, 'left', 'anchor', 700);
-  ink(g, '增量专家热切换', 1742, 504, 20, aDelta * 0.78, P.axis, 'right');
+  ink(g, 'Delta-Based Expert Hot-Switching', 178, 504, 24, aDelta, PAPER_INK.carbon, 'left', 'anchor', 700);
 
-  // Clean dark-ink LaTeX equation centered on paper (write 1540..1590: 0 at stable=1069, 1 at stable=1977!)
+  // Clean fountain-pen LaTeX equation centered on paper with soft gold watercolor highlighter wash!
   const deltaWrite = ramp(f, 1540, 50);
   if (deltaWrite > 0.004) {
+    g.watercolor([596, 534, 728, 56], PAPER_INK.goldWash, {
+      a: aDelta * 0.78,
+      t: deltaWrite,
+      style: 'wash',
+      seed: 440,
+    });
     tex(
       g,
-      `${col(P.bg, 'W_k = ')}${col(P.blue, 'W_{\\text{base}}')}${col(P.bg, ' + \\mathrm{Decomp}(')}${col(P.orange, '\\Delta W_k')}${col(P.bg, ')')}`,
+      `${col(PAPER_INK.carbon, 'W_k = ')}${col(PAPER_INK.prussian, 'W_{\\text{base}}')}${col(PAPER_INK.carbon, ' + \\mathrm{Decomp}(')}${col(PAPER_INK.ochre, '\\Delta W_k')}${col(PAPER_INK.carbon, ')')}`,
       960,
       562,
       37,
-      {a: aDelta, color: P.bg, write: deltaWrite},
+      {a: aDelta, color: PAPER_INK.carbon, write: deltaWrite, ink: 'fountain'},
     );
   }
 
-  // Visual proportional slab equation directly beneath (y = 626..722)
+  // Visual proportional archival watercolor slabs directly beneath (y = 626..718)
   const dy = 626;
   const dh = 92;
 
-  // 1. Shared Base Checkpoint (100% resident on HBM)
-  matteBox(g, [186, dy, 422, dh], P.blue, aDelta, {fillA: 0.88, line: P.bg, st: 1.4, main: true});
-  ink(g, 'Shared Base Checkpoint', 397, dy + 34, 23, aDelta, P.white, 'center', 'anchor', 700);
-  ink(g, '100% Resident on HBM', 397, dy + 66, 20, aDelta * 0.92, P.white);
+  // 1. Shared Base Checkpoint (100% resident on HBM — Prussian wash + carbon ink)
+  g.watercolor([186, dy, 422, dh], PAPER_INK.prussianWash, {a: aDelta, t: 1, style: 'wash', seed: 441, main: true});
+  g.rect([186, dy, 422, dh], PAPER_INK.prussian, 1.45, aDelta * 0.92, true);
+  ink(g, 'Shared Base Checkpoint', 397, dy + 34, 23, aDelta, PAPER_INK.carbon, 'center', 'anchor', 700);
+  ink(g, '100% Resident on HBM', 397, dy + 66, 20, aDelta * 0.92, PAPER_INK.prussian);
 
-  // Plus sign
-  ink(g, '+', 658, dy + 46, 36, aDelta, P.bg, 'center', 'anchor', 700);
+  // Plus sign in archival carbon ink
+  ink(g, '+', 658, dy + 46, 36, aDelta, PAPER_INK.carbon, 'center', 'anchor', 700);
 
-  // 2. Tiny compressed Delta chip (1%–10% size!) + RDMA fetch arrow
+  // 2. Tiny compressed Delta chip (1%–10% size! — Ochre wash + carbon ink)
   const chipX = 712;
   const chipW = 62;
-  matteBox(g, [chipX, dy + 14, chipW, dh - 28], P.orange, aDelta, {fillA: 0.92, line: P.bg, st: 1.4, main: true});
-  ink(g, '1%–10% Delta', chipX + chipW * 0.5, dy + dh + 26, 21, aDelta, P.orange, 'center', 'anchor', 700);
-  tex(g, `${col(P.white, '\\Delta')}`, chipX + chipW * 0.5, dy + dh * 0.5, 26, {a: aDelta, color: P.white, write: 1});
+  g.watercolor([chipX, dy + 14, chipW, dh - 28], PAPER_INK.ochreWash, {a: aDelta, t: 1, style: 'wash', seed: 442, main: true});
+  g.rect([chipX, dy + 14, chipW, dh - 28], PAPER_INK.ochre, 1.45, aDelta * 0.92, true);
+  ink(g, '1%–10% Delta', chipX + chipW * 0.5, dy + dh + 26, 21, aDelta, PAPER_INK.ochre, 'center', 'anchor', 700);
+  tex(g, `${col(PAPER_INK.carbon, '\\Delta')}`, chipX + chipW * 0.5, dy + dh * 0.5, 26, {
+    a: aDelta,
+    color: PAPER_INK.carbon,
+    write: 1,
+    ink: 'fountain',
+  });
 
+  // RDMA Fetch calligraphic arrow + archival ochre ink droplet (zero white dot on paper!)
   const rdmaPath: XY[] = [
     [chipX + chipW + 10, dy + dh * 0.5],
     [986, dy + dh * 0.5],
   ];
-  g.line([rdmaPath[0][0], rdmaPath[0][1], rdmaPath[1][0], rdmaPath[1][1]], P.orange, 2.2, aDelta, true);
-  matteDot(g, rdmaPath, cycle(f, 72, 0.2), P.orange, aDelta, 5.0);
-  ink(g, 'RDMA Fetch', 880, dy + 22, 20, aDelta, P.bg, 'center', 'anchor', 700);
+  g.inkLine([rdmaPath[0][0], rdmaPath[0][1], rdmaPath[1][0], rdmaPath[1][1]], PAPER_INK.ochre, {
+    st: 2.2,
+    a: aDelta,
+    arrow: true,
+    seed: 443,
+  });
+  const uRdma = cycle(f, 72, 0.2);
+  const envRdma = clamp(uRdma / 0.08) * clamp((1 - uRdma) / 0.08) * aDelta;
+  if (envRdma > 0.002) {
+    const [dx, dpy] = along(rdmaPath, uRdma);
+    g.dot(dx, dpy, 5.0, PAPER_INK.ochre, envRdma);
+  }
+  ink(g, 'RDMA Fetch', 880, dy + 22, 20, aDelta, PAPER_INK.carbon, 'center', 'anchor', 700);
 
-  // 3. On-Chip Decompress block
-  matteBox(g, [998, dy, 268, dh], P.green, aDelta, {fillA: 0.88, line: P.bg, st: 1.4, main: true});
-  ink(g, 'On-Chip Decompress', 1132, dy + 34, 22, aDelta, P.bg, 'center', 'anchor', 700);
-  ink(g, '加速器就地解压合成', 1132, dy + 66, 20, aDelta * 0.92, P.bg);
+  // 3. On-Chip Decompress block (Emerald wash + carbon ink)
+  g.watercolor([998, dy, 268, dh], PAPER_INK.emeraldWash, {a: aDelta, t: 1, style: 'wash', seed: 444, main: true});
+  g.rect([998, dy, 268, dh], PAPER_INK.emerald, 1.45, aDelta * 0.92, true);
+  ink(g, 'On-Chip Decompress', 1132, dy + 34, 22, aDelta, PAPER_INK.carbon, 'center', 'anchor', 700);
+  ink(g, 'In-Place Synthesis', 1132, dy + 66, 20, aDelta * 0.92, PAPER_INK.emerald);
 
   // Arrow -> Active Expert W_k
-  g.line([1274, dy + dh * 0.5, 1364, dy + dh * 0.5], P.bg, 2.2, aDelta, true);
+  g.inkLine([1274, dy + dh * 0.5, 1364, dy + dh * 0.5], PAPER_INK.carbon, {
+    st: 2.2,
+    a: aDelta,
+    arrow: true,
+    seed: 445,
+  });
 
-  // 4. Target Active Expert W_k
-  matteBox(g, [1374, dy, 358, dh], P.purple, aDelta, {fillA: 0.86, line: P.bg, st: 1.4, main: true});
-  ink(g, 'Active Expert Weights', 1553, dy + 34, 23, aDelta, P.white, 'center', 'anchor', 700);
-  tex(g, `${col(P.white, 'W_k')}`, 1553, dy + 66, 26, {a: aDelta, color: P.white, write: 1});
+  // 4. Target Active Expert W_k (Iris violet wash + carbon/iris ink)
+  g.watercolor([1374, dy, 358, dh], PAPER_INK.irisWash, {a: aDelta, t: 1, style: 'wash', seed: 446, main: true});
+  g.rect([1374, dy, 358, dh], PAPER_INK.iris, 1.45, aDelta * 0.92, true);
+  ink(g, 'Active Expert Weights', 1553, dy + 34, 23, aDelta, PAPER_INK.carbon, 'center', 'anchor', 700);
+  tex(g, `${col(PAPER_INK.iris, 'W_k')}`, 1553, dy + 66, 26, {
+    a: aDelta,
+    color: PAPER_INK.iris,
+    write: 1,
+    ink: 'fountain',
+  });
 };
 
 // ── Scene 12 · scheduling_to_bidirectional_coopt_bridge (2197f, stable=[1029, 1867]) ──
@@ -641,7 +721,7 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     main: true,
   });
   ink(g, 'Rollout', lx + nodeW * 0.5, nodeY + 185, 32, env, P.bg, 'center', 'anchor', 700);
-  ink(g, '轨迹采样', lx + nodeW * 0.5, nodeY + 230, 22, env * 0.9, P.bg);
+  ink(g, 'Trajectories', lx + nodeW * 0.5, nodeY + 230, 21, env * 0.9, P.bg);
 
   jewelBox(g, [rx, nodeY, nodeW, nodeH], P.orange, P.coral, env, {
     dir: 'y',
@@ -651,13 +731,12 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     main: true,
   });
   ink(g, 'Trainer', rx + nodeW * 0.5, nodeY + 185, 32, env, P.bg, 'center', 'anchor', 700);
-  ink(g, '策略优化', rx + nodeW * 0.5, nodeY + 230, 22, env * 0.9, P.bg);
+  ink(g, 'Optimization', rx + nodeW * 0.5, nodeY + 230, 21, env * 0.9, P.bg);
 
   // Early "Separate Phases" dashed barrier cleanly dissolving before co-optimization header enters!
   if (wallFade > 0.01) {
     g.line([960, 175, 960, 710], P.axis, 1.6, env * wallFade * 0.78, false, false, true);
-    ink(g, 'Separate Phases', 960, 114, 26, env * wallFade * 0.92, P.gloss, 'center', 'anchor', 700);
-    ink(g, '分离阶段共享硬件', 960, 148, 20, env * wallFade * 0.76, P.gloss);
+    ink(g, 'Separate Phases', 960, 122, 27, env * wallFade * 0.92, P.gloss, 'center', 'anchor', 700);
   }
   if (cooptOn > 0.01) {
     ink(g, 'Same Trajectories, Shared Structural Artifacts', 960, 114, 27, env * cooptOn, P.white, 'center', 'anchor', 700);
@@ -735,8 +814,7 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     g.dot(nx, ny, 6.2, P.cyan, a1, true);
     g.dot(nx, ny, 2.4, P.white, a1);
   }
-  ink(g, 'Prefix Trees', cx + 58, 198, 22, a1, P.cyan, 'left', 'anchor', 700);
-  ink(g, '前缀调用树', cx + 58, 252, 20, a1 * 0.85, P.gloss, 'left');
+  ink(g, 'Prefix Trees', cx + 58, 198, 23, a1, P.cyan, 'left', 'anchor', 700);
 
   // Artifact 2 (y = 365): Expert Routing Heatmap (crisp 5x3 luminous jewel grid!)
   const a2 = env * mix(0.24, 1, art2On);
@@ -759,8 +837,7 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
       });
     }
   }
-  ink(g, 'Token Routes', cx + 58, 338, 22, a2, P.magenta, 'left', 'anchor', 700);
-  ink(g, '专家路由热图', cx + 58, 392, 20, a2 * 0.85, P.gloss, 'left');
+  ink(g, 'Token Routes', cx + 58, 338, 23, a2, P.magenta, 'left', 'anchor', 700);
 
   // Artifact 3 (y = 505): Speculative Draft Anchors (4 accepted jewel teal tiles + 1 coral rejection anchor!)
   const a3 = env * mix(0.24, 1, art3On);
@@ -785,8 +862,7 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     );
   }
   surround(g, [daX + 3 * 30 - 4, daY - 4, 32, 42], P.gold, a3, 1.5, false);
-  ink(g, 'Draft Anchors', cx + 58, 478, 22, a3, P.gold, 'left', 'anchor', 700);
-  ink(g, '投机草稿锚点', cx + 58, 532, 20, a3 * 0.85, P.gloss, 'left');
+  ink(g, 'Draft Anchors', cx + 58, 478, 23, a3, P.gold, 'left', 'anchor', 700);
 
   // Artifact 4 (y = 645): Cached Vision Embeddings (4 image patches folding into compact vector!)
   const a4 = env * mix(0.24, 1, art4On);
@@ -812,8 +888,7 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     st: 1.1,
     main: true,
   });
-  ink(g, 'Vision Embeds', cx + 58, 618, 22, a4, P.green, 'left', 'anchor', 700);
-  ink(g, '视觉嵌入缓存', cx + 58, 672, 20, a4 * 0.85, P.gloss, 'left');
+  ink(g, 'Vision Embeds', cx + 58, 618, 23, a4, P.green, 'left', 'anchor', 700);
 
   // ── Lower Sweeping Bidirectional Return Arc (Trainer -> Rollout) + Hero Dot #2! ──
   if (returnOn > 0.01) {
@@ -832,6 +907,6 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
       const retPts: XY[] = Array.from({length: 33}, (_, i) => bez(retP0, retC1, retC2, retP1, i / 32));
       heroDot(g, retPts, cycle(f, 110, 0.25), P.gold, env * returnOn, 5.4, 6);
     }
-    ink(g, 'Bidirectional Co-Optimization   /   Fault Tolerance   /   AFlow', 960, 816, 23, env * returnOn, P.gold, 'center', 'anchor', 700);
+    ink(g, 'Co-Optimization  /  Fault Tolerance  /  AFlow', 960, 816, 23, env * returnOn, P.gold, 'center', 'anchor', 700);
   }
 };

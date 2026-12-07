@@ -224,8 +224,7 @@ export const predictiveSchedulingFig22: Draw = (g, b) => {
   const introTitleA = env * fall(f, 1410, 28); // reaches 0 at f=1438
   const eqWrite = ramp(f, 1455, 50); // writes 1455..1505: 0 at stable=1038, 1 at stable=1866!
   if (introTitleA > 0.01) {
-    ink(g, 'Closed-World Determinism', 960, 102, 33, introTitleA, P.white, 'center', 'anchor', 700);
-    ink(g, '封闭系统全局可观测', 960, 144, 21, introTitleA * 0.82, P.lightCyan);
+    ink(g, 'Closed-World Determinism', 960, 114, 34, introTitleA, P.white, 'center', 'anchor', 700);
   }
   if (eqWrite > 0.004) {
     tex(
@@ -431,8 +430,7 @@ export const inplaceHotSwitch: Draw = (g, b) => {
   const vx0 = 130;
   const vW = 860;
   const vCx = vx0 + vW * 0.5;
-  ink(g, 'In-Place P/D Hot-Switch', vCx, 114, 28, aLeft, P.white, 'center', 'anchor', 700);
-  ink(g, '原地热切换', vCx, 152, 20, aLeft * 0.78, P.gloss);
+  ink(g, 'In-Place P/D Hot-Switch', vCx, 128, 28, aLeft, P.white, 'center', 'anchor', 700);
 
   // Top: Two thin dashed virtual address lanes with subtle dark gradient tint (Pre-Captured Execution Graphs)
   const vY = 205;
@@ -491,8 +489,7 @@ export const inplaceHotSwitch: Draw = (g, b) => {
     check(g, kx + kvW * 0.5, hbmY + 78, 20, P.bg, aLeft * mix(0.5, 1, kvIntactOn));
   }
   braceH(g, vx0, vx0 + 4 * kvW + 3 * kvGap, hbmY + hbmH + 14, 1, P.green, aLeft * mix(0.6, 1, kvIntactOn), 12);
-  ink(g, 'KV Prefixes Intact', vx0 + 2 * kvW + 1.5 * kvGap, hbmY + hbmH + 50, 21, aLeft * mix(0.65, 1, kvIntactOn), P.green, 'center', 'anchor', 700);
-  ink(g, '前缀零丢失', vx0 + 2 * kvW + 1.5 * kvGap, hbmY + hbmH + 80, 20, aLeft * mix(0.55, 0.9, kvIntactOn), P.green);
+  ink(g, 'KV Prefixes Intact', vx0 + 2 * kvW + 1.5 * kvGap, hbmY + hbmH + 54, 22, aLeft * mix(0.65, 1, kvIntactOn), P.green, 'center', 'anchor', 700);
 
   // Active compute HBM slab (right half of physical HBM) — ZERO-OVERLAP sequential label swap!
   const compX = vx0 + 4 * (kvW + kvGap) + 28;
@@ -536,8 +533,7 @@ export const inplaceHotSwitch: Draw = (g, b) => {
   const bH = 440;
   const bCx = bx0 + bW * 0.5;
 
-  ink(g, 'Effective Rollout Throughput', bCx, 114, 28, aRight, P.white, 'center', 'anchor', 700);
-  ink(g, '端到端有效采样吞吐', bCx, 152, 20, aRight * 0.78, P.gloss);
+  ink(g, 'Effective Rollout Throughput', bCx, 128, 28, aRight, P.white, 'center', 'anchor', 700);
 
   axesGrid(g, bx0, bY0, bW, bH, 4, aRight);
 
@@ -726,8 +722,7 @@ export const windowedFifoDilemma: Draw = (g, b) => {
   });
 
   // Upper Pole: Option A — Wait for Straggler -> Idle Trainer GPUs
-  ink(g, 'Wait for Straggler', rCx, 174, 24, aWait, P.orange, 'center', 'anchor', 700);
-  ink(g, '强等拖尾', rCx, 204, 20, aWait * 0.82, P.gloss);
+  ink(g, 'Wait for Straggler', rCx, 194, 25, aWait, P.orange, 'center', 'anchor', 700);
   const idleFade = ramp(f, 1120, 48);
   for (let row = 0; row < 2; row++) {
     for (let colI = 0; colI < 6; colI++) {
@@ -748,8 +743,7 @@ export const windowedFifoDilemma: Draw = (g, b) => {
   g.line([rx + 40, 422, rx + rW - 40, 422], P.axis, 1.0, env * 0.35);
 
   // Lower Pole: Option B — Pure Async Drift -> Skyrocketing Staleness
-  ink(g, 'Drift Async', rCx, 466, 24, aAsync, P.coral, 'center', 'anchor', 700);
-  ink(g, '纯异步漂移', rCx, 496, 20, aAsync * 0.82, P.gloss);
+  ink(g, 'Drift Async', rCx, 486, 25, aAsync, P.coral, 'center', 'anchor', 700);
   tex(g, `${col(P.cyan, 'v_t')} \\to ${col(P.orange, 'v_{t+2}')} \\to ${col(P.coral, 'v_{t+k}')}`, rCx, 548, 30, {
     a: aAsync,
     write: 1,
@@ -795,8 +789,7 @@ export const fastLaneSemiAsync: Draw = (g, b) => {
   const cH = 245;
 
   axesGrid(g, cx0, cy0, cW, cH, 4, aCurve);
-  ink(g, 'Trainer Scaling', cx0 + cW * 0.5, 102, 25, aCurve, P.white, 'center', 'anchor', 700);
-  ink(g, '边际收益递减', cx0 + cW * 0.5, 134, 20, aCurve * 0.78, P.gloss);
+  ink(g, 'Diminishing Trainer Scaling', cx0 + cW * 0.5, 118, 25, aCurve, P.white, 'center', 'anchor', 700);
   ink(g, 'Speed', cx0 + 12, cy0 - cH - 16, 20, aCurve * 0.72, P.gloss, 'left');
   ink(g, 'Nodes', cx0 + cW - 10, cy0 + 28, 20, aCurve * 0.72, P.gloss, 'right');
 
@@ -908,7 +901,6 @@ export const fastLaneSemiAsync: Draw = (g, b) => {
   const bCx = bx0 + bW * 0.5;
 
   ink(g, 'Off-Policy Staleness Reduction', bCx, 118, 26, aBars, P.white, 'center', 'anchor', 700);
-  ink(g, '离策略陈旧度大幅压缩', bCx, 154, 20, aBars * 0.78, P.gloss);
 
   axesGrid(g, bx0, bY0, bW, bH, 4, aBars);
 
@@ -961,8 +953,7 @@ export const fastLaneSemiAsync: Draw = (g, b) => {
   ink(g, 'P90 Staleness', p90X + barW * 0.5, bY0 + 34, 23, aBars, P.white, 'center', 'anchor', 700);
   ink(g, 'P99 Staleness', p99X + barW * 0.5, bY0 + 34, 23, aBars, P.white, 'center', 'anchor', 700);
 
-  // Zero throughput loss confirmation below bars (clean stacked bilingual, finishes well before 2156f!)
+  // Zero throughput loss confirmation below bars (finishes well before 2156f!)
   const zeroLossA = aBars * ramp(f, 2040, 36);
-  ink(g, '0% Throughput Loss', bCx, 752, 24, zeroLossA, P.green, 'center', 'anchor', 700);
-  ink(g, '吞吐零损失', bCx, 784, 20, zeroLossA * 0.85, P.green);
+  ink(g, '0% Throughput Loss', bCx, 762, 25, zeroLossA, P.green, 'center', 'anchor', 700);
 };
