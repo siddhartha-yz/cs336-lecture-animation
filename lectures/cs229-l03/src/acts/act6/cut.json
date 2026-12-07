@@ -2,9 +2,9 @@
   "title": "局部加权回归、最小二乘的概率解释、逻辑回归与牛顿法",
   "lecture": 3,
   "fps": 60,
-  "format": "standard",
+  "format": "master",
   "demo": false,
-  "audioLanguage": "zh",
+  "audioLanguage": "en",
   "subtitleLanguage": "zh",
   "speed_clamp": [
     0.97,
@@ -18,27 +18,57 @@
       "kind": "body",
       "title": "l03 51 root finding reformulation",
       "apparatus": "dual-axes-root-finding",
-      "frames": 1835,
+      "frames": 2561,
       "stableFrames": [
-        920,
-        1690
+        1284,
+        2359
       ],
       "cues": {
-        "rootIntro": 336,
-        "fCurve": 492,
-        "focus": 828,
-        "likelihood": 1056,
-        "peakTangent": 1320,
-        "equiv": 1506,
-        "speechEnd": 1835
+        "rootIntro": 468,
+        "fCurve": 690,
+        "focus": 1182,
+        "likelihood": 1470,
+        "peakTangent": 1830,
+        "equiv": 2040,
+        "speechEnd": 2561
       },
       "beats": [
-        { "cue": "rootIntro", "word": "求", "wordFrame": 336, "kind": "enter" },
-        { "cue": "fCurve", "word": "光", "wordFrame": 492, "kind": "enter" },
-        { "cue": "focus", "word": "零", "wordFrame": 828, "kind": "highlight" },
-        { "cue": "likelihood", "word": "对", "wordFrame": 1056, "kind": "enter" },
-        { "cue": "peakTangent", "word": "高", "wordFrame": 1320, "kind": "highlight" },
-        { "cue": "equiv", "word": "f", "wordFrame": 1506, "kind": "highlight" }
+        {
+          "cue": "rootIntro",
+          "word": "a",
+          "wordFrame": 468,
+          "kind": "enter"
+        },
+        {
+          "cue": "fCurve",
+          "word": "a",
+          "wordFrame": 690,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "Connecting",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "likelihood",
+          "word": "one",
+          "wordFrame": 1470,
+          "kind": "enter"
+        },
+        {
+          "cue": "peakTangent",
+          "word": "derivative",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equiv",
+          "word": "f",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        }
       ],
       "captions": []
     },
@@ -47,33 +77,78 @@
       "kind": "body",
       "title": "l03 52 1d tangent step derivation",
       "apparatus": "tangent-triangle-derivation",
-      "frames": 2160,
+      "frames": 2975,
       "stableFrames": [
-        1130,
-        2010
+        1556,
+        2768
       ],
       "cues": {
-        "startTheta": 204,
-        "tangent": 396,
-        "intercept": 612,
-        "delta": 942,
-        "focus": 954,
-        "theta1Eq": 1044,
-        "triangle": 1224,
-        "slopeEq": 1320,
-        "newtonEq": 1800,
-        "speechEnd": 2160
+        "startTheta": 222,
+        "tangent": 552,
+        "intercept": 828,
+        "delta": 1410,
+        "focus": 1410,
+        "theta1Eq": 1446,
+        "triangle": 1716,
+        "slopeEq": 1818,
+        "newtonEq": 2508,
+        "speechEnd": 2975
       },
       "beats": [
-        { "cue": "startTheta", "word": "theta", "wordFrame": 204, "kind": "enter" },
-        { "cue": "tangent", "word": "切", "wordFrame": 396, "kind": "enter" },
-        { "cue": "intercept", "word": "交", "wordFrame": 612, "kind": "highlight" },
-        { "cue": "delta", "word": "Delta", "wordFrame": 942, "kind": "highlight" },
-        { "cue": "focus", "word": "这", "wordFrame": 954, "kind": "highlight" },
-        { "cue": "theta1Eq", "word": "等", "wordFrame": 1044, "kind": "enter" },
-        { "cue": "triangle", "word": "直", "wordFrame": 1224, "kind": "highlight" },
-        { "cue": "slopeEq", "word": "率", "wordFrame": 1320, "kind": "enter" },
-        { "cue": "newtonEq", "word": "牛", "wordFrame": 1800, "kind": "highlight" }
+        {
+          "cue": "startTheta",
+          "word": "theta",
+          "wordFrame": 222,
+          "kind": "enter"
+        },
+        {
+          "cue": "tangent",
+          "word": "of",
+          "wordFrame": 552,
+          "kind": "enter"
+        },
+        {
+          "cue": "intercept",
+          "word": "and",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delta",
+          "word": "Delta",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Delta",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theta1Eq",
+          "word": "so",
+          "wordFrame": 1446,
+          "kind": "enter"
+        },
+        {
+          "cue": "triangle",
+          "word": "In",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slopeEq",
+          "word": "the",
+          "wordFrame": 1818,
+          "kind": "enter"
+        },
+        {
+          "cue": "newtonEq",
+          "word": "theta",
+          "wordFrame": 2508,
+          "kind": "highlight"
+        }
       ],
       "captions": []
     },
@@ -82,33 +157,78 @@
       "kind": "body",
       "title": "l03 53 newton tangent geometry",
       "apparatus": "paper-triptych-newton",
-      "frames": 1751,
+      "frames": 2439,
       "stableFrames": [
-        1010,
-        1620
+        1407,
+        2257
       ],
       "cues": {
-        "paperIn": 78,
-        "trueRoot": 480,
-        "start45": 648,
-        "focus": 780,
-        "land28": 948,
-        "step2": 1128,
-        "land18": 1266,
-        "step3": 1362,
-        "lock13": 1698,
-        "speechEnd": 1751
+        "paperIn": 126,
+        "trueRoot": 732,
+        "start45": 1020,
+        "focus": 1062,
+        "land28": 1524,
+        "step2": 1560,
+        "land18": 1878,
+        "step3": 1878,
+        "lock13": 2280,
+        "speechEnd": 2439
       },
       "beats": [
-        { "cue": "paperIn", "word": "课", "wordFrame": 78, "kind": "enter" },
-        { "cue": "trueRoot", "word": "1.3", "wordFrame": 480, "kind": "highlight" },
-        { "cue": "start45", "word": "4.5", "wordFrame": 648, "kind": "highlight" },
-        { "cue": "focus", "word": "拉", "wordFrame": 780, "kind": "highlight" },
-        { "cue": "land28", "word": "2.8", "wordFrame": 948, "kind": "highlight" },
-        { "cue": "step2", "word": "拉", "wordFrame": 1128, "kind": "enter" },
-        { "cue": "land18", "word": "1.8", "wordFrame": 1266, "kind": "highlight" },
-        { "cue": "step3", "word": "复", "wordFrame": 1362, "kind": "enter" },
-        { "cue": "lock13", "word": "1.3", "wordFrame": 1698, "kind": "highlight" }
+        {
+          "cue": "paperIn",
+          "word": "numerical",
+          "wordFrame": 126,
+          "kind": "enter"
+        },
+        {
+          "cue": "trueRoot",
+          "word": "1.3",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "start45",
+          "word": "4.5",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Newton's",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "land28",
+          "word": "2.8",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step2",
+          "word": "Stepping",
+          "wordFrame": 1560,
+          "kind": "enter"
+        },
+        {
+          "cue": "land18",
+          "word": "1.8",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step3",
+          "word": "1.8",
+          "wordFrame": 1878,
+          "kind": "enter"
+        },
+        {
+          "cue": "lock13",
+          "word": "1.3",
+          "wordFrame": 2280,
+          "kind": "highlight"
+        }
       ],
       "captions": []
     },
@@ -117,31 +237,71 @@
       "kind": "body",
       "title": "l03 54 applying to log likelihood",
       "apparatus": "curvature-sign-invariance",
-      "frames": 1950,
+      "frames": 2557,
       "stableFrames": [
-        820,
-        1820
+        1075,
+        2387
       ],
       "cues": {
-        "subPrime": 320,
-        "subDouble": 432,
-        "finalEq": 570,
-        "focus": 882,
-        "signQ": 1272,
-        "sameSign": 1338,
-        "concave": 1440,
-        "convex": 1662,
-        "speechEnd": 1950
+        "subPrime": 558,
+        "subDouble": 558,
+        "finalEq": 894,
+        "focus": 1152,
+        "signQ": 1656,
+        "sameSign": 1770,
+        "concave": 1890,
+        "convex": 2178,
+        "speechEnd": 2557
       },
       "beats": [
-        { "cue": "subPrime", "word": "l", "wordFrame": 320, "kind": "enter" },
-        { "cue": "subDouble", "word": "l", "wordFrame": 432, "kind": "highlight" },
-        { "cue": "finalEq", "word": "theta", "wordFrame": 570, "kind": "enter" },
-        { "cue": "focus", "word": "prime", "wordFrame": 882, "kind": "highlight" },
-        { "cue": "signQ", "word": "凸", "wordFrame": 1272, "kind": "enter" },
-        { "cue": "sameSign", "word": "完", "wordFrame": 1338, "kind": "highlight" },
-        { "cue": "concave", "word": "凹", "wordFrame": 1440, "kind": "highlight" },
-        { "cue": "convex", "word": "函", "wordFrame": 1662, "kind": "highlight" }
+        {
+          "cue": "subPrime",
+          "word": "l",
+          "wordFrame": 558,
+          "kind": "enter"
+        },
+        {
+          "cue": "subDouble",
+          "word": "l",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finalEq",
+          "word": "theta",
+          "wordFrame": 894,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "prime",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "signQ",
+          "word": "lecture",
+          "wordFrame": 1656,
+          "kind": "enter"
+        },
+        {
+          "cue": "sameSign",
+          "word": "we",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concave",
+          "word": "instead",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convex",
+          "word": "prime",
+          "wordFrame": 2178,
+          "kind": "highlight"
+        }
       ],
       "captions": []
     },
@@ -150,27 +310,57 @@
       "kind": "body",
       "title": "l03 55 quadratic convergence digits",
       "apparatus": "digit-doubling-log-error",
-      "frames": 1828,
+      "frames": 2764,
       "stableFrames": [
-        880,
-        1780
+        1331,
+        2691
       ],
       "cues": {
-        "quadTitle": 300,
-        "focus": 822,
-        "err0": 1032,
-        "err1": 1182,
-        "err2": 1362,
-        "tenIter": 1728,
-        "speechEnd": 1828
+        "quadTitle": 444,
+        "focus": 1248,
+        "err0": 1404,
+        "err1": 1698,
+        "err2": 2016,
+        "tenIter": 2682,
+        "speechEnd": 2764
       },
       "beats": [
-        { "cue": "quadTitle", "word": "二", "wordFrame": 300, "kind": "enter" },
-        { "cue": "focus", "word": "效", "wordFrame": 822, "kind": "highlight" },
-        { "cue": "err0", "word": "0.01", "wordFrame": 1032, "kind": "highlight" },
-        { "cue": "err1", "word": "0.0001", "wordFrame": 1182, "kind": "highlight" },
-        { "cue": "err2", "word": "0.00000001", "wordFrame": 1362, "kind": "highlight" },
-        { "cue": "tenIter", "word": "10", "wordFrame": 1728, "kind": "highlight" }
+        {
+          "cue": "quadTitle",
+          "word": "property",
+          "wordFrame": 444,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "one",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "err0",
+          "word": "0.01",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "err1",
+          "word": "0.0001",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "err2",
+          "word": "0.00000001",
+          "wordFrame": 2016,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tenIter",
+          "word": "10",
+          "wordFrame": 2682,
+          "kind": "highlight"
+        }
       ],
       "captions": []
     },
@@ -179,31 +369,71 @@
       "kind": "body",
       "title": "l03 56 multidim newton hessian",
       "apparatus": "cinema3d-newton-dome",
-      "frames": 2009,
+      "frames": 2945,
       "stableFrames": [
-        1060,
-        1955
+        1554,
+        2866
       ],
       "cues": {
-        "multiIntro": 204,
-        "fisher": 456,
-        "newtonVecEq": 555,
-        "focus": 912,
-        "hessianDef": 972,
-        "hijEq": 1206,
-        "quadSurf": 1692,
-        "leapPeak": 1908,
-        "speechEnd": 2009
+        "multiIntro": 306,
+        "fisher": 690,
+        "newtonVecEq": 816,
+        "focus": 1350,
+        "hessianDef": 1428,
+        "hijEq": 1704,
+        "quadSurf": 2490,
+        "leapPeak": 2796,
+        "speechEnd": 2945
       },
       "beats": [
-        { "cue": "multiIntro", "word": "多", "wordFrame": 204, "kind": "enter" },
-        { "cue": "fisher", "word": "费", "wordFrame": 456, "kind": "enter" },
-        { "cue": "newtonVecEq", "word": "为", "wordFrame": 555, "kind": "highlight" },
-        { "cue": "focus", "word": "中", "wordFrame": 912, "kind": "highlight" },
-        { "cue": "hessianDef", "word": "黑", "wordFrame": 972, "kind": "enter" },
-        { "cue": "hijEq", "word": "H", "wordFrame": 1206, "kind": "highlight" },
-        { "cue": "quadSurf", "word": "局", "wordFrame": 1692, "kind": "enter" },
-        { "cue": "leapPeak", "word": "跃", "wordFrame": 1908, "kind": "highlight" }
+        {
+          "cue": "multiIntro",
+          "word": "the",
+          "wordFrame": 306,
+          "kind": "enter"
+        },
+        {
+          "cue": "fisher",
+          "word": "also",
+          "wordFrame": 690,
+          "kind": "enter"
+        },
+        {
+          "cue": "newtonVecEq",
+          "word": "statistics",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hessianDef",
+          "word": "gradient",
+          "wordFrame": 1428,
+          "kind": "enter"
+        },
+        {
+          "cue": "hijEq",
+          "word": "H",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadSurf",
+          "word": "each",
+          "wordFrame": 2490,
+          "kind": "enter"
+        },
+        {
+          "cue": "leapPeak",
+          "word": "with",
+          "wordFrame": 2796,
+          "kind": "highlight"
+        }
       ],
       "captions": []
     },
@@ -212,29 +442,64 @@
       "kind": "question",
       "title": "l03 57 newton cost tradeoff question",
       "apparatus": "balance-scale-tradeoff",
-      "frames": 1463,
+      "frames": 2022,
       "stableFrames": [
-        740,
-        1390
+        1023,
+        1921
       ],
       "cues": {
-        "intro": 66,
-        "pros": 288,
-        "quadPro": 432,
-        "focus": 654,
-        "pauseCue": 792,
-        "highDim": 864,
-        "whyDrop": 1164,
-        "speechEnd": 1463
+        "intro": 96,
+        "pros": 414,
+        "quadPro": 588,
+        "focus": 912,
+        "pauseCue": 1086,
+        "highDim": 1410,
+        "whyDrop": 1602,
+        "speechEnd": 2022
       },
       "beats": [
-        { "cue": "intro", "word": "牛", "wordFrame": 66, "kind": "enter" },
-        { "cue": "pros", "word": "alpha", "wordFrame": 288, "kind": "enter" },
-        { "cue": "quadPro", "word": "二", "wordFrame": 432, "kind": "highlight" },
-        { "cue": "focus", "word": "百", "wordFrame": 654, "kind": "highlight" },
-        { "cue": "pauseCue", "word": "思", "wordFrame": 792, "kind": "highlight" },
-        { "cue": "highDim", "word": "10000", "wordFrame": 864, "kind": "enter" },
-        { "cue": "whyDrop", "word": "果", "wordFrame": 1164, "kind": "highlight" }
+        {
+          "cue": "intro",
+          "word": "just",
+          "wordFrame": 96,
+          "kind": "enter"
+        },
+        {
+          "cue": "pros",
+          "word": "alpha",
+          "wordFrame": 414,
+          "kind": "enter"
+        },
+        {
+          "cue": "quadPro",
+          "word": "accurate",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "instead",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pauseCue",
+          "word": "gradient",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highDim",
+          "word": "10",
+          "wordFrame": 1410,
+          "kind": "enter"
+        },
+        {
+          "cue": "whyDrop",
+          "word": "almost",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        }
       ],
       "captions": [],
       "holdFrames": 180
@@ -244,37 +509,92 @@
       "kind": "body",
       "title": "l03 58 hessian cubic wall",
       "apparatus": "cubic-wall-bars",
-      "frames": 2350,
+      "frames": 2636,
       "stableFrames": [
-        1120,
-        2290
+        1256,
+        2569
       ],
       "cues": {
-        "bottleneck": 114,
-        "dimSize": 258,
-        "invert": 540,
-        "cubic": 768,
-        "lowDim": 930,
-        "focus": 1056,
-        "lowWin": 1188,
-        "highDim": 1356,
-        "elements25": 1638,
-        "rule": 2112,
-        "gradRule": 2244,
-        "speechEnd": 2350
+        "bottleneck": 138,
+        "dimSize": 438,
+        "invert": 606,
+        "cubic": 798,
+        "lowDim": 1074,
+        "focus": 1182,
+        "lowWin": 1506,
+        "highDim": 1506,
+        "elements25": 2034,
+        "rule": 2376,
+        "gradRule": 2520,
+        "speechEnd": 2636
       },
       "beats": [
-        { "cue": "bottleneck", "word": "黑", "wordFrame": 114, "kind": "enter" },
-        { "cue": "dimSize", "word": "n", "wordFrame": 258, "kind": "enter" },
-        { "cue": "invert", "word": "逆", "wordFrame": 540, "kind": "highlight" },
-        { "cue": "cubic", "word": "O", "wordFrame": 768, "kind": "highlight" },
-        { "cue": "lowDim", "word": "10", "wordFrame": 930, "kind": "enter" },
-        { "cue": "focus", "word": "矩", "wordFrame": 1056, "kind": "highlight" },
-        { "cue": "lowWin", "word": "10", "wordFrame": 1188, "kind": "highlight" },
-        { "cue": "highDim", "word": "10000", "wordFrame": 1356, "kind": "enter" },
-        { "cue": "elements25", "word": "25", "wordFrame": 1638, "kind": "highlight" },
-        { "cue": "rule", "word": "低", "wordFrame": 2112, "kind": "enter" },
-        { "cue": "gradRule", "word": "高", "wordFrame": 2244, "kind": "highlight" }
+        {
+          "cue": "bottleneck",
+          "word": "single",
+          "wordFrame": 138,
+          "kind": "enter"
+        },
+        {
+          "cue": "dimSize",
+          "word": "n",
+          "wordFrame": 438,
+          "kind": "enter"
+        },
+        {
+          "cue": "invert",
+          "word": "H",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubic",
+          "word": "O",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowDim",
+          "word": "10",
+          "wordFrame": 1074,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowWin",
+          "word": "10",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highDim",
+          "word": "10",
+          "wordFrame": 1506,
+          "kind": "enter"
+        },
+        {
+          "cue": "elements25",
+          "word": "2.5",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rule",
+          "word": "to",
+          "wordFrame": 2376,
+          "kind": "enter"
+        },
+        {
+          "cue": "gradRule",
+          "word": "when",
+          "wordFrame": 2520,
+          "kind": "highlight"
+        }
       ],
       "captions": []
     },
@@ -283,33 +603,78 @@
       "kind": "body",
       "title": "l03 59 lecture unified synthesis",
       "apparatus": "four-totem-causal-scroll",
-      "frames": 2379,
+      "frames": 3066,
       "stableFrames": [
-        1120,
-        2280
+        1443,
+        2938
       ],
       "cues": {
-        "intro": 132,
-        "p1Lwr": 294,
-        "p1Tau": 522,
-        "p2Mle": 858,
-        "focus": 1056,
-        "p2Sig": 1180,
-        "p3Log": 1596,
-        "p3Rule": 1860,
-        "p4Newt": 2052,
-        "speechEnd": 2379
+        "intro": 162,
+        "p1Lwr": 384,
+        "p1Tau": 648,
+        "p2Mle": 1104,
+        "focus": 1356,
+        "p2Sig": 1536,
+        "p3Log": 2088,
+        "p3Rule": 2376,
+        "p4Newt": 2628,
+        "speechEnd": 3066
       },
       "beats": [
-        { "cue": "intro", "word": "四", "wordFrame": 132, "kind": "enter" },
-        { "cue": "p1Lwr", "word": "局", "wordFrame": 294, "kind": "enter" },
-        { "cue": "p1Tau", "word": "tau", "wordFrame": 522, "kind": "highlight" },
-        { "cue": "p2Mle", "word": "极", "wordFrame": 858, "kind": "enter" },
-        { "cue": "focus", "word": "更", "wordFrame": 1056, "kind": "highlight" },
-        { "cue": "p2Sig", "word": "sigma", "wordFrame": 1180, "kind": "highlight" },
-        { "cue": "p3Log", "word": "Sigmoid", "wordFrame": 1596, "kind": "enter" },
-        { "cue": "p3Rule", "word": "同", "wordFrame": 1860, "kind": "highlight" },
-        { "cue": "p4Newt", "word": "牛", "wordFrame": 2052, "kind": "enter" }
+        {
+          "cue": "intro",
+          "word": "one",
+          "wordFrame": 162,
+          "kind": "enter"
+        },
+        {
+          "cue": "p1Lwr",
+          "word": "locally",
+          "wordFrame": 384,
+          "kind": "enter"
+        },
+        {
+          "cue": "p1Tau",
+          "word": "tau",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p2Mle",
+          "word": "IID",
+          "wordFrame": 1104,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "squares",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p2Sig",
+          "word": "sigma",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p3Log",
+          "word": "sigmoid",
+          "wordFrame": 2088,
+          "kind": "enter"
+        },
+        {
+          "cue": "p3Rule",
+          "word": "identical",
+          "wordFrame": 2376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p4Newt",
+          "word": "Newton's",
+          "wordFrame": 2628,
+          "kind": "enter"
+        }
       ],
       "captions": []
     },
@@ -318,35 +683,85 @@
       "kind": "body",
       "title": "l03 60 glm bridge outro",
       "apparatus": "dual-arch-glm-bridge",
-      "frames": 1715,
+      "frames": 2541,
       "stableFrames": [
-        980,
-        1640
+        1452,
+        2430
       ],
       "cues": {
-        "intro": 90,
-        "gaussArch": 192,
-        "bernArch": 312,
-        "landscape": 672,
-        "focus": 774,
-        "sameRule": 900,
-        "notCoinc": 1080,
-        "expFamily": 1266,
-        "glmCrown": 1362,
-        "members": 1542,
-        "speechEnd": 1715
+        "intro": 126,
+        "gaussArch": 288,
+        "bernArch": 462,
+        "landscape": 978,
+        "focus": 1152,
+        "sameRule": 1338,
+        "notCoinc": 1596,
+        "expFamily": 1872,
+        "glmCrown": 2004,
+        "members": 2286,
+        "speechEnd": 2541
       },
       "beats": [
-        { "cue": "intro", "word": "着", "wordFrame": 90, "kind": "enter" },
-        { "cue": "gaussArch", "word": "斯", "wordFrame": 192, "kind": "enter" },
-        { "cue": "bernArch", "word": "努", "wordFrame": 312, "kind": "enter" },
-        { "cue": "landscape", "word": "完", "wordFrame": 672, "kind": "highlight" },
-        { "cue": "focus", "word": "新", "wordFrame": 774, "kind": "highlight" },
-        { "cue": "sameRule", "word": "全", "wordFrame": 900, "kind": "highlight" },
-        { "cue": "notCoinc", "word": "绝", "wordFrame": 1080, "kind": "highlight" },
-        { "cue": "expFamily", "word": "指", "wordFrame": 1266, "kind": "enter" },
-        { "cue": "glmCrown", "word": "广", "wordFrame": 1362, "kind": "highlight" },
-        { "cue": "members", "word": "泊", "wordFrame": 1542, "kind": "enter" }
+        {
+          "cue": "intro",
+          "word": "mystery",
+          "wordFrame": 126,
+          "kind": "enter"
+        },
+        {
+          "cue": "gaussArch",
+          "word": "Gaussian",
+          "wordFrame": 288,
+          "kind": "enter"
+        },
+        {
+          "cue": "bernArch",
+          "word": "Bernoulli",
+          "wordFrame": 462,
+          "kind": "enter"
+        },
+        {
+          "cue": "landscape",
+          "word": "zero",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "residual-times-feature",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sameRule",
+          "word": "None",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notCoinc",
+          "word": "exponential",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expFamily",
+          "word": "unified",
+          "wordFrame": 1872,
+          "kind": "enter"
+        },
+        {
+          "cue": "glmCrown",
+          "word": "Gaussian",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        },
+        {
+          "cue": "members",
+          "word": "and",
+          "wordFrame": 2286,
+          "kind": "enter"
+        }
       ],
       "captions": [],
       "holdFrames": 90

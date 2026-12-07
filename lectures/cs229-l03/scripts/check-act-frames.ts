@@ -7,6 +7,7 @@ import {fontFaces} from '../src/fonts.mjs';
 import {posesFor} from '../src/story';
 import type {Pose} from '../src/stage';
 import {compileTex,texBounds} from '../src/tex';
+import {PAPER_INK} from '../src/paper-texture';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
 import {ART_BOTTOM,W} from '../src/timeline';
 import {checkHardCuts} from './check-hard-cuts';
@@ -14,6 +15,7 @@ import {checkHardCuts} from './check-hard-cuts';
 const act=Number(process.argv[2]),cut=actCuts[act-1],table=actRows[act-1];
 checkHardCuts(table,act);
 const palette=new Set<string>(Object.values(P));
+const paperPalette=new Set<string>([...Object.values(P),...Object.values(PAPER_INK)]);
 const banned=/教学示意|教学算例|教学例|读图约值|示意图形|不按比例|核心结论|本节小结|关键洞察|来源口径|复剪包|讲义|课程幻灯|课堂举例|第[一二三四五六七八九十\d]+笔账|\b(?:Slide|Stage\s*\d+|Step\s*\d+|Phase\s+[A-Z])\b/iu;
 const rawMathSub=/[A-Za-zΑ-Ωα-ω\u2032]_(?:[A-Za-z0-9Α-Ωα-ω]|\()/u;
 const rawMathSup=/\^(?:[A-Za-z0-9Α-Ωα-ω\-\u2212+]|\()/u;
@@ -44,25 +46,28 @@ for(const shot of cut.scenes) {
         assert.ok(Number.isFinite(x+y+X+Y)&&dy+(Y+stroke)*scale<=ART_BOTTOM,where+' exceeds y=890 or has invalid geometry');
         if(main){x0=Math.min(x0,dx+x*scale);y0=Math.min(y0,dy+y*scale);x1=Math.max(x1,dx+X*scale);y1=Math.max(y1,dy+Y*scale);}
       };
+      let onPaper=false;
       for(const m of marks) {
+        if(m.kind==='rect'&&m.material==='paper')onPaper=true;
+        const allowed=onPaper?paperPalette:palette;
         assert.ok(Number.isFinite(m.a)&&m.a>=0&&m.a<=1,where+' invalid opacity');
         if(m.kind==='arc'&&m.timer){timers++;assert.ok(m.color===P.gold&&m.t>0&&m.t<=1,where+' invalid timer');}
         if(m.kind==='text')addText(m.value);
-        if('color' in m)assert.ok(palette.has(m.color),where+' non-palette ink');
+        if('color' in m)assert.ok(allowed.has(m.color),where+' non-palette ink: '+m.color);
         if(m.kind==='rect'){
-          assert.ok(!m.fill||palette.has(m.fill),where+' non-palette fill');
-          assert.ok(!m.fill2||palette.has(m.fill2),where+' non-palette fill2');
-          assert.ok(!m.line||palette.has(m.line)||(m.material==='paper'&&m.line===PAPER_EDGE),where+' non-palette stroke');
+          assert.ok(!m.fill||allowed.has(m.fill),where+' non-palette fill');
+          assert.ok(!m.fill2||allowed.has(m.fill2),where+' non-palette fill2');
+          assert.ok(!m.line||allowed.has(m.line)||(m.material==='paper'&&m.line===PAPER_EDGE),where+' non-palette stroke');
         }
         if(m.kind==='poly'){
-          assert.ok(!m.fill||palette.has(m.fill),where+' non-palette poly fill');
-          assert.ok(!m.fill2||palette.has(m.fill2),where+' non-palette poly fill2');
-          assert.ok(!m.line||palette.has(m.line),where+' non-palette poly stroke');
+          assert.ok(!m.fill||allowed.has(m.fill),where+' non-palette poly fill');
+          assert.ok(!m.fill2||allowed.has(m.fill2),where+' non-palette poly fill2');
+          assert.ok(!m.line||allowed.has(m.line),where+' non-palette poly stroke');
         }
         if(m.kind==='ribbon'){
-          assert.ok(palette.has(m.fill),where+' non-palette ribbon fill');
-          assert.ok(!m.fill2||palette.has(m.fill2),where+' non-palette ribbon fill2');
-          assert.ok(!m.line||palette.has(m.line),where+' non-palette ribbon stroke');
+          assert.ok(allowed.has(m.fill),where+' non-palette ribbon fill');
+          assert.ok(!m.fill2||allowed.has(m.fill2),where+' non-palette ribbon fill2');
+          assert.ok(!m.line||allowed.has(m.line),where+' non-palette ribbon stroke');
         }
         if('glow' in m&&m.glow!==undefined){
           assert.ok(Number.isFinite(m.glow)&&m.glow>=0&&m.glow<=64,where+' invalid glow radius');
@@ -71,18 +76,20 @@ for(const shot of cut.scenes) {
         const main=m.a>=.13&&'main' in m&&m.main;
         visible ||= m.a>=.13;
         switch(m.kind) {
-          case 'rect':case 'plate':{
+          case 'rect':case 'plate':case 'watercolor':{
             const [x,y,w,h]=m.box;box(x,y,x+w,y+h,main,m.kind==='rect'?m.st/2:0);break;
           }
           case 'dot':case 'arc':
             box(m.x-m.r,m.y-m.r,m.x+m.r,m.y+m.r,main,m.kind==='arc'?m.st/2:0);break;
-          case 'line':{
+          case 'line':case 'inkLine':{
             const [x,y,X,Y]=m.dots;
             box(Math.min(x,X),Math.min(y,Y),Math.max(x,X),Math.max(y,Y),main,m.st/2);break;
           }
+          case 'booktabsRule':
+            box(Math.min(m.x0,m.x1),m.y,Math.max(m.x0,m.x1),m.y+4,main,1);break;
           case 'path':for(const [x,y] of m.points)box(x,y,x,y,main,m.st/2);break;
           case 'poly':for(const [x,y] of m.points)box(x,y,x,y,main,m.line?m.st/2:0);break;
-          case 'bezier':{
+          case 'bezier':case 'inkBezier':{
             for(let k=0;k<=8;k++){
               const t=(k/8)*m.t,u=1-t;
               const bx=u*u*u*m.p0[0]+3*u*u*t*m.c1[0]+3*u*t*t*m.c2[0]+t*t*t*m.p1[0];
@@ -124,7 +131,7 @@ for(const shot of cut.scenes) {
             const compiled=compileTex(m.latex);
             assert.ok(compiled.glyphs.length>0,where+' empty tex glyphs: '+m.latex);
             for(const gl of compiled.glyphs){
-              if(gl.color)assert.ok(palette.has(gl.color)||palette.has(gl.color.toUpperCase()),where+' non-palette \\color ink in tex: '+gl.color);
+              if(gl.color)assert.ok(allowed.has(gl.color)||allowed.has(gl.color.toUpperCase()),where+' non-palette \\color ink in tex: '+gl.color);
             }
             const [tx0,ty0,tx1,ty1]=texBounds(m.latex,m.x,m.y,m.size,m.align);
             box(tx0,ty0,tx1,ty1,false,0);
