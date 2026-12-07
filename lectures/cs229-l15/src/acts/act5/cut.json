@@ -17,14 +17,21 @@
       "id": "s41_stacking_qkv_matrices",
       "kind": "body",
       "title": "s41 stacking qkv matrices",
-      "apparatus": "lanes",
+      "apparatus": "matrix-stack",
       "frames": 2746,
       "stableFrames": [
-        1294,
-        2334
+        1380,
+        2440
       ],
       "cues": {
+        "eq19": 576,
+        "rowVec": 792,
+        "stackQ": 1158,
         "focus": 1254,
+        "stackK": 1446,
+        "stackV": 1608,
+        "hin": 1914,
+        "prods": 2256,
         "speechEnd": 2746
       },
       "beats": [
@@ -33,6 +40,18 @@
           "word": "queries",
           "wordFrame": 1254,
           "kind": "highlight"
+        },
+        {
+          "cue": "stackQ",
+          "word": "Stack",
+          "wordFrame": 1158,
+          "kind": "transform"
+        },
+        {
+          "cue": "prods",
+          "word": "products",
+          "wordFrame": 2256,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -41,14 +60,20 @@
       "id": "s42_matrix_attention_gpu_parallelism",
       "kind": "body",
       "title": "s42 matrix attention gpu parallelism",
-      "apparatus": "lanes",
+      "apparatus": "matmul-stage",
       "frames": 2864,
       "stableFrames": [
-        1324,
-        2434
+        1420,
+        2620
       ],
       "cues": {
+        "eq20": 804,
         "focus": 1284,
+        "geom": 1362,
+        "dotCell": 1668,
+        "softWave": 1962,
+        "mulV": 2274,
+        "gpuWave": 2532,
         "speechEnd": 2864
       },
       "beats": [
@@ -57,6 +82,18 @@
           "word": "V",
           "wordFrame": 1284,
           "kind": "highlight"
+        },
+        {
+          "cue": "softWave",
+          "word": "softmax",
+          "wordFrame": 1962,
+          "kind": "transform"
+        },
+        {
+          "cue": "gpuWave",
+          "word": "parallel",
+          "wordFrame": 2532,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -65,14 +102,19 @@
       "id": "s43_future_leakage_question",
       "kind": "question",
       "title": "s43 future leakage question",
-      "apparatus": "lanes",
+      "apparatus": "leakage-matrix",
       "frames": 2425,
       "stableFrames": [
-        1132,
-        2061
+        1180,
+        2200
       ],
       "cues": {
+        "rowT": 504,
+        "leakK": 834,
         "focus": 1092,
+        "leakV": 1122,
+        "shatter": 1332,
+        "ask": 1872,
         "speechEnd": 2425
       },
       "beats": [
@@ -81,6 +123,18 @@
           "word": "mixes",
           "wordFrame": 1092,
           "kind": "highlight"
+        },
+        {
+          "cue": "shatter",
+          "word": "shatters",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "How",
+          "wordFrame": 1872,
+          "kind": "question"
         }
       ],
       "captions": [],
@@ -90,14 +144,21 @@
       "id": "s44_causal_mask_minus_infinity",
       "kind": "body",
       "title": "s44 causal mask minus infinity",
-      "apparatus": "lanes",
+      "apparatus": "causal-mask",
       "frames": 2610,
       "stableFrames": [
-        1222,
-        2218
+        1320,
+        2480
       ],
       "cues": {
+        "eq21": 264,
+        "maskIntro": 846,
+        "lowerZero": 1008,
         "focus": 1182,
+        "upperInf": 1500,
+        "addMask": 1800,
+        "expZero": 2100,
+        "renorm": 2364,
         "speechEnd": 2610
       },
       "beats": [
@@ -106,6 +167,18 @@
           "word": "set",
           "wordFrame": 1182,
           "kind": "highlight"
+        },
+        {
+          "cue": "upperInf",
+          "word": "above",
+          "wordFrame": 1500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expZero",
+          "word": "e",
+          "wordFrame": 2100,
+          "kind": "transform"
         }
       ],
       "captions": []
@@ -114,14 +187,19 @@
       "id": "s45_parallel_train_causal_valid",
       "kind": "body",
       "title": "s45 parallel train causal valid",
-      "apparatus": "lanes",
+      "apparatus": "causal-train",
       "frames": 2440,
       "stableFrames": [
-        1132,
-        2074
+        1220,
+        2140
       ],
       "cues": {
+        "eq24": 750,
         "focus": 1092,
+        "scan1": 1158,
+        "scan2": 1266,
+        "parallelLoss": 1752,
+        "padding": 2232,
         "speechEnd": 2440
       },
       "beats": [
@@ -130,6 +208,18 @@
           "word": "v",
           "wordFrame": 1092,
           "kind": "highlight"
+        },
+        {
+          "cue": "scan1",
+          "word": "Position",
+          "wordFrame": 1158,
+          "kind": "transform"
+        },
+        {
+          "cue": "parallelLoss",
+          "word": "mask",
+          "wordFrame": 1752,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -138,14 +228,19 @@
       "id": "s46_multi_head_parallel_copies",
       "kind": "body",
       "title": "s46 multi head parallel copies",
-      "apparatus": "lanes",
+      "apparatus": "multi-head-3d",
       "frames": 2688,
       "stableFrames": [
-        1252,
-        2285
+        1320,
+        2480
       ],
       "cues": {
+        "multiHead": 456,
+        "fanOut": 798,
         "focus": 1212,
+        "weights": 1458,
+        "triplet": 1884,
+        "dimEq": 2328,
         "speechEnd": 2688
       },
       "beats": [
@@ -154,6 +249,18 @@
           "word": "through",
           "wordFrame": 1212,
           "kind": "highlight"
+        },
+        {
+          "cue": "fanOut",
+          "word": "run",
+          "wordFrame": 798,
+          "kind": "transform"
+        },
+        {
+          "cue": "dimEq",
+          "word": "n",
+          "wordFrame": 2328,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -162,14 +269,19 @@
       "id": "s47_head_concat_and_wo_projection",
       "kind": "body",
       "title": "s47 head concat and wo projection",
-      "apparatus": "lanes",
+      "apparatus": "concat-wo",
       "frames": 2771,
       "stableFrames": [
-        1306,
-        2355
+        1340,
+        2480
       ],
       "cues": {
+        "headsOut": 264,
+        "eq25": 1140,
         "focus": 1266,
+        "concat": 1500,
+        "woProj": 2106,
+        "recombine": 2532,
         "speechEnd": 2771
       },
       "beats": [
@@ -178,6 +290,18 @@
           "word": "this",
           "wordFrame": 1266,
           "kind": "highlight"
+        },
+        {
+          "cue": "concat",
+          "word": "concatenate",
+          "wordFrame": 1500,
+          "kind": "transform"
+        },
+        {
+          "cue": "woProj",
+          "word": "right-multiply",
+          "wordFrame": 2106,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -186,14 +310,21 @@
       "id": "s48_multi_head_specialization",
       "kind": "body",
       "title": "s48 multi head specialization",
-      "apparatus": "lanes",
+      "apparatus": "arc-layers",
       "frames": 2502,
       "stableFrames": [
-        1174,
-        2127
+        1260,
+        2360
       ],
       "cues": {
+        "specialists": 432,
+        "headEntity": 918,
         "focus": 1134,
+        "headSent": 1218,
+        "headSyntax": 1338,
+        "woFuse": 1482,
+        "qaParallel": 1854,
+        "scale100": 2220,
         "speechEnd": 2502
       },
       "beats": [
@@ -201,6 +332,18 @@
           "cue": "focus",
           "word": "right",
           "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "headSent",
+          "word": "second",
+          "wordFrame": 1218,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scale100",
+          "word": "hundred-billion-parameter",
+          "wordFrame": 2220,
           "kind": "highlight"
         }
       ],
@@ -210,14 +353,20 @@
       "id": "s49_shared_prefixes_in_decoding",
       "kind": "body",
       "title": "s49 shared prefixes in decoding",
-      "apparatus": "lanes",
+      "apparatus": "prefix-timelines",
       "frames": 2686,
       "stableFrames": [
-        1240,
-        2283
+        1420,
+        2540
       ],
       "cues": {
+        "stepJ": 720,
+        "stepK": 1020,
         "focus": 1200,
+        "shared": 1290,
+        "causalLock": 1578,
+        "kvLock": 1932,
+        "waste": 2424,
         "speechEnd": 2686
       },
       "beats": [
@@ -225,6 +374,18 @@
           "cue": "focus",
           "word": "k",
           "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "share",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waste",
+          "word": "Recomputing",
+          "wordFrame": 2424,
           "kind": "highlight"
         }
       ],
@@ -234,14 +395,20 @@
       "id": "s50_kv_cache_mechanism",
       "kind": "body",
       "title": "s50 kv cache mechanism",
-      "apparatus": "lanes",
+      "apparatus": "kv-cache",
       "frames": 2568,
       "stableFrames": [
-        1192,
-        2183
+        1280,
+        2360
       ],
       "cues": {
+        "kvTitle": 372,
+        "banks": 930,
         "focus": 1152,
+        "newTok": 1416,
+        "projQKV": 1548,
+        "append": 1818,
+        "outPass": 1992,
         "speechEnd": 2568
       },
       "beats": [
@@ -250,6 +417,18 @@
           "word": "as",
           "wordFrame": 1152,
           "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "append",
+          "wordFrame": 1818,
+          "kind": "transform"
+        },
+        {
+          "cue": "outPass",
+          "word": "compute",
+          "wordFrame": 1992,
+          "kind": "reveal"
         }
       ],
       "captions": []
