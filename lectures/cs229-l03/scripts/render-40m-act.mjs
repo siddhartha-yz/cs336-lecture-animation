@@ -43,7 +43,8 @@ const useNative=engineReq==='native'||(engineReq==='auto'&&isNativeCanvasAvailab
 const useCache=!hasFlag('no-cache');
 const skipCheck=hasFlag('skip-check')||process.env.CS336_SKIP_CHECK==='1';
 const showCaps=process.env.ANIM_BURN_SUBTITLES!=='0';
-const brief=JSON.parse(fs.readFileSync(path.join(repoRoot,'intake','cs229-l03','brief.json'),'utf8'));
+const briefPath='../../intake/cs229-l03/brief.json';
+const brief=fs.existsSync(briefPath)?JSON.parse(fs.readFileSync(briefPath,'utf8')):{};
 const audioLang=brief.audio_language==='zh'?'zho':'eng';
 const shards=Number(flag('shards')??4);
 
