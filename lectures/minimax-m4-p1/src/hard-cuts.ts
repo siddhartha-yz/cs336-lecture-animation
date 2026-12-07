@@ -33,12 +33,13 @@ function poseStats(poses:Pose[]):Snapshot {
           [x,y,X,Y]=texBounds(m.latex,m.x,m.y,m.size,m.align);
           break;
         }
-        case 'rect':case 'plate':{
-          key=m.kind==='plate'?'plate:'+m.id:m.fill?'fill':'outline';
+        case 'rect':case 'plate':case 'watercolor':{
+          key=m.kind==='plate'?'plate:'+m.id:m.kind==='watercolor'?'watercolor:'+m.color+':'+(m.style??'wash'):m.fill?'fill':'outline';
           const [left,top,w,h]=m.box;
           x=left;y=top;X=x+w;Y=y+h;break;
         }
-        case 'line':[x,y,X,Y]=m.dots;break;
+        case 'line':case 'inkLine':[x,y,X,Y]=m.dots;break;
+        case 'booktabsRule':x=m.x0;X=m.x1;y=m.y;Y=m.y+4;break;
         case 'path':case 'poly':{
           // Follow bounds rather than pen tip.
           [x,y]=m.points[0];X=x;Y=y;
@@ -48,7 +49,7 @@ function poseStats(poses:Pose[]):Snapshot {
           if(m.kind==='poly')key='poly:'+(m.fill??m.line??'');
           break;
         }
-        case 'bezier':{
+        case 'bezier':case 'inkBezier':{
           x=Math.min(m.p0[0],m.c1[0],m.c2[0],m.p1[0]);
           X=Math.max(m.p0[0],m.c1[0],m.c2[0],m.p1[0]);
           y=Math.min(m.p0[1],m.c1[1],m.c2[1],m.p1[1]);
@@ -81,11 +82,13 @@ function inkArea({m,scale}:Sample):number{
       area=(m.fill?w*h*(m.material==='glass'?.38:1):0)+(m.line?2*(w+h)*m.st:0);break;
     }
     case 'plate':area=m.box[2]*m.box[3]*m.reveal;break;
+    case 'watercolor':area=m.box[2]*m.box[3]*0.26*m.t;break;
     case 'dot':area=Math.PI*m.r**2;break;
     case 'arc':area=2*Math.PI*m.r*m.t*m.st;break;
-    case 'line':{
-      const [x,y,X,Y]=m.dots;area=m.st*Math.hypot(X-x,Y-y);break;
+    case 'line':case 'inkLine':{
+      const [x,y,X,Y]=m.dots;area=m.st*Math.hypot(X-x,Y-y)*(m.kind==='inkLine'?m.t:1);break;
     }
+    case 'booktabsRule':area=3*Math.abs(m.x1-m.x0)*m.t;break;
     case 'path':
       for(let i=1;i<m.points.length;i++){
         const [x,y]=m.points[i-1],[X,Y]=m.points[i];area+=m.st*Math.hypot(X-x,Y-y);
@@ -108,7 +111,7 @@ function inkArea({m,scale}:Sample):number{
       }
       break;
     }
-    case 'bezier':
+    case 'bezier':case 'inkBezier':
       area=m.st*Math.hypot(m.p1[0]-m.p0[0],m.p1[1]-m.p0[1])*m.t;break;
     case 'ribbon':{
       const [x0,x1,y0]=m.from,[X0,X1,y1]=m.to;
