@@ -97,19 +97,19 @@ export const QUAD_DIGIT_ROWS: readonly DigitRow[] = [
     iter: {latex: 't = 0'},
     digits: ['0', '1'],
     pow: {latex: '10^{-2}'},
-    countLabel: '2 位',
+    countLabel: '2 digits',
   },
   {
     iter: {latex: 't = 1'},
     digits: ['0', '0', '0', '1'],
     pow: {latex: '10^{-4}'},
-    countLabel: '4 位',
+    countLabel: '4 digits',
   },
   {
     iter: {latex: 't = 2'},
     digits: ['0', '0', '0', '0', '0', '0', '0', '1'],
     pow: {latex: '10^{-8}'},
-    countLabel: '8 位',
+    countLabel: '8 digits',
   },
 ];
 
@@ -307,7 +307,7 @@ export const CUBIC_BARS: readonly CubicBarSpec[] = [
     nLabel: 'n = 50,000',
     dim: {latex: '2.5 \\times 10^9'},
     ops: {latex: '1.25 \\times 10^{14}'},
-    extraNote: '25 亿元素',
+    extraNote: '2.5B entries',
     log10Ops: 14.1,
     fill: P.coral,
     fill2: P.magenta,
