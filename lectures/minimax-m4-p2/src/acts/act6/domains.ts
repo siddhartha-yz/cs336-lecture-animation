@@ -1,7 +1,7 @@
-// Scenes 3–7 · Refined 3B1B Cinema Domain Charts on Velvet Black (adjacent-hue gradBar, outward ticks, 0.24 spotlight dimming).
+// Scenes 3–7 · True 3B1B v4 Pure-English Domain Charts on Velvet Black (adjacent-hue gradBar, outward ticks, 0.24 spotlight dimming).
 import type {Stage} from '../../stage';
 import {
-  P, along, checkMark, clamp, col, counted, cycle, gradBar, ink, inkCross, lin, mix, mono, monoCross,
+  P, along, checkMark, clamp, col, counted, cycle, gradBar, ink, inkCross, mix, mono, monoCross,
   pieGauge, ramp, spotlight, surround, tex, xAxisTicks, yAxisTicks,
   type Draw, type Ink, type XY,
 } from './kit';
@@ -28,15 +28,14 @@ const DESIGN_ARENA: readonly [name: string, score: number, c1: Ink, c2: Ink, sta
 export const agenticCoding: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 26);
-  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   // Quiet source citation (no pill, no box)
   ink(g, 'Table 2', 1780, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
 
   // Floating centered concept anchor + LaTeX tally (writes 180..226 << stableFrame 1302)
   const tallyW = ramp(f, 180, 46);
-  ink(g, 'Agentic Coding · 代码智能体', 815, 76, 30, intro, P.white, 'right', 'anchor', 700);
-  tex(g, `${col(P.gold, '10')} / 11\\;\\mathrm{OW\\text{-}SOTA}`, 850, 76, 30, {
+  ink(g, 'Agentic Coding', 925, 76, 30, intro, P.white, 'right', 'anchor', 700);
+  tex(g, `${col(P.gold, '10')} / 11\\;\\mathrm{OW\\text{-}SOTA}`, 955, 76, 30, {
     a: Math.max(0.001, tallyW),
     write: tallyW,
     align: 'left',
@@ -82,7 +81,6 @@ export const agenticCoding: Draw = (g, b) => {
   const codeArenaT = ramp(f, 1662, 46);
 
   ink(g, 'Human-Vote Blind Arenas', 1170, 168, 22, arenaA, P.gloss, 'left', 'anchor', 700);
-  ink(g, '盲测竞技场', 1770, 168, 20, 0.8 * arenaA, P.gloss, 'right', 'gloss');
   g.line([1170, 192, 1770, 192], P.axis, 1.2, Math.max(0.22 * intro, 0.45 * arenaA), false, true);
 
   // Code Arena WebDev: 1,725 Elo
@@ -118,7 +116,7 @@ export const agenticCoding: Draw = (g, b) => {
 
   g.line([1170, 550, 1770, 550], P.axis, 1, 0.35 * tbA);
   ink(g, 'Terminal Bench 4.1', 1170, 586, 22, tbA, P.lightCyan, 'left', 'anchor', 700);
-  ink(g, '坦诚对照', 1770, 586, 20, 0.8 * tbA, P.gloss, 'right', 'gloss');
+  ink(g, 'Candid Audit', 1770, 586, 20, 0.8 * tbA, P.gloss, 'right', 'gloss');
 
   const tbX = 1366;
   const tbW = 310;
@@ -144,14 +142,13 @@ export const agenticCoding: Draw = (g, b) => {
 export const researchSystems: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 26);
-  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   ink(g, 'Table 2', 1760, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
 
   // Floating centered concept anchor + LaTeX tally (writes 160..206 << 1174)
   const tallyW = ramp(f, 160, 46);
-  ink(g, 'Research & Systems · 科研与系统', 835, 76, 30, intro, P.white, 'right', 'anchor', 700);
-  tex(g, `${col(P.gold, '5')} / 6\\;\\mathrm{OW\\text{-}SOTA}`, 870, 76, 30, {
+  ink(g, 'Research & Systems', 935, 76, 30, intro, P.white, 'right', 'anchor', 700);
+  tex(g, `${col(P.gold, '5')} / 6\\;\\mathrm{OW\\text{-}SOTA}`, 965, 76, 30, {
     a: Math.max(0.001, tallyW),
     write: tallyW,
     align: 'left',
@@ -253,8 +250,8 @@ export const researchSystems: Draw = (g, b) => {
     if (h > 1) gradBar(g, cx - 44, BASE_Y - h, 88, h, topC, botC, pa * t, {dir: 'y', outline: P.white, st: 1, main: true});
     mono(g, counted(score, t, 1), cx, BASE_Y - h - 24, 26, pa * t, P.gold, 'center', 700);
     ink(g, name, cx, BASE_Y + 30, 20, pa, P.white, 'center', 'anchor', 400);
-    checkMark(g, cx - 34, BASE_Y + 62, 13, P.green, pa * t, t);
-    ink(g, 'OW #1', cx + 10, BASE_Y + 62, 20, pa * t, P.green, 'center', 'anchor', 700);
+    checkMark(g, cx - 46, BASE_Y + 62, 13, P.green, pa * t, t);
+    ink(g, 'OW #1', cx + 12, BASE_Y + 62, 20, pa * t, P.green, 'center', 'anchor', 700);
   });
 
   // 4th Column: PMPP-Hard (GPU) paired comparison (85.5 vs 86.9 Kimi/Opus)
@@ -278,14 +275,13 @@ export const researchSystems: Draw = (g, b) => {
 export const generalAgent: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 26);
-  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   ink(g, 'Table 2', 1760, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
 
   // Floating centered anchor + tally (writes 200..246 << 1020)
   const tallyW = ramp(f, 200, 46);
-  ink(g, 'General Agent · 通用智能体', 855, 76, 30, intro, P.white, 'right', 'anchor', 700);
-  tex(g, `${col(P.gold, '3')} / 4\\;\\mathrm{OW\\text{-}SOTA}`, 890, 76, 30, {
+  ink(g, 'General Agent', 920, 76, 30, intro, P.white, 'right', 'anchor', 700);
+  tex(g, `${col(P.gold, '3')} / 4\\;\\mathrm{OW\\text{-}SOTA}`, 950, 76, 30, {
     a: Math.max(0.001, tallyW),
     write: tallyW,
     align: 'left',
@@ -321,7 +317,7 @@ export const generalAgent: Draw = (g, b) => {
   const osFable = ramp(f, 1374, 44);
 
   ink(g, 'OSWorld v2.1', 960, 166, 27, osA, P.white, 'center', 'anchor', 700);
-  ink(g, '桌面操控', 960, 198, 20, 0.78 * osA, P.gloss, 'center', 'gloss');
+  ink(g, 'Desktop GUI', 960, 198, 20, 0.78 * osA, P.gloss, 'center', 'gloss');
 
   const OS_BASE = 708;
   const OS_H = 420;
@@ -371,7 +367,7 @@ export const generalAgent: Draw = (g, b) => {
   const gdProp = ramp(f, 1998, 42);
 
   ink(g, 'GDPx v1.0', 1396, 236, 23, gdA, P.lightCyan, 'left', 'anchor', 700);
-  ink(g, '坦诚对照', 1396, 266, 20, 0.78 * gdA, P.gloss, 'left', 'gloss');
+  ink(g, 'Candid Audit', 1396, 266, 20, 0.78 * gdA, P.gloss, 'left', 'gloss');
   const gx0 = 1396;
   const gw = 290;
   const gMax = 20;
@@ -449,14 +445,13 @@ function drawMinimalScope(
 export const chipEngineering: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 26);
-  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   ink(g, 'Table 2', 1760, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
 
   // Floating centered anchor + tally (writes 400..446 << 1132)
   const tallyW = ramp(f, 400, 46);
-  ink(g, 'Chip Engineering · 芯片工程', 855, 76, 30, intro, P.white, 'right', 'anchor', 700);
-  tex(g, `${col(P.gold, '2')} / 2\\;\\mathrm{OW\\text{-}SOTA}`, 890, 76, 30, {
+  ink(g, 'Chip Engineering', 930, 76, 30, intro, P.white, 'right', 'anchor', 700);
+  tex(g, `${col(P.gold, '2')} / 2\\;\\mathrm{OW\\text{-}SOTA}`, 960, 76, 30, {
     a: Math.max(0.001, tallyW),
     write: tallyW,
     align: 'left',
@@ -553,14 +548,13 @@ export const financeSweep: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 26);
   const sweepAll = ramp(f, 2284, 42);
-  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   ink(g, 'Table 2', 1760, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
 
   // Floating centered anchor + tally (writes 90..136 << 1119)
   const tallyW = ramp(f, 90, 46);
-  ink(g, 'Finance & Business · 金融与商业', 840, 76, 30, intro, P.white, 'right', 'anchor', 700);
-  tex(g, `${col(P.gold, '7')} / 7\\;\\mathrm{Sweep}`, 876, 76, 30, {
+  ink(g, 'Finance & Business', 945, 76, 30, intro, P.white, 'right', 'anchor', 700);
+  tex(g, `${col(P.gold, '7')} / 7\\;\\mathrm{Sweep}`, 975, 76, 30, {
     a: Math.max(0.001, tallyW),
     write: tallyW,
     align: 'left',
@@ -630,7 +624,7 @@ export const financeSweep: Draw = (g, b) => {
 
   if (ycOpus > 0.05) {
     g.line([1418, YC_BASE - YC_H, 1542, YC_BASE - YC_H], P.gold, 1.8, ycOpus * ycSpot, false, false, true);
-    ink(g, '= 追平', 1480, YC_BASE - YC_H - 22, 21, ycOpus * ycSpot, P.green, 'center', 'anchor', 700);
+    ink(g, '= Tied', 1480, YC_BASE - YC_H - 22, 21, ycOpus * ycSpot, P.green, 'center', 'anchor', 700);
   }
 
   // ── Lower Minimalist Score Ticks: 5 Remaining Finance Sweep Benchmarks (y = 540..792) ──
@@ -651,7 +645,7 @@ export const financeSweep: Draw = (g, b) => {
     if (bh > 1) gradBar(g, cx - 36, BASE_Y - bh, 72, bh, topC, botC, pa * t, {dir: 'y', outline: P.white, st: 1, main: true});
     mono(g, counted(score, t, 1), cx, BASE_Y - bh - 24, 26, pa * t, P.gold, 'center', 700);
     ink(g, name, cx, BASE_Y + 30, 20, pa, P.white, 'center', 'anchor', 400);
-    checkMark(g, cx - 32, BASE_Y + 62, 13, P.green, pa * t, t);
-    ink(g, 'OW #1', cx + 10, BASE_Y + 62, 20, pa * t, P.green, 'center', 'anchor', 700);
+    checkMark(g, cx - 46, BASE_Y + 62, 13, P.green, pa * t, t);
+    ink(g, 'OW #1', cx + 12, BASE_Y + 62, 20, pa * t, P.green, 'center', 'anchor', 700);
   });
 };
