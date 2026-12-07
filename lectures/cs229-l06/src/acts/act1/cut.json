@@ -1,0 +1,257 @@
+{
+  "title": "朴素贝叶斯多项事件模型与支持向量机：间隔、最优间隔分类器与拉格朗日对偶",
+  "lecture": 6,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l06-40m-act1",
+  "scenes": [
+    {
+      "id": "l06_01_lecture_roadmap",
+      "kind": "body",
+      "title": "l06 01 lecture roadmap",
+      "apparatus": "lanes",
+      "frames": 1700,
+      "stableFrames": [
+        808,
+        1445
+      ],
+      "cues": {
+        "focus": 768,
+        "speechEnd": 1700
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "级",
+          "wordFrame": 768,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_02_bernoulli_nb_recap",
+      "kind": "body",
+      "title": "l06 02 bernoulli nb recap",
+      "apparatus": "lanes",
+      "frames": 1808,
+      "stableFrames": [
+        856,
+        1537
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1808
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "时",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_03_unseen_word_zero_over_zero",
+      "kind": "body",
+      "title": "l06 03 unseen word zero over zero",
+      "apparatus": "lanes",
+      "frames": 1728,
+      "stableFrames": [
+        820,
+        1469
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1728
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "未",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_04_stanford_football_laplace",
+      "kind": "body",
+      "title": "l06 04 stanford football laplace",
+      "apparatus": "lanes",
+      "frames": 1910,
+      "stableFrames": [
+        898,
+        1624
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1910
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "除",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_05_laplace_general_and_nb",
+      "kind": "body",
+      "title": "l06 05 laplace general and nb",
+      "apparatus": "lanes",
+      "frames": 1929,
+      "stableFrames": [
+        904,
+        1640
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1929
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_06_discretizing_continuous_features",
+      "kind": "body",
+      "title": "l06 06 discretizing continuous features",
+      "apparatus": "lanes",
+      "frames": 2095,
+      "stableFrames": [
+        982,
+        1781
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2095
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "尺",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_07_bernoulli_loses_word_counts",
+      "kind": "body",
+      "title": "l06 07 bernoulli loses word counts",
+      "apparatus": "lanes",
+      "frames": 2095,
+      "stableFrames": [
+        988,
+        1781
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2095
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "第",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_08_multinomial_event_representation",
+      "kind": "body",
+      "title": "l06 08 multinomial event representation",
+      "apparatus": "lanes",
+      "frames": 1888,
+      "stableFrames": [
+        898,
+        1605
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1888
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "i",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_09_cosmetically_same_different_meaning",
+      "kind": "body",
+      "title": "l06 09 cosmetically same different meaning",
+      "apparatus": "lanes",
+      "frames": 1771,
+      "stableFrames": [
+        832,
+        1505
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1771
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "定",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_10_position_invariance_and_params",
+      "kind": "body",
+      "title": "l06 10 position invariance and params",
+      "apparatus": "lanes",
+      "frames": 1924,
+      "stableFrames": [
+        910,
+        1635
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1924
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "词",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

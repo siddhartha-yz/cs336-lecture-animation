@@ -1,0 +1,258 @@
+{
+  "title": "朴素贝叶斯多项事件模型与支持向量机：间隔、最优间隔分类器与拉格朗日对偶",
+  "lecture": 6,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l06-40m-act2",
+  "scenes": [
+    {
+      "id": "l06_11_multinomial_joint_likelihood",
+      "kind": "body",
+      "title": "l06 11 multinomial joint likelihood",
+      "apparatus": "lanes",
+      "frames": 1882,
+      "stableFrames": [
+        904,
+        1600
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1882
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "层",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_12_multinomial_mle_meaning",
+      "kind": "body",
+      "title": "l06 12 multinomial mle meaning",
+      "apparatus": "lanes",
+      "frames": 1869,
+      "stableFrames": [
+        886,
+        1589
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1869
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "常",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_13_multinomial_vs_bernoulli_contrast",
+      "kind": "body",
+      "title": "l06 13 multinomial vs bernoulli contrast",
+      "apparatus": "lanes",
+      "frames": 2022,
+      "stableFrames": [
+        952,
+        1719
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2022
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "里",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_14_oov_and_unk_token",
+      "kind": "body",
+      "title": "l06 14 oov and unk token",
+      "apparatus": "lanes",
+      "frames": 1744,
+      "stableFrames": [
+        820,
+        1482
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1744
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "让",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_15_multinomial_laplace_question",
+      "kind": "question",
+      "title": "l06 15 multinomial laplace question",
+      "apparatus": "lanes",
+      "frames": 1378,
+      "stableFrames": [
+        676,
+        1171
+      ],
+      "cues": {
+        "focus": 636,
+        "speechEnd": 1378
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "在",
+          "wordFrame": 636,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l06_16_multinomial_laplace_answer",
+      "kind": "body",
+      "title": "l06 16 multinomial laplace answer",
+      "apparatus": "lanes",
+      "frames": 1680,
+      "stableFrames": [
+        796,
+        1428
+      ],
+      "cues": {
+        "focus": 756,
+        "speechEnd": 1680
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "这",
+          "wordFrame": 756,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_17_quick_and_dirty_engineering",
+      "kind": "body",
+      "title": "l06 17 quick and dirty engineering",
+      "apparatus": "lanes",
+      "frames": 2014,
+      "stableFrames": [
+        940,
+        1712
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 2014
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_18_word_embeddings_and_nonlinear_need",
+      "kind": "body",
+      "title": "l06 18 word embeddings and nonlinear need",
+      "apparatus": "lanes",
+      "frames": 1699,
+      "stableFrames": [
+        802,
+        1444
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1699
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "术",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_19_high_dim_lift_motivation",
+      "kind": "body",
+      "title": "l06 19 high dim lift motivation",
+      "apparatus": "lanes",
+      "frames": 1898,
+      "stableFrames": [
+        898,
+        1613
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1898
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "维",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_20_svm_roadmap_and_turnkey",
+      "kind": "body",
+      "title": "l06 20 svm roadmap and turnkey",
+      "apparatus": "lanes",
+      "frames": 1855,
+      "stableFrames": [
+        874,
+        1577
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1855
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "青",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

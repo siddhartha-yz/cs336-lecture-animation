@@ -1,0 +1,1459 @@
+{
+  "title": "朴素贝叶斯多项事件模型与支持向量机：间隔、最优间隔分类器与拉格朗日对偶",
+  "lecture": 6,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "l06_01_lecture_roadmap",
+      "kind": "body",
+      "title": "l06 01 lecture roadmap",
+      "apparatus": "lanes",
+      "frames": 1700,
+      "stableFrames": [
+        808,
+        1445
+      ],
+      "cues": {
+        "focus": 768,
+        "speechEnd": 1700
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "级",
+          "wordFrame": 768,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_02_bernoulli_nb_recap",
+      "kind": "body",
+      "title": "l06 02 bernoulli nb recap",
+      "apparatus": "lanes",
+      "frames": 1808,
+      "stableFrames": [
+        856,
+        1537
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1808
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "时",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_03_unseen_word_zero_over_zero",
+      "kind": "body",
+      "title": "l06 03 unseen word zero over zero",
+      "apparatus": "lanes",
+      "frames": 1728,
+      "stableFrames": [
+        820,
+        1469
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1728
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "未",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_04_stanford_football_laplace",
+      "kind": "body",
+      "title": "l06 04 stanford football laplace",
+      "apparatus": "lanes",
+      "frames": 1910,
+      "stableFrames": [
+        898,
+        1624
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1910
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "除",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_05_laplace_general_and_nb",
+      "kind": "body",
+      "title": "l06 05 laplace general and nb",
+      "apparatus": "lanes",
+      "frames": 1929,
+      "stableFrames": [
+        904,
+        1640
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1929
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_06_discretizing_continuous_features",
+      "kind": "body",
+      "title": "l06 06 discretizing continuous features",
+      "apparatus": "lanes",
+      "frames": 2095,
+      "stableFrames": [
+        982,
+        1781
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2095
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "尺",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_07_bernoulli_loses_word_counts",
+      "kind": "body",
+      "title": "l06 07 bernoulli loses word counts",
+      "apparatus": "lanes",
+      "frames": 2095,
+      "stableFrames": [
+        988,
+        1781
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2095
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "第",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_08_multinomial_event_representation",
+      "kind": "body",
+      "title": "l06 08 multinomial event representation",
+      "apparatus": "lanes",
+      "frames": 1888,
+      "stableFrames": [
+        898,
+        1605
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1888
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "i",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_09_cosmetically_same_different_meaning",
+      "kind": "body",
+      "title": "l06 09 cosmetically same different meaning",
+      "apparatus": "lanes",
+      "frames": 1771,
+      "stableFrames": [
+        832,
+        1505
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1771
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "定",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_10_position_invariance_and_params",
+      "kind": "body",
+      "title": "l06 10 position invariance and params",
+      "apparatus": "lanes",
+      "frames": 1924,
+      "stableFrames": [
+        910,
+        1635
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1924
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "词",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_11_multinomial_joint_likelihood",
+      "kind": "body",
+      "title": "l06 11 multinomial joint likelihood",
+      "apparatus": "lanes",
+      "frames": 1882,
+      "stableFrames": [
+        904,
+        1600
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1882
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "层",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_12_multinomial_mle_meaning",
+      "kind": "body",
+      "title": "l06 12 multinomial mle meaning",
+      "apparatus": "lanes",
+      "frames": 1869,
+      "stableFrames": [
+        886,
+        1589
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1869
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "常",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_13_multinomial_vs_bernoulli_contrast",
+      "kind": "body",
+      "title": "l06 13 multinomial vs bernoulli contrast",
+      "apparatus": "lanes",
+      "frames": 2022,
+      "stableFrames": [
+        952,
+        1719
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2022
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "里",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_14_oov_and_unk_token",
+      "kind": "body",
+      "title": "l06 14 oov and unk token",
+      "apparatus": "lanes",
+      "frames": 1744,
+      "stableFrames": [
+        820,
+        1482
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1744
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "让",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_15_multinomial_laplace_question",
+      "kind": "question",
+      "title": "l06 15 multinomial laplace question",
+      "apparatus": "lanes",
+      "frames": 1378,
+      "stableFrames": [
+        676,
+        1171
+      ],
+      "cues": {
+        "focus": 636,
+        "speechEnd": 1378
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "在",
+          "wordFrame": 636,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l06_16_multinomial_laplace_answer",
+      "kind": "body",
+      "title": "l06 16 multinomial laplace answer",
+      "apparatus": "lanes",
+      "frames": 1680,
+      "stableFrames": [
+        796,
+        1428
+      ],
+      "cues": {
+        "focus": 756,
+        "speechEnd": 1680
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "这",
+          "wordFrame": 756,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_17_quick_and_dirty_engineering",
+      "kind": "body",
+      "title": "l06 17 quick and dirty engineering",
+      "apparatus": "lanes",
+      "frames": 2014,
+      "stableFrames": [
+        940,
+        1712
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 2014
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_18_word_embeddings_and_nonlinear_need",
+      "kind": "body",
+      "title": "l06 18 word embeddings and nonlinear need",
+      "apparatus": "lanes",
+      "frames": 1699,
+      "stableFrames": [
+        802,
+        1444
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1699
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "术",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_19_high_dim_lift_motivation",
+      "kind": "body",
+      "title": "l06 19 high dim lift motivation",
+      "apparatus": "lanes",
+      "frames": 1898,
+      "stableFrames": [
+        898,
+        1613
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1898
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "维",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_20_svm_roadmap_and_turnkey",
+      "kind": "body",
+      "title": "l06 20 svm roadmap and turnkey",
+      "apparatus": "lanes",
+      "frames": 1855,
+      "stableFrames": [
+        874,
+        1577
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1855
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "青",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_21_logistic_confidence_intuition",
+      "kind": "body",
+      "title": "l06 21 logistic confidence intuition",
+      "apparatus": "lanes",
+      "frames": 1879,
+      "stableFrames": [
+        886,
+        1597
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1879
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "而",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_22_green_vs_red_boundary",
+      "kind": "body",
+      "title": "l06 22 green vs red boundary",
+      "apparatus": "lanes",
+      "frames": 2021,
+      "stableFrames": [
+        952,
+        1718
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2021
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "弃",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_23_svm_3d_hyperplane_stage",
+      "kind": "body",
+      "title": "l06 23 svm 3d hyperplane stage",
+      "apparatus": "lanes",
+      "frames": 1891,
+      "stableFrames": [
+        886,
+        1607
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1891
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "向",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_24_svm_label_switch_minus_plus_one",
+      "kind": "body",
+      "title": "l06 24 svm label switch minus plus one",
+      "apparatus": "lanes",
+      "frames": 1865,
+      "stableFrames": [
+        886,
+        1585
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1865
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "第",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_25_separating_w_and_b",
+      "kind": "body",
+      "title": "l06 25 separating w and b",
+      "apparatus": "lanes",
+      "frames": 2035,
+      "stableFrames": [
+        946,
+        1730
+      ],
+      "cues": {
+        "focus": 906,
+        "speechEnd": 2035
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "明",
+          "wordFrame": 906,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_26_sign_multiplication_unifies",
+      "kind": "body",
+      "title": "l06 26 sign multiplication unifies",
+      "apparatus": "lanes",
+      "frames": 1843,
+      "stableFrames": [
+        868,
+        1567
+      ],
+      "cues": {
+        "focus": 828,
+        "speechEnd": 1843
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "0",
+          "wordFrame": 828,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_27_functional_margin_definition",
+      "kind": "body",
+      "title": "l06 27 functional margin definition",
+      "apparatus": "lanes",
+      "frames": 1775,
+      "stableFrames": [
+        844,
+        1509
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1775
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "标",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_28_worst_case_bottleneck_visual",
+      "kind": "body",
+      "title": "l06 28 worst case bottleneck visual",
+      "apparatus": "lanes",
+      "frames": 1551,
+      "stableFrames": [
+        730,
+        1318
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1551
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "十",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_29_functional_margin_cheat_question",
+      "kind": "question",
+      "title": "l06 29 functional margin cheat question",
+      "apparatus": "lanes",
+      "frames": 2004,
+      "stableFrames": [
+        946,
+        1703
+      ],
+      "cues": {
+        "focus": 906,
+        "speechEnd": 2004
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "b",
+          "wordFrame": 906,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l06_30_scaling_invariance_and_norm_clue",
+      "kind": "body",
+      "title": "l06 30 scaling invariance and norm clue",
+      "apparatus": "lanes",
+      "frames": 1756,
+      "stableFrames": [
+        834,
+        1493
+      ],
+      "cues": {
+        "focus": 794,
+        "speechEnd": 1756
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "范",
+          "wordFrame": 794,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_31_normal_vector_orthogonality",
+      "kind": "body",
+      "title": "l06 31 normal vector orthogonality",
+      "apparatus": "lanes",
+      "frames": 1956,
+      "stableFrames": [
+        916,
+        1663
+      ],
+      "cues": {
+        "focus": 876,
+        "speechEnd": 1956
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 876,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_32_drop_perpendicular_proof",
+      "kind": "body",
+      "title": "l06 32 drop perpendicular proof",
+      "apparatus": "lanes",
+      "frames": 2042,
+      "stableFrames": [
+        952,
+        1736
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2042
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "从",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_33_signed_geometric_margin",
+      "kind": "body",
+      "title": "l06 33 signed geometric margin",
+      "apparatus": "lanes",
+      "frames": 1663,
+      "stableFrames": [
+        790,
+        1414
+      ],
+      "cues": {
+        "focus": 750,
+        "speechEnd": 1663
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "几",
+          "wordFrame": 750,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_34_dataset_geometric_margin",
+      "kind": "body",
+      "title": "l06 34 dataset geometric margin",
+      "apparatus": "lanes",
+      "frames": 1796,
+      "stableFrames": [
+        850,
+        1527
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1796
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "帽",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_35_optimal_margin_classifier_goal",
+      "kind": "body",
+      "title": "l06 35 optimal margin classifier goal",
+      "apparatus": "lanes",
+      "frames": 1627,
+      "stableFrames": [
+        760,
+        1383
+      ],
+      "cues": {
+        "focus": 720,
+        "speechEnd": 1627
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "定",
+          "wordFrame": 720,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_36_formulation_1_unit_norm_nonconvex",
+      "kind": "body",
+      "title": "l06 36 formulation 1 unit norm nonconvex",
+      "apparatus": "lanes",
+      "frames": 1940,
+      "stableFrames": [
+        898,
+        1649
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1940
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "有",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_37_formulation_2_ratio_nonconvex",
+      "kind": "body",
+      "title": "l06 37 formulation 2 ratio nonconvex",
+      "apparatus": "lanes",
+      "frames": 1762,
+      "stableFrames": [
+        832,
+        1498
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1762
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "于",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_38_fix_functional_margin_one",
+      "kind": "body",
+      "title": "l06 38 fix functional margin one",
+      "apparatus": "lanes",
+      "frames": 1887,
+      "stableFrames": [
+        886,
+        1604
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1887
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "在",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_39_convex_qp_formulation",
+      "kind": "body",
+      "title": "l06 39 convex qp formulation",
+      "apparatus": "lanes",
+      "frames": 1945,
+      "stableFrames": [
+        910,
+        1653
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1945
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "w",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_40_why_we_still_need_duality",
+      "kind": "body",
+      "title": "l06 40 why we still need duality",
+      "apparatus": "lanes",
+      "frames": 1860,
+      "stableFrames": [
+        898,
+        1581
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1860
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "意",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_41_equality_lagrange_multipliers",
+      "kind": "body",
+      "title": "l06 41 equality lagrange multipliers",
+      "apparatus": "lanes",
+      "frames": 1921,
+      "stableFrames": [
+        904,
+        1633
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1921
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_42_general_primal_problem",
+      "kind": "body",
+      "title": "l06 42 general primal problem",
+      "apparatus": "lanes",
+      "frames": 1891,
+      "stableFrames": [
+        892,
+        1607
+      ],
+      "cues": {
+        "focus": 852,
+        "speechEnd": 1891
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "约",
+          "wordFrame": 852,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_43_generalized_lagrangian",
+      "kind": "body",
+      "title": "l06 43 generalized lagrangian",
+      "apparatus": "lanes",
+      "frames": 1879,
+      "stableFrames": [
+        886,
+        1597
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1879
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "i",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_44_primal_barrier_theta_p",
+      "kind": "body",
+      "title": "l06 44 primal barrier theta p",
+      "apparatus": "lanes",
+      "frames": 1901,
+      "stableFrames": [
+        898,
+        1616
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1901
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "规",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_45_feasible_collapse_to_fw",
+      "kind": "body",
+      "title": "l06 45 feasible collapse to fw",
+      "apparatus": "lanes",
+      "frames": 1886,
+      "stableFrames": [
+        886,
+        1603
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1886
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "等",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_46_primal_min_max_equivalence",
+      "kind": "body",
+      "title": "l06 46 primal min max equivalence",
+      "apparatus": "lanes",
+      "frames": 2004,
+      "stableFrames": [
+        940,
+        1703
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 2004
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "与",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_47_flip_to_dual_problem",
+      "kind": "body",
+      "title": "l06 47 flip to dual problem",
+      "apparatus": "lanes",
+      "frames": 1879,
+      "stableFrames": [
+        898,
+        1597
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1879
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "手",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_48_3d_saddle_weak_duality",
+      "kind": "body",
+      "title": "l06 48 3d saddle weak duality",
+      "apparatus": "lanes",
+      "frames": 2045,
+      "stableFrames": [
+        958,
+        1738
+      ],
+      "cues": {
+        "focus": 918,
+        "speechEnd": 2045
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "偶",
+          "wordFrame": 918,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_49_primal_dual_minimax_inequality",
+      "kind": "body",
+      "title": "l06 49 primal dual minimax inequality",
+      "apparatus": "lanes",
+      "frames": 2006,
+      "stableFrames": [
+        940,
+        1705
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 2006
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "部",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_50_svm_satisfies_slater",
+      "kind": "body",
+      "title": "l06 50 svm satisfies slater",
+      "apparatus": "lanes",
+      "frames": 1860,
+      "stableFrames": [
+        874,
+        1581
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1860
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "i",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_51_kkt_five_conditions_overview",
+      "kind": "body",
+      "title": "l06 51 kkt five conditions overview",
+      "apparatus": "lanes",
+      "frames": 1948,
+      "stableFrames": [
+        916,
+        1656
+      ],
+      "cues": {
+        "focus": 876,
+        "speechEnd": 1948
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "二",
+          "wordFrame": 876,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_52_3d_saddle_point_locking",
+      "kind": "body",
+      "title": "l06 52 3d saddle point locking",
+      "apparatus": "lanes",
+      "frames": 1754,
+      "stableFrames": [
+        832,
+        1491
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1754
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "乘",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_53_complementary_slackness_spotlight",
+      "kind": "body",
+      "title": "l06 53 complementary slackness spotlight",
+      "apparatus": "lanes",
+      "frames": 1789,
+      "stableFrames": [
+        850,
+        1521
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1789
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "实",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_54_complementary_slackness_question",
+      "kind": "question",
+      "title": "l06 54 complementary slackness question",
+      "apparatus": "lanes",
+      "frames": 1807,
+      "stableFrames": [
+        850,
+        1536
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1807
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "处",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l06_55_only_boundary_points_survive",
+      "kind": "body",
+      "title": "l06 55 only boundary points survive",
+      "apparatus": "lanes",
+      "frames": 1871,
+      "stableFrames": [
+        868,
+        1590
+      ],
+      "cues": {
+        "focus": 828,
+        "speechEnd": 1871
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "撼",
+          "wordFrame": 828,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_56_support_vectors_revealed",
+      "kind": "body",
+      "title": "l06 56 support vectors revealed",
+      "apparatus": "lanes",
+      "frames": 1947,
+      "stableFrames": [
+        916,
+        1655
+      ],
+      "cues": {
+        "focus": 876,
+        "speechEnd": 1947
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "隔",
+          "wordFrame": 876,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_57_preview_w_as_linear_combination",
+      "kind": "body",
+      "title": "l06 57 preview w as linear combination",
+      "apparatus": "lanes",
+      "frames": 1735,
+      "stableFrames": [
+        802,
+        1475
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1735
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "件",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_58_inner_product_gateway_to_kernels",
+      "kind": "body",
+      "title": "l06 58 inner product gateway to kernels",
+      "apparatus": "lanes",
+      "frames": 1707,
+      "stableFrames": [
+        802,
+        1451
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1707
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "与",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_59_lecture_six_grand_synthesis",
+      "kind": "body",
+      "title": "l06 59 lecture six grand synthesis",
+      "apparatus": "lanes",
+      "frames": 1857,
+      "stableFrames": [
+        874,
+        1578
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1857
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "铁",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_60_bridge_to_kernels_and_soft_margin",
+      "kind": "body",
+      "title": "l06 60 bridge to kernels and soft margin",
+      "apparatus": "lanes",
+      "frames": 1451,
+      "stableFrames": [
+        688,
+        1233
+      ],
+      "cues": {
+        "focus": 648,
+        "speechEnd": 1451
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "替",
+          "wordFrame": 648,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}
