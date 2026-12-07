@@ -151,7 +151,7 @@ function sameAlgoDifferentFate(g: Stage, b: Clock) {
       glow: 14,
     });
 
-    // Three golden diagnostic pivot beacons along Team A's ascent
+    // Three golden diagnostic pivot beacons along Team A's ascent (aligned above-left for generous clearance off rising curve!)
     for (const pv of SYSTEMATIC_PIVOTS) {
       const pReach = ease((mTip - pv.month) / 0.35);
       if (pReach <= 0.005) continue;
@@ -163,9 +163,10 @@ function sameAlgoDifferentFate(g: Stage, b: Clock) {
         glow: 10,
       });
       g.dot(sx, sy, 4.5, P.white, pReach, false, 6);
-      safeText(g, pv.label, sx + 12, sy - 34, 20, 'gloss', {
+      safeText(g, pv.label, sx - 16, sy - 30, 20, 'gloss', {
         color: P.gold,
         a: pReach * 0.92,
+        align: 'right',
       });
     }
 
@@ -304,7 +305,7 @@ function sameAlgoDifferentFate(g: Stage, b: Clock) {
     }
 
     // Crisp vertical golden pointer rising into clean upper-left breathing space (zero overlap with pivot #1!)
-    const callY = FATE_AX.py(67);
+    const callY = FATE_AX.py(75);
     g.line([lx, ly - lr - 8, lx, callY + 24], P.gold, 2.0, tVet * 0.78, false, false, true, 6);
     safeText(g, 'Day 1 · 起点可判死胡同', lx, callY, 22, 'anchor', {
       color: P.gold,
