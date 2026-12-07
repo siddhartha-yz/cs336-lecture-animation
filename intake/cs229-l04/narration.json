@@ -2,7 +2,7 @@
   {
     "id": "l04_01_lecture_roadmap",
     "sub": "",
-    "tts": "欢迎回到斯坦福 CS229 第四讲。前面两讲我们已经分别建立了线性回归与逻辑回归，并且看到了高斯噪声和伯努利分布各自对应的概率解释。今天我们沿着三条紧密相连的主线推进：首先简要剖析经典的感知机算法，接着深入拆解指数族分布与广义线性模型，把过去零散的模型收归同一座数学大厦，最后把这套机器推广到多分类场景，完整推导 Softmax 回归与交叉熵损失。",
+    "tts": "Welcome back to Stanford CS229, Lecture 4. Over the past two lectures, we built least squares linear regression and logistic regression, seeing how Gaussian noise leads to ordinary least squares while a Bernoulli model underlies binary classification. Today, we will weave three connected threads together. First, we take a brief look at the classic perceptron learning algorithm, mostly for its historical significance and crisp geometric intuition. Second, the centerpiece of this lecture is the exponential family of probability distributions and generalized linear models, uniting our earlier models inside a single mathematical framework. Finally, we extend this machinery to multi-class classification through softmax regression and cross-entropy loss.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -11,7 +11,7 @@
   {
     "id": "l04_02_sigmoid_to_step",
     "sub": "",
-    "tts": "先从感知机切入。回想逻辑回归里的 Sigmoid 函数，它把整条从负无穷到正无穷的实数轴平滑压缩到 0 和 1 之间，用来表示事件发生的概率，在 z 等于 0 处恰好取 0.5，z 趋向负无穷时趋近 0，趋向正无穷时趋近 1。感知机则把它改造成一个干脆利落的硬阈值阶跃函数：令 g of z 在 z 大于等于 0 时严格输出 1，在 z 小于 0 时严格输出 0。你可以把感知机看成 Sigmoid 函数的硬切换版本。",
+    "tts": "Let us begin with the perceptron algorithm. Recall that logistic regression uses the smooth sigmoid function, g of z equals 1 over 1 plus e to the minus z, which squeezes the entire real line from minus infinity to plus infinity between 0 and 1 to represent a probability. At z equals 0, g of z equals 0.5, tending toward 0 as z goes to minus infinity and toward 1 as z goes to plus infinity. The perceptron modifies logistic regression to force exact 0 or 1 outputs using a hard threshold step function, where g of z equals 1 if z is at least 0, and 0 if z is negative.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -20,7 +20,7 @@
   {
     "id": "l04_03_perceptron_update_rule",
     "sub": "",
-    "tts": "把硬阈值阶跃函数套在线性得分上，感知机的假设函数依然写作 h theta of x 等于 g of theta 转置 x。输入 x 进来后，只要内积 theta 转置 x 大于等于 0 就输出 1，小于 0 就输出 0。神奇的是，感知机的参数更新式写成 theta j 更新为 theta j 加上 alpha 乘以括号 y 上标 i 减去 h theta of x 上标 i 再乘以 x j 上标 i。它表面上和线性回归、逻辑回归长得一模一样，只是 h theta of x 各自的含义截然不同。",
+    "tts": "You can view that step function as the hard version of the sigmoid. Applying it to our linear score gives the perceptron hypothesis h theta of x equals g of theta transpose x, which outputs 1 whenever theta transpose x is at least 0 and 0 whenever it is negative. Compare that with logistic regression, where h theta of x equals 1 over 1 plus e to the minus theta transpose x. Remarkably, the perceptron updates theta j to theta j plus alpha times y i minus h theta of x i, times x i j. On the surface it looks identical to linear and logistic regression, though h theta of x means something completely different.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -29,7 +29,7 @@
   {
     "id": "l04_04_three_error_cases",
     "sub": "",
-    "tts": "为了看清感知机究竟在做什么，我们把括号里那个标量差值拆开。真实标签 y 上标 i 只取 0 或 1，预测值 h theta of x 上标 i 也只取 0 或 1，所以这个差值只有三种可能。只要模型已经判对了，差值就是 0，参数纹丝不动。如果真值是 1 而模型误判成 0，差值等于正 1，参数向量直接加上 alpha 倍的 x 上标 i。反过来，如果真值是 0 却误判成 1，差值等于负 1，参数向量就减去 alpha 倍的 x 上标 i。",
+    "tts": "To see what the perceptron does at every step, inspect the scalar difference inside the parentheses, y i minus h theta of x i. Because the ground truth y i is 0 or 1, and our hard prediction h theta of x i is also strictly 0 or 1, this difference takes only three values. If the algorithm already classified the example right, the difference is 0 and theta stays fixed. If the true label y i is 1 yet the model predicted 0, the difference is plus 1, so we add alpha times x i to theta. If y i is 0 yet it predicted 1, we subtract alpha times x i.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -38,7 +38,7 @@
   {
     "id": "l04_05_hyperplane_and_normal",
     "sub": "",
-    "tts": "把这套代数放进二维或三维特征空间里，几何画面瞬间鲜活起来。假设平面上散落着两类样本：方框代表正类 1，圆圈代表负类 0。当前参数 theta 定义了一条直线或超平面 theta 转置 x 等于 0，上方半空间满足 theta 转置 x 大于 0，下方半空间满足 theta 转置 x 小于 0。按照线性代数里内积为零即正交的几何事实，参数向量 theta 本身恰好严格垂直于这条决策边界，也就是指向正类一侧的法向量。",
+    "tts": "Now move that algebra into geometry, where the perceptron springs to life. Picture an input space containing two classes, boxes for class 1 and circles for class 0. At any moment, our learned parameter vector theta defines a linear decision boundary, the line or hyperplane where theta transpose x equals 0. Every point on one side satisfies theta transpose x greater than 0, predicted as class 1, while every point on the opposite side satisfies theta transpose x less than 0, predicted as class 0. Because every vector along the boundary has zero inner product with theta, theta itself stands strictly perpendicular, or normal, to the boundary, pointing straight into the positive half-space.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -47,7 +47,7 @@
   {
     "id": "l04_06_vector_addition_rotation",
     "sub": "",
-    "tts": "现在采用逐条样本的在线学习方式，迎面来了一个新的方框样本 x，不幸落在决策边界下方而被误判为 0。既然真值是 1、预测是 0，算法立即执行向量加法，把旧法向量 theta 加上一小步 alpha 倍的 x，得到新向量 theta prime。几何上把一个向量加到另一个向量上，会把 theta 向 x 的方向扳近，使它们夹角变小、点积由负转正。于是垂直于法向量的整条超平面顺势旋转跨过这个错分方框，把它稳稳收进正类一侧。",
+    "tts": "Suppose the perceptron learns online, one example at a time, and a new box x arrives with true label 1, falling below the current boundary and getting misclassified as 0. Since y i minus h theta of x i equals plus 1, the algorithm performs vector addition, adding a small step alpha times x to the old normal vector theta to obtain theta prime. Geometrically, adding a component of x pulls theta closer toward x, shrinking the angle between them so their dot product swings from negative to positive. Because the separating hyperplane stays normal to theta prime, the boundary pivots right across x, sweeping the misclassified box cleanly into the positive class.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -56,7 +56,7 @@
   {
     "id": "l04_07_perceptron_nonseparable_question",
     "sub": "",
-    "tts": "这套点积直觉非常朴素：对正类样本我们希望 theta 与 x 同向，让夹角小于 90 度、内积为正，对负类样本则希望内积为负，每错分一条就加减一次 alpha x 把法向量掰过去。如果数据本身可以用一条直线分开，超平面会在有限步内稳稳停住。但现在请停下来想一想，如果平面上摆着像异或那样对角交错、根本不存在任何直线能分开两类的样本，这套在线更新规则最终会自己停下来吗？",
+    "tts": "The dot-product intuition here is remarkably direct. Whenever y equals 1, we want theta aligned with x so their angle stays under 90 degrees and their dot product is positive. Whenever y equals 0, we want them pointing away so their dot product is negative. Adding or subtracting alpha times x is the simplest way to nudge one vector toward or away from another, and on linearly separable data the boundary settles down cleanly. Now pause and think for a moment. If boxes and circles sit on alternating diagonals like XOR, where no single straight line can separate them, will this online perceptron rule stop updating on its own?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -65,7 +65,7 @@
   {
     "id": "l04_08_minsky_xor_and_annealing",
     "sub": "",
-    "tts": "答案是不会自动收敛。20 世纪五六十年代，人们一度把感知机视为模拟大脑单个神经元的雏形，但 Marvin Minsky 撰文指出了它的硬伤：面对像异或那样线性不可分的简单分布，世上不存在任何单条直线能把两类分开，无论迭代多久，超平面都会在错分样本之间反复摇摆。因此课堂上提到，线性不可分时何时停训纯属工程设计选择，常见做法是每来一条新样本就逐步衰减学习率 alpha，直到参数变化微乎其微为止。",
+    "tts": "The answer is no, it will never converge on its own. Back in the 1950s and 1960s, researchers famously argued that the perceptron was a rough model for how individual neurons in the brain work. Then Marvin Minsky published a landmark paper showing its sharp limitation. For an alternating pattern like XOR, no separating straight line exists at all, so no matter how long you train, the perceptron can never classify every example right and will oscillate forever. As noted in lecture, when data are not linearly separable, stopping is purely a design choice, and a common tactic is to anneal, or steadily decrease, the learning rate alpha at every step until theta barely moves.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -74,7 +74,7 @@
   {
     "id": "l04_09_why_not_in_practice",
     "sub": "",
-    "tts": "这也是感知机在现代实战中很少直接使用的原因。除了线性不可分的局限之外，它虽然给人清晰的超平面几何直觉，却很难赋予预测结果有意义的统计概率解释，也无法从极大似然估计推导出来。相比之下，逻辑回归就像感知机的平滑概率版本。我们之所以研究感知机，既是为了梳理历史脉络，也是因为它结构极简，后面分析学习理论时还会把它请回来当作绝佳的理论切入点。",
+    "tts": "That directly addresses a question raised in class about why the perceptron is rarely used in modern practice. Beyond the linear-separability barrier, although the perceptron gives a crisp geometric feel for a rotating hyperplane and looks cosmetically identical to logistic and linear regression, it is a fundamentally different kind of algorithm. In particular, it is difficult to give its hard zero-or-one outputs a meaningful probabilistic interpretation, or to derive the perceptron as maximum likelihood estimation. Logistic regression acts as the smooth, probabilistic counterpart of the perceptron. Still, we study it for its historical roots, its homework insights, and its value as a clean starting point when we analyze learning theory later.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -83,7 +83,7 @@
   {
     "id": "l04_10_mystery_of_shared_updates",
     "sub": "",
-    "tts": "离开感知机之前，留心刚才那个令人着迷的线索。线性回归、逻辑回归与感知机，更新规则长得几乎如出一辙。而且线性回归背后藏着高斯分布假设，逻辑回归背后藏着伯努利分布假设。两种截然不同的概率分布，经过极大似然推导之后竟然撞出同样工整的梯度形式，而 Sigmoid 函数的真正来历也一直悬而未决。为了揭开背后的统一结构，我们正式进入指数族分布。",
+    "tts": "Before moving on from the perceptron, linger on the remarkable pattern sitting right in front of us. Linear regression, logistic regression, and the perceptron all share the exact same update skeleton, theta j plus alpha times y i minus h theta of x i, times x i j. Earlier, we traced linear regression back to Gaussian noise and logistic regression to Bernoulli labels, yet we pulled the sigmoid function almost out of thin air just because it squashes real numbers between zero and one. Two completely different distributions yielded the same tidy gradient form, while the sigmoid's true origin stayed hidden. To uncover the unified theory behind all of this, let us enter the exponential family.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -92,7 +92,7 @@
   {
     "id": "l04_11_exp_family_master_form",
     "sub": "",
-    "tts": "所谓指数族，并不是某一个单独的概率分布，而是一整类数学性质极其优美的概率分布家族。只要一个分布的概率密度函数，或者在离散情形下的概率质量函数，可以改写成 p of y 分号 eta 等于 b of y 乘以 exp 括号 eta 转置 T of y 减去 a of eta，我们就说它属于指数族。这里故意把数据随机变量记作 y 而不是 x，因为等会儿构造广义线性模型时，指数族专门用来刻画监督学习里的输出目标 y。",
+    "tts": "An exponential family is not a single distribution, but a broad, mathematically elegant class of probability distributions, following the classic presentation of Michael Jordan and McCullagh and Nelder. We say a class belongs to the exponential family if its probability density function for continuous data, or probability mass function for discrete data, can be written as p of y parameterized by eta equals b of y times the exponential of eta transpose T of y minus a of eta. Notice we deliberately write the data variable as y rather than x. That is because shortly, in generalized linear models, exponential families will model the supervised output y, while input features x join the stage afterward.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -101,7 +101,7 @@
   {
     "id": "l04_12_four_building_blocks",
     "sub": "",
-    "tts": "乍一看这条公式有点唬人，拆成四个分工严明的构件就豁然开朗。第一，eta 叫作自然参数，它控制分布的形状。第二，T of y 叫作充分统计量，它纯粹是 y 的函数，绝不含 eta，而且今天以及本课程几乎全部实例里，T of y 就直接等于 y 本身。第三，b of y 叫作基础测度，同样只能依赖 y 而不能出现 eta。第四，a of eta 叫作对数配分函数，只能依赖自然参数 eta 与常数，绝不能掺杂任何 y。",
+    "tts": "At first sight that formula looks intimidating, so let us break it into four distinct building blocks. First, eta is the natural parameter, which selects a specific distribution within the family. Second, T of y is the sufficient statistic, a term from classical statistics, though you need zero extra background because for every example today, and nearly everywhere in this class, T of y is simply y itself. Crucially, T of y must depend purely on y, never on eta. Third, b of y is the base measure, also depending solely on y with no eta. Fourth, a of eta is the log partition function, depending strictly on eta and constants, with zero y inside.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -110,7 +110,7 @@
   {
     "id": "l04_13_log_partition_normalizer",
     "sub": "",
-    "tts": "理解最后一项为何叫作对数配分函数，只要把指数里的负号拉到分母就一目了然。原式完全等价于分子 b of y 乘以 exp 括号 eta 转置 T of y，除以分母 exp 括号 a of eta。作为一个合法的概率分布，对所有 y 积分或求和必须严格等于 1，所以分母 exp of a of eta 扮演的正是归一化常数，在统计学与物理学中统称配分函数。对这个归一化常数取自然对数，剩下的恰好就是 a of eta。",
+    "tts": "To see why a of eta is called the log partition function, pull minus a of eta out of the exponent and move it to the denominator. Our master form becomes b of y times the exponential of eta transpose T of y, divided by the exponential of positive a of eta. For this to define a valid probability distribution, integrating or summing over all y must equal 1. Consequently, the denominator e to the a of eta serves as the normalizing constant scaling the curve so total probability equals 1. In statistics and physics, that normalizing constant is the partition function, and taking its natural logarithm yields a of eta.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -119,7 +119,7 @@
   {
     "id": "l04_14_shape_matching_and_families",
     "sub": "",
-    "tts": "再核对一下各构件的维度约定。在多数基础例子里 y 和 eta 都是标量，但在 Softmax 多分类等情形中 eta 可以是向量，此时 T of y 必须和 eta 维度一致，保证内积 eta 转置 T of y 仍是标量，而 b of y 与 a of eta 永远是标量。只要固定好 T、a、b 这三个函数，就锁死了一整个分布家族，随手拨动自然参数 eta 就能遍历族里所有成员。证明某个分布属于指数族的套路也很直接：写出原分布表达式，做几步代数变形，再逐项模式匹配。",
+    "tts": "Let us also verify the dimensions and see how one template generates whole families, answering a key classroom question. In most basic examples, both y and eta are scalars, though in settings like softmax or an unknown-variance Gaussian, eta becomes a vector. Whenever eta is a vector, T of y must match its exact dimension so the inner product eta transpose T of y remains a scalar, while b of y and a of eta are always scalars. Fixing a specific trio of functions T, a, and b defines one complete family, and sweeping eta moves across every member inside it. To prove a distribution belongs here, you write its usual density, massage the algebra, and pattern match.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -128,7 +128,7 @@
   {
     "id": "l04_15_bernoulli_if_else_pmf",
     "sub": "",
-    "tts": "立刻拿第一个经典主角来练手：建模二值数据的伯努利分布。这里输出 y 只能取 0 或 1，大家最熟悉的常规参数是事件发生的概率 phi，也就是 y 等于 1 的概率为 phi，y 等于 0 的概率为 1 减 phi。把这两种情形合写成一条紧致公式，就是 p of y 分号 phi 等于 phi 的 y 次方乘以 1 减 phi 的 1 减 y 次方。课堂上把这个技巧形象地比喻成数学里的编程 if else：y 取 1 时后半项归 1 留下 phi，y 取 0 时前半项归 1 留下 1 减 phi。",
+    "tts": "Let us test that recipe on our first classic example, the Bernoulli distribution for binary outcomes where y is 0 or 1. Its familiar parameter phi is the probability of the event occurring, so p of y equals 1 is phi and p of y equals 0 is 1 minus phi. We pack both branches into one compact probability mass function, p of y parameterized by phi equals phi to the y times 1 minus phi to the 1 minus y. In lecture, we call this trick a programmatic if-else in mathematics. When y is 1, the second factor becomes 1 leaving phi, and when y is 0, the first becomes 1 leaving 1 minus phi.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -137,7 +137,7 @@
   {
     "id": "l04_16_bernoulli_exp_log_massage",
     "sub": "",
-    "tts": "现在我们的目标是把这条乘积式揉成指数族的标准形态。遇到连乘幂次时，最趁手的代数工具就是在最外层同时套上 exp 和 log，两者互为反函数，数值分毫不差。套上去以后，幂次乘法立刻拆成对数加法，得到 exp 括号 y 乘以 log phi 加上 1 减 y 乘以 log 括号 1 减 phi。把含 y 的两项合并提取公因式，就整理出 exp 括号 log of phi 除以 1 减 phi 再乘以 y，加上 log 括号 1 减 phi。",
+    "tts": "Our goal is to massage phi to the y times 1 minus phi to the 1 minus y into the exponential family template. Whenever a distribution appears as a product of powers, the go-to maneuver is wrapping the whole expression inside an exponential and a natural logarithm. Since exp and log cancel identically, the value stays unchanged, while products inside the log split into sums and exponents drop out front. That gives the exponential of y log phi plus 1 minus y times log of 1 minus phi. Collecting the terms multiplying y yields the exponential of log of phi over 1 minus phi, times y, plus log of 1 minus phi.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -146,7 +146,7 @@
   {
     "id": "l04_17_bernoulli_pattern_match",
     "sub": "",
-    "tts": "把整理好的伯努利表达式和指数族母公式上下对齐，模式匹配瞬间完成。指数外面没有额外的 y 函数，所以基础测度 b of y 等于 1。乘在系数旁边的充分统计量 T of y 正好就是 y。那个乘在 y 前面的系数，自然就是我们的自然参数 eta 等于 log of phi 除以 1 减 phi，也就是统计学里赫赫有名的对数几率。而剩下的尾巴加上 log of 1 减 phi，对照母公式里的减 a of eta，对应着 a of eta 等于负 log of 1 减 phi。",
+    "tts": "Stack our rewritten Bernoulli formula above the exponential family template, b of y times the exponential of eta transpose T of y minus a of eta, and pattern match every slot. No extra function of y sits outside the exponential, so the base measure b of y is simply 1. Multiplying the parameter inside the exponent is y itself, verifying that the sufficient statistic T of y equals y. That coefficient multiplying y is our natural parameter, eta equals log of phi over 1 minus phi, the classic log-odds ratio. Finally, the trailing plus log of 1 minus phi matches minus a of eta, giving a of eta equals minus log of 1 minus phi.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -155,7 +155,7 @@
   {
     "id": "l04_18_sigmoid_emerges_from_bernoulli",
     "sub": "",
-    "tts": "屏住呼吸看下一步。我们刚刚从常规参数 phi 出发，算出了自然参数 eta 等于 log of phi 除以 1 减 phi。现在把这个关系式反过来，把 phi 解成 eta 的显式函数：两边取指数得 e 的 eta 次方等于 phi 除以 1 减 phi，移项合并立刻得出 phi 等于 1 除以 1 加 e 的负 eta 次方。看一眼屏幕中央那条曲线，这竟然就是逻辑回归里的 Sigmoid 函数。它绝非巧合，而是伯努利分布天生刻在指数族里的数学指纹。",
+    "tts": "Watch what happens on the very next line of algebra. Pattern matching handed us the forward map from the familiar Bernoulli probability phi to the natural parameter eta, namely eta equals log of phi over 1 minus phi. Now invert that equation to solve for phi in terms of eta. Exponentiate both sides to get e to the eta equals phi over 1 minus phi, multiply across by 1 minus phi, gather the phi terms, and divide. Out pops phi equals 1 over 1 plus e to the minus eta. Look at that graceful S-shaped curve. It is the exact sigmoid from logistic regression, emerging straight out of Bernoulli by no accident.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -164,7 +164,7 @@
   {
     "id": "l04_19_bernoulli_log_partition",
     "sub": "",
-    "tts": "别忘了指数族还有一条铁规矩：对数配分函数 a of eta 必须纯由自然参数 eta 表达，不能残留常规参数 phi。于是我们把刚解出来的 phi 等于 1 除以 1 加 e 的负 eta 次方，直接代回负 log of 1 减 phi。括号里的 1 减 phi 通分后化简为 1 除以 1 加 e 的 eta 次方，再取负对数，负号与倒数正好抵消，最终落定为极其干净的 a of eta 等于 log 括号 1 加 e 的 eta 次方。至此，伯努利分布归入指数族的证明严丝合缝。",
+    "tts": "One strict rule remains to finish the Bernoulli proof. The log partition function a of eta must depend purely on eta, with zero leftover phi. Pattern matching gave a of eta equals minus log of 1 minus phi. Substitute our inverted formula, phi equals 1 over 1 plus e to the minus eta, directly into that expression. Inside the logarithm, 1 minus 1 over 1 plus e to the minus eta simplifies to e to the minus eta over 1 plus e to the minus eta, or 1 over 1 plus e to the eta. Taking the negative logarithm cancels the reciprocal, yielding a of eta equals log of 1 plus e to the eta.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -173,7 +173,7 @@
   {
     "id": "l04_20_canonical_vs_natural_bridge",
     "sub": "",
-    "tts": "回顾刚才走完的这套标准动作，它其实是一套放之四海而皆准的翻译流水线：先用大家熟悉的常规参数写出分布，再通过代数变形把与 y 耦合的线性项分离出来读出自然参数 eta，接着反解出常规参数与 eta 的双向映射，最后把对数配分函数彻底改写成纯 eta 的函数。掌握了这套心法，现在我们马上用同一套流水线来检验第二个主角：高斯分布。",
+    "tts": "Pause to appreciate the reusable pipeline we just walked through, because it applies across every member of the exponential family. We always begin with the everyday parameters we know well, such as phi for Bernoulli or mu for Gaussian, which in lecture we call the canonical parameters. Next, we perform algebraic massaging to isolate the linear coupling with T of y and read off the link connecting the canonical parameter to the natural parameter eta. Then we invert that map from eta back to the canonical parameter and substitute it so a of eta depends solely on eta. With that blueprint firmly in hand, let us run the exact same check on our second cornerstone, the Gaussian.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -182,7 +182,7 @@
   {
     "id": "l04_21_gaussian_fixed_variance_setup",
     "sub": "",
-    "tts": "高斯分布原本有均值 mu 与方差 sigma 平方两个参数。不过回想上一讲从高斯噪声推导线性回归时，方差 sigma 平方作为常数因子，丝毫不影响极大似然求出的最优参数 theta 与假设函数 h theta of x。为了推导轻盈简洁，课堂上和课程笔记都先考虑固定方差的高斯分布，并直接取 sigma 平方等于 1。于是从常规参数 mu 出发，高斯概率密度写作 1 除以根号下 2 派，乘以 exp 括号负二分之一乘以 y 减 mu 的平方。",
+    "tts": "A general Gaussian distribution has two parameters, its mean mu and its variance sigma squared. Remember from our previous lecture on linear regression, however, that when we derived ordinary least squares from Gaussian noise via maximum likelihood, sigma squared canceled out and had zero effect on our optimal weights theta or hypothesis h theta of x. Because we may choose any constant positive variance without changing the resulting linear regression model, we simplify our derivation by fixing sigma squared equal to 1. Starting from the familiar canonical parameter mu, this unit-variance Gaussian probability density is 1 over root 2 pi, times the exponential of minus one half times y minus mu squared.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -191,7 +191,7 @@
   {
     "id": "l04_22_gaussian_square_expansion",
     "sub": "",
-    "tts": "把指数括号里的完全平方展开，没有任何花哨技巧，完全是初等代数：负二分之一乘以 y 减 mu 的平方等于负二分之一 y 平方，加上 mu 乘以 y，再减去二分之一 mu 平方。利用同底数幂相加等于乘积的性质，把纯含 y 的那一项抽到前面和常数因子合并，于是整条密度函数立刻分解成两部分：前面是 1 除以根号下 2 派乘以 e 的负二分之一 y 平方次方，后面是 exp 括号 mu 乘以 y 减去二分之一 mu 平方。",
+    "tts": "Now massage this fixed-variance Gaussian density into the exponential family template. Since an outer exponential is already present, no exp-log trick is needed, just clean elementary algebra. Expand the square inside the exponent so minus one half times y minus mu squared becomes minus one half y squared, plus mu times y, minus one half mu squared. Next, use the basic rule that the exponential of a sum equals the product of exponentials to factor the pure y squared piece out beside 1 over root 2 pi. The Gaussian density splits cleanly into 1 over root 2 pi times e to the minus y squared over 2, times the exponential of mu y minus one half mu squared.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -200,7 +200,7 @@
   {
     "id": "l04_23_gaussian_pattern_match",
     "sub": "",
-    "tts": "再次与指数族母公式逐位比对，结果干脆利落到令人愉悦。前面的纯 y 因子就是基础测度 b of y 等于 1 除以根号下 2 派乘以 e 的负二分之一 y 平方次方，里面完全不含 eta。充分统计量 T of y 照旧是 y。而自然参数 eta 居然直接就等于均值 mu，连任何非线性变形都不需要。至于对数配分函数 a of eta，原本是二分之一 mu 平方，把 mu 替换成 eta，直接就是一条简洁的抛物线二分之一 eta 平方。",
+    "tts": "Align that factored Gaussian density with b of y times the exponential of eta transpose T of y minus a of eta, and every slot snaps into place. The leading factor 1 over root 2 pi times e to the minus y squared over 2 depends purely on y and constants, with zero eta, making it our base measure b of y. Inside the exponential, the sufficient statistic T of y is again just y. Multiplying y is mu, revealing that for a fixed-variance Gaussian, the natural parameter eta equals mu directly, an identity map needing no inversion. Finally, subtracting one half mu squared gives the quadratic log partition function a of eta equals one half eta squared.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -209,7 +209,7 @@
   {
     "id": "l04_24_bernoulli_gaussian_comparison",
     "sub": "",
-    "tts": "把伯努利与固定方差高斯并排刻在同一张对照表上，同构之美一目了然：两者共享同一母公式与 T of y 等于 y，只靠基础测度 b、自然参数映射与对数配分函数 a 区分彼此。课堂上还有同学追问，当高斯方差 sigma 平方同样未知时该如何处理。答案是它依然属于指数族，只不过自然参数 eta 不再是标量，而是依赖 mu 与 sigma 的二维向量，或者借助带离散度参数的广义指数族记法一并容纳。",
+    "tts": "Set our Bernoulli and fixed-variance Gaussian proofs side by side in one comparison table, and their shared architecture jumps off the page. Both wear the same master template with T of y equals y, differing only in b of y, the natural parameter map, and a of eta. Right here in lecture, a student asked what happens when the Gaussian variance sigma squared is unknown rather than fixed. It still belongs to the exponential family, except eta becomes a two-dimensional vector eta 1 and eta 2 mapping from both mu and sigma, or in the lecture notes' broader form, one introduces a dispersion parameter tau with c of tau equals sigma squared.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -218,7 +218,7 @@
   {
     "id": "l04_25_exp_family_zoo_prism",
     "sub": "",
-    "tts": "放眼望去，指数族母公式就像一块棱镜，把一整片概率分布宇宙折射得井井有条。建模连续实数用高斯，二值结果用伯努利，非负整数计数用泊松分布。如果数据是正实数，比如物体体积或事件等待时间，就用伽马分布或指数分布。这里要特别提醒，指数分布只是指数族里的一个具体成员，两个名字相近但绝不是同一概念。此外，刻画概率本身分布的贝塔分布与狄利克雷分布，以及稍后压轴的多项分布，全部归属于这个大家族。",
+    "tts": "Zoom out from Bernoulli and Gaussian, and the exponential family acts like an optical prism organizing classical probability theory. Continuous real data use the Gaussian, binary zero-one outcomes use the Bernoulli, and non-negative integer counts such as hourly visitors use the Poisson distribution. Continuous positive real numbers, like an object's volume or the waiting time until a future event, use the Gamma or the exponential distribution. Watch out for one subtle naming trap flagged in class. The exponential distribution happens to be one member of the exponential family, yet the two are not the same thing. Completing the prism are Beta and Dirichlet for distributions over probabilities in Bayesian statistics, alongside the multinomial for multi-class outcomes.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -227,7 +227,7 @@
   {
     "id": "l04_26_mle_concavity_nll_convexity",
     "sub": "",
-    "tts": "费这么大力气把五花八门的分布统统塞进指数族，绝不只是为了记号整齐，而是因为它白送我们几项极强的数学红利。第一条红利直击优化命门：只要分布写成自然参数 eta 的指数族形式，对它做极大似然估计恒为凹优化问题。等价地，把对数似然取负号变成损失函数，也就是负对数似然 NLL，它关于 eta 恒为凸函数。换言之，不管挑哪一种指数族成员，最小化负对数似然都绝不会陷入虚假局部极小值。",
+    "tts": "We went to all this work to cast familiar distributions into one exponential family template because it hands us extraordinary mathematical guarantees for free. The first property strikes straight at optimization. Whenever an exponential family is parameterized by its natural parameter eta, maximum likelihood estimation with respect to eta is guaranteed to be a concave optimization problem. Equivalently, flipping the sign of the log-likelihood defines the cost function called the negative log-likelihood, or NLL. Rather than maximizing log-likelihood, we minimize the negative log-likelihood, and that NLL objective is guaranteed to be convex in eta. Whichever exponential family member you choose, your optimizer never gets trapped in spurious local minima.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -236,7 +236,7 @@
   {
     "id": "l04_27_log_partition_moments_question",
     "sub": "",
-    "tts": "除了全局凸性之外，指数族还藏着一把计算数字特征的万能钥匙。在常规概率论里，想求一个分布的期望均值或者方差，往往要对着复杂的密度函数老老实实算无穷积分或级数求和。但在指数族里，归一化的全部秘密都浓缩进了对数配分函数 a of eta。停下来猜一下，我们能否完全绕开繁琐的积分运算，单靠对 a of eta 做某种更轻松的微积分操作，就直接读出分布的期望均值与方差呢？",
+    "tts": "Global convexity is already a tremendous gift, yet the exponential family conceals a second, equally magical shortcut inside the log partition function a of eta. In an ordinary probability course, finding a distribution's mean, the expected value of y, or its variance usually requires setting up and evaluating a messy infinite integral or sum over every possible value of y. Inside an exponential family, however, the entire normalization structure lives compressed inside a of eta. Pause and guess for a second. Can we skip integration altogether and read off both the exact mean and the exact variance directly from a of eta using a much easier calculus operation?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -245,7 +245,7 @@
   {
     "id": "l04_28_derivatives_of_log_partition",
     "sub": "",
-    "tts": "没错，只需做微分，完全不用做积分。对数配分函数 a of eta 关于 eta 的一阶导数，精确等于分布的均值 E of y，而它的二阶导数，精确等于分布的方差 Var of y。拿刚才两个例子当场验算：高斯分布的 a of eta 是二分之一 eta 平方，求一次导得 eta 也就是均值 mu，再求一次导得 1 正好是固定方差。伯努利分布的 a of eta 是 log 括号 1 加 e 的 eta 次方，求一次导得 Sigmoid 也就是 phi，再求一次导恰好是 phi 乘以 1 减 phi。",
+    "tts": "Yes, you simply differentiate instead of integrating, a far easier operation. The first derivative of a of eta with respect to eta equals the exact mean, E of y given eta. The second derivative equals the exact variance of y given eta, two classic identities you prove with hints on Problem Set 1. Verify both right now. For the unit-variance Gaussian, a of eta is one half eta squared, so one derivative gives eta, which is mu, and a second derivative gives 1, our fixed variance. For Bernoulli, a of eta is log of 1 plus e to the eta, whose first derivative is phi and second derivative is phi times 1 minus phi.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -254,7 +254,7 @@
   {
     "id": "l04_29_hessian_and_convexity_proof",
     "sub": "",
-    "tts": "再补上课堂问答里最精彩的一笔。面对自然参数 eta 升级为高维向量的情形，比如多元高斯或多项分布，这条求导规律同样稳稳成立：一阶导数升级为梯度向量 nabla eta a of eta，对应充分统计量的期望向量，而二阶导数升级为 Hessian 矩阵，精确等于充分统计量的协方差矩阵。由于任何协方差矩阵必然半正定，a of eta 的 Hessian 处处半正定，这一下子就从底层证明了 a of eta 与负对数似然必然是凸函数。",
+    "tts": "A sharp classroom question immediately pushes this calculus shortcut into higher dimensions, asking what happens when eta is a vector instead of a scalar, as in a multivariate Gaussian or multinomial distribution. The exact same rule scales cleanly. The first derivative becomes the gradient vector nabla eta of a of eta, equaling the expected value of the sufficient statistic T of y. The second derivative becomes the Hessian matrix of a of eta, equaling the covariance matrix of T of y. Since every covariance matrix is positive semi-definite, the Hessian is positive semi-definite everywhere, proving from first principles why a of eta and the negative log-likelihood are convex.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -263,7 +263,7 @@
   {
     "id": "l04_30_from_y_alone_to_inputs_x",
     "sub": "",
-    "tts": "留心一下到现在为止的舞台上少了哪位老朋友。整整两段关于指数族的推演里，我们始终只和输出随机变量 y 以及自然参数 eta 打交道，输入特征 x 压根还没登台亮相。一旦我们把输入特征 x 用一个线性模型接入自然参数 eta，指数族就瞬间获得了在特征空间里做监督学习预测的超能力。这套把指数族与线性模型合二为一的通用配方，就是大名鼎鼎的广义线性模型，简称 GLM。",
+    "tts": "Take a quick glance across the blackboard and notice which familiar symbol has stayed completely off stage so far. Throughout our entire exploration of exponential families, we talked exclusively about the output random variable y and the natural parameter eta, never once writing down an input feature vector x. Everything transforms the instant we extend exponential families to include covariates, or input features x, by wiring a linear model straight into the natural parameter eta. Pairing whichever exponential family fits your output y with a linear model in x produces a remarkably versatile family of supervised learning algorithms known as Generalized Linear Models, or GLMs.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -272,7 +272,7 @@
   {
     "id": "l04_31_glm_store_visitors_motivation",
     "sub": "",
-    "tts": "先看一个教材开篇举出的真实建模需求。假如你经营一家商店或网站，想根据促销活动、广告投放、天气与星期几等特征 x，预测某个小时内到店的顾客人数或者网页访问量 y。因为访客人数是非负整数计数，你心里很清楚泊松分布是最贴切的概率模型。问题在于，光知道 y 服从泊松分布，还不足以写出假设函数 h theta of x 与训练更新规则。我们需要一套标准化工厂，能把任意指数族成员一键组装成监督学习算法。",
+    "tts": "Picture the concrete scenario that opens Chapter 3 of the lecture notes. Suppose you want to predict y, the number of customers arriving at your store or page views hitting your website in any given hour, from features x like store promotions, recent advertising, weather, and day of the week. Because visitor counts are non-negative integers, you immediately recognize the Poisson distribution as the right probabilistic model for y. Yet knowing y is Poisson does not automatically hand you a hypothesis function h theta of x or a training rule for its weights. We need a principled, universal recipe that turns any exponential family distribution directly into a supervised learning algorithm.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -281,7 +281,7 @@
   {
     "id": "l04_32_three_glm_assumptions",
     "sub": "",
-    "tts": "广义线性模型的全部构造，仅仅建立在三条简洁的假设与设计选择之上。第一条，给定输入 x 与参数 theta，条件输出 y 服从某个自然参数为 eta 的指数族分布。第二条，在测试阶段给定新特征 x，我们规定假设函数 h theta of x 的预测输出，等于充分统计量 T of y 的条件期望，在常见 T of y 等于 y 的情形下也就是条件均值 E of y 给定 x。第三条则是纯粹的设计选择：令自然参数 eta 与输入特征 x 成线性关系，即 eta 等于 theta 转置 x。",
+    "tts": "Generalized Linear Models provide that recipe through just three assumptions and design choices. First, given input x and parameters theta, the conditional distribution of y given x belongs to an exponential family with natural parameter eta. Second, at test time, given a new x, we predict the expected value of T of y given x. Since T of y equals y in nearly all examples, our hypothesis outputs h theta of x equals E of y given x and theta, matching linear and logistic regression because for binary y, 0 times p of 0 plus 1 times p of 1 is the mean. Third, as a design choice, we link eta linearly via eta equals theta transpose x.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -290,7 +290,7 @@
   {
     "id": "l04_33_three_parameter_spaces",
     "sub": "",
-    "tts": "初学者第一次见 GLM 最容易被满黑板的参数绕晕，课堂上特意把三层参数空间彻底划清界限。最左层是模型参数 theta，它属于线性模型，也是整个训练过程中唯一被梯度下降优化学习的变量。线性内积 theta 转置 x 的输出送到中间层，成为自然参数 eta，注意 eta 是函数算出来的输出，并非直接学习的对象。最右层则是各分布大家熟悉的常规参数，比如伯努利的 phi、高斯的 mu、泊松的 lambda，它们由 eta 通过映射函数算得。",
+    "tts": "Seeing GLMs for the first time can feel confusing because the word parameter gets reused across three distinct layers. Let us separate those three spaces cleanly, just as sketched on the board. On the far left sit the model parameters theta in R n, where n depends solely on the dimension of your input features x. Crucially, theta is the only variable we optimize with gradient descent. Passing x through theta transpose x outputs the middle layer, the natural parameter eta, which is a function output rather than a directly learned variable. On the far right sit the canonical parameters, phi for Bernoulli, mu and sigma squared for Gaussian, and lambda for Poisson.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -299,7 +299,7 @@
   {
     "id": "l04_34_response_and_link_functions",
     "sub": "",
-    "tts": "把中间层与最右层之间的双向桥梁起上正式学名。将自然参数 eta 映射到分布均值 mu 的函数 g of eta 等于 E of T of y 分号 eta，称为规范响应函数，而且我们已经知道它恰好等于对数配分函数的梯度 nabla eta a of eta。反过来，从均值 mu 倒推回自然参数 eta 的逆函数 g 逆，称为规范连接函数。教材脚注顺带提示，不少统计学专著会把这两个符号记法互换，但在机器学习与本课程里我们始终保持这套统一约定。",
+    "tts": "Let us attach official names to the two-way bridge linking the natural parameter eta in the middle to the distribution's mean mu on the right. The forward map g of eta equals E of T of y parameterized by eta is called the canonical response function. Thanks to our exponential family derivative theorem, g of eta is identically the gradient of the log partition function, nabla eta of a of eta. Going backward from mu to recover eta, the inverse map g inverse is called the canonical link function. One footnote from the lecture notes cautions that many statistics texts swap g and g inverse, whereas CS229 keeps g as the response function.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -308,7 +308,7 @@
   {
     "id": "l04_35_deriving_ols_from_glm",
     "sub": "",
-    "tts": "立刻开动这台 GLM 统一机器，看看普通最小二乘线性回归怎样只需四步就能自然掉落出来。任务目标是连续实数 y，于是按第一条假设选用固定方差的高斯分布。按第二条假设，假设函数 h theta of x 等于条件期望 E of y 给定 x，对于高斯分布它就是均值 mu。前面我们证明过高斯分布里 mu 直接等于自然参数 eta。最后代入第三条设计选择 eta 等于 theta 转置 x，立刻得出 h theta of x 等于 theta 转置 x，其规范响应函数正是恒等映射。",
+    "tts": "Now fire up the GLM engine and watch ordinary least squares linear regression drop out in four clean equalities. Here the response variable y is a continuous real number, so by Assumption 1 we pick the Gaussian family with mean mu and fixed variance sigma squared to model y given x. By Assumption 2, our hypothesis h theta of x equals the conditional expectation E of y given x and theta. Since y given x is Gaussian with mean mu, that expectation is simply mu. From our earlier Gaussian exponential family proof, mu equals eta. Finally, Assumption 3 sets eta equal to theta transpose x, giving h theta of x equals theta transpose x, an identity response.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -317,7 +317,7 @@
   {
     "id": "l04_36_deriving_logistic_from_glm",
     "sub": "",
-    "tts": "再把机器里的分布槽位换成伯努利，对付二分类 0 和 1 的任务。沿用完全相同的四步推演：由假设二，h theta of x 等于条件期望 E of y 给定 x，对于伯努利分布正是概率参数 phi。由我们在指数族一节推导的反向映射，phi 精确等于 1 除以 1 加 e 的负 eta 次方。再代入假设三 eta 等于 theta 转置 x，最终自然涌现 h theta of x 等于 1 除以 1 加 e 的负 theta 转置 x 次方。上一讲仿佛凭空变出来的 Sigmoid 函数，此刻水落石出。",
+    "tts": "Keep the entire GLM engine untouched and swap only the distribution slot from Gaussian to Bernoulli for binary classification where y is 0 or 1. Run the exact same four equalities. By Assumption 2, h theta of x equals E of y given x and theta, which for Bernoulli is its probability phi. From our Bernoulli exponential family proof, inverting eta equals log of phi over 1 minus phi gave phi equals 1 over 1 plus e to the minus eta. Substituting Assumption 3, eta equals theta transpose x, delivers h theta of x equals 1 over 1 plus e to the minus theta transpose x. The sigmoid pops out naturally as the Bernoulli canonical response.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -326,7 +326,7 @@
   {
     "id": "l04_37_glm_training_universal_rule",
     "sub": "",
-    "tts": "更令人拍案叫绝的惊喜发生在训练阶段。对任何一座 GLM 做参数学习，本质都是最大化对数似然，把自然参数替换为 theta 转置 x 后对模型参数 theta 做梯度上升。乍看似乎每换一种分布都要重新算一遍冗长偏导，但奇迹出现了：无论你选的是高斯、伯努利还是泊松分布，求导化简后统统归结为同一条更新式，也就是 theta j 更新为 theta j 加上 alpha 乘以 y 上标 i 减去 h theta of x 上标 i 再乘以 x j 上标 i。换模型只需替换对应的 h theta of x。",
+    "tts": "An equally striking payoff appears at training time. To train any GLM, we run maximum likelihood estimation, reparameterizing eta as theta transpose x and performing gradient ascent on the log probability of y i given x i with respect to theta. At first, you might expect to slog through fresh calculus every time you pick a new exponential family. Instead, we receive a remarkable incidental benefit. Regardless of which distribution you choose, Gaussian, Bernoulli, or Poisson, stochastic gradient ascent collapses to the exact same rule, theta j updated to theta j plus alpha times y i minus h theta of x i, times x i j. Just swap in h theta of x and start learning.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -335,7 +335,7 @@
   {
     "id": "l04_38_batch_gd_and_newton_qa",
     "sub": "",
-    "tts": "课堂问答顺带交代了实战里最关键的两点。第一，把单样本更新对全体训练样本求和就是批量梯度上升，而在工程上训练 GLM 最常用的优化器其实是牛顿法，只要输入特征维数低于几千维，二阶收敛速度远超一阶梯度。第二，有同学疑惑 GLM 到底属于分类还是回归。答案是它既不属于某单一任务，又能通吃所有任务：回归房价选高斯，二分类选伯努利，预测网站访客计数选泊松，任务的数据类型直接告诉你该往 GLM 里装哪种指数族。",
+    "tts": "Two practical classroom questions tie this theory straight to real engineering. The first asked about batch optimization and which optimizer practitioners actually run on GLMs. For batch gradient ascent, you simply sum that update across every training example. In practice, Newton's method is the most common optimizer for GLMs, provided the feature count stays below a few thousand, where second-order curvature makes convergence blazingly fast. The second question asked whether GLMs belong to classification or regression. That depends entirely on your task. Predicting house prices picks a Gaussian, binary labels pick a Bernoulli, and website visitor counts pick a Poisson. Your data type selects the distribution, and the GLM supplies the algorithm.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -344,7 +344,7 @@
   {
     "id": "l04_39_visualizing_glm_regression_3d",
     "sub": "",
-    "tts": "为了把 GLM 的统计假设真正刻进直觉里，我们把黑板上的数据生成过程立成三维舞台。先看高斯回归：平面上斜躺着一条由 theta 转置 x 决定的直线，它同时扮演自然参数 eta 与高斯均值 mu。沿着每一个输入位置 x，都有一座单位方差的三维高斯钟形密度垂直耸立在直线正上方。我们假定训练集里的散点，正是分别从各自位置上的高斯钟形里随机采样落下的。训练 GLM 做极大似然，就是只看着这些散点，反推哪条斜线最可能生成它们。",
+    "tts": "To anchor these GLM assumptions vividly in intuition, visualize the generative story in three dimensions, starting with regression. Picture a one-dimensional input x along the horizontal axis, noting x can be multi-dimensional in general. Some true theta defines a linear slope theta transpose x, which sets eta, and for a Gaussian GLM, eta equals the mean mu. Above every location x along that line, imagine a unit-variance Gaussian bell curve standing vertically, centered right at mu equals theta transpose x. Our assumption says each observed label y was sampled from the bell curve at its x. Maximum likelihood works backward from those scattered points to recover the theta most likely to generate them.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -353,7 +353,7 @@
   {
     "id": "l04_40_visualizing_glm_classification_3d",
     "sub": "",
-    "tts": "再把同一套生成视角切到伯努利分类。输入特征 x 先经线性函数算出自然参数 eta 等于 theta 转置 x，紧接着把这条直线送进 Sigmoid 曲线映射成概率 phi：在 eta 等于 0 的交点处高度正好是 0.5，向右趋近 1，向左趋近 0。于是每一个位置 x 都对应一枚偏心程度不同的伯努利硬币，正面朝上的概率就是该处 Sigmoid 曲线的高度。训练集里的 0 和 1 散点就是抛掷这些硬币采出的样本，逻辑回归的极大似然正是倒推最可能生成这批标签的 theta。",
+    "tts": "Now play that same generative movie for binary classification. Along the horizontal feature axis x, our linear model again produces eta equals theta transpose x. This time, instead of treating eta directly as a Gaussian mean, we push every eta through the sigmoid 1 over 1 plus e to the minus eta to obtain phi. Where eta crosses 0, the sigmoid sits at height 0.5, climbing smoothly toward 1 on the right and falling toward 0 on the left. Every location x therefore holds a local Bernoulli coin whose probability of landing 1 equals that sigmoid height, and our 0 and 1 labels are sampled from those coins. Logistic regression works backward to recover theta.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -362,7 +362,7 @@
   {
     "id": "l04_41_multiclass_problem_setup",
     "sub": "",
-    "tts": "现在我们把舞台推向今天最后一座高峰：多分类问题与 Softmax 回归。现实中的分类任务远不止是非题，比如把电子邮件分进垃圾邮件、个人邮件和工作邮件三类，或者像课堂白板上那样，在二维特征平面 x 1 与 x 2 里区分三角形、正方形和圆形三种点云。这里用 3 个类别纯粹为了肉眼直观可视化，同一套数学架构完全能够无缝扩展到成百上千个类别。",
+    "tts": "Now let us enter the final major theme of today's lecture, multi-class classification and softmax regression. Practical tasks often involve more than two categories. Rather than sorting emails merely into spam or not-spam, we might classify them into three groups, spam, personal mail, and work-related mail. Or picture our blackboard setup in a two-dimensional feature plane x 1 and x 2, populated by three shape clusters, circles, squares, and triangles. Given labeled training points, we want to learn a model that takes any new point in input space and predicts which of the k classes it belongs to. Three classes are easy to visualize, while the exact same framework scales to thousands.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -371,7 +371,7 @@
   {
     "id": "l04_42_one_hot_and_multinomial",
     "sub": "",
-    "tts": "当离散输出 y 可以取 1 到 k 共 k 个类别时，我们需要两种紧致的数学表示。在标签侧，常用一个 k 维独热向量来编码类别：向量里只有真实类别对应的那个位置填 1，其余 k 减 1 个位置全填 0，比如三角、圆、方框各自独占一位。在概率分布侧，k 个互斥离散结果天然由多项分布建模，它由 k 个非负概率 phi 1 到 phi k 刻画，并且满足总和严格等于 1 的归一化约束。",
+    "tts": "For a discrete response y taking any one of k mutually exclusive values from 1 through k, we use two complementary representations. On the label side, we encode each class as a k-dimensional one-hot vector of zeros and ones. Each entry corresponds to one class, triangle, circle, or square, filled with zeros except for a single 1 in the true class slot. On the probability side, a distribution over k discrete outcomes is a multinomial distribution, specified by k nonnegative probabilities phi 1 through phi k summing to 1. Our task is to design a parameterized model mapping an input x in R n to a valid probability vector obeying this constraint.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -380,7 +380,7 @@
   {
     "id": "l04_43_per_class_parameters_matrix",
     "sub": "",
-    "tts": "接下来设计给每个类别打分的参数化模型。在二分类逻辑回归里，我们只需要一组参数向量 theta，靠正负号就能一刀切成两半。推到 k 类多分类的 Softmax 回归，自然思路是为每一个类别都配备自己专属的参数向量 theta c，维度和输入特征 x 相同，共 k 组向量。把这 k 根列向量并排拼在一起，就构成了一张 n 乘 k 的参数矩阵。输入样本 x 进来时，同时和所有 k 组参数做内积，算出 k 个线性得分。",
+    "tts": "Let us see how to parameterize a multi-class classifier cleanly across all k categories. In binary logistic regression, one parameter vector theta in R n sufficed to separate yes from no. Softmax regression generalizes logistic regression by assigning each class its own parameter vector theta c in R n. In our three-shape example, we keep one vector for triangles, one for circles, and one for squares, giving k vectors in general. Optionally, we stack those k columns side by side into an n by k parameter matrix. Whenever a new input x arrives, taking its dot product with each vector produces k linear scores, theta 1 transpose x through theta k transpose x.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -389,7 +389,7 @@
   {
     "id": "l04_44_class_halfplanes_voronoi",
     "sub": "",
-    "tts": "看看这三组参数在二维特征平面里画出的几何格局。三角形参数向量定义了一条分界线 theta 三角转置 x 等于 0，左侧为正、右侧为负。正方形与圆形也各自在平面上划出自己的零等高线和正半平面。对于平面上任意一个测试点 x，哪一类的内积得分 theta c 转置 x 最高，该点就归属于哪一类。于是三类线性得分之间的两两交界线，把整张特征平面无缝切割成三块发光的多边形决策区域，犹如几何里的泰森多边形划分。",
+    "tts": "Look at the crisp geometry these three parameter vectors carve across the x 1, x 2 plane. The triangle vector defines a line where theta triangle transpose x equals 0, giving positive scores on the triangle side and negative scores across the line. Likewise, the square vector draws its own line theta square transpose x equals 0, positive across the squares, while the circle vector draws a third boundary positive across the circles. For any test point x in the plane, whichever class achieves the highest dot product theta c transpose x wins the prediction. The pairwise lines where competing scores tie partition the entire plane into k glowing linear decision regions, like a Voronoi diagram.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -398,7 +398,7 @@
   {
     "id": "l04_45_two_issues_with_raw_logits",
     "sub": "",
-    "tts": "现在往模型里送进一个新样本点 x，计算它在三类上的线性内积得分 t 1、t 2、t 3，比如正方形得分是正数，三角形是负数，圆形接近零。这组未经处理的实数得分所处的空间，在机器学习中称为 logit 空间。这些原始 logits 显然无法直接充当类别概率，原因有两条显而易见的硬伤：第一，内积取值横跨负无穷到正无穷，完全可能出现负数或大于 1 的数，第二，它们的总和也毫无理由恰好等于 1。",
+    "tts": "Drop a test point x into the plane, say inside the square region, and compute its three linear scores t 1, t 2, and t 3, equal to theta c transpose x for each class. Here the square score theta square transpose x comes out positive, while triangle is negative and circle sits near zero. This raw real vector t is called the logits, and its space is called logit space. We might wish these scores served directly as class probabilities phi 1 through phi k, yet two clear obstacles intervene. First, dot products span minus infinity to plus infinity rather than 0 to 1. Second, their entries need not sum to 1.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -407,7 +407,7 @@
   {
     "id": "l04_46_exp_and_normalize_softmax",
     "sub": "",
-    "tts": "Softmax 函数用极其干脆的两步操作一次性扫清这两大障碍。第一步取指数，把每个得分变成 exp of theta c 转置 x，无论原来是正是负，指数化之后全部变成严格大于 0 的正数，且原本大的得分差距被进一步拉开。第二步做归一化，把每一项正数除以全部 k 项指数的总和。这样得到的向量 phi 1 到 phi k，每个分量严格落在 0 和 1 之间，总和恒等于 1。于是假设函数输出的不再是单个标量，而是落在三维概率单纯形上的完整类别分布 p hat。",
+    "tts": "The softmax function clears both obstacles in two crisp steps. First, we exponentiate every logit, replacing theta c transpose x with the exponential of theta c transpose x, making even negative scores strictly positive while widening the top score's lead. Second, we normalize by dividing each exponentiated score by the sum of all k exponentiated scores across triangle, square, and circle. Every resulting entry phi i now lies strictly between 0 and 1, and all k heights sum to 1. Notice a key shift from earlier models. Rather than outputting a single scalar, our hypothesis outputs a complete probability distribution p hat of y given x across all k classes on the probability simplex.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -416,7 +416,7 @@
   {
     "id": "l04_47_multinomial_as_exp_family",
     "sub": "",
-    "tts": "刚才走的是课堂白板上直观的 logits 变换路线，而课程笔记还揭示了另一条同样深刻的来路：多项分布本身正是广义线性模型的指数族成员。因为 k 个概率之和为 1，第 k 类概率 phi k 自动等于 1 减去前 k 减 1 项之和。只需构造 k 减 1 维指示充分统计量 T of y，令第 i 位在 y 等于 i 时取 1，基础测度 b of y 等于 1，便能整理出自然参数 eta i 等于 log of phi i 除以 phi k，并顺手约定 eta k 等于 0。反解自然参数，立刻得到完全相同的 Softmax 分式，对数配分函数则是 log 括号 1 加上前 k 减 1 项 e 的 eta j 次方之和。",
+    "tts": "That logits pipeline is the direct whiteboard path, while the classic CS229 notes also derive softmax as a GLM using the multinomial exponential family. Because k probabilities sum to 1, phi k equals 1 minus the sum of phi 1 through phi k minus 1. Define a k minus 1 dimensional indicator statistic T of y with entry i equal to 1 when y equals i and 0 otherwise, plus base measure b of y equals 1. Pattern matching gives natural parameters eta i equals log of phi i over phi k, with convention eta k equals 0, and log partition a of eta equals log of 1 plus the sum of e to the eta j.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -425,7 +425,7 @@
   {
     "id": "l04_48_softmax_overparam_question",
     "sub": "",
-    "tts": "把两条推导摆在一起，你会立刻发现一个微妙差异：课堂白板和对称写法用了 k 组参数向量 theta 1 到 theta k，而多项分布 GLM 只引入了 k 减 1 组独立参数向量并把 theta k 钉死为零向量。请仔细观察 Softmax 分式里分子和分母的指数项，如果我们同时把所有 k 组参数 theta 1 到 theta k 统统减去同一个任意向量 c，预测出来的类别概率分布究竟会不会发生改变呢？",
+    "tts": "Hold those two derivations side by side and spot an intriguing mismatch in parameter count. Our symmetric whiteboard and Section 2.3 formulation introduces k full parameter vectors, theta 1 through theta k. By contrast, the multinomial GLM derivation needs only k minus 1 independent vectors, pinning the last vector theta k identically to zero. Look closely at the softmax fraction, with the exponential of theta i transpose x in the numerator and the sum of exponentials of theta j transpose x in the denominator. If we shift every single one of those k parameter vectors theta 1 through theta k by subtracting the exact same arbitrary vector c, will the predicted class probabilities change at all?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -434,7 +434,7 @@
   {
     "id": "l04_49_shift_invariance_and_theta_k_zero",
     "sub": "",
-    "tts": "答案是丝毫不会改变。把每个 theta i 替换成 theta i 减 c，指数项立刻拆出公因子 e 的负 c 转置 x 次方，分子和分母里的每一项都带着完全相同的公因子，上下一约分就消得干干净净。这种平移不变性说明对称的 k 组参数存在冗余自由度：只要挑 c 等于 theta k，就能把第 k 组参数无损清零，精准回到 GLM 的 k 减 1 组参数化。更妙的是取 k 等于 2 且令 theta 2 为零，Softmax 立刻退化成 1 除以 1 加 e 的负 theta 1 转置 x 次方，严丝合缝变回二分类逻辑回归。",
+    "tts": "They do not change at all. Replace every theta i with theta i minus c, and by exponent laws, every term in both numerator and denominator pulls out the identical positive factor e to the minus c transpose x. That common factor cancels top and bottom, leaving every probability phi i invariant. Shift invariance shows the symmetric k-vector model merely carries one redundant vector of freedom. Setting c equal to theta k zeros out the k-th vector with zero loss of expressiveness, recovering the k minus 1 GLM form. Setting k equals 2 with theta 2 zero reduces softmax directly to 1 over 1 plus e to the minus theta 1 transpose x, logistic regression.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -443,7 +443,7 @@
   {
     "id": "l04_50_dual_views_converge",
     "sub": "",
-    "tts": "到此为止，两条看似独立的思想河流彻底合流。正如课堂上所指出的，无论你是从广义线性模型的多项分布出发，按三条公理和 k 减 1 组自然参数一路严密推导，还是从几何半平面出发，把 k 组原始 logits 经指数化与归一化送上概率单纯形，最终落地的数学方程完全一模一样。模型架构既已就位，接下来只剩最后一环：怎样衡量预测分布的好坏，并用梯度下降把参数训练出来。",
+    "tts": "Both lines of reasoning have now converged onto one exact mathematical identity. As emphasized in lecture, whether you travel the formal GLM route through the multinomial exponential family with k minus 1 natural parameters, which can get a bit messy on a whiteboard, or you walk the direct non-GLM pipeline from per-class half-planes through logit space, exponentiation, and normalization onto the probability simplex, you arrive at the exact same equations and predictions. Better still, the direct pipeline hands us a super clean information-theoretic view of training. With the softmax hypothesis built, our final task is to score how well the predicted distribution matches the true label and derive the exact gradient for learning.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -452,7 +452,7 @@
   {
     "id": "l04_51_true_vs_predicted_distribution",
     "sub": "",
-    "tts": "把视角切到概率单纯形上，同时摆出两条离散概率分布。第一条是模型刚算出来的预测分布 p hat of y 给定 x，它在三角、正方形、圆形三根柱子上各有高低，三根柱子总高度为 1。第二条是真实标签代表的分布 p of y：假如这个样本的真实身份是三角形，那么对应的独热向量就可以看成一个极度尖锐的概率分布，在三角形位置稳稳立着高度为 1 的柱子，在其余所有类别上严格为 0。训练的目标非常直白，就是推动预测分布 p hat 尽量贴近真实分布 p。",
+    "tts": "Place two discrete probability distributions side by side over circle, triangle, and square, and view them simultaneously as two points on the probability simplex. The first is our predicted distribution p hat of y given x, spreading nonnegative probabilities across the three bars so their heights sum to 1. The second is the ground-truth distribution p of y. Suppose this training point is a triangle. Its one-hot label vector acts directly as a sharp probability distribution placing mass 1 over triangle and mass 0 on every other class. Our training goal is completely intuitive. We adjust theta to reshape p hat until it matches the true target distribution p.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -461,7 +461,7 @@
   {
     "id": "l04_52_cross_entropy_definition",
     "sub": "",
-    "tts": "在信息论与机器学习中，度量真实分布 p 与预测分布 p hat 之间差异的标准尺子叫作交叉熵。它的定义式非常规整：遍历所有类别 c，把真实概率 p of c 乘以预测概率对数 log p hat of c 累加起来，最后在整体前面加上一个负号。因为预测概率 p hat 介于 0 和 1 之间，对数恒为负或零，添上负号后交叉熵总是非负的。预测分布越贴合真实分布，交叉熵就越小，完全吻合时触底归零。",
+    "tts": "Technically, the standard objective for pulling a predicted distribution p hat toward a target p is to minimize the cross-entropy between p and p hat. Its formula is crisp and transparent. Sum over every class c in circle, triangle, and square the product p of c times the logarithm of p hat of c, and place a minus sign out front. Since every predicted probability p hat of c lies between 0 and 1, its logarithm is negative or zero, so the leading minus sign guarantees cross-entropy is always nonnegative. As p hat approaches p, the loss drops smoothly toward zero, while assigning tiny probability to the true class sends the penalty soaring.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -470,7 +470,7 @@
   {
     "id": "l04_53_one_hot_collapse_to_nll",
     "sub": "",
-    "tts": "把真实独热分布代进交叉熵求和式，奇迹再度发生。因为独热向量只在真实类别 y 那一项等于 1，其余 k 减 1 项全部乘以 0 瞬间蒸发，整条求和式干脆地坍缩为单一项：负 log p hat of 真实类 y，展开就是负 log 括号分子 exp of theta y 转置 x 除以分母所有类别的指数和。仔细看这条式子，它竟然与单条样本的负对数似然分毫不差。最小化交叉熵，在数学上完全等价于最大化多项分布的对数似然。",
+    "tts": "Now plug our one-hot ground-truth distribution p of y into that cross-entropy sum and watch it collapse immediately. Since p of c equals 1 solely for the true class, say triangle, and 0 for every other class, all k minus 1 wrong terms vanish. The entire sum boils down to one surviving term, minus log p hat of the true class y. Expanding p hat with softmax gives minus log of the exponential of theta y transpose x, divided by the sum over all j of the exponential of theta j transpose x. Comparing with Equation 2.12 in the notes, collapsed cross-entropy is literally the single-example negative log-likelihood, proving cross-entropy and maximum likelihood are identical.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -479,7 +479,7 @@
   {
     "id": "l04_54_dataset_nll_objective",
     "sub": "",
-    "tts": "把这条单样本交叉熵损失模块化记作 l ce of logits 与标签 y，再对训练集里全部 m 条样本累加，就得到了 Softmax 回归的全局训练目标函数 l of theta。在 PyTorch 与 JAX 等现代深度学习框架中，把原始 logits 直接映射成负对数概率的这整步操作，正是大家耳熟能详的交叉熵损失函数。而且承袭自指数族的优良基因，这个全局损失函数关于所有参数 theta 依然是凸函数，毫无局部极小陷阱。",
+    "tts": "Following Equations 2.13 through 2.15 of the lecture notes, we can modularize that single-example expression as the cross-entropy loss mapping a logit vector t in R k and a true class label y to a nonnegative real number. Summing this loss across all m training examples gives the full training objective L of theta, the negative log-likelihood of the entire dataset. One terminology footnote from the notes is helpful here. Some authors call the function acting on probabilities phi cross-entropy loss and call this logits-taking form softmax-cross-entropy loss. Crucially, inheriting the exponential family's guarantee, this global objective L of theta is convex in all parameters theta, completely free of spurious local minima.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -488,7 +488,7 @@
   {
     "id": "l04_55_clean_logit_gradient",
     "sub": "",
-    "tts": "更令人惊叹的是，对这条看似套着对数、分式和求和的交叉熵损失求偏导，结果却简洁得不可思议。只需动用基础微积分对第 i 个 logit t i 求导，对数分子导数给出指示函数，对数分母求和导数恰好还原出 Softmax 概率 phi i，合并后直接得到 phi i 减去指示函数 1 括号 y 等于 i。写成紧凑的向量形式，就是预测概率向量 phi 减去真实独热基向量 e y。对正确类，导数小于等于 0 推高其得分，对错误类，导数大于 0 压低其得分。",
+    "tts": "Although cross-entropy nests a logarithm around a ratio of sums of exponentials, differentiating it with respect to the logits gives an astonishingly tidy answer. Differentiating the single-example loss with respect to the i-th logit t i, the numerator t y gives minus the indicator that y equals i, while the log-sum-exp denominator differentiates straight into the softmax probability phi i. Combining them yields Equation 2.16, partial loss over partial t i equals phi i minus the indicator that y equals i. In compact vectorized form, which returns for neural networks in Chapter 7, the gradient with respect to the full logit vector t is simply phi minus e y, where e y is the y-th basis vector.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -497,7 +497,7 @@
   {
     "id": "l04_56_chain_rule_theta_gradient",
     "sub": "",
-    "tts": "既然对 logit t i 的偏导已经如此通透，再顺着链式法则走一步就能直达模型参数 theta i。因为 t i 等于 theta i 转置 x，它对 theta i 的梯度正好就是输入特征向量 x。两项相乘立刻得出单样本参数梯度：括号 phi i 减去指示函数 1 括号 y 等于 i 再乘以 x。对全部 m 条训练样本求和，就拿到了完整的批量梯度向量，直接交由批量或随机梯度下降迭代更新，便能稳步最小化全局交叉熵损失。",
+    "tts": "Armed with that clean logit gradient, one step of the chain rule delivers the gradient for every class parameter vector theta i. Since each logit is the linear inner product t i equals theta i transpose x, the partial derivative of t i with respect to theta i is simply the input vector x itself. Multiplying those two derivatives yields Equation 2.18 for one example, the gradient with respect to theta i equals phi i minus the indicator that y equals i, multiplied by x. Summing over all m training examples gives Equation 2.19, the exact batch gradient with respect to theta i, ready for batch or stochastic gradient descent to minimize L of theta.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -506,7 +506,7 @@
   {
     "id": "l04_57_softmax_gd_in_action",
     "sub": "",
-    "tts": "让这套梯度下降规则在双联舞台上实时跑起来。每读入一条标注为三角形的样本，如果模型还给圆形和正方形分了不小的概率，梯度下降就会把 theta 三角往 x 的方向拉近，同时把 theta 圆和 theta 方从 x 的方向推开。左边二维平面里，三条发光决策边界顺滑旋转，逐步把三角、方框与圆圈各自圈进专属领地。右边三维概率单纯形上，预测概率光点沿着陡降轨迹直奔三角形顶点，交叉熵曲线同步平滑落底。",
+    "tts": "Watch this gradient descent rule act simultaneously in feature space and on the probability simplex. Suppose a triangle example enters while our model still assigns noticeable probability to squares and circles. For the true triangle class, phi triangle minus 1 is negative, so a gradient descent step adds a positive multiple of x to theta triangle, rotating its half-plane toward that point. For squares and circles, phi c minus 0 is positive, so gradient descent subtracts a multiple of x from theta square and theta circle, pushing their boundaries away. On the left, the glowing decision regions pivot around each cluster. On the right, the predicted dot glides to the triangle vertex as loss drops.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -515,7 +515,7 @@
   {
     "id": "l04_58_universal_update_echo",
     "sub": "",
-    "tts": "此刻退后一步，把今天走过的四座模型更新公式一字排开：感知机、高斯最小二乘、伯努利逻辑回归，以及刚刚收官的多项分布 Softmax 回归。把减梯度里的负号收进括号，你会震撼地发现四条更新式共享着同一句数学灵魂：参数增量永远正比于真实目标减去模型预测再乘以输入特征 x。开场那个看似巧合的表面相似，经由指数族与广义线性模型的洗礼，终于化作了严密统一的定理回响。",
+    "tts": "Pause and stack all four update laws from this lecture one beneath another, the perceptron, Gaussian least squares, Bernoulli logistic regression, and multinomial softmax regression. Pull the minus sign from gradient descent inside the parentheses of softmax, flipping phi i minus the indicator into the indicator minus phi i. Instantly, every single one of those four rules rings with the same mathematical echo. Each parameter vector moves in proportion to the true target minus the model's prediction, multiplied by x. That striking resemblance, which looked like a cosmetic coincidence at the start of class, is now revealed as deep structural unity flowing directly from exponential families and generalized linear models.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -524,7 +524,7 @@
   {
     "id": "l04_59_unified_glm_atlas",
     "sub": "",
-    "tts": "让我们把整座广义线性模型大一统蓝图再凝视一遍。面对任何监督学习任务，先看目标变量 y 的数据形态：连续实数配高斯得最小二乘，二值标签配伯努利得逻辑回归，非负计数配泊松得泊松回归，k 类离散标签配多项分布得 Softmax 回归。然后统一令自然参数 eta 等于 theta 转置 x，用对数配分函数的导数读出规范响应函数作为预测，不仅天生保证负对数似然凸优化，更坐拥同一套优雅的梯度更新法则。",
+    "tts": "Take one final panoramic look at the complete Generalized Linear Model architecture we built today. Faced with almost any supervised learning task, you begin by inspecting the nature of your output variable y. Continuous real values choose the Gaussian and give ordinary least squares. Binary zero-one labels choose the Bernoulli and give logistic regression. Non-negative counts choose the Poisson for visitor modeling. And k-way discrete categories choose the multinomial and give softmax regression. Across every branch, you link features linearly via eta equals theta transpose x, read off the canonical response function directly as nabla a of eta, enjoy globally convex negative log-likelihood optimization, and train with one unified gradient rule.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -533,7 +533,7 @@
   {
     "id": "l04_60_discriminative_to_generative_bridge",
     "sub": "",
-    "tts": "回顾从线性回归、逻辑回归到广义线性模型与 Softmax 的全部旅程，它们都有一个共同的建模哲学：始终直接对给定输入时的条件分布 p of y 给定 x 建模，或者直接学习从输入到标签的决策边界，这类方法统称为判别式学习算法。下一讲我们将彻底调转视角，先分别刻画每一类数据自身长什么样，也就是建模 p of x 给定 y 与先验 p of y，再借贝叶斯定理反推类别概率，开启生成式学习算法的崭新篇章。",
+    "tts": "Looking back across linear regression, logistic regression, GLMs, and softmax, every algorithm we have studied shares one guiding philosophy. Each directly models the conditional probability p of y given x, or directly learns a decision boundary mapping input space X straight to labels. Methods in this paradigm are called discriminative learning algorithms. In the next lecture, we flip that viewpoint completely upside down. Rather than finding a line dividing two classes, such as elephants and dogs, we build a separate model of what each class looks like by learning p of x given y and class priors p of y, then apply Bayes' rule for the posterior, opening generative learning algorithms.",
     "emotion": "E5",
     "kind": "prose",
     "N": 1,
