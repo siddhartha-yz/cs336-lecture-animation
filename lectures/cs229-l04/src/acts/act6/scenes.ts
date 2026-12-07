@@ -2,7 +2,8 @@
 // Cross-Entropy Loss, One-Hot Collapse to NLL, Clean Logit Gradient (phi - e_y),
 // Chain Rule Parameter Gradient, Flagship 2D Voronoi <-> 3D Probability Simplex Softmax GD,
 // Universal Update Echo, 3D GLM Prism Atlas & Discriminative -> Generative Bridge.
-// 100% Refined 3B1B Cinema v3 (VISUAL_CONSTITUTION_v3 compliant, zero hard bans).
+// 100% True 3Blue1Brown v4 Pure-English Standard (VISUAL_CONSTITUTION_v4 compliant):
+// ZERO on-screen CJK, ZERO breatheCam/idle oscillation, ZERO PPT clutter, 0-jitter locked 2D camera.
 import {Clock, Stage, clamp, ease, mix, type Point} from '../../stage';
 import {
   drawAxes3D,
@@ -17,8 +18,6 @@ import {
 import {texWithGloss} from '../../instruments';
 import {
   SAFE,
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
   drawAxes2D,
@@ -57,7 +56,7 @@ const CLASS_COLORS: readonly [string, string, string] = [P.cyan, P.purple, P.gre
 const CLASS_COLORS_ALT: readonly [string, string, string] = [P.blue, P.magenta, P.lightCyan];
 
 // ---------------------------------------------------------------------------
-// Shared Refined 3B1B Cinema v3 Geometric Primitives for Act 6
+// Shared True 3B1B v4 Geometric Primitives for Act 6
 // ---------------------------------------------------------------------------
 
 /** Crisp vector class glyph: 0 = cyan triangle, 1 = purple square, 2 = green circle. */
@@ -155,7 +154,7 @@ function drawCurveFill(
  * Luminous 3D Probability Simplex Delta^2 in R^3 (first-octant perspective):
  * Draws recessed coordinate axes, translucent equilateral simplex surface,
  * optional 3 Voronoi decision sub-regions, barycentric grid lines, glowing vertices,
- * and clean outward-offset LaTeX vertex annotations.
+ * smooth continuous vertex highlighting (zero threshold jumps), and outward LaTeX labels.
  */
 function drawProbabilitySimplex3D(
   g: Stage,
@@ -165,6 +164,7 @@ function drawProbabilitySimplex3D(
     voronoiAlpha = 0.24,
     gridAlpha = 0.28,
     highlightVertex = -1 as -1 | ClassIdx,
+    highlightAmount = 1,
     vertexLabelSize = 26,
     showAxes = true,
     main = true,
@@ -173,6 +173,7 @@ function drawProbabilitySimplex3D(
     voronoiAlpha?: number;
     gridAlpha?: number;
     highlightVertex?: -1 | ClassIdx;
+    highlightAmount?: number;
     vertexLabelSize?: number;
     showAxes?: boolean;
     main?: boolean;
@@ -180,7 +181,6 @@ function drawProbabilitySimplex3D(
 ): void {
   if (a <= 0) return;
 
-  // 1. Recessed coordinate axes from (0,0,0) behind the simplex (ending cleanly at vertices)
   if (showAxes) {
     drawAxes3D(g, cam, {
       xRange: [0, 1.03],
@@ -201,7 +201,6 @@ function drawProbabilitySimplex3D(
   const p2 = cam.project(SIMPLEX_V2);
   if (!p0.visible || !p1.visible || !p2.visible) return;
 
-  // 2. Translucent glowing simplex face + optional 3 Voronoi argmax sub-regions
   const cMid = cam.project([1 / 3, 1 / 3, 1 / 3]);
   const m01 = cam.project([0.5, 0.5, 0]);
   const m12 = cam.project([0, 0.5, 0.5]);
@@ -217,7 +216,6 @@ function drawProbabilitySimplex3D(
   );
 
   if (voronoiAlpha > 0 && cMid.visible && m01.visible && m12.visible && m20.visible) {
-    // Sub-region 0 (Triangle wins: p0 >= p1, p0 >= p2)
     g.poly(
       [
         [p0.x, p0.y],
@@ -227,7 +225,6 @@ function drawProbabilitySimplex3D(
       ],
       {fill: P.cyan, fillAlpha: voronoiAlpha, a, main: false},
     );
-    // Sub-region 1 (Square wins)
     g.poly(
       [
         [p1.x, p1.y],
@@ -237,7 +234,6 @@ function drawProbabilitySimplex3D(
       ],
       {fill: P.purple, fillAlpha: voronoiAlpha, a, main: false},
     );
-    // Sub-region 2 (Circle wins)
     g.poly(
       [
         [p2.x, p2.y],
@@ -247,13 +243,11 @@ function drawProbabilitySimplex3D(
       ],
       {fill: P.green, fillAlpha: voronoiAlpha, a, main: false},
     );
-    // Crisp dashed internal Voronoi medians meeting at (1/3, 1/3, 1/3)
     g.line([cMid.x, cMid.y, m01.x, m01.y], P.white, 1.4, a * 0.42, false, false, true);
     g.line([cMid.x, cMid.y, m12.x, m12.y], P.white, 1.4, a * 0.42, false, false, true);
     g.line([cMid.x, cMid.y, m20.x, m20.y], P.white, 1.4, a * 0.42, false, false, true);
   }
 
-  // 3. Subtle barycentric grid lines inside Delta^2
   if (gridAlpha > 0) {
     for (const frac of [0.25, 0.5, 0.75]) {
       const sA = cam.project([frac, 1 - frac, 0]);
@@ -270,7 +264,6 @@ function drawProbabilitySimplex3D(
     }
   }
 
-  // 4. Luminous outer simplex perimeter
   g.poly(
     [
       [p0.x, p0.y],
@@ -280,29 +273,28 @@ function drawProbabilitySimplex3D(
     {line: P.lightCyan, st: 2.8, a: a * 0.94, fillAlpha: 0, glow: 9, main},
   );
 
-  // 5. Glowing vertices & outward-offset LaTeX labels
   const verts: readonly [
     {x: number; y: number},
     ClassIdx,
     string,
-    string,
     readonly [number, number],
   ][] = [
-    [p0, 0, `\\textcolor{${P.cyan}}{e_\\triangle}`, '(1,0,0)', [-44, 24]],
-    [p1, 1, `\\textcolor{${P.purple}}{e_\\square}`, '(0,1,0)', [48, 24]],
-    [p2, 2, `\\textcolor{${P.green}}{e_\\circ}`, '(0,0,1)', [0, -34]],
+    [p0, 0, `\\textcolor{${P.cyan}}{e_\\triangle}`, [-44, 24]],
+    [p1, 1, `\\textcolor{${P.purple}}{e_\\square}`, [48, 24]],
+    [p2, 2, `\\textcolor{${P.green}}{e_\\circ}`, [0, -34]],
   ];
 
-  for (const [vp, cls, texSym, _coord, [ox, oy]] of verts) {
-    const isHi = highlightVertex === cls;
+  const hiAmt = clamp(highlightAmount);
+  for (const [vp, cls, texSym, [ox, oy]] of verts) {
+    const hi = highlightVertex === cls ? hiAmt : 0;
     const col = CLASS_COLORS[cls];
-    drawGlowDot(g, vp.x, vp.y, isHi ? 10 : 7.5, col, {a, glow: isHi ? 18 : 10, main: false});
-    if (isHi) {
-      drawRing(g, vp.x, vp.y, 17, P.gold, {st: 2.6, a: a * 0.92, glow: 12});
+    drawGlowDot(g, vp.x, vp.y, mix(7.5, 10, hi), col, {a, glow: mix(10, 18, hi), main: false});
+    if (hi > 0.01) {
+      drawRing(g, vp.x, vp.y, 17, P.gold, {st: 2.6, a: a * 0.92 * hi, glow: 12});
     }
     const lx = Math.max(SAFE.left + 26, Math.min(SAFE.right - 26, vp.x + ox));
     const ly = Math.max(SAFE.top + 18, Math.min(SAFE.bottom - 24, vp.y + oy));
-    g.tex(texSym, lx, ly, vertexLabelSize, 'formula', {a, glow: isHi ? 8 : 0});
+    g.tex(texSym, lx, ly, vertexLabelSize, 'formula', {a, glow: 8 * hi});
   }
 }
 
@@ -328,9 +320,7 @@ function drawProbBarTrio(
   const centers: [number, number, number] = [0, 0, 0];
   if (a <= 0) return centers;
 
-  // Baseline axis
   g.line([x0 - 22, yBase, x0 + totalW + 22, yBase], P.gloss, 2.2, a * 0.88, false, main);
-  // Optional 1.0 reference dashed line
   if (showRefLine) {
     g.line([x0 - 16, yBase - maxH, x0 + totalW + 16, yBase - maxH], P.axis, 1.3, a * 0.45, false, false, true);
   }
@@ -352,7 +342,6 @@ function drawProbBarTrio(
         main,
       });
     } else {
-      // Zero bar indicator hairline
       g.line([bx + 4, yBase - 2, bx + barW - 4, yBase - 2], CLASS_COLORS[cls], 2.4, a * 0.5, false, false);
     }
     if (showValues) {
@@ -372,17 +361,16 @@ function drawProbBarTrio(
 // ---------------------------------------------------------------------------
 const s51: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
 
   const tSimplex = on(b, 'simplex', 44) * intro;
+  const tOrbit = on(b, 'simplex', 180);
   const tPred = on(b, 'predDist', 48);
-  const tSum = on(b, 'sumOne', 36);
+  const tSum = on(b, 'sumOne', 42);
   const tTrue = on(b, 'focus', 44);
   const tOneHot = on(b, 'oneHot', 48);
   const tPull = on(b, 'pullGoal', 52);
 
   // Left half: Two probability bar charts side-by-side
-  // Chart A: Predicted distribution p_hat(y|x)
   const predX = 110;
   const trueX = 535;
   const yBase = 640;
@@ -390,6 +378,8 @@ const s51: Draw = (g, b) => {
   const barW = 74;
   const gap = 30;
 
+  // Chart A: Predicted distribution p_hat(y|x)
+  const predBaseA = Math.max(intro * 0.3, tPred) * intro;
   if (tPred > 0) {
     drawProbBarTrio(g, PRED_PROBS, predX, yBase, barW, gap, maxH, {
       a: tPred * intro,
@@ -397,27 +387,29 @@ const s51: Draw = (g, b) => {
       glow: 9,
       main: true,
     });
-    texWithGloss(g, '预测分布', `\\textcolor{${P.green}}{\\hat{p}(y \\mid x)}`, predX + 141, 185, 25, {
+    texWithGloss(g, 'Predicted', `\\textcolor{${P.green}}{\\hat{p}(y \\mid x)}`, predX + 141, 185, 25, {
       texSize: 30,
       glossColor: P.gloss,
       a: tPred * intro,
       gap: 14,
     });
-    // Reference 1.0 tick on left
     g.text('1.0', predX - 36, yBase - maxH, 21, 'number', {color: P.gloss, a: tPred * intro * 0.85, align: 'right'});
     g.text('0', predX - 36, yBase, 21, 'number', {color: P.gloss, a: tPred * intro * 0.85, align: 'right'});
+  } else {
+    // Subtle empty baseline silhouette before predDist arrives
+    g.line([predX - 22, yBase, predX + barW * 3 + gap * 2 + 22, yBase], P.axis, 2.0, predBaseA * 0.55, false, true);
   }
 
-  // Sum = 1 gentle brace underneath predicted chart
   if (tSum > 0) {
     g.tex(`\\sum_{c} \\hat{p}(c) = \\textcolor{${P.gold}}{1}`, predX + 141, 742, 27, 'formula', {
-      a: tSum * intro,
+      a: intro,
+      write: tSum,
       glow: 6,
     });
   }
 
   // Chart B: One-hot true distribution p(y)
-  const trueBarsAlpha = Math.max(tTrue * 0.35, tOneHot) * intro;
+  const trueBarsAlpha = Math.max(tTrue * 0.38, tOneHot) * intro;
   if (trueBarsAlpha > 0) {
     drawProbBarTrio(g, ONE_HOT_TRI, trueX, yBase, barW, gap, maxH, {
       a: trueBarsAlpha,
@@ -425,15 +417,16 @@ const s51: Draw = (g, b) => {
       glow: 10,
       main: true,
     });
-    texWithGloss(g, '独热目标', `\\textcolor{${P.cyan}}{p(y)}`, trueX + 141, 185, 25, {
-      texSize: 30,
+    texWithGloss(g, 'One-Hot Target', `\\textcolor{${P.cyan}}{p(y)}`, trueX + 141, 185, 24, {
+      texSize: 29,
       glossColor: P.gloss,
       a: tTrue * intro,
-      gap: 14,
+      gap: 12,
     });
     if (tOneHot > 0) {
       g.tex(`e_\\triangle = (\\textcolor{${P.cyan}}{1},\\,0,\\,0)`, trueX + 141, 742, 27, 'formula', {
-        a: tOneHot * intro,
+        a: intro,
+        write: tOneHot,
         glow: 6,
       });
     }
@@ -442,8 +435,8 @@ const s51: Draw = (g, b) => {
   // Subtle vertical luminous divider separating Bar Stage & 3D Simplex Stage
   g.line([925, 140, 925, 780], P.axis, 1.4, intro * 0.35, false, false, true);
 
-  // Right half: 3D Probability Simplex Delta^2
-  const yaw = 2.34 + 0.08 * Math.sin(b.frame * 0.004);
+  // Right half: 3D Probability Simplex Delta^2 (smooth orbital settle, rock-steady after f=294)
+  const yaw = mix(2.14, 2.38, tOrbit);
   const cam = makeCam3D({
     yaw,
     pitch: 0.44,
@@ -454,20 +447,20 @@ const s51: Draw = (g, b) => {
     target: [0.33, 0.33, 0.33],
   });
 
-  if (tSimplex > 0) {
-    drawProbabilitySimplex3D(g, cam, {
-      a: tSimplex,
-      voronoiAlpha: 0.16,
-      gridAlpha: 0.3,
-      highlightVertex: tOneHot > 0.25 ? 0 : -1,
-      vertexLabelSize: 28,
-      main: true,
-    });
-    g.tex(`\\Delta^2 \\subset \\mathbb{R}^3`, 1410, 148, 30, 'formula', {
-      color: P.lightCyan,
-      a: tSimplex * 0.92,
-    });
-  }
+  const simplexVis = Math.max(intro * 0.4, tSimplex);
+  drawProbabilitySimplex3D(g, cam, {
+    a: simplexVis,
+    voronoiAlpha: 0.16,
+    gridAlpha: 0.3,
+    highlightVertex: 0,
+    highlightAmount: tOneHot,
+    vertexLabelSize: 28,
+    main: true,
+  });
+  g.tex(`\\Delta^2 \\subset \\mathbb{R}^3`, 1410, 148, 30, 'formula', {
+    color: P.lightCyan,
+    a: simplexVis * 0.92,
+  });
 
   // Interior predicted point p_hat on Delta^2
   const pHat3D = simplexPoint(PRED_PROBS[0], PRED_PROBS[1], PRED_PROBS[2]);
@@ -494,16 +487,10 @@ const s51: Draw = (g, b) => {
       P.gold,
       {st: 3.6, a: tPull * intro, t: tPull, arrow: true, glow: 14, main: false},
     );
-    bilingualAnchor(g, 'Pull Toward Vertex', '拉近顶点', 1410, 818, tPull * intro, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
-  } else if (tPred > 0) {
-    bilingualAnchor(g, 'Probability Simplex', '概率单纯形', 1410, 818, tSimplex * 0.9, {
-      size: 23,
-      enColor: P.lightCyan,
-      zhColor: P.gloss,
+    g.text('Pull to Vertex', 1410, 814, 24, 'anchor', {
+      color: P.gold,
+      a: tPull * intro,
+      weight: 700,
     });
   }
 };
@@ -513,29 +500,33 @@ const s51: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s52: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
+  const tCeIntro = on(b, 'ceIntro', 34);
   const tDef = on(b, 'defWrite', 48);
   const tCurve = on(b, 'focus', 52);
-  const tNegSign = on(b, 'negSign', 38);
-  const tNonNeg = on(b, 'nonNeg', 44);
-  // Smooth continuous glide from q = 0.16 down to q = 1.00 across frames 1356..1650
-  const glideT = onAt(b, 1368, 260);
+  const tNegSign = on(b, 'negSign', 40);
+  const tNonNeg = on(b, 'nonNeg', 150);
   const tZero = on(b, 'exactZero', 36);
+
+  // Sparse label cleanly above equation
+  if (tCeIntro > 0) {
+    g.text('Cross-Entropy', 960, 72, 24, 'anchor', {
+      color: P.gold,
+      a: tCeIntro * intro,
+      weight: 700,
+    });
+  }
 
   // Upper main equation (single unified color-coded g.tex with clean 48f Write)
   if (tDef > 0) {
-    g.tex(`H(\\textcolor{${P.cyan}}{p},\\,\\textcolor{${P.green}}{\\hat{p}}) = \\textcolor{${P.coral}}{-}\\sum_{c=1}^{k} \\textcolor{${P.cyan}}{p(c)}\\,\\log \\textcolor{${P.green}}{\\hat{p}(c)}`, 960, 168, 46, 'formula', {a: intro, write: tDef, glow: 8});
-  }
-
-  // Understated bilingual anchor right above formula (never PPT corner pill)
-  const ceA = on(b, 'ceIntro', 34) * intro;
-  if (ceA > 0) {
-    bilingualAnchor(g, 'Cross-Entropy', '交叉熵', 960, 68, ceA, {
-      size: 24,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+    g.tex(
+      `H(\\textcolor{${P.cyan}}{p},\\,\\textcolor{${P.green}}{\\hat{p}}) = \\textcolor{${P.coral}}{-}\\sum_{c=1}^{k} \\textcolor{${P.cyan}}{p(c)}\\,\\log \\textcolor{${P.green}}{\\hat{p}(c)}`,
+      960,
+      166,
+      46,
+      'formula',
+      {a: intro, write: tDef, glow: 8},
+    );
   }
 
   // Lower 2D coordinate stage for -log(q) on q in (0, 1.08], y in [0, 3.6]
@@ -571,10 +562,11 @@ const s52: Draw = (g, b) => {
 
   // Dashed vertical asymptote indicator at q -> 0
   if (tCurve > 0.15) {
-    g.line([ax.px(0.03), ax.y1, ax.px(0.03), ax.y0], P.coral, 1.6, tCurve * 0.45, false, false, true);
+    const asyA = ease((tCurve - 0.15) / 0.85) * intro;
+    g.line([ax.px(0.03), ax.y1, ax.px(0.03), ax.y0], P.coral, 1.6, asyA * 0.48, false, false, true);
     g.tex(`\\to +\\infty`, ax.px(0.055), ax.y1 + 22, 24, 'formula', {
       color: P.coral,
-      a: tCurve * 0.9,
+      a: asyA * 0.9,
       align: 'left',
     });
   }
@@ -584,7 +576,7 @@ const s52: Draw = (g, b) => {
     drawCurveFill(g, ax, negLog, 0, P.coral, {
       steps: 84,
       t: tCurve,
-      fillAlpha: mix(0.11, 0.21, tNonNeg),
+      fillAlpha: mix(0.11, 0.21, tNegSign),
       a: intro,
       xMin: 0.028,
       xMax: 1.0,
@@ -602,13 +594,25 @@ const s52: Draw = (g, b) => {
     });
   }
 
-  // Non-negative property highlight callout in open upper-right negative space
+  // Non-negative sign derivation in open upper-right negative space
   if (tNegSign > 0) {
-    g.tex(`0 < \\hat{p}(c) \\le 1 \\;\\Longrightarrow\\; \\log \\hat{p}(c) \\le 0 \\;\\Longrightarrow\\; \\textcolor{${P.gold}}{-\\log \\hat{p}(c) \\ge 0}`, 1155, 362, 27, 'formula', {a: tNegSign * intro, glow: 6});
+    g.tex(
+      `0 < \\hat{p}(c) \\le 1 \\;\\Longrightarrow\\; \\log \\hat{p}(c) \\le 0 \\;\\Longrightarrow\\; \\textcolor{${P.gold}}{-\\log \\hat{p}(c) \\ge 0}`,
+      1155,
+      362,
+      27,
+      'formula',
+      {a: tNegSign * intro, glow: 6},
+    );
+    g.text('Non-Negative', 1155, 422, 23, 'anchor', {
+      color: P.coral,
+      a: tNegSign * intro,
+      weight: 700,
+    });
   }
 
-  // Live gliding golden probe sliding from q=0.16 down to q=1.00
-  const qProbe = mix(0.16, 1.0, glideT);
+  // Live gliding golden probe sliding from q=0.16 down to q=1.00 during nonNeg
+  const qProbe = mix(0.16, 1.0, tNonNeg);
   const yProbe = negLog(qProbe);
   if (tCurve > 0.65) {
     const probeA = ease((tCurve - 0.65) / 0.35) * intro;
@@ -621,9 +625,8 @@ const s52: Draw = (g, b) => {
     });
     const px = ax.px(qProbe);
     const py = ax.py(yProbe);
-    // Keep live readout cleanly to the upper-left of the probe (never collides with Exact Match at q=1)
-    const labelX = Math.max(ax.x0 + 185, px - 22);
-    const labelY = Math.max(ax.y1 + 90, Math.min(ax.y0 - 78, py - 46));
+    const labelX = Math.max(ax.x0 + 215, px - 46);
+    const labelY = Math.max(ax.y1 + 92, Math.min(ax.y0 - 66, py - 46));
     g.text(`q = ${qProbe.toFixed(2)}`, labelX, labelY - 16, 22, 'number', {color: P.green, a: probeA, align: 'right'});
     g.text(`loss = ${yProbe.toFixed(2)}`, labelX, labelY + 14, 22, 'number', {color: P.coral, a: probeA, align: 'right'});
   }
@@ -638,21 +641,12 @@ const s52: Draw = (g, b) => {
       drawRing(g, ex, ey, 19, P.green, {st: 2.6, a: tZero * intro, glow: 10});
     }
     const labelA = Math.max(ea * 0.72, tZero);
-    g.line([ex, ey - 22, ex, ey - 102], P.green, 1.8, labelA * 0.7, false, false, true);
-    bilingualAnchor(g, 'Zero at Exact Match', '吻合归零', ex + 10, ey - 124, labelA, {
-      size: 22,
-      enColor: P.green,
-      zhColor: P.gloss,
+    g.line([ex, ey - 24, ex, ey - 134], P.green, 1.8, labelA * 0.7, false, false, true);
+    g.text('Zero at Match', ex + 8, ey - 158, 23, 'anchor', {
+      color: P.green,
+      a: labelA,
       align: 'right',
-    });
-  }
-
-  // Non-negative anchor in lower-left open zone
-  if (tNonNeg > 0) {
-    bilingualAnchor(g, 'Non-Negative Loss', '非负惩罚', 1155, 424, tNonNeg * intro, {
-      size: 22,
-      enColor: P.coral,
-      zhColor: P.gloss,
+      weight: 700,
     });
   }
 };
@@ -662,26 +656,33 @@ const s52: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s53: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tSubIn = on(b, 'subIn', 48);
+  const tOrbit = on(b, 'subIn', 160);
   const tOnlyOne = on(b, 'onlyOne', 36);
   const tEvap = on(b, 'evaporate', 44);
-  const [phase1A, phase2A] = phaseSwap(on(b, 'collapse', 76, -24));
+  const [phase1A, phase2A] = phaseSwap(on(b, 'collapse', 72, -24));
+  const [compactA, fullA] = phaseSwap(on(b, 'expandSoftmax', 56, -20));
   const tEquiv = on(b, 'nllEquiv', 42);
 
-  // Upper Equation Choreography (strictly phase-swapped, zero overlap!)
+  // Upper Equation Choreography (strictly phase-swapped, zero overlap)
   if (phase1A > 0 && tSubIn > 0) {
-    g.tex(`H(p,\\hat{p}) = -\\textcolor{${P.cyan}}{1}\\cdot\\log\\textcolor{${P.green}}{\\hat{p}_\\triangle} - \\textcolor{${P.axis}}{0}\\cdot\\log\\hat{p}_\\square - \\textcolor{${P.axis}}{0}\\cdot\\log\\hat{p}_\\circ`, 960, 155, 42, 'formula', {a: phase1A * intro, write: tSubIn, glow: 6});
+    g.tex(
+      `H(p,\\hat{p}) = -\\textcolor{${P.cyan}}{1}\\cdot\\log\\textcolor{${P.green}}{\\hat{p}_\\triangle} - \\textcolor{${P.axis}}{0}\\cdot\\log\\hat{p}_\\square - \\textcolor{${P.axis}}{0}\\cdot\\log\\hat{p}_\\circ`,
+      960,
+      152,
+      42,
+      'formula',
+      {a: phase1A * intro, write: tSubIn, glow: 6},
+    );
 
-    // Coral strike-through rays + rising evaporation sparks over the two zero terms
     if (tEvap > 0) {
       const evA = tEvap * phase1A * intro;
-      g.line([1045, 178, 1285, 130], P.coral, 3.2, evA, false, false, false, 10);
-      g.line([1320, 178, 1555, 130], P.coral, 3.2, evA, false, false, false, 10);
+      g.line([968, 174, 1152, 128], P.coral, 3.2, evA, false, false, false, 10);
+      g.line([1188, 174, 1368, 128], P.coral, 3.2, evA, false, false, false, 10);
       for (let k = 0; k < 6; k++) {
-        const sx = 1090 + k * 78;
-        const sy = 152 - tEvap * (38 + (k % 3) * 14);
+        const sx = 992 + k * 68;
+        const sy = 149 - tEvap * (38 + (k % 3) * 14);
         g.dot(sx, sy, 3.6 * (1 - tEvap * 0.5), P.coral, evA * (1 - tEvap * 0.6), false, 8);
       }
     }
@@ -690,13 +691,18 @@ const s53: Draw = (g, b) => {
   // Phase 2: Collapsed single term -> Expanded Softmax NLL
   if (phase2A > 0) {
     const singleA = phase2A * intro;
-    // Smoothly phase-swap from compact -\log\hat{p}(y) to full Softmax expansion on expandSoftmax
-    const [compactA, fullA] = phaseSwap(on(b, 'expandSoftmax', 56, -20));
     if (compactA > 0) {
-      g.tex(`\\ell_{\\text{ce}}(t, y) = -\\log \\textcolor{${P.green}}{\\hat{p}(y)} = -\\log \\textcolor{${P.green}}{\\hat{p}_\\triangle}`, 960, 155, 44, 'formula', {a: singleA * compactA, glow: 10});
+      g.tex(
+        `\\ell_{\\text{ce}}(t, y) = -\\log \\textcolor{${P.green}}{\\hat{p}(y)} = -\\log \\textcolor{${P.green}}{\\hat{p}_\\triangle}`,
+        960,
+        152,
+        44,
+        'formula',
+        {a: singleA * compactA, glow: 10},
+      );
     }
     if (fullA > 0) {
-      g.tex(`\\ell_{\\text{ce}}(t, y) = -\\log\\frac{\\exp(\\textcolor{${P.gold}}{\\theta_y}^T \\textcolor{${P.cyan}}{x})}{\\sum_{j=1}^{k} \\exp(\\textcolor{${P.gold}}{\\theta_j}^T \\textcolor{${P.cyan}}{x})}`, 960, 162, 42, 'formula', {a: fullA * intro, write: 1, glow: 10});
+      g.tex(`\\ell_{\\text{ce}}(t, y) = -\\log\\frac{\\exp(\\textcolor{${P.gold}}{\\theta_y}^T \\textcolor{${P.cyan}}{x})}{\\sum_{j=1}^{k} \\exp(\\textcolor{${P.gold}}{\\theta_j}^T \\textcolor{${P.cyan}}{x})}`, 960, 158, 42, 'formula', {a: fullA * intro, write: 1, glow: 10});
     }
   }
 
@@ -711,7 +717,6 @@ const s53: Draw = (g, b) => {
     const barH = isAlive ? 230 : mix(155, 12, tEvap);
     const cx = rowXs[i];
 
-    // Top mask multiplier pill-free vector readout
     g.text(String(termVals[i]), cx, maskY - 38, 30, 'number', {
       color: isAlive ? P.cyan : P.axis,
       a: intro * dimFactor,
@@ -719,7 +724,6 @@ const s53: Draw = (g, b) => {
     });
     g.line([cx, maskY - 14, cx, maskY + 26], isAlive ? P.cyan : P.axis, 2.4, intro * dimFactor, true, true);
 
-    // Probability bar
     const bw = 76;
     const yBase = 648;
     if (barH > 4) {
@@ -735,24 +739,23 @@ const s53: Draw = (g, b) => {
     drawClassGlyph(g, cls, cx, yBase + 32, 12, {a: intro * dimFactor, glow: isAlive ? 10 : 2, main: isAlive});
   }
 
-  // Baseline under filter bars
   g.line([135, 648, 775, 648], P.gloss, 2.2, intro * 0.82, false, true);
   if (tOnlyOne > 0) {
-    bilingualAnchor(g, 'Single Term Survives', '单项存活', 455, 720, tOnlyOne * intro, {
-      size: 22,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    g.text('One-Hot Collapse', 455, 720, 23, 'anchor', {
+      color: P.cyan,
+      a: tOnlyOne * intro,
+      weight: 700,
     });
   }
 
-  // Lower-Right Apparatus: 3D Probability Simplex focusing vertex e_triangle
+  // Lower-Right Apparatus: 3D Probability Simplex focusing vertex e_triangle (smooth orbital settle)
   const cam = makeCam3D({
-    yaw: 2.34 + 0.08 * Math.sin(b.frame * 0.004),
+    yaw: mix(2.18, 2.38, tOrbit),
     pitch: 0.43,
     dist: 4.15,
     cx: 1390,
-    cy: 510,
-    scale: 1320,
+    cy: 505,
+    scale: 1300,
     target: [0.33, 0.33, 0.33],
   });
 
@@ -761,11 +764,11 @@ const s53: Draw = (g, b) => {
     voronoiAlpha: 0.2,
     gridAlpha: 0.26,
     highlightVertex: 0,
+    highlightAmount: 1,
     vertexLabelSize: 25,
     main: true,
   });
 
-  // Glowing p_hat -> e_triangle NLL projection path on simplex
   const pHat = cam.project(simplexPoint(PRED_PROBS[0], PRED_PROBS[1], PRED_PROBS[2]));
   const v0 = cam.project(SIMPLEX_V0);
   if (pHat.visible && v0.visible) {
@@ -773,22 +776,27 @@ const s53: Draw = (g, b) => {
     g.line([pHat.x, pHat.y, v0.x, v0.y], P.gold, 2.6, intro * 0.85, true, false, true, 10);
   }
 
-  // Bottom Golden Equivalence Bridge: Cross-Entropy === Multinomial NLL
+  // Bottom Golden Equivalence Bridge: CE = NLL
   if (tEquiv > 0) {
     g.line([360, 804, 885, 804], P.coral, 2.6, tEquiv * intro * 0.85, false, false, false, 8);
     g.line([1035, 804, 1560, 804], P.green, 2.6, tEquiv * intro * 0.85, false, false, false, 8);
     drawRing(g, 960, 804, 28, P.gold, {st: 3.0, a: tEquiv * intro, glow: 14});
     g.tex(`\\equiv`, 960, 804, 34, 'formula', {color: P.gold, a: tEquiv * intro, glow: 10});
 
-    bilingualAnchor(g, 'Cross-Entropy', '交叉熵', 615, 780, tEquiv * intro, {
-      size: 23,
-      enColor: P.coral,
-      zhColor: P.gloss,
+    g.text('Cross-Entropy', 615, 780, 23, 'anchor', {
+      color: P.coral,
+      a: tEquiv * intro,
+      weight: 700,
     });
-    bilingualAnchor(g, 'Multinomial NLL', '多项负对数似然', 1305, 780, tEquiv * intro, {
-      size: 23,
-      enColor: P.green,
-      zhColor: P.gloss,
+    g.text('CE = NLL', 960, 846, 22, 'anchor', {
+      color: P.gold,
+      a: tEquiv * intro,
+      weight: 700,
+    });
+    g.text('Multinomial NLL', 1305, 780, 23, 'anchor', {
+      color: P.green,
+      a: tEquiv * intro,
+      weight: 700,
     });
   }
 };
@@ -798,19 +806,20 @@ const s53: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s54: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
-  const tSingle = on(b, 'singleLoss', 42);
+  const tSingle = on(b, 'singleLoss', 46);
   const tSum = on(b, 'sumSamples', 48);
-  const tGlobal = on(b, 'globalObj', 48);
+  const [singlePhaseA, globalPhaseA] = phaseSwap(on(b, 'globalObj', 64, -20));
   const tApi = on(b, 'focus', 40);
   const tConvex = on(b, 'convexity', 52);
+  const tBowlOrbit = on(b, 'convexity', 140);
 
-  // Top unified global dataset objective equation
-  if (tGlobal > 0) {
-    g.tex(`\\ell(\\textcolor{${P.gold}}{\\theta}) = \\sum_{i=1}^{m} \\ell_{\\text{ce}}\\!\\left((\\textcolor{${P.gold}}{\\theta_1}^T \\textcolor{${P.cyan}}{x^{(i)}}, \\dots, \\textcolor{${P.gold}}{\\theta_k}^T \\textcolor{${P.cyan}}{x^{(i)}}),\\, \\textcolor{${P.coral}}{y^{(i)}}\\right)`, 960, 142, 38, 'formula', {a: intro, write: tGlobal, glow: 8});
-  } else if (tSingle > 0) {
-    g.tex(`\\ell_{\\text{ce}}(\\textcolor{${P.gold}}{t},\\, \\textcolor{${P.coral}}{y}) = -\\log\\,\\text{softmax}(\\textcolor{${P.gold}}{t})_y`, 960, 142, 40, 'formula', {a: intro * (1 - on(b, 'globalObj', 20, -24)), write: tSingle, glow: 8});
+  // Top equation choreography (strictly phase-swapped, zero overlap or hard-cut snap)
+  if (singlePhaseA > 0 && tSingle > 0) {
+    g.tex(`\\ell_{\\text{ce}}(\\textcolor{${P.gold}}{t},\\, \\textcolor{${P.coral}}{y}) = -\\log\\,\\text{softmax}(\\textcolor{${P.gold}}{t})_y`, 960, 142, 40, 'formula', {a: singlePhaseA * intro, write: tSingle, glow: 8});
+  }
+  if (globalPhaseA > 0) {
+    g.tex(`\\ell(\\textcolor{${P.gold}}{\\theta}) = \\sum_{i=1}^{m} \\ell_{\\text{ce}}\\!\\left((\\textcolor{${P.gold}}{\\theta_1}^T \\textcolor{${P.cyan}}{x^{(i)}}, \\dots, \\textcolor{${P.gold}}{\\theta_k}^T \\textcolor{${P.cyan}}{x^{(i)}}),\\, \\textcolor{${P.coral}}{y^{(i)}}\\right)`, 960, 142, 38, 'formula', {a: globalPhaseA * intro, write: 1, glow: 8});
   }
 
   // Left Apparatus: m Sample Logit Streams -> Softmax Cross-Entropy Funnel
@@ -826,12 +835,10 @@ const s54: Draw = (g, b) => {
   const mergeY = 468;
 
   for (let i = 0; i < 4; i++) {
-    const rowA = i === 0 ? tSingle * intro : tSum * intro;
+    const rowA = i === 0 ? Math.max(intro * 0.4, tSingle) * intro : tSum * intro;
     if (rowA <= 0) continue;
     const ry = sampleYs[i];
-    // Sample TeX badge (borderless)
     g.tex(`(${sampleLabels[i]})`, 155, ry, 24, 'formula', {color: P.cyan, a: rowA, align: 'center'});
-    // Mini 3-bar logits strip
     const stripX = 275;
     for (let c = 0; c < 3; c++) {
       const w = sampleLogits[i][c] * 54;
@@ -844,7 +851,6 @@ const s54: Draw = (g, b) => {
         main: true,
       });
     }
-    // Glowing bezier stream flowing into summation core
     g.bezier(
       [485, ry],
       [605, ry],
@@ -855,41 +861,44 @@ const s54: Draw = (g, b) => {
     );
   }
 
-  // Ellipsis between row 3 and row m
   if (tSum > 0) {
     g.dot(155, 565, 3, P.gloss, tSum * intro * 0.75);
     g.dot(155, 578, 3, P.gloss, tSum * intro * 0.75);
     g.dot(155, 591, 3, P.gloss, tSum * intro * 0.75);
   }
 
-  // Summation Operator Ring (generous breathing room around \sum_{i=1}^m)
-  drawRing(g, mergeX, mergeY, 48, P.gold, {st: 3.0, a: Math.max(tSingle, tSum) * intro, glow: 14, main: true});
+  // Summation Operator Ring
+  const sumRingA = Math.max(intro * 0.4, tSingle, tSum) * intro;
+  drawRing(g, mergeX, mergeY, 48, P.gold, {st: 3.0, a: sumRingA, glow: 14, main: true});
   g.tex(`\\sum_{i=1}^{m}`, mergeX, mergeY, 30, 'formula', {
     color: P.gold,
-    a: Math.max(tSingle, tSum) * intro,
+    a: sumRingA,
     glow: 8,
   });
 
-  // Modern framework mono API readout underneath funnel (strictly font: 'mono')
+  if (globalPhaseA > 0) {
+    g.text('Dataset Loss', 760, 558, 22, 'anchor', {
+      color: P.gold,
+      a: globalPhaseA * intro,
+      weight: 700,
+    });
+  }
+
+  // Minimalist Softmax-CE terminology note underneath funnel
   if (tApi > 0) {
     g.line([150, 720, 820, 720], P.axis, 1.4, tApi * intro * 0.5, false, false, true);
-    g.text('PyTorch / JAX', 235, 760, 23, 'anchor', {color: P.gold, a: tApi * intro});
-    g.text('cross_entropy(logits, y)', 560, 760, 24, 'sample', {
+    g.text('Softmax-CE', 235, 764, 23, 'anchor', {color: P.gold, a: tApi * intro, weight: 700});
+    g.text('cross_entropy(logits, y)', 560, 764, 24, 'sample', {
       color: P.lightCyan,
       a: tApi * intro,
       font: 'mono',
     });
-    bilingualAnchor(g, 'Dataset Loss', '总损失函数', 475, 818, tApi * intro, {
-      size: 22,
-      enColor: P.white,
-      zhColor: P.gloss,
-    });
   }
 
-  // Right Apparatus: Luminous 3D Globally Convex Loss Bowl (cinema3d.ts)
+  // Right Apparatus: Luminous 3D Globally Convex Loss Bowl (smooth orbital settle on convexity)
   const bowlA = Math.max(intro * 0.25, tConvex) * intro;
   const bowlCam = makeCam3D({
-    yaw: -0.68 + 0.14 * Math.sin(b.frame * 0.0045),
+    yaw: mix(-0.88, -0.62, tBowlOrbit),
     pitch: 0.48,
     dist: 5.6,
     cx: 1385,
@@ -923,7 +932,6 @@ const s54: Draw = (g, b) => {
     main: true,
   });
 
-  // Glowing golden global minimum sphere theta* at bottom of convex bowl
   const minPt = bowlCam.project([0, 0, convexBowlZ(0, 0)]);
   if (minPt.visible && tConvex > 0.15) {
     const mA = ease((tConvex - 0.15) / 0.85) * intro;
@@ -933,10 +941,10 @@ const s54: Draw = (g, b) => {
   }
 
   if (tConvex > 0) {
-    bilingualAnchor(g, 'Globally Convex', '全局凸面', 1385, 818, tConvex * intro, {
-      size: 23,
-      enColor: P.green,
-      zhColor: P.gloss,
+    g.text('Globally Convex', 1385, 814, 24, 'anchor', {
+      color: P.green,
+      a: tConvex * intro,
+      weight: 700,
     });
   }
 };
@@ -946,9 +954,9 @@ const s54: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s55: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tLoss = on(b, 'lossSetup', 48);
+  const tOrbit = on(b, 'lossSetup', 150);
   const tDiff = on(b, 'diffTi', 44);
   const tSoftmax = on(b, 'focus', 44);
   const [phase1A, phase2A] = phaseSwap(on(b, 'mergeGrad', 70, -20));
@@ -956,7 +964,7 @@ const s55: Draw = (g, b) => {
   const tBoost = on(b, 'boostTrue', 44);
   const tSuppress = on(b, 'suppressWrong', 36);
 
-  // Upper Equation Choreography (strictly phase-swapped, zero overlap!)
+  // Upper Equation Choreography (strictly phase-swapped, zero overlap)
   if (phase1A > 0 && tLoss > 0) {
     g.tex(`\\ell_{\\text{ce}}(t, y) = -\\textcolor{${P.cyan}}{t_y} + \\log \\sum_{j=1}^{k} \\exp(\\textcolor{${P.gold}}{t_j})`, 960, 142, 44, 'formula', {a: phase1A * intro, write: tLoss, glow: 8});
     if (tDiff > 0) {
@@ -992,12 +1000,10 @@ const s55: Draw = (g, b) => {
     main: true,
   });
 
-  // Probability labels inside / right above bar baselines
   for (let i = 0; i < 3; i++) {
     const p = PRED_PROBS[i];
     const topY = yBase - p * maxH;
     g.text(p.toFixed(2), centers[i], yBase - 22, 22, 'number', {color: P.white, a: intro * 0.95});
-    // Force arrows: negative gradient (-dL/dt) pushes logit UP for true class, DOWN for wrong classes
     if (i === 0 && tBoost > 0) {
       const tipY = topY - 122;
       drawArrowProg(g, centers[0], topY - 10, centers[0], tipY, tBoost, P.green, {
@@ -1011,11 +1017,10 @@ const s55: Draw = (g, b) => {
         a: tBoost * intro,
         glow: 8,
       });
-      bilingualAnchor(g, 'Boost True Class', '推高真类', 165, 768, tBoost * intro, {
-        size: 21,
-        enColor: P.green,
-        zhColor: P.gloss,
-        align: 'left',
+      g.text('Boost True', centers[0], 776, 22, 'anchor', {
+        color: P.green,
+        a: tBoost * intro,
+        weight: 700,
       });
     } else if (i > 0 && tSuppress > 0) {
       const len = i === 1 ? 94 : 68;
@@ -1026,7 +1031,7 @@ const s55: Draw = (g, b) => {
         glow: 14,
         main: true,
       });
-      const valStr = i === 1 ? '-0.35' : '-0.23';
+      const valStr = i === 1 ? '−0.35' : '−0.23';
       g.text(valStr, centers[i], startY - 22, 23, 'number', {
         color: P.coral,
         a: tSuppress * intro,
@@ -1034,17 +1039,16 @@ const s55: Draw = (g, b) => {
     }
   }
   if (tSuppress > 0) {
-    bilingualAnchor(g, 'Suppress Wrong Classes', '压低误类', 165, 814, tSuppress * intro, {
-      size: 21,
-      enColor: P.coral,
-      zhColor: P.gloss,
-      align: 'left',
+    g.text('Suppress Others', (centers[1] + centers[2]) * 0.5, 776, 22, 'anchor', {
+      color: P.coral,
+      a: tSuppress * intro,
+      weight: 700,
     });
   }
 
   // Lower-Right Apparatus: 3D Probability Simplex with Exact Gradient Step Vector (e_y - phi)
   const cam = makeCam3D({
-    yaw: 2.34 + 0.08 * Math.sin(b.frame * 0.004),
+    yaw: mix(2.18, 2.38, tOrbit),
     pitch: 0.43,
     dist: 4.2,
     cx: 1380,
@@ -1058,6 +1062,7 @@ const s55: Draw = (g, b) => {
     voronoiAlpha: 0.24,
     gridAlpha: 0.28,
     highlightVertex: 0,
+    highlightAmount: 1,
     vertexLabelSize: 27,
     main: true,
   });
@@ -1068,7 +1073,6 @@ const s55: Draw = (g, b) => {
     drawGlowDot(g, phiProj.x, phiProj.y, 10, P.green, {a: intro, glow: 16});
     g.tex(`\\textcolor{${P.green}}{\\phi}`, phiProj.x + 30, phiProj.y - 24, 30, 'formula', {a: intro, glow: 8});
 
-    // Glowing negative gradient vector -(phi - e_y) = e_y - phi directly toward e_triangle
     const vecT = Math.max(tVec, tBoost);
     if (vecT > 0) {
       drawArrowProg(g, phiProj.x, phiProj.y, eyProj.x + 12, eyProj.y - 8, vecT, P.gold, {
@@ -1077,8 +1081,8 @@ const s55: Draw = (g, b) => {
         glow: 16,
         main: false,
       });
-      const mx = (phiProj.x + eyProj.x) * 0.5 - 56;
-      const my = (phiProj.y + eyProj.y) * 0.5 - 46;
+      const mx = (phiProj.x + eyProj.x) * 0.5 + 18;
+      const my = (phiProj.y + eyProj.y) * 0.5 - 40;
       g.tex(`\\textcolor{${P.gold}}{e_y - \\phi}`, mx, my, 27, 'formula', {a: vecT * intro, glow: 10});
     }
   }
@@ -1089,7 +1093,6 @@ const s55: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s56: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tChain = on(b, 'chainStart', 44);
   const tLin = on(b, 'linearGrad', 42);
@@ -1097,7 +1100,7 @@ const s56: Draw = (g, b) => {
   const tBatch = on(b, 'batchSum', 48);
   const tGd = on(b, 'gdReady', 44);
 
-  // Top Computation Graph: theta_i -> t_i -> l_ce (forward top, backward bottom arcs!)
+  // Top Computation Graph: theta_i -> t_i -> l_ce
   const nodeYs = 190;
   const nodeXs = [410, 960, 1510];
   const nodeCols = [P.gold, P.lightCyan, P.coral];
@@ -1112,13 +1115,22 @@ const s56: Draw = (g, b) => {
     g.tex(nodeSpecs[i].latex, nodeXs[i], nodeYs, 34, 'formula', {a: intro, glow: 6});
   }
 
-  // Forward edges
-  drawArrowProg(g, nodeXs[0] + 48, nodeYs, nodeXs[1] - 48, nodeYs, intro, P.gloss, {st: 2.6, a: intro * 0.85, glow: 4, main: true});
-  drawArrowProg(g, nodeXs[1] + 48, nodeYs, nodeXs[2] - 48, nodeYs, intro, P.gloss, {st: 2.6, a: intro * 0.85, glow: 4, main: true});
+  drawArrowProg(g, nodeXs[0] + 48, nodeYs, nodeXs[1] - 48, nodeYs, intro, P.gloss, {
+    st: 2.6,
+    a: intro * 0.85,
+    glow: 4,
+    main: true,
+  });
+  drawArrowProg(g, nodeXs[1] + 48, nodeYs, nodeXs[2] - 48, nodeYs, intro, P.gloss, {
+    st: 2.6,
+    a: intro * 0.85,
+    glow: 4,
+    main: true,
+  });
 
   g.tex(`t_i = \\textcolor{${P.gold}}{\\theta_i}^T \\textcolor{${P.cyan}}{x}`, (nodeXs[0] + nodeXs[1]) * 0.5, nodeYs - 44, 28, 'formula', {
     a: Math.max(intro * 0.65, tLin),
-    glow: tLin > 0.2 ? 8 : 0,
+    glow: 8 * tLin,
   });
   g.tex(`\\text{Softmax} + \\text{NLL}`, (nodeXs[1] + nodeXs[2]) * 0.5, nodeYs - 44, 25, 'formula', {
     color: P.gloss,
@@ -1138,6 +1150,11 @@ const s56: Draw = (g, b) => {
     g.tex(`\\textcolor{${P.green}}{\\phi_i} - \\textcolor{${P.cyan}}{\\mathbf{1}\\{y=i\\}}`, 1235, nodeYs + 124, 27, 'formula', {
       a: tChain * intro,
       glow: 8,
+    });
+    g.text('Chain Rule', 960, 74, 24, 'anchor', {
+      color: P.gold,
+      a: tChain * intro,
+      weight: 700,
     });
   }
   if (tLin > 0) {
@@ -1163,23 +1180,21 @@ const s56: Draw = (g, b) => {
   // Lower-Left Batch Gradient over m samples (Eq. 2.19)
   if (tBatch > 0) {
     g.tex(`\\nabla_{\\textcolor{${P.gold}}{\\theta_i}}\\ell(\\theta) = \\sum_{j=1}^{m}\\left(\\textcolor{${P.green}}{\\phi_i^{(j)}} - \\textcolor{${P.cyan}}{\\mathbf{1}\\{y^{(j)}=i\\}}\\right)\\textcolor{${P.cyan}}{x^{(j)}}`, 710, 642, 38, 'formula', {a: intro, write: tBatch, glow: 10});
-    bilingualAnchor(g, 'Batch Gradient (Eq. 2.19)', '全样本参数梯度', 710, 745, tBatch * intro, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    g.text('Eq. 2.19 · Batch Gradient', 710, 745, 22, 'anchor', {
+      color: P.gold,
+      a: tBatch * intro,
+      weight: 700,
     });
   }
 
-  // Lower-Right Geometric Parameter Step Vector Triangle (wide-angle, zero overlapping labels)
+  // Lower-Right Geometric Parameter Step Vector Triangle
   const vx = 1445;
   const vy = 724;
   const stepA = Math.max(tFocus * 0.45, tGd) * intro;
   if (stepA > 0) {
     g.dot(vx, vy, 5.5, P.white, stepA);
-    // Original theta_i (shallow upward-right vector)
     drawArrowProg(g, vx, vy, vx + 168, vy - 50, 1, P.gold, {st: 3.0, a: stepA * 0.85, glow: 6, main: true});
     g.tex(`\\textcolor{${P.gold}}{\\theta_i}`, vx + 115, vy - 4, 26, 'formula', {a: stepA * 0.92});
-    // Step delta along -alpha * grad (steep upward-right vector)
     drawArrowProg(g, vx + 168, vy - 50, vx + 235, vy - 182, Math.max(0.3, tGd), P.cyan, {
       st: 3.2,
       a: stepA,
@@ -1187,7 +1202,6 @@ const s56: Draw = (g, b) => {
       main: true,
     });
     g.tex(`-\\alpha\\nabla_{\\theta_i}\\ell`, vx + 266, vy - 115, 23, 'formula', {color: P.cyan, a: stepA});
-    // Updated theta'_i (diagonal resultant)
     drawArrowProg(g, vx, vy, vx + 235, vy - 182, Math.max(0.3, tGd), P.green, {
       st: 3.4,
       a: stepA,
@@ -1197,10 +1211,10 @@ const s56: Draw = (g, b) => {
     g.tex(`\\textcolor{${P.green}}{\\theta'_i}`, vx + 95, vy - 122, 27, 'formula', {a: stepA});
 
     if (tGd > 0) {
-      bilingualAnchor(g, 'Ready for GD / SGD', '梯度下降就绪', 1585, 792, tGd * intro, {
-        size: 21,
-        enColor: P.green,
-        zhColor: P.gloss,
+      g.text('Ready for GD', 1585, 792, 22, 'anchor', {
+        color: P.green,
+        a: tGd * intro,
+        weight: 700,
       });
     }
   }
@@ -1214,13 +1228,14 @@ const s56: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s57: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.6});
 
   const tStage = on(b, 'stageIn', 38) * intro;
   const tSample = on(b, 'sampleTri', 38);
   const tPullPush = on(b, 'pullPush', 44);
-  // Smooth continuous optimization sweep from Iter 0 -> 100 across frames 880..1690
-  const gdProg = onAt(b, 880, 810);
+  const tPushOthers = on(b, 'boundaries', 44);
+  // Smooth continuous optimization sweep from Iter 0 -> 100 across frames 1240..2260,
+  // settling rock-steady for the final 174f reading climax (maxDelta = 0 on [820] and [2340])
+  const gdProg = onAt(b, 1240, 1020);
   const st = sampleGdState(gdProg);
 
   // ---- LEFT HALF: 2D Feature Space (x1, x2) with Exact Voronoi Decision Regions ----
@@ -1233,8 +1248,7 @@ const s57: Draw = (g, b) => {
     yRange: [-2.0, 2.0],
   });
 
-  // 1. Three luminous translucent Voronoi decision polygons clipped to axL box
-  const regionAlphas = [0.22, 0.22, 0.22];
+  const stageVis = Math.max(intro * 0.45, tStage);
   for (let c = 0; c < 3; c++) {
     const cls = c as ClassIdx;
     const polyData = softmaxVoronoiRegion(st.theta, cls, -2.2, 2.2, -2.0, 2.0);
@@ -1244,25 +1258,23 @@ const s57: Draw = (g, b) => {
         fill: CLASS_COLORS[cls],
         line: CLASS_COLORS[cls],
         st: 1.2,
-        a: tStage,
-        fillAlpha: regionAlphas[c],
+        a: stageVis,
+        fillAlpha: 0.22,
         main: true,
       });
     }
   }
 
-  // 2. Crisp glowing decision boundary rays separating the 3 Voronoi regions
+  // Crisp glowing decision boundary rays separating the 3 Voronoi regions
   const tp = softmaxTriplePoint(st.theta);
   if (tp) {
     const tpx = axL.px(tp[0]);
     const tpy = axL.py(tp[1]);
-    // Draw each pairwise boundary clipped inside the box using polygon shared edges
     for (let c = 0; c < 3; c++) {
       const polyData = softmaxVoronoiRegion(st.theta, c as ClassIdx, -2.2, 2.2, -2.0, 2.0);
       for (let i = 0; i < polyData.length; i++) {
         const aPt = polyData[i];
         const bPt = polyData[(i + 1) % polyData.length];
-        // Interior boundary edges are those NOT lying purely on the outer bounding box frame
         const onOuter =
           (Math.abs(aPt[0] + 2.2) < 1e-3 && Math.abs(bPt[0] + 2.2) < 1e-3) ||
           (Math.abs(aPt[0] - 2.2) < 1e-3 && Math.abs(bPt[0] - 2.2) < 1e-3) ||
@@ -1273,7 +1285,7 @@ const s57: Draw = (g, b) => {
             [axL.px(aPt[0]), axL.py(aPt[1]), axL.px(bPt[0]), axL.py(bPt[1])],
             P.white,
             2.6,
-            tStage * 0.92,
+            stageVis * 0.92,
             false,
             true,
             false,
@@ -1283,18 +1295,17 @@ const s57: Draw = (g, b) => {
       }
     }
     if (tp[0] > -2.1 && tp[0] < 2.1 && tp[1] > -1.9 && tp[1] < 1.9) {
-      drawGlowDot(g, tpx, tpy, 5.5, P.gold, {a: tStage, glow: 12});
+      drawGlowDot(g, tpx, tpy, 5.5, P.gold, {a: stageVis, glow: 12});
     }
   }
 
-  // Crisp subtle outer coordinate frame & axes lines at origin
-  g.rect([axL.x0, axL.y1, axL.x1 - axL.x0, axL.y0 - axL.y1], P.axis, 1.6, tStage * 0.72, true);
-  g.line([axL.px(0), axL.y1, axL.px(0), axL.y0], P.axis, 1.2, tStage * 0.42, false, false, true);
-  g.line([axL.x0, axL.py(0), axL.x1, axL.py(0)], P.axis, 1.2, tStage * 0.42, false, false, true);
-  g.tex(`x_1`, axL.x1 - 14, axL.py(0) + 24, 24, 'formula', {color: P.gloss, a: tStage * 0.9});
-  g.tex(`x_2`, axL.px(0) + 22, axL.y1 + 22, 24, 'formula', {color: P.gloss, a: tStage * 0.9});
+  g.rect([axL.x0, axL.y1, axL.x1 - axL.x0, axL.y0 - axL.y1], P.axis, 1.6, stageVis * 0.72, true);
+  g.line([axL.px(0), axL.y1, axL.px(0), axL.y0], P.axis, 1.2, stageVis * 0.42, false, false, true);
+  g.line([axL.x0, axL.py(0), axL.x1, axL.py(0)], P.axis, 1.2, stageVis * 0.42, false, false, true);
+  g.tex(`x_1`, axL.x1 - 14, axL.py(0) + 24, 24, 'formula', {color: P.gloss, a: stageVis * 0.9});
+  g.tex(`x_2`, axL.px(0) + 22, axL.y1 + 22, 24, 'formula', {color: P.gloss, a: stageVis * 0.9});
 
-  // 3. Data samples (Triangle, Square, Circle)
+  // Data samples
   let featPx = 0;
   let featPy = 0;
   for (const s of SOFTMAX_SAMPLES) {
@@ -1305,50 +1316,54 @@ const s57: Draw = (g, b) => {
       featPy = sy;
     }
     drawClassGlyph(g, s.cls, sx, sy, s.featured ? 12 : 9.5, {
-      a: tStage,
+      a: stageVis,
       glow: s.featured ? 16 : 8,
       fillAlpha: 0.88,
       st: s.featured ? 2.8 : 2.0,
     });
   }
 
-  // Featured training sample x golden ring + pull/push parameter vectors during early beat
-  const forceFade = tPullPush * (1 - ease((gdProg - 0.12) / 0.25));
+  // Featured training sample x golden ring + pull/push parameter vectors
+  const pullFade = tPullPush * (1 - ease((gdProg - 0.16) / 0.28));
+  const pushFade = tPushOthers * (1 - ease((gdProg - 0.48) / 0.25));
   if (tSample > 0) {
-    drawRing(g, featPx, featPy, 22, P.gold, {st: 2.8, a: tSample * tStage * 0.92, glow: 12});
-    g.tex(`\\textcolor{${P.gold}}{x}`, featPx - 30, featPy - 24, 26, 'formula', {a: tSample * tStage, glow: 8});
+    drawRing(g, featPx, featPy, 22, P.gold, {st: 2.8, a: tSample * stageVis * 0.92, glow: 12});
+    g.tex(`\\textcolor{${P.gold}}{x}`, featPx - 30, featPy - 24, 26, 'formula', {a: tSample * stageVis, glow: 8});
   }
-  if (forceFade > 0.01) {
+  if (pullFade > 0.01) {
     const ox = axL.px(0);
     const oy = axL.py(0);
-    // Pull theta_triangle toward x
-    drawArrowProg(g, ox, oy, featPx + 18, featPy + 18, forceFade, P.cyan, {st: 3.4, a: forceFade, glow: 14});
-    g.tex(`\\theta_\\triangle \\to x`, (ox + featPx) * 0.5 - 38, (oy + featPy) * 0.5 - 30, 23, 'formula', {
+    drawArrowProg(g, ox, oy, featPx + 18, featPy + 18, pullFade, P.cyan, {st: 3.4, a: pullFade, glow: 14});
+    g.tex(`\\theta_\\triangle + \\alpha x`, (ox + featPx) * 0.5 - 48, (oy + featPy) * 0.5 - 32, 23, 'formula', {
       color: P.cyan,
-      a: forceFade,
+      a: pullFade,
       glow: 6,
     });
-    // Push theta_square & theta_circle away from x
-    drawArrowProg(g, ox, oy, ox + 135, oy + 78, forceFade, P.purple, {st: 3.0, a: forceFade, glow: 10});
-    drawArrowProg(g, ox, oy, ox + 42, oy + 148, forceFade, P.green, {st: 3.0, a: forceFade, glow: 10});
-    g.tex(`\\theta_\\square, \\theta_\\circ \\;\\text{push}`, ox + 128, oy + 124, 22, 'formula', {
+  }
+  if (pushFade > 0.01) {
+    const ox = axL.px(0);
+    const oy = axL.py(0);
+    drawArrowProg(g, ox, oy, ox + 135, oy + 78, pushFade, P.purple, {st: 3.0, a: pushFade, glow: 10});
+    drawArrowProg(g, ox, oy, ox + 42, oy + 148, pushFade, P.green, {st: 3.0, a: pushFade, glow: 10});
+    g.tex(`\\theta_\\square,\\,\\theta_\\circ - \\alpha x`, ox + 148, oy + 124, 22, 'formula', {
       color: P.coral,
-      a: forceFade,
+      a: pushFade,
     });
   }
 
-  // Left top readout: Iter counter & bilingual anchor
+  // Left top readout: Iter counter + sparse label
   const iterNum = Math.round(st.iter);
-  g.text(`Iter ${iterNum}`, axL.x0 + 14, 92, 28, 'number', {color: P.gold, a: tStage, align: 'left', weight: 700});
-  bilingualAnchor(g, 'Voronoi Decision Regions', '发光决策区域', 610, 92, tStage, {
-    size: 23,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
+  g.text(`Iter ${iterNum}`, axL.x0 + 14, 96, 28, 'number', {color: P.gold, a: stageVis, align: 'left', weight: 700});
+  g.text('Regions Converge', axL.x1 - 10, 96, 23, 'anchor', {
+    color: P.lightCyan,
+    a: stageVis,
+    align: 'right',
+    weight: 700,
   });
 
   // ---- RIGHT UPPER: Flagship 3D Probability Simplex Delta^2 with Live Trajectory ----
   const cam = makeCam3D({
-    yaw: 2.34 + 0.12 * Math.sin(b.frame * 0.0038),
+    yaw: mix(2.20, 2.40, gdProg),
     pitch: 0.44,
     dist: 4.18,
     cx: 1410,
@@ -1358,15 +1373,15 @@ const s57: Draw = (g, b) => {
   });
 
   drawProbabilitySimplex3D(g, cam, {
-    a: tStage,
+    a: stageVis,
     voronoiAlpha: 0.28,
     gridAlpha: 0.28,
-    highlightVertex: gdProg > 0.35 ? 0 : -1,
+    highlightVertex: 0,
+    highlightAmount: ease((gdProg - 0.25) / 0.35),
     vertexLabelSize: 25,
     main: true,
   });
 
-  // Glowing 3D probability trajectory curve across the simplex face up to current GD step
   const trajPts: Vec3[] = [];
   const maxIdx = Math.max(1, Math.floor(gdProg * (GD_HISTORY.length - 1)));
   for (let i = 0; i <= maxIdx; i++) {
@@ -1375,26 +1390,25 @@ const s57: Draw = (g, b) => {
   }
   trajPts.push(simplexPoint(st.probeProbs[0], st.probeProbs[1], st.probeProbs[2]));
   if (trajPts.length >= 2) {
-    drawCurve3D(g, cam, trajPts, P.gold, {st: 3.6, a: tStage * 0.96, glow: 14, main: false});
+    drawCurve3D(g, cam, trajPts, P.gold, {st: 3.6, a: stageVis * 0.96, glow: 14, main: false});
   }
 
-  // Live glowing test-sample dot on Delta^2
   const curSimplexProj = cam.project(simplexPoint(st.probeProbs[0], st.probeProbs[1], st.probeProbs[2]));
   if (curSimplexProj.visible) {
-    drawGlowDot(g, curSimplexProj.x, curSimplexProj.y, 10.5, P.gold, {a: tStage, glow: 18});
+    drawGlowDot(g, curSimplexProj.x, curSimplexProj.y, 10.5, P.gold, {a: stageVis, glow: 18});
     g.text(
       `(${st.probeProbs[0].toFixed(2)}, ${st.probeProbs[1].toFixed(2)}, ${st.probeProbs[2].toFixed(2)})`,
       1410,
-      550,
+      548,
       22,
       'number',
-      {color: P.gold, a: tStage * 0.95},
+      {color: P.gold, a: stageVis * 0.95},
     );
   }
-  bilingualAnchor(g, '3D Probability Simplex', '三维概率单纯形', 1410, 74, tStage, {
-    size: 23,
-    enColor: P.gold,
-    zhColor: P.gloss,
+  g.text('Simplex Path', 1410, 78, 23, 'anchor', {
+    color: P.gold,
+    a: stageVis,
+    weight: 700,
   });
 
   // ---- RIGHT LOWER: Synchronized Cross-Entropy Loss Curve ----
@@ -1408,7 +1422,7 @@ const s57: Draw = (g, b) => {
   });
 
   drawAxes2D(g, axLoss, {
-    a: tStage * 0.9,
+    a: stageVis * 0.9,
     xTicks: [0, 25, 50, 75, 100],
     yTicks: [0, 0.8, 1.6],
     xFmt: v => String(v),
@@ -1417,29 +1431,31 @@ const s57: Draw = (g, b) => {
     main: true,
   });
 
-  // Plot loss history up to gdProg smoothly
   const lossPts: Point[] = [];
   for (let i = 0; i <= maxIdx; i++) {
     lossPts.push([axLoss.px(GD_HISTORY[i].iter), axLoss.py(GD_HISTORY[i].loss)]);
   }
   lossPts.push([axLoss.px(st.iter), axLoss.py(st.loss)]);
   if (lossPts.length >= 2) {
-    // Subtle area fill
     const fillPts: Point[] = [[axLoss.px(0), axLoss.y0], ...lossPts, [axLoss.px(st.iter), axLoss.y0]];
-    g.poly(fillPts, {fill: P.coral, fillAlpha: 0.16, a: tStage, main: false});
-    g.path(lossPts, P.coral, 3.6, tStage, true, false, 10);
+    g.poly(fillPts, {fill: P.coral, fillAlpha: 0.16, a: stageVis, main: false});
+    g.path(lossPts, P.coral, 3.6, stageVis, true, false, 10);
   }
   const lx = axLoss.px(st.iter);
   const ly = axLoss.py(st.loss);
-  drawGlowDot(g, lx, ly, 7.5, P.gold, {a: tStage, glow: 14});
-  g.text(`loss = ${st.loss.toFixed(2)}`, Math.min(axLoss.x1 - 80, lx + 82), Math.max(axLoss.y1 + 20, ly - 18), 22, 'number', {
+  drawGlowDot(g, lx, ly, 7.5, P.gold, {a: stageVis, glow: 14});
+  // Keep loss numeric readout cleanly positioned without colliding with right edge or curve
+  const readoutX = Math.min(axLoss.x1 - 12, Math.max(axLoss.x0 + 160, lx + 12));
+  const readoutAlign = lx > axLoss.x1 - 150 ? 'right' : 'left';
+  g.text(`loss = ${st.loss.toFixed(2)}`, readoutX, Math.max(axLoss.y1 + 22, ly - 24), 22, 'number', {
     color: P.coral,
-    a: tStage,
+    a: stageVis,
+    align: readoutAlign,
   });
-  bilingualAnchor(g, 'Cross-Entropy Drops', '交叉熵落底', 1425, 836, tStage, {
-    size: 21,
-    enColor: P.coral,
-    zhColor: P.gloss,
+  g.text('Loss Drops', 1425, 836, 22, 'anchor', {
+    color: P.coral,
+    a: stageVis,
+    weight: 700,
   });
 };
 
@@ -1448,7 +1464,6 @@ const s57: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s58: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.6});
 
   const tRows = [
     on(b, 'rowPerceptron', 36),
@@ -1456,66 +1471,66 @@ const s58: Draw = (g, b) => {
     on(b, 'rowLogistic', 36),
     on(b, 'rowSoftmax', 40),
   ];
-  const tFocus = on(b, 'focus', 48);
+  // Sign-flip choreography on Softmax row when pulling minus sign inside parentheses
+  const [preFlipA, postFlipA] = phaseSwap(on(b, 'focus', 64, -24));
   const tCore = on(b, 'coreSoul', 48);
   const tSolve = on(b, 'mysterySolved', 42);
 
-  // Subtle horizontal golden pulse band framed precisely around the shared (Target - Pred) * x core
-  const hlA = tFocus * intro;
+  // Subtle horizontal golden highlight frame around the shared (Target - Pred) x column
+  const hlA = tCore * intro;
   if (hlA > 0) {
-    g.rect([915, 126, 352, 514], P.gold, 2.2, hlA * 0.72, true, true, 14);
+    g.rect([910, 126, 345, 514], P.gold, 2.2, hlA * 0.72, true, true, 14);
   }
 
   const rowYs = [182, 316, 450, 584];
   const rowMeta: readonly {
-    readonly en: string;
-    readonly zh: string;
+    readonly label: string;
+    readonly sub: string;
     readonly col: string;
     readonly plain: {readonly latex: string};
     readonly gold: {readonly latex: string};
   }[] = [
     {
-      en: 'Perceptron',
-      zh: '感知机',
+      label: 'Perceptron',
+      sub: 'Step Rule',
       col: P.orange,
       plain: {latex: `\\theta \\leftarrow \\theta + \\alpha\\,\\big(y - \\mathbf{1}\\{\\theta^T x \\ge 0\\}\\big)\\,x`},
       gold: {latex: `\\theta \\leftarrow \\theta + \\alpha\\,\\textcolor{${P.gold}}{\\big(y - \\mathbf{1}\\{\\theta^T x \\ge 0\\}\\big)\\,x}`},
     },
     {
-      en: 'Gaussian · OLS',
-      zh: '最小二乘',
+      label: 'Gaussian',
+      sub: 'Least Squares',
       col: P.cyan,
       plain: {latex: `\\theta \\leftarrow \\theta + \\alpha\\,\\big(y - \\theta^T x\\big)\\,x`},
       gold: {latex: `\\theta \\leftarrow \\theta + \\alpha\\,\\textcolor{${P.gold}}{\\big(y - \\theta^T x\\big)\\,x}`},
     },
     {
-      en: 'Bernoulli · Logistic',
-      zh: '逻辑回归',
+      label: 'Bernoulli',
+      sub: 'Logistic',
       col: P.purple,
       plain: {latex: `\\theta \\leftarrow \\theta + \\alpha\\,\\big(y - \\sigma(\\theta^T x)\\big)\\,x`},
       gold: {latex: `\\theta \\leftarrow \\theta + \\alpha\\,\\textcolor{${P.gold}}{\\big(y - \\sigma(\\theta^T x)\\big)\\,x}`},
     },
     {
-      en: 'Multinomial · Softmax',
-      zh: '多项回归',
+      label: 'Multinomial',
+      sub: 'Softmax',
       col: P.green,
       plain: {latex: `\\theta_i \\leftarrow \\theta_i + \\alpha\\,\\big(\\mathbf{1}\\{y=i\\} - \\phi_i\\big)\\,x`},
       gold: {latex: `\\theta_i \\leftarrow \\theta_i + \\alpha\\,\\textcolor{${P.gold}}{\\big(\\mathbf{1}\\{y=i\\} - \\phi_i\\big)\\,x}`},
     },
   ];
+  const softmaxPreFlip = `\\theta_i \\leftarrow \\theta_i - \\alpha\\,\\big(\\phi_i - \\mathbf{1}\\{y=i\\}\\big)\\,x`;
 
-  // Smooth dual-layer opacity crossfade from white -> gold on the shared core (Hard Ban #6)
-  const [plainA, goldA] = crossfade(tFocus);
+  // Smooth dual-layer opacity crossfade from white -> gold on the shared core
+  const [plainA, goldA] = crossfade(tCore);
 
   for (let i = 0; i < 4; i++) {
     const rA = Math.max(intro * 0.25, tRows[i]) * intro;
     const ry = rowYs[i];
     const m = rowMeta[i];
 
-    // Left glowing distribution micro-emblem + crisp anchor
-    const ex = 195;
+    const ex = 205;
     if (i === 0) {
-      // Step function glyph
       g.path(
         [
           [ex - 36, ry + 18],
@@ -1531,7 +1546,6 @@ const s58: Draw = (g, b) => {
         10,
       );
     } else if (i === 1) {
-      // Gaussian bell glyph
       const pts: Point[] = [];
       for (let k = 0; k <= 28; k++) {
         const u = mix(-2.2, 2.2, k / 28);
@@ -1539,44 +1553,70 @@ const s58: Draw = (g, b) => {
       }
       g.path(pts, m.col, 3.2, rA, true, false, 10);
     } else if (i === 2) {
-      // Bernoulli dual bars
       g.gradRect([ex - 26, ry - 6, 20, 26], P.purple, P.magenta, {dir: 'y', line: P.white, st: 1.2, a: rA, glow: 8, main: true});
       g.gradRect([ex + 6, ry - 22, 20, 42], P.purple, P.magenta, {dir: 'y', line: P.white, st: 1.2, a: rA, glow: 8, main: true});
     } else {
-      // Multinomial 3 bars
       g.gradRect([ex - 32, ry - 14, 16, 34], P.cyan, P.blue, {dir: 'y', line: P.white, st: 1.0, a: rA, glow: 6, main: true});
       g.gradRect([ex - 8, ry - 24, 16, 44], P.purple, P.magenta, {dir: 'y', line: P.white, st: 1.0, a: rA, glow: 6, main: true});
       g.gradRect([ex + 16, ry - 6, 16, 26], P.green, P.lightCyan, {dir: 'y', line: P.white, st: 1.0, a: rA, glow: 6, main: true});
     }
 
-    // Distribution label
-    g.text(m.en, 275, ry - 12, 24, 'anchor', {color: m.col, a: rA, align: 'left', weight: 700});
-    g.text(m.zh, 275, ry + 18, 22, 'gloss', {color: P.gloss, a: rA * 0.9, align: 'left'});
+    g.text(m.label, 285, ry - 12, 25, 'anchor', {color: m.col, a: rA, align: 'left', weight: 700});
+    g.text(m.sub, 285, ry + 18, 21, 'gloss', {color: P.gloss, a: rA * 0.88, align: 'left'});
 
-    // Subtle hairline separator between rows (tablet engraving, zero boxes)
     if (i < 3) {
       g.line([145, ry + 67, 1775, ry + 67], P.axis, 1.1, intro * 0.28, false, true);
     }
 
-    // Aligned unified g.tex update equation (smooth crossfade to gold core! Row 4 nudged -22px so all 4 '(' align)
-    const eqX = i === 3 ? 733 : 755;
-    if (plainA > 0.005) {
-      g.tex(m.plain.latex, eqX, ry, 36, 'formula', {a: rA * plainA, align: 'left'});
-    }
-    if (goldA > 0.005) {
-      g.tex(m.gold.latex, eqX, ry, 36, 'formula', {a: rA * goldA, align: 'left', glow: 8 + 4 * tSolve});
+    const eqX = i === 3 ? 726 : 750;
+    if (i === 3) {
+      if (preFlipA > 0.005) {
+        g.tex(softmaxPreFlip, eqX, ry, 36, 'formula', {a: rA * preFlipA, align: 'left'});
+      }
+      if (postFlipA > 0.005) {
+        if (plainA > 0.005) {
+          g.tex(m.plain.latex, eqX, ry, 36, 'formula', {a: rA * postFlipA * plainA, align: 'left'});
+        }
+        if (goldA > 0.005) {
+          g.tex(m.gold.latex, eqX, ry, 36, 'formula', {a: rA * postFlipA * goldA, align: 'left', glow: 8 + 4 * tSolve});
+        }
+      }
+    } else {
+      if (plainA > 0.005) {
+        g.tex(m.plain.latex, eqX, ry, 36, 'formula', {a: rA * plainA, align: 'left'});
+      }
+      if (goldA > 0.005) {
+        g.tex(m.gold.latex, eqX, ry, 36, 'formula', {a: rA * goldA, align: 'left', glow: 8 + 4 * tSolve});
+      }
     }
   }
 
   // Bottom Grand Synthesis Equation: Delta theta proportional to (y - h_theta(x)) x
   if (tCore > 0) {
     g.line([360, 692, 1560, 692], P.gold, 2.0, tCore * intro * 0.65, false, true, false, 10);
-    g.tex(`\\Delta \\theta \\;\\propto\\; \\textcolor{${P.gold}}{\\big(y - h_\\theta(x)\\big)\\,x}`, 960, 756, 46, 'formula', {a: intro, write: tCore, glow: 14 + 6 * tSolve});
-    bilingualAnchor(g, 'Four Rules, One Core', '四式同构 · 误差乘特征', 960, 828, tCore * intro, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+    g.tex(
+      `\\Delta \\theta \\;\\propto\\; \\textcolor{${P.gold}}{\\big(y - h_\\theta(x)\\big)\\,x}`,
+      960,
+      756,
+      46,
+      'formula',
+      {a: intro, write: tCore, glow: 14 + 6 * tSolve},
+    );
+    const [coreLblA, solvedLblA] = phaseSwap(tSolve);
+    if (coreLblA > 0.01) {
+      g.text('(Target − Pred) · x', 960, 828, 23, 'anchor', {
+        color: P.gold,
+        a: tCore * coreLblA * intro,
+        weight: 700,
+      });
+    }
+    if (solvedLblA > 0.01) {
+      g.text('Mystery Solved', 960, 828, 24, 'anchor', {
+        color: P.gold,
+        a: solvedLblA * intro,
+        weight: 700,
+      });
+    }
   }
 };
 
@@ -1585,9 +1625,9 @@ const s58: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s59: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tPrism = on(b, 'prismIn', 46) * intro;
+  const tPrismSpin = on(b, 'prismIn', 240);
   const tRays = [
     on(b, 'rayGaussian', 42),
     on(b, 'rayBernoulli', 42),
@@ -1597,8 +1637,8 @@ const s59: Draw = (g, b) => {
   const tResp = on(b, 'canonicalResp', 48);
   const tConvex = on(b, 'convexShield', 44);
 
-  // ---- Center-Left 3D Rotating Exponential Family Optical Prism (cinema3d.ts) ----
-  const spin = 0.42 + b.frame * 0.0022;
+  // ---- Center-Left 3D Exponential Family Optical Prism (smooth deliberate rotation -> rock-steady settle) ----
+  const spin = mix(0.22, 1.05, tPrismSpin);
   const prismCam = makeCam3D({
     yaw: -0.52,
     pitch: 0.34,
@@ -1619,7 +1659,6 @@ const s59: Draw = (g, b) => {
   const bot = ringPts(-H);
   const top = ringPts(H);
 
-  // Depth-sorted translucent prism faces
   type Face = {pts: Point[]; depth: number; fill: string; fill2?: string; fillAlpha: number};
   const faces: Face[] = [];
   const pushFace = (verts: Vec3[], fill: string, fill2: string | undefined, fillAlpha: number) => {
@@ -1641,40 +1680,40 @@ const s59: Draw = (g, b) => {
   pushFace([bot[0], bot[1], bot[2]], P.blue, undefined, 0.18);
   faces.sort((aFace, bFace) => bFace.depth - aFace.depth);
 
+  const prismVis = Math.max(intro * 0.45, tPrism);
   for (const fc of faces) {
     g.poly(fc.pts, {
       fill: fc.fill,
       fill2: fc.fill2,
       line: P.lightCyan,
       st: 2.0,
-      a: tPrism * 0.94,
+      a: prismVis * 0.94,
       fillAlpha: fc.fillAlpha,
       glow: 8,
       main: true,
     });
   }
 
-  // Label cleanly below prism (zero overlap with bottom tip)
-  bilingualAnchor(g, 'Exponential Family', '指数族棱镜', 625, 668, tPrism, {
-    size: 22,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
+  g.text('Unified GLM', 625, 668, 24, 'anchor', {
+    color: P.lightCyan,
+    a: prismVis,
+    weight: 700,
   });
 
   // ---- Left Golden Linear Engine Input Beam: eta = theta^T x ----
   const inStartX = 115;
   const inEndX = 515;
   const inY = 392;
-  drawArrowProg(g, inStartX, inY, inEndX, inY, tPrism, P.gold, {st: 5.0, a: tPrism, glow: 16, main: true});
-  drawGlowDot(g, inEndX + 18, inY, 12, P.gold, {a: tPrism, glow: 22});
+  drawArrowProg(g, inStartX, inY, inEndX, inY, prismVis, P.gold, {st: 5.0, a: prismVis, glow: 16, main: true});
+  drawGlowDot(g, inEndX + 18, inY, 12, P.gold, {a: prismVis, glow: 22});
   g.tex(`\\textcolor{${P.gold}}{\\eta} = \\textcolor{${P.gold}}{\\theta}^T \\textcolor{${P.cyan}}{x}`, 300, inY - 52, 38, 'formula', {
-    a: tPrism,
+    a: prismVis,
     glow: 10,
   });
-  bilingualAnchor(g, 'Linear Engine', '线性自然参数', 300, inY + 46, tPrism, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
+  g.text('Linear Engine', 300, inY + 46, 22, 'anchor', {
+    color: P.gold,
+    a: prismVis,
+    weight: 700,
   });
 
   // ---- Right 4 Spectral Fan-Out Beams to the 4 GLM Families ----
@@ -1683,35 +1722,35 @@ const s59: Draw = (g, b) => {
       y: 160,
       col: P.cyan,
       dist: 'Gaussian',
-      model: 'OLS · 最小二乘',
+      model: 'OLS',
       latex: `y \\in \\mathbb{R},\\quad g(\\eta) = \\textcolor{${P.cyan}}{\\eta}`,
     },
     {
       y: 325,
       col: P.purple,
       dist: 'Bernoulli',
-      model: 'Logistic · 逻辑回归',
+      model: 'Logistic',
       latex: `y \\in \\{0,1\\},\\quad g(\\eta) = \\textcolor{${P.purple}}{\\sigma(\\eta)}`,
     },
     {
       y: 490,
       col: P.gold,
       dist: 'Poisson',
-      model: 'Count GLM · 泊松回归',
+      model: 'Counts',
       latex: `y \\in \\mathbb{N}_0,\\quad g(\\eta) = \\textcolor{${P.gold}}{e^\\eta}`,
     },
     {
       y: 655,
       col: P.green,
       dist: 'Multinomial',
-      model: 'Softmax · 多分类',
+      model: 'Softmax',
       latex: `y \\in \\{1,\\dots,k\\},\\quad g(\\eta)_i = \\textcolor{${P.green}}{\\phi_i}`,
     },
   ];
 
   for (let i = 0; i < 4; i++) {
     const r = rayTargets[i];
-    const rA = Math.max(tPrism * 0.2, tRays[i]) * intro;
+    const rA = Math.max(prismVis * 0.2, tRays[i]) * intro;
     const beamT = Math.max(0.25, tRays[i]);
     g.bezier(
       [722, 392],
@@ -1722,20 +1761,26 @@ const s59: Draw = (g, b) => {
       {st: 3.6, a: rA, t: beamT, arrow: true, glow: 12, main: true},
     );
     drawGlowDot(g, 1068, r.y, 7.5, r.col, {a: rA, glow: 12});
-    g.text(r.dist, 1098, r.y - 22, 25, 'anchor', {color: r.col, a: rA, align: 'left', weight: 700});
-    g.text(r.model, 1098, r.y + 12, 22, 'gloss', {color: P.gloss, a: rA * 0.92, align: 'left'});
-    g.tex(r.latex, 1390, r.y - 4, 28, 'formula', {a: rA, align: 'left', glow: tRays[i] > 0.5 ? 6 : 0});
+    g.text(r.dist, 1098, r.y - 20, 26, 'anchor', {color: r.col, a: rA, align: 'left', weight: 700});
+    g.text(r.model, 1098, r.y + 14, 22, 'gloss', {color: P.gloss, a: rA * 0.92, align: 'left'});
+    g.tex(r.latex, 1340, r.y - 4, 29, 'formula', {a: rA, align: 'left', glow: 6 * tRays[i]});
   }
 
   // ---- Bottom Unified Canonical Response & Convexity Guarantee ----
   if (tResp > 0) {
     g.line([130, 725, 1790, 725], P.axis, 1.2, tResp * intro * 0.42, false, false, true);
-    g.tex(`h_\\theta(x) = \\textcolor{${P.gold}}{g(\\eta)} = \\nabla_\\eta \\textcolor{${P.purple}}{a(\\eta)}`, 565, 788, 36, 'formula', {a: intro, write: tResp, glow: 10});
+    g.tex(
+      `h_\\theta(x) = \\textcolor{${P.gold}}{g(\\eta)} = \\nabla_\\eta \\textcolor{${P.purple}}{a(\\eta)}`,
+      565,
+      792,
+      36,
+      'formula',
+      {a: intro, write: tResp, glow: 10},
+    );
   }
   if (tConvex > 0) {
-    // Mini glowing convex curve emblem next to convexity guarantee
-    const cx = 1130;
-    const cy = 790;
+    const cx = 1150;
+    const cy = 794;
     const bowlPts: Point[] = [];
     for (let k = 0; k <= 24; k++) {
       const u = mix(-1, 1, k / 24);
@@ -1744,15 +1789,15 @@ const s59: Draw = (g, b) => {
     g.path(bowlPts, P.green, 3.2, tConvex * intro, true, false, 12);
     drawGlowDot(g, cx, cy + 16, 5.5, P.gold, {a: tConvex * intro, glow: 12});
 
-    g.tex(`\\nabla^2 \\ell(\\theta) \\succeq 0`, 1320, 788, 34, 'formula', {
+    g.tex(`\\nabla^2 \\ell(\\theta) \\succeq 0`, 1340, 792, 34, 'formula', {
       color: P.green,
       a: tConvex * intro,
       glow: 8,
     });
-    bilingualAnchor(g, 'Guaranteed Convexity', '凸优化保证', 1640, 788, tConvex * intro, {
-      size: 22,
-      enColor: P.green,
-      zhColor: P.gloss,
+    g.text('Convex NLL', 1620, 792, 24, 'anchor', {
+      color: P.green,
+      a: tConvex * intro,
+      weight: 700,
     });
   }
 };
@@ -1762,17 +1807,18 @@ const s59: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const s60: Draw = (g, b) => {
   const intro = b.intro(0.5);
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.5});
 
   const tDisc = on(b, 'discRealm', 46) * intro;
   const tCond = on(b, 'condDist', 48);
+  const tFocus = on(b, 'focus', 40);
   const tFlip = on(b, 'flipView', 52);
   const tGen = on(b, 'genGauss', 56);
+  const tGenOrbit = on(b, 'genGauss', 150);
   const tBayes = on(b, 'bayesArc', 48);
 
   // Left realm gracefully dims to quiet luminous velvet when perspective flips
   const leftFocus = mix(1.0, 0.42, tFlip);
-  const leftA = tDisc * leftFocus;
+  const leftA = Math.max(intro * 0.45, tDisc) * leftFocus;
 
   // ---- LEFT REALM: Discriminative Learning x -> p(y|x) ----
   const axDisc = createAxes2D({
@@ -1784,7 +1830,6 @@ const s60: Draw = (g, b) => {
     yRange: [-1.5, 1.5],
   });
 
-  // Subtle translucent half-plane tints separated by direct linear decision boundary
   g.poly(
     [
       [axDisc.x0, axDisc.y1],
@@ -1803,11 +1848,9 @@ const s60: Draw = (g, b) => {
     ],
     {fill: P.coral, fillAlpha: 0.14, a: leftA, main: true},
   );
-  // Crisp glowing linear decision boundary
-  g.line([axDisc.px(-0.38), axDisc.y0, axDisc.px(0.32), axDisc.y1], P.gold, 3.6, leftA, false, true, false, 12);
+  g.line([axDisc.px(-0.38), axDisc.y0, axDisc.px(0.32), axDisc.y1], P.gold, 3.6, leftA, false, true, false, 12 + 6 * tFocus * (1 - tFlip));
   g.rect([axDisc.x0, axDisc.y1, axDisc.x1 - axDisc.x0, axDisc.y0 - axDisc.y1], P.axis, 1.4, leftA * 0.55, true);
 
-  // Clean discriminative data points on each side
   const discPts: readonly [number, number, 0 | 1][] = [
     [-1.45, 0.85, 0],
     [-1.12, 0.25, 0],
@@ -1829,23 +1872,25 @@ const s60: Draw = (g, b) => {
     });
   }
 
-  // Discriminative formula x -> p(y|x)
   if (tCond > 0) {
-    g.tex(`\\textcolor{${P.cyan}}{x} \\;\\longrightarrow\\; \\textcolor{${P.gold}}{p(y \\mid x)}`, 425, 166, 40, 'formula', {a: leftFocus * intro, write: tCond, glow: 10});
+    g.tex(`\\textcolor{${P.cyan}}{x} \\;\\longrightarrow\\; \\textcolor{${P.gold}}{p(y \\mid x)}`, 425, 166, 40, 'formula', {
+      a: leftFocus * intro,
+      write: tCond,
+      glow: 10,
+    });
   }
   g.text('OLS · Logistic · GLM · Softmax', 425, 718, 22, 'anchor', {color: P.gloss, a: leftA * 0.9});
-  bilingualAnchor(g, 'Discriminative Learning', '判别式学习', 425, 780, leftA, {
-    size: 24,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  g.text('Discriminative', 425, 780, 25, 'anchor', {
+    color: P.cyan,
+    a: leftA,
+    weight: 700,
   });
 
-  // ---- RIGHT REALM: Generative Learning Preview — Twin 3D Multivariate Gaussians (cinema3d.ts) ----
-  // Softly foreshadowed as a quiet dark-velvet silhouette before blooming at flipView/genGauss
+  // ---- RIGHT REALM: Generative Learning Preview — Twin 3D Multivariate Gaussians ----
   const genA = Math.max(intro * 0.18, tFlip * 0.45, tGen) * intro;
   if (genA > 0) {
     const genCam = makeCam3D({
-      yaw: -0.58 + 0.10 * Math.sin(b.frame * 0.0038),
+      yaw: mix(-0.78, -0.54, tGenOrbit),
       pitch: 0.44,
       dist: 5.9,
       cx: 1445,
@@ -1867,7 +1912,6 @@ const s60: Draw = (g, b) => {
       main: true,
     });
 
-    // Twin intersecting 3D Gaussian density peaks p(x|y=0) & p(x|y=1)
     drawSurfaces3D(g, genCam, [
       {
         fn: gaussPeakA,
@@ -1903,25 +1947,26 @@ const s60: Draw = (g, b) => {
       },
     ]);
 
-    g.tex(`\\textcolor{${P.purple}}{p(x \\mid y)},\\quad \\textcolor{${P.gold}}{p(y)}`, 1445, 166, 40, 'formula', {a: genA, glow: 10});
+    g.tex(`\\textcolor{${P.purple}}{p(x \\mid y)},\\quad \\textcolor{${P.gold}}{p(y)}`, 1445, 166, 40, 'formula', {
+      a: genA,
+      glow: 10,
+    });
 
-    // Compact prior p(y) balance bars underneath 3D Gaussians
     const priorY = 716;
     g.gradRect([1295, priorY - 12, 130, 22], P.cyan, P.green, {dir: 'x', line: P.white, st: 1.2, a: genA * 0.9, glow: 6, main: true});
     g.gradRect([1435, priorY - 12, 130, 22], P.purple, P.coral, {dir: 'x', line: P.white, st: 1.2, a: genA * 0.9, glow: 6, main: true});
     g.tex(`p(y=0)`, 1215, priorY, 22, 'formula', {color: P.cyan, a: genA * 0.92});
     g.tex(`p(y=1)`, 1645, priorY, 22, 'formula', {color: P.purple, a: genA * 0.92});
 
-    bilingualAnchor(g, 'Generative Learning', '生成式学习', 1445, 780, genA, {
-      size: 24,
-      enColor: P.purple,
-      zhColor: P.gloss,
+    g.text('Generative', 1445, 780, 25, 'anchor', {
+      color: P.purple,
+      a: genA,
+      weight: 700,
     });
   }
 
   // ---- CENTER BRIDGE: Luminous Golden Bayes' Rule Inversion Arc ----
   if (tBayes > 0) {
-    // Graceful golden inversion arc curving from Generative (right) back to Discriminative (left)
     g.bezier(
       [1135, 340],
       [1040, 265],
@@ -1930,11 +1975,18 @@ const s60: Draw = (g, b) => {
       P.gold,
       {st: 3.8, a: tBayes * intro, t: tBayes, arrow: true, glow: 16, main: true},
     );
-    g.tex(`p(y \\mid x) = \\frac{\\textcolor{${P.purple}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}}{p(x)}`, 960, 430, 30, 'formula', {a: intro, write: tBayes, glow: 10});
-    bilingualAnchor(g, "Bayes' Rule", '贝叶斯反推', 960, 505, tBayes * intro, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    g.tex(
+      `p(y \\mid x) = \\frac{\\textcolor{${P.purple}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}}{p(x)}`,
+      960,
+      430,
+      30,
+      'formula',
+      {a: intro, write: tBayes, glow: 10},
+    );
+    g.text("Bayes' Rule", 960, 505, 23, 'anchor', {
+      color: P.gold,
+      a: tBayes * intro,
+      weight: 700,
     });
   }
 };

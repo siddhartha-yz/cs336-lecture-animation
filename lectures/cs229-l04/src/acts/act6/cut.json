@@ -20,14 +20,14 @@
       "apparatus": "bars-and-3d-simplex",
       "frames": 2517,
       "stableFrames": [
-        1246,
-        2411
+        1260,
+        2380
       ],
       "cues": {
         "simplex": 114,
-        "predDist": 450,
-        "sumOne": 972,
-        "focus": 1152,
+        "predDist": 678,
+        "sumOne": 1086,
+        "focus": 1194,
         "oneHot": 1512,
         "pullGoal": 2256,
         "speechEnd": 2517
@@ -41,20 +41,20 @@
         },
         {
           "cue": "predDist",
-          "word": "as",
-          "wordFrame": 450,
+          "word": "predicted",
+          "wordFrame": 678,
           "kind": "enter"
         },
         {
           "cue": "sumOne",
-          "word": "across",
-          "wordFrame": 972,
+          "word": "sum",
+          "wordFrame": 1086,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "second",
-          "wordFrame": 1152,
+          "word": "ground-truth",
+          "wordFrame": 1194,
           "kind": "highlight"
         },
         {
@@ -79,29 +79,29 @@
       "apparatus": "cross-entropy-curve",
       "frames": 2343,
       "stableFrames": [
-        1189,
-        2130
+        1220,
+        2200
       ],
       "cues": {
-        "ceIntro": 534,
-        "defWrite": 636,
+        "ceIntro": 390,
+        "defWrite": 678,
         "focus": 1032,
-        "negSign": 1320,
-        "nonNeg": 1884,
-        "exactZero": 2232,
+        "negSign": 1566,
+        "nonNeg": 1920,
+        "exactZero": 2070,
         "speechEnd": 2343
       },
       "beats": [
         {
           "cue": "ceIntro",
-          "word": "Its",
-          "wordFrame": 534,
+          "word": "cross-entropy",
+          "wordFrame": 390,
           "kind": "enter"
         },
         {
           "cue": "defWrite",
-          "word": "and",
-          "wordFrame": 636,
+          "word": "Sum",
+          "wordFrame": 678,
           "kind": "enter"
         },
         {
@@ -112,20 +112,20 @@
         },
         {
           "cue": "negSign",
-          "word": "probability",
-          "wordFrame": 1320,
+          "word": "negative",
+          "wordFrame": 1566,
           "kind": "highlight"
         },
         {
           "cue": "nonNeg",
-          "word": "p",
-          "wordFrame": 1884,
+          "word": "approaches",
+          "wordFrame": 1920,
           "kind": "highlight"
         },
         {
           "cue": "exactZero",
-          "word": "sends",
-          "wordFrame": 2232,
+          "word": "zero",
+          "wordFrame": 2070,
           "kind": "highlight"
         }
       ],
@@ -138,24 +138,24 @@
       "apparatus": "one-hot-collapse-simplex",
       "frames": 2660,
       "stableFrames": [
-        1244,
-        2503
+        1220,
+        2480
       ],
       "cues": {
-        "subIn": 126,
+        "subIn": 54,
         "onlyOne": 468,
-        "evaporate": 768,
-        "collapse": 1038,
+        "evaporate": 852,
+        "collapse": 1020,
         "focus": 1170,
-        "expandSoftmax": 1332,
-        "nllEquiv": 2106,
+        "expandSoftmax": 1338,
+        "nllEquiv": 2244,
         "speechEnd": 2660
       },
       "beats": [
         {
           "cue": "subIn",
-          "word": "distribution",
-          "wordFrame": 126,
+          "word": "one-hot",
+          "wordFrame": 54,
           "kind": "enter"
         },
         {
@@ -166,14 +166,14 @@
         },
         {
           "cue": "evaporate",
-          "word": "k",
-          "wordFrame": 768,
+          "word": "vanish",
+          "wordFrame": 852,
           "kind": "highlight"
         },
         {
           "cue": "collapse",
-          "word": "term",
-          "wordFrame": 1038,
+          "word": "surviving",
+          "wordFrame": 1020,
           "kind": "enter"
         },
         {
@@ -184,14 +184,14 @@
         },
         {
           "cue": "expandSoftmax",
-          "word": "with",
-          "wordFrame": 1332,
+          "word": "softmax",
+          "wordFrame": 1338,
           "kind": "enter"
         },
         {
           "cue": "nllEquiv",
-          "word": "the",
-          "wordFrame": 2106,
+          "word": "literally",
+          "wordFrame": 2244,
           "kind": "highlight"
         }
       ],
@@ -204,14 +204,14 @@
       "apparatus": "dataset-loss-convex-bowl",
       "frames": 2779,
       "stableFrames": [
-        1336,
-        2574
+        1360,
+        2560
       ],
       "cues": {
         "singleLoss": 78,
-        "sumSamples": 558,
-        "globalObj": 864,
-        "focus": 1248,
+        "sumSamples": 930,
+        "globalObj": 1182,
+        "focus": 2004,
         "convexity": 2166,
         "speechEnd": 2779
       },
@@ -224,20 +224,20 @@
         },
         {
           "cue": "sumSamples",
-          "word": "a",
-          "wordFrame": 558,
+          "word": "Summing",
+          "wordFrame": 930,
           "kind": "enter"
         },
         {
           "cue": "globalObj",
-          "word": "number",
-          "wordFrame": 864,
+          "word": "objective",
+          "wordFrame": 1182,
           "kind": "enter"
         },
         {
           "cue": "focus",
-          "word": "of",
-          "wordFrame": 1248,
+          "word": "softmax-cross-entropy",
+          "wordFrame": 2004,
           "kind": "highlight"
         },
         {
@@ -256,15 +256,15 @@
       "apparatus": "logit-gradient-forces-simplex",
       "frames": 2686,
       "stableFrames": [
-        1687,
-        2571
+        1680,
+        2580
       ],
       "cues": {
-        "lossSetup": 336,
+        "lossSetup": 42,
         "diffTi": 852,
-        "focus": 1200,
-        "mergeGrad": 1362,
-        "vecForm": 1848,
+        "focus": 1110,
+        "mergeGrad": 1458,
+        "vecForm": 2034,
         "boostTrue": 2250,
         "suppressWrong": 2478,
         "speechEnd": 2686
@@ -272,8 +272,8 @@
       "beats": [
         {
           "cue": "lossSetup",
-          "word": "it",
-          "wordFrame": 336,
+          "word": "cross-entropy",
+          "wordFrame": 42,
           "kind": "enter"
         },
         {
@@ -284,20 +284,20 @@
         },
         {
           "cue": "focus",
-          "word": "differentiates",
-          "wordFrame": 1200,
+          "word": "log-sum-exp",
+          "wordFrame": 1110,
           "kind": "highlight"
         },
         {
           "cue": "mergeGrad",
-          "word": "phi",
-          "wordFrame": 1362,
+          "word": "Combining",
+          "wordFrame": 1458,
           "kind": "enter"
         },
         {
           "cue": "vecForm",
-          "word": "indicator",
-          "wordFrame": 1848,
+          "word": "vectorized",
+          "wordFrame": 2034,
           "kind": "enter"
         },
         {
@@ -322,46 +322,46 @@
       "apparatus": "chain-rule-flow-theta",
       "frames": 2580,
       "stableFrames": [
-        1587,
-        2352
+        1580,
+        2420
       ],
       "cues": {
-        "chainStart": 324,
-        "linearGrad": 558,
-        "focus": 1194,
-        "batchSum": 1812,
-        "gdReady": 2250,
+        "chainStart": 174,
+        "linearGrad": 516,
+        "focus": 1152,
+        "batchSum": 1890,
+        "gdReady": 2286,
         "speechEnd": 2580
       },
       "beats": [
         {
           "cue": "chainStart",
-          "word": "parameter",
-          "wordFrame": 324,
+          "word": "chain",
+          "wordFrame": 174,
           "kind": "enter"
         },
         {
           "cue": "linearGrad",
-          "word": "t",
-          "wordFrame": 558,
+          "word": "inner",
+          "wordFrame": 516,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "those",
-          "wordFrame": 1194,
+          "word": "Multiplying",
+          "wordFrame": 1152,
           "kind": "highlight"
         },
         {
           "cue": "batchSum",
-          "word": "by",
-          "wordFrame": 1812,
+          "word": "Summing",
+          "wordFrame": 1890,
           "kind": "enter"
         },
         {
           "cue": "gdReady",
-          "word": "theta",
-          "wordFrame": 2250,
+          "word": "ready",
+          "wordFrame": 2286,
           "kind": "highlight"
         }
       ],
@@ -374,23 +374,23 @@
       "apparatus": "voronoi-3d-simplex-coupled",
       "frames": 2434,
       "stableFrames": [
-        969,
-        2244
+        820,
+        2340
       ],
       "cues": {
-        "stageIn": 174,
+        "stageIn": 144,
         "sampleTri": 384,
-        "pullPush": 1146,
+        "pullPush": 1032,
         "focus": 1146,
-        "boundaries": 1410,
-        "simplexTrace": 1872,
+        "boundaries": 1566,
+        "simplexTrace": 2058,
         "speechEnd": 2434
       },
       "beats": [
         {
           "cue": "stageIn",
-          "word": "in",
-          "wordFrame": 174,
+          "word": "simultaneously",
+          "wordFrame": 144,
           "kind": "enter"
         },
         {
@@ -401,8 +401,8 @@
         },
         {
           "cue": "pullPush",
-          "word": "theta",
-          "wordFrame": 1146,
+          "word": "adds",
+          "wordFrame": 1032,
           "kind": "highlight"
         },
         {
@@ -413,14 +413,14 @@
         },
         {
           "cue": "boundaries",
-          "word": "phi",
-          "wordFrame": 1410,
+          "word": "gradient",
+          "wordFrame": 1566,
           "kind": "highlight"
         },
         {
           "cue": "simplexTrace",
-          "word": "away",
-          "wordFrame": 1872,
+          "word": "pivot",
+          "wordFrame": 2058,
           "kind": "highlight"
         }
       ],
@@ -433,60 +433,60 @@
       "apparatus": "four-rules-golden-echo",
       "frames": 2300,
       "stableFrames": [
-        950,
-        2047
+        820,
+        2180
       ],
       "cues": {
-        "rowPerceptron": 336,
-        "rowOls": 420,
-        "rowLogistic": 480,
-        "rowSoftmax": 672,
-        "focus": 1027,
-        "coreSoul": 1248,
-        "mysterySolved": 2076,
+        "rowPerceptron": 252,
+        "rowOls": 288,
+        "rowLogistic": 372,
+        "rowSoftmax": 480,
+        "focus": 912,
+        "coreSoul": 1302,
+        "mysterySolved": 2052,
         "speechEnd": 2300
       },
       "beats": [
         {
           "cue": "rowPerceptron",
-          "word": "least",
-          "wordFrame": 336,
+          "word": "perceptron",
+          "wordFrame": 252,
           "kind": "enter"
         },
         {
           "cue": "rowOls",
-          "word": "logistic",
-          "wordFrame": 420,
+          "word": "Gaussian",
+          "wordFrame": 288,
           "kind": "enter"
         },
         {
           "cue": "rowLogistic",
+          "word": "Bernoulli",
+          "wordFrame": 372,
+          "kind": "enter"
+        },
+        {
+          "cue": "rowSoftmax",
           "word": "multinomial",
           "wordFrame": 480,
           "kind": "enter"
         },
         {
-          "cue": "rowSoftmax",
-          "word": "gradient",
-          "wordFrame": 672,
-          "kind": "enter"
-        },
-        {
           "cue": "focus",
-          "word": "i",
-          "wordFrame": 1027,
+          "word": "indicator",
+          "wordFrame": 912,
           "kind": "highlight"
         },
         {
           "cue": "coreSoul",
-          "word": "the",
-          "wordFrame": 1248,
+          "word": "echo",
+          "wordFrame": 1302,
           "kind": "highlight"
         },
         {
           "cue": "mysterySolved",
-          "word": "flowing",
-          "wordFrame": 2076,
+          "word": "unity",
+          "wordFrame": 2052,
           "kind": "highlight"
         }
       ],
@@ -499,54 +499,54 @@
       "apparatus": "3d-glm-prism-atlas",
       "frames": 2688,
       "stableFrames": [
-        1573,
-        2502
+        1720,
+        2540
       ],
       "cues": {
-        "prismIn": 108,
-        "rayGaussian": 780,
-        "rayBernoulli": 966,
-        "focus": 1206,
-        "rayMultinomial": 1410,
-        "canonicalResp": 1626,
+        "prismIn": 60,
+        "rayGaussian": 846,
+        "rayBernoulli": 1104,
+        "focus": 1332,
+        "rayMultinomial": 1590,
+        "canonicalResp": 2100,
         "convexShield": 2376,
         "speechEnd": 2688
       },
       "beats": [
         {
           "cue": "prismIn",
-          "word": "look",
-          "wordFrame": 108,
+          "word": "panoramic",
+          "wordFrame": 60,
           "kind": "enter"
         },
         {
           "cue": "rayGaussian",
-          "word": "real",
-          "wordFrame": 780,
+          "word": "Gaussian",
+          "wordFrame": 846,
           "kind": "enter"
         },
         {
           "cue": "rayBernoulli",
-          "word": "Binary",
-          "wordFrame": 966,
+          "word": "Bernoulli",
+          "wordFrame": 1104,
           "kind": "enter"
         },
         {
           "cue": "focus",
-          "word": "Non-negative",
-          "wordFrame": 1206,
+          "word": "Poisson",
+          "wordFrame": 1332,
           "kind": "highlight"
         },
         {
           "cue": "rayMultinomial",
-          "word": "And",
-          "wordFrame": 1410,
+          "word": "multinomial",
+          "wordFrame": 1590,
           "kind": "enter"
         },
         {
           "cue": "canonicalResp",
-          "word": "and",
-          "wordFrame": 1626,
+          "word": "canonical",
+          "wordFrame": 2100,
           "kind": "enter"
         },
         {
@@ -565,16 +565,16 @@
       "apparatus": "discriminative-generative-bridge",
       "frames": 2420,
       "stableFrames": [
-        1256,
-        2304
+        1240,
+        2340
       ],
       "cues": {
         "discRealm": 72,
-        "condDist": 804,
-        "focus": 1074,
-        "flipView": 1356,
+        "condDist": 606,
+        "focus": 1164,
+        "flipView": 1374,
         "genGauss": 1968,
-        "bayesArc": 2070,
+        "bayesArc": 2190,
         "speechEnd": 2420
       },
       "beats": [
@@ -586,20 +586,20 @@
         },
         {
           "cue": "condDist",
-          "word": "directly",
-          "wordFrame": 804,
+          "word": "conditional",
+          "wordFrame": 606,
           "kind": "enter"
         },
         {
           "cue": "focus",
-          "word": "Methods",
-          "wordFrame": 1074,
+          "word": "discriminative",
+          "wordFrame": 1164,
           "kind": "highlight"
         },
         {
           "cue": "flipView",
-          "word": "we",
-          "wordFrame": 1356,
+          "word": "flip",
+          "wordFrame": 1374,
           "kind": "highlight"
         },
         {
@@ -610,8 +610,8 @@
         },
         {
           "cue": "bayesArc",
-          "word": "class",
-          "wordFrame": 2070,
+          "word": "Bayes",
+          "wordFrame": 2190,
           "kind": "highlight"
         }
       ],
