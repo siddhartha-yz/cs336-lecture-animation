@@ -18,9 +18,7 @@ export const fadeOut = (f: number, end: number, length = 24) => 1 - ease((f - (e
 /** Spotlight dimming envelope: 1.0 when active, graceful 0.25-0.30 when dimmed. */
 export const spotlight = (active: number, low = 0.26) => mix(low, 1, clamp(active));
 
-const HAN = /\p{Script=Han}/u;
-
-/** Clean 3B1B label (Latin Modern for Latin, Noto Serif SC for Han). */
+/** Clean 3B1B pure-English label (Latin Modern). */
 export function ink(
   g: Stage,
   s: string,
@@ -40,7 +38,7 @@ export function ink(
     align,
     font: 'math',
     weight,
-    rise: HAN.test(s) ? clamp(4 * a) : 1,
+    rise: 1,
   });
 }
 
