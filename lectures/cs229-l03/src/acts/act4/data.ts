@@ -40,7 +40,7 @@ export const CLINICAL_SCATTER: readonly {readonly x1: number; readonly x2: numbe
   {x1: 2.8, x2: 1.4, y: 0},
   {x1: 1.9, x2: 2.8, y: 0},
   {x1: 3.6, x2: 4.5, y: 1},
-  {x1: 4.3, x2: 3.8, y: 1},
+  {x1: 4.65, x2: 3.45, y: 1},
   {x1: 4.9, x2: 4.9, y: 1},
   {x1: 3.9, x2: 5.1, y: 1},
   {x1: 5.2, x2: 3.6, y: 1},
