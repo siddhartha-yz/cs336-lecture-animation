@@ -1,5 +1,6 @@
 // Stanford CS229 L02 · Act 6 (Design Matrix, Normal Equations, 3D Column-Space Projection & Singular Trough)
-// Refined 3B1B Cinema v3 — 10 scenes: l02_51 .. l02_60.
+// True 3Blue1Brown v4 Pure-English Gold Standard — 10 scenes: l02_51 .. l02_60.
+// Zero on-screen CJK, zero PPT headers/banners, zero idle 2D camera drift, 1 museum-grade 300gsm cotton-paper plate (s04).
 import {
   drawAxes3D,
   drawCurve3D,
@@ -10,12 +11,10 @@ import {
   type Cam3D,
   type Vec3,
 } from '../../cinema3d';
-import {texWithGloss} from '../../instruments';
 import {
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
+  cueFrame,
   drawAxes2D,
   drawBracket,
   drawCurve2D,
@@ -27,6 +26,7 @@ import {
   safeText,
   windowAt,
 } from '../../kit';
+import {PAPER_INK} from '../../paper-texture';
 import {Clock, Stage, clamp, ease, mix, type Point} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -48,7 +48,7 @@ const BGD_PTS = bgdBowlTrajectory(44);
 const SGD_PTS = sgdBowlTrajectory(52);
 
 // ---------------------------------------------------------------------------
-// Local Cinema v3 Geometric Helpers (100% PALETTE compliant, zero glass cards)
+// Local Cinema v3 Geometric Helpers (100% PALETTE / PAPER_INK compliant)
 // ---------------------------------------------------------------------------
 
 /** Project a 3D vector segment with smooth length growth `t` and optional crisp arrowhead. */
@@ -169,13 +169,12 @@ function drawCheck(g: Stage, x: number, y: number, r: number, color: string, a: 
 }
 
 // ===========================================================================
-// s01 · l02_51_design_matrix_and_y (1656f)
-// Portland rows stack into Design Matrix X (m × (n+1), gold col 0 = 1) & target vector y (m × 1).
+// s01 · l02_51_design_matrix_and_y (2633f)
+// Portland rows stack into Design Matrix X (m x (n+1), gold col 0 = 1) & target vector y (m x 1).
 // ===========================================================================
 function designMatrixAndY(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.6});
   const intro = b.intro(0.5);
-  const tPack = on(b, 'pack', 40);
+  const tPack = on(b, 'pack', 42);
   const tRows = on(b, 'rows', 54);
   const tStack = on(b, 'stack', 60);
   const wX = on(b, 'focus', 44);
@@ -184,14 +183,14 @@ function designMatrixAndY(g: Stage, b: Clock) {
   const tCol0 = on(b, 'col0', 48);
   const tVecY = on(b, 'vecY', 56);
   const wY = on(b, 'vecY', 44);
-  const tCond = on(b, 'condense', 46);
+  const tCond = on(b, 'condense', 48);
 
   // Matrix X frame coordinates
   const xLeft = 360;
   const xRight = 1040;
   const mTop = 212;
-  const mBot = 672;
-  const rowYs = [258, 326, 394, 462, 530, 588, 636];
+  const mBot = 678;
+  const rowYs = [260, 328, 396, 464, 532, 590, 640];
   const colXs = [455, 650, 845, 965]; // x0=1, sqft, beds, ... x_n
 
   // Column 0 luminous gold highlight vertical strip (smoothly fades in at col0)
@@ -200,7 +199,7 @@ function designMatrixAndY(g: Stage, b: Clock) {
       dir: 'y',
       line: P.gold,
       st: 1.6,
-      a: tCol0 * 0.20,
+      a: tCol0 * 0.22,
       glow: 10,
       main: false,
     });
@@ -212,15 +211,15 @@ function designMatrixAndY(g: Stage, b: Clock) {
   drawBracket(g, xLeft, mTop, mBot, 'left', {color: P.cyan, st: 3.4, a: brA, hook: 24, glow: 10, main: true});
   drawBracket(g, xRight, mTop, mBot, 'right', {color: P.cyan, st: 3.4, a: brA, hook: 24, glow: 10, main: true});
 
-  // Subtle column headers inside/above brackets
-  const hdrA = tPack * 0.85;
+  // Column headers above brackets
+  const hdrA = tPack * 0.88;
   const [c0Cyan, c0Gold] = crossfade(tCol0);
   if (hdrA > 0.01) {
-    g.tex(`x_0`, colXs[0], mTop - 26, 24, 'formula', {color: P.cyan, a: hdrA * c0Cyan});
-    g.tex(`x_0 = 1`, colXs[0], mTop - 26, 24, 'formula', {color: P.gold, a: hdrA * c0Gold, glow: 8});
-    g.tex(`x_1\\;(\\text{ft}^2)`, colXs[1], mTop - 26, 24, 'formula', {color: P.lightCyan, a: hdrA});
-    g.tex(`x_2`, colXs[2], mTop - 26, 24, 'formula', {color: P.lightCyan, a: hdrA});
-    g.tex(`\\cdots\\; x_n`, colXs[3], mTop - 26, 22, 'formula', {color: P.gloss, a: hdrA * 0.8});
+    g.tex(`x_0`, colXs[0], mTop - 28, 25, 'formula', {color: P.cyan, a: hdrA * c0Cyan});
+    g.tex(`x_0 = 1`, colXs[0], mTop - 28, 25, 'formula', {color: P.gold, a: hdrA * c0Gold, glow: 8});
+    g.tex(`x_1\\;(\\text{ft}^2)`, colXs[1], mTop - 28, 24, 'formula', {color: P.lightCyan, a: hdrA});
+    g.tex(`x_2`, colXs[2], mTop - 28, 24, 'formula', {color: P.lightCyan, a: hdrA});
+    g.tex(`\\cdots\\; x_n`, colXs[3], mTop - 28, 22, 'formula', {color: P.gloss, a: hdrA * 0.8});
   }
 
   // Rows of Design Matrix X gliding gently from staggered left into aligned stack
@@ -231,12 +230,12 @@ function designMatrixAndY(g: Stage, b: Clock) {
     const shiftX = mix(-72, 0, glide);
     const ra = clamp(intro * 0.5 + rowEnter * 0.5);
 
-    // Subtle row separator band
+    // Subtle row separator hairline
     g.line([xLeft + 26, ry + 32, xRight - 26, ry + 32], P.axis, 1, ra * 0.22 * tStack, false, false);
 
     // Left row-vector notation (x^{(i)})^T
     if (tRows > 0.01) {
-      g.tex(`(x^{(${row.idx})})^T`, 246, ry, 25, 'formula', {color: P.lightCyan, a: tRows * 0.92, align: 'right'});
+      g.tex(`(x^{(${row.idx})})^T`, 246, ry, 26, 'formula', {color: P.lightCyan, a: tRows * 0.92, align: 'right'});
       g.line([264, ry, xLeft - 14, ry], P.cyan, 1.4, tRows * 0.48, true, false, true);
     }
 
@@ -257,7 +256,7 @@ function designMatrixAndY(g: Stage, b: Clock) {
     g.tex(`\\vdots`, colXs[2], rowYs[5], 24, 'formula', {color: P.gloss, a: tStack * 0.75});
     g.tex(`\\ddots`, colXs[3], rowYs[5], 24, 'formula', {color: P.gloss, a: tStack * 0.65});
 
-    g.tex(`(x^{(m)})^T`, 246, rowYs[6], 25, 'formula', {color: P.lightCyan, a: tStack * 0.92, align: 'right'});
+    g.tex(`(x^{(m)})^T`, 246, rowYs[6], 26, 'formula', {color: P.lightCyan, a: tStack * 0.92, align: 'right'});
     g.line([264, rowYs[6], xLeft - 14, rowYs[6]], P.cyan, 1.4, tStack * 0.48, true, false, true);
     g.text('1', colXs[0], rowYs[6], 27, 'number', {color: P.cyan, a: tStack * c0Cyan});
     g.text('1', colXs[0], rowYs[6], 27, 'number', {color: P.gold, a: tStack * c0Gold, weight: 700});
@@ -266,27 +265,27 @@ function designMatrixAndY(g: Stage, b: Clock) {
     g.tex(`\\cdots\\; x_n^{(m)}`, colXs[3], rowYs[6], 23, 'formula', {color: P.gloss, a: tStack * 0.85});
   }
 
-  // Dimension ticks for X (m rows × (n+1) columns)
+  // Dimension bar for X (m rows x (n+1) columns)
   if (tStack > 0.01) {
-    // Bottom width dimension bar
-    g.line([xLeft + 8, mBot + 24, xRight - 8, mBot + 24], P.cyan, 1.6, tStack * 0.65, false, true);
-    g.line([xLeft + 8, mBot + 16, xLeft + 8, mBot + 32], P.cyan, 1.6, tStack * 0.65);
-    g.line([xRight - 8, mBot + 16, xRight - 8, mBot + 32], P.cyan, 1.6, tStack * 0.65);
-    g.tex(`\\textcolor{${P.cyan}}{m \\times (n + 1)}`, (xLeft + xRight) * 0.5, mBot + 56, 28, 'formula', {a: tStack});
+    g.line([xLeft + 8, mBot + 26, xRight - 8, mBot + 26], P.cyan, 1.6, tStack * 0.68, false, true);
+    g.line([xLeft + 8, mBot + 18, xLeft + 8, mBot + 34], P.cyan, 1.6, tStack * 0.68);
+    g.line([xRight - 8, mBot + 18, xRight - 8, mBot + 34], P.cyan, 1.6, tStack * 0.68);
+    g.tex(`\\textcolor{${P.cyan}}{m \\times (n + 1)}`, (xLeft + xRight) * 0.5, mBot + 62, 30, 'formula', {a: tStack});
   }
 
-  // Top X master symbol & bilingual anchor
+  // Top X master symbol & sparse entity labels
   if (wX > 0.005) {
-    g.tex(`\\textcolor{${P.cyan}}{X} \\in \\mathbb{R}^{m \\times (n+1)}`, 700, 122, 42, 'formula', {a: clamp(tX * 1.4), write: wX, glow: 10});
+    g.tex(`\\textcolor{${P.cyan}}{X} \\in \\mathbb{R}^{m \\times (n+1)}`, 700, 118, 44, 'formula', {a: clamp(tX * 1.4), write: wX, glow: 10});
   }
   if (tDesign > 0.01) {
-    bilingualAnchor(g, 'Design Matrix', '设计矩阵', 700, 782, tDesign, {size: 25, enColor: P.cyan});
+    safeText(g, 'Design Matrix', 700, 796, 24, 'anchor', {color: P.cyan, a: tDesign * 0.92});
   }
   if (tCol0 > 0.01) {
-    bilingualAnchor(g, 'Intercept Column', '全 1 截距列', 300, 834, tCol0, {size: 22, enColor: P.gold});
+    g.line([colXs[0], mBot + 10, colXs[0], 774], P.gold, 1.6, tCol0 * 0.55, false, false, true);
+    safeText(g, 'Intercept', colXs[0], 796, 22, 'anchor', {color: P.gold, a: tCol0 * 0.95});
   }
 
-  // --- Right Side: Target Vector y ∈ R^{m × 1} ---
+  // --- Right Side: Target Vector y ∈ R^{m x 1} ---
   const yLeft = 1320;
   const yRight = 1650;
   const yCenter = (yLeft + yRight) * 0.5;
@@ -316,38 +315,35 @@ function designMatrixAndY(g: Stage, b: Clock) {
     g.tex(`\\vdots`, yCenter, rowYs[5], 24, 'formula', {color: P.green, a: tVecY * 0.8});
     g.tex(`y^{(m)}`, yCenter, rowYs[6], 27, 'formula', {color: P.green, a: tVecY});
 
-    // Bottom dimension bar for y
-    g.line([yLeft + 8, mBot + 24, yRight - 8, mBot + 24], P.green, 1.6, tVecY * 0.65, false, true);
-    g.line([yLeft + 8, mBot + 16, yLeft + 8, mBot + 32], P.green, 1.6, tVecY * 0.65);
-    g.line([yRight - 8, mBot + 16, yRight - 8, mBot + 32], P.green, 1.6, tVecY * 0.65);
-    g.tex(`\\textcolor{${P.green}}{m \\times 1}`, yCenter, mBot + 56, 28, 'formula', {a: tVecY});
-
-    bilingualAnchor(g, 'Target Vector', '标签向量', yCenter, 782, tVecY, {size: 25, enColor: P.green});
+    g.line([yLeft + 8, mBot + 26, yRight - 8, mBot + 26], P.green, 1.6, tVecY * 0.68, false, true);
+    g.line([yLeft + 8, mBot + 18, yLeft + 8, mBot + 34], P.green, 1.6, tVecY * 0.68);
+    g.line([yRight - 8, mBot + 18, yRight - 8, mBot + 34], P.green, 1.6, tVecY * 0.68);
+    g.tex(`\\textcolor{${P.green}}{m \\times 1}`, yCenter, mBot + 62, 30, 'formula', {a: tVecY});
+    safeText(g, 'Target Vector', yCenter, 796, 24, 'anchor', {color: P.green, a: tVecY * 0.92});
   }
   if (wY > 0.005) {
-    g.tex(`\\textcolor{${P.green}}{y} \\in \\mathbb{R}^{m \\times 1}`, yCenter, 122, 42, 'formula', {a: clamp(tVecY * 1.4), write: wY, glow: 10});
+    g.tex(`\\textcolor{${P.green}}{y} \\in \\mathbb{R}^{m \\times 1}`, yCenter, 118, 44, 'formula', {a: clamp(tVecY * 1.4), write: wY, glow: 10});
   }
 
   // Gentle condensation link between X and y at scene close
   if (tCond > 0.01) {
-    g.bezier([xRight + 24, 442], [1145, 396], [1215, 396], [yLeft - 24, 442], P.gold, {
+    g.bezier([xRight + 24, 445], [1145, 398], [1215, 398], [yLeft - 24, 445], P.gold, {
       st: 2.4,
       a: tCond * 0.72,
       t: tCond,
       dashed: true,
       glow: 8,
     });
-    g.tex(`(X,\\, y)`, 1180, 442, 32, 'formula', {color: P.gold, a: tCond, glow: 10});
-    bilingualAnchor(g, 'Portland Dataset (m = 49)', '波特兰房价几何浓缩', 1180, 834, tCond, {size: 22, enColor: P.white});
+    g.tex(`(\\textcolor{${P.cyan}}{X},\\, \\textcolor{${P.green}}{y})`, 1180, 445, 34, 'formula', {color: P.gold, a: tCond, glow: 10});
+    g.tex(`m = 49`, 1180, 496, 24, 'formula', {color: P.gloss, a: tCond * 0.85});
   }
 }
 
 // ===========================================================================
-// s02 · l02_52_vectorized_residuals_cost (2090f)
-// Row-by-row inner product X * theta -> predictions -> subtract y -> residual Xθ - y -> J(θ) = ½(Xθ-y)^T(Xθ-y).
+// s02 · l02_52_vectorized_residuals_cost (2979f)
+// Row-by-row inner product X * theta -> predictions -> subtract y -> residual X*theta - y -> J(theta).
 // ===========================================================================
 function vectorizedResidualsCost(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.5});
   const intro = b.intro(0.45);
   const tXth = on(b, 'xTheta', 42);
   const tRowDot = on(b, 'rowDot', 48);
@@ -355,26 +351,28 @@ function vectorizedResidualsCost(g: Stage, b: Clock) {
   const tAll = on(b, 'focus', 52);
   const tSubY = on(b, 'subY', 48);
   const tRes = on(b, 'resid', 48);
-  const tZtz = on(b, 'ztz', 40);
+  const tZtz = on(b, 'ztz', 44);
   const wCost = on(b, 'costEq', 48);
   const tCost = on(b, 'costEq', 36);
 
-  // Upper matrix algebra pipeline (y = 152..512)
-  const topY = 152;
-  const botY = 512;
-  const rowYs = [206, 278, 350, 422, 480];
+  // Upper matrix algebra pipeline (y = 148..524)
+  const topY = 148;
+  const botY = 524;
+  const rowYs = [206, 280, 354, 428, 490];
 
-  // Continuous smooth scan index from row 0 -> row 3 during rowDot..focus
-  const scanFrac = clamp((b.frame - 440) / 520);
+  // Cue-locked continuous smooth scan from row 0 -> row 3 across rowDot..focus
+  const fRowDot = cueFrame(b, 'rowDot');
+  const fFocus = cueFrame(b, 'focus');
+  const scanFrac = clamp((b.frame - fRowDot) / Math.max(1, fFocus - fRowDot - 40));
   const scanY = mix(rowYs[0], rowYs[3], ease(scanFrac));
-  const scanAlpha = tRowDot * (1 - ease((b.frame - 1140) / 70));
+  const scanAlpha = tRowDot * (1 - on(b, 'focus', 68, 40));
 
   // 1) Design Matrix X (left)
-  const xL = 112;
+  const xL = 108;
   const xR = 406;
-  drawBracket(g, xL, topY, botY, 'left', {color: P.cyan, st: 3, a: intro, hook: 18, glow: 8, main: true});
-  drawBracket(g, xR, topY, botY, 'right', {color: P.cyan, st: 3, a: intro, hook: 18, glow: 8, main: true});
-  g.tex(`\\textcolor{${P.cyan}}{X}`, (xL + xR) * 0.5, topY - 40, 34, 'formula', {a: intro, glow: 8});
+  drawBracket(g, xL, topY, botY, 'left', {color: P.cyan, st: 3.2, a: intro, hook: 18, glow: 8, main: true});
+  drawBracket(g, xR, topY, botY, 'right', {color: P.cyan, st: 3.2, a: intro, hook: 18, glow: 8, main: true});
+  g.tex(`\\textcolor{${P.cyan}}{X}`, (xL + xR) * 0.5, topY - 44, 36, 'formula', {a: intro, glow: 8});
 
   // Smooth glowing row scan ribbon inside X
   if (scanAlpha > 0.01) {
@@ -390,28 +388,28 @@ function vectorizedResidualsCost(g: Stage, b: Clock) {
 
   for (let i = 0; i < 4; i++) {
     if (i < 3) {
-      g.tex(`(x^{(${i + 1})})^T`, (xL + xR) * 0.5, rowYs[i], 25, 'formula', {color: P.lightCyan, a: intro * 0.94});
+      g.tex(`(x^{(${i + 1})})^T`, (xL + xR) * 0.5, rowYs[i], 26, 'formula', {color: P.lightCyan, a: intro * 0.94});
     } else {
-      g.tex(`(x^{(i)})^T`, (xL + xR) * 0.5, rowYs[i], 25, 'formula', {color: P.lightCyan, a: intro * 0.94});
+      g.tex(`(x^{(i)})^T`, (xL + xR) * 0.5, rowYs[i], 26, 'formula', {color: P.lightCyan, a: intro * 0.94});
     }
   }
   g.tex(`\\vdots`, (xL + xR) * 0.5, rowYs[4] - 2, 22, 'formula', {color: P.gloss, a: intro * 0.72});
 
-  // 2) Parameter Column Vector θ
+  // 2) Parameter Column Vector theta
   const thL = 456;
   const thR = 560;
   const thTop = 212;
-  const thBot = 436;
-  drawBracket(g, thL, thTop, thBot, 'left', {color: P.gold, st: 3, a: tXth, hook: 16, glow: 10, main: true});
-  drawBracket(g, thR, thTop, thBot, 'right', {color: P.gold, st: 3, a: tXth, hook: 16, glow: 10, main: true});
-  g.tex(`\\textcolor{${P.gold}}{\\theta}`, (thL + thR) * 0.5, topY - 40, 34, 'formula', {a: tXth, glow: 10});
+  const thBot = 442;
+  drawBracket(g, thL, thTop, thBot, 'left', {color: P.gold, st: 3.2, a: tXth, hook: 16, glow: 10, main: true});
+  drawBracket(g, thR, thTop, thBot, 'right', {color: P.gold, st: 3.2, a: tXth, hook: 16, glow: 10, main: true});
+  g.tex(`\\textcolor{${P.gold}}{\\theta}`, (thL + thR) * 0.5, topY - 44, 36, 'formula', {a: tXth, glow: 10});
 
   const thItems = ['\\theta_0', '\\theta_1', '\\vdots', '\\theta_n'];
   thItems.forEach((sym, i) => {
-    g.tex(sym, (thL + thR) * 0.5, mix(thTop + 34, thBot - 32, i / 3), 25, 'formula', {color: P.gold, a: tXth});
+    g.tex(sym, (thL + thR) * 0.5, mix(thTop + 34, thBot - 32, i / 3), 26, 'formula', {color: P.gold, a: tXth});
   });
 
-  // Glowing inner-product arc from active row of X through θ into prediction vector Xθ
+  // Glowing inner-product arc from active row of X through theta into prediction vector X*theta
   const pL = 650;
   const pR = 924;
   if (scanAlpha > 0.01) {
@@ -423,19 +421,18 @@ function vectorizedResidualsCost(g: Stage, b: Clock) {
     });
   }
 
-  // '=' symbol between Xθ and prediction vector
-  g.tex(`=`, 606, 324, 34, 'formula', {color: P.white, a: clamp(tPred * 0.6 + tAll * 0.4)});
+  g.tex(`=`, 606, 330, 36, 'formula', {color: P.white, a: clamp(tPred * 0.6 + tAll * 0.4)});
 
-  // 3) Vectorized Prediction Column Xθ (emerald)
+  // 3) Vectorized Prediction Column X*theta (emerald)
   const predA = clamp(tPred * 0.55 + tAll * 0.45);
-  drawBracket(g, pL, topY, botY, 'left', {color: P.green, st: 3, a: predA, hook: 18, glow: 8, main: true});
-  drawBracket(g, pR, topY, botY, 'right', {color: P.green, st: 3, a: predA, hook: 18, glow: 8, main: true});
-  g.tex(`\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta}`, (pL + pR) * 0.5, topY - 40, 34, 'formula', {a: predA, glow: 8});
+  drawBracket(g, pL, topY, botY, 'left', {color: P.green, st: 3.2, a: predA, hook: 18, glow: 8, main: true});
+  drawBracket(g, pR, topY, botY, 'right', {color: P.green, st: 3.2, a: predA, hook: 18, glow: 8, main: true});
+  g.tex(`\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta}`, (pL + pR) * 0.5, topY - 44, 36, 'formula', {a: predA, glow: 8});
 
   for (let i = 0; i < 4; i++) {
     const rowA = i === 0 ? predA : clamp(tAll * 1.4 - i * 0.18);
     const sym = i < 3 ? `h_\\theta(x^{(${i + 1})})` : `h_\\theta(x^{(i)})`;
-    g.tex(sym, (pL + pR) * 0.5, rowYs[i], 24, 'formula', {color: P.green, a: rowA});
+    g.tex(sym, (pL + pR) * 0.5, rowYs[i], 25, 'formula', {color: P.green, a: rowA});
   }
   g.tex(`\\vdots`, (pL + pR) * 0.5, rowYs[4] - 2, 22, 'formula', {color: P.green, a: tAll * 0.72});
 
@@ -443,37 +440,36 @@ function vectorizedResidualsCost(g: Stage, b: Clock) {
   const yL = 1010;
   const yR = 1144;
   if (tSubY > 0.01) {
-    g.tex(`-`, 967, 324, 36, 'formula', {color: P.white, a: tSubY});
-    drawBracket(g, yL, topY, botY, 'left', {color: P.green, st: 3, a: tSubY, hook: 16, glow: 8, main: true});
-    drawBracket(g, yR, topY, botY, 'right', {color: P.green, st: 3, a: tSubY, hook: 16, glow: 8, main: true});
-    g.tex(`\\textcolor{${P.green}}{y}`, (yL + yR) * 0.5, topY - 40, 34, 'formula', {a: tSubY, glow: 8});
+    g.tex(`-`, 967, 330, 36, 'formula', {color: P.white, a: tSubY});
+    drawBracket(g, yL, topY, botY, 'left', {color: P.green, st: 3.2, a: tSubY, hook: 16, glow: 8, main: true});
+    drawBracket(g, yR, topY, botY, 'right', {color: P.green, st: 3.2, a: tSubY, hook: 16, glow: 8, main: true});
+    g.tex(`\\textcolor{${P.green}}{y}`, (yL + yR) * 0.5, topY - 44, 36, 'formula', {a: tSubY, glow: 8});
     for (let i = 0; i < 4; i++) {
       const sym = i < 3 ? `y^{(${i + 1})}` : `y^{(i)}`;
-      g.tex(sym, (yL + yR) * 0.5, rowYs[i], 25, 'formula', {color: P.green, a: tSubY});
+      g.tex(sym, (yL + yR) * 0.5, rowYs[i], 26, 'formula', {color: P.green, a: tSubY});
     }
     g.tex(`\\vdots`, (yL + yR) * 0.5, rowYs[4] - 2, 22, 'formula', {color: P.green, a: tSubY * 0.72});
   }
 
-  // 5) Coral Residual Vector Xθ - y
+  // 5) Coral Residual Vector X*theta - y
   const rL = 1236;
-  const rR = 1796;
+  const rR = 1800;
   if (tRes > 0.01) {
-    g.tex(`=`, 1190, 324, 34, 'formula', {color: P.white, a: tRes});
-    drawBracket(g, rL, topY, botY, 'left', {color: P.coral, st: 3.2, a: tRes, hook: 18, glow: 12, main: true});
-    drawBracket(g, rR, topY, botY, 'right', {color: P.coral, st: 3.2, a: tRes, hook: 18, glow: 12, main: true});
-    g.tex(`\\textcolor{${P.coral}}{X\\theta - y}`, (rL + rR) * 0.5, topY - 40, 34, 'formula', {a: tRes, glow: 12});
+    g.tex(`=`, 1190, 330, 36, 'formula', {color: P.white, a: tRes});
+    drawBracket(g, rL, topY, botY, 'left', {color: P.coral, st: 3.4, a: tRes, hook: 18, glow: 12, main: true});
+    drawBracket(g, rR, topY, botY, 'right', {color: P.coral, st: 3.4, a: tRes, hook: 18, glow: 12, main: true});
+    g.tex(`\\textcolor{${P.coral}}{X\\theta - y}`, (rL + rR) * 0.5, topY - 44, 36, 'formula', {a: tRes, glow: 12});
 
     const residBars = [0.64, 0.58, 0.42, 0.78];
     for (let i = 0; i < 4; i++) {
       const sym = i < 3 ? `h_\\theta(x^{(${i + 1})}) - y^{(${i + 1})}` : `h_\\theta(x^{(i)}) - y^{(i)}`;
       g.tex(sym, rL + 196, rowYs[i], 23, 'formula', {color: P.coral, a: tRes});
-      // Mini coral residual bar cleanly separated on the right side (>= 40px clearance)
-      const bw = 112 * residBars[i] * tRes;
+      const bw = 114 * residBars[i] * tRes;
       g.gradRect([rR - 144, rowYs[i] - 9, bw, 18], P.coral, P.orange, {
         dir: 'x',
         line: P.coral,
         st: 1,
-        a: tRes * 0.58,
+        a: tRes * 0.62,
         glow: 6,
         main: false,
       });
@@ -481,41 +477,32 @@ function vectorizedResidualsCost(g: Stage, b: Clock) {
     g.tex(`\\vdots`, rL + 196, rowYs[4] - 2, 22, 'formula', {color: P.coral, a: tRes * 0.72});
   }
 
-  // Lower condensation stage: zoomRibbon from residual vector -> z^T z -> J(θ)
+  // Lower condensation stage: zoomRibbon from residual vector -> z^T z -> J(theta)
   if (tZtz > 0.01) {
-    g.zoomRibbon([rL + 40, rR - 40, botY + 14], [760, 1160, 580], P.coral, {
+    g.zoomRibbon([rL + 40, rR - 40, botY + 16], [740, 1180, 608], P.coral, {
       fill2: P.purple,
       line: P.coral,
-      st: 1.6,
-      a: tZtz * 0.78,
-      fillAlpha: 0.16,
+      st: 1.8,
+      a: tZtz * 0.80,
+      fillAlpha: 0.17,
       t: tZtz,
       glow: 8,
       main: true,
     });
-    g.tex(`\\textcolor{${P.gloss}}{z^T z = \\sum_{i=1}^{m} z_i^2}`, 960, 616, 30, 'formula', {a: tZtz});
+    g.tex(`\\textcolor{${P.gloss}}{z^T z = \\sum_{i=1}^{m} z_i^2}`, 960, 646, 32, 'formula', {a: tZtz});
   }
 
-  // Unified master vectorized cost formula
+  // Unified master vectorized cost formula (generous velvet black breathing space below)
   if (wCost > 0.005) {
-    g.tex(`J(\\textcolor{${P.gold}}{\\theta}) = \\frac{1}{2}(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})^T(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})`, 960, 728, 44, 'formula', {a: clamp(tCost * 1.4), write: wCost, glow: 12});
-  }
-
-  // Clean bottom bilingual anchor
-  const anchorA = clamp(tAll * 0.5 + tCost * 0.5);
-  if (anchorA > 0.01) {
-    const [aPred, aCost] = crossfade(tCost);
-    bilingualAnchor(g, 'Vectorized Predictions Xθ', '单次矩阵乘法全量预测', 960, 828, tAll * aPred, {size: 24, enColor: P.green});
-    bilingualAnchor(g, 'Vectorized Least-Squares Cost', '向量化最小二乘代价函数', 960, 828, tCost * aCost, {size: 24, enColor: P.gold});
+    g.tex(`J(\\textcolor{${P.gold}}{\\theta}) = \\frac{1}{2}(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})^T(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})`, 960, 768, 48, 'formula', {a: clamp(tCost * 1.4), write: wCost, glow: 14});
   }
 }
 
 // ===========================================================================
-// s03 · l02_53_expand_quadratic_four_terms (2125f)
-// Transpose reversal -> FOIL cross-multiplication arcs -> 4 terms -> y^T y vanishes -> middle 1×1 scalars equal.
+// s03 · l02_53_expand_quadratic_four_terms (2845f)
+// Transpose reversal -> FOIL cross-multiplication arcs -> 4 terms -> y^T y vanishes -> middle 1x1 scalars equal.
 // ===========================================================================
 function expandQuadraticFourTerms(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.5});
   const intro = b.intro(0.45);
   const tRev = on(b, 'revRule', 40);
   const wTrans = on(b, 'transpose', 48);
@@ -529,81 +516,87 @@ function expandQuadraticFourTerms(g: Stage, b: Clock) {
   const tEq = on(b, 'equalMid', 46);
   const wEq = on(b, 'equalMid', 44);
 
-  // Subtle geometric structural spine (framing the derivation stage cleanly without boxes)
+  // Subtle geometric structural spine framing the derivation stage
   const stageTop = 104;
-  const stageBot = 770;
-  g.line([210, stageTop, 1710, stageTop], P.axis, 1.2, intro * 0.28, false, true);
-  g.line([210, stageBot, 1710, stageBot], P.axis, 1.2, intro * 0.28, false, true);
+  const stageBot = 804;
+  g.line([200, stageTop, 1720, stageTop], P.axis, 1.2, intro * 0.28, false, true);
+  g.line([200, stageBot, 1720, stageBot], P.axis, 1.2, intro * 0.28, false, true);
 
-  // Row 1 (y = 166): Starting quadratic form
+  // Row 1 (y = 170): Starting quadratic form
   const dimTop = mix(1, 0.56, tTrans);
-  g.tex(`J(\\textcolor{${P.gold}}{\\theta}) = \\frac{1}{2}(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})^T(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})`, 960, 166, 38, 'formula', {a: intro * dimTop});
+  g.tex(`J(\\textcolor{${P.gold}}{\\theta}) = \\frac{1}{2}(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})^T(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y})`, 960, 170, 40, 'formula', {a: intro * dimTop});
 
   // Transpose reversal helper identity on right margin
   if (tRev > 0.01) {
-    const revA = tRev * mix(1, 0.42, tFoil);
-    g.tex(`(AB)^T = B^T A^T`, 1605, 240, 26, 'formula', {color: P.purple, a: revA, glow: 6});
-    g.bezier([1470, 240], [1375, 240], [1345, 286], [1268, 294], P.purple, {
+    const revA = tRev * mix(1, 0.44, tFoil);
+    g.tex(`(AB)^T = B^T A^T`, 1605, 244, 27, 'formula', {color: P.purple, a: revA, glow: 6});
+    g.bezier([1470, 244], [1375, 244], [1345, 294], [1274, 302], P.purple, {
       st: 1.8,
-      a: revA * 0.72,
+      a: revA * 0.74,
       t: tRev,
       arrow: true,
       dashed: true,
     });
   }
 
-  // Row 2 (y = 294): Reversed transpose factorization
+  // Row 2 (y = 302): Reversed transpose factorization
   const dimMid = mix(1, 0.62, tFoil);
   if (wTrans > 0.005) {
-    g.tex(`= \\frac{1}{2}\\left(\\textcolor{${P.gold}}{\\theta^T}\\textcolor{${P.cyan}}{X^T} - \\textcolor{${P.green}}{y^T}\\right)\\left(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y}\\right)`, 960, 294, 40, 'formula', {a: clamp(tTrans * 1.4) * dimMid, write: wTrans, glow: 8});
+    g.tex(`= \\frac{1}{2}\\left(\\textcolor{${P.gold}}{\\theta^T}\\textcolor{${P.cyan}}{X^T} - \\textcolor{${P.green}}{y^T}\\right)\\left(\\textcolor{${P.cyan}}{X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.green}}{y}\\right)`, 960, 302, 42, 'formula', {a: clamp(tTrans * 1.4) * dimMid, write: wTrans, glow: 8});
   }
 
-  // FOIL Distribution Bezier Arcs from Row 2 factors down to the 4 expanded terms (y = 334..476)
+  // Measure Row 3 exact term spans via measureTex so arcs, strikeout & double-arrow hit dead-center!
+  const row3Size = 40;
+  const fullW = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; \\theta^T X^T y \\;-\\; y^T X \\theta \\;+\\; y^T y\\,\\Big)`, row3Size).width;
+  const eqLeft = 960 - fullW * 0.5;
+  const wPre = measureTex(`= \\frac{1}{2}\\Big(\\,`, row3Size).width;
+  const wEnd1 = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta`, row3Size).width;
+  const wStart2 = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; `, row3Size).width;
+  const wEnd2 = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; \\theta^T X^T y`, row3Size).width;
+  const wStart3 = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; \\theta^T X^T y \\;-\\; `, row3Size).width;
+  const wEnd3 = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; \\theta^T X^T y \\;-\\; y^T X \\theta`, row3Size).width;
+  const wStart4 = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; \\theta^T X^T y \\;-\\; y^T X \\theta \\;+\\; `, row3Size).width;
+  const wEnd4 = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; \\theta^T X^T y \\;-\\; y^T X \\theta \\;+\\; y^T y`, row3Size).width;
+
+  const t1Cx = eqLeft + (wPre + wEnd1) * 0.5;
+  const t2Cx = eqLeft + (wStart2 + wEnd2) * 0.5;
+  const t3Cx = eqLeft + (wStart3 + wEnd3) * 0.5;
+  const t4L = eqLeft + wStart4 - 4;
+  const t4R = eqLeft + wEnd4 + 4;
+  const t4Cx = (t4L + t4R) * 0.5;
+
+  // FOIL Distribution Bezier Arcs from Row 2 factors down to the 4 expanded terms (y = 344..484)
   if (tFoil > 0.01) {
     const a1 = clamp(tFoil * 0.45 + t1 * 0.55) * mix(1, 0.42, tEq);
     const a2 = clamp(tFoil * 0.35 + t2 * 0.65) * mix(1, 0.52, tEq);
     const a3 = clamp(tFoil * 0.35 + t3 * 0.65) * mix(1, 0.52, tEq);
-    const a4 = clamp(tFoil * 0.35 + t4 * 0.65) * mix(1, 0.20, tVan);
+    const a4 = clamp(tFoil * 0.35 + t4 * 0.65) * mix(1, 0.22, tVan);
 
-    // Term 1: θ^T X^T · Xθ -> gold arc landing dead-center on term 1
-    g.bezier([848, 336], [790, 404], [760, 412], [748, 474], P.gold, {st: 2.6, a: a1, t: clamp(tFoil * 0.5 + t1 * 0.5), arrow: true, glow: 8, main: true});
-    // Term 2: θ^T X^T · (-y) -> cyan arc landing dead-center on term 2
-    g.bezier([872, 336], [912, 400], [952, 416], [964, 474], P.cyan, {st: 2.4, a: a2, t: clamp(tFoil * 0.4 + t2 * 0.6), arrow: true, glow: 6, main: true});
-    // Term 3: (-y^T) · Xθ -> green arc landing dead-center on term 3
-    g.bezier([988, 336], [1052, 400], [1110, 416], [1142, 474], P.green, {st: 2.4, a: a3, t: clamp(tFoil * 0.4 + t3 * 0.6), arrow: true, glow: 6, main: true});
-    // Term 4: (-y^T) · (-y) -> muted dashed arc landing dead-center on term 4
-    g.bezier([1004, 336], [1146, 394], [1252, 410], [1282, 474], P.gloss, {st: 2.0, a: a4, t: clamp(tFoil * 0.4 + t4 * 0.6), arrow: true, dashed: true, main: true});
+    g.bezier([842, 344], [760, 412], [t1Cx + 12, 422], [t1Cx, 484], P.gold, {st: 2.6, a: a1, t: clamp(tFoil * 0.5 + t1 * 0.5), arrow: true, glow: 8, main: true});
+    g.bezier([870, 344], [906, 408], [t2Cx - 12, 422], [t2Cx, 484], P.cyan, {st: 2.4, a: a2, t: clamp(tFoil * 0.4 + t2 * 0.6), arrow: true, glow: 6, main: true});
+    g.bezier([988, 344], [1054, 408], [t3Cx - 16, 422], [t3Cx, 484], P.green, {st: 2.4, a: a3, t: clamp(tFoil * 0.4 + t3 * 0.6), arrow: true, glow: 6, main: true});
+    g.bezier([1006, 344], [1166, 400], [t4Cx - 20, 416], [t4Cx, 484], P.gloss, {st: 2.0, a: a4, t: clamp(tFoil * 0.4 + t4 * 0.6), arrow: true, dashed: true, main: true});
   }
 
-  // Row 3 (y = 516): Unified single-call 4-term expanded equation with smooth crossfade for vanishing y^T y
+  // Row 3 (y = 528): Unified single-call 4-term expanded equation with smooth crossfade for vanishing y^T y
   const [bA, dA] = crossfade(tVan);
   if (tFoil > 0.005) {
-    g.tex(`= \\frac{1}{2}\\Big(\\,\\textcolor{${P.gold}}{\\theta^T X^T X \\theta} \\;-\\; \\textcolor{${P.cyan}}{\\theta^T X^T y} \\;-\\; \\textcolor{${P.green}}{y^T X \\theta} \\;+\\; \\textcolor{${P.white}}{y^T y}\\,\\Big)`, 960, 516, 38, 'formula', {a: tFoil * bA, write: tFoil, glow: 8});
-    g.tex(`= \\frac{1}{2}\\Big(\\,\\textcolor{${P.gold}}{\\theta^T X^T X \\theta} \\;-\\; \\textcolor{${P.cyan}}{\\theta^T X^T y} \\;-\\; \\textcolor{${P.green}}{y^T X \\theta} \\;+\\; \\textcolor{${P.axis}}{y^T y}\\,\\Big)`, 960, 516, 38, 'formula', {a: tFoil * dA, glow: 4});
+    g.tex(`= \\frac{1}{2}\\Big(\\,\\textcolor{${P.gold}}{\\theta^T X^T X \\theta} \\;-\\; \\textcolor{${P.cyan}}{\\theta^T X^T y} \\;-\\; \\textcolor{${P.green}}{y^T X \\theta} \\;+\\; \\textcolor{${P.white}}{y^T y}\\,\\Big)`, 960, 528, row3Size, 'formula', {a: tFoil * bA, write: tFoil, glow: 8});
+    g.tex(`= \\frac{1}{2}\\Big(\\,\\textcolor{${P.gold}}{\\theta^T X^T X \\theta} \\;-\\; \\textcolor{${P.cyan}}{\\theta^T X^T y} \\;-\\; \\textcolor{${P.green}}{y^T X \\theta} \\;+\\; \\textcolor{${P.axis}}{y^T y}\\,\\Big)`, 960, 528, row3Size, 'formula', {a: tFoil * dA, glow: 4});
   }
 
-  // Measure full expanded equation width so strikeout & middle-term bracket land with exact pixel precision
-  const fullW = measureTex(`= \\frac{1}{2}\\Big(\\,\\theta^T X^T X \\theta \\;-\\; \\theta^T X^T y \\;-\\; y^T X \\theta \\;+\\; y^T y\\,\\Big)`, 38).width;
-  const eqLeft = 960 - fullW * 0.5;
-  const eqRight = 960 + fullW * 0.5;
-
-  // Animated diagonal coral strikeout tightly over ONLY the 4th term (y^T y) + derivative = 0 note
+  // Animated diagonal coral strikeout precisely over the 4th term (y^T y) + derivative = 0 note
   if (tVan > 0.01) {
-    const s0x = eqRight - 88;
-    const s1x = eqRight - 22;
-    const sx = mix(s0x, s1x, tVan);
-    const sy = mix(538, 494, tVan);
-    g.line([s0x, 538, sx, sy], P.coral, 3.2, tVan * 0.92, false, false, false, 8);
-    g.tex(`\\nabla_\\theta(\\textcolor{${P.axis}}{y^T y}) = \\textcolor{${P.coral}}{0}`, (s0x + s1x) * 0.5 + 8, 596, 25, 'formula', {a: tVan});
+    const sx = mix(t4L, t4R, tVan);
+    const sy = mix(552, 504, tVan);
+    g.line([t4L, 552, sx, sy], P.coral, 3.4, tVan * 0.94, false, false, false, 8);
+    g.tex(`\\nabla_\\theta(\\textcolor{${P.axis}}{y^T y}) = \\textcolor{${P.coral}}{0}`, t4Cx + 12, 610, 26, 'formula', {a: tVan});
   }
 
-  // Middle two terms (θ^T X^T y & y^T X θ) golden double-arrow bridge & 1×1 scalar equality proof
+  // Middle two terms (theta^T X^T y & y^T X theta) golden double-arrow bridge & 1x1 scalar equality proof
   if (tEq > 0.01) {
-    const mid1X = eqLeft + fullW * 0.455;
-    const mid2X = eqLeft + fullW * 0.695;
-    const midC = (mid1X + mid2X) * 0.5;
-    // Double-headed curved golden arc beneath the two middle terms
-    g.bezier([mid1X, 558], [mid1X + 24, 628], [mid2X - 24, 628], [mid2X, 558], P.gold, {
+    const midC = (t2Cx + t3Cx) * 0.5;
+    g.bezier([t2Cx, 572], [t2Cx + 24, 646], [t3Cx - 24, 646], [t3Cx, 572], P.gold, {
       st: 3.0,
       a: tEq,
       t: tEq,
@@ -611,7 +604,7 @@ function expandQuadraticFourTerms(g: Stage, b: Clock) {
       glow: 12,
       main: true,
     });
-    g.bezier([mid2X, 558], [mid2X - 24, 628], [mid1X + 24, 628], [mid1X, 558], P.gold, {
+    g.bezier([t3Cx, 572], [t3Cx - 24, 646], [t2Cx + 24, 646], [t2Cx, 572], P.gold, {
       st: 3.0,
       a: tEq,
       t: tEq,
@@ -619,26 +612,22 @@ function expandQuadraticFourTerms(g: Stage, b: Clock) {
       glow: 12,
     });
     if (wEq > 0.005) {
-      g.tex(`(\\textcolor{${P.cyan}}{\\theta^T X^T y})^T = \\textcolor{${P.green}}{y^T X \\theta} \\in \\mathbb{R}^{1 \\times 1}`, midC, 686, 33, 'formula', {a: clamp(tEq * 1.4), write: wEq, glow: 10});
+      g.tex(`(\\textcolor{${P.cyan}}{\\theta^T X^T y})^T = \\textcolor{${P.green}}{y^T X \\theta} \\in \\mathbb{R}^{1 \\times 1}`, midC, 706, 35, 'formula', {a: clamp(tEq * 1.4), write: wEq, glow: 10});
     }
-  }
-
-  // Subtle bottom bilingual anchor
-  const [aExpand, aScalar] = crossfade(tEq);
-  if (tFoil > 0.01) {
-    bilingualAnchor(g, 'Four Expanded Quadratic Terms', '二次型四项逐一展开', 960, 822, tFoil * aExpand, {size: 24, enColor: P.gold});
-    bilingualAnchor(g, '1×1 Scalar Transpose Equality', '标量互为转置严格相等', 960, 822, tEq * aScalar, {size: 24, enColor: P.gold});
+    safeText(g, 'Equal Scalars', midC, 766, 22, 'anchor', {color: P.gold, a: tEq * 0.88});
   }
 }
 
 // ===========================================================================
-// s04 · l02_54_four_line_trace_derivative (2492f) — SCHOLARLY WARM PAPER CARD #3
-// Showcase PNG #1: #F2F1EC archival paper sheet with 4-line matrix trace derivation
-// ending in ∇_θ J(θ) = X^T X θ - X^T y. Attribution: Ma & Ng, CS229 Notes §1.2.2.
+// s04 · l02_54_four_line_trace_derivative (2720f)
+// MUSEUM-GRADE 300gsm ARCHIVAL COTTON-PAPER PLATE (#3 of Lecture 02, ~17 min after #26)
+// PAPER_INK fountain-pen inks + watercolor washes + booktabs rules + inkBezier + ZERO CJK!
+// Attribution: Ma & Ng, CS229 Notes §1.2.2
 // ===========================================================================
 function fourLineTraceDerivative(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.2});
   const intro = b.intro(0.55);
+  if (intro <= 0.002) return;
+
   const wL1 = on(b, 'line1', 48);
   const tL1 = on(b, 'line1', 36);
   const wL2 = on(b, 'cycQuad', 48);
@@ -651,132 +640,265 @@ function fourLineTraceDerivative(g: Stage, b: Clock) {
   const wL4 = on(b, 'finalGrad', 48);
   const tL4 = on(b, 'finalGrad', 36);
 
-  // Archival warm paper sheet (#F2F1EC with 1px #C8C6BE border; width 86.25%, height 84.7%, bottom y = 830)
-  const px = 132;
-  const py = 76;
-  const pw = 1656;
-  const ph = 754;
-  g.paper([px, py, pw, ph], intro);
+  // 300gsm Archival Cotton Rag Sheet (width 87.1%, height 84.5% of ART_BOTTOM, bottom y = 820)
+  const px = 124;
+  const py = 68;
+  const pw = 1672;
+  const ph = 752;
+  g.paper([px, py, pw, ph], intro, 22954);
 
-  // High-contrast ink palette on #F2F1EC (ZERO white/yellow text on paper!)
-  const ink = P.bg; // #000000 razor-sharp primary ink
-  const muted = P.axis; // #666666 archival notes & hairlines
-  const colX = P.blue; // #29ABCA crisp teal-blue for X
-  const colTh = P.orange; // #F25C3B rich vermilion for θ
-  const colY = P.green; // #2EC492 crisp emerald for y & final gradient
-  const colTr = P.magenta; // #DF5296 crisp scholarly magenta for tr(·)
+  // Archival Fountain-Pen Ink Palette (NEVER P.white on cotton paper under multiply!)
+  const ink = PAPER_INK.carbon;
+  const sepia = PAPER_INK.sepia;
+  const ruleInk = PAPER_INK.faintRule;
+  const colX = PAPER_INK.prussian;
+  const colTh = PAPER_INK.ochre;
+  const colY = PAPER_INK.emerald;
+  const colTr = PAPER_INK.iris;
+  const colCancel = PAPER_INK.vermilion;
 
-  // Delicate archival header, column divider & footer hairlines inside margins
-  const colDivX = 1286;
-  g.line([px + 68, py + 54, px + pw - 68, py + 54], muted, 1.2, intro * 0.45);
-  g.line([colDivX, py + 82, colDivX, py + ph - 74], muted, 1.1, intro * 0.28, false, false, true);
-  g.line([px + 68, py + ph - 58, px + pw - 68, py + ph - 58], muted, 1.2, intro * 0.45);
+  // Classic Booktabs top double-rule, bottom rule & fountain-pen dashed column divider
+  const colDivX = 1304;
+  g.booktabsRule(px + 64, px + pw - 64, py + 54, ink, {a: intro * 0.72, t: intro, double: true, seed: 5401});
+  g.booktabsRule(px + 64, px + pw - 64, py + ph - 58, ruleInk, {a: intro * 0.78, t: intro, double: false, seed: 5402});
+  g.inkLine([colDivX, py + 82, colDivX, py + ph - 78], ruleInk, {
+    st: 1.25,
+    a: intro * 0.56,
+    t: intro,
+    dashed: true,
+    seed: 5403,
+    wobble: 0.35,
+    wetTip: false,
+  });
 
-  // Archival top-left running monograph locator & bottom-right attribution (role: 'source')
-  g.text('Section 1.2.2  ·  Matrix-Trace Derivation of the Gradient', px + 72, py + 32, 20, 'source', {
-    color: muted,
-    a: intro * 0.9,
+  // Subtle vertical Prussian watercolor proof-spine wash on left margin
+  g.watercolor([px + 28, py + 96, 12, ph - 190], PAPER_INK.prussianWash, {
+    a: intro * 0.38,
+    t: clamp(intro * 0.4 + tL4 * 0.6),
+    style: 'bar',
+    seed: 5404,
+    pooling: 0.9,
+  });
+
+  // Archival Monograph Running Headers & Attribution (100% pure English)
+  g.text('Section 1.2.2  ·  Matrix-Trace Derivation of the Gradient', px + 68, py + 31, 20, 'source', {
+    color: sepia,
+    a: intro * 0.92,
     align: 'left',
   });
-  g.text('Stanford CS229', px + pw - 72, py + 32, 20, 'source', {
-    color: muted,
-    a: intro * 0.85,
+  g.text('Stanford CS229', px + pw - 68, py + 31, 20, 'source', {
+    color: sepia,
+    a: intro * 0.88,
     align: 'right',
   });
-  g.text('Ma & Ng, CS229 Notes §1.2.2', px + pw - 72, py + ph - 30, 20, 'source', {
-    color: muted,
-    a: intro * 0.92,
+  g.text('Ma & Ng, CS229 Notes §1.2.2', px + pw - 68, py + ph - 30, 20, 'source', {
+    color: sepia,
+    a: intro * 0.94,
     align: 'right',
   });
 
-  // Step index markers on far left margin (subtle archival numbering 1..4)
-  const eqX = px + 92;
+  const eqX = px + 96;
   const noteX = colDivX + 34;
-  const y1 = 212;
-  const y2 = 342;
-  const y3 = 480;
-  const y4 = 642;
+  const y1 = 204;
+  const y2 = 338;
+  const y3 = 482;
+  const y4 = 648;
 
-  // --- LINE 1: Wrap scalar in tr(·) ---
-  const l1Dim = mix(1, 0.72, tL4);
+  // --- LINE 1: Wrap scalar quadratic inside tr(.) ---
+  const l1Dim = mix(1, 0.74, tL4);
   if (wL1 > 0.005) {
-    g.text('(1)', px + 46, y1, 21, 'number', {color: muted, a: tL1 * 0.85, align: 'center'});
-    g.tex(`\\nabla_{\\textcolor{${colTh}}{\\theta}} J(\\textcolor{${colTh}}{\\theta}) = \\frac{1}{2}\\nabla_{\\textcolor{${colTh}}{\\theta}}\\textcolor{${colTr}}{\\operatorname{tr}}\\!\\left(\\textcolor{${colTh}}{\\theta}^T \\textcolor{${colX}}{X}^T \\textcolor{${colX}}{X}\\textcolor{${colTh}}{\\theta} - 2\\,\\textcolor{${colTh}}{\\theta}^T \\textcolor{${colX}}{X}^T \\textcolor{${colY}}{y} + y^T y\\right)`, eqX, y1, 29, 'formula', {color: ink, a: clamp(tL1 * 1.4) * l1Dim, align: 'left', write: wL1});
-    // Right scholarly margin identity
-    g.tex(`a \\in \\mathbb{R} \\;\\Rightarrow\\; a = \\textcolor{${colTr}}{\\operatorname{tr}}(a)`, noteX, y1 - 14, 23, 'formula', {color: ink, a: tL1 * 0.88, align: 'left'});
-    g.text('实数标量套迹值不变', noteX, y1 + 22, 20, 'gloss', {color: muted, a: tL1 * 0.92, align: 'left'});
+    // Whisper-soft iris watercolor accent behind trace operator introduction
+    g.watercolor([eqX - 10, y1 - 30, 1040, 62], PAPER_INK.irisWash, {
+      a: tL1 * 0.16 * mix(1, 0.35, tL2),
+      t: tL1,
+      style: 'wash',
+      seed: 5411,
+    });
+    g.text('(1)', px + 54, y1, 21, 'number', {color: sepia, a: tL1 * 0.9, align: 'center'});
+    g.tex(`\\nabla_{\\textcolor{${colTh}}{\\theta}} J(\\textcolor{${colTh}}{\\theta}) = \\frac{1}{2}\\nabla_{\\textcolor{${colTh}}{\\theta}}\\textcolor{${colTr}}{\\operatorname{tr}}\\!\\left(\\textcolor{${colTh}}{\\theta}^T \\textcolor{${colX}}{X}^T \\textcolor{${colX}}{X}\\textcolor{${colTh}}{\\theta} - 2\\,\\textcolor{${colTh}}{\\theta}^T \\textcolor{${colX}}{X}^T \\textcolor{${colY}}{y} + y^T y\\right)`, eqX, y1, 29, 'formula', {
+      color: ink,
+      a: clamp(tL1 * 1.4) * l1Dim,
+      align: 'left',
+      write: wL1,
+      ink: 'fountain',
+    });
+    g.tex(`a \\in \\mathbb{R} \\;\\Rightarrow\\; a = \\textcolor{${colTr}}{\\operatorname{tr}}(a)`, noteX, y1 - 14, 23, 'formula', {
+      color: ink,
+      a: tL1 * 0.92,
+      align: 'left',
+      ink: 'fountain',
+    });
+    g.text('Scalar trace invariance', noteX, y1 + 22, 20, 'gloss', {color: sepia, a: tL1 * 0.92, align: 'left'});
   }
 
   // --- LINE 2: Cyclic permutation tr(ABC) = tr(CAB) ---
-  const l2Dim = mix(1, 0.72, tL4);
+  const l2Dim = mix(1, 0.74, tL4);
   if (wL2 > 0.005) {
-    g.text('(2)', px + 46, y2, 21, 'number', {color: muted, a: tL2 * 0.85, align: 'center'});
-    g.tex(`= \\frac{1}{2}\\nabla_{\\textcolor{${colTh}}{\\theta}}\\Big[\\,\\textcolor{${colTr}}{\\operatorname{tr}}(\\textcolor{${colTh}}{\\theta}\\textcolor{${colTh}}{\\theta}^T \\textcolor{${colX}}{X}^T \\textcolor{${colX}}{X}) - 2\\,\\textcolor{${colTr}}{\\operatorname{tr}}(\\textcolor{${colTh}}{\\theta}\\textcolor{${colY}}{y}^T \\textcolor{${colX}}{X})\\,\\Big]`, eqX + 100, y2, 30, 'formula', {color: ink, a: clamp(tL2 * 1.4) * l2Dim, align: 'left', write: wL2});
-    // Right scholarly margin note
-    g.tex(`\\textcolor{${colTr}}{\\operatorname{tr}}(ABC) = \\textcolor{${colTr}}{\\operatorname{tr}}(CAB)`, noteX, y2 - 14, 23, 'formula', {color: ink, a: tL2 * 0.88, align: 'left'});
-    g.text('循环置换 · 常数项求导归 0', noteX, y2 + 22, 20, 'gloss', {color: muted, a: tL2 * 0.92, align: 'left'});
+    // Hand-drawn iris fountain-pen connector sweeping from Line 1 trace down to Line 2 cyclic form
+    g.inkBezier([eqX + 38, y1 + 30], [eqX + 28, y1 + 88], [eqX + 54, y2 - 14], [eqX + 86, y2 - 2], colTr, {
+      st: 2.1,
+      a: tL2 * 0.72 * l2Dim,
+      t: tL2,
+      arrow: true,
+      seed: 5420,
+      wobble: 0.7,
+    });
+    g.watercolor([eqX + 90, y2 - 30, 910, 62], PAPER_INK.prussianWash, {
+      a: tL2 * 0.14 * mix(1, 0.35, tL3),
+      t: tL2,
+      style: 'wash',
+      seed: 5421,
+    });
+    g.text('(2)', px + 54, y2, 21, 'number', {color: sepia, a: tL2 * 0.9, align: 'center'});
+    g.tex(`= \\frac{1}{2}\\nabla_{\\textcolor{${colTh}}{\\theta}}\\Big[\\,\\textcolor{${colTr}}{\\operatorname{tr}}(\\textcolor{${colTh}}{\\theta}\\textcolor{${colTh}}{\\theta}^T \\textcolor{${colX}}{X}^T \\textcolor{${colX}}{X}) - 2\\,\\textcolor{${colTr}}{\\operatorname{tr}}(\\textcolor{${colTh}}{\\theta}\\textcolor{${colY}}{y}^T \\textcolor{${colX}}{X})\\,\\Big]`, eqX + 102, y2, 30, 'formula', {
+      color: ink,
+      a: clamp(tL2 * 1.4) * l2Dim,
+      align: 'left',
+      write: wL2,
+      ink: 'fountain',
+    });
+    g.tex(`\\textcolor{${colTr}}{\\operatorname{tr}}(ABC) = \\textcolor{${colTr}}{\\operatorname{tr}}(CAB)`, noteX, y2 - 14, 23, 'formula', {
+      color: ink,
+      a: tL2 * 0.92,
+      align: 'left',
+      ink: 'fountain',
+    });
+    g.text('Cyclic permutation', noteX, y2 + 22, 20, 'gloss', {color: sepia, a: tL2 * 0.92, align: 'left'});
   }
 
   // --- LINE 3: Apply trace derivatives (symmetric quadratic + linear tr(AB)) ---
-  const l3Dim = mix(1, 0.78, tL4);
+  const l3Dim = mix(1, 0.80, tL4);
+  const eq3X = eqX + 102;
+  const eq3Size = 35;
   if (wL3 > 0.005) {
-    g.text('(3)', px + 46, y3, 21, 'number', {color: muted, a: tL3 * 0.85, align: 'center'});
-    g.tex(`= \\frac{1}{2}\\Big(\\,2\\,\\textcolor{${colX}}{X^T X}\\textcolor{${colTh}}{\\theta} \\;-\\; 2\\,\\textcolor{${colX}}{X^T}\\textcolor{${colY}}{y}\\,\\Big)`, eqX + 100, y3, 35, 'formula', {color: ink, a: clamp(tL3 * 1.4) * l3Dim, align: 'left', write: wL3});
+    g.inkBezier([eqX + 114, y2 + 34], [eqX + 100, y2 + 88], [eqX + 86, y3 - 26], [eq3X - 10, y3 - 2], colX, {
+      st: 2.0,
+      a: tL3 * 0.68 * l3Dim,
+      t: tL3,
+      arrow: true,
+      seed: 5430,
+      wobble: 0.7,
+    });
+    g.text('(3)', px + 54, y3, 21, 'number', {color: sepia, a: tL3 * 0.9, align: 'center'});
+    g.tex(`= \\frac{1}{2}\\Big(\\,2\\,\\textcolor{${colX}}{X^T X}\\textcolor{${colTh}}{\\theta} \\;-\\; 2\\,\\textcolor{${colX}}{X^T}\\textcolor{${colY}}{y}\\,\\Big)`, eq3X, y3, eq3Size, 'formula', {
+      color: ink,
+      a: clamp(tL3 * 1.4) * l3Dim,
+      align: 'left',
+      write: wL3,
+      ink: 'fountain',
+    });
 
-    // Right margin: two identities staggered by focus (quadratic symmetric) & trAB (linear tr(AB))
-    g.tex(`\\textcolor{${colX}}{X^T X} = (\\textcolor{${colX}}{X^T X})^T`, noteX, y3 - 26, 23, 'formula', {color: ink, a: tL3 * 0.9, align: 'left'});
-    g.text('对称矩阵合并为 2 倍', noteX, y3 + 6, 20, 'gloss', {color: muted, a: tL3 * 0.92, align: 'left'});
+    // Right margin identities
+    g.tex(`\\textcolor{${colX}}{X^T X} = (\\textcolor{${colX}}{X^T X})^T`, noteX, y3 - 28, 23, 'formula', {
+      color: ink,
+      a: tL3 * 0.92,
+      align: 'left',
+      ink: 'fountain',
+    });
+    g.text('Symmetric quadratic rule', noteX, y3 + 5, 20, 'gloss', {color: sepia, a: tL3 * 0.92, align: 'left'});
 
     if (tLin > 0.01 || tTrAB > 0.01) {
       const linA = clamp(tLin * 0.35 + tTrAB * 0.65);
-      g.tex(`\\nabla_A \\textcolor{${colTr}}{\\operatorname{tr}}(AB) = B^T`, noteX, y3 + 52, 23, 'formula', {color: ink, a: linA * 0.92, align: 'left'});
-      g.text('线性项迹导数得负 2 倍', noteX, y3 + 84, 20, 'gloss', {color: muted, a: linA * 0.92, align: 'left'});
+      g.tex(`\\nabla_A \\textcolor{${colTr}}{\\operatorname{tr}}(AB) = B^T`, noteX, y3 + 52, 23, 'formula', {
+        color: ink,
+        a: linA * 0.92,
+        align: 'left',
+        ink: 'fountain',
+      });
+      g.text('Linear trace derivative', noteX, y3 + 85, 20, 'gloss', {color: sepia, a: linA * 0.92, align: 'left'});
     }
   }
 
-  // Animated vermilion cancellation strokes precisely over denominator 2 and the two 2 coefficients
+  // Hand-drawn vermilion fountain-pen cancellation strokes over denominator 2 & both 2 coefficients
   if (tCanc > 0.01) {
-    const slash = (cx: number, cy: number, r: number) => {
-      const dx = mix(-r, r, tCanc);
-      const dy = mix(r, -r, tCanc);
-      g.line([cx - r, cy + r, cx + dx, cy + dy], P.coral, 2.8, tCanc * 0.94);
+    const wEq = measureTex(`= `, eq3Size).width;
+    const wHalf = measureTex(`= \\frac{1}{2}`, eq3Size).width;
+    const wBefore2A = measureTex(`= \\frac{1}{2}\\Big(\\,`, eq3Size).width;
+    const wAfter2A = measureTex(`= \\frac{1}{2}\\Big(\\,2`, eq3Size).width;
+    const wBefore2B = measureTex(`= \\frac{1}{2}\\Big(\\,2\\,X^T X\\theta \\;-\\; `, eq3Size).width;
+    const wAfter2B = measureTex(`= \\frac{1}{2}\\Big(\\,2\\,X^T X\\theta \\;-\\; 2`, eq3Size).width;
+
+    const cDen2X = eq3X + (wEq + wHalf) * 0.5 + 2;
+    const cCoef1X = eq3X + (wBefore2A + wAfter2A) * 0.5;
+    const cCoef2X = eq3X + (wBefore2B + wAfter2B) * 0.5;
+
+    const inkSlash = (cx: number, cy: number, r: number, seed: number) => {
+      g.inkLine([cx - r, cy + r, cx + r, cy - r], colCancel, {
+        st: 2.9,
+        a: tCanc * 0.95,
+        t: tCanc,
+        seed,
+        wobble: 0.75,
+        wetTip: true,
+      });
     };
-    slash(eqX + 158, y3 + 17, 13); // denominator 2 of 1/2
-    slash(eqX + 207, y3 + 1, 13); // first 2 before X^T X θ
-    slash(eqX + 392, y3 + 1, 13); // second 2 before X^T y
+    inkSlash(cDen2X, y3 + 17, 13, 5441);
+    inkSlash(cCoef1X, y3 + 1, 13, 5442);
+    inkSlash(cCoef2X, y3 + 1, 13, 5443);
   }
 
-  // --- LINE 4: Final Closed-Form Gradient (highlighted with classic emerald textbook double-rule) ---
+  // --- LINE 4: Final Closed-Form Gradient (luminous emerald watercolor highlight & brush underline) ---
   if (wL4 > 0.005) {
-    g.text('(4)', px + 46, y4, 21, 'number', {color: colY, a: tL4, align: 'center', weight: 700});
-    g.tex(`\\nabla_{\\textcolor{${colTh}}{\\theta}} J(\\textcolor{${colTh}}{\\theta}) \\;=\\; \\textcolor{${colX}}{X^T X}\\,\\textcolor{${colTh}}{\\theta} \\;-\\; \\textcolor{${colX}}{X^T}\\textcolor{${colY}}{y}`, eqX, y4, 42, 'formula', {color: ink, a: clamp(tL4 * 1.4), align: 'left', write: wL4});
-    const fw = measureTex(`\\nabla_{\\theta} J(\\theta) \\;=\\; X^T X\\,\\theta \\;-\\; X^T y`, 42).width;
-    // Classic monograph emerald double underline beneath the final conclusion
-    const uEnd = mix(eqX, eqX + fw, tL4);
-    g.line([eqX, y4 + 44, uEnd, y4 + 44], colY, 3.0, tL4 * 0.95);
-    g.line([eqX, y4 + 52, uEnd, y4 + 52], colY, 1.4, tL4 * 0.65);
+    const fw = measureTex(`\\nabla_{\\theta} J(\\theta) \\;=\\; X^T X\\,\\theta \\;-\\; X^T y`, 43).width;
 
-    // Subtle right-side conclusion summary
+    // Soft emerald watercolor wash framing the final theorem
+    g.watercolor([eqX - 10, y4 - 40, fw + 30, 84], PAPER_INK.emeraldWash, {
+      a: tL4 * 0.24,
+      t: tL4,
+      style: 'wash',
+      seed: 5450,
+      pooling: 1.1,
+    });
+    // Tapered calligraphy watercolor underline
+    g.watercolor([eqX - 4, y4 + 42, fw + 12, 12], PAPER_INK.emeraldWash, {
+      a: tL4 * 0.72,
+      t: tL4,
+      style: 'underline',
+      seed: 5451,
+      pooling: 1.2,
+    });
+    // Crisp archival double ink rule beneath the conclusion
+    g.booktabsRule(eqX, eqX + fw, y4 + 54, colY, {a: tL4 * 0.85, t: tL4, double: true, seed: 5452});
+
+    // Emerald fountain-pen curved arrow descending from Line 3's '=' cleanly into Line 4
+    g.inkBezier([eq3X + 8, y3 + 34], [eq3X - 18, y3 + 96], [eqX + 34, y4 - 66], [eqX + 78, y4 - 44], colY, {
+      st: 2.2,
+      a: tL4 * 0.78,
+      t: tL4,
+      arrow: true,
+      seed: 5453,
+      wobble: 0.75,
+    });
+
+    g.text('(4)', px + 54, y4, 21, 'number', {color: colY, a: tL4, align: 'center', weight: 700});
+    g.tex(`\\nabla_{\\textcolor{${colTh}}{\\theta}} J(\\textcolor{${colTh}}{\\theta}) \\;=\\; \\textcolor{${colX}}{X^T X}\\,\\textcolor{${colTh}}{\\theta} \\;-\\; \\textcolor{${colX}}{X^T}\\textcolor{${colY}}{y}`, eqX, y4, 43, 'formula', {
+      color: ink,
+      a: clamp(tL4 * 1.4),
+      align: 'left',
+      write: wL4,
+      ink: 'fountain',
+    });
+
+    // Right archival conclusion note
     g.text('Closed-Form Gradient', noteX, y4 - 12, 22, 'anchor', {color: colY, a: tL4, align: 'left', weight: 700});
-    g.text('因子 2 相消 · 梯度闭式凝结', noteX, y4 + 22, 20, 'gloss', {color: ink, a: tL4 * 0.85, align: 'left'});
+    g.text('Factor of 2 cancels cleanly', noteX, y4 + 22, 20, 'gloss', {color: sepia, a: tL4 * 0.92, align: 'left'});
   }
 
-  // Bottom-left paper footer bilingual synthesis
+  // Bottom-left monograph locator
   if (tL4 > 0.01) {
-    g.text('Trace Operator · Four-Line Matrix Derivative', px + 72, py + ph - 30, 20, 'source', {
-      color: muted,
-      a: tL4 * 0.9,
+    g.text('Trace Operator  ·  Four-Line Matrix Derivative', px + 68, py + ph - 30, 20, 'source', {
+      color: sepia,
+      a: tL4 * 0.92,
       align: 'left',
     });
   }
 }
 
 // ===========================================================================
-// s05 · l02_55_normal_equations_closed_form (1849f) — 3D Convex Bowl One-Step Leap
-// ∇_θ J(θ) = 0 -> X^T X θ = X^T y -> θ* = (X^T X)^{-1} X^T y + golden arc leaping to bowl minimum!
+// s05 · l02_55_normal_equations_closed_form (2409f) — 3D Convex Bowl One-Step Leap
+// nabla J(theta) = 0 -> X^T X theta = X^T y -> theta* = (X^T X)^{-1} X^T y + golden arc leaping to minimum!
 // ===========================================================================
 function normalEquationsClosedForm(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.5});
   const intro = b.intro(0.45);
   const tZero = on(b, 'setZero', 36);
   const wNorm = on(b, 'normEq', 44);
@@ -788,45 +910,44 @@ function normalEquationsClosedForm(g: Stage, b: Clock) {
   const tNoIter = on(b, 'noIter', 44);
   const tLeap = on(b, 'oneLeap', 68);
 
-  // --- Upper Algebra Stage (y = 112..320) ---
-  const row1Y = 148;
-  const dimRow1 = mix(1, 0.58, tClosed);
-  g.tex(`\\nabla_{\\textcolor{${P.gold}}{\\theta}} J(\\textcolor{${P.gold}}{\\theta}) = \\vec{0}`, 520, row1Y, 38, 'formula', {a: clamp(intro * 0.6 + tZero * 0.4) * dimRow1});
+  // --- Upper Algebra Stage (y = 104..326) ---
+  const row1Y = 136;
+  const dimRow1 = mix(1, 0.56, tClosed);
+  g.tex(`\\nabla_{\\textcolor{${P.gold}}{\\theta}} J(\\textcolor{${P.gold}}{\\theta}) = \\vec{0}`, 520, row1Y, 39, 'formula', {a: clamp(intro * 0.6 + tZero * 0.4) * dimRow1});
 
   if (tNorm > 0.01) {
     g.line([744, row1Y, 856, row1Y], P.gold, 2.8, tNorm * dimRow1, true, false, false, 8);
   }
   if (wNorm > 0.005) {
-    g.tex(`\\textcolor{${P.cyan}}{X^T X}\\,\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.cyan}}{X^T}\\textcolor{${P.green}}{y}`, 1150, row1Y, 44, 'formula', {a: clamp(tNorm * 1.4) * dimRow1, write: wNorm, glow: 10});
+    g.tex(`\\textcolor{${P.cyan}}{X^T X}\\,\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.cyan}}{X^T}\\textcolor{${P.green}}{y}`, 1150, row1Y, 45, 'formula', {a: clamp(tNorm * 1.4) * dimRow1, write: wNorm, glow: 10});
   }
 
-  // Invertible square matrix callout gently illuminating between row 1 & row 2
+  // Invertible square matrix condition on left flank
   if (tInv > 0.01) {
-    const invA = tInv * mix(1, 0.52, tLeap);
-    g.tex(`\\textcolor{${P.cyan}}{X^T X} \\in \\mathbb{R}^{(n+1)\\times(n+1)}`, 300, 272, 26, 'formula', {a: invA});
-    bilingualAnchor(g, 'Invertible Square Matrix', '可逆方阵左乘求逆', 300, 320, tFocus * mix(1, 0.45, tLeap), {size: 20, enColor: P.lightCyan});
+    const invA = tInv * mix(1, 0.54, tLeap);
+    g.tex(`\\textcolor{${P.cyan}}{X^T X} \\in \\mathbb{R}^{(n+1)\\times(n+1)}`, 294, 248, 26, 'formula', {a: invA});
+    safeText(g, 'Invertible', 294, 294, 22, 'anchor', {color: P.lightCyan, a: tFocus * mix(1, 0.50, tLeap)});
   }
 
-  // Centerpiece Closed-Form Solution (y = 266)
+  // Centerpiece Closed-Form Solution (y = 252)
   if (wClosed > 0.005) {
-    g.tex(`\\textcolor{${P.gold}}{\\theta^*} = (\\textcolor{${P.cyan}}{X^T X})^{-1} \\textcolor{${P.cyan}}{X^T} \\textcolor{${P.green}}{y}`, 980, 266, 50, 'formula', {a: clamp(tClosed * 1.4), write: wClosed, glow: 14});
+    g.tex(`\\textcolor{${P.gold}}{\\theta^*} = (\\textcolor{${P.cyan}}{X^T X})^{-1} \\textcolor{${P.cyan}}{X^T} \\textcolor{${P.green}}{y}`, 980, 252, 52, 'formula', {a: clamp(tClosed * 1.4), write: wClosed, glow: 14});
   }
   // Delicate horizontal divider separating algebra & 3D bowl stage
-  g.line([260, 344, 1660, 344], P.axis, 1.2, intro * 0.28, false, true);
+  g.line([240, 330, 1680, 330], P.axis, 1.2, intro * 0.28, false, true);
 
-  // --- Lower 3D Convex Quadratic Loss Bowl (cinema3d.ts, cx = 960, cy = 556) ---
+  // --- Lower 3D Convex Quadratic Loss Bowl (cinema3d.ts, expanded grandeur without bottom banner) ---
   const yaw = -0.58 + 0.16 * Math.sin(b.frame * 0.0022);
   const cam = makeCam3D({
     yaw,
     pitch: 0.42,
-    dist: 6.8,
+    dist: 6.6,
     cx: 960,
-    cy: 556,
-    scale: 740,
+    cy: 568,
+    scale: 800,
     target: [0, 0, 0.74],
   });
 
-  // Base floor contour grid & 3D axes
   const bowlA = clamp(intro * 0.65 + tNorm * 0.35);
   drawGrid3D(g, cam, {
     xRange: [-1.55, 1.55],
@@ -852,7 +973,6 @@ function normalEquationsClosedForm(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Concentric contour ellipses on the z=0 base floor
   for (let k = 1; k <= 3; k++) {
     drawContour3D(g, cam, 0.48 * k, 0.58 * k, 0.01, P.cyan, {a: bowlA * (0.36 - k * 0.06), st: 1.4});
   }
@@ -865,14 +985,14 @@ function normalEquationsClosedForm(g: Stage, b: Clock) {
     color2: P.purple,
     wireColor: P.lightCyan,
     wireSt: 0.75,
-    a: bowlA * 0.52,
+    a: bowlA * 0.54,
     shadeStrength: 0.52,
-    yMaxScreen: 862,
+    yMaxScreen: 868,
     main: true,
   });
 
   // Faint multi-step iterative GD staircase (dimmed as "no iterations" plays)
-  const gdA = bowlA * mix(0.68, 0.24, tNoIter);
+  const gdA = bowlA * mix(0.68, 0.22, tNoIter);
   drawCurve3D(g, cam, BGD_PTS, P.cyan, {st: 2.4, a: gdA, dashed: true, glow: 6});
 
   // Starting point & global minimum marker
@@ -880,78 +1000,64 @@ function normalEquationsClosedForm(g: Stage, b: Clock) {
   const pMin = cam.project([0, 0, convexBowlZ(0, 0) + 0.03]);
   if (pStart.visible) {
     drawGlowDot(g, pStart.x, pStart.y, 7.2, P.coral, {a: bowlA, glow: 10});
-    g.tex(`\\theta^{(0)}`, pStart.x - 42, pStart.y - 24, 24, 'formula', {color: P.coral, a: bowlA * 0.9});
+    g.tex(`\\theta^{(0)}`, pStart.x - 44, pStart.y - 24, 25, 'formula', {color: P.coral, a: bowlA * 0.92});
   }
 
-  // Golden exact one-step leap arc directly from θ^{(0)} over the bowl straight into θ*
+  // Golden exact one-step leap arc directly from theta^{(0)} over the bowl straight into theta*
   if (tLeap > 0.01) {
     const leapPts = normalLeapArc(tLeap, 42);
-    drawCurve3D(g, cam, leapPts, P.gold, {st: 4.4, a: clamp(tLeap * 1.4), glow: 16, main: true});
+    drawCurve3D(g, cam, leapPts, P.gold, {st: 4.6, a: clamp(tLeap * 1.4), glow: 16, main: true});
     const headPt = cam.project(leapPts[leapPts.length - 1]);
     if (headPt.visible) {
       drawGlowDot(g, headPt.x, headPt.y, 9.5, P.gold, {a: clamp(tLeap * 1.5), glow: 18});
     }
   }
 
-  // Exact global optimum glow & expanding ripple rings upon landing
+  // Exact global optimum glow & expanding ripple ring upon landing
   if (pMin.visible) {
     const landT = ease((tLeap - 0.82) / 0.18);
     drawGlowDot(g, pMin.x, pMin.y, mix(6.5, 10.5, landT), P.gold, {a: clamp(bowlA * 0.7 + landT * 0.3), glow: 16});
     if (landT > 0.01) {
       drawRing(g, pMin.x, pMin.y, 16 + landT * 36, P.gold, {st: 2.4, a: (1 - landT * 0.6) * 0.85, glow: 10});
-      g.tex(`\\textcolor{${P.gold}}{\\theta^*}`, pMin.x + 34, pMin.y - 24, 30, 'formula', {a: landT, glow: 10});
+      g.tex(`\\textcolor{${P.gold}}{\\theta^*}`, pMin.x + 36, pMin.y - 24, 32, 'formula', {a: landT, glow: 10});
     }
   }
 
-  // Clean side floating callouts (ample breathing space on left & right of 3D bowl)
+  // Ultra-sparse 2-word side callouts in generous black velvet space
   if (tNoIter > 0.01) {
-    bilingualAnchor(g, 'No α · No Iterations', '免调学习率 · 零迭代', 278, 566, tNoIter, {size: 23, enColor: P.cyan});
+    safeText(g, 'No Iterations', 240, 566, 24, 'anchor', {color: P.cyan, a: tNoIter * 0.92});
   }
   if (tLeap > 0.05) {
-    const la = ease(tLeap / 0.4);
-    bilingualAnchor(g, 'Exact One-Step Leap', '一步直达碗底最优', 1640, 566, la, {size: 23, enColor: P.gold});
+    safeText(g, 'Exact One-Step', 1680, 566, 24, 'anchor', {color: P.gold, a: ease(tLeap / 0.4) * 0.95});
   }
-  bilingualAnchor(g, 'Normal Equations Closed-Form', '正规方程解析闭式解', 960, 842, tClosed, {size: 23, enColor: P.gold});
 }
 
 // ===========================================================================
-// s06 · l02_56_column_space_projection_3d (2525f) — FLAGSHIP 3D SHOWCASE #3
-// Showcase PNG #2: R^m column space col(X) spanned by x1, x2; green y hovering above;
-// emerald projection yHat = Xθ in plane; coral perpendicular e = y - Xθ; golden 3D right-angle!
+// s06 · l02_56_column_space_projection_3d (2788f) — FLAGSHIP 3D SHOWCASE #3
+// R^m column space col(X) spanned by x1, x2; green y hovering above;
+// emerald projection yHat = X*theta in plane; coral perpendicular e = y - X*theta; golden 3D right-angle!
 // ===========================================================================
 function columnSpaceProjection3D(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.4});
   const intro = b.intro(0.5);
-  const tWhy = on(b, 'whyNormal', 40);
   const tView = on(b, 'view3d', 52);
   const tCol = on(b, 'colSpace', 56);
   const tColLbl = on(b, 'colLabel', 42);
   const tY = on(b, 'vecY', 56);
-  const tFocus = on(b, 'focus', 44);
   const wRew = on(b, 'rewriteEq', 48);
   const tRew = on(b, 'rewriteEq', 36);
   const tRes = on(b, 'residE', 56);
   const tPerp = on(b, 'perpMark', 46);
   const tProj = on(b, 'projOpt', 52);
-  const tNormM = on(b, 'normalMeaning', 44);
 
-  // Subtle top question hook before 3D plane dominates (crossfades cleanly out once rewriteEq arrives)
-  if (tWhy > 0.01) {
-    const whyA = tWhy * (1 - tRew);
-    if (whyA > 0.01) {
-      bilingualAnchor(g, 'Why "Normal" Equations?', '为何叫作「正规 / 法向」方程', 960, 86, whyA, {size: 27, enColor: P.gold});
-    }
-  }
-
-  // Flagship 3D perspective camera gently orbiting around the subspace plane
+  // Flagship 3D perspective camera gently orbiting around the subspace plane (filling 85% of canvas!)
   const orbitPhase = (b.frame / 60) * 0.14;
   const cam = makeCam3D({
     yaw: -0.68 + 0.14 * Math.sin(orbitPhase),
     pitch: 0.21 + 0.02 * Math.cos(orbitPhase * 0.8),
-    dist: 7.6,
+    dist: 7.4,
     cx: 960,
-    cy: 382,
-    scale: 1400,
+    cy: 378,
+    scale: 1440,
     target: [0.22, 0.16, 0.56],
   });
 
@@ -965,9 +1071,9 @@ function columnSpaceProjection3D(g: Stage, b: Clock) {
     color2: P.blue,
     wireColor: P.lightCyan,
     wireSt: 0.75,
-    a: planeA * 0.28,
+    a: planeA * 0.29,
     shadeStrength: 0.35,
-    yMaxScreen: 760,
+    yMaxScreen: 790,
     main: true,
   });
   drawGrid3D(g, cam, {
@@ -987,7 +1093,7 @@ function columnSpaceProjection3D(g: Stage, b: Clock) {
   // Subspace label anchored cleanly in open black space below front-left border of plane
   const cornerP = cam.project([-2.1, -1.65, 0]);
   if (cornerP.visible && tColLbl > 0.01) {
-    g.tex(`\\textcolor{${P.lightCyan}}{\\operatorname{col}(X) \\subset \\mathbb{R}^m}`, cornerP.x - 175, Math.min(706, cornerP.y + 42), 32, 'formula', {a: tColLbl, glow: 8});
+    g.tex(`\\textcolor{${P.lightCyan}}{\\operatorname{col}(X) \\subset \\mathbb{R}^m}`, cornerP.x - 214, Math.min(732, cornerP.y + 48), 34, 'formula', {a: tColLbl, glow: 8});
   }
 
   // Origin glow dot
@@ -999,28 +1105,28 @@ function columnSpaceProjection3D(g: Stage, b: Clock) {
   // 2) Column basis vectors x_1, x_2 in bright cyan
   const pX1 = drawVec3D(g, cam, COLSPACE_3D.origin, COLSPACE_3D.x1, P.cyan, {
     t: clamp(intro * 0.35 + tCol * 0.65),
-    st: 4.4,
+    st: 4.5,
     a: planeA,
     glow: 12,
     tipDot: true,
   });
   const pX2 = drawVec3D(g, cam, COLSPACE_3D.origin, COLSPACE_3D.x2, P.cyan, {
     t: clamp(intro * 0.35 + tCol * 0.65),
-    st: 4.4,
+    st: 4.5,
     a: planeA,
     glow: 12,
     tipDot: true,
   });
   if (pX1 && tCol > 0.35) {
     const la = ease((tCol - 0.35) / 0.65);
-    g.tex(`\\textcolor{${P.cyan}}{x_1}`, pX1[0] + 30, pX1[1] - 18, 30, 'formula', {a: la, glow: 8});
+    g.tex(`\\textcolor{${P.cyan}}{x_1}`, pX1[0] + 32, pX1[1] - 18, 32, 'formula', {a: la, glow: 8});
   }
   if (pX2 && tCol > 0.35) {
     const la = ease((tCol - 0.35) / 0.65);
-    g.tex(`\\textcolor{${P.cyan}}{x_2}`, pX2[0] - 42, pX2[1] - 6, 30, 'formula', {a: la, glow: 8});
+    g.tex(`\\textcolor{${P.cyan}}{x_2}`, pX2[0] - 44, pX2[1] - 6, 32, 'formula', {a: la, glow: 8});
   }
 
-  // Faint translucent projection curtain polygon (origin -> yHat -> yTrue) for rich 3D depth
+  // Translucent projection curtain polygon (origin -> yHat -> yTrue)
   const pHat = cam.project(COLSPACE_3D.yHat);
   const pTrue = cam.project(COLSPACE_3D.yTrue);
   if (pO.visible && pHat.visible && pTrue.visible && tRes > 0.01) {
@@ -1030,49 +1136,50 @@ function columnSpaceProjection3D(g: Stage, b: Clock) {
         [pHat.x, pHat.y],
         [pTrue.x, pTrue.y],
       ],
-      {fill: P.green, fill2: P.coral, a: tRes * 0.14, fillAlpha: 1, main: false},
+      {fill: P.green, fill2: P.coral, a: tRes * 0.15, fillAlpha: 1, main: false},
     );
   }
 
-  // 3) Optimal orthogonal projection shadow yHat = Xθ sweeping cleanly across the plane
+  // 3) Optimal orthogonal projection shadow yHat = X*theta sweeping cleanly across the plane
   const hatGrow = clamp(tCol * 0.55 + tProj * 0.45);
   const pHatTip = drawVec3D(g, cam, COLSPACE_3D.origin, COLSPACE_3D.yHat, P.green, {
     t: hatGrow,
-    st: 4.6,
+    st: 4.8,
     a: clamp(tCol * 0.75 + tProj * 0.25),
     glow: 12,
     tipDot: true,
   });
   if (pHatTip && tCol > 0.45) {
     const ha = ease((tCol - 0.45) / 0.55);
-    g.tex(`\\textcolor{${P.green}}{\\hat{y} = X\\theta}`, pHatTip[0] + 46, pHatTip[1] + 40, 31, 'formula', {a: ha, glow: 8});
+    g.tex(`\\textcolor{${P.green}}{\\hat{y} = X\\theta}`, pHatTip[0] + 48, pHatTip[1] + 42, 32, 'formula', {a: ha, glow: 8});
   }
 
   // 4) True target vector y shooting diagonally up-right above the plane in emerald green
   const pYTip = drawVec3D(g, cam, COLSPACE_3D.origin, COLSPACE_3D.yTrue, P.green, {
     t: tY,
-    st: 5.0,
+    st: 5.2,
     a: tY,
     glow: 16,
     tipDot: true,
   });
   if (pYTip && tY > 0.35) {
     const ya = ease((tY - 0.35) / 0.65);
-    g.tex(`\\textcolor{${P.green}}{y}`, pYTip[0] + 22, pYTip[1] - 26, 38, 'formula', {a: ya, glow: 12});
+    g.tex(`\\textcolor{${P.green}}{y}`, pYTip[0] + 24, pYTip[1] - 26, 40, 'formula', {a: ya, glow: 12});
   }
 
-  // 5) Faint oblique non-optimal candidate segments (visible briefly during projOpt to prove shortest = perpendicular!)
-  const obA = windowAt(b, 2040, 2380, 34, 48);
+  // 5) Faint oblique non-optimal candidate segments aligned to "shortest path to a plane" (~projOpt + 130)
+  const fProj = cueFrame(b, 'projOpt');
+  const obA = windowAt(b, fProj + 130, fProj + 420, 34, 48);
   if (obA > 0.01) {
-    drawVec3D(g, cam, COLSPACE_3D.obliqueA, COLSPACE_3D.yTrue, P.gloss, {st: 1.8, a: obA * 0.52, arrow: false, dashed: true, main: false});
-    drawVec3D(g, cam, COLSPACE_3D.obliqueB, COLSPACE_3D.yTrue, P.gloss, {st: 1.8, a: obA * 0.52, arrow: false, dashed: true, main: false});
+    drawVec3D(g, cam, COLSPACE_3D.obliqueA, COLSPACE_3D.yTrue, P.gloss, {st: 1.8, a: obA * 0.56, arrow: false, dashed: true, main: false});
+    drawVec3D(g, cam, COLSPACE_3D.obliqueB, COLSPACE_3D.yTrue, P.gloss, {st: 1.8, a: obA * 0.56, arrow: false, dashed: true, main: false});
   }
 
-  // 6) Coral perpendicular residual vector e = y - Xθ dropping straight vertically to foot yHat
+  // 6) Coral perpendicular residual vector e = y - X*theta dropping straight vertically to foot yHat
   if (tRes > 0.01) {
     drawVec3D(g, cam, COLSPACE_3D.yHat, COLSPACE_3D.yTrue, P.coral, {
       t: tRes,
-      st: 4.8,
+      st: 5.0,
       a: tRes,
       arrow: true,
       glow: 16,
@@ -1080,18 +1187,17 @@ function columnSpaceProjection3D(g: Stage, b: Clock) {
     });
     const pMidE = cam.project([COLSPACE_3D.yHat[0], COLSPACE_3D.yHat[1], COLSPACE_3D.yTrue[2] * 0.52]);
     if (pMidE.visible) {
-      g.tex(`\\textcolor{${P.coral}}{e = y - X\\theta}`, pMidE.x + 150, pMidE.y - 6, 32, 'formula', {a: tRes, glow: 10});
+      g.tex(`\\textcolor{${P.coral}}{e = y - X\\theta}`, pMidE.x + 156, pMidE.y - 6, 34, 'formula', {a: tRes, glow: 10});
     }
   }
 
-  // 7) Iconic 3D Golden Right-Angle Square nested cleanly inside the (O, yHat, yTrue) triangle!
+  // 7) Iconic 3D Golden Right-Angle Square nested cleanly inside the (O, yHat, yTrue) triangle
   if (tPerp > 0.01) {
     const [ox, oy] = COLSPACE_3D.origin;
     const [hx, hy] = COLSPACE_3D.yHat;
     const vx = ox - hx;
     const vy = oy - hy;
     const vLen = Math.hypot(vx, vy) || 1;
-    // Unit direction from yHat back toward Origin (inside the projection triangle)
     const rdx = (vx / vLen) * 0.34;
     const rdy = (vy / vLen) * 0.34;
     const tdx = (-vy / vLen) * 0.30;
@@ -1129,85 +1235,71 @@ function columnSpaceProjection3D(g: Stage, b: Clock) {
     }
   }
 
-  // 8) Bottom unified master geometric equivalence formula (y = 772) + anchor (y = 842)
+  // 8) Pure mathematical equivalence centerpiece (no bottom prose banner!)
   if (wRew > 0.005) {
-    g.tex(`\\textcolor{${P.cyan}}{X^T}(\\textcolor{${P.coral}}{X\\theta - y}) = 0 \\;\\iff\\; \\textcolor{${P.coral}}{e} \\perp \\textcolor{${P.lightCyan}}{\\operatorname{col}(X)}`, 960, 770, 40, 'formula', {a: clamp(tRew * 1.4), write: wRew, glow: 12});
-  }
-  const [aFocusLbl, aNormalLbl] = crossfade(tNormM);
-  if (tFocus > 0.01) {
-    bilingualAnchor(g, 'Column Space Projection', '列空间正交投影', 960, 842, tFocus * aFocusLbl, {size: 24, enColor: P.lightCyan});
-  }
-  if (tNormM > 0.01) {
-    bilingualAnchor(g, 'Normal = Orthogonal (e ⊥ col(X))', '法向垂直 · 最短距离即正交投影', 960, 842, tNormM * aNormalLbl, {size: 24, enColor: P.gold});
+    g.tex(`\\textcolor{${P.cyan}}{X^T}(\\textcolor{${P.coral}}{X\\theta - y}) = 0 \\;\\iff\\; \\textcolor{${P.coral}}{e} \\perp \\textcolor{${P.lightCyan}}{\\operatorname{col}(X)}`, 960, 804, 44, 'formula', {a: clamp(tRew * 1.4), write: wRew, glow: 14});
   }
 }
 
 // ===========================================================================
-// s07 · l02_57_singular_xtx_question (1629f + 180f Q#3 hold)
-// Showcase PNG #3: Q#3 Hold Frame with #FFD43B countdown ring at (960, 831)!
-// CRITICAL: Keep ALL artwork strictly y <= 745 so (960, 831) r=34 is 100% SPOTLESS!
+// s07 · l02_57_singular_xtx_question (2384f + 180f Q#3 hold)
+// CRITICAL: Keep ALL artwork strictly y <= 736 so (960, 831) r=34 thinking arc is 100% SPOTLESS!
 // ===========================================================================
 function singularXtxQuestion(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.3});
   const intro = b.intro(0.5);
   const tInsp = on(b, 'inspectInv', 40);
-  const wForm = on(b, 'formula', 48);
-  const tForm = on(b, 'formula', 36);
+  const wForm = onAt(b, 24, 48); // writes cleanly once 0->1 early, never resets!
   const tFocus = on(b, 'focus', 48);
   const tTwo = on(b, 'twoCases', 44);
   const tSing = on(b, 'singular', 56);
   const tBowl = on(b, 'bowlSuspense', 52);
 
   // --- Top Center Spotlight Formula (y = 142) ---
-  if (wForm > 0.005 || intro > 0.1) {
-    const fa = Math.max(intro * 0.8, clamp(tForm * 1.4));
+  if (wForm > 0.005) {
+    const fa = clamp(intro * 1.2);
     const [aCyanInv, aCoralInv] = crossfade(tFocus);
-    // Smooth color crossfade highlighting (X^T X)^{-1} from cyan -> glowing coral
     if (aCyanInv > 0.01) {
-      g.tex(`\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.cyan}}{(X^T X)^{-1}} \\textcolor{${P.cyan}}{X^T} \\textcolor{${P.green}}{y}`, 960, 142, 52, 'formula', {a: fa * aCyanInv, write: wForm > 0 ? wForm : 1, glow: 10});
+      g.tex(`\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.cyan}}{(X^T X)^{-1}} \\textcolor{${P.cyan}}{X^T} \\textcolor{${P.green}}{y}`, 960, 142, 54, 'formula', {a: fa * aCyanInv, write: wForm, glow: 10});
     }
     if (aCoralInv > 0.01) {
-      g.tex(`\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.coral}}{(X^T X)^{-1}} \\textcolor{${P.cyan}}{X^T} \\textcolor{${P.green}}{y}`, 960, 142, 52, 'formula', {a: fa * aCoralInv, write: 1, glow: 14});
+      g.tex(`\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.coral}}{(X^T X)^{-1}} \\textcolor{${P.cyan}}{X^T} \\textcolor{${P.green}}{y}`, 960, 142, 54, 'formula', {a: fa * aCoralInv, write: 1, glow: 14});
     }
   }
 
-  // Crisp pulsing coral alert ellipse/halo cleanly framing (X^T X)^{-1} without grazing any glyph
-  const invHaloX = 945;
+  // Rock-steady coral alert ellipse cleanly framing (X^T X)^{-1} (zero idle shimmer)
+  const invHaloX = 955;
   const invHaloY = 140;
   if (tInsp > 0.01 || tFocus > 0.01) {
     const ha = clamp(tInsp * 0.45 + tFocus * 0.55);
-    const pulse = 1 + 0.035 * Math.sin(b.frame * 0.08);
-    const rx = 108 * pulse;
-    const ry = 54 * pulse;
+    const rx = 122;
+    const ry = 56;
     const ell: Point[] = [];
     for (let i = 0; i <= 48; i++) {
       const th = (i / 48) * Math.PI * 2;
       ell.push([invHaloX + Math.cos(th) * rx, invHaloY + Math.sin(th) * ry]);
     }
-    g.path(ell, P.coral, 2.6, ha * 0.78, false, false, 12);
+    g.path(ell, P.coral, 2.8, ha * 0.82, false, false, 12);
     if (tSing > 0.01) {
       const ell2: Point[] = [];
       for (let i = 0; i <= 48; i++) {
         const th = (i / 48) * Math.PI * 2;
         ell2.push([invHaloX + Math.cos(th) * (rx + 14), invHaloY + Math.sin(th) * (ry + 12)]);
       }
-      g.path(ell2, P.coral, 1.4, tSing * 0.42, false, false, 8);
+      g.path(ell2, P.coral, 1.5, tSing * 0.46, false, false, 8);
     }
   }
   g.line([220, 246, 1700, 246], P.axis, 1.2, intro * 0.28, false, true);
 
-  // --- Left Stage (x = 160..840, y = 265..735): Determinant Gauge falling to 0 + 2 Mystery Slots ---
+  // --- Left Stage (x = 160..840, y = 265..730): Determinant Gauge falling to 0 + 2 Mystery Slots ---
   const gx = 500;
-  const gy = 486;
+  const gy = 482;
   const gr = 152;
   const gaugeA = clamp(intro * 0.35 + tFocus * 0.65);
 
-  // Semicircular determinant track: left = 0 (π, coral), right = 1 (0, cyan)
   drawPartialArc(g, gx, gy, gr, Math.PI, Math.PI * 2, P.axis, {st: 4.0, a: gaugeA * 0.45, main: true});
   drawPartialArc(g, gx, gy, gr, Math.PI, Math.PI * 1.24, P.coral, {st: 6.0, a: gaugeA * 0.85, glow: 10});
   drawPartialArc(g, gx, gy, gr, Math.PI * 1.26, Math.PI * 2, P.cyan, {st: 4.5, a: gaugeA * 0.55});
 
-  // Gauge ticks & end values
   for (let i = 0; i <= 4; i++) {
     const th = mix(Math.PI, Math.PI * 2, i / 4);
     g.line(
@@ -1220,7 +1312,7 @@ function singularXtxQuestion(g: Stage, b: Clock) {
   g.text('0', gx - gr - 26, gy + 4, 26, 'number', {color: P.coral, a: gaugeA, weight: 700});
   g.text('1', gx + gr + 24, gy + 4, 26, 'number', {color: P.cyan, a: gaugeA * 0.85});
 
-  // Animated needle sweeping smoothly from 0.78 -> 0 as singular cue arrives
+  // Smooth needle sweep 0.78 -> 0 at singular cue
   const needleVal = mix(0.78, 0.0, tSing);
   const nAngle = mix(Math.PI, Math.PI * 2, needleVal);
   const nx = gx + Math.cos(nAngle) * (gr - 24);
@@ -1230,27 +1322,28 @@ function singularXtxQuestion(g: Stage, b: Clock) {
   g.line([gx, gy, nx, ny], P.coral, 4.8, gaugeA * nCoral, true, false, false, 14);
   drawGlowDot(g, gx, gy, 8.5, P.white, {a: gaugeA, glow: 8});
 
-  // Determinant readout below gauge center (strictly y <= 576)
   const [detPosA, detZeroA] = crossfade(tSing);
   if (gaugeA > 0.01) {
-    g.tex(`\\det(\\textcolor{${P.cyan}}{X^T X}) > 0`, gx, 560, 32, 'formula', {a: gaugeA * detPosA});
-    g.tex(`\\det(\\textcolor{${P.coral}}{X^T X}) = \\textcolor{${P.coral}}{0}`, gx, 560, 34, 'formula', {a: gaugeA * detZeroA, glow: 10});
+    g.tex(`\\det(\\textcolor{${P.cyan}}{X^T X}) > 0`, gx, 558, 32, 'formula', {a: gaugeA * detPosA});
+    g.tex(`\\det(\\textcolor{${P.coral}}{X^T X}) = \\textcolor{${P.coral}}{0}`, gx, 558, 34, 'formula', {a: gaugeA * detZeroA, glow: 10});
   }
 
-  // Two concrete data-cause mystery slots cleanly placed at y = 638 & y = 696 (strictly y <= 735!)
+  // Two data-cause mystery slots strictly y <= 730
   if (tTwo > 0.01) {
     g.line([250, 650, 750, 650], P.axis, 1.4, tTwo * 0.45, false, true, true);
-    g.tex(`(1)\\;\\; \\textcolor{${P.gold}}{?} \\qquad\\qquad (2)\\;\\; \\textcolor{${P.gold}}{?}`, gx, 624, 32, 'formula', {a: tTwo, glow: 8});
-    bilingualAnchor(g, 'Which Two Data Causes?', '哪两种数据状况导致奇异？', gx, 696, tTwo, {size: 23, enColor: P.gold});
+    g.tex(`(1)\\;\\; \\textcolor{${P.gold}}{?} \\qquad\\qquad (2)\\;\\; \\textcolor{${P.gold}}{?}`, gx, 622, 34, 'formula', {a: tTwo, glow: 8});
+    safeText(g, 'Two Data Causes', gx, 694, 23, 'anchor', {color: P.gold, a: tTwo * 0.92});
   }
 
-  // --- Right Stage (x = 1060..1760, y = 265..735): Ghosted 3D Loss Bowl in Suspense ---
+  // --- Right Stage (x = 1060..1760, y = 265..730): Ghosted 3D Loss Bowl in Suspense ---
+  // Smoothly settles before hold so the question freeze is calm and crystal-clear
+  const settle = 1 - on(b, 'bowlSuspense', 180, 120);
   const bCam = makeCam3D({
-    yaw: -0.58 + 0.14 * Math.sin(b.frame * 0.0028),
+    yaw: -0.58 + 0.12 * Math.sin(b.frame * 0.0024) * settle,
     pitch: 0.42,
     dist: 6.8,
     cx: 1410,
-    cy: 452,
+    cy: 450,
     scale: 680,
     target: [0, 0, 0.72],
   });
@@ -1268,7 +1361,6 @@ function singularXtxQuestion(g: Stage, b: Clock) {
     borderAlpha: bowlA * 0.56,
     main: true,
   });
-  // Ghostly wireframe-emphasized bowl (subtle suspense, never spoiling the flat trough!)
   drawSurface3D(g, bCam, (u, v) => convexBowlZ(u, v), [-1.45, 1.45], [-1.45, 1.45], {
     nu: 14,
     nv: 14,
@@ -1276,78 +1368,74 @@ function singularXtxQuestion(g: Stage, b: Clock) {
     color2: P.coral,
     wireColor: P.lightCyan,
     wireSt: 1.0,
-    a: bowlA * 0.24,
+    a: bowlA * 0.26,
     shadeStrength: 0.45,
-    yMaxScreen: 710,
+    yMaxScreen: 706,
     main: true,
   });
 
-  // Two subtle coral opposing compression suspense arrows hovering on the bowl's flanks
+  // Two crisp coral opposing compression suspense arrows hovering on the bowl's flanks
   if (tBowl > 0.01) {
-    const squeeze = 12 * Math.sin(b.frame * 0.06);
-    g.line([1125 + squeeze, 445, 1195 + squeeze, 462], P.coral, 3.0, tBowl * 0.85, true, false, false, 10);
-    g.line([1695 - squeeze, 445, 1625 - squeeze, 462], P.coral, 3.0, tBowl * 0.85, true, false, false, 10);
-    g.tex(`\\textcolor{${P.gold}}{?}`, 1410, 428, 48, 'formula', {a: tBowl * 0.92, glow: 14});
-    bilingualAnchor(g, 'How Does the 3D Bowl Collapse?', '三维损失碗将如何塌陷？', 1410, 696, tBowl, {size: 23, enColor: P.coral});
+    const enterShift = mix(-28, 0, tBowl);
+    g.line([1125 + enterShift, 444, 1198 + enterShift, 462], P.coral, 3.2, tBowl * 0.88, true, false, false, 10);
+    g.line([1695 - enterShift, 444, 1622 - enterShift, 462], P.coral, 3.2, tBowl * 0.88, true, false, false, 10);
+    g.tex(`\\textcolor{${P.gold}}{?}`, 1410, 426, 52, 'formula', {a: tBowl * 0.94, glow: 14});
+    safeText(g, 'Bowl Geometry', 1410, 694, 23, 'anchor', {color: P.coral, a: tBowl * 0.92});
   }
 
-  // Note: y = 740..890 is 100% EMPTY so story.ts countdown arc at (960, 831) shines in pure black velvet!
+  // y = 735..890 is 100% SPOTLESS black velvet for the (960, 831) #FFD43B countdown ring!
 }
 
 // ===========================================================================
-// s08 · l02_58_redundancy_and_pinv_reveal (2193f) — 3D SINGULAR FLAT TROUGH + pinv
-// Showcase PNG #4: Left = (1) Collinear ft² & m² lock + (2) Short-wide m < n+1;
+// s08 · l02_58_redundancy_and_pinv_reveal (2639f) — 3D SINGULAR FLAT TROUGH + pinv
+// Left = (1) Collinear ft^2 & m^2 lock + (2) Short-wide m < n+1;
 // Right = 3D bowl morphing into half-cylinder flat trough with glowing golden infinite-solution line + pinv.
 // ===========================================================================
 function redundancyAndPinvReveal(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.4});
   const intro = b.intro(0.45);
   const tC1 = on(b, 'cause1', 42);
   const tUnits = on(b, 'units', 48);
   const tC2 = on(b, 'cause2', 46);
   const tBowl = on(b, 'bowlStart', 44);
-  const morph = on(b, 'flatten', 130); // smooth 0 -> 1 bowl-to-trough collapse!
+  const morph = on(b, 'flatten', 130);
   const tInf = on(b, 'infLine', 52);
   const wPinv = on(b, 'pinvNote', 44);
   const tPinv = on(b, 'pinvNote', 36);
   const tDrop = on(b, 'dropFeat', 42);
 
   // Subtle vertical divider separating left matrix pathologies from right 3D collapse stage
-  g.line([838, 106, 838, 820], P.axis, 1.2, intro * 0.3, false, false, true);
+  g.line([838, 106, 838, 828], P.axis, 1.2, intro * 0.3, false, false, true);
 
   // --- UPPER LEFT: Cause 1 — Linearly Dependent Redundant Columns (ft^2 & m^2) ---
   const m1L = 114;
   const m1R = 548;
   const m1Top = 166;
-  const m1Bot = 372;
+  const m1Bot = 374;
   const c1A = clamp(intro * 0.4 + tC1 * 0.6);
   const c1Cols = [184, 318, 462];
-  const c1Rows = [212, 260, 308, 348];
+  const c1Rows = [212, 260, 308, 350];
 
   drawBracket(g, m1L, m1Top, m1Bot, 'left', {color: P.cyan, st: 2.8, a: c1A, hook: 16, glow: 8, main: true});
   drawBracket(g, m1R, m1Top, m1Bot, 'right', {color: P.cyan, st: 2.8, a: c1A, hook: 16, glow: 8, main: true});
 
-  // Soft coral highlight behind the redundant 3rd column (m^2)
   if (tUnits > 0.01) {
     g.gradRect([c1Cols[2] - 58, m1Top + 8, 116, m1Bot - m1Top - 16], P.coral, P.orange, {
       dir: 'y',
       line: P.coral,
       st: 1.4,
-      a: tUnits * 0.20,
+      a: tUnits * 0.22,
       glow: 8,
       main: false,
     });
     g.rect([c1Cols[2] - 58, m1Top + 8, 116, m1Bot - m1Top - 16], P.coral, 1.6, tUnits * 0.72);
   }
 
-  // Column headers
   g.tex(`1`, c1Cols[0], m1Top - 24, 24, 'formula', {color: P.gold, a: c1A});
   g.tex(`x_1\\;(\\text{ft}^2)`, c1Cols[1], m1Top - 24, 22, 'formula', {color: P.cyan, a: c1A});
   const [uCyan, uCoral] = crossfade(tUnits);
   g.tex(`x_2\\;(\\text{m}^2)`, c1Cols[2], m1Top - 24, 22, 'formula', {color: P.lightCyan, a: c1A * uCyan});
   g.tex(`x_2\\;(\\text{m}^2)`, c1Cols[2], m1Top - 24, 22, 'formula', {color: P.coral, a: c1A * uCoral, glow: 8});
 
-  // Real Portland area pairs (ft^2 & m^2 = 0.0929 * ft^2)
   PORTLAND_SAMPLE.slice(0, 4).forEach((r, i) => {
     g.text('1', c1Cols[0], c1Rows[i], 23, 'number', {color: P.gold, a: c1A * 0.9});
     g.text(String(r.sqft), c1Cols[1], c1Rows[i], 23, 'number', {color: P.white, a: c1A});
@@ -1355,7 +1443,6 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
     g.text(r.sqm.toFixed(1), c1Cols[2], c1Rows[i], 23, 'number', {color: P.coral, a: c1A * uCoral, weight: 700});
   });
 
-  // Proportional lock-chain arc linking x1 -> x2 + equation cleanly on the right of M1
   if (tUnits > 0.01) {
     g.bezier([c1Cols[1] + 10, m1Top - 46], [c1Cols[1] + 55, m1Top - 86], [c1Cols[2] - 55, m1Top - 86], [c1Cols[2] - 10, m1Top - 46], P.coral, {
       st: 2.6,
@@ -1366,17 +1453,16 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
     });
     g.tex(`\\textcolor{${P.coral}}{x_2} = 0.0929\\,\\textcolor{${P.cyan}}{x_1}`, 694, 268, 28, 'formula', {a: tUnits, glow: 8});
   }
-  bilingualAnchor(g, '1 · Collinear Redundancy', '特征线性相关冗余', 440, 422, c1A, {size: 22, enColor: P.coral});
+  safeText(g, '1 · Linearly Dependent', 417, 424, 23, 'anchor', {color: P.coral, a: c1A * 0.94});
 
   // --- LOWER LEFT: Cause 2 — Short-Wide Underdetermined Matrix (m < n + 1) ---
   const m2L = 114;
   const m2R = 720;
   const m2Top = 516;
-  const m2Bot = 636;
+  const m2Bot = 638;
   if (tC2 > 0.01) {
     drawBracket(g, m2L, m2Top, m2Bot, 'left', {color: P.cyan, st: 2.8, a: tC2, hook: 16, glow: 8, main: true});
     drawBracket(g, m2R, m2Top, m2Bot, 'right', {color: P.cyan, st: 2.8, a: tC2, hook: 16, glow: 8, main: true});
-    // 2 rows × 6 wide columns visually dramatizing m << n + 1
     const cols = 6;
     const rows = 2;
     const cellW = (m2R - m2L - 44) / cols;
@@ -1394,23 +1480,20 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
         });
       }
     }
-    // Side m label & top n+1 label
     g.tex(`\\textcolor{${P.coral}}{m}`, m2L - 30, (m2Top + m2Bot) * 0.5, 28, 'formula', {a: tC2});
     g.tex(`\\textcolor{${P.gold}}{n + 1}`, (m2L + m2R) * 0.5, m2Top - 24, 28, 'formula', {a: tC2});
-    g.tex(`\\textcolor{${P.coral}}{m} < \\textcolor{${P.gold}}{n + 1}`, 417, 704, 36, 'formula', {a: tC2, glow: 8});
-    bilingualAnchor(g, '2 · Too Few Samples', '方程数少于未知数', 417, 774, tC2, {size: 22, enColor: P.gold});
+    g.tex(`\\textcolor{${P.coral}}{m} < \\textcolor{${P.gold}}{n + 1}`, 417, 706, 38, 'formula', {a: tC2, glow: 8});
+    safeText(g, '2 · Underdetermined', 417, 774, 23, 'anchor', {color: P.gold, a: tC2 * 0.94});
   }
 
   // --- RIGHT STAGE (x = 870..1850, y = 96..840): 3D Bowl -> Flat Singular Trough Morph! ---
-  // Oblique yaw (-0.34) looks partially down the mouth of the half-cylinder trough so both its
-  // curved parabolic walls AND the full golden flat-bottom line shine unmistakably in 3D!
   const tCam = makeCam3D({
     yaw: -0.34 + 0.12 * Math.sin(b.frame * 0.0022),
     pitch: 0.40,
     dist: 6.7,
     cx: 1368,
-    cy: 410,
-    scale: 780,
+    cy: 412,
+    scale: 790,
     target: [0, 0, 0.78],
   });
 
@@ -1440,7 +1523,6 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Painter-sorted 3D morphing surface: bowl (morph=0) -> flat-bottom half-cylinder trough (morph=1)!
   drawSurfaces3D(g, tCam, [
     {
       fn: (u, v) => morphTroughZ(u, v, morph),
@@ -1455,13 +1537,12 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
         wireSt: 0.8,
         a: stage3dA * 0.58,
         shadeStrength: 0.52,
-        yMaxScreen: 680,
+        yMaxScreen: 682,
         main: true,
       },
     },
   ]);
 
-  // Axis end-labels cleanly placed in open black space outside the trough mesh
   const pAx1 = tCam.project([1.78, 1.55, 0]);
   const pAx2 = tCam.project([-1.55, -1.78, 0]);
   const pAxZ = tCam.project([-1.55, 1.55, 2.38]);
@@ -1469,7 +1550,6 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
   if (pAx2.visible) g.tex(`\\theta_2`, pAx2.x - 24, pAx2.y + 12, 24, 'formula', {color: P.gloss, a: stage3dA * 0.88});
   if (pAxZ.visible) g.tex(`J(\\theta)`, pAxZ.x - 16, pAxZ.y - 24, 25, 'formula', {color: P.coral, a: stage3dA * 0.94, glow: 8});
 
-  // Unique minimum dot before collapse -> expands into full glowing golden infinite-solution trough line!
   const troughLine: Vec3[] = [];
   const halfSpan = mix(0.02, 1.48, clamp(morph * 0.5 + tInf * 0.5));
   for (let i = 0; i <= 32; i++) {
@@ -1478,7 +1558,6 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
   }
   drawCurve3D(g, tCam, troughLine, P.gold, {st: 5.5, a: stage3dA, glow: 18, main: true});
 
-  // 5 luminous golden optimal points along the flat trough floor
   if (tInf > 0.01) {
     for (const s of [-1.2, -0.6, 0, 0.6, 1.2]) {
       const pt = tCam.project([s, -s, 0.21]);
@@ -1497,23 +1576,24 @@ function redundancyAndPinvReveal(g: Stage, b: Clock) {
     }
   }
 
-  // Bottom-right pinv formula & practical engineering recommendation
+  // Bottom-right pinv formula & sparse status label
   if (wPinv > 0.005) {
-    g.tex(`\\textcolor{${P.gold}}{\\theta^*} = \\operatorname{pinv}(\\textcolor{${P.cyan}}{X^T X})\\,\\textcolor{${P.cyan}}{X^T}\\textcolor{${P.green}}{y}`, 1368, 738, 33, 'formula', {a: clamp(tPinv * 1.4), write: wPinv, glow: 10});
+    g.tex(`\\textcolor{${P.gold}}{\\theta^*} = \\operatorname{pinv}(\\textcolor{${P.cyan}}{X^T X})\\,\\textcolor{${P.cyan}}{X^T}\\textcolor{${P.green}}{y}`, 1368, 742, 35, 'formula', {a: clamp(tPinv * 1.4), write: wPinv, glow: 10});
+  }
+  const [aTrough, aDrop] = crossfade(tDrop);
+  if (tInf > 0.01) {
+    safeText(g, 'Infinite Trough', 1368, 816, 23, 'anchor', {color: P.gold, a: tInf * aTrough * 0.92});
   }
   if (tDrop > 0.01) {
-    bilingualAnchor(g, 'Prefer Pruning Redundant Features', '伪逆 pinv 可解 · 实战优先删重特征', 1368, 814, tDrop, {size: 23, enColor: P.gold});
-  } else if (tInf > 0.01) {
-    bilingualAnchor(g, 'Flat Infinite-Solution Trough', '平底长槽 · 无穷多等价最优解', 1368, 814, tInf * (1 - tDrop), {size: 23, enColor: P.gold});
+    safeText(g, 'Remove Duplicate Features', 1368, 816, 23, 'anchor', {color: P.gold, a: tDrop * aDrop * 0.95});
   }
 }
 
 // ===========================================================================
-// s09 · l02_59_gd_vs_normal_tradeoff (1943f)
-// Clean 3-row dark-velvet comparison workbench (NO g.glass cards!) + roadmap to GLM & Deep Nets.
+// s09 · l02_59_gd_vs_normal_tradeoff (2402f)
+// Minimalist pure-English dark-velvet comparison workbench + roadmap to GLM & Deep Nets.
 // ===========================================================================
 function gdVsNormalTradeoff(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.4});
   const intro = b.intro(0.45);
   const tBench = on(b, 'bench', 42);
   const tNorm = on(b, 'normPros', 46);
@@ -1528,7 +1608,6 @@ function gdVsNormalTradeoff(g: Stage, b: Clock) {
   const tableR = 1816;
   const hdrY = 148;
   const colX = {
-    method: 258,
     lr: 610,
     iter: 905,
     cost: 1265,
@@ -1536,68 +1615,61 @@ function gdVsNormalTradeoff(g: Stage, b: Clock) {
   };
   const rowY = [278, 440, 602];
 
-  // Clean minimalist horizontal rules (zero card frames, zero glass!)
-  g.line([tableL, hdrY + 42, tableR, hdrY + 42], P.gloss, 1.8, intro * 0.48, false, true);
+  // Clean minimalist horizontal hairlines (zero card frames, zero glass!)
+  g.line([tableL, hdrY + 38, tableR, hdrY + 38], P.gloss, 1.8, intro * 0.50, false, true);
   g.line([tableL, 360, tableR, 360], P.axis, 1.2, tBench * 0.34, false, true);
   g.line([tableL, 522, tableR, 522], P.axis, 1.2, tBench * 0.34, false, true);
   g.line([tableL, 684, tableR, 684], P.axis, 1.2, tBench * 0.34, false, true);
 
-  // Column headers (crisp bilingual two-line floating headers)
+  // Sparse 1-2 word column headers
   const hA = clamp(intro * 0.55 + tBench * 0.45);
-  const headers: readonly [number, string, string][] = [
-    [colX.lr, 'Learning Rate', '学习率'],
-    [colX.iter, 'Iterations', '迭代需求'],
-    [colX.cost, 'Feature Cost', '维度计算开销'],
-    [colX.gen, 'Scope', '模型通用性'],
+  const headers: readonly [number, string][] = [
+    [colX.lr, 'Learning Rate'],
+    [colX.iter, 'Iterations'],
+    [colX.cost, 'Complexity'],
+    [colX.gen, 'Scope'],
   ];
-  for (const [cx, en, zh] of headers) {
-    safeText(g, en, cx, hdrY - 12, 23, 'anchor', {color: P.white, a: hA, weight: 700});
-    safeText(g, zh, cx, hdrY + 18, 20, 'gloss', {color: P.gloss, a: hA * 0.88});
+  for (const [cx, label] of headers) {
+    safeText(g, label, cx, hdrY + 2, 24, 'anchor', {color: P.gloss, a: hA * 0.94, weight: 700});
   }
 
   // --- ROW 1: Normal Equations (Gold) ---
   const r1A = clamp(tBench * 0.35 + tNorm * 0.65);
   const r1Y = rowY[0];
   g.line([tableL + 12, r1Y - 46, tableL + 12, r1Y + 46], P.gold, 5.0, r1A, false, true, false, 10);
-  safeText(g, 'Normal Equations', tableL + 36, r1Y - 14, 27, 'anchor', {color: P.gold, a: r1A, align: 'left', weight: 700});
-  safeText(g, '正规方程', tableL + 36, r1Y + 22, 22, 'gloss', {color: P.gloss, a: r1A, align: 'left'});
+  safeText(g, 'Normal Equations', tableL + 36, r1Y, 28, 'anchor', {color: P.gold, a: r1A, align: 'left', weight: 700});
 
-  // Col 1 & Col 2: No α, 1-step exact
-  drawCheck(g, colX.lr - 66, r1Y, 13, P.green, tNorm, 8);
-  texWithGloss(g, '无需', `\\alpha`, colX.lr + 16, r1Y, 24, {texSize: 28, glossColor: P.green, texColor: P.green, a: tNorm, align: 'center'});
-  safeText(g, '1 Step · 一步解析', colX.iter, r1Y, 24, 'anchor', {color: P.green, a: tNorm, weight: 700});
+  drawCheck(g, colX.lr - 62, r1Y, 13, P.green, tNorm, 8);
+  g.tex(`\\text{No }\\alpha`, colX.lr + 18, r1Y, 27, 'formula', {color: P.green, a: tNorm});
+  safeText(g, '1 Step', colX.iter, r1Y, 25, 'anchor', {color: P.green, a: tNorm, weight: 700});
 
-  // Col 3: Cubic O(n^3) cost bar growing dramatically in coral!
   if (tCubic > 0.01) {
     const barW = 248 * tCubic;
     g.gradRect([colX.cost - 134, r1Y - 18, barW, 36], P.coral, P.orange, {
       dir: 'x',
       line: P.coral,
       st: 1.5,
-      a: tCubic * 0.82,
+      a: tCubic * 0.84,
       glow: 10,
       main: true,
     });
-    g.tex(`O(n^3)`, colX.cost - 134 + barW + 46, r1Y, 28, 'formula', {color: P.coral, a: tCubic, glow: 8});
+    g.tex(`O(n^3)`, colX.cost - 134 + barW + 48, r1Y, 29, 'formula', {color: P.coral, a: tCubic, glow: 8});
     if (tFocus > 0.01) {
-      g.tex(`n \\ge 10^4`, colX.cost - 10, r1Y + 44, 22, 'formula', {color: P.orange, a: tFocus * 0.9});
+      g.tex(`n \\ge 10^4`, colX.cost - 10, r1Y + 44, 22, 'formula', {color: P.orange, a: tFocus * 0.92});
     }
   }
-  // Col 4: Linear regression only
   if (tLinOnly > 0.01) {
-    safeText(g, 'Linear Only', colX.gen, r1Y - 12, 24, 'anchor', {color: P.coral, a: tLinOnly, weight: 700});
-    safeText(g, '仅限线性回归', colX.gen, r1Y + 20, 21, 'gloss', {color: P.gloss, a: tLinOnly * 0.92});
+    safeText(g, 'Linear Only', colX.gen, r1Y, 25, 'anchor', {color: P.coral, a: tLinOnly, weight: 700});
   }
 
   // --- ROW 2: Batch GD (Cyan) ---
   const r2A = clamp(tBench * 0.25 + tGd * 0.75);
   const r2Y = rowY[1];
   g.line([tableL + 12, r2Y - 46, tableL + 12, r2Y + 46], P.cyan, 5.0, r2A, false, true, false, 10);
-  safeText(g, 'Batch GD (BGD)', tableL + 36, r2Y - 14, 27, 'anchor', {color: P.cyan, a: r2A, align: 'left', weight: 700});
-  safeText(g, '批量梯度下降', tableL + 36, r2Y + 22, 22, 'gloss', {color: P.gloss, a: r2A, align: 'left'});
+  safeText(g, 'Batch GD', tableL + 36, r2Y, 28, 'anchor', {color: P.cyan, a: r2A, align: 'left', weight: 700});
 
-  texWithGloss(g, '需调', `\\alpha`, colX.lr, r2Y, 24, {texSize: 28, glossColor: P.gold, texColor: P.gold, a: tGd, align: 'center'});
-  safeText(g, 'Multi-Step · 全量多轮', colX.iter, r2Y, 23, 'anchor', {color: P.white, a: tGd});
+  g.tex(`\\text{Tune }\\alpha`, colX.lr, r2Y, 27, 'formula', {color: P.gold, a: tGd});
+  safeText(g, 'Iterative', colX.iter, r2Y, 25, 'anchor', {color: P.white, a: tGd});
 
   if (tScale > 0.01) {
     const barW2 = 112 * tScale;
@@ -1605,25 +1677,23 @@ function gdVsNormalTradeoff(g: Stage, b: Clock) {
       dir: 'x',
       line: P.cyan,
       st: 1.4,
-      a: tScale * 0.8,
+      a: tScale * 0.82,
       glow: 8,
       main: true,
     });
-    g.tex(`O(mn)`, colX.cost - 134 + barW2 + 54, r2Y, 27, 'formula', {color: P.cyan, a: tScale});
-    drawCheck(g, colX.gen - 118, r2Y, 13, P.green, tFuture, 8);
-    safeText(g, 'GLM · Deep Nets', colX.gen + 16, r2Y - 12, 24, 'anchor', {color: P.green, a: clamp(tScale * 0.4 + tFuture * 0.6), weight: 700});
-    safeText(g, '通用优化引擎', colX.gen + 16, r2Y + 20, 21, 'gloss', {color: P.gloss, a: clamp(tScale * 0.4 + tFuture * 0.6)});
+    g.tex(`O(mn)`, colX.cost - 134 + barW2 + 56, r2Y, 28, 'formula', {color: P.cyan, a: tScale});
+    drawCheck(g, colX.gen - 116, r2Y, 13, P.green, tFuture, 8);
+    safeText(g, 'GLM · Deep Nets', colX.gen + 18, r2Y, 25, 'anchor', {color: P.green, a: clamp(tScale * 0.4 + tFuture * 0.6), weight: 700});
   }
 
   // --- ROW 3: Stochastic GD (Purple) ---
   const r3A = clamp(tBench * 0.25 + tGd * 0.75);
   const r3Y = rowY[2];
   g.line([tableL + 12, r3Y - 46, tableL + 12, r3Y + 46], P.purple, 5.0, r3A, false, true, false, 10);
-  safeText(g, 'Stochastic GD (SGD)', tableL + 36, r3Y - 14, 27, 'anchor', {color: P.purple, a: r3A, align: 'left', weight: 700});
-  safeText(g, '随机梯度下降', tableL + 36, r3Y + 22, 22, 'gloss', {color: P.gloss, a: r3A, align: 'left'});
+  safeText(g, 'Stochastic GD', tableL + 36, r3Y, 28, 'anchor', {color: P.purple, a: r3A, align: 'left', weight: 700});
 
-  texWithGloss(g, '需调 / 衰减', `\\alpha`, colX.lr, r3Y, 23, {texSize: 27, glossColor: P.gold, texColor: P.gold, a: tGd, align: 'center'});
-  safeText(g, 'Online · 逐样本更新', colX.iter, r3Y, 23, 'anchor', {color: P.white, a: tGd});
+  g.tex(`\\text{Decay }\\alpha`, colX.lr, r3Y, 27, 'formula', {color: P.gold, a: tGd});
+  safeText(g, 'Online', colX.iter, r3Y, 25, 'anchor', {color: P.white, a: tGd});
 
   if (tScale > 0.01) {
     const barW3 = 58 * tScale;
@@ -1631,44 +1701,41 @@ function gdVsNormalTradeoff(g: Stage, b: Clock) {
       dir: 'x',
       line: P.purple,
       st: 1.4,
-      a: tScale * 0.85,
+      a: tScale * 0.86,
       glow: 8,
       main: true,
     });
-    g.tex(`O(n)`, colX.cost - 134 + barW3 + 44, r3Y, 27, 'formula', {color: P.purple, a: tScale});
-    drawCheck(g, colX.gen - 118, r3Y, 13, P.green, tFuture, 8);
-    safeText(g, 'GLM · Deep Nets', colX.gen + 16, r3Y - 12, 24, 'anchor', {color: P.green, a: clamp(tScale * 0.4 + tFuture * 0.6), weight: 700});
-    safeText(g, '海量数据高扩展', colX.gen + 16, r3Y + 20, 21, 'gloss', {color: P.gloss, a: clamp(tScale * 0.4 + tFuture * 0.6)});
+    g.tex(`O(n)`, colX.cost - 134 + barW3 + 46, r3Y, 28, 'formula', {color: P.purple, a: tScale});
+    drawCheck(g, colX.gen - 116, r3Y, 13, P.green, tFuture, 8);
+    safeText(g, 'GLM · Deep Nets', colX.gen + 18, r3Y, 25, 'anchor', {color: P.green, a: clamp(tScale * 0.4 + tFuture * 0.6), weight: 700});
   }
 
-  // --- Bottom Trajectory Roadmap: Linear -> Logistic -> GLM -> Deep Neural Networks ---
+  // --- Bottom Trajectory Roadmap: Linear -> Logistic -> GLM -> Deep Nets ---
   if (tFuture > 0.01) {
-    const nodes: readonly [number, string, string, string][] = [
-      [270, 'Linear Regression', '线性回归', P.cyan],
-      [710, 'Logistic Regression', '逻辑回归', P.green],
-      [1150, 'GLM', '广义线性模型', P.gold],
-      [1600, 'Deep Neural Nets', '深度神经网络', P.purple],
+    const nodes: readonly [number, string, string][] = [
+      [270, 'Linear', P.cyan],
+      [710, 'Logistic', P.green],
+      [1150, 'GLM', P.gold],
+      [1600, 'Deep Nets', P.purple],
     ];
-    const lineY = 768;
+    const lineY = 776;
     for (let i = 0; i < nodes.length - 1; i++) {
       const segT = ease((tFuture * 1.4 - i * 0.16) / 0.5);
-      g.line([nodes[i][0] + 18, lineY, mix(nodes[i][0] + 18, nodes[i + 1][0] - 20, segT), lineY], P.green, 2.6, segT * 0.8, true, true, false, 8);
+      g.line([nodes[i][0] + 18, lineY, mix(nodes[i][0] + 18, nodes[i + 1][0] - 20, segT), lineY], P.green, 2.6, segT * 0.82, true, true, false, 8);
     }
-    nodes.forEach(([nx, en, zh, col], i) => {
+    nodes.forEach(([nx, en, col], i) => {
       const na = ease((tFuture * 1.4 - i * 0.14) / 0.45);
-      drawGlowDot(g, nx, lineY, 7.5, col, {a: na, glow: 12});
-      safeText(g, en, nx, lineY + 34, 21, 'anchor', {color: col, a: na, weight: 700});
-      safeText(g, zh, nx, lineY + 62, 20, 'gloss', {color: P.gloss, a: na * 0.9});
+      drawGlowDot(g, nx, lineY, 7.8, col, {a: na, glow: 12});
+      safeText(g, en, nx, lineY + 38, 23, 'anchor', {color: col, a: na, weight: 700});
     });
   }
 }
 
 // ===========================================================================
-// s10 · l02_60_lecture_synthesis_closing (2426f + 90f closing hold)
-// Phase 1: 4-Station Cinema Gallery Panorama -> Phase 2 (phaseSwap): X^T X θ = X^T y + Gaussian Bell Prelude.
+// s10 · l02_60_lecture_synthesis_closing (2666f + 90f closing hold)
+// Phase 1: 4-Station Cinema Gallery Panorama -> Phase 2 (phaseSwap): X^T X theta = X^T y + Gaussian Noise Prelude.
 // ===========================================================================
 function lectureSynthesisClosing(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.5});
   const intro = b.intro(0.5);
   const tP1 = on(b, 'panel1', 46);
   const tP2 = on(b, 'panel2', 48);
@@ -1678,11 +1745,13 @@ function lectureSynthesisClosing(g: Stage, b: Clock) {
   const tAlpha = on(b, 'alphaTip', 40);
   const tSwap = on(b, 'dissolveFinal', 76);
   const [galA, finA] = phaseSwap(tSwap);
-  const wFinEq = onAt(b, 1930, 48); // starts right as phaseSwap enters inA (1884 + 0.56*76 ≈ 1927), finishes 1978 << 2310!
+  // Cue-locked write: starts right as phaseSwap enters inA (dissolveFinal + 44f), finishes well before stableFrame 2539!
+  const wFinEq = on(b, 'dissolveFinal', 48, 44);
   const tGauss = on(b, 'gaussianBell', 64);
+  const wGauss = on(b, 'gaussianBell', 48);
 
   // =========================================================================
-  // PHASE 1: 4-STATION MATHEMATICAL GALLERY PANORAMA (f = 0 .. ~1918)
+  // PHASE 1: 4-STATION MATHEMATICAL GALLERY PANORAMA
   // =========================================================================
   if (galA > 0.005) {
     const g1 = clamp(intro * 0.45 + tP1 * 0.55) * galA;
@@ -1690,17 +1759,17 @@ function lectureSynthesisClosing(g: Stage, b: Clock) {
     const g3 = tP3 * galA;
     const g4 = tP4 * galA;
 
-    // Subtle widescreen cinema gallery rail lines framing the 4 mathematical stations
+    // Subtle widescreen cinema gallery rail lines
     g.line([120, 186, 1800, 186], P.axis, 1.2, g1 * 0.28, false, true);
-    g.line([120, 706, 1800, 706], P.axis, 1.2, g1 * 0.28, false, true);
+    g.line([120, 710, 1800, 710], P.axis, 1.2, g1 * 0.28, false, true);
 
-    // Connecting golden cinema progression arcs between the 4 stations
+    // Connecting golden progression arcs between the 4 stations
     const connY = 415;
     if (g2 > 0.01) g.bezier([462, connY], [492, connY - 28], [516, connY - 28], [546, connY], P.gold, {st: 2.6, a: g2 * 0.85, t: tP2, arrow: true, glow: 8});
     if (g3 > 0.01) g.bezier([918, connY], [948, connY - 28], [972, connY - 28], [1002, connY], P.gold, {st: 2.6, a: g3 * 0.85, t: tP3, arrow: true, glow: 8});
     if (g4 > 0.01) g.bezier([1372, connY], [1402, connY - 28], [1426, connY - 28], [1456, connY], P.gold, {st: 2.6, a: g4 * 0.85, t: tP4, arrow: true, glow: 8});
 
-    // --- Station 1 (x = 110..448): Portland Scatter + Linear Hypothesis ---
+    // --- Station 1: Portland Scatter + Linear Hypothesis ---
     if (g1 > 0.01) {
       const ax1 = createAxes2D({
         x0: 132,
@@ -1721,11 +1790,11 @@ function lectureSynthesisClosing(g: Stage, b: Clock) {
         t: clamp(tP1 * 1.2),
         glow: 10,
       });
-      g.tex(`h_\\theta(x) = \\theta^T x`, 285, 614, 28, 'formula', {color: P.gold, a: g1});
-      safeText(g, '线性假设空间', 285, 666, 22, 'gloss', {color: P.gloss, a: g1});
+      g.tex(`h_\\theta(x) = \\theta^T x`, 285, 616, 28, 'formula', {color: P.gold, a: g1});
+      safeText(g, 'Hypothesis', 285, 668, 22, 'anchor', {color: P.gloss, a: g1 * 0.92});
     }
 
-    // --- Station 2 (x = 556..908): 3D Convex Quadratic Loss Bowl + BGD & SGD ---
+    // --- Station 2: 3D Convex Quadratic Loss Bowl + BGD & SGD ---
     if (g2 > 0.01) {
       const cam2 = makeCam3D({
         yaw: -0.58 + 0.18 * Math.sin(b.frame * 0.0025),
@@ -1751,22 +1820,22 @@ function lectureSynthesisClosing(g: Stage, b: Clock) {
         drawCurve3D(g, cam2, BGD_PTS, P.cyan, {st: 3.0, a: g2 * tGd, glow: 10});
         drawCurve3D(g, cam2, SGD_PTS, P.purple, {st: 2.6, a: g2 * tGd, glow: 10});
       }
-      g.tex(`J(\\theta) = \\frac{1}{2}\\sum (h_\\theta - y)^2`, 732, 614, 24, 'formula', {color: P.cyan, a: g2});
-      safeText(g, '凸二次碗 · BGD 与 SGD', 732, 666, 22, 'gloss', {color: P.gloss, a: g2});
+      g.tex(`J(\\theta) = \\frac{1}{2}\\sum (h_\\theta - y)^2`, 732, 616, 24, 'formula', {color: P.cyan, a: g2});
+      safeText(g, 'BGD & SGD', 732, 668, 22, 'anchor', {color: P.gloss, a: g2 * 0.92});
     }
 
-    // --- Station 3 (x = 1012..1362): Matrix Trace Calculus Cascade ---
+    // --- Station 3: Matrix Trace Calculus Cascade ---
     if (g3 > 0.01) {
       g.line([1034, 272, 1340, 272], P.purple, 1.6, g3 * 0.45, false, true);
       g.line([1034, 540, 1340, 540], P.purple, 1.6, g3 * 0.45, false, true);
       g.tex(`\\textcolor{${P.purple}}{\\operatorname{tr}}(ABC) = \\textcolor{${P.purple}}{\\operatorname{tr}}(CAB)`, 1187, 344, 24, 'formula', {a: g3 * 0.92, glow: 6});
       g.bezier([1106, 380], [1187, 422], [1187, 422], [1268, 380], P.purple, {st: 2.2, a: g3 * 0.8, arrow: true, glow: 8});
       g.tex(`\\nabla_\\theta J = \\textcolor{${P.cyan}}{X^T X}\\textcolor{${P.gold}}{\\theta} - \\textcolor{${P.cyan}}{X^T}\\textcolor{${P.green}}{y}`, 1187, 474, 25, 'formula', {a: g3, glow: 8});
-      g.tex(`\\theta^* = (X^T X)^{-1} X^T y`, 1187, 614, 25, 'formula', {color: P.purple, a: g3});
-      safeText(g, '四行矩阵迹求导', 1187, 666, 22, 'gloss', {color: P.gloss, a: g3});
+      g.tex(`\\theta^* = (X^T X)^{-1} X^T y`, 1187, 616, 25, 'formula', {color: P.purple, a: g3});
+      safeText(g, 'Trace Calculus', 1187, 668, 22, 'anchor', {color: P.gloss, a: g3 * 0.92});
     }
 
-    // --- Station 4 (x = 1466..1820): 3D Column-Space Orthogonal Projection ---
+    // --- Station 4: 3D Column-Space Orthogonal Projection ---
     if (g4 > 0.01) {
       const cam4 = makeCam3D({
         yaw: -0.66 + 0.16 * Math.sin(b.frame * 0.0022),
@@ -1791,52 +1860,43 @@ function lectureSynthesisClosing(g: Stage, b: Clock) {
       drawVec3D(g, cam4, COLSPACE_3D.origin, COLSPACE_3D.yHat, P.green, {st: 3.4, a: g4, glow: 8});
       drawVec3D(g, cam4, COLSPACE_3D.origin, COLSPACE_3D.yTrue, P.green, {st: 3.6, a: g4, glow: 10});
       drawVec3D(g, cam4, COLSPACE_3D.yHat, COLSPACE_3D.yTrue, P.coral, {st: 3.6, a: g4, glow: 12});
-      g.tex(`\\textcolor{${P.coral}}{e} \\perp \\textcolor{${P.lightCyan}}{\\operatorname{col}(X)}`, 1644, 614, 28, 'formula', {a: g4, glow: 8});
-      safeText(g, '列空间正交投影', 1644, 666, 22, 'gloss', {color: P.gloss, a: g4});
+      g.tex(`\\textcolor{${P.coral}}{e} \\perp \\textcolor{${P.lightCyan}}{\\operatorname{col}(X)}`, 1644, 616, 28, 'formula', {a: g4, glow: 8});
+      safeText(g, 'Projection', 1644, 668, 22, 'anchor', {color: P.gloss, a: g4 * 0.92});
     }
 
-    // Subtle empirical learning-rate Q&A note (y = 772) & bottom anchor (y = 834)
+    // Subtle empirical learning-rate Q&A note
     if (tAlpha > 0.01) {
-      texWithGloss(g, '实战经验：按网格试探择优', `\\alpha`, 960, 766, 23, {
-        texSize: 27,
-        glossColor: P.gold,
-        texColor: P.gold,
-        a: tAlpha * galA,
-        order: 'tex-first',
-      });
+      g.tex(`\\textcolor{${P.gold}}{\\alpha}:\\; \\text{empirical grid search}`, 960, 782, 29, 'formula', {color: P.gold, a: tAlpha * galA * 0.94, glow: 8});
     }
-    bilingualAnchor(g, 'Least Squares  →  Orthogonal Projection', '最小二乘  →  列空间正交投影', 960, 834, g1, {size: 24, enColor: P.white});
   }
 
   // =========================================================================
-  // PHASE 2: SERENE FINALE — X^T X θ = X^T y + ETHEREAL GAUSSIAN BELL PRELUDE
+  // PHASE 2: SERENE FINALE — X^T X theta = X^T y + ETHEREAL GAUSSIAN PRELUDE
   // =========================================================================
   if (finA > 0.005) {
-    // Master Normal Equations floating in serene velvet blackness (y = 216)
+    // Master Normal Equations floating in serene velvet blackness
     if (wFinEq > 0.005) {
-      g.tex(`\\textcolor{${P.cyan}}{X^T X}\\,\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.cyan}}{X^T}\\textcolor{${P.green}}{y}`, 960, 212, 56, 'formula', {a: finA, write: wFinEq, glow: 16});
+      g.tex(`\\textcolor{${P.cyan}}{X^T X}\\,\\textcolor{${P.gold}}{\\theta} = \\textcolor{${P.cyan}}{X^T}\\textcolor{${P.green}}{y}`, 960, 174, 56, 'formula', {a: finA, write: wFinEq, glow: 16});
     }
 
-    // Ethereal breathing Gaussian bell curve (y = 290..668, x = 270..1650)
-    const gA = clamp(finA * 0.25 + tGauss * 0.75) * finA;
+    // Rock-steady luminous Gaussian bell curve (0 idle shimmer in final hold!)
+    const gA = clamp(finA * 0.28 + tGauss * 0.72) * finA;
     const gAx = createAxes2D({
       x0: 270,
-      y0: 668,
+      y0: 660,
       x1: 1650,
-      y1: 290,
+      y1: 248,
       xRange: [-3.4, 3.4],
-      yRange: [0, 1.12],
+      yRange: [0, 1.08],
     });
-    const breath = 1 + 0.025 * Math.sin(b.frame * 0.055);
 
-    // Subtle luminous fill ribbon under the bell curve (18 smooth vertical trapezoid slices)
     if (gA > 0.01) {
-      const slices = 32;
+      const slices = 36;
       for (let i = 0; i < slices; i++) {
         const xa = mix(-3.2, 3.2, i / slices);
         const xb = mix(-3.2, 3.2, (i + 1) / slices);
-        const ya = gaussianBell(xa) * breath;
-        const yb = gaussianBell(xb) * breath;
+        const ya = gaussianBell(xa);
+        const yb = gaussianBell(xb);
         g.poly(
           [
             [gAx.px(xa), gAx.py(0)],
@@ -1844,18 +1904,15 @@ function lectureSynthesisClosing(g: Stage, b: Clock) {
             [gAx.px(xb), gAx.py(yb)],
             [gAx.px(xb), gAx.py(0)],
           ],
-          {fill: P.cyan, fill2: P.purple, a: gA * 0.17 * tGauss, fillAlpha: 1, main: false},
+          {fill: P.cyan, fill2: P.purple, a: gA * 0.18 * tGauss, fillAlpha: 1, main: false},
         );
       }
-      // Clean horizontal baseline
-      g.line([gAx.x0, gAx.y0, gAx.x1, gAx.y0], P.axis, 1.6, gA * 0.55, false, true);
-      // Soft center vertical mean axis (μ = 0)
-      g.line([960, gAx.y0, 960, gAx.py(breath)], P.gold, 1.6, gA * 0.45 * tGauss, false, true, true);
-      // Glowing Gaussian curve
-      drawCurve2D(g, gAx, x => gaussianBell(x) * breath, {
+      g.line([gAx.x0, gAx.y0, gAx.x1, gAx.y0], P.axis, 1.6, gA * 0.58, false, true);
+      g.line([960, gAx.y0, 960, gAx.py(1.0)], P.gold, 1.6, gA * 0.48 * tGauss, false, true, true);
+      drawCurve2D(g, gAx, x => gaussianBell(x), {
         steps: 120,
         color: P.cyan,
-        st: 4.0,
+        st: 4.2,
         a: gA,
         t: clamp(finA * 0.4 + tGauss * 0.6),
         glow: 16,
@@ -1863,10 +1920,12 @@ function lectureSynthesisClosing(g: Stage, b: Clock) {
       });
     }
 
-    // Subtle Gaussian noise density formula & quiet closing bilingual anchor
+    // Gaussian noise density prelude & minimal closing label
+    if (wGauss > 0.005) {
+      g.tex(`\\textcolor{${P.gold}}{\\varepsilon^{(i)}} \\sim \\mathcal{N}(0,\\sigma^2) \\;\\Longrightarrow\\; p(\\varepsilon^{(i)}) = \\frac{1}{\\sqrt{2\\pi}\\,\\sigma}\\exp\\!\\left(-\\frac{(\\varepsilon^{(i)})^2}{2\\sigma^2}\\right)`, 960, 730, 32, 'formula', {color: P.lightCyan, a: tGauss * finA * 0.94, write: wGauss, glow: 8});
+    }
     if (tGauss > 0.01) {
-      g.tex(`p(\\varepsilon^{(i)}) = \\frac{1}{\\sqrt{2\\pi}\\,\\sigma}\\exp\\!\\left(-\\frac{(\\varepsilon^{(i)})^2}{2\\sigma^2}\\right)`, 960, 730, 31, 'formula', {color: P.lightCyan, a: tGauss * finA * 0.92, glow: 8});
-      bilingualAnchor(g, 'Gaussian Prelude · Locally Weighted & Classification', '高斯概率伏笔 · 局部加权回归与分类', 960, 826, tGauss * finA, {size: 24, enColor: P.gold});
+      safeText(g, 'Gaussian Prelude', 960, 818, 24, 'anchor', {color: P.gold, a: tGauss * finA * 0.90});
     }
   }
 }
