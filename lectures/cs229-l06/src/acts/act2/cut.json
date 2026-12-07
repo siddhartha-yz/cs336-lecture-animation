@@ -16,22 +16,57 @@
     {
       "id": "l06_11_multinomial_joint_likelihood",
       "kind": "body",
-      "title": "l06 11 multinomial joint likelihood",
-      "apparatus": "lanes",
+      "title": "多项事件模型联合似然",
+      "apparatus": "flow",
       "frames": 1882,
       "stableFrames": [
-        904,
-        1600
+        1120,
+        1680
       ],
       "cues": {
+        "emails": 294,
+        "outer": 708,
         "focus": 864,
+        "prior": 1266,
+        "log": 1392,
+        "closed": 1800,
         "speechEnd": 1882
       },
       "beats": [
         {
+          "cue": "emails",
+          "word": "封",
+          "wordFrame": 294,
+          "kind": "appear"
+        },
+        {
+          "cue": "outer",
+          "word": "层",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "层",
           "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prior",
+          "word": "先",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "对",
+          "wordFrame": 1392,
+          "kind": "transform"
+        },
+        {
+          "cue": "closed",
+          "word": "闭",
+          "wordFrame": 1800,
           "kind": "highlight"
         }
       ],
@@ -40,23 +75,58 @@
     {
       "id": "l06_12_multinomial_mle_meaning",
       "kind": "body",
-      "title": "l06 12 multinomial mle meaning",
-      "apparatus": "lanes",
+      "title": "多项事件 MLE 的直观含义",
+      "apparatus": "bars",
       "frames": 1869,
       "stableFrames": [
-        886,
-        1589
+        960,
+        1740
       ],
       "cues": {
-        "focus": 846,
+        "param": 366,
+        "denom": 510,
+        "focus": 780,
+        "example": 1176,
+        "ratio": 1392,
+        "ind": 1524,
         "speechEnd": 1869
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "常",
-          "wordFrame": 846,
+          "cue": "param",
+          "word": "phi",
+          "wordFrame": 366,
+          "kind": "appear"
+        },
+        {
+          "cue": "denom",
+          "word": "母",
+          "wordFrame": 510,
           "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "子",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "100000",
+          "wordFrame": 1176,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ratio",
+          "word": "200",
+          "wordFrame": 1392,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ind",
+          "word": "指",
+          "wordFrame": 1524,
+          "kind": "appear"
         }
       ],
       "captions": []
@@ -64,22 +134,57 @@
     {
       "id": "l06_13_multinomial_vs_bernoulli_contrast",
       "kind": "body",
-      "title": "l06 13 multinomial vs bernoulli contrast",
-      "apparatus": "lanes",
+      "title": "多项事件与多元伯努利对比",
+      "apparatus": "bars",
       "frames": 2022,
       "stableFrames": [
-        952,
-        1719
+        960,
+        1920
       ],
       "cues": {
+        "bern": 450,
+        "cap": 840,
         "focus": 912,
+        "multi": 1050,
+        "test": 1463,
+        "win": 1830,
         "speechEnd": 2022
       },
       "beats": [
         {
+          "cue": "bern",
+          "word": "按",
+          "wordFrame": 450,
+          "kind": "appear"
+        },
+        {
+          "cue": "cap",
+          "word": "1",
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "里",
           "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multi",
+          "word": "按",
+          "wordFrame": 1050,
+          "kind": "appear"
+        },
+        {
+          "cue": "test",
+          "word": "drugs",
+          "wordFrame": 1463,
+          "kind": "reveal"
+        },
+        {
+          "cue": "win",
+          "word": "多",
+          "wordFrame": 1830,
           "kind": "highlight"
         }
       ],
@@ -88,22 +193,64 @@
     {
       "id": "l06_14_oov_and_unk_token",
       "kind": "body",
-      "title": "l06 14 oov and unk token",
-      "apparatus": "lanes",
+      "title": "未登录词与 UNK 策略",
+      "apparatus": "flow",
       "frames": 1744,
       "stableFrames": [
-        820,
-        1482
+        860,
+        1620
       ],
       "cues": {
+        "oov": 282,
+        "split": 528,
+        "drop": 714,
         "focus": 780,
+        "top10k": 983,
+        "unk": 1242,
+        "smooth": 1482,
         "speechEnd": 1744
       },
       "beats": [
         {
+          "cue": "oov",
+          "word": "蹦",
+          "wordFrame": 282,
+          "kind": "appear"
+        },
+        {
+          "cue": "split",
+          "word": "两",
+          "wordFrame": 528,
+          "kind": "appear"
+        },
+        {
+          "cue": "drop",
+          "word": "忽",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "让",
           "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top10k",
+          "word": "典",
+          "wordFrame": 983,
+          "kind": "appear"
+        },
+        {
+          "cue": "unk",
+          "word": "映",
+          "wordFrame": 1242,
+          "kind": "reveal"
+        },
+        {
+          "cue": "smooth",
+          "word": "统",
+          "wordFrame": 1482,
           "kind": "highlight"
         }
       ],
@@ -112,22 +259,57 @@
     {
       "id": "l06_15_multinomial_laplace_question",
       "kind": "question",
-      "title": "l06 15 multinomial laplace question",
-      "apparatus": "lanes",
+      "title": "多项事件拉普拉斯平滑提问",
+      "apparatus": "formula",
       "frames": 1378,
       "stableFrames": [
-        676,
-        1171
+        720,
+        1340
       ],
       "cues": {
+        "eq": 258,
+        "plus1": 474,
         "focus": 636,
+        "vocab": 804,
+        "indexk": 900,
+        "blank": 1272,
         "speechEnd": 1378
       },
       "beats": [
         {
+          "cue": "eq",
+          "word": "phi",
+          "wordFrame": 258,
+          "kind": "appear"
+        },
+        {
+          "cue": "plus1",
+          "word": "1",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "在",
           "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vocab",
+          "word": "V",
+          "wordFrame": 804,
+          "kind": "reveal"
+        },
+        {
+          "cue": "indexk",
+          "word": "k",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blank",
+          "word": "母",
+          "wordFrame": 1272,
           "kind": "highlight"
         }
       ],
@@ -137,23 +319,65 @@
     {
       "id": "l06_16_multinomial_laplace_answer",
       "kind": "body",
-      "title": "l06 16 multinomial laplace answer",
-      "apparatus": "lanes",
+      "title": "多项事件分母加 |V| 揭晓",
+      "apparatus": "bars",
       "frames": 1680,
       "stableFrames": [
-        796,
-        1428
+        820,
+        1600
       ],
       "cues": {
+        "ans": 66,
+        "traps": 252,
+        "clash": 552,
         "focus": 756,
+        "sample": 984,
+        "sumup": 1218,
+        "norm": 1488,
         "speechEnd": 1680
       },
       "beats": [
+        {
+          "cue": "ans",
+          "word": "词",
+          "wordFrame": 66,
+          "kind": "reveal"
+        },
+        {
+          "cue": "traps",
+          "word": "2",
+          "wordFrame": 252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clash",
+          "word": "符",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "这",
           "wordFrame": 756,
           "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "1",
+          "wordFrame": 984,
+          "kind": "appear"
+        },
+        {
+          "cue": "sumup",
+          "word": "加",
+          "wordFrame": 1218,
+          "kind": "transform"
+        },
+        {
+          "cue": "norm",
+          "word": "小",
+          "wordFrame": 1488,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -161,22 +385,57 @@
     {
       "id": "l06_17_quick_and_dirty_engineering",
       "kind": "body",
-      "title": "l06 17 quick and dirty engineering",
-      "apparatus": "lanes",
+      "title": "快速基线与误差分析工程原则",
+      "apparatus": "flow",
       "frames": 2014,
       "stableFrames": [
-        940,
-        1712
+        1060,
+        1880
       ],
       "cues": {
+        "compare": 288,
+        "fast": 600,
         "focus": 900,
+        "loop": 1170,
+        "cases": 1512,
+        "cost": 1782,
         "speechEnd": 2014
       },
       "beats": [
         {
+          "cue": "compare",
+          "word": "素",
+          "wordFrame": 288,
+          "kind": "appear"
+        },
+        {
+          "cue": "fast",
+          "word": "需",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "一",
           "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "word": "快",
+          "wordFrame": 1170,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cases",
+          "word": "M",
+          "wordFrame": 1512,
+          "kind": "appear"
+        },
+        {
+          "cue": "cost",
+          "word": "耗",
+          "wordFrame": 1782,
           "kind": "highlight"
         }
       ],
@@ -185,22 +444,57 @@
     {
       "id": "l06_18_word_embeddings_and_nonlinear_need",
       "kind": "body",
-      "title": "l06 18 word embeddings and nonlinear need",
-      "apparatus": "lanes",
+      "title": "词嵌入与非线性分类边界",
+      "apparatus": "plane",
       "frames": 1699,
       "stableFrames": [
-        802,
-        1444
+        880,
+        1620
       ],
       "cues": {
+        "pairs": 366,
+        "embed": 726,
         "focus": 762,
+        "pivot": 1080,
+        "rings": 1278,
+        "fail": 1518,
         "speechEnd": 1699
       },
       "beats": [
         {
+          "cue": "pairs",
+          "word": "one",
+          "wordFrame": 366,
+          "kind": "appear"
+        },
+        {
+          "cue": "embed",
+          "word": "词",
+          "wordFrame": 726,
+          "kind": "transform"
+        },
+        {
           "cue": "focus",
           "word": "术",
           "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pivot",
+          "word": "跃",
+          "wordFrame": 1080,
+          "kind": "appear"
+        },
+        {
+          "cue": "rings",
+          "word": "平",
+          "wordFrame": 1278,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fail",
+          "word": "辑",
+          "wordFrame": 1518,
           "kind": "highlight"
         }
       ],
@@ -209,23 +503,65 @@
     {
       "id": "l06_19_high_dim_lift_motivation",
       "kind": "body",
-      "title": "l06 19 high dim lift motivation",
-      "apparatus": "lanes",
+      "title": "高维特征抬升与非线性破解",
+      "apparatus": "3d",
       "frames": 1898,
       "stableFrames": [
-        898,
-        1613
+        1120,
+        1800
       ],
       "cues": {
+        "phi": 312,
+        "poly": 474,
+        "lift": 750,
         "focus": 858,
+        "slice": 942,
+        "pain": 1338,
+        "inf": 1716,
         "speechEnd": 1898
       },
       "beats": [
+        {
+          "cue": "phi",
+          "word": "映",
+          "wordFrame": 312,
+          "kind": "appear"
+        },
+        {
+          "cue": "poly",
+          "word": "x",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lift",
+          "word": "平",
+          "wordFrame": 750,
+          "kind": "transform"
+        },
         {
           "cue": "focus",
           "word": "维",
           "wordFrame": 858,
           "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "超",
+          "wordFrame": 942,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pain",
+          "word": "手",
+          "wordFrame": 1338,
+          "kind": "appear"
+        },
+        {
+          "cue": "inf",
+          "word": "高",
+          "wordFrame": 1716,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -233,23 +569,58 @@
     {
       "id": "l06_20_svm_roadmap_and_turnkey",
       "kind": "body",
-      "title": "l06 20 svm roadmap and turnkey",
-      "apparatus": "lanes",
+      "title": "支持向量机登场与三步路线",
+      "apparatus": "flow",
       "frames": 1855,
       "stableFrames": [
-        874,
-        1577
+        1060,
+        1840
       ],
       "cues": {
+        "svm": 107,
+        "toolbox": 468,
         "focus": 834,
+        "step1": 1230,
+        "step2": 1626,
+        "step3": 1758,
         "speechEnd": 1855
       },
       "beats": [
+        {
+          "cue": "svm",
+          "word": "SVM",
+          "wordFrame": 107,
+          "kind": "appear"
+        },
+        {
+          "cue": "toolbox",
+          "word": "SVM",
+          "wordFrame": 468,
+          "kind": "appear"
+        },
         {
           "cue": "focus",
           "word": "青",
           "wordFrame": 834,
           "kind": "highlight"
+        },
+        {
+          "cue": "step1",
+          "word": "三",
+          "wordFrame": 1230,
+          "kind": "reveal"
+        },
+        {
+          "cue": "step2",
+          "word": "直",
+          "wordFrame": 1626,
+          "kind": "reveal"
+        },
+        {
+          "cue": "step3",
+          "word": "放",
+          "wordFrame": 1758,
+          "kind": "reveal"
         }
       ],
       "captions": []
