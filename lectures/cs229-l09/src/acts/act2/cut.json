@@ -1,0 +1,258 @@
+{
+  "title": "深度学习 II：反向传播、计算图与批量向量化",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l09-40m-act2",
+  "scenes": [
+    {
+      "id": "scalar_derivative_shape_convention",
+      "kind": "body",
+      "title": "scalar derivative shape convention",
+      "apparatus": "lanes",
+      "frames": 2769,
+      "stableFrames": [
+        1264,
+        2354
+      ],
+      "cues": {
+        "focus": 1224,
+        "speechEnd": 2769
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "matrix",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "why_avoid_tensor_jacobians",
+      "kind": "body",
+      "title": "why avoid tensor jacobians",
+      "apparatus": "lanes",
+      "frames": 2756,
+      "stableFrames": [
+        1090,
+        2343
+      ],
+      "cues": {
+        "focus": 1050,
+        "speechEnd": 2756
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "non-scalars",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "two_stage_chain_setup",
+      "kind": "body",
+      "title": "two stage chain setup",
+      "apparatus": "lanes",
+      "frames": 2586,
+      "stableFrames": [
+        1204,
+        2198
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2586
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "n-dimensional",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "coordinate_chain_rule_sum",
+      "kind": "body",
+      "title": "coordinate chain rule sum",
+      "apparatus": "lanes",
+      "frames": 2430,
+      "stableFrames": [
+        1126,
+        2066
+      ],
+      "cues": {
+        "focus": 1086,
+        "speechEnd": 2430
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Because",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "transpose_jacobian_linear_map",
+      "kind": "body",
+      "title": "transpose jacobian linear map",
+      "apparatus": "lanes",
+      "frames": 2445,
+      "stableFrames": [
+        1144,
+        2078
+      ],
+      "cues": {
+        "focus": 1104,
+        "speechEnd": 2445
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "product",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "markovian_forgetting_question",
+      "kind": "question",
+      "title": "markovian forgetting question",
+      "apparatus": "lanes",
+      "frames": 2494,
+      "stableFrames": [
+        1168,
+        2120
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2494
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "but",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "markovian_chain_answer",
+      "kind": "body",
+      "title": "markovian chain answer",
+      "apparatus": "lanes",
+      "frames": 2566,
+      "stableFrames": [
+        1192,
+        2181
+      ],
+      "cues": {
+        "focus": 1152,
+        "speechEnd": 2566
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "partial",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "matrix_index_chain_rule",
+      "kind": "body",
+      "title": "matrix index chain rule",
+      "apparatus": "lanes",
+      "frames": 2558,
+      "stableFrames": [
+        1216,
+        2174
+      ],
+      "cues": {
+        "focus": 1176,
+        "speechEnd": 2558
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "would",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "backward_operator_definition",
+      "kind": "body",
+      "title": "backward operator definition",
+      "apparatus": "lanes",
+      "frames": 2688,
+      "stableFrames": [
+        1258,
+        2285
+      ],
+      "cues": {
+        "focus": 1218,
+        "speechEnd": 2688
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "and",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "pytorch_module_abstraction",
+      "kind": "body",
+      "title": "pytorch module abstraction",
+      "apparatus": "lanes",
+      "frames": 2316,
+      "stableFrames": [
+        1078,
+        1969
+      ],
+      "cues": {
+        "focus": 1038,
+        "speechEnd": 2316
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "g",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

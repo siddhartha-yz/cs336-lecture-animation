@@ -1,0 +1,257 @@
+{
+  "title": "深度学习 II：反向传播、计算图与批量向量化",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l09-40m-act1",
+  "scenes": [
+    {
+      "id": "recap_loss_and_sgd",
+      "kind": "body",
+      "title": "recap loss and sgd",
+      "apparatus": "lanes",
+      "frames": 2714,
+      "stableFrames": [
+        1264,
+        2307
+      ],
+      "cues": {
+        "focus": 1224,
+        "speechEnd": 2714
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "cost",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "why_backprop_matters",
+      "kind": "body",
+      "title": "why backprop matters",
+      "apparatus": "lanes",
+      "frames": 2489,
+      "stableFrames": [
+        1150,
+        2116
+      ],
+      "cues": {
+        "focus": 1110,
+        "speechEnd": 2489
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "tuning",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "differentiable_circuits_intro",
+      "kind": "body",
+      "title": "differentiable circuits intro",
+      "apparatus": "lanes",
+      "frames": 2776,
+      "stableFrames": [
+        1294,
+        2360
+      ],
+      "cues": {
+        "focus": 1254,
+        "speechEnd": 2776
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "differentiable",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "circuit_reuse_vs_formula",
+      "kind": "body",
+      "title": "circuit reuse vs formula",
+      "apparatus": "lanes",
+      "frames": 2468,
+      "stableFrames": [
+        1144,
+        2098
+      ],
+      "cues": {
+        "focus": 1104,
+        "speechEnd": 2468
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "size_scalar_output_setup",
+      "kind": "body",
+      "title": "size scalar output setup",
+      "apparatus": "lanes",
+      "frames": 2265,
+      "stableFrames": [
+        1048,
+        1925
+      ],
+      "cues": {
+        "focus": 1008,
+        "speechEnd": 2265
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "constant",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "auto_diff_complexity_theorem",
+      "kind": "body",
+      "title": "auto diff complexity theorem",
+      "apparatus": "lanes",
+      "frames": 2577,
+      "stableFrames": [
+        1180,
+        2190
+      ],
+      "cues": {
+        "focus": 1140,
+        "speechEnd": 2577
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "nabla",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "forward_and_backward_parity",
+      "kind": "body",
+      "title": "forward and backward parity",
+      "apparatus": "lanes",
+      "frames": 2556,
+      "stableFrames": [
+        1192,
+        2173
+      ],
+      "cues": {
+        "focus": 1152,
+        "speechEnd": 2556
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "N",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "parameters_as_circuit_inputs",
+      "kind": "body",
+      "title": "parameters as circuit inputs",
+      "apparatus": "lanes",
+      "frames": 2554,
+      "stableFrames": [
+        1186,
+        2171
+      ],
+      "cues": {
+        "focus": 1146,
+        "speechEnd": 2554
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Remarkably",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "second_order_meta_unrolling",
+      "kind": "body",
+      "title": "second order meta unrolling",
+      "apparatus": "lanes",
+      "frames": 2356,
+      "stableFrames": [
+        1114,
+        2003
+      ],
+      "cues": {
+        "focus": 1074,
+        "speechEnd": 2356
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "hessian_vector_product_trick",
+      "kind": "body",
+      "title": "hessian vector product trick",
+      "apparatus": "lanes",
+      "frames": 2268,
+      "stableFrames": [
+        1060,
+        1928
+      ],
+      "cues": {
+        "focus": 1020,
+        "speechEnd": 2268
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "inner",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
