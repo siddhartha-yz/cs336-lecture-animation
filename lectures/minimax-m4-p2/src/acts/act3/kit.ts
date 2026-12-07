@@ -30,9 +30,7 @@ export const dimTo = (active: number, low = 0.26) => mix(low, 1, clamp(active));
 /** Continuous phase in [0, 1). */
 export const cycle = (frame: number, period: number, offset = 0) => (((frame / period + offset) % 1) + 1) % 1;
 
-const HAN = /\p{Script=Han}/u;
-
-/** Crisp 3B1B label: Latin Modern + Noto Serif SC; Han glyphs rise in smoothly. */
+/** Crisp 3B1B label (Latin Modern / pure-English v4 canvas). */
 export function ink(
   g: Stage,
   s: string,
@@ -52,7 +50,7 @@ export function ink(
     align,
     font: 'math',
     weight,
-    rise: HAN.test(s) ? clamp(4 * a) : 1,
+    rise: 1,
   });
 }
 

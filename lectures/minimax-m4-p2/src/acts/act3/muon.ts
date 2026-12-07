@@ -144,7 +144,7 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
 
   // Centered hero Eq 35 floating cleanly on pure black.
   g.tex(`g_s = ${col(P.cyan, '\\mu_s^{\\mathrm{signal}}')} + ${col(P.coral, '\\mu_s^{\\mathrm{bias}}')} + ${col(P.gloss, '\\xi_s')}`, 960, 108, 38, 'formula', {a: intro, write: eqW});
-  ink(g, '信号 + 系统偏置 + 各向同性噪声', 960, 158, 21, intro * ramp(f, 180, 42) * 0.72, P.gloss, 'center', 'gloss');
+  ink(g, 'Signal + Systematic Bias + Noise', 960, 158, 21, intro * ramp(f, 180, 42) * 0.72, P.gloss, 'center', 'gloss');
 
   // ── Left: Signature 3D Newton–Schulz Singular-Value Chamber (cleanly framed, zero label line-hits).
   const cx = 505;
@@ -273,7 +273,7 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
   // Label cleanly below the 3D chamber explaining the regime.
   ink(
     g,
-    'β = 0.95 suppresses noise → bias amplified to 1',
+    'Noise suppressed → bias scales to 1',
     cx,
     746,
     21,
@@ -345,7 +345,7 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
     });
     mono(g, '0.464×', bx0 + 148 + maxW * 0.464, 706, 24, mA, P.green, 'left', 700);
     surround(g, [bx0 - 12, 622, 520, 108], P.gold, mA * 0.65, {st: 1.5});
-    ink(g, '理论预测与 64 层路由实测吻合', bx0, 756, 20, mA * 0.78, P.gloss, 'left', 'gloss');
+    ink(g, 'Matches 64-Layer Router', bx0, 756, 20, mA * 0.78, P.gloss, 'left', 'gloss');
   }
 }
 
@@ -374,9 +374,9 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
   // Pixel-perfect gold Manim SurroundingRectangle spotlighting (1 - β²) when lookahead leverage is discussed.
   const boxA = intro * ramp(f, 940, 36) * (1 - 0.55 * hi50);
   if (boxA > 0.005) {
-    surround(g, [822, 74, 148, 72], P.gold, boxA * 0.85, {st: 1.6});
+    surround(g, [820, 74, 143, 72], P.gold, boxA * 0.85, {st: 1.6});
   }
-  ink(g, 'Nesterov Lookahead · 当步梯度杠杆', 960, 168, 21, eq36A * 0.72, P.gloss, 'center', 'gloss');
+  ink(g, 'Nesterov Lookahead', 960, 168, 21, eq36A * 0.72, P.gloss, 'center', 'gloss');
 
   // ── Left: Signature 3D Muon Double-Well Loss Landscape / Overshoot Basin (cinema3d.ts).
   const cam = makeCam3D({
@@ -495,7 +495,7 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
   const rx = 1070;
   const barW = 500;
   ink(g, 'Fresh Gradient Leverage', rx, 286, 25, intro * rightDim, P.white, 'left', 'anchor', 700);
-  ink(g, 'Linear Weight (1 − β²)   /   Variance Energy', rx, 320, 20, intro * rightDim * 0.68, P.gloss, 'left', 'gloss');
+  ink(g, 'Linear Weight  /  Variance Energy', rx, 320, 20, intro * rightDim * 0.68, P.gloss, 'left', 'gloss');
 
   const rows = [
     {
