@@ -1,26 +1,21 @@
+// CS229-L12 Act 2 Router: Unrolling the Forward Chain & Closed-Form Marginals (s11..s20).
 import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {drawS11, drawS12, drawS13, drawS14, drawS15} from './part1';
+import {drawS16, drawS17, drawS18, drawS19, drawS20} from './part2';
 
 type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
+
 const scenes: Record<string, Draw> = {
-  "s11":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S01","60 fps"),
-  "s12":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S02","60 fps"),
-  "s13":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S03","Question ?"),
-  "s14":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S04","60 fps"),
-  "s15":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S05","60 fps"),
-  "s16":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S06","60 fps"),
-  "s17":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S07","60 fps"),
-  "s18":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S08","60 fps"),
-  "s19":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S09","60 fps"),
-  "s20":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A2S10","60 fps"),
+  s11: drawS11,
+  s12: drawS12,
+  s13: drawS13,
+  s14: drawS14,
+  s15: drawS15,
+  s16: drawS16,
+  s17: drawS17,
+  s18: drawS18,
+  s19: drawS19,
+  s20: drawS20,
 };
+
 export const paintAct2 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
