@@ -385,8 +385,9 @@ function oneStepJumpPreview(g: Stage, b: Clock) {
   if (tFour > 0.005) {
     const baseY = 486;
     const rowStep = 78;
+    const fourStart = b.row.cues.fourLines ?? 1464;
     FOUR_LINE_PREVIEW.forEach((item, idx) => {
-      const rowT = ease((b.frame - (1464 + idx * 24)) / 36);
+      const rowT = ease((b.frame - (fourStart + idx * 24)) / 36);
       if (rowT <= 0.005) return;
       const ry = baseY + idx * rowStep;
       const isLast = idx === 3;
@@ -644,13 +645,14 @@ function gradientVectorDefinition(g: Stage, b: Clock) {
     ];
     const startY = 500;
     const dy = 74;
+    const roadStart = b.row.cues.roadmap ?? 1752;
     steps.forEach((st, idx) => {
-      const sT = ease((b.frame - (1752 + idx * 36)) / 34);
+      const sT = ease((b.frame - (roadStart + idx * 36)) / 34);
       if (sT <= 0.005) return;
       const ry = startY + idx * dy;
       drawGlowDot(g, 1345, ry, 7, st.col, {a: sT, glow: 10, main: true});
       if (idx < steps.length - 1) {
-        const nextT = ease((b.frame - (1752 + (idx + 1) * 36)) / 24);
+        const nextT = ease((b.frame - (roadStart + (idx + 1) * 36)) / 24);
         g.line([1345, ry + 14, 1345, ry + dy - 14], P.axis, 2.0, nextT * 0.75, true, false);
       }
       safeText(g, st.zh, 1372, ry, 22, 'anchor', {color: st.col, a: sT, align: 'left'});
@@ -1436,9 +1438,10 @@ function traceTransposeInvariance(g: Stage, b: Clock) {
   }
 
   // Paint the 4 IMMOVABLE main diagonal cells (gold prism gems anchored dead-center on the 45° axis!)
+  const diagStart = b.row.cues.diagFixed ?? 1236;
   for (let i = 0; i < 4; i++) {
     const [cx, cy] = cellCenter(i, i);
-    const wave = tDiag > 0.01 ? ease((b.frame - (1236 + i * 24)) / 40) : 0;
+    const wave = tDiag > 0.01 ? ease((b.frame - (diagStart + i * 24)) / 40) : 0;
     const glowAmt = mix(10, 20, Math.max(wave, tUnch));
     g.gradRect([cx - cw * 0.5, cy - ch * 0.5, cw, ch], P.orange, P.gold, {
       dir: 'y',
@@ -2335,8 +2338,9 @@ function gradTraceQuadratic(g: Stage, b: Clock) {
       },
     ];
 
+    const readyStart = b.row.cues.toolkitReady ?? 1728;
     cards.forEach((card, idx) => {
-      const stagger = tReady > 0.01 ? ease((b.frame - (1728 + idx * 18)) / 36) : 0;
+      const stagger = tReady > 0.01 ? ease((b.frame - (readyStart + idx * 18)) / 36) : 0;
       const ca = mix(0.28 * tNonCom, 1.0, stagger);
       if (ca <= 0.005) return;
 
