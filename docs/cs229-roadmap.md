@@ -18,16 +18,16 @@
 
 ---
 
-## 2. 锁定中文教授口播配置（`C_young_faculty`）与排雷纪律
+## 2. 锁定中文教授口播配置（Vertex AI `Algieba`）与排雷纪律
 
-CS229 全系列采用 **中文普通话教授授课原声（`audio_language: "zh"`）**，配合简洁中英/数学双语画面锚点（`on_screen_terms: "bilingual"`）与外挂中英双语字幕：
+CS229 全系列（`cs229-l01..l20` + `cs229-d01`）采用 **中文普通话教授授课原声（`audio_language: "zh"`）**，锁定 **Vertex AI (`backend: "vertex"`, `location: "global"`) · `gemini-3.8-flash-tts` · `Algieba` (`gemini:Algieba`)**（替代早期 AI Studio 免费层 10 req/day 定制音色，确保 20 讲全系列稳定高并发产出，同时保持利落自然的高校教授授课语感），配合简洁中英/数学双语画面锚点（`on_screen_terms: "bilingual"`）与外挂中英双语字幕：
 
 | 参数 | 锁定值 |
 | :--- | :--- |
-| **Voice Profile** | `C_young_faculty` |
+| **Backend / Location** | Vertex AI（`backend: "vertex"`，`location: "global"`） |
 | **TTS 模型** | `gemini-3.8-flash-tts` |
-| **Custom Voice ID** | `voice_0w0cahydn4s5`（`CS336 Academic Prof C (Young CS Faculty)`，持久化于 API Key 账户下，有效期 1 年） |
-| **目标语速与停顿** | **~300–341 中文字/分钟**，自然气口停顿约 **~12%** |
+| **Voice** | `Algieba`（`brief.json` 中写 `"voice": "gemini:Algieba"`） |
+| **目标语速** | **~300–350 中文字/分钟**，真实高校 CS 教授现场授课节奏 |
 | **精确 `speechMetadata.style`** | `Speak at a brisk, natural, fluent Mandarin speaking rate like a real Chinese university CS professor talking live in a lecture (~300 Chinese characters per minute, brisk and fluid). Keep sentences flowing continuously with crisp articulation and only brief, minimal breath pauses at periods. Do NOT slow down, do NOT draw out syllables, no dramatic pauses, no broadcast-announcer tone, no filler particles.` |
 | **画面锚点与外挂字幕** | 画面保留克制中英/数学双语锚点（`on_screen_terms: "bilingual"`），母片严格无硬字幕（`--no-subtitles`），后置导出并软封装 `zh.srt` / `en.srt` / `zh.vtt` |
 
@@ -82,8 +82,8 @@ CS229 全系列采用 **中文普通话教授授课原声（`audio_language: "zh
 
 ### 阶段 0：Pilot 先行定调（推荐 `cs229-l02` 或 `cs229-l01` + `cs229-l02`）
 在铺开全部 21 集之前，先跑通 **1 集完整 Pilot**（建议首选数学密度极高的 `cs229-l02` 线性回归与梯度下降，或 `cs229-l01` 开篇 + `cs229-l02` 数学样板），验证全套 v6 指标：
-1. **原录采集与零编造定稿**：`yt-dlp` 拉取真实字幕/原录至 `local/transcripts/<slug>/`，对照 `main_notes.pdf` 锁定 `intake/<slug>/`，完成中文 `C_young_faculty` 连字符排雷清洗。
-2. **声音母带与 `[TTS-GLITCH-SILENCE]` 门禁**：`C_young_faculty` (`voice_0w0cahydn4s5`) 整幕合成 → `act_audio.py verify-boundaries --verify-stt` 全绿 → `cloud_align.py --mode stt --backend vertex` 0.05s 词钟锁定 → Lyria 3 L08 克制配乐。
+1. **原录采集与零编造定稿**：`yt-dlp` 拉取真实字幕/原录至 `local/transcripts/<slug>/`，对照 `main_notes.pdf` 锁定 `intake/<slug>/`，完成中文口播连字符排雷清洗。
+2. **声音母带与 `[TTS-GLITCH-SILENCE]` 门禁**：Vertex AI (`global`) `gemini-3.8-flash-tts` + `Algieba` (`gemini:Algieba`) 整幕合成 → `act_audio.py verify-boundaries --verify-stt` 全绿 → `cloud_align.py --mode stt --backend vertex` 0.05s 词钟锁定 → Lyria 3 L08 克制配乐。
 3. **样板幕 + Swarm 并行实现**：独立 worktree `feat/<slug>-40m-scaffold` 脚手架化（`scaffold_40m.py` 已默认 `showCaps = process.env.ANIM_BURN_SUBTITLES !== '0'`）→ 高审美模型精雕 1 幕精炼 3B1B Cinema 样板 → Swarm 原生多 Agent 并行实现其余各幕。
 4. **零 Swap 低负载无字幕出片 + 后置外挂字幕**：
    - `render_host.py <slug> --script render:full --worktree ... --engine native --low-priority --native-workers 3 --no-subtitles`

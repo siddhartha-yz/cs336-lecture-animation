@@ -1,12 +1,12 @@
 # 制作流程 v6 One-Pass Gold：一手真源 + 原生多 Agent / Swarm 精炼 Cinema + 零 Swap 渲染 + 一次过审签核
 
-本流程将严格一手真源采集（**LLM 不参与文字创作**）、双语声音导演（英文 `Orus` / 中文定制教授 `C_young_faculty` + `[TTS-GLITCH-SILENCE]` 崩坏拦截 + Cloud STT `0.05s` 词钟）、原生多 Agent / Swarm 精炼 3B1B Cinema 并行实现、零 Swap 低负载原生 Skia 渲染、Vertex 零断档外挂字幕与 **“只审一遍就够（One-Pass Review Signoff）”** 闭环整合为统一生产线。已永久弃用 OpenAI Codex 派单（原 `dispatch_codex.py` / `orchestrate_40m.py` / [docs/codex-cloud-setup.md](codex-cloud-setup.md) 仅作历史归档与单测兼容保留）。
+本流程将严格一手真源采集（**LLM 不参与文字创作**）、双语声音导演（英文 `Orus` / CS229 中文教授 Vertex AI `Algieba` + `[TTS-GLITCH-SILENCE]` 崩坏拦截 + Cloud STT `0.05s` 词钟）、原生多 Agent / Swarm 精炼 3B1B Cinema 并行实现、零 Swap 低负载原生 Skia 渲染、Vertex 零断档外挂字幕与 **“只审一遍就够（One-Pass Review Signoff）”** 闭环整合为统一生产线。已永久弃用 OpenAI Codex 派单（原 `dispatch_codex.py` / `orchestrate_40m.py` / [docs/codex-cloud-setup.md](codex-cloud-setup.md) 仅作历史归档与单测兼容保留）。
 
 ```text
 [一手真源锁定]    真实课堂原录 (yt-dlp -> local/transcripts/<slug>/) + 官方讲义 (local/sources/<course>/)
         │  stage:plan  |  铁律：LLM 不参与文字创作；中文课严格执行连字符清洗（杜绝读“杠”）
         ▼
-[声音全链路]      Vertex Gemini 3.8 Flash TTS（英文 Orus / CS229 中文 C_young_faculty voice_0w0cahydn4s5）
+[声音全链路]      Vertex Gemini 3.8 Flash TTS（英文 Orus / CS229 中文 Algieba @ vertex global）
         │         act_audio.py verify-boundaries --verify-stt（永久拦截 [TTS-GLITCH-SILENCE]>=1.40s / Prompt-Leak / #449）
         │         lecture.py check + sync-manifest + cloud_align.py --mode stt（零本地 Whisper）+ Lyria 3 L08 配乐
         ▼
@@ -60,7 +60,7 @@ python3 pipeline/lecture.py new <slug> --course <course> --subject <subject> --t
 ### 阶段 2：TTS 合成、`[TTS-GLITCH-SILENCE]` 质检、Cloud STT 词钟与 L08 配乐
 
 ```bash
-# 英文课使用 Orus；CS229 中文课使用锁定 C_young_faculty (voice_0w0cahydn4s5 + 规范 speechMetadata.style)
+# 英文课使用 Orus；CS229 中文课使用锁定 Vertex AI (global) Algieba (gemini:Algieba + 规范 speechMetadata.style)
 python3 pipeline/act_audio.py synth-acts <slug> --voice Orus --model gemini-3.8-flash-tts --backend vertex --use-stt
 python3 pipeline/act_audio.py verify-boundaries <slug> --verify-stt
 python3 pipeline/lecture.py check <slug>

@@ -2,7 +2,7 @@
 
 本仓库为 **通用多学科 3Blue1Brown 精炼 Cinema 金标课程动画流水线**，支持数学、物理、计算机、生物、经济、化学、工程、人文等任意学科、可变篇幅（10–65 分钟）与任意分幕/分镜规格（如 `4 幕 × 6 镜 = 24 镜`、`5 幕 × 8 镜 = 40 镜` 或经典 `7 幕 × 12 镜 = 84 镜`），采用 **原生多 Agent / Swarm 协作 + `VISUAL_CONSTITUTION_v3.md` 精炼 Cinema 黄金平衡 + 零 Swap 低负载原生 Skia 渲染 + 一次过审签核**，并对已合入 `main` 的 Stanford CS336 全 17 讲（`l01..l17`）保持 100% 零冲突兼容。
 
-> 如制作 **Stanford CS229（Autumn 2018 · Andrew Ng · 中文教授音色 `C_young_faculty`）**，请先阅读 [docs/cs229-roadmap.md](cs229-roadmap.md)。
+> 如制作 **Stanford CS229（Autumn 2018 · Andrew Ng · 中文教授 Vertex AI `Algieba`）**，请先阅读 [docs/cs229-roadmap.md](cs229-roadmap.md)。
 
 ---
 
@@ -14,7 +14,7 @@
 | **一手原录与讲义目录** | `local/transcripts/<slug>/`（`yt-dlp` 原录）与 `local/sources/<course>/`（官方讲义/PDF，不进 Git） | `local/sources/cs229/main_notes.pdf` |
 | **定稿源包目录** | `intake/<slug>/`（纯文本进 Git，**LLM 不参与文字创作**，100% 忠于一手真源） | `intake/cs229-l02/` |
 | **Remotion 工程目录** | `lectures/<slug>/`（`scaffold_40m.py` 已内置 `showCaps = ANIM_BURN_SUBTITLES !== '0'`） | `lectures/cs229-l02/` |
-| **音频与音色配置** | 英文默认 `Orus`；中文授课课（CS229）锁定 `C_young_faculty`（`voice_0w0cahydn4s5`）+ 零连字符清洗 | `--model gemini-3.8-flash-tts` |
+| **音频与音色配置** | 英文默认 `Orus`；中文授课课（CS229）锁定 Vertex AI (`global`) `Algieba` (`gemini:Algieba`) + 零连字符清洗 | `--model gemini-3.8-flash-tts` |
 | **字幕解耦模式** | 强制 `"subtitle_mode": "external"`（`--no-subtitles` 母片 + Vertex `--workers 3` 外挂字幕 + 1s `mov_text`） | `subtitles.py build --workers 3 --soft-mux` |
 | **Google Drive 归档** | 按课程自动创建/定位 `<COURSE>-Renders`（`cs336` 固定 `CS336-Renders`），上传 `*-full-bgm.mp4` + sidecars | `CS229-Renders`、`PHYS101-Renders` |
 
@@ -53,7 +53,7 @@ python3 pipeline/lecture.py check phys101-l01
 # 2a. 整幕连录 + STT 切分 + 永久 [TTS-GLITCH-SILENCE](>=1.40s) / Prompt-Leak / #449 边界核验
 python3 pipeline/act_audio.py synth-acts phys101-l01 \
   --voice Orus --model gemini-3.8-flash-tts --backend vertex --use-stt
-# （注：CS229 中文课使用锁定音色 C_young_faculty / voice_0w0cahydn4s5 与规范 speechMetadata.style）
+# （注：CS229 中文课使用锁定 Vertex AI global 音色 Algieba / gemini:Algieba 与规范 speechMetadata.style）
 python3 pipeline/act_audio.py verify-boundaries phys101-l01 --verify-stt
 
 # 2b. 同步脱敏纯帧表并生成 0.05s 精度逐词帧点表 word-timings.json（严禁本地 Whisper）

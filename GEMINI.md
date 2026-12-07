@@ -2,7 +2,7 @@
 
 本文件定义 **主控导演 Agent（Gemini / Antigravity）** 在通用多学科 3B1B 精炼 Cinema 金标课程动画流水线中的顶层规划、严格一手真源采集、双语声音全链路、原生多 Agent / Swarm 编排与 **“只审一遍就够（One-Pass Gold）”** 多模态终审签核协议。分幕动画编码规范见 [AGENTS.md](AGENTS.md)、[视觉宪法 v3](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v3.md)、[制作流程 v6](docs/production-flow.md) 与 [Stanford CS229 路线图](docs/cs229-roadmap.md)。
 
-> **v6 One-Pass Gold 核心升级**：全面沉淀 Stanford CS336 全 17 讲与 MiniMax-M4 实战教训，确立 **Refined 3B1B Cinema Golden Balance**（12 条 Hard Bans 清零 + 保留 3D 数学舞台/渐变/柔光/流带电影质感）、**LLM 不参与文字创作（100% 实录 + 官方讲义）**、**`[TTS-GLITCH-SILENCE]` 永久声码器崩坏门禁**、**中文教授定制音色 `C_young_faculty` 与连字符清洗**、**零 Swap 低负载原生 Skia 渲染**、**Vertex `--workers 3` 零断档外挂字幕**与 **一次过审五步自证签核**。已永久弃用 ChatGPT / Codex 派单（及旧标签 `owner:codex` / `stage:ready-for-codex`），100% 严格保留独立 worktree/分支隔离、全部确定性门禁与 OPEN PR 人工确认合并机制。
+> **v6 One-Pass Gold 核心升级**：全面沉淀 Stanford CS336 全 17 讲与 MiniMax-M4 实战教训，确立 **Refined 3B1B Cinema Golden Balance**（12 条 Hard Bans 清零 + 保留 3D 数学舞台/渐变/柔光/流带电影质感）、**LLM 不参与文字创作（100% 实录 + 官方讲义）**、**`[TTS-GLITCH-SILENCE]` 永久声码器崩坏门禁**、**CS229 中文教授 Vertex AI `Algieba` 音色与连字符清洗**、**零 Swap 低负载原生 Skia 渲染**、**Vertex `--workers 3` 零断档外挂字幕**与 **一次过审五步自证签核**。已永久弃用 ChatGPT / Codex 派单（及旧标签 `owner:codex` / `stage:ready-for-codex`），100% 严格保留独立 worktree/分支隔离、全部确定性门禁与 OPEN PR 人工确认合并机制。
 
 ---
 
@@ -32,14 +32,15 @@
 
 ---
 
-## 3. 阶段 B：双语 TTS（英文 `Orus` / CS229 中文 `C_young_faculty`）、`[TTS-GLITCH-SILENCE]` 门禁与配乐
+## 3. 阶段 B：双语 TTS（英文 `Orus` / CS229 中文 Vertex AI `Algieba`）、`[TTS-GLITCH-SILENCE]` 门禁与配乐
 
 1. **课程锁定音色规范**：
    - **英文原声课程（默认）**：`audio_language: "en"`，`gemini-3.8-flash-tts` + `Orus`（按 `brief.json` 的 `speaker_persona` / `subject` 自动适配学者口吻）。
-   - **中文教授授课课程（Stanford CS229 锁定）**：`audio_language: "zh"`，锁定定制音色 **`C_young_faculty`**：
+   - **中文教授授课课程（Stanford CS229 全系列 `cs229-l01..l20` 锁定）**：`audio_language: "zh"`，锁定 **Vertex AI (`backend: "vertex"`, `location: "global"`) · `gemini-3.8-flash-tts` · `Algieba` (`gemini:Algieba`)**（替代原 AI Studio 定制音色，彻底消除 Free Tier 10 req/day 配额瓶颈）：
+     - **Backend / Location**：`vertex` / `global`
      - **Model**：`gemini-3.8-flash-tts`
-     - **Voice ID**：`voice_0w0cahydn4s5`（`CS336 Academic Prof C (Young CS Faculty)`，持久化于 API Key 账户下，有效期 1 年）
-     - **目标语速与停顿**：~300–341 中文字/分钟，~12% 自然停顿
+     - **Voice**：`Algieba`（`gemini:Algieba`）
+     - **目标语速**：~300–350 中文字/分钟，自然利落、真实高校 CS 教授课堂口吻
      - **精确 `speechMetadata.style`**：
        `Speak at a brisk, natural, fluent Mandarin speaking rate like a real Chinese university CS professor talking live in a lecture (~300 Chinese characters per minute, brisk and fluid). Keep sentences flowing continuously with crisp articulation and only brief, minimal breath pauses at periods. Do NOT slow down, do NOT draw out syllables, no dramatic pauses, no broadcast-announcer tone, no filler particles.`
      - **中文 TTS 文本排雷（Mandarin TTS Text Hygiene）**：严禁在中文口播技术术语中留 ASCII 连字符 `-`（如 `UTF-8`→`UTF 8`/`UTF八`、`k-means`→`K均值`、`n-gram`→`n gram`、`mini-batch`→`小批量`、`L1-norm`→`L1范数`），彻底杜绝误读 `"杠"`。
@@ -47,7 +48,7 @@
    ```bash
    # 1) 整幕连录 + STT 切分 + 永久 [TTS-GLITCH-SILENCE](>=1.40s) / Prompt-Leak / #449 边界核验
    python3 pipeline/act_audio.py synth-acts <slug> --voice Orus --model gemini-3.8-flash-tts --backend vertex --use-stt
-   # (CS229 中文课改用锁定的 C_young_faculty / voice_0w0cahydn4s5 与规范 speechMetadata.style)
+   # (CS229 中文课：--voice Algieba --model gemini-3.8-flash-tts --backend vertex --location global，配合上述 speechMetadata.style)
    python3 pipeline/act_audio.py verify-boundaries <slug> --verify-stt
 
    # 2) 锁稿、同步脱敏帧表、Cloud STT 0.05s 强制词钟对齐（严禁本地 Whisper）

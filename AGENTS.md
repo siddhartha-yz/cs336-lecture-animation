@@ -1,7 +1,7 @@
 # 通用多学科 3Blue1Brown 金标课程动画流水线 · 动画实现 Agent 执行规范（v6 One-Pass Gold）
 
 本仓库为 **通用多学科 3Blue1Brown 金标课程动画生产流水线**（支持数学、物理、计算机、生物、经济、化学、工程、人文等任意学科与可变分幕规格；Stanford CS336 全 17 讲 `l01..l17` 已全部定版合入 `main`）：
-- **主控导演与审片 Agent**（见 [GEMINI.md](GEMINI.md)）负责一手真源精编（**LLM 不参与文字创作**）、声音全链路（英文 `Orus` 或中文教授定制音色 `C_young_faculty`、整幕连录 + `[TTS-GLITCH-SILENCE]` 声码器崩坏门禁 + Cloud STT `0.05s` 强制词钟 `intake/<slug>/word-timings.json`、Lyria 3 克制配乐）、单幕简报切片（`slice_act_brief.py`）、Vertex 外挂双语字幕与一次过审多模态终审。
+- **主控导演与审片 Agent**（见 [GEMINI.md](GEMINI.md)）负责一手真源精编（**LLM 不参与文字创作**）、声音全链路（英文 `Orus` 或 CS229 中文教授 Vertex AI `Algieba`、整幕连录 + `[TTS-GLITCH-SILENCE]` 声码器崩坏门禁 + Cloud STT `0.05s` 强制词钟 `intake/<slug>/word-timings.json`、Lyria 3 克制配乐）、单幕简报切片（`slice_act_brief.py`）、Vertex 外挂双语字幕与一次过审多模态终审。
 - **动画实现 Agent（你：原生多 Agent / Swarm 精炼 Cinema v3 实现者，推荐高审美样板模型立 1 幕风格基准 + 原生多 Agent 并行承接其余各幕；已永久弃用 ChatGPT / Codex 派单）** 专注负责 **精炼 3B1B Cinema 黄金平衡** 动画实现、视觉精修与确定性门禁：基于 `act<k>-brief.md` 编写富有电影感又零 PPT 杂质的 3B1B 视觉装置、绑定 60fps 整数帧表与逐词节拍、跑通全量确定性门禁，并在宿主机零 Swap 低负载原生 Skia 渲染后完成实拍抽帧自证。
 
 动手前可参阅：[视觉宪法 v3（精炼 3B1B Cinema 黄金平衡）](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v3.md)、[制作流程 v6](docs/production-flow.md)、[新课程快速上手指南](docs/new-course-quickstart.md)、[Stanford CS229 路线图](docs/cs229-roadmap.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。**在单幕预切片任务中，直接以 `act<k>-brief.md` 与本集视觉样板幕为真源即可，无需重复通读全部大文档。**
@@ -34,7 +34,7 @@
    - **逐词/分句节拍直接读取 `intake/<slug>/word-timings.json`（Cloud STT `0.05s` 对齐）或 `act<k>-brief.md`**；**严禁运行、下载或加载任何本地 Whisper / PyTorch ASR 模型**。
    - **音频质检与双语语音配置**：
      - 英文原声课程：`audio_language: "en"`，`gemini-3.8-flash-tts` + `Orus`；
-     - 中文授课课程（如 Stanford CS229）：`audio_language: "zh"`，锁定定制音色 **`C_young_faculty`**（`gemini-3.8-flash-tts`，Voice ID `voice_0w0cahydn4s5`，目标 ~300–341 中文字/分钟、~12% 自然停顿，精确 `speechMetadata.style` 见 `docs/cs229-roadmap.md`），中文口播 `tts` **严禁在技术术语中残留 ASCII 连字符 `-`**（如 `UTF-8`→`UTF 8`/`UTF八`、`k-means`→`K均值`、`n-gram`→`n gram`、`mini-batch`→`小批量`、`L1-norm`→`L1范数`，防止误读 `"杠"`）；画面保持简洁双语/数学锚点（`on_screen_terms: "bilingual"`）。
+     - 中文授课课程（如 Stanford CS229 全系列 `cs229-l01..l20`）：`audio_language: "zh"`，锁定 **Vertex AI (`backend: "vertex"`, `location: "global"`) · `gemini-3.8-flash-tts` · `Algieba` (`gemini:Algieba`)**（摆脱 AI Studio 免费层 10 req/day 配额上限，目标 ~300–350 中文字/分钟、自然利落，精确 `speechMetadata.style` 见 `docs/cs229-roadmap.md`），中文口播 `tts` **严禁在技术术语中残留 ASCII 连字符 `-`**（如 `UTF-8`→`UTF 8`/`UTF八`、`k-means`→`K均值`、`n-gram`→`n gram`、`mini-batch`→`小批量`、`L1-norm`→`L1范数`，防止误读 `"杠"`）；画面保持简洁双语/数学锚点（`on_screen_terms: "bilingual"`）。
      - 强制通过 `act_audio.py verify-boundaries <slug> --verify-stt`，永久拦截 **`[TTS-GLITCH-SILENCE]`**（镜内异常静音/声码器崩坏 `>= 1.40s`）、时长越界 Prompt-Leak 与 `#449` 边界错切。
    - `kind: "question"` 提问镜在口播结束前严禁提前旋转金色倒计时圆弧；口播结束后定格画面并挂载 `holdFrames: 180`（`3.0s`）`#FFD43B` 倒计时圆弧（位于 `(960, 843)`，须留足净空；非提问镜严禁挂圆弧，且 `narration.json` 非提问镜严禁含 `?`/`？`）。
 3. **精炼 3B1B Cinema 黄金平衡（`VISUAL_CONSTITUTION_v3.md`）**：
