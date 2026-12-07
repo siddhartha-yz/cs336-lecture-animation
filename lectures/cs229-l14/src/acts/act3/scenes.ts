@@ -1,26 +1,21 @@
+// CS229 L14 Act 3 Dispatcher (s21..s30 · SimCLR, InfoNCE Loss & Mathematical Proof)
 import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {paintS21, paintS22, paintS23, paintS24, paintS25} from './scenes_part1';
+import {paintS26, paintS27, paintS28, paintS29, paintS30} from './scenes_part2';
 
 type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
+
 const scenes: Record<string, Draw> = {
-  "s21":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S01","60 fps"),
-  "s22":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S02","60 fps"),
-  "s23":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S03","60 fps"),
-  "s24":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S04","Question ?"),
-  "s25":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S05","60 fps"),
-  "s26":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S06","60 fps"),
-  "s27":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S07","60 fps"),
-  "s28":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S08","60 fps"),
-  "s29":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S09","60 fps"),
-  "s30":(g,b)=>placeholder(g,b,"CS229-L14 \u00b7 A3S10","60 fps"),
+  s21: paintS21,
+  s22: paintS22,
+  s23: paintS23,
+  s24: paintS24,
+  s25: paintS25,
+  s26: paintS26,
+  s27: paintS27,
+  s28: paintS28,
+  s29: paintS29,
+  s30: paintS30,
 };
+
 export const paintAct3 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
