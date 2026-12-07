@@ -360,7 +360,6 @@ export function mixedMicWave(micIdx: number, u: number, timeSec: number): number
 // ---------------------------------------------------------------------------
 export type WordVec3D = {
   en: string;
-  zh: string;
   pos: readonly [number, number, number];
   pair: 0 | 1;
   role: 'base' | 'target';
@@ -383,14 +382,14 @@ function add3(
 }
 
 export const WORD_VECS_3D: readonly WordVec3D[] = [
-  {en: 'Man', zh: '男人', pos: P_MAN, pair: 0, role: 'base'},
-  {en: 'Woman', zh: '女人', pos: add3(P_MAN, DV_GENDER), pair: 0, role: 'target'},
-  {en: 'King', zh: '国王', pos: P_KING, pair: 0, role: 'base'},
-  {en: 'Queen', zh: '王后', pos: add3(P_KING, DV_GENDER), pair: 0, role: 'target'},
-  {en: 'Tokyo', zh: '东京', pos: P_TOKYO, pair: 1, role: 'base'},
-  {en: 'Japan', zh: '日本', pos: add3(P_TOKYO, DV_CAPITAL), pair: 1, role: 'target'},
-  {en: 'Washington DC', zh: '华盛顿', pos: P_DC, pair: 1, role: 'base'},
-  {en: 'US', zh: '美国', pos: add3(P_DC, DV_CAPITAL), pair: 1, role: 'target'},
+  {en: 'Man', pos: P_MAN, pair: 0, role: 'base'},
+  {en: 'Woman', pos: add3(P_MAN, DV_GENDER), pair: 0, role: 'target'},
+  {en: 'King', pos: P_KING, pair: 0, role: 'base'},
+  {en: 'Queen', pos: add3(P_KING, DV_GENDER), pair: 0, role: 'target'},
+  {en: 'Tokyo', pos: P_TOKYO, pair: 1, role: 'base'},
+  {en: 'Japan', pos: add3(P_TOKYO, DV_CAPITAL), pair: 1, role: 'target'},
+  {en: 'Washington DC', pos: P_DC, pair: 1, role: 'base'},
+  {en: 'US', pos: add3(P_DC, DV_CAPITAL), pair: 1, role: 'target'},
 ];
 
 // Ambient unlabeled corpus vocabulary stars floating subtly in 3D semantic space
