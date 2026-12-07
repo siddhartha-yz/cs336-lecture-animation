@@ -1,0 +1,680 @@
+{
+  "title": "什么是机器学习？监督学习、无监督学习与强化学习全景",
+  "lecture": 1,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l01-40m-act5",
+  "scenes": [
+    {
+      "id": "autonomous_helicopter_keys",
+      "kind": "body",
+      "title": "autonomous helicopter keys",
+      "apparatus": "cinema3d",
+      "frames": 2354,
+      "stableFrames": [
+        1194,
+        2067
+      ],
+      "cues": {
+        "rlPillar": 246,
+        "heliKeys": 534,
+        "office": 762,
+        "program": 1002,
+        "stuntLoop": 1308,
+        "inverted": 1530,
+        "cameraMan": 1902,
+        "focus": 2118,
+        "speechEnd": 2354
+      },
+      "beats": [
+        {
+          "cue": "rlPillar",
+          "word": "reinforcement",
+          "wordFrame": 246,
+          "kind": "reveal"
+        },
+        {
+          "cue": "heliKeys",
+          "word": "Stanford",
+          "wordFrame": 534,
+          "kind": "reveal"
+        },
+        {
+          "cue": "office",
+          "word": "office",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "program",
+          "word": "program",
+          "wordFrame": 1002,
+          "kind": "formula"
+        },
+        {
+          "cue": "stuntLoop",
+          "word": "soaring",
+          "wordFrame": 1308,
+          "kind": "morph"
+        },
+        {
+          "cue": "inverted",
+          "word": "inverted",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cameraMan",
+          "word": "cameraman",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "learning",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "why_no_step_supervision",
+      "kind": "question",
+      "title": "why no step supervision",
+      "apparatus": "question",
+      "frames": 2791,
+      "stableFrames": [
+        1620,
+        2683
+      ],
+      "cues": {
+        "twoSticks": 540,
+        "nonlinear": 708,
+        "recallSup": 1062,
+        "housingY": 1122,
+        "cancerY": 1248,
+        "focus": 1482,
+        "noLabels": 1932,
+        "missingY": 2448,
+        "question": 2586,
+        "speechEnd": 2791
+      },
+      "beats": [
+        {
+          "cue": "twoSticks",
+          "word": "two",
+          "wordFrame": 540,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nonlinear",
+          "word": "nonlinear",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recallSup",
+          "word": "our",
+          "wordFrame": 1056,
+          "kind": "reveal"
+        },
+        {
+          "cue": "housingY",
+          "word": "Portland",
+          "wordFrame": 1122,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cancerY",
+          "word": "breast",
+          "wordFrame": 1248,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "ALVINN",
+          "wordFrame": 1482,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noLabels",
+          "word": "nobody",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "missingY",
+          "word": "unambiguous",
+          "wordFrame": 2448,
+          "kind": "formula"
+        },
+        {
+          "cue": "question",
+          "word": "how",
+          "wordFrame": 2586,
+          "kind": "reveal"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "good_dog_reward_signal",
+      "kind": "body",
+      "title": "good dog reward signal",
+      "apparatus": "cinema3d",
+      "frames": 2683,
+      "stableFrames": [
+        1360,
+        2480
+      ],
+      "cues": {
+        "petDog": 324,
+        "freeTry": 1074,
+        "goodDog": 1260,
+        "focus": 1440,
+        "convergeDog": 1572,
+        "rlMap": 1782,
+        "rewardFn": 2022,
+        "goodHeli": 2148,
+        "badHeli": 2352,
+        "cumReward": 2526,
+        "speechEnd": 2683
+      },
+      "beats": [
+        {
+          "cue": "petDog",
+          "word": "pet",
+          "wordFrame": 324,
+          "kind": "reveal"
+        },
+        {
+          "cue": "freeTry",
+          "word": "explore",
+          "wordFrame": 1074,
+          "kind": "reveal"
+        },
+        {
+          "cue": "goodDog",
+          "word": "good",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "bad",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convergeDog",
+          "word": "learns",
+          "wordFrame": 1572,
+          "kind": "morph"
+        },
+        {
+          "cue": "rlMap",
+          "word": "Reinforcement",
+          "wordFrame": 1782,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rewardFn",
+          "word": "positive",
+          "wordFrame": 2022,
+          "kind": "formula"
+        },
+        {
+          "cue": "goodHeli",
+          "word": "good",
+          "wordFrame": 2148,
+          "kind": "highlight"
+        },
+        {
+          "cue": "badHeli",
+          "word": "crashes",
+          "wordFrame": 2352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cumReward",
+          "word": "discover",
+          "wordFrame": 2526,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "mdp_formalism_and_robot_dog",
+      "kind": "body",
+      "title": "mdp formalism and robot dog",
+      "apparatus": "paper",
+      "frames": 2621,
+      "stableFrames": [
+        1288,
+        2480
+      ],
+      "cues": {
+        "robotDog": 318,
+        "joints": 576,
+        "climb": 696,
+        "dogReward": 966,
+        "focus": 1170,
+        "steadyGait": 1230,
+        "ch19": 1392,
+        "mdpTuple": 1626,
+        "symS": 1902,
+        "symA": 1992,
+        "symP": 2100,
+        "symGamma": 2244,
+        "symR": 2388,
+        "speechEnd": 2621
+      },
+      "beats": [
+        {
+          "cue": "robotDog",
+          "word": "four-legged",
+          "wordFrame": 318,
+          "kind": "reveal"
+        },
+        {
+          "cue": "joints",
+          "word": "actuated",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climb",
+          "word": "hand-code",
+          "wordFrame": 696,
+          "kind": "morph"
+        },
+        {
+          "cue": "dogReward",
+          "word": "good",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "algorithm",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steadyGait",
+          "word": "robust",
+          "wordFrame": 1230,
+          "kind": "morph"
+        },
+        {
+          "cue": "ch19",
+          "word": "chapter",
+          "wordFrame": 1392,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mdpTuple",
+          "word": "Markov",
+          "wordFrame": 1626,
+          "kind": "formula"
+        },
+        {
+          "cue": "symS",
+          "word": "space",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symA",
+          "word": "space",
+          "wordFrame": 1992,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symP",
+          "word": "probabilities",
+          "wordFrame": 2100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symGamma",
+          "word": "discount",
+          "wordFrame": 2244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symR",
+          "word": "reward",
+          "wordFrame": 2388,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "games_to_robotics_logistics",
+      "kind": "body",
+      "title": "games to robotics logistics",
+      "apparatus": "constellation",
+      "frames": 2774,
+      "stableFrames": [
+        1056,
+        2600
+      ],
+      "cues": {
+        "gamesLead": 216,
+        "atari": 324,
+        "alphago": 582,
+        "focus": 1278,
+        "realWorld": 1368,
+        "robotics": 1398,
+        "logistics": 1494,
+        "telecom": 2172,
+        "marketing": 2262,
+        "factory": 2370,
+        "webIndex": 2496,
+        "speechEnd": 2774
+      },
+      "beats": [
+        {
+          "cue": "gamesLead",
+          "word": "games",
+          "wordFrame": 216,
+          "kind": "reveal"
+        },
+        {
+          "cue": "atari",
+          "word": "Atari",
+          "wordFrame": 324,
+          "kind": "reveal"
+        },
+        {
+          "cue": "alphago",
+          "word": "Go",
+          "wordFrame": 582,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "real",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "realWorld",
+          "word": "in",
+          "wordFrame": 1368,
+          "kind": "morph"
+        },
+        {
+          "cue": "robotics",
+          "word": "robotics",
+          "wordFrame": 1398,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logistics",
+          "word": "logistics",
+          "wordFrame": 1494,
+          "kind": "reveal"
+        },
+        {
+          "cue": "telecom",
+          "word": "cell-phone",
+          "wordFrame": 2172,
+          "kind": "reveal"
+        },
+        {
+          "cue": "marketing",
+          "word": "marketing",
+          "wordFrame": 2262,
+          "kind": "reveal"
+        },
+        {
+          "cue": "factory",
+          "word": "factory",
+          "wordFrame": 2370,
+          "kind": "reveal"
+        },
+        {
+          "cue": "webIndex",
+          "word": "web-page",
+          "wordFrame": 2496,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "five_pillars_unified_map",
+      "kind": "body",
+      "title": "five pillars unified map",
+      "apparatus": "constellation",
+      "frames": 3045,
+      "stableFrames": [
+        1580,
+        2820
+      ],
+      "cues": {
+        "fivePillars": 132,
+        "p1Sup": 552,
+        "p2Theory": 1008,
+        "focus": 1398,
+        "p3DL": 1464,
+        "p4Unsup": 1740,
+        "p5RL": 2208,
+        "unify": 2556,
+        "speechEnd": 3045
+      },
+      "beats": [
+        {
+          "cue": "fivePillars",
+          "word": "pillars",
+          "wordFrame": 132,
+          "kind": "reveal"
+        },
+        {
+          "cue": "p1Sup",
+          "word": "supervised",
+          "wordFrame": 552,
+          "kind": "reveal"
+        },
+        {
+          "cue": "p2Theory",
+          "word": "learning",
+          "wordFrame": 1008,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "diagnosis",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p3DL",
+          "word": "deep",
+          "wordFrame": 1464,
+          "kind": "reveal"
+        },
+        {
+          "cue": "p4Unsup",
+          "word": "unsupervised",
+          "wordFrame": 1740,
+          "kind": "reveal"
+        },
+        {
+          "cue": "p5RL",
+          "word": "reinforcement",
+          "wordFrame": 2208,
+          "kind": "reveal"
+        },
+        {
+          "cue": "unify",
+          "word": "full",
+          "wordFrame": 2556,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "etp_returns_to_five_pillars",
+      "kind": "body",
+      "title": "etp returns to five pillars",
+      "apparatus": "mandala",
+      "frames": 2644,
+      "stableFrames": [
+        1314,
+        2416
+      ],
+      "cues": {
+        "etp": 204,
+        "oneThread": 564,
+        "supData": 636,
+        "unsupData": 978,
+        "focus": 1194,
+        "rlData": 1470,
+        "theoryRing": 2088,
+        "speechEnd": 2644
+      },
+      "beats": [
+        {
+          "cue": "etp",
+          "word": "experience",
+          "wordFrame": 204,
+          "kind": "formula"
+        },
+        {
+          "cue": "oneThread",
+          "word": "unified",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "supData",
+          "word": "Supervised",
+          "wordFrame": 636,
+          "kind": "reveal"
+        },
+        {
+          "cue": "unsupData",
+          "word": "Unsupervised",
+          "wordFrame": 978,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "word",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rlData",
+          "word": "Reinforcement",
+          "wordFrame": 1470,
+          "kind": "reveal"
+        },
+        {
+          "cue": "theoryRing",
+          "word": "learning",
+          "wordFrame": 2088,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "bridge_to_linear_regression",
+      "kind": "body",
+      "title": "bridge to linear regression",
+      "apparatus": "cinema3d",
+      "frames": 2360,
+      "stableFrames": [
+        1203,
+        2199
+      ],
+      "cues": {
+        "firstBattle": 252,
+        "portland47": 528,
+        "linearHyp": 900,
+        "focus": 1152,
+        "costJ": 1368,
+        "gradDesc": 1512,
+        "convexBowl": 1992,
+        "journey": 2124,
+        "welcome": 2232,
+        "speechEnd": 2360
+      },
+      "beats": [
+        {
+          "cue": "firstBattle",
+          "word": "whiteboard",
+          "wordFrame": 252,
+          "kind": "reveal"
+        },
+        {
+          "cue": "portland47",
+          "word": "47",
+          "wordFrame": 528,
+          "kind": "reveal"
+        },
+        {
+          "cue": "linearHyp",
+          "word": "linear",
+          "wordFrame": 900,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "intercept",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "costJ",
+          "word": "least-squares",
+          "wordFrame": 1368,
+          "kind": "formula"
+        },
+        {
+          "cue": "gradDesc",
+          "word": "batch",
+          "wordFrame": 1512,
+          "kind": "morph"
+        },
+        {
+          "cue": "convexBowl",
+          "word": "geometry",
+          "wordFrame": 1992,
+          "kind": "morph"
+        },
+        {
+          "cue": "journey",
+          "word": "mathematical",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "welcome",
+          "word": "Welcome",
+          "wordFrame": 2232,
+          "kind": "reveal"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}

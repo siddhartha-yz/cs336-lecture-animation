@@ -1,0 +1,776 @@
+{
+  "title": "什么是机器学习？监督学习、无监督学习与强化学习全景",
+  "lecture": 1,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l01-40m-act1",
+  "scenes": [
+    {
+      "id": "ai_new_electricity",
+      "kind": "body",
+      "title": "ai new electricity",
+      "apparatus": "powerflow",
+      "frames": 2935,
+      "stableFrames": [
+        1392,
+        2760
+      ],
+      "cues": {
+        "cs229": 90,
+        "elecQuote": 1014,
+        "hundredYr": 1170,
+        "focus": 1398,
+        "today": 1452,
+        "mlAi": 1524,
+        "tech": 1956,
+        "med": 2160,
+        "auto": 2244,
+        "mfg": 2328,
+        "logi": 2394,
+        "histLaw": 2592,
+        "speechEnd": 2935
+      },
+      "beats": [
+        {
+          "cue": "cs229",
+          "word": "CS229",
+          "wordFrame": 90,
+          "kind": "reveal"
+        },
+        {
+          "cue": "elecQuote",
+          "word": "AI",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundredYr",
+          "word": "hundred",
+          "wordFrame": 1170,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "Today",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "what",
+          "wordFrame": 1452,
+          "kind": "morph"
+        },
+        {
+          "cue": "mlAi",
+          "word": "machine",
+          "wordFrame": 1524,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tech",
+          "word": "Google",
+          "wordFrame": 1956,
+          "kind": "reveal"
+        },
+        {
+          "cue": "med",
+          "word": "healthcare",
+          "wordFrame": 2160,
+          "kind": "reveal"
+        },
+        {
+          "cue": "auto",
+          "word": "self-driving",
+          "wordFrame": 2244,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mfg",
+          "word": "manufacturing",
+          "wordFrame": 2328,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logi",
+          "word": "logistics",
+          "wordFrame": 2394,
+          "kind": "reveal"
+        },
+        {
+          "cue": "histLaw",
+          "word": "history",
+          "wordFrame": 2592,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "why_now_and_math_scope",
+      "kind": "body",
+      "title": "why now and math scope",
+      "apparatus": "venn",
+      "frames": 2629,
+      "stableFrames": [
+        1900,
+        2440
+      ],
+      "cues": {
+        "today": 312,
+        "sixMo": 348,
+        "oneYr": 480,
+        "dataWave": 576,
+        "algoWave": 702,
+        "internet20": 960,
+        "focus": 1170,
+        "ringAI": 1614,
+        "ringML": 1686,
+        "ringDL": 1818,
+        "cs229a": 1950,
+        "cs230": 2106,
+        "cs229Core": 2160,
+        "speechEnd": 2629
+      },
+      "beats": [
+        {
+          "cue": "today",
+          "word": "today",
+          "wordFrame": 312,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sixMo",
+          "word": "six",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneYr",
+          "word": "twelve",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataWave",
+          "word": "data",
+          "wordFrame": 576,
+          "kind": "reveal"
+        },
+        {
+          "cue": "algoWave",
+          "word": "tools",
+          "wordFrame": 702,
+          "kind": "reveal"
+        },
+        {
+          "cue": "internet20",
+          "word": "twenty",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "today",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ringAI",
+          "word": "AI",
+          "wordFrame": 1614,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ringML",
+          "word": "machine",
+          "wordFrame": 1686,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ringDL",
+          "word": "deep",
+          "wordFrame": 1818,
+          "kind": "formula"
+        },
+        {
+          "cue": "cs229a",
+          "word": "CS229a",
+          "wordFrame": 1950,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cs230",
+          "word": "CS230",
+          "wordFrame": 2106,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cs229Core",
+          "word": "CS229",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "three_math_pillars",
+      "kind": "body",
+      "title": "three math pillars",
+      "apparatus": "pillars",
+      "frames": 3482,
+      "stableFrames": [
+        2420,
+        3360
+      ],
+      "cues": {
+        "pillars": 414,
+        "csBase": 888,
+        "bigO": 990,
+        "bst": 1134,
+        "probBase": 1266,
+        "expVar": 1548,
+        "focus": 1620,
+        "laBase": 1758,
+        "matVec": 2028,
+        "eigen": 2208,
+        "eco": 2478,
+        "matlab": 2694,
+        "python": 3192,
+        "speechEnd": 3482
+      },
+      "beats": [
+        {
+          "cue": "pillars",
+          "word": "three",
+          "wordFrame": 414,
+          "kind": "reveal"
+        },
+        {
+          "cue": "csBase",
+          "word": "computer",
+          "wordFrame": 888,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bigO",
+          "word": "O",
+          "wordFrame": 990,
+          "kind": "formula"
+        },
+        {
+          "cue": "bst",
+          "word": "binary",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probBase",
+          "word": "probability",
+          "wordFrame": 1266,
+          "kind": "reveal"
+        },
+        {
+          "cue": "expVar",
+          "word": "expected",
+          "wordFrame": 1548,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "variance",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "laBase",
+          "word": "linear",
+          "wordFrame": 1758,
+          "kind": "reveal"
+        },
+        {
+          "cue": "matVec",
+          "word": "matrix-vector",
+          "wordFrame": 2028,
+          "kind": "morph"
+        },
+        {
+          "cue": "eigen",
+          "word": "eigenvectors",
+          "wordFrame": 2208,
+          "kind": "formula"
+        },
+        {
+          "cue": "eco",
+          "word": "software",
+          "wordFrame": 2478,
+          "kind": "reveal"
+        },
+        {
+          "cue": "matlab",
+          "word": "MATLAB",
+          "wordFrame": 2694,
+          "kind": "highlight"
+        },
+        {
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 3192,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "meaningful_superpowers",
+      "kind": "body",
+      "title": "meaningful superpowers",
+      "apparatus": "ribbons",
+      "frames": 2737,
+      "stableFrames": [
+        2180,
+        2690
+      ],
+      "cues": {
+        "hype": 408,
+        "meaning": 1080,
+        "focus": 1332,
+        "ethics": 1638,
+        "health": 1896,
+        "tutor": 2034,
+        "calm": 2352,
+        "defPrep": 2598,
+        "speechEnd": 2737
+      },
+      "beats": [
+        {
+          "cue": "hype",
+          "word": "headlines",
+          "wordFrame": 408,
+          "kind": "reveal"
+        },
+        {
+          "cue": "meaning",
+          "word": "meaningful",
+          "wordFrame": 1080,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "disruption",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ethics",
+          "word": "ethically",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "health",
+          "word": "healthcare",
+          "wordFrame": 1896,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tutor",
+          "word": "personalized",
+          "wordFrame": 2034,
+          "kind": "reveal"
+        },
+        {
+          "cue": "calm",
+          "word": "Setting",
+          "wordFrame": 2352,
+          "kind": "morph"
+        },
+        {
+          "cue": "defPrep",
+          "word": "crisp",
+          "wordFrame": 2598,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "arthur_samuel_checkers",
+      "kind": "body",
+      "title": "arthur samuel checkers",
+      "apparatus": "cinema3d",
+      "frames": 2756,
+      "stableFrames": [
+        2040,
+        2680
+      ],
+      "cues": {
+        "samuel": 264,
+        "checkers": 456,
+        "explicit": 942,
+        "focus": 1260,
+        "debate": 1320,
+        "selfPlay": 1896,
+        "winVal": 2280,
+        "loseVal": 2322,
+        "surpass": 2550,
+        "speechEnd": 2756
+      },
+      "beats": [
+        {
+          "cue": "samuel",
+          "word": "Arthur",
+          "wordFrame": 264,
+          "kind": "reveal"
+        },
+        {
+          "cue": "checkers",
+          "word": "checkers-playing",
+          "wordFrame": 456,
+          "kind": "reveal"
+        },
+        {
+          "cue": "explicit",
+          "word": "without",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "debated",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "debate",
+          "word": "question",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selfPlay",
+          "word": "thousands",
+          "wordFrame": 1896,
+          "kind": "morph"
+        },
+        {
+          "cue": "winVal",
+          "word": "win",
+          "wordFrame": 2280,
+          "kind": "reveal"
+        },
+        {
+          "cue": "loseVal",
+          "word": "loss",
+          "wordFrame": 2322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "surpass",
+          "word": "better",
+          "wordFrame": 2550,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "narrow_tasks_to_go",
+      "kind": "body",
+      "title": "narrow tasks to go",
+      "apparatus": "timeline",
+      "frames": 2526,
+      "stableFrames": [
+        1220,
+        2340
+      ],
+      "cues": {
+        "history": 60,
+        "shock": 564,
+        "today": 822,
+        "beyondHuman": 1044,
+        "focus": 1320,
+        "narrow": 1338,
+        "speech": 1428,
+        "goGame": 1596,
+        "compute": 1698,
+        "selfPlay": 1770,
+        "milestone": 2148,
+        "speechEnd": 2526
+      },
+      "beats": [
+        {
+          "cue": "history",
+          "word": "1950s",
+          "wordFrame": 60,
+          "kind": "reveal"
+        },
+        {
+          "cue": "shock",
+          "word": "breakthrough",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "Decades",
+          "wordFrame": 822,
+          "kind": "reveal"
+        },
+        {
+          "cue": "beyondHuman",
+          "word": "human-level",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "narrow",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "word": "task",
+          "wordFrame": 1338,
+          "kind": "reveal"
+        },
+        {
+          "cue": "speech",
+          "word": "speech",
+          "wordFrame": 1428,
+          "kind": "reveal"
+        },
+        {
+          "cue": "goGame",
+          "word": "Go",
+          "wordFrame": 1596,
+          "kind": "reveal"
+        },
+        {
+          "cue": "compute",
+          "word": "computational",
+          "wordFrame": 1698,
+          "kind": "reveal"
+        },
+        {
+          "cue": "selfPlay",
+          "word": "self-play",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "milestone",
+          "word": "origin",
+          "wordFrame": 2148,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "tom_mitchell_etp",
+      "kind": "body",
+      "title": "tom mitchell etp",
+      "apparatus": "paper",
+      "frames": 2409,
+      "stableFrames": [
+        1380,
+        2295
+      ],
+      "cues": {
+        "samuelRef": 48,
+        "mitchell": 252,
+        "wellPosed": 564,
+        "expE": 786,
+        "taskT": 912,
+        "perfP": 984,
+        "focus": 1080,
+        "improve": 1206,
+        "rhyme": 1656,
+        "triadE": 2058,
+        "triadT": 2100,
+        "triadP": 2154,
+        "goldRuler": 2238,
+        "speechEnd": 2409
+      },
+      "beats": [
+        {
+          "cue": "samuelRef",
+          "word": "Samuel's",
+          "wordFrame": 48,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mitchell",
+          "word": "Tom",
+          "wordFrame": 252,
+          "kind": "reveal"
+        },
+        {
+          "cue": "wellPosed",
+          "word": "well-posed",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expE",
+          "word": "experience",
+          "wordFrame": 786,
+          "kind": "reveal"
+        },
+        {
+          "cue": "taskT",
+          "word": "task",
+          "wordFrame": 912,
+          "kind": "reveal"
+        },
+        {
+          "cue": "perfP",
+          "word": "performance",
+          "wordFrame": 984,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "performance",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "improve",
+          "word": "improves",
+          "wordFrame": 1206,
+          "kind": "formula"
+        },
+        {
+          "cue": "rhyme",
+          "word": "E",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triadE",
+          "word": "three",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triadT",
+          "word": "learning",
+          "wordFrame": 2100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triadP",
+          "word": "rigorous",
+          "wordFrame": 2154,
+          "kind": "highlight"
+        },
+        {
+          "cue": "goldRuler",
+          "word": "yardstick",
+          "wordFrame": 2238,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "checkers_through_etp",
+      "kind": "body",
+      "title": "checkers through etp",
+      "apparatus": "mapping",
+      "frames": 2623,
+      "stableFrames": [
+        1620,
+        2580
+      ],
+      "cues": {
+        "frame": 84,
+        "mapE": 348,
+        "mapT": 810,
+        "mapP": 972,
+        "focus": 1152,
+        "growEP": 1434,
+        "wellPosed": 1692,
+        "fiveModules": 1950,
+        "fiveStar": 2112,
+        "supervised": 2508,
+        "speechEnd": 2623
+      },
+      "beats": [
+        {
+          "cue": "frame",
+          "word": "checkers",
+          "wordFrame": 84,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mapE",
+          "word": "Experience",
+          "wordFrame": 348,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mapT",
+          "word": "Task",
+          "wordFrame": 810,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mapP",
+          "word": "Performance",
+          "wordFrame": 972,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "wins",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "growEP",
+          "word": "rises",
+          "wordFrame": 1434,
+          "kind": "morph"
+        },
+        {
+          "cue": "wellPosed",
+          "word": "satisfies",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fiveModules",
+          "word": "CS229",
+          "wordFrame": 1950,
+          "kind": "morph"
+        },
+        {
+          "cue": "fiveStar",
+          "word": "five",
+          "wordFrame": 2112,
+          "kind": "reveal"
+        },
+        {
+          "cue": "supervised",
+          "word": "supervised",
+          "wordFrame": 2508,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
