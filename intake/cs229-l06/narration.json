@@ -1,0 +1,542 @@
+[
+  {
+    "id": "l06_01_lecture_roadmap",
+    "sub": "",
+    "tts": "Welcome back to Stanford CS229, Lecture 6. On Monday, we built Naive Bayes as a generative spam classifier that will almost work in a real inbox. Today, we supply the one missing ingredient needed to make it truly work in practice, Laplace smoothing, then introduce a stronger Naive Bayes variant tailored specifically for text classification, the multinomial event model. After distilling practical strategy for applied machine learning projects, we launch into Support Vector Machines. We will formalize functional and geometric margins, transform the optimal margin classifier into a clean convex quadratic program, and use Lagrange duality and KKT conditions to uncover the geometry of support vectors.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26010
+  },
+  {
+    "id": "l06_02_bernoulli_nb_recap",
+    "sub": "",
+    "tts": "Let us briefly recap Monday's Naive Bayes algorithm. Given an email, a Twitter message, or a piece of text, we pick a 10,000-word dictionary and build a binary indicator vector where x j is 1 if word j appears and 0 otherwise, with j indexing features and i indexing examples. Unlike Gaussian Discriminant Analysis, which uses a Gaussian for p of x given y and a Bernoulli for p of y, Naive Bayes factors p of x given y into the product of p of x j given y. Its parameters are class prior phi y, non-spam rates phi j given y equals 0, and spam rates phi j given y equals 1, combined via Bayes rule.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26020
+  },
+  {
+    "id": "l06_03_unseen_word_zero_over_zero",
+    "sub": "",
+    "tts": "Yet this classifier hides a fatal flaw. Every year, CS229 students finish class projects in December and submit papers in May or June to the top machine learning conference NIPS, Neural Information Processing Systems, updated to NeurIPS in the newer lecture notes. Suppose NIPS is word 6,017 in your 10,000-word dictionary, or word 35,000 in the notes, and has never appeared in your inbox. Maximum likelihood counts zero occurrences in both classes, setting both conditional probabilities for word 6,017 to zero. When a teammate emails you in March about submitting to NIPS, that single zero wipes out the whole product, collapsing Bayes rule into 0 divided by 0 plus 0.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26030
+  },
+  {
+    "id": "l06_04_stanford_football_laplace",
+    "sub": "",
+    "tts": "Even beyond dividing by zero, statistically it is unwise to assign probability zero merely because a finite sample missed an event. In lecture, Andrew Ng tracks Stanford's football team across an earlier season of away games: losses on September 12 to Wake Forest, October 10 to Oregon State, Arizona, and Caltech, leaving 0 wins and 4 losses before New Year's Eve. Maximum likelihood predicts 0 over 4, strictly zero. Laplace smoothing imagines 1 extra win and 1 extra loss, adding 1 to the numerator and 2 to the denominator for 1 over 6, echoing Laplace's sunrise estimate after 10,000 sunrises, Bayesian optimal under a uniform prior on 0 to 1.",
+    "emotion": "E2",
+    "kind": "number",
+    "N": 1,
+    "seed": 26040
+  },
+  {
+    "id": "l06_05_laplace_general_and_nb",
+    "sub": "",
+    "tts": "Generalizing to any k-way multinomial variable z in 1 through k with parameters phi j across m observations yields a tidy rule. Maximum likelihood divides the count of z i equal to j by m. Laplace smoothing adds 1 to the numerator and k to the denominator, giving 1 plus that count over k plus m. Summing over all k outcomes adds k ones to the m observations, so the smoothed probabilities still sum strictly to 1 while every phi j stays strictly positive. In binary Naive Bayes, each word has 2 outcomes, so adding 1 above and 2 below banishes 0 over 0, whereas smoothing phi y matters little when both classes are plentiful.",
+    "emotion": "E3",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26050
+  },
+  {
+    "id": "l06_06_discretizing_continuous_features",
+    "sub": "",
+    "tts": "Extending Naive Bayes from binary indicators to k j discrete values simply replaces each Bernoulli factor with a multinomial distribution. Even continuous real features can be discretized into buckets. Revisit our housing example turned into classification, predicting whether a listed home sells within 30 days. We slice living area into four buckets: under 400 square feet, 400 to 800, 800 to 1,200, and over 1,200 square feet, or five buckets in the notes where an 890-square-foot home lands in bucket 3. As a standard rule of thumb, practitioners start with 10 buckets, and whenever continuous attributes deviate from multivariate Gaussians, discretized Naive Bayes frequently outperforms GDA.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26060
+  },
+  {
+    "id": "l06_07_bernoulli_loses_word_counts",
+    "sub": "",
+    "tts": "Returning to text classification, our binary representation quietly discards valuable information. Picture a blatantly spammy four-word email reading, Drugs, buy drugs now — strictly an illustrative example, as Ng jokes, not advice. In a sorted 10,000-word dictionary where a is word 1, aardvark is 2, buy is 800, drugs is 1,600, and now is 6,200, the binary vector places 1s at slots 800, 1,600, and 6,200 and 0s elsewhere. Notice what disappears: the strong spam signal drugs appeared twice and deserves extra weight, yet 0-or-1 indicators cap every slot at 1 and throw away word counts. Moreover, five-word and 1,000-word emails get forced into the same fixed 10,000-dimensional vector.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26070
+  },
+  {
+    "id": "l06_08_multinomial_event_representation",
+    "sub": "",
+    "tts": "Because real documents vary wildly in length, a stronger text-specific variant changes the feature vector altogether. Rather than a sparse 10,000-dimensional binary vector, Drugs, buy drugs now becomes a compact four-dimensional integer vector, 1,600, 800, 1,600, 6,200. In general, an email i of n i words becomes a variable-length vector of length n i, growing for long messages and shrinking for short ones, where each component x j takes an integer from 1 to vocabulary size V naming the j-th word. As Andrew Ng notes, his friend Andrew McCallum authored the paper giving these models their famously confusing names: the Multivariate Bernoulli Event Model and the Multinomial Event Model.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26080
+  },
+  {
+    "id": "l06_09_cosmetically_same_different_meaning",
+    "sub": "",
+    "tts": "These two models have long confused the machine learning community because their joint probability equation looks cosmetically identical on the blackboard: p of x and y equals p of y times the product over j of p of x j given y. Yet the generative story and every symbol inside that product now mean something completely different. In the Multivariate Bernoulli model, nature picks spam or non-spam via p of y, then walks down all 10,000 dictionary words tossing 10,000 biased coins. In the Multinomial Event Model, once y is drawn, the sender writes n i words by rolling the same V-sided multinomial die independently at every word position from 1 to n i.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26090
+  },
+  {
+    "id": "l06_10_position_invariance_and_params",
+    "sub": "",
+    "tts": "Writing out the parameters of the Multinomial Event Model clarifies the design. The class prior phi y remains p of y equals 1. The word emission parameters are phi k given y equals 0, defined as p of x j equals k given y equals 0, and phi k given y equals 1 for spam. In English, phi k given y equals 0 is the chance that the j-th word in a non-spam email turns out to be dictionary word k, such as the third word being drugs or the second word being buy. Crucially, position index j never appears on the left-hand side: every word position shares the same distribution conditioned only on y.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26100
+  },
+  {
+    "id": "l06_11_multinomial_joint_likelihood",
+    "sub": "",
+    "tts": "Now fit this Multinomial Event Model by maximum likelihood across m training emails, where email i has variable length n i and label y superscript i. The joint likelihood L of phi y, phi k given y equals 0, and phi k given y equals 1 is the outer product over all m emails of p of y superscript i multiplied by the inner product from j equals 1 to n i of p of x j superscript i given y superscript i. Taking logarithms turns both nested products into clean sums. Maximizing this log likelihood under the constraint that each class's word probabilities sum to 1 requires no iterative gradient descent, giving exact closed-form counts.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26110
+  },
+  {
+    "id": "l06_12_multinomial_mle_meaning",
+    "sub": "",
+    "tts": "Written in indicator notation, the maximum likelihood estimate for phi k given y equals 0 looks dense, summing over all emails i and positions j above, and summing indicator y i equals 0 times n i below. In plain English, it is completely clear: gather every word across all non-spam training emails for the denominator, and count how many equal word k for the numerator. As Ng illustrates, if non-spam emails total 100,000 words and drugs appears 200 times, the ratio is 200 over 100,000. Recalling indicator notation from class, indicator of 2 equals 1 plus 1 is 1, while 3 equals 5 is 0.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26120
+  },
+  {
+    "id": "l06_13_multinomial_vs_bernoulli_contrast",
+    "sub": "",
+    "tts": "Comparing both event models side by side pinpoints why the multinomial version dominates text classification. Multivariate Bernoulli counts by document: the denominator is total non-spam emails, and the numerator is how many emails contain word k at least once, treating one mention and ten mentions identically. The Multinomial Event Model counts by token: the denominator is total words across all non-spam emails, and the numerator is total occurrences of word k. At test time, whenever a telltale spam word like drugs appears twice or five times in one message, its conditional probability multiplies into the likelihood twice or five times, amplifying the evidence in direct proportion to frequency.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26130
+  },
+  {
+    "id": "l06_14_oov_and_unk_token",
+    "sub": "",
+    "tts": "A practical classroom question arose immediately: if a test email contains a brand-new word missing from our dictionary altogether, how should the classifier respond. Andrew Ng gave two standard engineering options. The first is the simplest: throw the out-of-vocabulary word away, ignore it, and skip it in the product. The second keeps useful statistical signal from rare words: build the dictionary from the top 10,000 most frequent training words, and map every rare word outside that top 10,000 to a special token traditionally denoted UNK for unknown words. That way the classifier tracks how often unusual words appear in spam versus non-spam while still receiving full Laplace smoothing.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26140
+  },
+  {
+    "id": "l06_15_multinomial_laplace_question",
+    "sub": "",
+    "tts": "The Multinomial Event Model still faces zero-probability collapse whenever a dictionary word never appeared in training spam or non-spam emails, so we apply Laplace smoothing to phi k given y equals 0 and y equals 1 as well. As usual, we add 1 to every numerator so no word can zero out the product. Now pause and examine the denominator carefully. Suppose our dictionary has total vocabulary size V equal to 10,000, and notice that k here is strictly an index from 1 to 10,000 naming one specific word. To keep the smoothed probabilities across the entire vocabulary summing strictly to 1, what number must we add to the denominator?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 26150
+  },
+  {
+    "id": "l06_16_multinomial_laplace_answer",
+    "sub": "",
+    "tts": "The right number is the vocabulary size V, which here is 10,000 — neither 2 from the binary model nor the index k. In lecture, a student actually called out k because earlier k denoted the number of outcomes, and Andrew Ng laughed while catching the overloaded notation. Here, k is merely a word index from 1 to 10,000, whereas each position x j can draw any of 10,000 possible vocabulary words. Because we add 1 to the numerator for each of those 10,000 words, summing across all k adds 10,000 to the numerators, so adding vocabulary size V equal to 10,000 to the denominator ensures the whole distribution sums cleanly to 1.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26160
+  },
+  {
+    "id": "l06_17_quick_and_dirty_engineering",
+    "sub": "",
+    "tts": "Before closing generative learning algorithms, Andrew Ng offers enduring advice for applied machine learning projects. On pure accuracy, Naive Bayes and GDA usually trail logistic regression, SVMs, and neural networks. Yet they are non-iterative — just counting words or computing means and covariances — computationally fast, and tiny in code. Just as nobody writes all 10,000 lines of a program before compiling it once, applied ML works best when you build a quick and dirty baseline first and inspect its errors. In Ng's own anti-spam work, spammers misspell M-0-R-T-G-A-G-E, spoof email headers, or hide malicious URLs — each three to six months of work. Error analysis reveals which battle actually matters.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26170
+  },
+  {
+    "id": "l06_18_word_embeddings_and_nonlinear_need",
+    "sub": "",
+    "tts": "One final classroom question highlighted another structural limitation of Naive Bayes: it treats every word in our dictionary as a completely unrelated symbol. It cannot tell that one and two are similar, that mother and father are closely related, or that London and Tokyo are both city names. Neural network word embeddings, taught in CS230 and CS224N, encode semantic similarity directly and reduce the labeled training data needed for strong text classification. That opens our second major topic: nonlinear decision boundaries. Whenever positive and negative examples curve around each other in the x 1, x 2 plane, neither logistic regression nor Gaussian Discriminant Analysis can separate them with one straight line.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26180
+  },
+  {
+    "id": "l06_19_high_dim_lift_motivation",
+    "sub": "",
+    "tts": "One classic geometric trick lets a linear classifier carve curved boundaries. Take two-dimensional inputs x 1, x 2 and lift them into a higher-dimensional vector phi of x containing x 1, x 2, x 1 squared, x 2 squared, x 1 times x 2, plus cubic terms like x 1 cubed. In that five-dimensional or higher space, a curved ellipse unfolds into a flat hyperplane, letting logistic regression slice cleanly through it. The catch is manual feature design: for a tangled boundary, nobody can guess whether they need square root of x 1 or x 1 times x 2 to the two-thirds power. We want an effortless way to work in huge, even infinite-dimensional spaces.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26190
+  },
+  {
+    "id": "l06_20_svm_roadmap_and_turnkey",
+    "sub": "",
+    "tts": "Enter Support Vector Machines, or SVMs. Andrew Ng notes that while media coverage focuses almost exclusively on neural networks, real-world engineering uses a far wider toolbox — his own manufacturing team was deploying factor analysis, and Naive Bayes and SVMs remain daily workhorses. A major appeal of SVMs is their turnkey reliability: mature software converges smoothly without endless fiddling with learning rates like alpha. Our plan has three clean steps. Today, assuming linearly separable data, we build the optimal margin classifier — our baby SVM — and open Lagrange duality. Next lecture, we add kernels to reach 100,000-dimensional or infinite-dimensional feature spaces, and then handle inseparable data.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26200
+  },
+  {
+    "id": "l06_21_logistic_confidence_intuition",
+    "sub": "",
+    "tts": "To build the optimal margin classifier, we turn two intuitions about strong classifiers into mathematics. The first comes from prediction confidence in logistic regression, where h theta of x equals g of theta transpose x. Making hard 0-or-1 decisions means predicting 1 whenever theta transpose x is at least 0, giving probability at least 0.5, and 0 otherwise. For a positive example with y i equal to 1, barely clearing 0 feels shaky — we want theta transpose x i much greater than 0, written with a double greater-than sign, pushing probability near 1. Symmetrically, when y i equals 0, we want theta transpose x i much less than 0. That seeds the functional margin.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26210
+  },
+  {
+    "id": "l06_22_green_vs_red_boundary",
+    "sub": "",
+    "tts": "The second intuition is purely geometric. Picture linearly separable two-dimensional data with crosses for positives and circles for negatives. Compare two candidate separating lines, one red and one green. Both achieve zero training error, yet every human immediately trusts the green line far more than the red line. Look at points A, B, and C from the lecture notes. Point A sits far from the separating hyperplane, making our prediction rock solid. Point C grazes the red line, where the tiniest wobble would flip its prediction from positive to negative, while point B lies in between. The green line keeps a wide physical gap from every point, which we call the geometric margin.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26220
+  },
+  {
+    "id": "l06_23_svm_3d_hyperplane_stage",
+    "sub": "",
+    "tts": "Lift that two-dimensional sketch into three dimensions and the full geometric clarity of Support Vector Machines shines through. A straight line in the plane generalizes to a flat plane in three dimensions, and to a separating hyperplane in arbitrary n-dimensional feature space. Positive and negative point clouds float on opposite sides of an open valley, divided cleanly by a luminous hyperplane. Now push two parallel boundary planes symmetrically outward from the center hyperplane until they just touch the nearest positive and negative training examples. That empty corridor between the two parallel faces is our physical safety street, and the optimal margin classifier rotates and shifts the hyperplane to make this street as wide as possible.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26230
+  },
+  {
+    "id": "l06_24_svm_label_switch_minus_plus_one",
+    "sub": "",
+    "tts": "Before formalizing margins, we introduce clean new notation tailored specifically to Support Vector Machines so all upcoming algebra flows effortlessly. First, instead of labeling binary classes with 0 and 1 as in logistic regression and Naive Bayes, we switch to symmetric labels y in negative 1 and plus 1. Second, we replace the smooth logistic sigmoid with a sharp step function g of z that outputs plus 1 whenever z is greater than or equal to 0, and outputs negative 1 whenever z is strictly less than 0. Just like the perceptron algorithm, our SVM hypothesis predicts plus 1 or negative 1 directly without estimating an intermediate probability p of y equals 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26240
+  },
+  {
+    "id": "l06_25_separating_w_and_b",
+    "sub": "",
+    "tts": "The third notation upgrade explicitly separates the intercept from the weight vector. Previously in linear and logistic regression, we prepended an artificial coordinate x 0 equal to 1 to every input so theta lived in R n plus 1 with theta 0 multiplying x 0. For Support Vector Machines, we drop the x 0 equals 1 convention altogether. We extract theta 0 as a standalone scalar intercept b, and gather the remaining weights theta 1 through theta n into an n-dimensional vector w. Our classifier now writes h sub w, b of x equals g of w transpose x plus b, keeping the normal vector w cleanly isolated for upcoming distance proofs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26250
+  },
+  {
+    "id": "l06_26_sign_multiplication_unifies",
+    "sub": "",
+    "tts": "Watch how switching labels to negative 1 and plus 1 delivers an immediate algebraic payoff. Earlier, our confidence intuition split into two cases: for y i equal to plus 1, we wanted w transpose x i plus b to be a large positive number, much greater than 0. For y i equal to negative 1, we wanted w transpose x i plus b to be a large negative number, much less than 0. Now multiply that linear score by y i. Plus times plus is positive, and minus times minus is positive too. Both merge into one inequality: y i times w transpose x i plus b much greater than 0, guaranteeing correctness.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26260
+  },
+  {
+    "id": "l06_27_functional_margin_definition",
+    "sub": "",
+    "tts": "That unified product gives our first pair of formal definitions from Section 6.3 of the notes. Given a hyperplane parameterized by w and b and a training example x i, y i, we define the functional margin of w, b on that example as gamma hat i equals y i times w transpose x i plus b. Whenever gamma hat i is positive, our prediction is correct, and a large value indicates a confident, accurate classification. Next, for an entire training set S of m examples, we define the dataset functional margin, plain gamma hat, as the smallest individual functional margin across all training points, namely min over i of gamma hat i.",
+    "emotion": "E3",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26270
+  },
+  {
+    "id": "l06_28_worst_case_bottleneck_visual",
+    "sub": "",
+    "tts": "Notice why the dataset functional margin takes the minimum across all m training examples instead of an average. As Andrew Ng emphasizes in lecture, this is a strict worst-case notion: your margin on the training set is governed by how well you perform on the single worst, most vulnerable example in the entire dataset. Because we are assuming today that the training data are linearly separable, a hyperplane can classify every example correctly, so the tightest bottleneck point closest to the boundary defines our true safety floor. Lifting that worst-case minimum gamma hat automatically raises every single one of the m training examples above that same threshold simultaneously.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26280
+  },
+  {
+    "id": "l06_29_functional_margin_cheat_question",
+    "sub": "",
+    "tts": "Yet maximizing the functional margin directly runs straight into an absurdly easy way to cheat. Look at h sub w, b of x equals g of w transpose x plus b. Because the step function g reads only the sign of w transpose x plus b and ignores its magnitude, replacing w with 2 w and b with 2 b, or scaling both by 10, leaves the separating hyperplane motionless and alters not a single prediction anywhere. Still, the functional margin gamma hat inflates by 2x or 10x without improving anything meaningful. Since arbitrary rescaling cheats the functional margin to infinity, what normalization condition on the parameters blocks this cheat and measures a genuine margin?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 26290
+  },
+  {
+    "id": "l06_30_scaling_invariance_and_norm_clue",
+    "sub": "",
+    "tts": "The fix hits the exact root of the cheat. Scaling w and b up by 2, multiplying by 10, or even dividing both by 17 leaves the decision boundary and every classification identical, solely because the Euclidean length of w was unconstrained. Imposing the normalization condition that the two-norm of w equals 1 — equivalently, replacing w and b with w over the norm of w and b over the norm of w — pins the weight vector to unit length and permanently seals the scaling loophole. Better still, this simple algebraic normalization turns out to carry a profound geometric meaning: it computes the true Euclidean distance from every point to the decision boundary.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26300
+  },
+  {
+    "id": "l06_31_normal_vector_orthogonality",
+    "sub": "",
+    "tts": "Let us derive that Euclidean distance from first principles. In feature space, w transpose x plus b equals 0 defines our separating hyperplane. On one half-space, w transpose x plus b is positive and the classifier outputs plus 1. On the opposite half-space, it is negative and outputs negative 1. Pick any two distinct points x a and x b sitting directly on the hyperplane, so both satisfy w transpose x plus b equals 0. Subtracting those equations cancels b, leaving w transpose times x a minus x b equal to 0. Because every vector inside the hyperplane is orthogonal to w, w stands at 90 degrees to it, making w over norm of w its unit normal.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26310
+  },
+  {
+    "id": "l06_32_drop_perpendicular_proof",
+    "sub": "",
+    "tts": "With the unit normal established, the proof in Section 6.3 takes three crisp lines of algebra. Place a correctly classified positive example x i at point A, and drop a perpendicular to the hyperplane, hitting foot point B. Call segment A B's length the geometric margin gamma i. Stepping backward from A along unit normal w over norm of w by distance gamma i lands on B, so B equals x i minus gamma i times w over norm of w. Since B lies on the hyperplane, w transpose B plus b equals 0. Using w transpose w equals norm of w squared gives gamma i equals w transpose x i plus b over norm of w.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26320
+  },
+  {
+    "id": "l06_33_signed_geometric_margin",
+    "sub": "",
+    "tts": "Multiplying that perpendicular formula by class label y i generalizes cleanly to both positive and negative examples, giving the signed geometric margin of w, b on example i: gamma i equals y i times the quantity w over norm of w transpose x i plus b over norm of w. Compactly, geometric margin gamma i equals functional margin gamma hat i divided by the norm of w. Remember two golden properties. First, whenever the norm of w equals 1, functional margin and geometric margin are identical. Second, geometric margin is completely scale invariant: replacing w and b with 2 w and 2 b introduces a factor of 2 above and below that cancels out cleanly.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26330
+  },
+  {
+    "id": "l06_34_dataset_geometric_margin",
+    "sub": "",
+    "tts": "Mirroring our worst-case convention, we define the geometric margin of w, b across the entire training set S as the smallest individual geometric margin: gamma equals min over i from 1 to m of gamma i. Keep the symbols crisp: gamma hat with a hat is the scale-sensitive functional margin, while plain gamma without a hat is the true Euclidean geometric margin. Crucially, scale invariance is far more than a sanity check — it gives us complete scaling freedom. When fitting w and b to data, we can impose any arbitrary scaling constraint we wish, such as norm of w equals 1, absolute value of w 1 equals 5, or fixing gamma hat, without changing the hyperplane.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26340
+  },
+  {
+    "id": "l06_35_optimal_margin_classifier_goal",
+    "sub": "",
+    "tts": "Every piece is now ready to define what Andrew Ng calls the baby SVM — the optimal margin classifier for linearly separable data. Given a training set whose positive and negative points can be separated by at least one hyperplane, our goal is wonderfully direct: choose parameters w and b to maximize the worst-case geometric margin gamma over the training set. Watch the geometry unfold: the separating hyperplane pivots and shifts through the empty canyon while its two parallel margin walls expand symmetrically outward. That expansion continues until the closest positive and negative points brace firmly against the walls from opposite sides, locking in the widest physical gap possible.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26350
+  },
+  {
+    "id": "l06_36_formulation_1_unit_norm_nonconvex",
+    "sub": "",
+    "tts": "Translating that goal into math gives our first formulation: maximize gamma over gamma, w, and b, subject to y i times w transpose x i plus b at least gamma for every example i, plus the unit-length constraint norm of w equals 1. Because unit length forces functional margins to equal geometric margins, every training point enjoys geometric margin at least gamma. Yet a nasty obstacle blocks us immediately: norm of w equals 1 is a hollow unit sphere. Connect two points on a hollow sphere with a straight chord and the midpoint cuts through empty interior space rather than staying on the sphere, making it a non-convex constraint standard solvers cannot handle.",
+    "emotion": "E3",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26360
+  },
+  {
+    "id": "l06_37_formulation_2_ratio_nonconvex",
+    "sub": "",
+    "tts": "Let us transform that non-convex problem step by step, following Section 6.4 of the CS229 notes. Because the geometric margin equals the functional margin divided by the norm of w, we can kick out the hollow unit-sphere constraint completely and write our second formulation: maximize the ratio gamma hat over norm of w with respect to gamma hat, w, and b, subject to y i times w transpose x i plus b at least gamma hat for all i from 1 to m. Every single constraint is now a clean linear inequality. Unfortunately, non-convexity merely relocated from the constraint into the objective function, because the fraction gamma hat over norm of w remains a nasty non-convex objective.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26370
+  },
+  {
+    "id": "l06_38_fix_functional_margin_one",
+    "sub": "",
+    "tts": "Now comes the decisive breakthrough, driven by the scaling freedom we saved for this moment. Multiplying w and b by any positive scalar scales the training-set functional margin gamma hat by that same factor without moving the hyperplane, so we are free to impose gamma hat equals 1. Rescaling w and b so the closest points achieve functional margin 1 turns every constraint into y i times w transpose x i plus b at least 1, reducing our objective to maximizing 1 over norm of w. Geometrically, the parallel margin walls now sit at plus 1 and negative 1, spanning street width 2 over norm of w, so shrinking norm of w stretches the street wider.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26380
+  },
+  {
+    "id": "l06_39_convex_qp_formulation",
+    "sub": "",
+    "tts": "One effortless final step completes the convex transformation. Maximizing the positive reciprocal 1 over norm of w has the exact same optimizer as minimizing norm of w, which equals minimizing the smooth quadratic objective one half times norm of w squared. Thus the optimal margin classifier locks into its classic primal form: minimize over w and b one half times norm of w squared, subject to y i times w transpose x i plus b at least 1 for every i from 1 to m. Visually, we find the lowest point on a convex paraboloid bowl sliced by flat linear walls — a standard convex quadratic program solvable by commercial QP software.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26390
+  },
+  {
+    "id": "l06_40_why_we_still_need_duality",
+    "sub": "",
+    "tts": "We could hand this convex quadratic program straight to commercial QP code and call the linearly separable optimal margin classifier solved. Yet Section 6.4 of the notes pauses here for an extraordinary mathematical digression into Lagrange duality. Rewriting our primal QP in its dual form unlocks two massive payoffs that make Support Vector Machines legendary. First, only in the dual problem does every reference to the training data collapse solely into pairwise inner products between examples, opening the door to kernels in hundred-thousand-dimensional or even infinite-dimensional spaces. Second, the dual structure lets us derive the specialized SMO algorithm, solving SVMs dramatically faster than generic QP software.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26400
+  },
+  {
+    "id": "l06_41_equality_lagrange_multipliers",
+    "sub": "",
+    "tts": "Let us pause Support Vector Machines briefly and review classical constrained optimization from calculus. Suppose we want to minimize a smooth objective f of w subject to l equality constraints h i of w equals 0 for i from 1 to l. The method of Lagrange multipliers introduces one scalar multiplier beta i per constraint and forms the Lagrangian L of w and beta equal to f of w plus the sum over i of beta i times h i of w. We then set all partial derivatives of L with respect to each coordinate w i and each multiplier beta i to zero and solve, pinpointing where contours of f touch the constraint surface tangentially.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26410
+  },
+  {
+    "id": "l06_42_general_primal_problem",
+    "sub": "",
+    "tts": "Classical Lagrange multipliers handle equalities, yet our optimal margin classifier relies on inequalities. So we generalize to a constrained optimization problem allowing both inequalities and equalities, called the primal optimization problem: minimize f of w over w, subject to k inequality constraints g i of w less than or equal to 0, and l equality constraints h i of w equals 0. Notice how cleanly our SVM margin constraints fit this template. Shifting y i times w transpose x i plus b at least 1 onto one side yields g i of w and b equal to 1 minus y i times w transpose x i plus b less than or equal to 0.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26420
+  },
+  {
+    "id": "l06_43_generalized_lagrangian",
+    "sub": "",
+    "tts": "To analyze this primal problem — noting as the notes do that Rockafellar's classic Convex Analysis develops the full theory — we define the generalized Lagrangian, Equation 6.1. It is a function L of w, alpha, and beta equal to f of w, plus the sum over i of alpha i times g i of w, plus the sum over i of beta i times h i of w. Here alpha and beta are two multiplier families with a vital asymmetry. Equality multipliers beta i may take any real value, positive or negative. Inequality multipliers alpha i, however, must strictly satisfy alpha i greater than or equal to 0, powering every duality insight ahead.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26430
+  },
+  {
+    "id": "l06_44_primal_barrier_theta_p",
+    "sub": "",
+    "tts": "From the generalized Lagrangian, define a function of w alone called theta sub P of w, Equation 6.2, where P stands for primal: hold w fixed and maximize L of w, alpha, and beta over all beta and all non-negative alpha i. Watch how ruthlessly theta sub P punishes any infeasible w. If w violates even one inequality so that some g i of w is strictly positive, the adversary pushes the matching non-negative alpha i toward positive infinity, blasting L to positive infinity. Similarly, if any equality h i of w is non-zero, sending beta i toward positive or negative infinity with the matching sign drives theta sub P straight to positive infinity.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26440
+  },
+  {
+    "id": "l06_45_feasible_collapse_to_fw",
+    "sub": "",
+    "tts": "Conversely, watch what happens the instant w obeys every primal constraint. Every equality holds with h i of w equal to 0, erasing the entire beta sum identically. Meanwhile, every inequality satisfies g i of w less than or equal to 0. Because each multiplier alpha i is non-negative, every product alpha i times g i of w is non-positive — it can never raise L above f of w, only pull it downward. Therefore, the highest value the maximizing adversary can hold onto sets every alpha i times g i of w to 0, collapsing theta sub P of w cleanly back to f of w inside the feasible set and positive infinity outside.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26450
+  },
+  {
+    "id": "l06_46_primal_min_max_equivalence",
+    "sub": "",
+    "tts": "That exact piecewise barrier executes a remarkable reformulation. Consider minimizing theta sub P of w freely over w, which expands into the nested min-max problem: minimize over w of the maximum over non-negative alpha and unrestricted beta of L of w, alpha, and beta. Because violating any constraint triggers an infinite penalty, the outer minimizer is automatically confined to feasible points w, where theta sub P of w equals f of w identically. Therefore this min-max problem shares the exact same solutions and optimal value, denoted p star, as our original constrained primal problem. Constrained optimization has become a two-player zero-sum game between w pushing L down and the multipliers pushing it up.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26460
+  },
+  {
+    "id": "l06_47_flip_to_dual_problem",
+    "sub": "",
+    "tts": "Now execute a breathtakingly symmetric move: simply flip the order of the minimum and the maximum. First define the dual function theta sub D of alpha and beta, where D stands for dual, by holding alpha and beta fixed and minimizing the generalized Lagrangian L of w, alpha, and beta freely over w. Notice the role reversal: where theta sub P maximized over multipliers, theta sub D minimizes over the primal variable w. Next, wrap an outer maximization around it to pose the dual optimization problem: maximize theta sub D of alpha and beta over all beta and all non-negative alpha i, giving the max-min of L of w, alpha, and beta with optimal value d star.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26470
+  },
+  {
+    "id": "l06_48_3d_saddle_weak_duality",
+    "sub": "",
+    "tts": "Picture the Lagrangian L of w and alpha in three dimensions as a glowing saddle surface curving upward like a valley along w and arching downward like a ridge along non-negative alpha. The exact inequality linking d star and p star jumps off the geometry. In any zero-sum game, committing first is always a disadvantage. In the dual problem d star, the maximizer picks alpha and beta first, letting w react to drag the score down. In the primal problem p star, w commits first, letting the multipliers strike upward. Hence the max-min of any function never exceeds its min-max, establishing weak duality universally: d star is always less than or equal to p star.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26480
+  },
+  {
+    "id": "l06_49_primal_dual_minimax_inequality",
+    "sub": "",
+    "tts": "Weak duality supplies a lower bound, yet what we truly want is strong duality — conditions closing the gap so d star equals p star and we may solve the dual instead of the primal. Section 6.5 states the classic sufficient conditions, known as Slater's conditions. First, f and all inequalities g i are convex, meaning positive semidefinite Hessians when twice differentiable. Second, every equality h i is affine, taking the form a i transpose w plus b i. Third, the inequalities are strictly feasible, so some w makes every g i strictly negative. Then optimal w star, alpha star, and beta star exist with p star equal to d star equal to L there.",
+    "emotion": "E3",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26490
+  },
+  {
+    "id": "l06_50_svm_satisfies_slater",
+    "sub": "",
+    "tts": "Let us verify all three strong-duality hypotheses directly on our optimal margin classifier. First, one half norm of w squared has Hessian equal to the identity matrix, strictly positive definite and hence convex. Second, every inequality g i equals 1 minus y i times w transpose x i plus b, which is affine in w and b and therefore convex, with no equality constraints. Third, since our training data are linearly separable, take any separating hyperplane and scale w and b upward by a large positive constant so every point satisfies y i times w transpose x i plus b strictly above 1, making every g i negative. Strong duality d star equals p star holds.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26500
+  },
+  {
+    "id": "l06_51_kkt_five_conditions_overview",
+    "sub": "",
+    "tts": "Under those strong-duality assumptions, primal optimum w star and dual optima alpha star, beta star must satisfy five landmark relations called the Karush-Kuhn-Tucker, or KKT, conditions, Equations 6.3 through 6.7. First, stationarity in w: partial L partial w i equals 0 for each coordinate. Second, stationarity in beta: partial L partial beta i equals 0 for each equality multiplier. Third, KKT dual complementarity: alpha i star times g i of w star equals 0. Fourth, primal feasibility: g i of w star is non-positive. Fifth, dual feasibility: alpha i star is non-negative. Equally powerfully, any triple satisfying all five KKT conditions solves both primal and dual problems.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26510
+  },
+  {
+    "id": "l06_52_3d_saddle_point_locking",
+    "sub": "",
+    "tts": "Return to our three-dimensional Lagrangian saddle surface to see all five KKT conditions lock together in one crisp visual. Along the primal slice in w, gradient stationarity guides w down to the floor of the convex valley, forming the upper envelope whose lowest point sits at height p star. Along the dual slice in non-negative alpha, maximizing climbs to the peak of the concave arch at height d star. Under strong duality, the vertical gap between valley floor p star and arch peak d star contracts to zero. Both players meet head-on at the single golden saddle point w star, alpha star, where both tangent slopes level out to zero simultaneously in perfect minimax equilibrium.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26520
+  },
+  {
+    "id": "l06_53_complementary_slackness_spotlight",
+    "sub": "",
+    "tts": "Among all five KKT conditions, the CS229 notes shine a special spotlight onto Equation 6.5, KKT dual complementarity: alpha i star times g i of w star equals 0 for every inequality i. Look at the simple arithmetic powering this theorem. Whenever the product of two real numbers equals 0, at least one must be 0. Translated into optimization geometry, every inequality constraint faces a strict either-or choice at the optimum. Either its multiplier shuts off completely at alpha i star equals 0, or its multiplier stays strictly positive, forcing the constraint to hold with exact equality, g i of w star equals 0, active right on the boundary.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26530
+  },
+  {
+    "id": "l06_54_complementary_slackness_question",
+    "sub": "",
+    "tts": "Now bring KKT dual complementarity straight back to our optimal margin classifier street. Each training example i contributes one inequality constraint, written as g i equals 1 minus y i times w transpose x i plus b less than or equal to 0. Picture a training point resting deep inside its own class, far from the separating hyperplane, so at the optimum it easily clears the margin with y i times w star transpose x i plus b star strictly greater than 1, making g i strictly negative. Applying KKT dual complementarity, alpha i star times g i equals 0, what value must that interior point's optimal Lagrange multiplier alpha i star take?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 26540
+  },
+  {
+    "id": "l06_55_only_boundary_points_survive",
+    "sub": "",
+    "tts": "Its optimal Lagrange multiplier alpha i star must equal 0 exactly. Because g i is strictly negative and cannot be zero, the only way for alpha i star times g i to vanish is for alpha i star to collapse to zero. Now flip that implication around and read it in reverse, watching the geometric soul of Support Vector Machines ignite. Any training example receiving a strictly positive multiplier alpha i star greater than 0 is mathematically forced to satisfy g i equals 0, meaning y i times w star transpose x i plus b star equals 1 on the nose. That point cannot hide inside — it sits dead on a dashed margin line.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26550
+  },
+  {
+    "id": "l06_56_support_vectors_revealed",
+    "sub": "",
+    "tts": "And right there, the name Support Vector Machine unveils its true origin. Out of hundreds or thousands of training examples, every interior point lying safely beyond the margin street drops to alpha i star equals 0 and bows silently out of the optimal solution. Only the sparse handful of closest points — just like the three examples, two positive and one negative, lying directly on the parallel dashed margin lines in the lecture notes — retain strictly positive multipliers and hold the separating hyperplane in place. Those boundary points are the support vectors. Delete every non-support vector from the dataset and retrain, and the optimal separating hyperplane does not shift by a single millimeter.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26560
+  },
+  {
+    "id": "l06_57_preview_w_as_linear_combination",
+    "sub": "",
+    "tts": "Apply KKT stationarity directly to the SVM generalized Lagrangian, Equation 6.9, which uses only alpha multipliers since every constraint is an inequality: L of w, b, and alpha equals one half norm of w squared minus the sum of alpha i times y i times w transpose x i plus b minus 1. Setting the gradient in w to zero gives Equation 6.10: optimal w star equals the sum over i of alpha i star y i x i. Differentiating in b yields Equation 6.11, the sum of alpha i star y i equals 0. Since almost every alpha i star vanishes, w star is purely a sparse linear combination of the support vectors.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 26570
+  },
+  {
+    "id": "l06_58_inner_product_gateway_to_kernels",
+    "sub": "",
+    "tts": "Now plug Equation 6.10 for w star straight into our test-time linear score w star transpose x plus b star, and watch the gateway to kernel methods open wide. Pulling the sum outside the dot product yields Equation 6.15: the sum over i of alpha i star y i times the inner product of x i with test point x, plus optimal intercept b star. To classify any fresh input x, we never need to build a giant weight vector w explicitly — we only compute inner products between x and the tiny handful of support vectors with non-zero alpha i star. Meanwhile, KKT dual complementarity also provides our exact stopping criterion for SMO.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26580
+  },
+  {
+    "id": "l06_59_lecture_six_grand_synthesis",
+    "sub": "",
+    "tts": "Step back to survey the complete arc we have built across two foundational paradigms. In the first half, we cured Naive Bayes's zero-over-zero breakdown with Laplace smoothing, upgraded from binary indicators to variable-length token counts in the Multinomial Event Model smoothed by vocabulary size V, and captured the engineering habit of building a quick baseline before error analysis. In the second half, we forged the geometric core of Support Vector Machines: switching to plus and minus 1 labels with separated w and b, catching the scaling cheat, deriving the scale-invariant geometric margin via perpendicular projection, locking gamma hat to 1 into a convex QP, and using duality and KKT complementarity to reveal support vectors.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26590
+  },
+  {
+    "id": "l06_60_bridge_to_kernels_and_soft_margin",
+    "sub": "",
+    "tts": "With the optimal margin classifier, our baby SVM, and its inner-product dual structure firmly in place, only one final leap remains to unlock the full power of Support Vector Machines. Next lecture, we replace every pairwise inner product between training example x i and test point x with a kernel function, letting our linear hyperplane carve richly nonlinear decision boundaries inside hundred-thousand-dimensional or even infinite-dimensional feature spaces without ever computing those high-dimensional coordinates explicitly. From there, we introduce regularization and slack variables to handle noisy, overlapping, linearly inseparable real-world datasets gracefully, and complete the entire Support Vector Machine story with the fast SMO coordinate-ascent optimization algorithm.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 26600
+  }
+]

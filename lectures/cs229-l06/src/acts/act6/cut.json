@@ -1,0 +1,665 @@
+{
+  "title": "朴素贝叶斯多项事件模型与支持向量机：间隔、最优间隔分类器与拉格朗日对偶",
+  "lecture": 6,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "cs229-l06-40m-act6",
+  "scenes": [
+    {
+      "id": "l06_51_kkt_five_conditions_overview",
+      "kind": "body",
+      "title": "KKT five conditions overview",
+      "apparatus": "kkt-rails",
+      "frames": 3512,
+      "stableFrames": [
+        2200,
+        3360
+      ],
+      "cues": {
+        "strongDuality": 42,
+        "kktIntro": 690,
+        "fiveGroup": 918,
+        "c1": 1086,
+        "focus": 1512,
+        "c3": 1962,
+        "c4": 2382,
+        "c5": 2772,
+        "iff": 3060,
+        "speechEnd": 3512
+      },
+      "beats": [
+        {
+          "cue": "strongDuality",
+          "word": "strong-duality",
+          "wordFrame": 42,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kktIntro",
+          "word": "Karush-Kuhn-Tucker",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fiveGroup",
+          "word": "6.3",
+          "wordFrame": 918,
+          "kind": "number"
+        },
+        {
+          "cue": "c1",
+          "word": "First",
+          "wordFrame": 1086,
+          "kind": "number"
+        },
+        {
+          "cue": "focus",
+          "word": "Second",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "c3",
+          "word": "Third",
+          "wordFrame": 1962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "c4",
+          "word": "Fourth",
+          "wordFrame": 2382,
+          "kind": "number"
+        },
+        {
+          "cue": "c5",
+          "word": "Fifth",
+          "wordFrame": 2772,
+          "kind": "number"
+        },
+        {
+          "cue": "iff",
+          "word": "Equally",
+          "wordFrame": 3060,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_52_3d_saddle_point_locking",
+      "kind": "body",
+      "title": "3D saddle point locking",
+      "apparatus": "3d-saddle",
+      "frames": 2773,
+      "stableFrames": [
+        1550,
+        2660
+      ],
+      "cues": {
+        "saddleIn": 96,
+        "primalSlice": 540,
+        "focus": 1206,
+        "strongTrigger": 1650,
+        "gapClose": 1758,
+        "lockStar": 2112,
+        "equilibrium": 2430,
+        "speechEnd": 2773
+      },
+      "beats": [
+        {
+          "cue": "saddleIn",
+          "word": "Lagrangian",
+          "wordFrame": 96,
+          "kind": "highlight"
+        },
+        {
+          "cue": "primalSlice",
+          "word": "primal",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "dual",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strongTrigger",
+          "word": "Under",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gapClose",
+          "word": "gap",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lockStar",
+          "word": "meet",
+          "wordFrame": 2112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equilibrium",
+          "word": "tangent",
+          "wordFrame": 2430,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_53_complementary_slackness_spotlight",
+      "kind": "body",
+      "title": "Complementary slackness spotlight",
+      "apparatus": "slackness-balance",
+      "frames": 2807,
+      "stableFrames": [
+        1550,
+        2700
+      ],
+      "cues": {
+        "eq65": 342,
+        "formula": 564,
+        "focus": 1116,
+        "eitherOr": 1776,
+        "caseA": 1950,
+        "caseB": 2286,
+        "speechEnd": 2807
+      },
+      "beats": [
+        {
+          "cue": "eq65",
+          "word": "Equation",
+          "wordFrame": 342,
+          "kind": "number"
+        },
+        {
+          "cue": "formula",
+          "word": "alpha",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Whenever",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eitherOr",
+          "word": "either-or",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caseA",
+          "word": "multiplier",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caseB",
+          "word": "strictly",
+          "wordFrame": 2286,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_54_complementary_slackness_question",
+      "kind": "question",
+      "title": "Complementary slackness question",
+      "apparatus": "margin-question",
+      "frames": 2774,
+      "stableFrames": [
+        1720,
+        2660
+      ],
+      "cues": {
+        "streetIn": 162,
+        "constraintEq": 648,
+        "focus": 1140,
+        "strictGt1": 1584,
+        "strictLt0": 1956,
+        "pausePrompt": 2112,
+        "askAlpha": 2430,
+        "speechEnd": 2774
+      },
+      "beats": [
+        {
+          "cue": "streetIn",
+          "word": "straight",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constraintEq",
+          "word": "g",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strictGt1",
+          "word": "margin",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strictLt0",
+          "word": "making",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pausePrompt",
+          "word": "Applying",
+          "wordFrame": 2112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "askAlpha",
+          "word": "what",
+          "wordFrame": 2430,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l06_55_only_boundary_points_survive",
+      "kind": "body",
+      "title": "Only boundary points survive",
+      "apparatus": "boundary-sweep",
+      "frames": 2427,
+      "stableFrames": [
+        820,
+        2320
+      ],
+      "cues": {
+        "answerZero": 120,
+        "sinceNeg": 378,
+        "focus": 876,
+        "posAlpha": 1392,
+        "forcesZero": 1686,
+        "exactOne": 1818,
+        "railSweep": 2118,
+        "speechEnd": 2427
+      },
+      "beats": [
+        {
+          "cue": "answerZero",
+          "word": "alpha",
+          "wordFrame": 120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sinceNeg",
+          "word": "strictly",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "flip",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posAlpha",
+          "word": "positive",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forcesZero",
+          "word": "satisfy",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exactOne",
+          "word": "y",
+          "wordFrame": 1818,
+          "kind": "number"
+        },
+        {
+          "cue": "railSweep",
+          "word": "nose",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_56_support_vectors_revealed",
+      "kind": "body",
+      "title": "Support vectors revealed in 3D",
+      "apparatus": "3d-support-vectors",
+      "frames": 2498,
+      "stableFrames": [
+        1550,
+        2400
+      ],
+      "cues": {
+        "stage3d": 12,
+        "dimCrowd": 450,
+        "focus": 948,
+        "svTitle": 1866,
+        "deleteTest": 1992,
+        "planeStill": 2244,
+        "speechEnd": 2498
+      },
+      "beats": [
+        {
+          "cue": "stage3d",
+          "word": "And",
+          "wordFrame": 12,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dimCrowd",
+          "word": "interior",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "sparse",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "svTitle",
+          "word": "boundary",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deleteTest",
+          "word": "Delete",
+          "wordFrame": 1992,
+          "kind": "highlight"
+        },
+        {
+          "cue": "planeStill",
+          "word": "optimal",
+          "wordFrame": 2244,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_57_preview_w_as_linear_combination",
+      "kind": "body",
+      "title": "Optimal w as linear combination of support vectors",
+      "apparatus": "vector-sum",
+      "frames": 2805,
+      "stableFrames": [
+        1760,
+        2700
+      ],
+      "cues": {
+        "lagrangian": 636,
+        "gradW": 1398,
+        "focus": 1644,
+        "gradB": 1950,
+        "svCombo": 2334,
+        "speechEnd": 2805
+      },
+      "beats": [
+        {
+          "cue": "lagrangian",
+          "word": "L",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradW",
+          "word": "gradient",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "w",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradB",
+          "word": "Differentiating",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "svCombo",
+          "word": "Since",
+          "wordFrame": 2334,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_58_inner_product_gateway_to_kernels",
+      "kind": "body",
+      "title": "Inner product gateway to kernels",
+      "apparatus": "kernel-gateway",
+      "frames": 2499,
+      "stableFrames": [
+        1350,
+        2400
+      ],
+      "cues": {
+        "subIn": 258,
+        "gateway": 510,
+        "rewrite": 774,
+        "focus": 1116,
+        "noHighDimW": 1470,
+        "smoHint": 2124,
+        "speechEnd": 2499
+      },
+      "beats": [
+        {
+          "cue": "subIn",
+          "word": "linear",
+          "wordFrame": 258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gateway",
+          "word": "gateway",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewrite",
+          "word": "yields",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "inner",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noHighDimW",
+          "word": "fresh",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smoHint",
+          "word": "Meanwhile",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_59_lecture_six_grand_synthesis",
+      "kind": "body",
+      "title": "Lecture 6 grand synthesis",
+      "apparatus": "constellation",
+      "frames": 2773,
+      "stableFrames": [
+        1360,
+        2680
+      ],
+      "cues": {
+        "overview": 114,
+        "leftLaplace": 468,
+        "leftMult": 810,
+        "focus": 1212,
+        "rightSVM": 1452,
+        "rightFunc": 1668,
+        "rightGeom": 2034,
+        "rightQP": 2238,
+        "rightDual": 2496,
+        "speechEnd": 2773
+      },
+      "beats": [
+        {
+          "cue": "overview",
+          "word": "arc",
+          "wordFrame": 114,
+          "kind": "number"
+        },
+        {
+          "cue": "leftLaplace",
+          "word": "zero-over-zero",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leftMult",
+          "word": "token",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "building",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rightSVM",
+          "word": "forged",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rightFunc",
+          "word": "plus",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rightGeom",
+          "word": "scale-invariant",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rightQP",
+          "word": "locking",
+          "wordFrame": 2238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rightDual",
+          "word": "using",
+          "wordFrame": 2496,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_60_bridge_to_kernels_and_soft_margin",
+      "kind": "body",
+      "title": "Bridge to kernels and soft margin",
+      "apparatus": "3d-kernel-lift",
+      "frames": 2773,
+      "stableFrames": [
+        1420,
+        2680
+      ],
+      "cues": {
+        "foundation": 168,
+        "lastPiece": 468,
+        "focus": 996,
+        "infDim": 1494,
+        "softMargin": 1938,
+        "smo": 2544,
+        "speechEnd": 2773
+      },
+      "beats": [
+        {
+          "cue": "foundation",
+          "word": "baby",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lastPiece",
+          "word": "leap",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "and",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infDim",
+          "word": "hundred-thousand-dimensional",
+          "wordFrame": 1494,
+          "kind": "number"
+        },
+        {
+          "cue": "softMargin",
+          "word": "introduce",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smo",
+          "word": "with",
+          "wordFrame": 2544,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}

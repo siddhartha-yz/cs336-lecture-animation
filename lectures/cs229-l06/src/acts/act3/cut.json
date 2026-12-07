@@ -1,0 +1,524 @@
+{
+  "title": "Naive Bayes Multinomial Event Model and Support Vector Machines: Margins, Optimal Margin Classifiers, and Lagrange Duality",
+  "lecture": 6,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l06-40m-act3",
+  "scenes": [
+    {
+      "id": "l06_21_logistic_confidence_intuition",
+      "kind": "body",
+      "title": "l06 21 logistic confidence intuition",
+      "apparatus": "sigmoid_confidence",
+      "frames": 2924,
+      "stableFrames": [
+        1338,
+        2708
+      ],
+      "cues": {
+        "sigmoid": 720,
+        "thresh": 1050,
+        "posSlide": 1614,
+        "posFar": 1956,
+        "negSlide": 2544,
+        "speechEnd": 2924
+      },
+      "beats": [
+        {
+          "cue": "sigmoid",
+          "word": "g",
+          "wordFrame": 720,
+          "kind": "reveal"
+        },
+        {
+          "cue": "thresh",
+          "word": "1",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posSlide",
+          "word": "y",
+          "wordFrame": 1614,
+          "kind": "reveal"
+        },
+        {
+          "cue": "posFar",
+          "word": "transpose",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negSlide",
+          "word": "want",
+          "wordFrame": 2544,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_22_green_vs_red_boundary",
+      "kind": "body",
+      "title": "l06 22 green vs red boundary",
+      "apparatus": "margin_comparison",
+      "frames": 2561,
+      "stableFrames": [
+        1090,
+        2380
+      ],
+      "cues": {
+        "points": 378,
+        "bothLines": 582,
+        "pointsABC": 1278,
+        "wobbleC": 1764,
+        "greenMargin": 2262,
+        "speechEnd": 2561
+      },
+      "beats": [
+        {
+          "cue": "points",
+          "word": "crosses",
+          "wordFrame": 378,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bothLines",
+          "word": "Compare",
+          "wordFrame": 582,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pointsABC",
+          "word": "A",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wobbleC",
+          "word": "C",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "greenMargin",
+          "word": "green",
+          "wordFrame": 2262,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_23_svm_3d_hyperplane_stage",
+      "kind": "body",
+      "title": "l06 23 svm 3d hyperplane stage",
+      "apparatus": "hyperplane_3d_street",
+      "frames": 2657,
+      "stableFrames": [
+        1012,
+        2495
+      ],
+      "cues": {
+        "clouds": 936,
+        "plane": 1272,
+        "pushOut": 1434,
+        "optimize": 2376,
+        "speechEnd": 2657
+      },
+      "beats": [
+        {
+          "cue": "clouds",
+          "word": "Positive",
+          "wordFrame": 936,
+          "kind": "reveal"
+        },
+        {
+          "cue": "plane",
+          "word": "cleanly",
+          "wordFrame": 1272,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pushOut",
+          "word": "push",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "word": "rotates",
+          "wordFrame": 2376,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_24_svm_label_switch_minus_plus_one",
+      "kind": "body",
+      "title": "l06 24 svm label switch minus plus one",
+      "apparatus": "label_and_step",
+      "frames": 2586,
+      "stableFrames": [
+        1137,
+        2385
+      ],
+      "cues": {
+        "labelSwitch": 966,
+        "labelFormula": 1050,
+        "stepFunc": 1242,
+        "posCase": 1590,
+        "negCase": 1782,
+        "direct": 2292,
+        "speechEnd": 2586
+      },
+      "beats": [
+        {
+          "cue": "labelSwitch",
+          "word": "switch",
+          "wordFrame": 966,
+          "kind": "reveal"
+        },
+        {
+          "cue": "labelFormula",
+          "word": "y",
+          "wordFrame": 1050,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stepFunc",
+          "word": "we",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posCase",
+          "word": "whenever",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negCase",
+          "word": "negative",
+          "wordFrame": 1782,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "directly",
+          "wordFrame": 2292,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_25_separating_w_and_b",
+      "kind": "body",
+      "title": "l06 25 separating w and b",
+      "apparatus": "vector_decouple",
+      "frames": 2559,
+      "stableFrames": [
+        1484,
+        2238
+      ],
+      "cues": {
+        "oldVec": 318,
+        "dropX0": 1146,
+        "extractB": 1350,
+        "packW": 1578,
+        "finalHyp": 1986,
+        "speechEnd": 2559
+      },
+      "beats": [
+        {
+          "cue": "oldVec",
+          "word": "Previously",
+          "wordFrame": 318,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dropX0",
+          "word": "drop",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extractB",
+          "word": "extract",
+          "wordFrame": 1350,
+          "kind": "reveal"
+        },
+        {
+          "cue": "packW",
+          "word": "gather",
+          "wordFrame": 1578,
+          "kind": "reveal"
+        },
+        {
+          "cue": "finalHyp",
+          "word": "h",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_26_sign_multiplication_unifies",
+      "kind": "body",
+      "title": "l06 26 sign multiplication unifies",
+      "apparatus": "sign_convergence",
+      "frames": 2439,
+      "stableFrames": [
+        1680,
+        2360
+      ],
+      "cues": {
+        "posBranch": 540,
+        "negBranch": 1062,
+        "multiply": 1512,
+        "unify": 1950,
+        "correct": 2268,
+        "speechEnd": 2439
+      },
+      "beats": [
+        {
+          "cue": "posBranch",
+          "word": "cases",
+          "wordFrame": 540,
+          "kind": "reveal"
+        },
+        {
+          "cue": "negBranch",
+          "word": "y",
+          "wordFrame": 1062,
+          "kind": "reveal"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiply",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unify",
+          "word": "merge",
+          "wordFrame": 1950,
+          "kind": "reveal"
+        },
+        {
+          "cue": "correct",
+          "word": "greater",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_27_functional_margin_definition",
+      "kind": "body",
+      "title": "l06 27 functional margin definition",
+      "apparatus": "paper_functional_margin",
+      "frames": 2512,
+      "stableFrames": [
+        1360,
+        2335
+      ],
+      "cues": {
+        "singleDef": 702,
+        "meaning": 1272,
+        "datasetDef": 1644,
+        "minFormula": 2052,
+        "speechEnd": 2512
+      },
+      "beats": [
+        {
+          "cue": "singleDef",
+          "word": "define",
+          "wordFrame": 702,
+          "kind": "reveal"
+        },
+        {
+          "cue": "meaning",
+          "word": "gamma",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "datasetDef",
+          "word": "Next",
+          "wordFrame": 1644,
+          "kind": "reveal"
+        },
+        {
+          "cue": "minFormula",
+          "word": "gamma",
+          "wordFrame": 2052,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_28_worst_case_bottleneck_visual",
+      "kind": "body",
+      "title": "l06 28 worst case bottleneck visual",
+      "apparatus": "bottleneck_bars",
+      "frames": 2235,
+      "stableFrames": [
+        778,
+        2046
+      ],
+      "cues": {
+        "bars": 150,
+        "scan": 894,
+        "lockMin": 1458,
+        "liftFloor": 1752,
+        "speechEnd": 2235
+      },
+      "beats": [
+        {
+          "cue": "bars",
+          "word": "minimum",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scan",
+          "word": "vulnerable",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lockMin",
+          "word": "tightest",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "liftFloor",
+          "word": "Lifting",
+          "wordFrame": 1752,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_29_functional_margin_cheat_question",
+      "kind": "question",
+      "title": "l06 29 functional margin cheat question",
+      "apparatus": "scaling_cheat_question",
+      "frames": 2491,
+      "stableFrames": [
+        870,
+        2287
+      ],
+      "cues": {
+        "hypShow": 354,
+        "scale2x": 1110,
+        "scale10x": 1272,
+        "inflate": 1716,
+        "question": 2160,
+        "speechEnd": 2491
+      },
+      "beats": [
+        {
+          "cue": "hypShow",
+          "word": "h",
+          "wordFrame": 354,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scale2x",
+          "word": "2",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale10x",
+          "word": "10",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inflate",
+          "word": "inflates",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "what",
+          "wordFrame": 2160,
+          "kind": "reveal"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l06_30_scaling_invariance_and_norm_clue",
+      "kind": "body",
+      "title": "l06 30 scaling invariance and norm clue",
+      "apparatus": "unit_norm_pullback",
+      "frames": 2306,
+      "stableFrames": [
+        683,
+        2127
+      ],
+      "cues": {
+        "scales": 198,
+        "normConstraint": 888,
+        "normalize": 1116,
+        "lockCheat": 1566,
+        "euclidClue": 1980,
+        "speechEnd": 2306
+      },
+      "beats": [
+        {
+          "cue": "scales",
+          "word": "w",
+          "wordFrame": 198,
+          "kind": "reveal"
+        },
+        {
+          "cue": "normConstraint",
+          "word": "Imposing",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "equivalently",
+          "wordFrame": 1116,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lockCheat",
+          "word": "length",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "euclidClue",
+          "word": "geometric",
+          "wordFrame": 1980,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

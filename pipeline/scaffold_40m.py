@@ -839,6 +839,21 @@ def _copy_and_parameterize_template(
             )
         elif p.name == "render-40m-act.mjs":
             patched = patched.replace("actNo<=7", f"actNo<={total_acts}").replace("<1..7>", f"<1..{total_acts}>")
+            if "ANIM_BURN_SUBTITLES" not in patched:
+                if re.search(r"const\s+skipCheck\s*=", patched):
+                    patched = re.sub(
+                        r"(const\s+skipCheck\s*=[^\n]*\n)",
+                        r"\1const showCaps=process.env.ANIM_BURN_SUBTITLES!=='0';\n",
+                        patched,
+                        count=1,
+                    )
+                    patched = re.sub(r"\bshowCaps\s*:\s*true\b", "showCaps", patched)
+                else:
+                    patched = re.sub(
+                        r"\bshowCaps\s*:\s*true\b",
+                        "showCaps:process.env.ANIM_BURN_SUBTITLES!=='0'",
+                        patched,
+                    )
         elif p.name == "check-hard-cuts.ts":
             patched = patched.replace(
                 "assert.equal(Object.keys(table).length,12);",

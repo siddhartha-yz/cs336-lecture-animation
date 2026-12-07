@@ -1,0 +1,537 @@
+{
+  "title": "Naive Bayes Multinomial Event Model and Support Vector Machines",
+  "lecture": 6,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l06-40m-act1",
+  "scenes": [
+    {
+      "id": "l06_01_lecture_roadmap",
+      "kind": "body",
+      "title": "Lecture 6 Roadmap",
+      "apparatus": "triptych-3d",
+      "frames": 2724,
+      "stableFrames": [
+        1540,
+        2600
+      ],
+      "cues": {
+        "laplace": 936,
+        "multinomial": 1380,
+        "svm": 1770,
+        "margin": 1968,
+        "duality": 2388,
+        "speechEnd": 2724
+      },
+      "beats": [
+        {
+          "cue": "laplace",
+          "word": "Laplace",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multinomial",
+          "word": "multinomial",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "svm",
+          "word": "Support",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "margin",
+          "word": "geometric",
+          "wordFrame": 1968,
+          "kind": "highlight"
+        },
+        {
+          "cue": "duality",
+          "word": "Lagrange",
+          "wordFrame": 2388,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_02_bernoulli_nb_recap",
+      "kind": "body",
+      "title": "Bernoulli Naive Bayes Recap",
+      "apparatus": "sparse-vector-bayes",
+      "frames": 2566,
+      "stableFrames": [
+        1780,
+        2515
+      ],
+      "cues": {
+        "dict": 438,
+        "binary": 576,
+        "indep": 1632,
+        "params": 1992,
+        "bayes": 2442,
+        "speechEnd": 2566
+      },
+      "beats": [
+        {
+          "cue": "dict",
+          "word": "10",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binary",
+          "word": "binary",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "indep",
+          "word": "factors",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "class",
+          "wordFrame": 1992,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bayes",
+          "word": "combined",
+          "wordFrame": 2442,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_03_unseen_word_zero_over_zero",
+      "kind": "body",
+      "title": "Unseen Word Zero Over Zero",
+      "apparatus": "product-collapse",
+      "frames": 2649,
+      "stableFrames": [
+        1820,
+        2560
+      ],
+      "cues": {
+        "nips": 684,
+        "idx6017": 1110,
+        "zeroHit": 1656,
+        "collapse": 2256,
+        "crash": 2460,
+        "speechEnd": 2649
+      },
+      "beats": [
+        {
+          "cue": "nips",
+          "word": "NIPS",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idx6017",
+          "word": "6",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroHit",
+          "word": "counts",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "that",
+          "wordFrame": 2256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crash",
+          "word": "Bayes",
+          "wordFrame": 2460,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_04_stanford_football_laplace",
+      "kind": "body",
+      "title": "Stanford Football and Laplace Smoothing",
+      "apparatus": "football-laplace-gauge",
+      "frames": 2604,
+      "stableFrames": [
+        1540,
+        2440
+      ],
+      "cues": {
+        "wake": 930,
+        "mleZero": 1428,
+        "laplace": 1662,
+        "oneSixth": 2058,
+        "sunrise": 2172,
+        "speechEnd": 2604
+      },
+      "beats": [
+        {
+          "cue": "wake",
+          "word": "Wake",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mleZero",
+          "word": "Maximum",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "laplace",
+          "word": "Laplace",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneSixth",
+          "word": "for",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sunrise",
+          "word": "Laplace's",
+          "wordFrame": 2172,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_05_laplace_general_and_nb",
+      "kind": "body",
+      "title": "General Laplace Smoothing and Binary NB",
+      "apparatus": "archival-paper-plate",
+      "frames": 2488,
+      "stableFrames": [
+        1480,
+        2380
+      ],
+      "cues": {
+        "kWay": 180,
+        "addOneK": 882,
+        "sumOne": 1290,
+        "nbTwo": 1866,
+        "elimZero": 2154,
+        "priorNote": 2280,
+        "speechEnd": 2488
+      },
+      "beats": [
+        {
+          "cue": "kWay",
+          "word": "z",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "addOneK",
+          "word": "smoothing",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sumOne",
+          "word": "over",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nbTwo",
+          "word": "binary",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elimZero",
+          "word": "banishes",
+          "wordFrame": 2154,
+          "kind": "highlight"
+        },
+        {
+          "cue": "priorNote",
+          "word": "smoothing",
+          "wordFrame": 2280,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_06_discretizing_continuous_features",
+      "kind": "body",
+      "title": "Discretizing Continuous Features",
+      "apparatus": "continuous-buckets",
+      "frames": 2549,
+      "stableFrames": [
+        1520,
+        2400
+      ],
+      "cues": {
+        "multinomial": 420,
+        "housing": 768,
+        "buckets": 1098,
+        "sample890": 1722,
+        "tenBuckets": 2058,
+        "speechEnd": 2549
+      },
+      "beats": [
+        {
+          "cue": "multinomial",
+          "word": "multinomial",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "housing",
+          "word": "housing",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buckets",
+          "word": "slice",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample890",
+          "word": "890-square-foot",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tenBuckets",
+          "word": "10",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_07_bernoulli_loses_word_counts",
+      "kind": "body",
+      "title": "Bernoulli Loses Word Counts",
+      "apparatus": "binary-cap-ricochet",
+      "frames": 2719,
+      "stableFrames": [
+        1660,
+        2560
+      ],
+      "cues": {
+        "email": 522,
+        "dictMap": 960,
+        "fillVec": 1416,
+        "bounce": 1980,
+        "lengthFlat": 2400,
+        "speechEnd": 2719
+      },
+      "beats": [
+        {
+          "cue": "email",
+          "word": "Drugs",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dictMap",
+          "word": "a",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fillVec",
+          "word": "places",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bounce",
+          "word": "twice",
+          "wordFrame": 1980,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lengthFlat",
+          "word": "five-word",
+          "wordFrame": 2400,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_08_multinomial_event_representation",
+      "kind": "body",
+      "title": "Multinomial Event Representation",
+      "apparatus": "variable-index-sequence",
+      "frames": 2450,
+      "stableFrames": [
+        1480,
+        2280
+      ],
+      "cues": {
+        "oldFade": 432,
+        "seq": 654,
+        "varLen": 1254,
+        "domain": 1578,
+        "mccallum": 1968,
+        "speechEnd": 2450
+      },
+      "beats": [
+        {
+          "cue": "oldFade",
+          "word": "sparse",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seq",
+          "word": "becomes",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "varLen",
+          "word": "variable-length",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domain",
+          "word": "x",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mccallum",
+          "word": "Andrew",
+          "wordFrame": 1968,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_09_cosmetically_same_different_meaning",
+      "kind": "body",
+      "title": "Cosmetically Same, Different Meaning",
+      "apparatus": "coins-vs-3d-die",
+      "frames": 2596,
+      "stableFrames": [
+        1520,
+        2460
+      ],
+      "cues": {
+        "sameForm": 468,
+        "coins": 1272,
+        "dice": 1908,
+        "diffLimit": 2232,
+        "speechEnd": 2596
+      },
+      "beats": [
+        {
+          "cue": "sameForm",
+          "word": "p",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coins",
+          "word": "Multivariate",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dice",
+          "word": "Multinomial",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffLimit",
+          "word": "V-sided",
+          "wordFrame": 2232,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_10_position_invariance_and_params",
+      "kind": "body",
+      "title": "Position Invariance and Shared Parameters",
+      "apparatus": "shared-parameter-hub",
+      "frames": 2352,
+      "stableFrames": [
+        1100,
+        2220
+      ],
+      "cues": {
+        "prior": 312,
+        "cond": 588,
+        "positions": 1362,
+        "noSubJ": 1890,
+        "plugBack": 2070,
+        "speechEnd": 2352
+      },
+      "beats": [
+        {
+          "cue": "prior",
+          "word": "phi",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cond",
+          "word": "phi",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positions",
+          "word": "j-th",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noSubJ",
+          "word": "position",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plugBack",
+          "word": "every",
+          "wordFrame": 2070,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

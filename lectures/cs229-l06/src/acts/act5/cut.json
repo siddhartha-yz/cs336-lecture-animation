@@ -1,0 +1,607 @@
+{
+  "title": "朴素贝叶斯多项事件模型与支持向量机：间隔、最优间隔分类器与拉格朗日对偶",
+  "lecture": 6,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l06-40m-act5",
+  "scenes": [
+    {
+      "id": "l06_41_equality_lagrange_multipliers",
+      "kind": "body",
+      "title": "l06 41 equality lagrange multipliers",
+      "apparatus": "contour-tangent",
+      "frames": 2590,
+      "stableFrames": [
+        1564,
+        2500
+      ],
+      "cues": {
+        "minObj": 528,
+        "eqCurve": 768,
+        "focus": 942,
+        "lagrange": 1260,
+        "partial": 1938,
+        "tangent": 2298,
+        "speechEnd": 2590
+      },
+      "beats": [
+        {
+          "cue": "minObj",
+          "word": "objective",
+          "wordFrame": 528,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eqCurve",
+          "word": "h",
+          "wordFrame": 768,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lagrange",
+          "word": "beta",
+          "wordFrame": 1260,
+          "kind": "reveal"
+        },
+        {
+          "cue": "partial",
+          "word": "partial",
+          "wordFrame": 1938,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tangent",
+          "word": "pinpointing",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_42_general_primal_problem",
+      "kind": "body",
+      "title": "l06 42 general primal problem",
+      "apparatus": "primal-align",
+      "frames": 2558,
+      "stableFrames": [
+        1520,
+        2415
+      ],
+      "cues": {
+        "ineqIntro": 252,
+        "primalForm": 774,
+        "focus": 1158,
+        "hiCue": 1404,
+        "svmStart": 1626,
+        "svmShift": 1800,
+        "speechEnd": 2558
+      },
+      "beats": [
+        {
+          "cue": "ineqIntro",
+          "word": "margin",
+          "wordFrame": 252,
+          "kind": "reveal"
+        },
+        {
+          "cue": "primalForm",
+          "word": "primal",
+          "wordFrame": 774,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "g",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hiCue",
+          "word": "h",
+          "wordFrame": 1404,
+          "kind": "reveal"
+        },
+        {
+          "cue": "svmStart",
+          "word": "SVM",
+          "wordFrame": 1626,
+          "kind": "reveal"
+        },
+        {
+          "cue": "svmShift",
+          "word": "Shifting",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_43_generalized_lagrangian",
+      "kind": "body",
+      "title": "l06 43 generalized lagrangian",
+      "apparatus": "lagrangian-axes",
+      "frames": 2453,
+      "stableFrames": [
+        1280,
+        2360
+      ],
+      "cues": {
+        "defL": 456,
+        "termG": 954,
+        "termH": 1152,
+        "focus": 1524,
+        "betaAxis": 1662,
+        "alphaAxis": 1968,
+        "magic": 2244,
+        "speechEnd": 2453
+      },
+      "beats": [
+        {
+          "cue": "defL",
+          "word": "generalized",
+          "wordFrame": 456,
+          "kind": "reveal"
+        },
+        {
+          "cue": "termG",
+          "word": "alpha",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termH",
+          "word": "beta",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "asymmetry",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "betaAxis",
+          "word": "beta",
+          "wordFrame": 1662,
+          "kind": "reveal"
+        },
+        {
+          "cue": "alphaAxis",
+          "word": "alpha",
+          "wordFrame": 1968,
+          "kind": "reveal"
+        },
+        {
+          "cue": "magic",
+          "word": "powering",
+          "wordFrame": 2244,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_44_primal_barrier_theta_p",
+      "kind": "body",
+      "title": "l06 44 primal barrier theta p",
+      "apparatus": "barrier-plot",
+      "frames": 2768,
+      "stableFrames": [
+        1092,
+        2621
+      ],
+      "cues": {
+        "defThetaP": 270,
+        "fixW": 552,
+        "focus": 1248,
+        "alphaShoot": 1776,
+        "violateH": 2166,
+        "speechEnd": 2768
+      },
+      "beats": [
+        {
+          "cue": "defThetaP",
+          "word": "theta",
+          "wordFrame": 270,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fixW",
+          "word": "hold",
+          "wordFrame": 552,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "If",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alphaShoot",
+          "word": "alpha",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "violateH",
+          "word": "h",
+          "wordFrame": 2166,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_45_feasible_collapse_to_fw",
+      "kind": "body",
+      "title": "l06 45 feasible collapse to fw",
+      "apparatus": "feasible-barrier",
+      "frames": 2536,
+      "stableFrames": [
+        1420,
+        2380
+      ],
+      "cues": {
+        "feasibleBack": 150,
+        "hZero": 384,
+        "gNeg": 822,
+        "focus": 1200,
+        "maxZero": 1692,
+        "piecewise": 2069,
+        "speechEnd": 2536
+      },
+      "beats": [
+        {
+          "cue": "feasibleBack",
+          "word": "w",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "hZero",
+          "word": "h",
+          "wordFrame": 384,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gNeg",
+          "word": "g",
+          "wordFrame": 822,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "alpha",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maxZero",
+          "word": "highest",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "piecewise",
+          "word": "collapsing",
+          "wordFrame": 2069,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_46_primal_min_max_equivalence",
+      "kind": "body",
+      "title": "l06 46 primal min max equivalence",
+      "apparatus": "minmax-game",
+      "frames": 2737,
+      "stableFrames": [
+        1720,
+        2581
+      ],
+      "cues": {
+        "barrierRecap": 246,
+        "equiv": 546,
+        "minThetaP": 1494,
+        "focus": 1494,
+        "feasibleMin": 1878,
+        "game": 2364,
+        "speechEnd": 2737
+      },
+      "beats": [
+        {
+          "cue": "barrierRecap",
+          "word": "Consider",
+          "wordFrame": 246,
+          "kind": "reveal"
+        },
+        {
+          "cue": "equiv",
+          "word": "nested",
+          "wordFrame": 546,
+          "kind": "reveal"
+        },
+        {
+          "cue": "minThetaP",
+          "word": "theta",
+          "wordFrame": 1494,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feasibleMin",
+          "word": "same",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "game",
+          "word": "two-player",
+          "wordFrame": 2364,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_47_flip_to_dual_problem",
+      "kind": "body",
+      "title": "l06 47 flip to dual problem",
+      "apparatus": "dual-envelope",
+      "frames": 2666,
+      "stableFrames": [
+        1532,
+        2540
+      ],
+      "cues": {
+        "flip": 210,
+        "defThetaD": 468,
+        "focus": 1212,
+        "outerMax": 1794,
+        "dualOpt": 2160,
+        "speechEnd": 2666
+      },
+      "beats": [
+        {
+          "cue": "flip",
+          "word": "flip",
+          "wordFrame": 210,
+          "kind": "reveal"
+        },
+        {
+          "cue": "defThetaD",
+          "word": "theta",
+          "wordFrame": 468,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outerMax",
+          "word": "maximization",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dualOpt",
+          "word": "over",
+          "wordFrame": 2160,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_48_3d_saddle_weak_duality",
+      "kind": "body",
+      "title": "l06 48 3d saddle weak duality",
+      "apparatus": "saddle-3d",
+      "frames": 2518,
+      "stableFrames": [
+        1379,
+        2352
+      ],
+      "cues": {
+        "saddleIntro": 156,
+        "valleyW": 414,
+        "archAlpha": 576,
+        "focus": 1218,
+        "primalFirst": 1626,
+        "weakDuality": 1980,
+        "speechEnd": 2518
+      },
+      "beats": [
+        {
+          "cue": "saddleIntro",
+          "word": "in",
+          "wordFrame": 156,
+          "kind": "reveal"
+        },
+        {
+          "cue": "valleyW",
+          "word": "valley",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "archAlpha",
+          "word": "ridge",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "dual",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "primalFirst",
+          "word": "primal",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weakDuality",
+          "word": "max-min",
+          "wordFrame": 1980,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_49_primal_dual_minimax_inequality",
+      "kind": "body",
+      "title": "l06 49 primal dual minimax inequality",
+      "apparatus": "paper-slater",
+      "frames": 2735,
+      "stableFrames": [
+        1636,
+        2536
+      ],
+      "cues": {
+        "strongIntro": 222,
+        "slaterHeader": 690,
+        "cond1": 978,
+        "focus": 1236,
+        "cond2": 1422,
+        "cond3": 1854,
+        "conclusion": 2220,
+        "speechEnd": 2735
+      },
+      "beats": [
+        {
+          "cue": "strongIntro",
+          "word": "strong",
+          "wordFrame": 222,
+          "kind": "reveal"
+        },
+        {
+          "cue": "slaterHeader",
+          "word": "6.5",
+          "wordFrame": 690,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cond1",
+          "word": "f",
+          "wordFrame": 978,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "semidefinite",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cond2",
+          "word": "every",
+          "wordFrame": 1422,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cond3",
+          "word": "Third",
+          "wordFrame": 1854,
+          "kind": "reveal"
+        },
+        {
+          "cue": "conclusion",
+          "word": "Then",
+          "wordFrame": 2220,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l06_50_svm_satisfies_slater",
+      "kind": "body",
+      "title": "l06 50 svm satisfies slater",
+      "apparatus": "slater-rails",
+      "frames": 2861,
+      "stableFrames": [
+        1630,
+        2753
+      ],
+      "cues": {
+        "checkIntro": 240,
+        "rail1": 390,
+        "rail2": 966,
+        "focus": 1326,
+        "rail3": 1782,
+        "sealed": 2610,
+        "speechEnd": 2861
+      },
+      "beats": [
+        {
+          "cue": "checkIntro",
+          "word": "on",
+          "wordFrame": 240,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rail1",
+          "word": "one",
+          "wordFrame": 390,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rail2",
+          "word": "g",
+          "wordFrame": 966,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "affine",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rail3",
+          "word": "take",
+          "wordFrame": 1782,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sealed",
+          "word": "Strong",
+          "wordFrame": 2610,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

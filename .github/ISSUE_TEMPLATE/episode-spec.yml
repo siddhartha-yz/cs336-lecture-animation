@@ -1,19 +1,20 @@
-name: "Episode Spec（Gemini → Codex 派单）"
-description: "由 Gemini Agent 定源、配音并锁稿后，向本地 Codex CLI 派发 Remotion 实现任务"
-title: "[Episode] L01 - "
-labels: ["stage:ready-for-codex", "owner:codex", "type:episode"]
+name: "Episode Spec（v6 One-Pass Gold · 原生多 Agent / Swarm 制作单）"
+description: "由主控导演 Agent 完成一手真源定稿、TTS 与声码器崩坏质检后，启动原生多 Agent / Swarm 分幕精炼 Cinema 实现"
+title: "[Episode] cs229-l01 - "
+labels: ["stage:ready-for-dev", "type:episode"]
 body:
   - type: markdown
     attributes:
       value: |
-        本单由 **Gemini Agent** 在完成真实课堂原录精编与 Gemini TTS 定轨后创建。
-        本地 **ChatGPT / Codex CLI** 认领后请先将标签切为 `stage:in-progress`，并严格遵循根目录 `AGENTS.md`。
+        本单遵循 **v6 One-Pass Gold** 规范（已永久退役旧 Codex 派单流程）。
+        由主控导演 Agent 在完成一手原录（`yt-dlp`）+ 官方讲义精编（**LLM 不参与文字创作**）、Gemini TTS 整幕定轨与 `[TTS-GLITCH-SILENCE]` 质检后创建。
+        原生多 Agent / Swarm 认领后请将标签切为 `stage:in-progress`，并在独立 worktree 内严格遵循根目录 `AGENTS.md` 与 `VISUAL_CONSTITUTION_v3.md`。
   - type: input
     id: episode_id
     attributes:
-      label: "讲次 ID"
-      description: "如 l01、l02、l15-lower"
-      placeholder: "l01"
+      label: "讲次 Slug"
+      description: "如 cs229-l01、cs229-l02、cs229-d01、minimax-m4-p2、phys101-l01"
+      placeholder: "cs229-l02"
     validations:
       required: true
   - type: dropdown
@@ -21,50 +22,61 @@ body:
     attributes:
       label: "本轮实现范围"
       options:
-        - "Act k/7 分幕实现（40–48m 全集并行分片）"
-        - "Pilot 首幕样片（前 1.5–2.5 分钟，先过审风格与节奏）"
-        - "整片实现 / 全幕总装"
-        - "局部扩写 / 续段实现"
+        - "Pilot 样板幕定调（确立本集 kit.ts 与 3B1B Cinema v3 质感基准）"
+        - "Act k/K 分幕并行实现（Swarm 独立 worktree 分片）"
+        - "整集总装、零 Swap 出片与一次过审五步签核"
+        - "局部精修 / 增量重渲"
+    validations:
+      required: true
+  - type: dropdown
+    id: voice_profile
+    attributes:
+      label: "锁定语音配置"
+      options:
+        - "CS229 中文教授音色 Vertex AI (global) Algieba (gemini-3.8-flash-tts / gemini:Algieba，零连字符清洗)"
+        - "英文原声默认 Orus (gemini-3.8-flash-tts，145-170 wpm)"
+        - "其他课程自定义 speaker_persona"
     validations:
       required: true
   - type: input
     id: intake_ref
     attributes:
-      label: "已锁定的 Intake 目录与 Commit"
-      description: "标明 intake/<id>/ 路径与锁稿提交 SHA（Codex 严禁修改该目录）"
-      placeholder: "intake/l01/ @ <commit-sha>"
+      label: "已锁定的 Intake 目录与 Commit（一手真源）"
+      description: "标明 intake/<slug>/ 路径、一手原录/讲义出处与锁稿 Commit SHA（动画实现 Agent 严禁修改该目录）"
+      placeholder: "intake/cs229-l02/ @ <commit-sha> (local/transcripts/cs229-l02 + main_notes.pdf Ch.1)"
     validations:
       required: true
   - type: input
     id: local_voice_path
     attributes:
-      label: "本机已锁定的 Gemini TTS 音轨与帧表路径（不进 Git）"
-      description: "由 pipeline/gemini_tts.py 或 pipeline/ingest_web_tts.py 生成的目录及 voice-manifest.json"
-      placeholder: "local/voice/l01/voice-manifest.json"
+      label: "本机已锁定的 TTS 音轨与 0.05s 词钟路径（不进 Git）"
+      description: "已通过 act_audio.py verify-boundaries --verify-stt 与 cloud_align.py --mode stt 的清单路径"
+      placeholder: "local/voice/cs229-l02/voice-manifest.json"
     validations:
       required: true
   - type: textarea
     id: visual_plan
     attributes:
-      label: "核心视觉装置与约束"
-      description: "概括本轮关键物件、运动变量、不可变参考系，以及对 VISUAL_CONSTITUTION_v2.md 的重点要求"
+      label: "精炼 3B1B Cinema 核心数学舞台与视觉约束"
+      description: "列出本轮标志性 3D 数学舞台（cinema3d.ts）、关键方程与 VISUAL_CONSTITUTION_v3.md 重点约束"
       placeholder: |
-        - 核心装置：...
-        - 必须避免：标题卡填画面、硬编码时长、未核实数值
+        - 核心 3D / 2D 数学舞台：...
+        - 必须保持：55%–70% 纯黑呼吸留白、gradRect 平滑渐变、焦点克制 glow、单条 g.tex 分色书写
+        - 零容忍 Hard Bans：0 PPT 标题/角标、0 顶部横幅、0 g.glass()、0 灰线占位框、0 横拼 g.tex、0 公式重叠、0 标签裁边（>=40px 边距）、0 字幕区侵入
     validations:
       required: true
   - type: checkboxes
     id: acceptance
     attributes:
-      label: "验收清单（Codex 提交 PR 前必须逐项确认）"
+      label: "v6 One-Pass Gold 验收清单（提交 OPEN PR 前逐项确认）"
       options:
-        - label: "仅修改 lectures/<id>/（及本单明确授权的分片目录），未改动 intake/<id>/ 或已锁定音频"
+        - label: "仅在独立 worktree 修改授权目录 lectures/<slug>/，未改动 intake/<slug>/、主检出目录或其他 OPEN PR"
           required: true
-        - label: "所有镜头帧数、提问后 180f 思考窗与切点严格由 voice-manifest.json / 60fps 整数帧表驱动"
+        - label: "所有镜头帧数、提问后 180f 思考窗与逐词节拍严格由 voice-manifest.json 与 word-timings.json 驱动（零本地 Whisper）"
           required: true
-        - label: "已通过 python3 pipeline/lecture.py check <id>、python3 pipeline/check_palette.py lectures/<id>、python3 pipeline/check_guardrails.py lectures/<id>、python3 -m unittest discover -s pipeline/tests 与 npm run typecheck / lint:visuals / check:frames"
+        - label: "已通过 lecture.py check、act_audio.py verify-boundaries --verify-stt（0 [TTS-GLITCH-SILENCE]）、check_palette.py、check_guardrails.py --strict-sub-coverage --strict-gold、unittest、rebuild-font.py、typecheck 与 check:frames"
           required: true
-        - label: "确认遵循防复发红线：使用 hard-cuts.ts 相邻帧真硬切检测（无 24px 网格桶 / 0.45 阈值误判）、平滑位移/扫描未用 Math.round/Math.floor 跳格、末条字幕无早退尾空窗（<= 60f）"
+        - label: "严格零违规 VISUAL_CONSTITUTION_v3.md 十二条 Hard Bans，且完整保留 3D 舞台 / 渐变 / 克制柔光 / 流带质感"
           required: true
-        - label: "沙箱内已完成关键帧 still 抽检，退出沙箱后由宿主机 pipeline/render_host.py 产出 local/renders/<id>/ 审片母片"
+        - label: "已完成零 Swap 低负载原生出片（--engine native --low-priority --native-workers 3 --no-subtitles）、Vertex 外挂字幕（--workers 3、0 覆盖断档、1s mov_text）与五步 One-Pass Signoff（ffprobe + 1080p PNG 目视 + 实耳抽听），PR 保持 OPEN 等用户确认"
           required: true
