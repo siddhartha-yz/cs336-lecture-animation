@@ -1,0 +1,257 @@
+{
+  "title": "Unsupervised Learning II: EM Algorithm, ELBO / VAE & Principal Components Analysis",
+  "lecture": 11,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l11-40m-act1",
+  "scenes": [
+    {
+      "id": "s01_unsupervised_roadmap",
+      "kind": "body",
+      "title": "s01 unsupervised roadmap",
+      "apparatus": "lanes",
+      "frames": 2827,
+      "stableFrames": [
+        1318,
+        2403
+      ],
+      "cues": {
+        "focus": 1278,
+        "speechEnd": 2827
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "uncover",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s02_photon_plate_recap",
+      "kind": "body",
+      "title": "s02 photon plate recap",
+      "apparatus": "lanes",
+      "frames": 2343,
+      "stableFrames": [
+        1090,
+        1992
+      ],
+      "cues": {
+        "focus": 1050,
+        "speechEnd": 2343
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "photon",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s03_soft_vs_hard_clustering",
+      "kind": "body",
+      "title": "s03 soft vs hard clustering",
+      "apparatus": "lanes",
+      "frames": 2793,
+      "stableFrames": [
+        1288,
+        2374
+      ],
+      "cues": {
+        "focus": 1248,
+        "speechEnd": 2793
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "halfway",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s04_intractable_marginal_likelihood",
+      "kind": "body",
+      "title": "s04 intractable marginal likelihood",
+      "apparatus": "lanes",
+      "frames": 2779,
+      "stableFrames": [
+        1294,
+        2362
+      ],
+      "cues": {
+        "focus": 1254,
+        "speechEnd": 2779
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "i",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s05_concave_log_chord",
+      "kind": "body",
+      "title": "s05 concave log chord",
+      "apparatus": "lanes",
+      "frames": 2472,
+      "stableFrames": [
+        1168,
+        2101
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2472
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "That",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s06_jensen_inequality_proof",
+      "kind": "body",
+      "title": "s06 jensen inequality proof",
+      "apparatus": "lanes",
+      "frames": 3096,
+      "stableFrames": [
+        1420,
+        2632
+      ],
+      "cues": {
+        "focus": 1380,
+        "speechEnd": 3096
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "X",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s07_em_landscape_sketch",
+      "kind": "body",
+      "title": "s07 em landscape sketch",
+      "apparatus": "lanes",
+      "frames": 2817,
+      "stableFrames": [
+        1312,
+        2394
+      ],
+      "cues": {
+        "focus": 1272,
+        "speechEnd": 2817
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "l",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s08_tight_lower_bound_surrogate",
+      "kind": "body",
+      "title": "s08 tight lower bound surrogate",
+      "apparatus": "lanes",
+      "frames": 2609,
+      "stableFrames": [
+        1210,
+        2218
+      ],
+      "cues": {
+        "focus": 1170,
+        "speechEnd": 2609
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "sub",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s09_alternating_em_climb",
+      "kind": "body",
+      "title": "s09 alternating em climb",
+      "apparatus": "lanes",
+      "frames": 2559,
+      "stableFrames": [
+        1192,
+        2175
+      ],
+      "cues": {
+        "focus": 1152,
+        "speechEnd": 2559
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s10_why_not_direct_sgd",
+      "kind": "body",
+      "title": "s10 why not direct sgd",
+      "apparatus": "lanes",
+      "frames": 2530,
+      "stableFrames": [
+        1168,
+        2150
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2530
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "configuration",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
