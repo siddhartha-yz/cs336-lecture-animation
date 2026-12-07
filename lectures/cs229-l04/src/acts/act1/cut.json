@@ -17,21 +17,56 @@
       "id": "l04_01_lecture_roadmap",
       "kind": "body",
       "title": "l04 01 lecture roadmap",
-      "apparatus": "lanes",
+      "apparatus": "triptych3d",
       "frames": 1576,
       "stableFrames": [
-        748,
-        1340
+        1120,
+        1510
       ],
       "cues": {
+        "recap": 252,
         "focus": 708,
+        "pillar1": 852,
+        "pillar2": 960,
+        "pillar3": 1362,
+        "softmax": 1476,
         "speechEnd": 1576
       },
       "beats": [
         {
+          "cue": "recap",
+          "word": "线",
+          "wordFrame": 252,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "主",
           "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pillar1",
+          "word": "感",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pillar2",
+          "word": "指",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pillar3",
+          "word": "多",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "Softmax",
+          "wordFrame": 1476,
           "kind": "highlight"
         }
       ],
@@ -41,21 +76,63 @@
       "id": "l04_02_sigmoid_to_step",
       "kind": "body",
       "title": "l04 02 sigmoid to step",
-      "apparatus": "lanes",
+      "apparatus": "curve_morph",
       "frames": 1727,
       "stableFrames": [
-        838,
-        1468
+        860,
+        1520
       ],
       "cues": {
+        "sigmoid": 222,
+        "midPt": 744,
         "focus": 798,
+        "posInf": 900,
+        "morph": 1128,
+        "geZero": 1320,
+        "ltZero": 1440,
         "speechEnd": 1727
       },
       "beats": [
         {
+          "cue": "sigmoid",
+          "word": "Sigmoid",
+          "wordFrame": 222,
+          "kind": "reveal"
+        },
+        {
+          "cue": "midPt",
+          "word": "0.5",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "z",
           "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posInf",
+          "word": "正",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "morph",
+          "word": "硬",
+          "wordFrame": 1128,
+          "kind": "transform"
+        },
+        {
+          "cue": "geZero",
+          "word": "0",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ltZero",
+          "word": "0",
+          "wordFrame": 1440,
           "kind": "highlight"
         }
       ],
@@ -65,22 +142,57 @@
       "id": "l04_03_perceptron_update_rule",
       "kind": "body",
       "title": "l04 03 perceptron update rule",
-      "apparatus": "lanes",
+      "apparatus": "paper_card",
       "frames": 1772,
       "stableFrames": [
-        826,
-        1506
+        1140,
+        1640
       ],
       "cues": {
+        "hyp": 276,
+        "posCase": 666,
+        "negCase": 750,
         "focus": 786,
+        "update": 978,
+        "compare": 1470,
         "speechEnd": 1772
       },
       "beats": [
+        {
+          "cue": "hyp",
+          "word": "h",
+          "wordFrame": 276,
+          "kind": "reveal"
+        },
+        {
+          "cue": "posCase",
+          "word": "0",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negCase",
+          "word": "0",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "神",
           "wordFrame": 786,
           "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "theta",
+          "wordFrame": 978,
+          "kind": "reveal"
+        },
+        {
+          "cue": "compare",
+          "word": "线",
+          "wordFrame": 1470,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -89,21 +201,56 @@
       "id": "l04_04_three_error_cases",
       "kind": "body",
       "title": "l04 04 three error cases",
-      "apparatus": "lanes",
+      "apparatus": "three_cases",
       "frames": 1861,
       "stableFrames": [
-        874,
-        1582
+        1250,
+        1740
       ],
       "cues": {
+        "diff": 222,
+        "domains": 354,
+        "three": 702,
         "focus": 834,
+        "plusOne": 1140,
+        "minusOne": 1530,
         "speechEnd": 1861
       },
       "beats": [
         {
+          "cue": "diff",
+          "word": "差",
+          "wordFrame": 222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domains",
+          "word": "y",
+          "wordFrame": 354,
+          "kind": "reveal"
+        },
+        {
+          "cue": "three",
+          "word": "三",
+          "wordFrame": 702,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "差",
           "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plusOne",
+          "word": "正",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minusOne",
+          "word": "负",
+          "wordFrame": 1530,
           "kind": "highlight"
         }
       ],
@@ -113,21 +260,70 @@
       "id": "l04_05_hyperplane_and_normal",
       "kind": "body",
       "title": "l04 05 hyperplane and normal",
-      "apparatus": "lanes",
+      "apparatus": "hyperplane3d",
       "frames": 1733,
       "stableFrames": [
-        820,
-        1473
+        1050,
+        1600
       ],
       "cues": {
+        "posSamples": 426,
+        "negSamples": 498,
+        "plane": 630,
         "focus": 780,
+        "posHalf": 864,
+        "negHalf": 1014,
+        "ortho": 1296,
+        "normal": 1428,
         "speechEnd": 1733
       },
       "beats": [
         {
+          "cue": "posSamples",
+          "word": "框",
+          "wordFrame": 426,
+          "kind": "reveal"
+        },
+        {
+          "cue": "negSamples",
+          "word": "圈",
+          "wordFrame": 498,
+          "kind": "reveal"
+        },
+        {
+          "cue": "plane",
+          "word": "theta",
+          "wordFrame": 630,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "x",
           "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posHalf",
+          "word": "方",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negHalf",
+          "word": "方",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ortho",
+          "word": "正",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normal",
+          "word": "theta",
+          "wordFrame": 1428,
           "kind": "highlight"
         }
       ],
@@ -137,22 +333,64 @@
       "id": "l04_06_vector_addition_rotation",
       "kind": "body",
       "title": "l04 06 vector addition rotation",
-      "apparatus": "lanes",
+      "apparatus": "hyperplane3d_rot",
       "frames": 1877,
       "stableFrames": [
-        886,
-        1595
+        1140,
+        1780
       ],
       "cues": {
+        "newSample": 228,
+        "misclass": 450,
+        "addVec": 678,
         "focus": 846,
+        "thetaPrime": 966,
+        "angleShrink": 1338,
+        "snapAcross": 1584,
         "speechEnd": 1877
       },
       "beats": [
+        {
+          "cue": "newSample",
+          "word": "新",
+          "wordFrame": 228,
+          "kind": "reveal"
+        },
+        {
+          "cue": "misclass",
+          "word": "误",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "addVec",
+          "word": "向",
+          "wordFrame": 678,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "alpha",
           "wordFrame": 846,
           "kind": "highlight"
+        },
+        {
+          "cue": "thetaPrime",
+          "word": "theta",
+          "wordFrame": 966,
+          "kind": "reveal"
+        },
+        {
+          "cue": "angleShrink",
+          "word": "夹",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snapAcross",
+          "word": "超",
+          "wordFrame": 1584,
+          "kind": "transform"
         }
       ],
       "captions": []
@@ -161,22 +399,57 @@
       "id": "l04_07_perceptron_nonseparable_question",
       "kind": "question",
       "title": "l04 07 perceptron nonseparable question",
-      "apparatus": "lanes",
+      "apparatus": "xor_question",
       "frames": 1749,
       "stableFrames": [
-        832,
-        1487
+        960,
+        1740
       ],
       "cues": {
+        "acute": 294,
+        "obtuse": 498,
         "focus": 792,
+        "pause": 1092,
+        "xor": 1254,
+        "ask": 1560,
         "speechEnd": 1749
       },
       "beats": [
+        {
+          "cue": "acute",
+          "word": "夹",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "obtuse",
+          "word": "内",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "果",
           "wordFrame": 792,
           "kind": "highlight"
+        },
+        {
+          "cue": "pause",
+          "word": "现",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "xor",
+          "word": "异",
+          "wordFrame": 1254,
+          "kind": "transform"
+        },
+        {
+          "cue": "ask",
+          "word": "在",
+          "wordFrame": 1560,
+          "kind": "reveal"
         }
       ],
       "captions": [],
@@ -186,22 +459,57 @@
       "id": "l04_08_minsky_xor_and_annealing",
       "kind": "body",
       "title": "l04 08 minsky xor and annealing",
-      "apparatus": "lanes",
+      "apparatus": "xor3d_anneal",
       "frames": 1850,
       "stableFrames": [
-        874,
-        1572
+        1180,
+        1780
       ],
       "cues": {
+        "noConv": 60,
+        "minsky": 438,
         "focus": 834,
+        "oscillate": 1128,
+        "stopRule": 1368,
+        "anneal": 1644,
         "speechEnd": 1850
       },
       "beats": [
+        {
+          "cue": "noConv",
+          "word": "不",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minsky",
+          "word": "Marvin",
+          "wordFrame": 438,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "任",
           "wordFrame": 834,
           "kind": "highlight"
+        },
+        {
+          "cue": "oscillate",
+          "word": "反",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stopRule",
+          "word": "停",
+          "wordFrame": 1368,
+          "kind": "reveal"
+        },
+        {
+          "cue": "anneal",
+          "word": "衰",
+          "wordFrame": 1644,
+          "kind": "transform"
         }
       ],
       "captions": []
@@ -210,21 +518,49 @@
       "id": "l04_09_why_not_in_practice",
       "kind": "body",
       "title": "l04 09 why not in practice",
-      "apparatus": "lanes",
+      "apparatus": "split_compare",
       "frames": 1748,
       "stableFrames": [
-        832,
-        1486
+        860,
+        1560
       ],
       "cues": {
+        "geom": 438,
+        "noProb": 702,
         "focus": 792,
+        "logistic": 978,
+        "theory": 1500,
         "speechEnd": 1748
       },
       "beats": [
         {
+          "cue": "geom",
+          "word": "超",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noProb",
+          "word": "概",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "极",
           "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logistic",
+          "word": "辑",
+          "wordFrame": 978,
+          "kind": "reveal"
+        },
+        {
+          "cue": "theory",
+          "word": "学",
+          "wordFrame": 1500,
           "kind": "highlight"
         }
       ],
@@ -234,22 +570,71 @@
       "id": "l04_10_mystery_of_shared_updates",
       "kind": "body",
       "title": "l04 10 mystery of shared updates",
-      "apparatus": "lanes",
+      "apparatus": "convergence_prism",
       "frames": 1685,
       "stableFrames": [
-        796,
-        1432
+        960,
+        1630
       ],
       "cues": {
+        "models": 270,
+        "shared": 432,
+        "gauss": 666,
         "focus": 756,
+        "bernoulli": 810,
+        "mleGrad": 1188,
+        "sigmoidQ": 1260,
+        "prism": 1512,
         "speechEnd": 1685
       },
       "beats": [
+        {
+          "cue": "models",
+          "word": "性",
+          "wordFrame": 270,
+          "kind": "reveal"
+        },
+        {
+          "cue": "shared",
+          "word": "新",
+          "wordFrame": 432,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gauss",
+          "word": "高",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "回",
           "wordFrame": 756,
           "kind": "highlight"
+        },
+        {
+          "cue": "bernoulli",
+          "word": "伯",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mleGrad",
+          "word": "梯",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoidQ",
+          "word": "Sigmoid",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prism",
+          "word": "统",
+          "wordFrame": 1512,
+          "kind": "transform"
         }
       ],
       "captions": []
