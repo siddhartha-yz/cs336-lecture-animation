@@ -146,3 +146,15 @@ export function miniSgdPoint(t: number): readonly [number, number, number] {
   const v = 0.72 * r + jitterV;
   return [u, v, miniBowlZ(u, v) + 0.035];
 }
+
+// Normalized 3D quadratic cost surface J(theta_0, theta_1) for s10 climax bowl.
+// Maps (theta_0, theta_1) around OLS_1D = (71.27, 0.1345) into bowl coords u, v in [-1, 1].
+export function costBowlZ(u: number, v: number): number {
+  return 0.58 * u * u + 0.44 * v * v + 0.16 * u * v;
+}
+
+export function candidateToBowlUV(t0: number, t1: number): readonly [number, number] {
+  const u = Math.max(-0.94, Math.min(0.94, (t0 - OLS_1D.theta0) / 175));
+  const v = Math.max(-0.94, Math.min(0.94, (t1 - OLS_1D.theta1) / 0.095));
+  return [u, v];
+}
