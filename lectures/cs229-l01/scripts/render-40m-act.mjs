@@ -46,6 +46,9 @@ const showCaps=process.env.ANIM_BURN_SUBTITLES!=='0';
 const shards=Number(flag('shards')??4);
 
 const cut=JSON.parse(fs.readFileSync(path.join('src','acts',`act${actNo}`,'cut.json'),'utf8'));
+const briefPath='../../intake/cs229-l01/brief.json';
+const brief=fs.existsSync(briefPath)?JSON.parse(fs.readFileSync(briefPath,'utf8')):{};
+const audioLang=brief.audio_language==='zh'?'zho':'eng';
 const frames=editFrames(cut);
 const wavIn=path.resolve(`../../local/voice/cs229-l01/acts/act${actNo}.wav`);
 assert.ok(fs.existsSync(wavIn),`Missing locked Act audio: ${wavIn}`);
@@ -152,7 +155,7 @@ try{
 
   run('ffmpeg',['-v','error','-nostdin','-y','-f','concat','-safe','0','-i',concatFile,...pcmInput,'-i',voicePcm,
     '-map','0:v:0','-map','1:a:0','-c:v','copy','-video_track_timescale','90000',
-    '-c:a','aac','-b:a','192k','-metadata:s:a:0','language=eng','-movflags','+faststart',candidateMp4]);
+    '-c:a','aac','-b:a','192k','-metadata:s:a:0',`language=${audioLang}`,'-movflags','+faststart',candidateMp4]);
 
   const {streams}=JSON.parse(run('ffprobe',['-v','error','-show_streams','-of','json',candidateMp4],true));
   const [v,a]=streams;
