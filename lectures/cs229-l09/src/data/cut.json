@@ -15,22 +15,71 @@
       "id": "recap_loss_and_sgd",
       "kind": "body",
       "title": "recap loss and sgd",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 2714,
       "stableFrames": [
-        1264,
-        2307
+        1360,
+        2610
       ],
       "cues": {
+        "introNN": 120,
+        "backprop": 840,
         "focus": 1224,
+        "perEx": 1392,
+        "crossEnt": 1620,
+        "sgd": 2070,
+        "sampleIk": 2208,
+        "updateRule": 2340,
         "speechEnd": 2714
       },
       "beats": [
+        {
+          "cue": "introNN",
+          "word": "neural",
+          "wordFrame": 120,
+          "kind": "reveal"
+        },
+        {
+          "cue": "backprop",
+          "word": "backpropagation",
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "cost",
           "wordFrame": 1224,
           "kind": "highlight"
+        },
+        {
+          "cue": "perEx",
+          "word": "per-example",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crossEnt",
+          "word": "cross-entropy",
+          "wordFrame": 1620,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sgd",
+          "word": "stochastic",
+          "wordFrame": 2070,
+          "kind": "morph"
+        },
+        {
+          "cue": "sampleIk",
+          "word": "random",
+          "wordFrame": 2208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "updateRule",
+          "word": "update",
+          "wordFrame": 2340,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -39,22 +88,85 @@
       "id": "why_backprop_matters",
       "kind": "body",
       "title": "why backprop matters",
-      "apparatus": "lanes",
+      "apparatus": "mlp-flow",
       "frames": 2489,
       "stableFrames": [
-        1150,
-        2116
+        1200,
+        2450
       ],
       "cues": {
+        "mlp": 402,
+        "matmul": 528,
+        "nonlin": 630,
+        "gradQ": 804,
         "focus": 1110,
+        "objective": 1374,
+        "automate": 1836,
+        "mem": 2286,
+        "par": 2310,
+        "arch": 2394,
         "speechEnd": 2489
       },
       "beats": [
+        {
+          "cue": "mlp",
+          "word": "multi-layer",
+          "wordFrame": 402,
+          "kind": "reveal"
+        },
+        {
+          "cue": "matmul",
+          "word": "matrix",
+          "wordFrame": 528,
+          "kind": "morph"
+        },
+        {
+          "cue": "nonlin",
+          "word": "nonlinear",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradQ",
+          "word": "gradient",
+          "wordFrame": 804,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "tuning",
           "wordFrame": 1110,
           "kind": "highlight"
+        },
+        {
+          "cue": "objective",
+          "word": "backpropagation",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "automate",
+          "word": "PyTorch",
+          "wordFrame": 1836,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mem",
+          "word": "memory",
+          "wordFrame": 2286,
+          "kind": "reveal"
+        },
+        {
+          "cue": "par",
+          "word": "parallelism",
+          "wordFrame": 2310,
+          "kind": "reveal"
+        },
+        {
+          "cue": "arch",
+          "word": "architecture",
+          "wordFrame": 2394,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -63,22 +175,134 @@
       "id": "differentiable_circuits_intro",
       "kind": "body",
       "title": "differentiable circuits intro",
-      "apparatus": "lanes",
+      "apparatus": "dag-circuit",
       "frames": 2776,
       "stableFrames": [
-        1294,
-        2360
+        1380,
+        2710
       ],
       "cues": {
+        "general": 294,
+        "autoDiff": 378,
+        "forwardPass": 972,
         "focus": 1254,
+        "arith": 1692,
+        "opAdd": 1812,
+        "opSub": 1842,
+        "opMul": 1896,
+        "opDiv": 1962,
+        "elemFn": 2094,
+        "fnRelu": 2160,
+        "fnExp": 2196,
+        "fnLog": 2250,
+        "fnSin": 2292,
+        "fnCos": 2322,
+        "fnSig": 2370,
+        "gradComp": 2610,
         "speechEnd": 2776
       },
       "beats": [
+        {
+          "cue": "general",
+          "word": "general",
+          "wordFrame": 294,
+          "kind": "morph"
+        },
+        {
+          "cue": "autoDiff",
+          "word": "Automatic",
+          "wordFrame": 378,
+          "kind": "reveal"
+        },
+        {
+          "cue": "forwardPass",
+          "word": "forward",
+          "wordFrame": 972,
+          "kind": "morph"
+        },
         {
           "cue": "focus",
           "word": "differentiable",
           "wordFrame": 1254,
           "kind": "highlight"
+        },
+        {
+          "cue": "arith",
+          "word": "arithmetic",
+          "wordFrame": 1692,
+          "kind": "reveal"
+        },
+        {
+          "cue": "opAdd",
+          "word": "addition",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opSub",
+          "word": "subtraction",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opMul",
+          "word": "multiplication",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opDiv",
+          "word": "division",
+          "wordFrame": 1962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elemFn",
+          "word": "functions",
+          "wordFrame": 2094,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fnRelu",
+          "word": "ReLU",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fnExp",
+          "word": "exponential",
+          "wordFrame": 2196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fnLog",
+          "word": "logarithm",
+          "wordFrame": 2250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fnSin",
+          "word": "sine",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fnCos",
+          "word": "cosine",
+          "wordFrame": 2322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fnSig",
+          "word": "sigmoid",
+          "wordFrame": 2370,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradComp",
+          "word": "gradient",
+          "wordFrame": 2610,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -87,21 +311,98 @@
       "id": "circuit_reuse_vs_formula",
       "kind": "body",
       "title": "circuit reuse vs formula",
-      "apparatus": "lanes",
+      "apparatus": "split-dag-tree",
       "frames": 2468,
       "stableFrames": [
-        1144,
-        2098
+        1220,
+        2410
       ],
       "cues": {
+        "inputs12": 444,
+        "plusGate": 600,
+        "sumOut": 642,
+        "thirdIn": 864,
+        "mulGate": 984,
         "focus": 1104,
+        "secondWire": 1368,
+        "plusGate2": 1554,
+        "prod2": 1656,
+        "expanded": 2034,
+        "repeatSub": 2112,
+        "reuse": 2310,
         "speechEnd": 2468
       },
       "beats": [
         {
+          "cue": "inputs12",
+          "word": "inputs",
+          "wordFrame": 444,
+          "kind": "reveal"
+        },
+        {
+          "cue": "plusGate",
+          "word": "plus",
+          "wordFrame": 600,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumOut",
+          "word": "produce",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thirdIn",
+          "word": "third",
+          "wordFrame": 864,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mulGate",
+          "word": "multiplication",
+          "wordFrame": 984,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "x",
           "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secondWire",
+          "word": "second",
+          "wordFrame": 1368,
+          "kind": "morph"
+        },
+        {
+          "cue": "plusGate2",
+          "word": "another",
+          "wordFrame": 1554,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prod2",
+          "word": "producing",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expanded",
+          "word": "expanded",
+          "wordFrame": 2034,
+          "kind": "reveal"
+        },
+        {
+          "cue": "repeatSub",
+          "word": "repeat",
+          "wordFrame": 2112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "reuses",
+          "wordFrame": 2310,
           "kind": "highlight"
         }
       ],
@@ -111,21 +412,70 @@
       "id": "size_scalar_output_setup",
       "kind": "body",
       "title": "size scalar output setup",
-      "apparatus": "lanes",
+      "apparatus": "circuit-size",
       "frames": 2265,
       "stableFrames": [
-        1048,
-        1925
+        1120,
+        2190
       ],
       "cues": {
+        "sizeN": 390,
+        "arithOps": 606,
         "focus": 1008,
+        "evalN": 1236,
+        "inputVec": 1458,
+        "scalarOut": 1656,
+        "typeSig": 1872,
+        "partial": 2112,
         "speechEnd": 2265
       },
       "beats": [
         {
+          "cue": "sizeN",
+          "word": "size",
+          "wordFrame": 390,
+          "kind": "reveal"
+        },
+        {
+          "cue": "arithOps",
+          "word": "arithmetic",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "constant",
           "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evalN",
+          "word": "N",
+          "wordFrame": 1236,
+          "kind": "reveal"
+        },
+        {
+          "cue": "inputVec",
+          "word": "l-dimensional",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalarOut",
+          "word": "scalar",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "typeSig",
+          "word": "signature",
+          "wordFrame": 1872,
+          "kind": "reveal"
+        },
+        {
+          "cue": "partial",
+          "word": "partial",
+          "wordFrame": 2112,
           "kind": "highlight"
         }
       ],
@@ -135,21 +485,77 @@
       "id": "auto_diff_complexity_theorem",
       "kind": "body",
       "title": "auto diff complexity theorem",
-      "apparatus": "lanes",
+      "apparatus": "cotton-paper-plate",
       "frames": 2577,
       "stableFrames": [
-        1180,
-        2190
+        1260,
+        2450
       ],
       "cues": {
+        "thmHead": 66,
+        "premise": 630,
+        "scalarFn": 768,
         "focus": 1140,
+        "timeON": 1320,
+        "dualCircuit": 1410,
+        "footnote5": 1668,
+        "zeroGrad": 2094,
+        "smallerL": 2514,
         "speechEnd": 2577
       },
       "beats": [
         {
+          "cue": "thmHead",
+          "word": "Theorem",
+          "wordFrame": 66,
+          "kind": "reveal"
+        },
+        {
+          "cue": "premise",
+          "word": "size",
+          "wordFrame": 630,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scalarFn",
+          "word": "scalar",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "nabla",
           "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "timeON",
+          "word": "time",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dualCircuit",
+          "word": "another",
+          "wordFrame": 1410,
+          "kind": "reveal"
+        },
+        {
+          "cue": "footnote5",
+          "word": "Footnote",
+          "wordFrame": 1668,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zeroGrad",
+          "word": "zero",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smallerL",
+          "word": "smaller",
+          "wordFrame": 2514,
           "kind": "highlight"
         }
       ],
@@ -159,21 +565,70 @@
       "id": "forward_and_backward_parity",
       "kind": "body",
       "title": "forward and backward parity",
-      "apparatus": "lanes",
+      "apparatus": "complexity-bars",
       "frames": 2556,
       "stableFrames": [
-        1192,
-        2173
+        1280,
+        2490
       ],
       "cues": {
+        "naive": 246,
+        "scaleLN": 576,
+        "backpropWin": 870,
         "focus": 1152,
+        "fwdTerm": 1560,
+        "bwdTerm": 1776,
+        "decomp": 1872,
+        "matches": 2370,
         "speechEnd": 2556
       },
       "beats": [
         {
+          "cue": "naive",
+          "word": "Naive",
+          "wordFrame": 246,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scaleLN",
+          "word": "scale",
+          "wordFrame": 576,
+          "kind": "morph"
+        },
+        {
+          "cue": "backpropWin",
+          "word": "backpropagation",
+          "wordFrame": 870,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "N",
           "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fwdTerm",
+          "word": "forward",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bwdTerm",
+          "word": "backward",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decomp",
+          "word": "matrix",
+          "wordFrame": 1872,
+          "kind": "reveal"
+        },
+        {
+          "cue": "matches",
+          "word": "matches",
+          "wordFrame": 2370,
           "kind": "highlight"
         }
       ],
@@ -183,22 +638,78 @@
       "id": "parameters_as_circuit_inputs",
       "kind": "body",
       "title": "parameters as circuit inputs",
-      "apparatus": "lanes",
+      "apparatus": "mapping-matrix",
       "frames": 2554,
       "stableFrames": [
-        1186,
-        2171
+        1260,
+        2480
       ],
       "cues": {
+        "mapF": 402,
+        "mapX": 738,
+        "mapL": 936,
         "focus": 1146,
+        "propParams": 1542,
+        "matVec": 1716,
+        "paramsD2": 1950,
+        "opsD2": 2076,
+        "therefore": 2106,
         "speechEnd": 2554
       },
       "beats": [
+        {
+          "cue": "mapF",
+          "word": "f",
+          "wordFrame": 402,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mapX",
+          "word": "x",
+          "wordFrame": 738,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mapL",
+          "word": "l",
+          "wordFrame": 936,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "Remarkably",
           "wordFrame": 1146,
           "kind": "highlight"
+        },
+        {
+          "cue": "propParams",
+          "word": "proportional",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matVec",
+          "word": "d",
+          "wordFrame": 1716,
+          "kind": "reveal"
+        },
+        {
+          "cue": "paramsD2",
+          "word": "squared",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opsD2",
+          "word": "operations",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "therefore",
+          "word": "Therefore",
+          "wordFrame": 2106,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -207,22 +718,92 @@
       "id": "second_order_meta_unrolling",
       "kind": "body",
       "title": "second order meta unrolling",
-      "apparatus": "lanes",
+      "apparatus": "meta-unroll",
       "frames": 2356,
       "stableFrames": [
-        1114,
-        2003
+        1240,
+        2325
       ],
       "cues": {
+        "gradCircuit": 384,
+        "secondDeriv": 936,
         "focus": 1074,
+        "gradStep": 1164,
+        "evalUpdated": 1374,
+        "costN": 1674,
+        "doubleBP": 1872,
+        "metaApps": 2082,
+        "lrTune": 2124,
+        "initLearn": 2184,
+        "ttt": 2274,
         "speechEnd": 2356
       },
       "beats": [
+        {
+          "cue": "gradCircuit",
+          "word": "gradient",
+          "wordFrame": 384,
+          "kind": "reveal"
+        },
+        {
+          "cue": "secondDeriv",
+          "word": "second",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "theta",
           "wordFrame": 1074,
           "kind": "highlight"
+        },
+        {
+          "cue": "gradStep",
+          "word": "step",
+          "wordFrame": 1164,
+          "kind": "reveal"
+        },
+        {
+          "cue": "evalUpdated",
+          "word": "evaluate",
+          "wordFrame": 1374,
+          "kind": "reveal"
+        },
+        {
+          "cue": "costN",
+          "word": "constant",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doubleBP",
+          "word": "twice",
+          "wordFrame": 1872,
+          "kind": "morph"
+        },
+        {
+          "cue": "metaApps",
+          "word": "meta-learning",
+          "wordFrame": 2082,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lrTune",
+          "word": "learning-rate",
+          "wordFrame": 2124,
+          "kind": "reveal"
+        },
+        {
+          "cue": "initLearn",
+          "word": "initialization",
+          "wordFrame": 2184,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ttt",
+          "word": "test-time",
+          "wordFrame": 2274,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -231,21 +812,84 @@
       "id": "hessian_vector_product_trick",
       "kind": "body",
       "title": "hessian vector product trick",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d-hvp",
       "frames": 2268,
       "stableFrames": [
-        1060,
-        1928
+        1120,
+        2220
       ],
       "cues": {
+        "noHess": 198,
+        "vecV": 450,
+        "defG": 690,
+        "costGrad": 948,
         "focus": 1020,
+        "costNL": 1194,
+        "applyThm": 1284,
+        "hvpEq": 1596,
+        "noN2": 1932,
+        "secondOpt": 2166,
         "speechEnd": 2268
       },
       "beats": [
         {
+          "cue": "noHess",
+          "word": "forming",
+          "wordFrame": 198,
+          "kind": "reveal"
+        },
+        {
+          "cue": "vecV",
+          "word": "vector",
+          "wordFrame": 450,
+          "kind": "reveal"
+        },
+        {
+          "cue": "defG",
+          "word": "inner",
+          "wordFrame": 690,
+          "kind": "reveal"
+        },
+        {
+          "cue": "costGrad",
+          "word": "O",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "inner",
           "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "costNL",
+          "word": "N",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "applyThm",
+          "word": "Theorem",
+          "wordFrame": 1284,
+          "kind": "morph"
+        },
+        {
+          "cue": "hvpEq",
+          "word": "Hessian",
+          "wordFrame": 1596,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noN2",
+          "word": "matrix",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secondOpt",
+          "word": "second-order",
+          "wordFrame": 2166,
           "kind": "highlight"
         }
       ],
@@ -496,21 +1140,77 @@
       "id": "compositional_loss_pipeline",
       "kind": "body",
       "title": "compositional loss pipeline",
-      "apparatus": "lanes",
+      "apparatus": "pipeline",
       "frames": 2992,
       "stableFrames": [
-        1372,
-        2543
+        1450,
+        2860
       ],
       "cues": {
+        "modular": 540,
+        "mm": 948,
+        "sigma": 1092,
+        "conv": 1236,
         "focus": 1332,
+        "lossMod": 1488,
+        "scalarJ": 1890,
+        "eq764": 1980,
+        "footnote6": 2628,
         "speechEnd": 2992
       },
       "beats": [
         {
+          "cue": "modular",
+          "word": "modular",
+          "wordFrame": 540,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mm",
+          "word": "matrix",
+          "wordFrame": 948,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sigma",
+          "word": "nonlinear",
+          "wordFrame": 1092,
+          "kind": "reveal"
+        },
+        {
+          "cue": "conv",
+          "word": "two-dimensional",
+          "wordFrame": 1236,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "and",
           "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lossMod",
+          "word": "the",
+          "wordFrame": 1488,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scalarJ",
+          "word": "to",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq764",
+          "word": "Equation",
+          "wordFrame": 1980,
+          "kind": "reveal"
+        },
+        {
+          "cue": "footnote6",
+          "word": "footnote",
+          "wordFrame": 2628,
           "kind": "highlight"
         }
       ],
@@ -520,21 +1220,70 @@
       "id": "parameterized_vs_fixed_modules",
       "kind": "body",
       "title": "parameterized vs fixed modules",
-      "apparatus": "lanes",
+      "apparatus": "mlp-chain",
       "frames": 2766,
       "stableFrames": [
-        1300,
-        2351
+        1420,
+        2700
       ],
       "cues": {
+        "mlp": 258,
+        "m1": 636,
+        "m2": 1050,
         "focus": 1260,
+        "mkm1": 1644,
+        "mk": 1926,
+        "theta": 2190,
+        "empty": 2586,
         "speechEnd": 2766
       },
       "beats": [
         {
+          "cue": "mlp",
+          "word": "multi-layer",
+          "wordFrame": 258,
+          "kind": "reveal"
+        },
+        {
+          "cue": "m1",
+          "word": "M",
+          "wordFrame": 636,
+          "kind": "reveal"
+        },
+        {
+          "cue": "m2",
+          "word": "M",
+          "wordFrame": 1050,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "M",
           "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mkm1",
+          "word": "M",
+          "wordFrame": 1644,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mk",
+          "word": "M",
+          "wordFrame": 1926,
+          "kind": "reveal"
+        },
+        {
+          "cue": "theta",
+          "word": "parameter",
+          "wordFrame": 2190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empty",
+          "word": "empty",
+          "wordFrame": 2586,
           "kind": "highlight"
         }
       ],
@@ -544,21 +1293,77 @@
       "id": "forward_pass_activations",
       "kind": "body",
       "title": "forward pass activations",
-      "apparatus": "lanes",
+      "apparatus": "forward-tower",
       "frames": 2692,
       "stableFrames": [
-        1240,
-        2288
+        1280,
+        2630
       ],
       "cues": {
+        "twoPass": 114,
+        "eqF": 552,
+        "activations": 882,
+        "u0": 1116,
         "focus": 1200,
+        "u1": 1554,
+        "u2": 1728,
+        "uk": 1956,
+        "saveMem": 2472,
         "speechEnd": 2692
       },
       "beats": [
         {
+          "cue": "twoPass",
+          "word": "two",
+          "wordFrame": 114,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eqF",
+          "word": "equation",
+          "wordFrame": 552,
+          "kind": "reveal"
+        },
+        {
+          "cue": "activations",
+          "word": "activations",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "u0",
+          "word": "u",
+          "wordFrame": 1116,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "to",
           "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "u1",
+          "word": "u",
+          "wordFrame": 1554,
+          "kind": "reveal"
+        },
+        {
+          "cue": "u2",
+          "word": "u",
+          "wordFrame": 1728,
+          "kind": "reveal"
+        },
+        {
+          "cue": "uk",
+          "word": "final",
+          "wordFrame": 1956,
+          "kind": "reveal"
+        },
+        {
+          "cue": "saveMem",
+          "word": "saves",
+          "wordFrame": 2472,
           "kind": "highlight"
         }
       ],
@@ -568,21 +1373,77 @@
       "id": "backward_activation_chain",
       "kind": "body",
       "title": "backward activation chain",
-      "apparatus": "lanes",
+      "apparatus": "backward-tower",
       "frames": 2637,
       "stableFrames": [
-        1216,
-        2241
+        1240,
+        2580
       ],
       "cues": {
+        "sweepDown": 198,
+        "seed": 450,
+        "mkDeriv": 690,
+        "stepDown": 1008,
         "focus": 1176,
+        "markovF": 1368,
+        "markovG": 1668,
+        "eqB1": 1806,
+        "toU0": 2484,
         "speechEnd": 2637
       },
       "beats": [
         {
+          "cue": "sweepDown",
+          "word": "backward",
+          "wordFrame": 198,
+          "kind": "reveal"
+        },
+        {
+          "cue": "seed",
+          "word": "seed",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mkDeriv",
+          "word": "final",
+          "wordFrame": 690,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stepDown",
+          "word": "step",
+          "wordFrame": 1008,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "partial",
           "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "markovF",
+          "word": "Markovian",
+          "wordFrame": 1368,
+          "kind": "reveal"
+        },
+        {
+          "cue": "markovG",
+          "word": "treat",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eqB1",
+          "word": "Equation",
+          "wordFrame": 1806,
+          "kind": "reveal"
+        },
+        {
+          "cue": "toU0",
+          "word": "sweeping",
+          "wordFrame": 2484,
           "kind": "highlight"
         }
       ],
@@ -592,22 +1453,71 @@
       "id": "parameters_as_second_inputs",
       "kind": "body",
       "title": "parameters as second inputs",
-      "apparatus": "lanes",
+      "apparatus": "dual-input-module",
       "frames": 2499,
       "stableFrames": [
-        1174,
-        2124
+        1240,
+        2440
       ],
       "cues": {
+        "gap": 150,
+        "u0Only": 300,
+        "needTheta": 648,
         "focus": 1134,
+        "actIn": 1344,
+        "paramIn": 1476,
+        "holdFixed": 1620,
+        "eqB2": 2016,
         "speechEnd": 2499
       },
       "beats": [
+        {
+          "cue": "gap",
+          "word": "spotting",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "u0Only",
+          "word": "partial",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needTheta",
+          "word": "gradients",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "each",
           "wordFrame": 1134,
           "kind": "highlight"
+        },
+        {
+          "cue": "actIn",
+          "word": "activation",
+          "wordFrame": 1344,
+          "kind": "reveal"
+        },
+        {
+          "cue": "paramIn",
+          "word": "parameter",
+          "wordFrame": 1476,
+          "kind": "reveal"
+        },
+        {
+          "cue": "holdFixed",
+          "word": "activation",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eqB2",
+          "word": "equation",
+          "wordFrame": 2016,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -616,22 +1526,50 @@
       "id": "modular_backprop_equations",
       "kind": "body",
       "title": "modular backprop equations",
-      "apparatus": "lanes",
+      "apparatus": "cotton-paper-plate",
       "frames": 2470,
       "stableFrames": [
-        1150,
-        2100
+        1280,
+        2400
       ],
       "cues": {
+        "fig75": 30,
+        "leftCol": 336,
+        "midCol": 1014,
         "focus": 1110,
+        "rightCol": 1800,
         "speechEnd": 2470
       },
       "beats": [
+        {
+          "cue": "fig75",
+          "word": "Figure",
+          "wordFrame": 30,
+          "kind": "reveal"
+        },
+        {
+          "cue": "leftCol",
+          "word": "left",
+          "wordFrame": 336,
+          "kind": "reveal"
+        },
+        {
+          "cue": "midCol",
+          "word": "middle",
+          "wordFrame": 1014,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "descends",
           "wordFrame": 1110,
           "kind": "highlight"
+        },
+        {
+          "cue": "rightCol",
+          "word": "right",
+          "wordFrame": 1800,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -640,22 +1578,57 @@
       "id": "activation_memory_question",
       "kind": "question",
       "title": "activation memory question",
-      "apparatus": "lanes",
+      "apparatus": "memory-stack-3d",
       "frames": 1943,
       "stableFrames": [
-        910,
-        1652
+        960,
+        1860
       ],
       "cues": {
+        "horizArrows": 72,
+        "m2u2": 486,
+        "neverReads": 750,
         "focus": 870,
+        "dominates": 1380,
+        "whyFail": 1494,
         "speechEnd": 1943
       },
       "beats": [
+        {
+          "cue": "horizArrows",
+          "word": "horizontal",
+          "wordFrame": 72,
+          "kind": "reveal"
+        },
+        {
+          "cue": "m2u2",
+          "word": "module",
+          "wordFrame": 486,
+          "kind": "reveal"
+        },
+        {
+          "cue": "neverReads",
+          "word": "never",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "pure",
           "wordFrame": 870,
           "kind": "highlight"
+        },
+        {
+          "cue": "dominates",
+          "word": "dominates",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whyFail",
+          "word": "Why",
+          "wordFrame": 1494,
+          "kind": "reveal"
         }
       ],
       "captions": [],
@@ -665,22 +1638,57 @@
       "id": "interleaving_and_memory_release",
       "kind": "body",
       "title": "interleaving and memory release",
-      "apparatus": "lanes",
+      "apparatus": "systems-schedule",
       "frames": 2445,
       "stableFrames": [
-        1138,
-        2078
+        1280,
+        2390
       ],
       "cues": {
+        "depend": 162,
+        "jacobian": 816,
         "focus": 1098,
+        "seqVsPar": 1746,
+        "memFreed": 2040,
+        "gpuComm": 2268,
         "speechEnd": 2445
       },
       "beats": [
+        {
+          "cue": "depend",
+          "word": "dependency",
+          "wordFrame": 162,
+          "kind": "reveal"
+        },
+        {
+          "cue": "jacobian",
+          "word": "Discard",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "the",
           "wordFrame": 1098,
           "kind": "highlight"
+        },
+        {
+          "cue": "seqVsPar",
+          "word": "activation",
+          "wordFrame": 1746,
+          "kind": "reveal"
+        },
+        {
+          "cue": "memFreed",
+          "word": "cached",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpuComm",
+          "word": "finished",
+          "wordFrame": 2268,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -689,22 +1697,64 @@
       "id": "module_granularity_theorem_proof",
       "kind": "body",
       "title": "module granularity theorem proof",
-      "apparatus": "lanes",
+      "apparatus": "atomic-lattice",
       "frames": 2481,
       "stableFrames": [
-        1144,
-        2109
+        1220,
+        2410
       ],
       "cues": {
+        "remark": 12,
+        "smallFast": 582,
+        "atomic": 786,
         "focus": 1104,
+        "o1Cost": 1410,
+        "circuitN": 1836,
+        "proofON": 2232,
         "speechEnd": 2481
       },
       "beats": [
+        {
+          "cue": "remark",
+          "word": "Remark",
+          "wordFrame": 12,
+          "kind": "reveal"
+        },
+        {
+          "cue": "smallFast",
+          "word": "small",
+          "wordFrame": 582,
+          "kind": "reveal"
+        },
+        {
+          "cue": "atomic",
+          "word": "atomic",
+          "wordFrame": 786,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "division",
           "wordFrame": 1104,
           "kind": "highlight"
+        },
+        {
+          "cue": "o1Cost",
+          "word": "exact",
+          "wordFrame": 1410,
+          "kind": "reveal"
+        },
+        {
+          "cue": "circuitN",
+          "word": "differentiable",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proofON",
+          "word": "proves",
+          "wordFrame": 2232,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -713,22 +1763,78 @@
       "id": "macro_module_engineering",
       "kind": "body",
       "title": "macro module engineering",
-      "apparatus": "lanes",
+      "apparatus": "macro-coalesce",
       "frames": 2748,
       "stableFrames": [
-        1258,
-        2336
+        1420,
+        2660
       ],
       "cues": {
+        "overhead": 162,
+        "coarser": 768,
+        "mm": 990,
+        "sigma": 1110,
         "focus": 1218,
+        "ln": 1296,
+        "tailored": 1620,
+        "matchRuntime": 2064,
+        "boundAndMod": 2394,
         "speechEnd": 2748
       },
       "beats": [
+        {
+          "cue": "overhead",
+          "word": "billion-parameter",
+          "wordFrame": 162,
+          "kind": "reveal"
+        },
+        {
+          "cue": "coarser",
+          "word": "modularize",
+          "wordFrame": 768,
+          "kind": "morph"
+        },
+        {
+          "cue": "mm",
+          "word": "matrix",
+          "wordFrame": 990,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sigma",
+          "word": "activations",
+          "wordFrame": 1110,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "convolutions",
           "wordFrame": 1218,
           "kind": "highlight"
+        },
+        {
+          "cue": "ln",
+          "word": "normalization",
+          "wordFrame": 1296,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tailored",
+          "word": "tailored",
+          "wordFrame": 1620,
+          "kind": "reveal"
+        },
+        {
+          "cue": "matchRuntime",
+          "word": "formulas",
+          "wordFrame": 2064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundAndMod",
+          "word": "Theorem",
+          "wordFrame": 2394,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -737,21 +1843,84 @@
       "id": "mm_module_forward_setup",
       "kind": "body",
       "title": "mm module forward setup",
-      "apparatus": "lanes",
+      "apparatus": "linear-module-flow",
       "frames": 2770,
       "stableFrames": [
-        1282,
-        2354
+        1790,
+        2700
       ],
       "cues": {
+        "modList": 480,
+        "affineEq": 846,
         "focus": 1242,
+        "dimW": 1350,
+        "dimB": 1530,
+        "dimU": 1692,
+        "lossJ": 1890,
+        "threeInputs": 2154,
+        "backV": 2448,
+        "threeQueries": 2622,
         "speechEnd": 2770
       },
       "beats": [
         {
+          "cue": "modList",
+          "word": "matrix",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "affineEq",
+          "word": "u",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "z",
           "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dimW",
+          "word": "weight",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dimB",
+          "word": "bias",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dimU",
+          "word": "output",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lossJ",
+          "word": "J",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threeInputs",
+          "word": "inputs",
+          "wordFrame": 2154,
+          "kind": "number"
+        },
+        {
+          "cue": "backV",
+          "word": "gradient",
+          "wordFrame": 2448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threeQueries",
+          "word": "back",
+          "wordFrame": 2622,
           "kind": "highlight"
         }
       ],
@@ -761,21 +1930,84 @@
       "id": "mm_backward_input_derivation",
       "kind": "body",
       "title": "mm backward input derivation",
-      "apparatus": "lanes",
+      "apparatus": "term-strip-jacobian",
       "frames": 2490,
       "stableFrames": [
-        1156,
-        2116
+        1520,
+        2440
       ],
       "cues": {
+        "targetMap": 156,
+        "eq763": 516,
+        "jacGrid": 684,
         "focus": 1116,
+        "expand": 1230,
+        "sumTerms": 1422,
+        "diffZi": 1686,
+        "vanish": 1848,
+        "survive": 2160,
+        "coeffWji": 2340,
         "speechEnd": 2490
       },
       "beats": [
         {
+          "cue": "targetMap",
+          "word": "derive",
+          "wordFrame": 156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq763",
+          "word": "7.63",
+          "wordFrame": 516,
+          "kind": "number"
+        },
+        {
+          "cue": "jacGrid",
+          "word": "transpose",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "z",
           "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "j-th",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sumTerms",
+          "word": "sum",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffZi",
+          "word": "differentiate",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vanish",
+          "word": "b",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survive",
+          "word": "single",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coeffWji",
+          "word": "constant",
+          "wordFrame": 2340,
           "kind": "highlight"
         }
       ],
@@ -785,21 +2017,84 @@
       "id": "mm_backward_transpose_reveal",
       "kind": "body",
       "title": "mm backward transpose reveal",
-      "apparatus": "lanes",
+      "apparatus": "transpose-flip-stage",
       "frames": 2854,
       "stableFrames": [
-        1324,
-        2426
+        1380,
+        2760
       ],
       "cues": {
+        "eq766": 180,
+        "entryWji": 330,
+        "flipStart": 594,
+        "eq767": 936,
         "focus": 1284,
+        "chainForm": 1482,
+        "dimCheck": 1860,
+        "fwdMap": 1956,
+        "bwdMap": 2202,
+        "summaryGlow": 2568,
         "speechEnd": 2854
       },
       "beats": [
         {
+          "cue": "eq766",
+          "word": "equation",
+          "wordFrame": 180,
+          "kind": "number"
+        },
+        {
+          "cue": "entryWji",
+          "word": "i",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flipStart",
+          "word": "transposed",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq767",
+          "word": "equation",
+          "wordFrame": 936,
+          "kind": "number"
+        },
+        {
           "cue": "focus",
           "word": "W",
           "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chainForm",
+          "word": "partial",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dimCheck",
+          "word": "dimensions",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fwdMap",
+          "word": "W",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bwdMap",
+          "word": "W",
+          "wordFrame": 2202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "summaryGlow",
+          "word": "Backward",
+          "wordFrame": 2568,
           "kind": "highlight"
         }
       ],
@@ -809,21 +2104,84 @@
       "id": "mm_backward_bias_identity",
       "kind": "body",
       "title": "mm backward bias identity",
-      "apparatus": "lanes",
+      "apparatus": "identity-jacobian-grid",
       "frames": 2696,
       "stableFrames": [
-        1258,
-        2292
+        1300,
+        2600
       ],
       "cues": {
+        "eq770": 390,
+        "holdFixed": 528,
+        "jacBuild": 906,
         "focus": 1218,
+        "wzZero": 1434,
+        "diagOnes": 1614,
+        "offZeros": 1752,
+        "idMat": 1986,
+        "mulV": 2118,
+        "eqFinal": 2436,
         "speechEnd": 2696
       },
       "beats": [
         {
+          "cue": "eq770",
+          "word": "equation",
+          "wordFrame": 390,
+          "kind": "number"
+        },
+        {
+          "cue": "holdFixed",
+          "word": "W",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jacBuild",
+          "word": "n",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "W",
           "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wzZero",
+          "word": "W",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagOnes",
+          "word": "derivative",
+          "wordFrame": 1614,
+          "kind": "number"
+        },
+        {
+          "cue": "offZeros",
+          "word": "0",
+          "wordFrame": 1752,
+          "kind": "number"
+        },
+        {
+          "cue": "idMat",
+          "word": "identity",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mulV",
+          "word": "identity",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eqFinal",
+          "word": "partial",
+          "wordFrame": 2436,
           "kind": "highlight"
         }
       ],
@@ -833,21 +2191,77 @@
       "id": "mm_weight_tensor_question",
       "kind": "question",
       "title": "mm weight tensor question",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d-tensor-question",
       "frames": 2540,
       "stableFrames": [
-        1186,
-        2159
+        1390,
+        2480
       ],
       "cues": {
+        "paramW": 180,
+        "eq763Awkward": 564,
         "focus": 1146,
+        "tensor3D": 1236,
+        "dropBack": 1470,
+        "eq762": 1578,
+        "entryWij": 1722,
+        "expandK": 1986,
+        "questionBeat": 2292,
         "speechEnd": 2540
       },
       "beats": [
         {
+          "cue": "paramW",
+          "word": "partial",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq763Awkward",
+          "word": "equation",
+          "wordFrame": 564,
+          "kind": "number"
+        },
+        {
           "cue": "focus",
           "word": "to",
           "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor3D",
+          "word": "operator",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropBack",
+          "word": "drop",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq762",
+          "word": "equation",
+          "wordFrame": 1578,
+          "kind": "number"
+        },
+        {
+          "cue": "entryWij",
+          "word": "entry",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expandK",
+          "word": "expand",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "questionBeat",
+          "word": "how",
+          "wordFrame": 2292,
           "kind": "highlight"
         }
       ],
@@ -858,21 +2272,77 @@
       "id": "mm_weight_outer_product",
       "kind": "body",
       "title": "mm weight outer product",
-      "apparatus": "lanes",
+      "apparatus": "double-sum-outer-product",
       "frames": 2828,
       "stableFrames": [
-        1312,
-        2404
+        1430,
+        2750
       ],
       "cues": {
+        "eq768": 66,
+        "expandInner": 396,
+        "diffWij": 864,
         "focus": 1272,
+        "coeffZj": 1356,
+        "outerCollapse": 1470,
+        "entryViZj": 1794,
+        "eq769": 2160,
+        "outerScan": 2340,
         "speechEnd": 2828
       },
       "beats": [
         {
+          "cue": "eq768",
+          "word": "7.68",
+          "wordFrame": 66,
+          "kind": "number"
+        },
+        {
+          "cue": "expandInner",
+          "word": "expand",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffWij",
+          "word": "Differentiating",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "equals",
           "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coeffZj",
+          "word": "coefficient",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outerCollapse",
+          "word": "collapses",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entryViZj",
+          "word": "entry",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq769",
+          "word": "equation",
+          "wordFrame": 2160,
+          "kind": "number"
+        },
+        {
+          "cue": "outerScan",
+          "word": "outer",
+          "wordFrame": 2340,
           "kind": "highlight"
         }
       ],
@@ -882,21 +2352,77 @@
       "id": "hebbian_synapse_and_rank_one",
       "kind": "body",
       "title": "hebbian synapse and rank one",
-      "apparatus": "lanes",
+      "apparatus": "bipartite-cinema3d-rank1",
       "frames": 2893,
       "stableFrames": [
-        1348,
-        2459
+        1890,
+        2810
       ],
       "cues": {
+        "formulaTop": 204,
+        "bipartite": 756,
+        "edgeWij": 1128,
         "focus": 1308,
+        "pulseMeet": 1506,
+        "hebbian": 1842,
+        "outer3d": 1986,
+        "rankOne": 2286,
+        "batchAvg": 2400,
         "speechEnd": 2893
       },
       "beats": [
         {
+          "cue": "formulaTop",
+          "word": "formula",
+          "wordFrame": 204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bipartite",
+          "word": "bipartite",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edgeWij",
+          "word": "edge",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "i",
           "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pulseMeet",
+          "word": "error",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hebbian",
+          "word": "Hebbian",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer3d",
+          "word": "outer",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rankOne",
+          "word": "rank-one",
+          "wordFrame": 2286,
+          "kind": "number"
+        },
+        {
+          "cue": "batchAvg",
+          "word": "average",
+          "wordFrame": 2400,
           "kind": "highlight"
         }
       ],
@@ -906,21 +2432,84 @@
       "id": "activation_diagonal_jacobian",
       "kind": "body",
       "title": "activation diagonal jacobian",
-      "apparatus": "lanes",
+      "apparatus": "diagonal-collapse-hadamard",
       "frames": 3010,
       "stableFrames": [
-        1402,
-        2558
+        1790,
+        2940
       ],
       "cues": {
+        "actEq": 240,
+        "eq771": 732,
+        "offDiagZero": 1236,
         "focus": 1362,
+        "mainDiag": 1512,
+        "diagDerivs": 1668,
+        "collapseDiag": 1986,
+        "eq773": 2334,
+        "hadamard": 2628,
+        "vectorOut": 2856,
         "speechEnd": 3010
       },
       "beats": [
         {
+          "cue": "actEq",
+          "word": "u",
+          "wordFrame": 240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq771",
+          "word": "7.71",
+          "wordFrame": 732,
+          "kind": "number"
+        },
+        {
+          "cue": "offDiagZero",
+          "word": "differs",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "entry",
           "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mainDiag",
+          "word": "main",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagDerivs",
+          "word": "derivatives",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapseDiag",
+          "word": "diagonal",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq773",
+          "word": "7.73",
+          "wordFrame": 2334,
+          "kind": "number"
+        },
+        {
+          "cue": "hadamard",
+          "word": "Hadamard",
+          "wordFrame": 2628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vectorOut",
+          "word": "vector",
+          "wordFrame": 2856,
           "kind": "highlight"
         }
       ],
@@ -930,21 +2519,91 @@
       "id": "complexity_check_and_modern_activations",
       "kind": "body",
       "title": "complexity check and modern activations",
-      "apparatus": "lanes",
+      "apparatus": "complexity-bars-gated-flow",
       "frames": 2777,
       "stableFrames": [
-        1294,
-        2360
+        1290,
+        2720
       ],
       "cues": {
+        "thmAudit": 150,
+        "mmFwd": 486,
+        "mmBwdZ": 780,
+        "mmBwdW": 1008,
         "focus": 1254,
+        "actNaive": 1494,
+        "actDrop": 1692,
+        "actOm": 1956,
+        "modernGate": 2262,
+        "gatedProd": 2466,
+        "omParity": 2664,
         "speechEnd": 2777
       },
       "beats": [
         {
+          "cue": "thmAudit",
+          "word": "Theorem",
+          "wordFrame": 150,
+          "kind": "number"
+        },
+        {
+          "cue": "mmFwd",
+          "word": "pass",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mmBwdZ",
+          "word": "W",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mmBwdW",
+          "word": "product",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "time",
           "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "actNaive",
+          "word": "7.71",
+          "wordFrame": 1494,
+          "kind": "number"
+        },
+        {
+          "cue": "actDrop",
+          "word": "Hadamard",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "actOm",
+          "word": "O",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modernGate",
+          "word": "networks",
+          "wordFrame": 2262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gatedProd",
+          "word": "gated",
+          "wordFrame": 2466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "omParity",
+          "word": "preserving",
+          "wordFrame": 2664,
           "kind": "highlight"
         }
       ],
@@ -954,21 +2613,70 @@
       "id": "loss_module_backward_functions",
       "kind": "body",
       "title": "loss module backward functions",
-      "apparatus": "lanes",
+      "apparatus": "scalar-loss-triptych",
       "frames": 2699,
       "stableFrames": [
-        1264,
-        2294
+        1300,
+        2650
       ],
       "cues": {
+        "scalarRule": 486,
+        "mseIntro": 1026,
         "focus": 1224,
+        "logIntro": 1374,
+        "logEq": 1758,
+        "ceIntro": 2070,
+        "ceEq": 2406,
+        "softmaxNote": 2580,
         "speechEnd": 2699
       },
       "beats": [
         {
+          "cue": "scalarRule",
+          "word": "maps",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mseIntro",
+          "word": "squared",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "gives",
           "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logIntro",
+          "word": "logistic",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logEq",
+          "word": "gives",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceIntro",
+          "word": "multi-class",
+          "wordFrame": 2070,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceEq",
+          "word": "yields",
+          "wordFrame": 2406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmaxNote",
+          "word": "phi",
+          "wordFrame": 2580,
           "kind": "highlight"
         }
       ],
@@ -978,22 +2686,78 @@
       "id": "mlp_architecture_forward_eqs",
       "kind": "body",
       "title": "mlp architecture forward eqs",
-      "apparatus": "lanes",
+      "apparatus": "mlp-forward",
       "frames": 3068,
       "stableFrames": [
-        1414,
-        2608
+        1520,
+        2940
       ],
       "cues": {
+        "mlpSnap": 420,
+        "eq776": 894,
+        "inputX": 1056,
+        "layer1Z": 1242,
         "focus": 1374,
+        "layer1A": 1752,
+        "layer2": 2040,
+        "layerR": 2424,
+        "lossJ": 2808,
         "speechEnd": 3068
       },
       "beats": [
+        {
+          "cue": "mlpSnap",
+          "word": "full",
+          "wordFrame": 420,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eq776",
+          "word": "as",
+          "wordFrame": 894,
+          "kind": "reveal"
+        },
+        {
+          "cue": "inputX",
+          "word": "Starting",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer1Z",
+          "word": "layer",
+          "wordFrame": 1242,
+          "kind": "morph"
+        },
         {
           "cue": "focus",
           "word": "z",
           "wordFrame": 1374,
           "kind": "highlight"
+        },
+        {
+          "cue": "layer1A",
+          "word": "post-activation",
+          "wordFrame": 1752,
+          "kind": "morph"
+        },
+        {
+          "cue": "layer2",
+          "word": "Layer",
+          "wordFrame": 2040,
+          "kind": "morph"
+        },
+        {
+          "cue": "layerR",
+          "word": "Continuing",
+          "wordFrame": 2424,
+          "kind": "morph"
+        },
+        {
+          "cue": "lossJ",
+          "word": "scalar",
+          "wordFrame": 2808,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1002,22 +2766,71 @@
       "id": "mlp_forward_cache_tape",
       "kind": "body",
       "title": "mlp forward cache tape",
-      "apparatus": "lanes",
+      "apparatus": "cache-tape",
       "frames": 2696,
       "stableFrames": [
-        1252,
-        2292
+        1360,
+        2560
       ],
       "cues": {
+        "tapeOpen": 162,
+        "hiddenK": 504,
+        "zStore": 870,
+        "aStore": 1020,
         "focus": 1212,
+        "whyBoth": 1482,
+        "roleSigma": 1776,
+        "roleOuter": 2166,
         "speechEnd": 2696
       },
       "beats": [
+        {
+          "cue": "tapeOpen",
+          "word": "its",
+          "wordFrame": 162,
+          "kind": "reveal"
+        },
+        {
+          "cue": "hiddenK",
+          "word": "At",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zStore",
+          "word": "pre-activation",
+          "wordFrame": 870,
+          "kind": "reveal"
+        },
+        {
+          "cue": "aStore",
+          "word": "post-activation",
+          "wordFrame": 1020,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "x",
           "wordFrame": 1212,
           "kind": "highlight"
+        },
+        {
+          "cue": "whyBoth",
+          "word": "Why",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roleSigma",
+          "word": "activation",
+          "wordFrame": 1776,
+          "kind": "reveal"
+        },
+        {
+          "cue": "roleOuter",
+          "word": "next",
+          "wordFrame": 2166,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1026,22 +2839,57 @@
       "id": "mlp_backward_seed_logistic",
       "kind": "body",
       "title": "mlp backward seed logistic",
-      "apparatus": "lanes",
+      "apparatus": "sigmoid-residual",
       "frames": 2888,
       "stableFrames": [
-        1342,
-        2455
+        1560,
+        2720
       ],
       "cues": {
+        "reverse": 24,
+        "eq777": 300,
+        "substV": 960,
         "focus": 1302,
+        "writeEq": 1446,
+        "residual": 2346,
         "speechEnd": 2888
       },
       "beats": [
+        {
+          "cue": "reverse",
+          "word": "Now",
+          "wordFrame": 24,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eq777",
+          "word": "Equation",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "substV",
+          "word": "Substituting",
+          "wordFrame": 960,
+          "kind": "morph"
+        },
         {
           "cue": "focus",
           "word": "3's",
           "wordFrame": 1302,
           "kind": "highlight"
+        },
+        {
+          "cue": "writeEq",
+          "word": "7.80",
+          "wordFrame": 1446,
+          "kind": "reveal"
+        },
+        {
+          "cue": "residual",
+          "word": "That",
+          "wordFrame": 2346,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1050,21 +2898,63 @@
       "id": "mlp_activation_recursion_step",
       "kind": "body",
       "title": "mlp activation recursion step",
-      "apparatus": "lanes",
+      "apparatus": "backward-leap",
       "frames": 3141,
       "stableFrames": [
-        1450,
-        2670
+        1520,
+        2960
       ],
       "cues": {
+        "sweep": 168,
+        "mmStep": 624,
+        "eq783": 1098,
         "focus": 1410,
+        "sigStep": 1662,
+        "eq784": 2112,
+        "altFlow": 2718,
         "speechEnd": 3141
       },
       "beats": [
         {
+          "cue": "sweep",
+          "word": "equation",
+          "wordFrame": 168,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mmStep",
+          "word": "To",
+          "wordFrame": 624,
+          "kind": "morph"
+        },
+        {
+          "cue": "eq783",
+          "word": "partial",
+          "wordFrame": 1098,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "times",
           "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigStep",
+          "word": "Right",
+          "wordFrame": 1662,
+          "kind": "morph"
+        },
+        {
+          "cue": "eq784",
+          "word": "partial",
+          "wordFrame": 2112,
+          "kind": "reveal"
+        },
+        {
+          "cue": "altFlow",
+          "word": "Alternating",
+          "wordFrame": 2718,
           "kind": "highlight"
         }
       ],
@@ -1074,22 +2964,64 @@
       "id": "mlp_parameter_gradients_step",
       "kind": "body",
       "title": "mlp parameter gradients step",
-      "apparatus": "lanes",
+      "apparatus": "outer-product-fork",
       "frames": 2652,
       "stableFrames": [
-        1234,
-        2254
+        1420,
+        2500
       ],
       "cues": {
+        "eq779": 120,
+        "upstream": 534,
+        "invoke": 768,
         "focus": 1194,
+        "outerEq": 1236,
+        "cacheA": 1698,
+        "biasEq": 2064,
         "speechEnd": 2652
       },
       "beats": [
+        {
+          "cue": "eq779",
+          "word": "equation",
+          "wordFrame": 120,
+          "kind": "reveal"
+        },
+        {
+          "cue": "upstream",
+          "word": "As",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invoke",
+          "word": "invoke",
+          "wordFrame": 768,
+          "kind": "morph"
+        },
         {
           "cue": "focus",
           "word": "weight",
           "wordFrame": 1194,
           "kind": "highlight"
+        },
+        {
+          "cue": "outerEq",
+          "word": "partial",
+          "wordFrame": 1236,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cacheA",
+          "word": "cached",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biasEq",
+          "word": "Meanwhile",
+          "wordFrame": 2064,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1098,21 +3030,63 @@
       "id": "algorithm_3_interleaved_loop",
       "kind": "body",
       "title": "algorithm 3 interleaved loop",
-      "apparatus": "lanes",
+      "apparatus": "algorithm-instrument",
       "frames": 2939,
       "stableFrames": [
-        1348,
-        2498
+        1370,
+        2820
       ],
       "cues": {
+        "alg3": 222,
+        "line1": 486,
+        "line2": 900,
         "focus": 1308,
+        "line3": 1398,
+        "line4": 1728,
+        "line5": 2424,
         "speechEnd": 2939
       },
       "beats": [
         {
+          "cue": "alg3",
+          "word": "Algorithm",
+          "wordFrame": 222,
+          "kind": "reveal"
+        },
+        {
+          "cue": "line1",
+          "word": "Step",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "line2",
+          "word": "Step",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "y",
           "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "line3",
+          "word": "Step",
+          "wordFrame": 1398,
+          "kind": "morph"
+        },
+        {
+          "cue": "line4",
+          "word": "Inside",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "line5",
+          "word": "Line",
+          "wordFrame": 2424,
           "kind": "highlight"
         }
       ],
@@ -1122,22 +3096,64 @@
       "id": "tracing_concrete_three_layer_mlp",
       "kind": "body",
       "title": "tracing concrete three layer mlp",
-      "apparatus": "lanes",
+      "apparatus": "shape-trace",
       "frames": 2579,
       "stableFrames": [
-        1198,
-        2192
+        1240,
+        2490
       ],
       "cues": {
+        "setup": 168,
+        "dims": 366,
+        "weights": 864,
         "focus": 1158,
+        "k2": 1290,
+        "k1": 1956,
+        "k0": 2316,
         "speechEnd": 2579
       },
       "beats": [
+        {
+          "cue": "setup",
+          "word": "MLP",
+          "wordFrame": 168,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dims",
+          "word": "Take",
+          "wordFrame": 366,
+          "kind": "reveal"
+        },
+        {
+          "cue": "weights",
+          "word": "Forward",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "backward",
           "wordFrame": 1158,
           "kind": "highlight"
+        },
+        {
+          "cue": "k2",
+          "word": "step",
+          "wordFrame": 1290,
+          "kind": "reveal"
+        },
+        {
+          "cue": "k1",
+          "word": "Step",
+          "wordFrame": 1956,
+          "kind": "reveal"
+        },
+        {
+          "cue": "k0",
+          "word": "k",
+          "wordFrame": 2316,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1146,22 +3162,64 @@
       "id": "gradient_flow_and_vanishing_intuition",
       "kind": "body",
       "title": "gradient flow and vanishing intuition",
-      "apparatus": "lanes",
+      "apparatus": "gradient-flow",
       "frames": 2577,
       "stableFrames": [
-        1198,
-        2190
+        1280,
+        2460
       ],
       "cues": {
+        "design": 276,
+        "travel": 420,
+        "prodRule": 804,
         "focus": 1158,
+        "vanish": 1242,
+        "weights": 1782,
+        "remedies": 2226,
         "speechEnd": 2577
       },
       "beats": [
+        {
+          "cue": "design",
+          "word": "illuminates",
+          "wordFrame": 276,
+          "kind": "reveal"
+        },
+        {
+          "cue": "travel",
+          "word": "Look",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prodRule",
+          "word": "every",
+          "wordFrame": 804,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "layer",
           "wordFrame": 1158,
           "kind": "highlight"
+        },
+        {
+          "cue": "vanish",
+          "word": "When",
+          "wordFrame": 1242,
+          "kind": "morph"
+        },
+        {
+          "cue": "weights",
+          "word": "Conversely",
+          "wordFrame": 1782,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remedies",
+          "word": "directly",
+          "wordFrame": 2226,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1170,22 +3228,57 @@
       "id": "batch_rank_and_vectorization_question",
       "kind": "question",
       "title": "batch rank and vectorization question",
-      "apparatus": "lanes",
+      "apparatus": "serial-vs-rank1",
       "frames": 2519,
       "stableFrames": [
-        1168,
-        2141
+        1180,
+        2460
       ],
       "cues": {
+        "singleEx": 174,
+        "rankOne": 432,
+        "miniBatch": 768,
         "focus": 1128,
+        "idleGpu": 1392,
+        "question": 1824,
         "speechEnd": 2519
       },
       "beats": [
+        {
+          "cue": "singleEx",
+          "word": "processes",
+          "wordFrame": 174,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rankOne",
+          "word": "strictly",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "miniBatch",
+          "word": "mini-batch",
+          "wordFrame": 768,
+          "kind": "morph"
+        },
         {
           "cue": "focus",
           "word": "Wrapping",
           "wordFrame": 1128,
           "kind": "highlight"
+        },
+        {
+          "cue": "idleGpu",
+          "word": "forces",
+          "wordFrame": 1392,
+          "kind": "morph"
+        },
+        {
+          "cue": "question",
+          "word": "How",
+          "wordFrame": 1824,
+          "kind": "reveal"
         }
       ],
       "captions": [],
@@ -1195,21 +3288,70 @@
       "id": "from_single_example_to_batch_parallelism",
       "kind": "body",
       "title": "from single example to batch parallelism",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 2616,
       "stableFrames": [
-        1222,
-        2224
+        1260,
+        2500
       ],
       "cues": {
+        "vecAns": 54,
+        "stackX": 378,
+        "denseGemm": 858,
         "focus": 1182,
+        "rankOneRecall": 1452,
+        "fuseBatch": 1800,
+        "rankBound": 2208,
+        "climax": 2424,
         "speechEnd": 2616
       },
       "beats": [
         {
+          "cue": "vecAns",
+          "word": "vectorization",
+          "wordFrame": 54,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stackX",
+          "word": "stacking",
+          "wordFrame": 378,
+          "kind": "morph"
+        },
+        {
+          "cue": "denseGemm",
+          "word": "dense",
+          "wordFrame": 858,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "high",
           "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rankOneRecall",
+          "word": "rank",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fuseBatch",
+          "word": "sum",
+          "wordFrame": 1800,
+          "kind": "morph"
+        },
+        {
+          "cue": "rankBound",
+          "word": "whose",
+          "wordFrame": 2208,
+          "kind": "reveal"
+        },
+        {
+          "cue": "climax",
+          "word": "delivering",
+          "wordFrame": 2424,
           "kind": "highlight"
         }
       ],
@@ -1219,22 +3361,92 @@
       "id": "bracket_vs_paren_notation",
       "kind": "body",
       "title": "bracket vs paren notation",
-      "apparatus": "lanes",
+      "apparatus": "notation-split",
       "frames": 2615,
       "stableFrames": [
-        1222,
-        2223
+        1380,
+        2510
       ],
       "cues": {
+        "sec75": 216,
+        "brackets": 516,
+        "layerSym": 708,
+        "layerNum": 990,
+        "parens": 1062,
         "focus": 1182,
+        "exIndex": 1536,
+        "minibatch": 1650,
+        "sideBySide": 1926,
+        "eq1": 2040,
+        "eq23": 2412,
         "speechEnd": 2615
       },
       "beats": [
+        {
+          "cue": "sec75",
+          "word": "section",
+          "wordFrame": 216,
+          "kind": "reveal"
+        },
+        {
+          "cue": "brackets",
+          "word": "Square",
+          "wordFrame": 516,
+          "kind": "reveal"
+        },
+        {
+          "cue": "layerSym",
+          "word": "W",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layerNum",
+          "word": "layer",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parens",
+          "word": "Parentheses",
+          "wordFrame": 1062,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "such",
           "wordFrame": 1182,
           "kind": "highlight"
+        },
+        {
+          "cue": "exIndex",
+          "word": "training",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minibatch",
+          "word": "Given",
+          "wordFrame": 1650,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sideBySide",
+          "word": "both",
+          "wordFrame": 1926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq1",
+          "word": "z",
+          "wordFrame": 2040,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eq23",
+          "word": "alongside",
+          "wordFrame": 2412,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1243,22 +3455,85 @@
       "id": "column_stacking_math_form",
       "kind": "body",
       "title": "column stacking math form",
-      "apparatus": "lanes",
+      "apparatus": "matrix-stack",
       "frames": 2560,
       "stableFrames": [
-        1210,
-        2176
+        2040,
+        2450
       ],
       "cues": {
+        "eq785": 264,
+        "defX": 468,
+        "col1": 810,
+        "col2": 864,
+        "col3": 972,
         "focus": 1170,
+        "wShape": 1272,
+        "bShape": 1404,
+        "multWX": 1524,
+        "addBias": 2118,
         "speechEnd": 2560
       },
       "beats": [
+        {
+          "cue": "eq785",
+          "word": "equations",
+          "wordFrame": 264,
+          "kind": "reveal"
+        },
+        {
+          "cue": "defX",
+          "word": "Define",
+          "wordFrame": 468,
+          "kind": "reveal"
+        },
+        {
+          "cue": "col1",
+          "word": "x",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "col2",
+          "word": "x",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "col3",
+          "word": "x",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "layer",
           "wordFrame": 1170,
           "kind": "highlight"
+        },
+        {
+          "cue": "wShape",
+          "word": "W",
+          "wordFrame": 1272,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bShape",
+          "word": "bias",
+          "wordFrame": 1404,
+          "kind": "reveal"
+        },
+        {
+          "cue": "multWX",
+          "word": "Multiplying",
+          "wordFrame": 1524,
+          "kind": "morph"
+        },
+        {
+          "cue": "addBias",
+          "word": "Adding",
+          "wordFrame": 2118,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1267,22 +3542,78 @@
       "id": "broadcasting_bias_matrix",
       "kind": "body",
       "title": "broadcasting bias matrix",
-      "apparatus": "lanes",
+      "apparatus": "broadcast-grid",
       "frames": 2858,
       "stableFrames": [
-        1312,
-        2429
+        1080,
+        2680
       ],
       "cues": {
+        "checkDim": 72,
+        "wxShape": 318,
+        "bShape": 498,
+        "undef": 786,
+        "bcast": 1164,
         "focus": 1272,
+        "repeat": 1746,
+        "zEq": 2052,
+        "zeroRam": 2466,
         "speechEnd": 2858
       },
       "beats": [
+        {
+          "cue": "checkDim",
+          "word": "dimensions",
+          "wordFrame": 72,
+          "kind": "reveal"
+        },
+        {
+          "cue": "wxShape",
+          "word": "W",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bShape",
+          "word": "bias",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
+          "cue": "undef",
+          "word": "adding",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bcast",
+          "word": "broadcasting",
+          "wordFrame": 1164,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "equation",
           "wordFrame": 1272,
           "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeating",
+          "wordFrame": 1746,
+          "kind": "morph"
+        },
+        {
+          "cue": "zEq",
+          "word": "computes",
+          "wordFrame": 2052,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zeroRam",
+          "word": "practice",
+          "wordFrame": 2466,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1291,22 +3622,99 @@
       "id": "column_vs_row_vectorization_plate",
       "kind": "body",
       "title": "column vs row vectorization plate",
-      "apparatus": "lanes",
+      "apparatus": "cotton-paper-plate",
       "frames": 3177,
       "stableFrames": [
-        1462,
-        2700
+        1560,
+        3080
       ],
       "cues": {
+        "mismatch": 204,
+        "leftCol": 474,
+        "eq785": 690,
+        "colX": 996,
+        "colW": 1212,
         "focus": 1422,
+        "rightRow": 1710,
+        "eq788": 1884,
+        "rowX": 2256,
+        "rowW": 2520,
+        "rowB": 2712,
+        "rowZ": 2886,
         "speechEnd": 3177
       },
       "beats": [
+        {
+          "cue": "mismatch",
+          "word": "mismatch",
+          "wordFrame": 204,
+          "kind": "reveal"
+        },
+        {
+          "cue": "leftCol",
+          "word": "left",
+          "wordFrame": 474,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eq785",
+          "word": "equations",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "colX",
+          "word": "columns",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "colW",
+          "word": "W",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "equals",
           "wordFrame": 1422,
           "kind": "highlight"
+        },
+        {
+          "cue": "rightRow",
+          "word": "right",
+          "wordFrame": 1710,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eq788",
+          "word": "equation",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowX",
+          "word": "rows",
+          "wordFrame": 2256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowW",
+          "word": "W",
+          "wordFrame": 2520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowB",
+          "word": "bias",
+          "wordFrame": 2712,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowZ",
+          "word": "Z",
+          "wordFrame": 2886,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1315,22 +3723,85 @@
       "id": "transpose_flip_conversion_rule",
       "kind": "body",
       "title": "transpose flip conversion rule",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 2905,
       "stableFrames": [
-        1348,
-        2469
+        1700,
+        2800
       ],
       "cues": {
+        "fourPart": 348,
+        "colToRow": 552,
+        "rowToCol": 702,
+        "wTrans": 864,
+        "flipOrder": 1002,
         "focus": 1308,
+        "rowNotation": 1536,
+        "whySplit": 1734,
+        "mathLeft": 2070,
+        "axisZero": 2484,
         "speechEnd": 2905
       },
       "beats": [
+        {
+          "cue": "fourPart",
+          "word": "four-part",
+          "wordFrame": 348,
+          "kind": "reveal"
+        },
+        {
+          "cue": "colToRow",
+          "word": "column",
+          "wordFrame": 552,
+          "kind": "morph"
+        },
+        {
+          "cue": "rowToCol",
+          "word": "row",
+          "wordFrame": 702,
+          "kind": "morph"
+        },
+        {
+          "cue": "wTrans",
+          "word": "weight",
+          "wordFrame": 864,
+          "kind": "morph"
+        },
+        {
+          "cue": "flipOrder",
+          "word": "order",
+          "wordFrame": 1002,
+          "kind": "morph"
+        },
         {
           "cue": "focus",
           "word": "X",
           "wordFrame": 1308,
           "kind": "highlight"
+        },
+        {
+          "cue": "rowNotation",
+          "word": "row-major",
+          "wordFrame": 1536,
+          "kind": "reveal"
+        },
+        {
+          "cue": "whySplit",
+          "word": "Why",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mathLeft",
+          "word": "mathematics",
+          "wordFrame": 2070,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axisZero",
+          "word": "batch",
+          "wordFrame": 2484,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1339,22 +3810,85 @@
       "id": "batched_backward_gemms",
       "kind": "body",
       "title": "batched backward gemms",
-      "apparatus": "lanes",
+      "apparatus": "gemm-streams",
       "frames": 2988,
       "stableFrames": [
-        1378,
-        2540
+        2360,
+        2880
       ],
       "cues": {
+        "alg3": 282,
+        "stackG": 474,
+        "gDef": 744,
+        "actGrad": 1044,
         "focus": 1338,
+        "rank1": 1608,
+        "wGrad": 1902,
+        "scaleB": 2124,
+        "bGrad": 2292,
+        "rowDual": 2490,
         "speechEnd": 2988
       },
       "beats": [
+        {
+          "cue": "alg3",
+          "word": "Algorithm",
+          "wordFrame": 282,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stackG",
+          "word": "stack",
+          "wordFrame": 474,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gDef",
+          "word": "G",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "actGrad",
+          "word": "Propagating",
+          "wordFrame": 1044,
+          "kind": "morph"
+        },
         {
           "cue": "focus",
           "word": "W",
           "wordFrame": 1338,
           "kind": "highlight"
+        },
+        {
+          "cue": "rank1",
+          "word": "summing",
+          "wordFrame": 1608,
+          "kind": "reveal"
+        },
+        {
+          "cue": "wGrad",
+          "word": "multiplication",
+          "wordFrame": 1902,
+          "kind": "morph"
+        },
+        {
+          "cue": "scaleB",
+          "word": "by",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bGrad",
+          "word": "bias",
+          "wordFrame": 2292,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rowDual",
+          "word": "row-major",
+          "wordFrame": 2490,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1363,22 +3897,78 @@
       "id": "complete_autodiff_systems_view",
       "kind": "body",
       "title": "complete autodiff systems view",
-      "apparatus": "lanes",
+      "apparatus": "gpu-graph",
       "frames": 2510,
       "stableFrames": [
-        1180,
-        2134
+        1960,
+        2440
       ],
       "cues": {
+        "gpuCluster": 534,
+        "fwdStream": 708,
+        "cacheHbm": 942,
         "focus": 1140,
+        "bwdRev": 1278,
+        "actChain": 1410,
+        "paramPar": 1650,
+        "freeMem": 2166,
+        "allReduce": 2352,
         "speechEnd": 2510
       },
       "beats": [
+        {
+          "cue": "gpuCluster",
+          "word": "GPU",
+          "wordFrame": 534,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fwdStream",
+          "word": "Forward",
+          "wordFrame": 708,
+          "kind": "morph"
+        },
+        {
+          "cue": "cacheHbm",
+          "word": "caching",
+          "wordFrame": 942,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "memory",
           "wordFrame": 1140,
           "kind": "highlight"
+        },
+        {
+          "cue": "bwdRev",
+          "word": "backward",
+          "wordFrame": 1278,
+          "kind": "morph"
+        },
+        {
+          "cue": "actChain",
+          "word": "sequential",
+          "wordFrame": 1410,
+          "kind": "morph"
+        },
+        {
+          "cue": "paramPar",
+          "word": "parameter",
+          "wordFrame": 1650,
+          "kind": "reveal"
+        },
+        {
+          "cue": "freeMem",
+          "word": "cached",
+          "wordFrame": 2166,
+          "kind": "morph"
+        },
+        {
+          "cue": "allReduce",
+          "word": "gradients",
+          "wordFrame": 2352,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1387,22 +3977,78 @@
       "id": "beyond_mlps_general_circuits",
       "kind": "body",
       "title": "beyond mlps general circuits",
-      "apparatus": "lanes",
+      "apparatus": "circuit-constellation",
       "frames": 2826,
       "stableFrames": [
-        1318,
-        2402
+        1420,
+        2700
       ],
       "cues": {
+        "thm741": 354,
+        "arbCirc": 660,
+        "resnet": 816,
         "focus": 1278,
+        "layernorm": 1476,
+        "convGated": 1632,
+        "hvp": 2088,
+        "universalB": 2382,
+        "oN": 2736,
         "speechEnd": 2826
       },
       "beats": [
+        {
+          "cue": "thm741",
+          "word": "Theorem",
+          "wordFrame": 354,
+          "kind": "reveal"
+        },
+        {
+          "cue": "arbCirc",
+          "word": "arbitrary",
+          "wordFrame": 660,
+          "kind": "reveal"
+        },
+        {
+          "cue": "resnet",
+          "word": "residual",
+          "wordFrame": 816,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "sums",
           "wordFrame": 1278,
           "kind": "highlight"
+        },
+        {
+          "cue": "layernorm",
+          "word": "layer",
+          "wordFrame": 1476,
+          "kind": "reveal"
+        },
+        {
+          "cue": "convGated",
+          "word": "two-dimensional",
+          "wordFrame": 1632,
+          "kind": "reveal"
+        },
+        {
+          "cue": "hvp",
+          "word": "Hessian-vector",
+          "wordFrame": 2088,
+          "kind": "reveal"
+        },
+        {
+          "cue": "universalB",
+          "word": "local",
+          "wordFrame": 2382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oN",
+          "word": "O",
+          "wordFrame": 2736,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1411,22 +4057,57 @@
       "id": "four_pillars_of_backprop",
       "kind": "body",
       "title": "four pillars of backprop",
-      "apparatus": "lanes",
+      "apparatus": "diamond-pillars",
       "frames": 2959,
       "stableFrames": [
-        1372,
-        2515
+        1560,
+        2860
       ],
       "cues": {
+        "gather": 72,
+        "p1": 384,
+        "p2": 1272,
         "focus": 1332,
+        "p3": 1866,
+        "p4": 2544,
         "speechEnd": 2959
       },
       "beats": [
+        {
+          "cue": "gather",
+          "word": "four",
+          "wordFrame": 72,
+          "kind": "reveal"
+        },
+        {
+          "cue": "p1",
+          "word": "Theorem",
+          "wordFrame": 384,
+          "kind": "reveal"
+        },
+        {
+          "cue": "p2",
+          "word": "Second",
+          "wordFrame": 1272,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "rule's",
           "wordFrame": 1332,
           "kind": "highlight"
+        },
+        {
+          "cue": "p3",
+          "word": "Third",
+          "wordFrame": 1866,
+          "kind": "reveal"
+        },
+        {
+          "cue": "p4",
+          "word": "Fourth",
+          "wordFrame": 2544,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1435,21 +4116,63 @@
       "id": "bridge_to_generalization",
       "kind": "body",
       "title": "bridge to generalization",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 2457,
       "stableFrames": [
-        1138,
-        2088
+        2160,
+        2400
       ],
       "cues": {
+        "closedLoop": 594,
+        "trainLoss": 978,
         "focus": 1098,
+        "exactGrad": 1182,
+        "yetZero": 1518,
+        "generalize": 2040,
+        "unseenTest": 2370,
         "speechEnd": 2457
       },
       "beats": [
         {
+          "cue": "closedLoop",
+          "word": "closed",
+          "wordFrame": 594,
+          "kind": "reveal"
+        },
+        {
+          "cue": "trainLoss",
+          "word": "training",
+          "wordFrame": 978,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "mini-batches",
           "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exactGrad",
+          "word": "exact",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yetZero",
+          "word": "Yet",
+          "wordFrame": 1518,
+          "kind": "morph"
+        },
+        {
+          "cue": "generalize",
+          "word": "generalization",
+          "wordFrame": 2040,
+          "kind": "reveal"
+        },
+        {
+          "cue": "unseenTest",
+          "word": "unseen",
+          "wordFrame": 2370,
           "kind": "highlight"
         }
       ],
