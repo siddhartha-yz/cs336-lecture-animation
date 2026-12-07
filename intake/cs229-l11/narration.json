@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01_unsupervised_roadmap",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome back to Stanford CS229. Today we continue our journey through unsupervised learning, moving from intuitive heuristics to rigorous mathematical machinery. In the previous lecture, we sketched an intuitive iterative algorithm for Gaussian mixture models by guessing soft cluster weights and refitting parameters. Today, we uncover the general Expectation-Maximization algorithm that derives those exact updates from first principles, see how its Evidence Lower Bound scales all the way to modern variational auto-encoders, and then cross over to its non-probabilistic counterpart, Principal Components Analysis. As Chris Ré remarks in lecture, PCA is an indispensable everyday workhorse that researchers run constantly on real scientific datasets.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911010
+  },
+  {
+    "id": "s02_photon_plate_recap",
+    "act": 1,
+    "sub": "",
+    "tts": "To anchor our intuition before writing equations, picture the astrophysical plate Chris Ré draws at the start of lecture. Imagine holding a detector plate up to the night sky and recording scattered photon impacts across a two-dimensional plane. Each point x superscript i is an individual photon arriving from one of k unknown astronomical sources, yet nobody hands us labels telling us which source emitted which photon. We do not know the center of each source, we do not know how many photons belong to each source, and we do not know the elliptical spread of each source. That hidden source identity is our latent variable z superscript i.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911020
+  },
+  {
+    "id": "s03_soft_vs_hard_clustering",
+    "act": 1,
+    "sub": "",
+    "tts": "Recall how Gaussian mixture models lift k-means into a probabilistic setting. In k-means, every point receives a hard assignment c superscript i snapping it strictly to one nearest centroid. In a Gaussian mixture model, every point receives a soft probabilistic assignment across the k sources. A photon sitting halfway between two overlapping clouds might be assigned fifty percent to source one and fifty percent to source two, whereas a photon deep inside the second cloud belongs almost certainly to source two. Once every point carries soft weights, we refit each Gaussian mean mu sub j, each covariance matrix Sigma sub j whose level sets form ellipses along its eigenvectors, and each mixing proportion phi sub j.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911030
+  },
+  {
+    "id": "s04_intractable_marginal_likelihood",
+    "act": 1,
+    "sub": "",
+    "tts": "Last time, those weighted mean, covariance, and proportion formulas looked like reasonable population statistics, yet we had not proved why they optimize maximum likelihood. Write down the generative model from chapter eleven of the notes: z superscript i follows a multinomial distribution with parameters phi, and conditioned on z superscript i equals j, x superscript i follows a Gaussian with mean mu sub j and covariance Sigma sub j. To fit theta directly, we maximize the marginal log-likelihood, the sum over i of the log of the sum over z of p of x superscript i comma z superscript i given theta. Because a sum sits trapped inside the logarithm, setting derivatives to zero yields no closed-form solution.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911040
+  },
+  {
+    "id": "s05_concave_log_chord",
+    "act": 1,
+    "sub": "",
+    "tts": "If we observed every latent variable z superscript i, the logarithm would act on a single product instead of a sum, splitting cleanly into additive terms whose closed-form maximizers look just like Gaussian discriminant analysis. Since z is hidden, we need a clean analytical bridge to pull the logarithm past the summation. That bridge is Jensen's inequality. Picture the curve of the natural logarithm over positive real numbers. Pick any two points a and b on the horizontal axis, and connect their heights with a straight green chord parameterized by lambda and one minus lambda. Because log x bends strictly downward everywhere, every point on that chord lies strictly below the curve itself.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911050
+  },
+  {
+    "id": "s06_jensen_inequality_proof",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us state Jensen's inequality formally from section eleven point two of the course notes. A twice-differentiable function f is convex when its second derivative is nonnegative everywhere, or in higher dimensions when its Hessian matrix H is positive semidefinite. For any convex function f and any random variable X, the expectation of f of X is greater than or equal to f evaluated at the expectation of X. When f is strictly convex, equality holds if and only if X equals its expectation with probability one, meaning X is a constant. Because the natural logarithm has second derivative minus one over x squared, it is strictly concave, so the inequality reverses cleanly.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911060
+  },
+  {
+    "id": "s07_em_landscape_sketch",
+    "act": 1,
+    "sub": "",
+    "tts": "Before stepping through the algebra, Chris Ré urges us to hold one geometric picture firmly in mind so the symbols never obscure the strategy. Imagine compressing all model parameters phi, mu, and Sigma into one abstract horizontal axis labeled theta. Above it floats the true log-likelihood curve l of theta, drawn deliberately with multiple peaks and valleys because latent-variable likelihoods are non-convex and can behave nastily across parameter space. We cannot scan the entire landscape at once or guarantee landing on the global maximum. Instead, we begin at a current parameter guess theta superscript t, mark its height l of theta superscript t, and search locally uphill.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911070
+  },
+  {
+    "id": "s08_tight_lower_bound_surrogate",
+    "act": 1,
+    "sub": "",
+    "tts": "Rather than attacking the jagged curve l of theta directly, EM constructs a smooth auxiliary surrogate curve capital L sub t of theta anchored to our current guess theta superscript t. Two mathematical properties define this surrogate. First, it is a global lower bound, meaning capital L sub t of theta lies everywhere below or on the true log-likelihood l of theta. Second, it is tight right at the current iterate, meaning capital L sub t of theta superscript t equals l of theta superscript t exactly, kissing the true curve tangentially at that point. Better still, we design this surrogate to be concave and straightforward to maximize in closed form.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911080
+  },
+  {
+    "id": "s09_alternating_em_climb",
+    "act": 1,
+    "sub": "",
+    "tts": "Now watch the two-step rhythm emerge straight from that picture. In the E-step, holding our current parameter guess theta superscript t fixed, we construct the tight lower-bound curve capital L sub t of theta that touches l of theta right at theta superscript t. In the M-step, we climb directly to the peak of that friendly surrogate, setting theta superscript t plus one to the argmax over all theta of capital L sub t of theta. Then we evaluate the true curve at theta superscript t plus one, build a brand-new tight surrogate there, and repeat. Just like alternating updates in k-means, each cycle turns a hard non-convex landscape into a sequence of tractable local climbs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911090
+  },
+  {
+    "id": "s10_why_not_direct_sgd",
+    "act": 1,
+    "sub": "",
+    "tts": "A perceptive student in lecture raises an immediate question: why bother building surrogates at all instead of running gradient ascent straight on l of theta. Chris Ré gives a sharp structural answer. You certainly could write down gradient methods for some latent models, yet evaluating l of theta directly forces you to marginalize across every configuration of the hidden variable z inside every gradient evaluation, which can be massive or continuous. EM exploits the known latent factorization of the joint density p of x comma z given theta. Just as k-means alternates cluster assignments and centroids on an NP-hard objective, EM decouples latent inference from parameter fitting into clean alternating steps.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911100
+  },
+  {
+    "id": "s11_single_point_simplification",
+    "act": 2,
+    "sub": "",
+    "tts": "Let us now construct the exact formula for that tight lower bound capital L sub t of theta. Following both Chris Ré and section eleven point three of the notes, we start by examining a single data point x rather than all n training examples at once. Dropping the superscript i strips away heavy notational clutter while keeping every mathematical step completely faithful. Because our training set consists of n independent and identically distributed examples, the full log-likelihood is simply the sum of the single-point log-likelihoods. Once we derive a valid tight lower bound for one example x, summing those bounds across i equals one through n immediately hands us the full dataset objective.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911110
+  },
+  {
+    "id": "s12_q_reweighting_trick",
+    "act": 2,
+    "sub": "",
+    "tts": "Start from the single-point log-likelihood, written as the log of the sum over z of the joint probability p of x comma z given theta. Now comes a move that looks deceptively simple at first glance. Pick any probability distribution Q over the possible values of the latent variable z, so that Q of z is nonnegative and sums to one, with Q of z positive whenever the joint density is positive. Inside the sum, multiply and divide by Q of z. Algebraically, Q of z divided by Q of z is just one, yet notationally that reweighting transforms the raw sum into an expectation over z drawn from Q of the ratio p of x comma z given theta divided by Q of z.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911120
+  },
+  {
+    "id": "s13_jensen_yields_elbo",
+    "act": 2,
+    "sub": "",
+    "tts": "Why did we rewrite a plain sum as an expectation over Q. For one crystal-clear operational reason: we now have an expectation sitting right inside a strictly concave logarithm, which unlocks Jensen's inequality directly. Pushing the natural logarithm inside the expectation flips the equality into a greater-than-or-equal-to inequality. Dropping the expectation shorthand brings back an explicit sum: the log-likelihood log p of x given theta is always greater than or equal to the sum over z of Q of z times the log of the ratio p of x comma z given theta over Q of z. This lower bound is famous across machine learning as the Evidence Lower Bound, or ELBO.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911130
+  },
+  {
+    "id": "s14_tightness_condition_question",
+    "act": 2,
+    "sub": "",
+    "tts": "Pause right here and inspect what we have built. For every valid probability distribution Q over the latent variable z, the Evidence Lower Bound sits safely underneath log p of x given theta, satisfying the first half of our geometric blueprint. Yet an arbitrary choice of Q could leave a huge vertical gap right at our current parameter guess theta superscript t, giving us no guarantee that maximizing the lower bound actually raises the true log-likelihood at all. Recall the strict equality condition in Jensen's inequality for a strictly concave logarithm. Which exact probability distribution Q of z forces the Evidence Lower Bound to touch log p of x given theta tightly at our current parameters theta?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22911140
+  },
+  {
+    "id": "s15_posterior_makes_bound_tight",
+    "act": 2,
+    "sub": "",
+    "tts": "Jensen's inequality for strictly concave log holds with exact equality if and only if the random variable inside the expectation is a constant independent of z. That forces the ratio p of x comma z given theta over Q of z to equal some constant c. Equivalently, Q of z must be proportional to the joint density p of x comma z given theta. Because Q of z must sum to one over z, the unique normalizing constant is the marginal density p of x given theta, giving the exact posterior Q of z equals p of z given x and theta. Substituting this back into the ELBO cancels the posterior inside the log and recovers log p of x given theta.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911150
+  },
+  {
+    "id": "s16_summing_over_dataset",
+    "act": 2,
+    "sub": "",
+    "tts": "Now we restore the index i across all n examples in our training set. Notice one crucial detail that Chris Ré emphasizes strongly in lecture: because the exact posterior p of z superscript i given x superscript i and theta depends on the specific data point x superscript i, we do not pick one single Q for the entire dataset. Instead, every example x superscript i receives its own posterior distribution Q sub i over its hidden variable z superscript i. Summing our term-by-term inequality across i equals one through n establishes that the full dataset log-likelihood l of theta is bounded below by the sum over i of ELBO of x superscript i, Q sub i, and theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911160
+  },
+  {
+    "id": "s17_monotonic_convergence_proof",
+    "act": 2,
+    "sub": "",
+    "tts": "Lower-boundedness and tightness together yield a three-line proof that EM never decreases the true log-likelihood. Start at theta superscript t and set each Q sub i superscript t to the exact posterior at theta superscript t, making the summed ELBO equal l of theta superscript t with zero gap. In the M-step, choose theta superscript t plus one maximizing that fixed surrogate over theta, so the ELBO at theta superscript t plus one is at least its value at theta superscript t. Because the ELBO lies below the true log-likelihood everywhere, l of theta superscript t plus one lies higher still. Thus l climbs monotonically until gains fall below a stopping tolerance, though local optima remain possible.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911170
+  },
+  {
+    "id": "s18_kl_divergence_gap_identity",
+    "act": 2,
+    "sub": "",
+    "tts": "Section eleven point three point one of the notes reveals an extraordinary algebraic identity that turns the vertical gap below the log-likelihood into pure information theory. Multiply and divide the joint density inside the ELBO by p of x given theta, using Bayes' rule to write p of x comma z equals p of z given x times p of x. Splitting the logarithm produces equation eleven point seventeen: ELBO of x, Q, and theta equals log p of x minus the KL divergence between Q and the true posterior p of z given x. Because KL divergence is always nonnegative and vanishes if and only if Q equals the exact posterior, maximizing ELBO over Q literally closes that vertical gap down to zero.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911180
+  },
+  {
+    "id": "s19_elbo_reconstruction_vs_prior",
+    "act": 2,
+    "sub": "",
+    "tts": "Factoring the joint density the opposite way, as p of x given z times the prior p of z, gives a second fundamental decomposition in equation eleven point fifteen. The Evidence Lower Bound equals the expected conditional log-likelihood of x given z under Q, minus the KL divergence between Q and the latent prior p sub z. The first term rewards models that explain or reconstruct the observed data x accurately from latent codes z, while the second term regularizes Q toward the prior distribution over z. Viewed jointly as a function ELBO of Q and theta, the entire EM algorithm becomes coordinate ascent: the E-step maximizes ELBO over Q, and the M-step maximizes ELBO over theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911190
+  },
+  {
+    "id": "s20_latent_assumptions_and_diffusion",
+    "act": 2,
+    "sub": "",
+    "tts": "In lecture Q and A, students ask two penetrating questions about how EM operates in research. First, how can we compute Q sub i when z is never observed. Chris Ré clarifies that Q sub i is not a ground-truth label from nature, it is the algorithm's current belief over clusters given current parameters, such as a sixty-forty or fifty-fifty split, refined each round. Second, can EM handle any distribution. Only when we assume a structured latent factorization p of x comma z given theta. Yet that paradigm is remarkably broad: Chris Ré notes that his own graduate students derive ELBOs for new papers, and modern diffusion models rely on ELBOs underneath the covers.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911200
+  },
+  {
+    "id": "s21_gmm_estep_bayes",
+    "act": 3,
+    "sub": "",
+    "tts": "Now let us apply general EM back to Gaussian mixture models and verify that it recovers every intuitive update rigorously. In the E-step, for each example x superscript i and each source j, we set the soft weight w sub j superscript i to Q sub i of z superscript i equals j, the exact posterior p of z superscript i equals j given x superscript i under current phi, mu, and Sigma. Using Bayes' rule, we evaluate the multivariate Gaussian density of source j at x superscript i, multiply by its mixing proportion phi sub j, and normalize across all k sources. If source two holds a thousand times more points than source one, phi sub two enters linearly and shifts posterior odds accordingly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911210
+  },
+  {
+    "id": "s22_multivariate_gaussian_mstep",
+    "act": 3,
+    "sub": "",
+    "tts": "With every soft assignment weight w sub j superscript i frozen from the E-step, the M-step maximizes the summed Evidence Lower Bound over all means mu sub j in R to the d, all symmetric positive-definite covariance matrices Sigma sub j in R to the d by d, and all mixing weights phi sub j. Plugging the full multivariate Gaussian density into the logarithm splits each term cleanly into three additive pieces: a normalization constant involving two pi to the d over two and the square root of the determinant of Sigma sub j, the negative one-half quadratic Mahalanobis distance term, and log phi sub j minus log w sub j superscript i. Suddenly, every parameter decouples cleanly for differentiation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911220
+  },
+  {
+    "id": "s23_mean_and_covariance_updates",
+    "act": 3,
+    "sub": "",
+    "tts": "Differentiate that expanded M-step objective with respect to a single cluster mean mu sub l. Every term lacking mu sub l vanishes immediately, leaving only the weighted sum over i of w sub l superscript i times the gradient of minus one-half times x superscript i minus mu sub l transpose Sigma sub l inverse times x superscript i minus mu sub l. Taking that derivative yields the sum of w sub l superscript i times Sigma sub l inverse applied to x superscript i minus mu sub l, set to zero. Since covariance Sigma sub l is full rank, left-multiplying by Sigma sub l cancels the inverse cleanly, giving the weighted mean mu sub l and analogously the weighted outer-product covariance Sigma sub j.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911230
+  },
+  {
+    "id": "s24_gmm_mstep_plate",
+    "act": 3,
+    "sub": "",
+    "tts": "One subtle trap remains in the M-step: optimizing the mixing proportions phi sub j. Grouping terms in phi yields the sum over i and j of w sub j superscript i times log phi sub j, yet we cannot differentiate freely because the weights must obey the simplex constraint that the sum of phi sub j equals one. Following section eleven point four, we form the Lagrangian adding beta times the sum of phi sub j minus one. Setting each derivative to zero gives phi sub j equal to the sum of w sub j superscript i over minus beta. Summing over j forces minus beta to equal n, recovering phi sub j equals the average soft weight.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911240
+  },
+  {
+    "id": "s25_when_exact_posterior_breaks",
+    "act": 3,
+    "sub": "",
+    "tts": "Gaussian mixture models display EM at its cleanest because the E-step posterior p of z given x and theta has a closed-form Bayes expression. Now follow section eleven point five into deep generative modeling, where that convenience disappears. Parameterize a continuous latent model with a neural network g of z and theta mapping latent code z in R to the k into data space R to the d. Draw z from a standard Gaussian N of zero and identity I sub k, and draw x given z from a Gaussian centered at g of z and theta with variance sigma squared I sub d. Because g is deeply nonlinear, the exact posterior p of z given x is completely intractable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911250
+  },
+  {
+    "id": "s26_variational_family_and_mean_field",
+    "act": 3,
+    "sub": "",
+    "tts": "Even when the exact posterior cannot be computed, remember our core theorem from equation eleven point ten: the Evidence Lower Bound remains a rigorous lower bound for any choice of distribution Q. Variational inference exploits this freedom by choosing a tractable family of candidate distributions script Q and maximizing ELBO over Q inside that family and over model parameters theta simultaneously. For high-dimensional discrete latent variables, a classic choice is the mean-field assumption, which factorizes Q sub i of z into a product of independent coordinate distributions Q sub i superscript one through Q sub i superscript k, an idea surveyed by Blei, Kucukelbir, and McAuliffe across computational biology, neuroscience, and the social sciences.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911260
+  },
+  {
+    "id": "s27_vae_encoder_decoder",
+    "act": 3,
+    "sub": "",
+    "tts": "To scale variational inference to continuous latent codes z in R to the k, Kingma and Welling introduced the Variational Auto-Encoder in 2013. Rather than storing separate parameters per data point, we amortize inference with two neural networks, q of x and phi for the mean and v of x and psi for diagonal standard deviations, setting Q sub i to a diagonal Gaussian with mean q and variance diag of v squared. Here q and v form the encoder mapping inputs into latent distributions, while g of z and theta forms the decoder generating data from latent codes. Instead of expensive alternating maximization, we optimize phi, psi, and theta jointly via stochastic gradient ascent on the ELBO.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911270
+  },
+  {
+    "id": "s28_reparameterization_question",
+    "act": 3,
+    "sub": "",
+    "tts": "Inspect the three gradients required for stochastic gradient ascent on ELBO of phi, psi, and theta. Differentiating with respect to decoder weights theta is straightforward: because the sampling distribution Q sub i does not depend on theta, the gradient passes straight inside the expectation over z drawn from Q sub i, letting us average the gradient of log p of x comma z given theta over samples. Differentiating with respect to encoder weights phi and psi hits an immediate wall, because Q sub i itself moves whenever phi or psi changes. How can we rewrite the random sample z superscript i so gradients in phi and psi slide cleanly inside the expectation?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22911280
+  },
+  {
+    "id": "s29_reparameterization_trick_reveal",
+    "act": 3,
+    "sub": "",
+    "tts": "The rescue is the re-parameterization trick from equation eleven point twenty-four of the notes. Any Gaussian with mean mu and standard deviation sigma equals mu plus sigma times standard normal noise. Applying that identity elementwise across all k latent coordinates, we rewrite z superscript i as q of x superscript i and phi plus v of x superscript i and psi times elementwise noise xi superscript i, where xi superscript i comes from a fixed standard Gaussian N of zero and identity I sub k. Now the expectation runs over parameter-free noise xi, allowing gradients in phi and psi to move inside cleanly for unbiased Monte Carlo estimates, often using just one sample per step.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911290
+  },
+  {
+    "id": "s30_bridge_probabilistic_to_pca",
+    "act": 3,
+    "sub": "",
+    "tts": "Step back and appreciate the arc we just completed. Starting from an unlabelled cloud of photons, Jensen's inequality handed us the Evidence Lower Bound, exact posterior tightness gave us the monotonic EM algorithm, matrix calculus and Lagrange multipliers recovered Gaussian mixture models, and variational families plus the re-parameterization trick scaled the exact same lower bound into deep neural Variational Auto-Encoders. Yet every model in that family relied on positing an explicit probabilistic latent density p of x comma z given theta. What if we drop probabilistic generative assumptions altogether and ask a purely geometric question: inside a high-dimensional sea of correlated measurements, can we find the low-dimensional linear subspace where the data actually lives.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911300
+  },
+  {
+    "id": "s31_pca_workhorse_intro",
+    "act": 4,
+    "sub": "",
+    "tts": "That geometric question brings us to the second major pillar of Chris Ré's lecture and chapter twelve of the course notes: Principal Components Analysis, universally known as PCA. Chris Ré calls PCA the non-probabilistic analog of EM and a true workhorse algorithm that he runs constantly in practice, noting that one of his graduate students sent him PCA plots just the night before class. People rely on PCA for exploratory data visualization, featurization, lossy compression, and noise reduction. It is often misapplied, Chris jokes, primarily because it is applied everywhere. Best of all, computing a thin PCA that extracts just the top few directions is far cheaper than most practitioners realize, even on massive datasets.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911310
+  },
+  {
+    "id": "s32_cars_city_highway_mpg",
+    "act": 4,
+    "sub": "",
+    "tts": "Let us build the geometry on the concrete car dataset Chris Ré sketches on the board. Every vehicle is represented by a pair of numbers: city miles per gallon on the horizontal axis, and highway miles per gallon on the vertical axis. Plotting real cars immediately reveals an elongated diagonal cloud. Down in the bottom-left corner sit heavy SUVs and trucks with poor mileage on both city streets and highways. In the middle sit everyday economy sedans, and up in the top-right corner sit fuel-efficient hybrids achieving high mileage on both axes. A few vehicles score much higher on highways than in stop-and-go city traffic, creating thin scatter perpendicular to the main diagonal trend.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911320
+  },
+  {
+    "id": "s33_redundant_features_and_pilots",
+    "act": 4,
+    "sub": "",
+    "tts": "Chapter twelve of the CS229 notes enriches this exact geometric intuition with two memorable examples. First, suppose an automobile table accidentally records each car's top speed twice, once in miles per hour and once in kilometers per hour. Up to tiny rounding differences, those two columns are linearly dependent, so the d-dimensional dataset truly lives near a d minus one dimensional subspace. Second, imagine surveying radio-controlled helicopter pilots on two strongly correlated scores: piloting skill x sub one and enjoyment of flying x sub two. Because only deeply dedicated enthusiasts master tricky helicopters, skill and enjoyment track one diagonal latent axis u sub one capturing intrinsic piloting karma, with small noise perpendicular to it.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911330
+  },
+  {
+    "id": "s34_principal_axes_u1_u2",
+    "act": 4,
+    "sub": "",
+    "tts": "See how cleanly an orthonormal pair of unit vectors u sub one and u sub two summarizes our automobile cloud. The first principal component u sub one runs along the long diagonal axis, capturing overall fuel efficiency where vehicles vary most from heavy trucks to frugal hybrids. The second unit vector u sub two stands perpendicular to u sub one, capturing the much smaller contrast between highway and city performance. Because orthonormal vectors form a complete basis in R to the d, any point x writes uniquely as a sum of alpha sub j u sub j, letting us compress a thousand dimensions down to ten by retaining only the leading coordinates.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911340
+  },
+  {
+    "id": "s35_centering_to_origin",
+    "act": 4,
+    "sub": "",
+    "tts": "Before we solve for those principal directions mathematically, we must execute a mandatory preprocessing step that trips up practitioners surprisingly often: centering the data. Given our dataset x superscript one through x superscript n in R to the d, we compute the empirical mean vector mu equal to one over n times the sum of x superscript i, and subtract mu from every single training point. Geometrically, this rigid translation slides the entire cloud of car points directly onto the origin so that the new average coordinate is identically zero. Every derivation of PCA as maximizing projected variance around the origin depends directly on this zero-mean condition holding true.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911350
+  },
+  {
+    "id": "s36_uncentered_pca_question",
+    "act": 4,
+    "sub": "",
+    "tts": "Wait a moment and test why centering is not merely aesthetic hygiene. Suppose you receive an elongated diagonal cloud of points floating far out in the first quadrant, say centered around fifty miles per gallon in both coordinates, and you forget to subtract the mean vector mu before running the PCA variance maximization formula. Remember that our uncentered formula sweeps a unit vector u through the origin and maximizes the average squared inner product one over n times the sum of u transpose x superscript i squared. Instead of lining up along the diagonal spread of the cloud, which direction will that first principal vector u sub one actually point toward?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22911360
+  },
+  {
+    "id": "s37_centering_and_scaling_pitfalls",
+    "act": 4,
+    "sub": "",
+    "tts": "Without centering, distance from the origin overwhelms internal spread, so u sub one points from the origin toward the cluster's mean instead of along its axis of variation. A second preprocessing trap comes from mismatched units. If one axis measures feet per gallon while another uses miles per gallon, multiplying by five thousand two hundred eighty inflates raw variance wildly and hijacks PCA. Dividing each centered coordinate by its empirical standard deviation sigma sub j puts attributes like top speed and seat count on equal footing, though you can skip centering for zero-mean speech signals or skip rescaling when every pixel shares the uniform zero to two hundred fifty-five grayscale scale.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911370
+  },
+  {
+    "id": "s38_closest_point_on_line",
+    "act": 4,
+    "sub": "",
+    "tts": "With our data cleanly centered and scaled, let us derive projection from scratch just as Chris Ré writes it by hand. Fix a unit vector u sub one with norm one, defining the line of scalar multiples t times u sub one through the origin. Given a data point x, which scalar alpha places alpha u sub one closest to x in squared Euclidean distance. Expanding norm of x minus alpha u sub one squared yields norm x squared plus alpha squared times norm u sub one squared minus two alpha times u sub one transpose x. Using norm u sub one equals one and setting the alpha derivative to zero yields alpha equals u sub one transpose x.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911380
+  },
+  {
+    "id": "s39_subspace_projection_and_residuals",
+    "act": 4,
+    "sub": "",
+    "tts": "That optimal coordinate alpha equals u sub one transpose x is the exact orthogonal projection dropping a right angle from point x down onto the line spanned by u sub one. Now step from a one-dimensional line to a k-dimensional subspace spanned by mutually orthogonal unit vectors u sub one through u sub k. Because every cross term u sub i transpose u sub j vanishes whenever i differs from j, the squared distance norm of x minus the sum of alpha sub j u sub j splits into k completely independent one-dimensional quadratics. Each optimal coordinate is simply alpha sub j equals u sub j transpose x, and the leftover vector from the subspace back to x is the perpendicular residual.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911390
+  },
+  {
+    "id": "s40_variance_equals_residual_duality",
+    "act": 4,
+    "sub": "",
+    "tts": "Now notice a beautiful geometric duality that often surprises students on first sight. For every centered data point x superscript i, the projection onto the subspace and the perpendicular residual meet at a clean right angle. By the Pythagorean theorem, the fixed squared length norm x superscript i squared equals the squared length of the projection plus the squared length of the residual. Summing across all n training points, total data energy is constant regardless of which subspace we choose. Therefore, finding the subspace that maximizes the projected variance of the data, meaning the variation explained inside the subspace, is mathematically identical to finding the subspace that minimizes the sum of squared perpendicular residuals left outside.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911400
+  },
+  {
+    "id": "s41_variance_objective_to_covariance",
+    "act": 5,
+    "sub": "",
+    "tts": "Let us translate that geometric objective into crisp matrix algebra. To find the best unit direction u, we maximize the average squared projection across all n centered examples: one over n times the sum over i of x superscript i transpose u quantity squared. Writing each squared scalar as u transpose x superscript i times x superscript i transpose u lets us pull u transpose out on the left and u out on the right. Trapped in the middle sits the d by d matrix Sigma equal to one over n times the sum of outer products x superscript i x superscript i transpose. Because our data was centered to zero mean, Sigma is precisely the empirical covariance matrix.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911410
+  },
+  {
+    "id": "s42_spectral_theorem_symmetric",
+    "act": 5,
+    "sub": "",
+    "tts": "To maximize the quadratic form u transpose Sigma u subject to unit norm u transpose u equals one, we pull out one of the crown jewels of linear algebra: the spectral theorem for symmetric matrices. Chris Ré jokes in lecture that if someone brings you eigenvalues of a nonsymmetric matrix you should run away, yet here our empirical covariance matrix Sigma is guaranteed to be square, real, symmetric, and positive semidefinite. Therefore, Sigma factors cleanly as U times capital Lambda times U transpose, where the columns of U are orthonormal eigenvectors satisfying U transpose U equals identity, and capital Lambda is diagonal with nonnegative eigenvalues sorted in decreasing order from lambda sub one down to lambda sub d.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911420
+  },
+  {
+    "id": "s43_level_sets_and_ellipses",
+    "act": 5,
+    "sub": "",
+    "tts": "Pause and reconnect this matrix factorization straight back to the Gaussian ellipses from the first half of our lecture. Every eigenvector u sub j of a symmetric matrix A satisfies the eigenvalue equation A times u sub j equals lambda sub j times u sub j, meaning A stretches vectors along u sub j purely by the scalar lambda sub j without rotating them off that line. When all eigenvalues equal one, the quadratic level set is a symmetric unit circle or sphere. When eigenvalues differ and the eigenvectors tilt diagonally, the level sets stretch into crisp ellipses whose major and minor axes are the exact eigenvectors of the covariance matrix, with lengths governed by the eigenvalues.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911430
+  },
+  {
+    "id": "s44_quadratic_form_diagonalized",
+    "act": 5,
+    "sub": "",
+    "tts": "Now watch how effortlessly the spectral decomposition collapses our optimization problem. Express any candidate unit vector u in the orthonormal eigenbasis U as the sum from j equals one to d of alpha sub j times u sub j. Because U is orthogonal, the unit-length constraint norm u squared equals one translates directly into the sum of alpha sub j squared equals one. Substitute this expansion into u transpose Sigma u. Multiplying on both sides by the orthogonal basis diagonalizes Sigma into capital Lambda, eliminating every off-diagonal cross term. The entire d-by-d matrix product simplifies into one gleaming weighted average: the sum from j equals one to d of lambda sub j times alpha sub j squared.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911440
+  },
+  {
+    "id": "s45_principal_eigenvector_maximizer",
+    "act": 5,
+    "sub": "",
+    "tts": "Inspect that simplified objective: maximize the sum of lambda sub j times alpha sub j squared over nonnegative weights alpha sub j squared summing to one, with eigenvalues ordered from lambda sub one down to lambda sub d. The maximizer jumps off the page instantly: place all your mass on the largest eigenvalue by setting alpha sub one squared to one and every other weight to zero. Equivalently, as footnote one in chapter twelve verifies using a Lagrange multiplier on u transpose u equals one, Sigma u equals lambda u, proving that the first principal component is the top eigenvector u sub one of the covariance matrix.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911450
+  },
+  {
+    "id": "s46_topk_basis_and_coordinates",
+    "act": 5,
+    "sub": "",
+    "tts": "Extending from a single line to a k-dimensional subspace with k smaller than d follows the exact same spectral logic using matrices in place of vectors. We select the top k orthonormal eigenvectors u sub one through u sub k of the empirical covariance matrix Sigma corresponding to the k largest eigenvalues lambda sub one through lambda sub k. To compress any high-dimensional point x superscript i in R to the d into its low-dimensional representation y superscript i in R to the k, we simply stack the k inner products u sub one transpose x superscript i down through u sub k transpose x superscript i. Among all k-dimensional orthogonal bases, this choice maximizes total retained variance sum of norm y superscript i squared.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911460
+  },
+  {
+    "id": "s47_tied_eigenvalues_question",
+    "act": 5,
+    "sub": "",
+    "tts": "Wait before celebrating PCA as a universal dimensionality reducer, because Chris Ré uses our eigenvalue derivation to expose a subtle practical failure mode. When lambda sub one is strictly larger than lambda sub two, say one point zero versus zero point five, putting all weight on u sub one is the unique maximizer of our quadratic form. Now imagine instead that the top two eigenvalues are equal, lambda sub one equals lambda sub two, or nearly tied on a noisy dataset. What happens to the uniqueness of the principal directions, and why can this create serious trouble if you feed those PCA coordinates into a downstream linear classifier trained on one batch of data and tested on another?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22911470
+  },
+  {
+    "id": "s48_eigengap_and_instability",
+    "act": 5,
+    "sub": "",
+    "tts": "When lambda sub one equals lambda sub two, the ellipse degenerates into a circle inside that two-dimensional plane: every single unit combination of u sub one and u sub two achieves the exact same maximum variance, so no unique principal axis exists. Worse, on real finite datasets where the top eigenvalues sit close together without a clean spectral gap, small sampling fluctuations rotate the extracted coordinate axes arbitrarily from run to run. If you learn a linear classifier with fixed feature weights on one PCA projection and then recompute PCA on fresh incoming data, the rotated coordinates scramble the meaning of every weight. Reliable dimensionality reduction therefore demands a clear spectral gap separating lambda sub k from lambda sub k plus one.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911480
+  },
+  {
+    "id": "s49_trace_explained_variance",
+    "act": 5,
+    "sub": "",
+    "tts": "This raises an immediate computational question: how do we know what fraction of total variance our top k components capture without computing all d eigenvalues of a gigantic matrix. The ratio we want is the sum of lambda sub one through lambda sub k divided by the sum of all d eigenvalues. In lecture, Chris Ré asks the class how to compute that denominator efficiently on a huge matrix, and a student nails the answer immediately: take the trace. Because the trace of a symmetric matrix equals the sum of its diagonal entries and also equals the sum of all its eigenvalues, we simply sum the diagonal of Sigma for the denominator and run thin PCA for just the top k directions in the numerator.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911490
+  },
+  {
+    "id": "s50_scree_tailoff_and_subspace",
+    "act": 5,
+    "sub": "",
+    "tts": "Plotting the ordered eigenvalues from lambda sub one downward reveals a striking pattern across real-world datasets that answers a student's core question: why reduce dimensions at all instead of keeping every raw measurement. On large coarse-grained datasets, a steep scree curve drops sharply after just a handful of leading components and then tails off near zero. That rapid decay tells us that out of a wild sea of noisy measurements, the true signal actually lives inside a compact low-dimensional subspace spanned by just a few pseudo-features. Compressing the data onto those leading directions filters out redundant noise, makes statistical inference sharper, and reveals the intrinsic geometry hidden inside the raw table.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911500
+  },
+  {
+    "id": "s51_compression_and_visualization",
+    "act": 6,
+    "sub": "",
+    "tts": "Now let us tour the four classic applications of Principal Components Analysis gathered at the close of chapter twelve of the course notes. First comes direct data compression: replacing each high-dimensional vector x superscript i in R to the d with its compact k-dimensional coordinate vector y superscript i saves memory, bandwidth, and compute while retaining maximum variance. Second comes exploratory visualization. Humans cannot inspect a fifty-dimensional automobile specification table directly, yet projecting each vehicle down to k equals two or three principal coordinates lets us plot the entire fleet on one screen and immediately observe which car classes cluster tightly together and which stand apart as outliers.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911510
+  },
+  {
+    "id": "s52_preprocessing_and_vc_dimension",
+    "act": 6,
+    "sub": "",
+    "tts": "Third, practitioners routinely apply PCA as a preprocessing stage before feeding inputs into a supervised learning algorithm. Beyond speeding up training, shrinking the input dimension from d down to k directly lowers the statistical complexity of the hypothesis class. For example, a linear classifier operating on a lower-dimensional input space has a strictly smaller VC dimension, which can help curb overfitting when training examples are scarce. Still, we pair that textbook benefit with Chris Ré's candid warning from lecture: only trust PCA features for downstream classifiers when your covariance spectrum displays a clean eigengap, and remember to fit the projection basis strictly on training data before projecting new test examples.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911520
+  },
+  {
+    "id": "s53_denoising_signal_vs_noise",
+    "act": 6,
+    "sub": "",
+    "tts": "Fourth, PCA serves as a remarkably clean geometric noise-reduction engine. Return to our radio-controlled helicopter pilot survey: each pilot's noisy measurements of skill and enjoyment scatter slightly off the diagonal axis, yet projecting onto u sub one recovers the underlying piloting karma while discarding perpendicular measurement noise. The same mechanism powers image and signal denoising, the exact closing visual Chris Ré flashes at the end of lecture. When true structured signals concentrate inside the top k principal components while random measurement noise spreads evenly across all d orthogonal directions, projecting onto the leading k-dimensional subspace and reconstructing back to R to the d strips away the vast majority of the noise energy.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911530
+  },
+  {
+    "id": "s54_eigenfaces_setup",
+    "act": 6,
+    "sub": "",
+    "tts": "Chapter twelve crowns this denoising perspective with one of computer vision's most famous milestones: the Eigenfaces algorithm. Picture a dataset of grayscale portraits, each measuring 100 pixels wide by 100 pixels tall. Flattening every portrait column by column turns each face image into a single data vector x superscript i living in a 10,000-dimensional Euclidean space, where every coordinate holds one pixel intensity between 0 and 255. Because all 10,000 coordinates already share the exact same physical intensity scale, we subtract the average face to center the dataset without needing per-pixel variance rescaling, and then compute the leading principal components of the empirical face covariance matrix.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22911540
+  },
+  {
+    "id": "s55_eigenfaces_retrieval",
+    "act": 6,
+    "sub": "",
+    "tts": "Reshaping those leading eigenvectors back into 100-by-100 grids produces ghostly facial templates called eigenfaces, capturing systematic variations across eye spacing, jaw shape, and global illumination. Representing every portrait x superscript i by its low-dimensional coordinate vector y superscript i keeps the structural identity of what a person truly looks like while discarding high-frequency camera grain and minor lighting fluctuations in the discarded tail directions. To measure similarity between face i and face j, we never compare raw 10,000-pixel vectors directly. Instead, we simply measure Euclidean distance norm y superscript i minus y superscript j in the compact eigenspace, yielding a surprisingly accurate face-matching and retrieval system.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911550
+  },
+  {
+    "id": "s56_pca_assumptions_vs_em",
+    "act": 6,
+    "sub": "",
+    "tts": "At the close of lecture, Chris Ré steps back to deliver the deepest takeaway linking both halves of our session: every unsupervised algorithm succeeds precisely to the extent that its structural assumption matches reality. When you run EM on a Gaussian mixture model, you assume the data arises from hidden discrete sources shaping elliptical Gaussian clouds, and you alternate posterior inference with weighted maximum likelihood. When you run PCA, you drop parametric densities yet still assume something strong: that the meaningful variation concentrates inside a low-dimensional linear subspace separated by a healthy spectral gap in the covariance matrix. Recognizing those hidden assumptions is what turns routine black-box calls into principled machine learning.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911560
+  },
+  {
+    "id": "s57_unsupervised_duality_plate",
+    "act": 6,
+    "sub": "",
+    "tts": "Let us place both mathematical pillars side by side on one unified archival reference plate. On the left stands probabilistic latent inference: log p of x given theta equals ELBO of x, Q, and theta plus the KL divergence between Q and the exact posterior p of z given x. Alternating the E-step to zero out that KL gap and the M-step to lift theta guarantees monotonic ascent, and generalizes seamlessly to amortized variational auto-encoders via the re-parameterization trick. On the right stands geometric subspace projection: maximizing u transpose Sigma u over orthonormal columns U is identical to minimizing total squared projection residuals norm x superscript i minus U U transpose x superscript i squared, solved globally in one spectral decomposition.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22911570
+  },
+  {
+    "id": "s58_missing_data_and_practical_checklist",
+    "act": 6,
+    "sub": "",
+    "tts": "Before deploying either workhorse on real data, gather Chris Ré's practical field checklist straight from his lecture Q and A. For EM, inspect whether your latent factorization genuinely reflects the generating process, monitor the log-likelihood increase at every iteration for convergence, and run multiple random initializations so a bad starting guess does not trap you in a poor local maximum. For PCA, always verify that you centered your data to zero mean, normalize incompatible feature units by empirical standard deviation, inspect the eigenvalue spectrum and trace ratio to confirm a stable gap, and handle missing values thoughtfully through imputation rather than blindly dropping incomplete rows on the floor.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911580
+  },
+  {
+    "id": "s59_from_em_to_modern_generative_ai",
+    "act": 6,
+    "sub": "",
+    "tts": "Notice how remarkably alive these classical foundations remain inside modern machine learning. The exact Jensen lower-bound strategy that derived the EM algorithm in the nineteen-seventies became the Evidence Lower Bound powering variational inference, scaled through neural encoders and the re-parameterization trick into Variational Auto-Encoders, and continues to anchor the training objectives of modern diffusion models today. Meanwhile, the exact spectral geometry of symmetric covariance matrices behind PCA underpins low-rank approximations, neural representation analysis, and fast thin spectral methods across high-dimensional science. Mastering both viewpoints gives you a permanent mathematical lens for reading frontier research papers without getting lost in heavy notation.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911590
+  },
+  {
+    "id": "s60_unsupervised_finale_bridge",
+    "act": 6,
+    "sub": "",
+    "tts": "We have seen two enduring pillars of unsupervised discovery: Expectation-Maximization for uncovering hidden probabilistic causes through tight evidence lower bounds, and Principal Components Analysis for isolating dominant geometric axes of variance through symmetric eigendecomposition. Both tools look at unlabelled points x superscript one through x superscript n and extract clean structure, yet PCA only guarantees uncorrelated orthogonal projections based on second-order covariance. What happens when multiple independent sources mix linearly in the same room, like overlapping voices recorded by microphones at a cocktail party, where orthogonal directions are not enough to separate them. That sets the stage for our next chapter of unsupervised learning: Independent Components Analysis.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22911600
+  }
+]
