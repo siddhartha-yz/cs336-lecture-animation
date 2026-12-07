@@ -15,21 +15,70 @@
       "id": "s01_quarter_finale_roadmap",
       "kind": "body",
       "title": "s01 quarter finale roadmap",
-      "apparatus": "lanes",
+      "apparatus": "roadmap",
       "frames": 2905,
       "stableFrames": [
-        1330,
-        2469
+        1360,
+        2720
       ],
       "cues": {
+        "goals": 660,
+        "goal1": 762,
         "focus": 1290,
+        "goal2": 1500,
+        "ppo": 1728,
+        "cispo": 1986,
+        "goal3": 2184,
+        "rlvr": 2598,
         "speechEnd": 2905
       },
       "beats": [
         {
+          "cue": "goals",
+          "word": "three",
+          "wordFrame": 660,
+          "kind": "reveal"
+        },
+        {
+          "cue": "goal1",
+          "word": "First",
+          "wordFrame": 762,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "reward-to-go",
           "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "goal2",
+          "word": "Second",
+          "wordFrame": 1500,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ppo",
+          "word": "PPO",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cispo",
+          "word": "CISPO",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "goal3",
+          "word": "Finally",
+          "wordFrame": 2184,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rlvr",
+          "word": "verifiable",
+          "wordFrame": 2598,
           "kind": "highlight"
         }
       ],
@@ -39,21 +88,84 @@
       "id": "s02_expected_return_objective",
       "kind": "body",
       "title": "s02 expected return objective",
-      "apparatus": "lanes",
+      "apparatus": "markov_chain",
       "frames": 2403,
       "stableFrames": [
-        1120,
-        2043
+        1360,
+        2260
       ],
       "cues": {
+        "reinforce": 120,
+        "traj": 342,
+        "s0": 624,
+        "s1": 726,
         "focus": 1080,
+        "mu": 1284,
+        "pi": 1518,
+        "env": 1698,
+        "obj": 1920,
+        "ret": 2142,
         "speechEnd": 2403
       },
       "beats": [
         {
+          "cue": "reinforce",
+          "word": "REINFORCE",
+          "wordFrame": 120,
+          "kind": "reveal"
+        },
+        {
+          "cue": "traj",
+          "word": "trajectory",
+          "wordFrame": 342,
+          "kind": "reveal"
+        },
+        {
+          "cue": "s0",
+          "word": "s",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "s1",
+          "word": "s",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "s",
           "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu",
+          "word": "mu",
+          "wordFrame": 1284,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pi",
+          "word": "policy",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "env",
+          "word": "environment",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "obj",
+          "word": "objective",
+          "wordFrame": 1920,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ret",
+          "word": "return",
+          "wordFrame": 2142,
           "kind": "highlight"
         }
       ],
@@ -63,21 +175,70 @@
       "id": "s03_expectation_gradient_trap",
       "kind": "body",
       "title": "s03 expectation gradient trap",
-      "apparatus": "lanes",
+      "apparatus": "manifold_3d",
       "frames": 2575,
       "stableFrames": [
-        1204,
-        2189
+        1320,
+        2300
       ],
       "cues": {
+        "obj": 84,
+        "obstacle": 876,
         "focus": 1164,
+        "dist": 1446,
+        "naive": 1662,
+        "zero": 1902,
+        "vae": 2028,
+        "fails": 2148,
         "speechEnd": 2575
       },
       "beats": [
         {
+          "cue": "obj",
+          "word": "objective",
+          "wordFrame": 84,
+          "kind": "reveal"
+        },
+        {
+          "cue": "obstacle",
+          "word": "obstacle",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "has",
           "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dist",
+          "word": "sampling",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naive",
+          "word": "pushing",
+          "wordFrame": 1662,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vae",
+          "word": "autoencoder",
+          "wordFrame": 2028,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fails",
+          "word": "fails",
+          "wordFrame": 2148,
           "kind": "highlight"
         }
       ],
@@ -87,21 +248,63 @@
       "id": "s04_reinforce_log_derivative",
       "kind": "body",
       "title": "s04 reinforce log derivative",
-      "apparatus": "lanes",
+      "apparatus": "derivation_rail",
       "frames": 2481,
       "stableFrames": [
-        1162,
-        2109
+        1240,
+        2360
       ],
       "cues": {
+        "logderiv": 336,
+        "integral": 534,
+        "rewrite": 846,
         "focus": 1122,
+        "factor": 1398,
+        "logsum": 2034,
+        "elim": 2292,
         "speechEnd": 2481
       },
       "beats": [
         {
+          "cue": "logderiv",
+          "word": "log-derivative",
+          "wordFrame": 336,
+          "kind": "reveal"
+        },
+        {
+          "cue": "integral",
+          "word": "integral",
+          "wordFrame": 534,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rewrite",
+          "word": "rewrite",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "sub",
           "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "factor",
+          "wordFrame": 1398,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logsum",
+          "word": "logarithm",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elim",
+          "word": "eliminates",
+          "wordFrame": 2292,
           "kind": "highlight"
         }
       ],
@@ -111,21 +314,56 @@
       "id": "s05_weighted_likelihood_intuition",
       "kind": "body",
       "title": "s05 weighted likelihood intuition",
-      "apparatus": "lanes",
+      "apparatus": "score_vectors",
       "frames": 2372,
       "stableFrames": [
-        1132,
-        2016
+        1200,
+        2240
       ],
       "cues": {
+        "formula": 420,
         "focus": 1092,
+        "score": 1356,
+        "weight": 1728,
+        "high": 1830,
+        "zero": 2130,
         "speechEnd": 2372
       },
       "beats": [
         {
+          "cue": "formula",
+          "word": "gradient",
+          "wordFrame": 420,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "by",
           "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "trajectory",
+          "wordFrame": 1356,
+          "kind": "reveal"
+        },
+        {
+          "cue": "weight",
+          "word": "return",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "High-reward",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero-reward",
+          "wordFrame": 2130,
           "kind": "highlight"
         }
       ],
@@ -135,21 +373,70 @@
       "id": "s06_zero_expected_score_lemma",
       "kind": "body",
       "title": "s06 zero expected score lemma",
-      "apparatus": "lanes",
+      "apparatus": "density_conservation",
       "frames": 2484,
       "stableFrames": [
-        1144,
-        2111
+        1180,
+        2240
       ],
       "cues": {
+        "id": 408,
+        "score": 894,
         "focus": 1104,
+        "expand": 1266,
+        "chain": 1572,
+        "cancel": 1962,
+        "pull": 2100,
+        "zero": 2424,
         "speechEnd": 2484
       },
       "beats": [
         {
+          "cue": "id",
+          "word": "identity",
+          "wordFrame": 408,
+          "kind": "reveal"
+        },
+        {
+          "cue": "score",
+          "word": "gradient",
+          "wordFrame": 894,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "always",
           "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "integral",
+          "wordFrame": 1266,
+          "kind": "reveal"
+        },
+        {
+          "cue": "chain",
+          "word": "chain",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancels",
+          "wordFrame": 1962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pull",
+          "word": "outside",
+          "wordFrame": 2100,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 2424,
           "kind": "highlight"
         }
       ],
@@ -159,21 +446,77 @@
       "id": "s07_causality_proof_plate",
       "kind": "body",
       "title": "s07 causality proof plate",
-      "apparatus": "lanes",
+      "apparatus": "cotton_plate",
       "frames": 2456,
       "stableFrames": [
-        1150,
-        2088
+        1440,
+        2140
       ],
       "cues": {
+        "zero": 48,
+        "indep": 618,
+        "split": 1020,
         "focus": 1110,
+        "past": 1182,
+        "future": 1350,
+        "tower": 1710,
+        "markov": 2010,
+        "cancel": 2328,
         "speechEnd": 2456
       },
       "beats": [
         {
+          "cue": "zero",
+          "word": "zero-expected-score",
+          "wordFrame": 48,
+          "kind": "reveal"
+        },
+        {
+          "cue": "indep",
+          "word": "independent",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "split",
+          "wordFrame": 1020,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "over",
           "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "past",
+          "word": "past",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "future",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tower",
+          "word": "total",
+          "wordFrame": 1710,
+          "kind": "reveal"
+        },
+        {
+          "cue": "markov",
+          "word": "Markov",
+          "wordFrame": 2010,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancels",
+          "wordFrame": 2328,
           "kind": "highlight"
         }
       ],
@@ -183,21 +526,70 @@
       "id": "s08_tower_property_clarification",
       "kind": "body",
       "title": "s08 tower property clarification",
-      "apparatus": "lanes",
+      "apparatus": "tower_rings",
       "frames": 2419,
       "stableFrames": [
-        1132,
-        2056
+        1150,
+        2160
       ],
       "cues": {
+        "cancel": 204,
+        "wrong": 624,
+        "false": 966,
         "focus": 1092,
+        "tower": 1314,
+        "cond": 1680,
+        "fixed": 2010,
+        "pull": 2334,
         "speechEnd": 2419
       },
       "beats": [
         {
+          "cue": "cancel",
+          "word": "cancellation",
+          "wordFrame": 204,
+          "kind": "reveal"
+        },
+        {
+          "cue": "wrong",
+          "word": "A",
+          "wordFrame": 624,
+          "kind": "reveal"
+        },
+        {
+          "cue": "false",
+          "word": "false",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "and",
           "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tower",
+          "word": "total",
+          "wordFrame": 1314,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cond",
+          "word": "conditioned",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 2010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pull",
+          "word": "pulls",
+          "wordFrame": 2334,
           "kind": "highlight"
         }
       ],
@@ -207,21 +599,56 @@
       "id": "s09_reward_to_go_intuition",
       "kind": "body",
       "title": "s09 reward to go intuition",
-      "apparatus": "lanes",
+      "apparatus": "causal_timeline",
       "frames": 2539,
       "stableFrames": [
-        1168,
-        2158
+        1320,
+        2200
       ],
       "cues": {
+        "causal": 396,
+        "score": 684,
         "focus": 1128,
+        "rtg": 1200,
+        "past": 1788,
+        "future": 2346,
         "speechEnd": 2539
       },
       "beats": [
         {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 396,
+          "kind": "reveal"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "onward",
           "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rtg",
+          "word": "reward-to-go",
+          "wordFrame": 1200,
+          "kind": "reveal"
+        },
+        {
+          "cue": "past",
+          "word": "locked",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "future",
+          "wordFrame": 2346,
           "kind": "highlight"
         }
       ],
@@ -231,21 +658,77 @@
       "id": "s10_baseline_invariance_setup",
       "kind": "body",
       "title": "s10 baseline invariance setup",
-      "apparatus": "lanes",
+      "apparatus": "baseline_graph",
       "frames": 2415,
       "stableFrames": [
-        1102,
-        2053
+        1200,
+        2180
       ],
       "cues": {
+        "trick": 174,
+        "base": 588,
+        "nodep": 858,
         "focus": 1062,
+        "const": 1392,
+        "pull": 1476,
+        "zero": 1944,
+        "sub": 2046,
+        "unbiased": 2322,
         "speechEnd": 2415
       },
       "beats": [
         {
+          "cue": "trick",
+          "word": "trick",
+          "wordFrame": 174,
+          "kind": "reveal"
+        },
+        {
+          "cue": "base",
+          "word": "B",
+          "wordFrame": 588,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nodep",
+          "word": "no",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "Conditioned",
           "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "const",
+          "word": "constant",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pull",
+          "word": "outside",
+          "wordFrame": 1476,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sub",
+          "word": "subtract",
+          "wordFrame": 2046,
+          "kind": "reveal"
+        },
+        {
+          "cue": "unbiased",
+          "word": "without",
+          "wordFrame": 2322,
           "kind": "highlight"
         }
       ],
@@ -258,18 +741,60 @@
       "apparatus": "lanes",
       "frames": 2798,
       "stableFrames": [
-        1294,
-        2378
+        1720,
+        2600
       ],
       "cues": {
+        "zeroMean": 132,
+        "finite": 882,
         "focus": 1254,
+        "weak10": 1440,
+        "strong11": 1596,
+        "noBase": 1848,
+        "bothPush": 2454,
         "speechEnd": 2798
       },
       "beats": [
         {
+          "cue": "zeroMean",
+          "word": "zero-mean",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finite",
+          "word": "finite",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "state",
           "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weak10",
+          "word": "10",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strong11",
+          "word": "11",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noBase",
+          "word": "baseline",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bothPush",
+          "word": "reinforces",
+          "wordFrame": 2454,
           "kind": "highlight"
         }
       ],
@@ -282,18 +807,67 @@
       "apparatus": "lanes",
       "frames": 2752,
       "stableFrames": [
-        1288,
-        2339
+        1120,
+        2480
       ],
       "cues": {
+        "baseCut": 204,
+        "minusHalf": 648,
+        "plusHalf": 822,
+        "exactExp": 966,
         "focus": 1248,
+        "cleanSig": 1620,
+        "penalize": 2322,
+        "reward": 2562,
         "speechEnd": 2752
       },
       "beats": [
         {
+          "cue": "baseCut",
+          "word": "10.5",
+          "wordFrame": 204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minusHalf",
+          "word": "minus",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plusHalf",
+          "word": "plus",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exactExp",
+          "word": "expectation",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "differences",
           "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cleanSig",
+          "word": "delivers",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalize",
+          "word": "penalizes",
+          "wordFrame": 2322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "word": "rewards",
+          "wordFrame": 2562,
           "kind": "highlight"
         }
       ],
@@ -306,18 +880,88 @@
       "apparatus": "lanes",
       "frames": 2474,
       "stableFrames": [
-        1144,
-        2103
+        1720,
+        2420
       ],
       "cues": {
+        "flaw": 318,
+        "fixed105": 492,
+        "scales": 858,
+        "state1": 966,
         "focus": 1104,
+        "state2": 1266,
+        "zeroOne": 1452,
+        "rigidFail": 1632,
+        "cannotCenter": 1758,
+        "letB": 2154,
+        "varRed": 2310,
         "speechEnd": 2474
       },
       "beats": [
         {
+          "cue": "flaw",
+          "word": "flaw",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed105",
+          "word": "10.5",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scales",
+          "word": "scales",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state1",
+          "word": "state",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "10",
           "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state2",
+          "word": "state",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroOne",
+          "word": "zero",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rigidFail",
+          "word": "constant",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cannotCenter",
+          "word": "center",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "letB",
+          "word": "B",
+          "wordFrame": 2154,
+          "kind": "highlight"
+        },
+        {
+          "cue": "varRed",
+          "word": "variance",
+          "wordFrame": 2310,
           "kind": "highlight"
         }
       ],
@@ -331,18 +975,67 @@
       "apparatus": "lanes",
       "frames": 2361,
       "stableFrames": [
-        1096,
-        2007
+        1310,
+        2150
       ],
       "cues": {
+        "splitRod": 114,
+        "sub105": 570,
+        "center1": 672,
         "focus": 1056,
+        "sub05": 1092,
+        "center2": 1224,
+        "ctrlVar": 1452,
+        "cutVar": 2250,
         "speechEnd": 2361
       },
       "beats": [
         {
+          "cue": "splitRod",
+          "word": "adapts",
+          "wordFrame": 114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sub105",
+          "word": "10.5",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center1",
+          "word": "minus",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "t",
           "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sub05",
+          "word": "0.5",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center2",
+          "word": "exact",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ctrlVar",
+          "word": "control",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cutVar",
+          "word": "sharply",
+          "wordFrame": 2250,
           "kind": "highlight"
         }
       ],
@@ -355,18 +1048,109 @@
       "apparatus": "lanes",
       "frames": 2429,
       "stableFrames": [
-        1132,
-        2065
+        1720,
+        2380
       ],
       "cues": {
+        "fifty": 498,
+        "r1001": 582,
+        "r998": 690,
+        "zeroScore": 786,
+        "vecZ": 1086,
         "focus": 1092,
+        "noBase": 1332,
+        "plus1001": 1494,
+        "minus998": 1608,
+        "mean15": 1788,
+        "sub1000": 1944,
+        "shrink": 2058,
+        "oneTwo": 2148,
+        "collapse": 2328,
         "speechEnd": 2429
       },
       "beats": [
         {
+          "cue": "fifty",
+          "word": "fifty-fifty",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r1001",
+          "word": "1",
+          "wordFrame": 582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r998",
+          "word": "998",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroScore",
+          "word": "score",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vecZ",
+          "word": "z",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "for",
           "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noBase",
+          "word": "baseline",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plus1001",
+          "word": "1",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minus998",
+          "word": "998",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean15",
+          "word": "1.5",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sub1000",
+          "word": "baseline",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrink",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneTwo",
+          "word": "plus",
+          "wordFrame": 2148,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapsing",
+          "wordFrame": 2328,
           "kind": "highlight"
         }
       ],
@@ -379,18 +1163,74 @@
       "apparatus": "lanes",
       "frames": 2498,
       "stableFrames": [
-        1168,
-        2123
+        1190,
+        2390
       ],
       "cues": {
+        "valFn": 522,
+        "unbiased": 960,
         "focus": 1128,
+        "algo7": 1242,
+        "collect": 1542,
+        "fitB": 1710,
+        "sqErr": 1824,
+        "updTheta": 2082,
+        "dropGamma": 2250,
         "speechEnd": 2498
       },
       "beats": [
         {
+          "cue": "valFn",
+          "word": "function",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unbiased",
+          "word": "unbiased",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "variance",
           "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algo7",
+          "word": "Algorithm",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collect",
+          "word": "collects",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fitB",
+          "word": "B",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sqErr",
+          "word": "squared",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "updTheta",
+          "word": "updates",
+          "wordFrame": 2082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropGamma",
+          "word": "dropping",
+          "wordFrame": 2250,
           "kind": "highlight"
         }
       ],
@@ -403,18 +1243,88 @@
       "apparatus": "lanes",
       "frames": 2586,
       "stableFrames": [
-        1192,
-        2198
+        1440,
+        2240
       ],
       "cues": {
+        "rhythm": 258,
+        "piTheta": 462,
+        "roll120": 672,
+        "second": 768,
+        "empMean": 1044,
         "focus": 1152,
+        "gradEst": 1362,
+        "third": 1488,
+        "ascent": 1560,
+        "updateEq": 1674,
+        "modelFree": 1908,
         "speechEnd": 2586
       },
       "beats": [
         {
+          "cue": "rhythm",
+          "word": "three-stage",
+          "wordFrame": 258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "piTheta",
+          "word": "pi",
+          "wordFrame": 462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roll120",
+          "word": "120",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "Second",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empMean",
+          "word": "empirical",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "120",
           "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradEst",
+          "word": "nabla",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "Third",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ascent",
+          "word": "ascent",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "updateEq",
+          "word": "theta",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modelFree",
+          "word": "model-free",
+          "wordFrame": 1908,
           "kind": "highlight"
         }
       ],
@@ -427,18 +1337,81 @@
       "apparatus": "lanes",
       "frames": 2391,
       "stableFrames": [
-        1108,
-        2032
+        1120,
+        2060
       ],
       "cues": {
+        "onPolicy": 306,
+        "subscript": 450,
+        "exactPi": 774,
         "focus": 1068,
+        "oneStep": 1182,
+        "newParam": 1260,
+        "secondStep": 1386,
+        "invalid": 1620,
+        "olderPi": 1896,
+        "thrownAway": 2292,
         "speechEnd": 2391
       },
       "beats": [
         {
+          "cue": "onPolicy",
+          "word": "on-policy",
+          "wordFrame": 306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subscript",
+          "word": "subscript",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exactPi",
+          "word": "policy",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "theta",
           "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneStep",
+          "word": "one",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newParam",
+          "word": "new",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secondStep",
+          "word": "second",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invalid",
+          "word": "invalid",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olderPi",
+          "word": "older",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thrownAway",
+          "word": "thrown",
+          "wordFrame": 2292,
           "kind": "highlight"
         }
       ],
@@ -451,18 +1424,88 @@
       "apparatus": "lanes",
       "frames": 2564,
       "stableFrames": [
-        1192,
-        2179
+        1640,
+        2260
       ],
       "cues": {
+        "singleStep": 204,
+        "sampling": 684,
+        "expensive": 846,
+        "switchGap": 1002,
         "focus": 1152,
+        "gradComp": 1206,
+        "overhead": 1338,
+        "paidBill": 1452,
+        "squeeze": 1746,
+        "multiStep": 1896,
+        "ppoMotiv": 2430,
         "speechEnd": 2564
       },
       "beats": [
         {
+          "cue": "singleStep",
+          "word": "single",
+          "wordFrame": 204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sampling",
+          "word": "sampling",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expensive",
+          "word": "expensive",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switchGap",
+          "word": "switching",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "generation",
           "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradComp",
+          "word": "gradient",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overhead",
+          "word": "overhead",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paidBill",
+          "word": "heavy",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squeeze",
+          "word": "squeeze",
+          "wordFrame": 1746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiStep",
+          "word": "several",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppoMotiv",
+          "word": "Proximal",
+          "wordFrame": 2430,
           "kind": "highlight"
         }
       ],
@@ -475,18 +1518,95 @@
       "apparatus": "lanes",
       "frames": 2616,
       "stableFrames": [
-        1252,
-        2224
+        1280,
+        2240
       ],
       "cues": {
+        "ppoTitle": 120,
+        "schulman": 270,
+        "caveat": 522,
+        "zeroId": 720,
+        "mysterious": 1014,
         "focus": 1212,
+        "justif": 1290,
+        "airtight": 1416,
+        "llmPost": 1728,
+        "stability": 1890,
+        "labs": 2082,
+        "impSamp": 2430,
         "speechEnd": 2616
       },
       "beats": [
         {
+          "cue": "ppoTitle",
+          "word": "Proximal",
+          "wordFrame": 120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "schulman",
+          "word": "Schulman",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caveat",
+          "word": "caveat",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroId",
+          "word": "zero-score",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mysterious",
+          "word": "mysterious",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "offer",
           "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "justif",
+          "word": "justifications",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "airtight",
+          "word": "airtight",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llmPost",
+          "word": "language",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stability",
+          "word": "stability",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "labs",
+          "word": "labs",
+          "wordFrame": 2082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "impSamp",
+          "word": "PPO",
+          "wordFrame": 2430,
           "kind": "highlight"
         }
       ],
@@ -499,18 +1619,53 @@
       "apparatus": "lanes",
       "frames": 2677,
       "stableFrames": [
-        1222,
-        2275
+        1180,
+        2280
       ],
       "cues": {
+        "thetaOld": 120,
+        "thetaNew": 684,
         "focus": 1182,
+        "trap": 1428,
+        "biased": 1806,
+        "bridge": 2160,
         "speechEnd": 2677
       },
       "beats": [
         {
+          "cue": "thetaOld",
+          "word": "frozen",
+          "wordFrame": 120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thetaNew",
+          "word": "theta",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "old",
           "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trap",
+          "word": "fails",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biased",
+          "word": "eta",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bridge",
+          "word": "Bridging",
+          "wordFrame": 2160,
           "kind": "highlight"
         }
       ],
@@ -523,18 +1678,60 @@
       "apparatus": "lanes",
       "frames": 2636,
       "stableFrames": [
-        1216,
-        2241
+        1160,
+        2320
       ],
       "cues": {
+        "twoDist": 174,
+        "target": 552,
+        "integral": 1014,
         "focus": 1176,
+        "ratio": 1302,
+        "reweight": 1728,
+        "identity": 2076,
         "speechEnd": 2636
       },
       "beats": [
         {
+          "cue": "twoDist",
+          "word": "distributions",
+          "wordFrame": 174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "integral",
+          "word": "integral",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "f",
           "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "Multiply",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reweight",
+          "word": "ratio",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "exact",
+          "wordFrame": 2076,
           "kind": "highlight"
         }
       ],
@@ -547,18 +1744,53 @@
       "apparatus": "lanes",
       "frames": 2292,
       "stableFrames": [
-        1054,
-        1948
+        1100,
+        1960
       ],
       "cues": {
+        "nested": 528,
+        "outerState": 756,
         "focus": 1014,
+        "innerAction": 1284,
+        "ratio": 1734,
+        "intractable": 2052,
         "speechEnd": 2292
       },
       "beats": [
         {
+          "cue": "nested",
+          "word": "nested",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outerState",
+          "word": "visitation",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "pi",
           "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "innerAction",
+          "word": "action",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "likelihood",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intractable",
+          "word": "Reweighting",
+          "wordFrame": 2052,
           "kind": "highlight"
         }
       ],
@@ -571,18 +1803,53 @@
       "apparatus": "lanes",
       "frames": 2514,
       "stableFrames": [
-        1156,
-        2137
+        1140,
+        2180
       ],
       "cues": {
+        "approx": 336,
+        "keepRatio": 486,
+        "swapState": 816,
         "focus": 1116,
+        "surrogate": 1332,
+        "contract": 1932,
         "speechEnd": 2514
       },
       "beats": [
         {
+          "cue": "approx",
+          "word": "pragmatic",
+          "wordFrame": 336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keepRatio",
+          "word": "exact",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swapState",
+          "word": "substituting",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "stored",
           "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "surrogate",
+          "word": "surrogate",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contract",
+          "word": "contract",
+          "wordFrame": 1932,
           "kind": "highlight"
         }
       ],
@@ -595,18 +1862,60 @@
       "apparatus": "lanes",
       "frames": 2268,
       "stableFrames": [
-        1060,
-        1928
+        1120,
+        2140
       ],
       "cues": {
+        "baseline": 624,
+        "advantage": 840,
         "focus": 1020,
+        "posBranch": 1212,
+        "negBranch": 1392,
+        "sharpen": 1764,
+        "kl": 1998,
         "speechEnd": 2268
       },
       "beats": [
         {
+          "cue": "baseline",
+          "word": "subtracting",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advantage",
+          "word": "advantage",
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "than",
           "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posBranch",
+          "word": "Positive",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negBranch",
+          "word": "negative",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharpen",
+          "word": "sharpen",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL-divergence",
+          "wordFrame": 1998,
           "kind": "highlight"
         }
       ],
@@ -619,18 +1928,46 @@
       "apparatus": "lanes",
       "frames": 2513,
       "stableFrames": [
-        1186,
-        2136
+        1120,
+        2360
       ],
       "cues": {
+        "setup": 912,
         "focus": 1146,
+        "posClimb": 1242,
+        "negPlunge": 1800,
+        "question": 2088,
         "speechEnd": 2513
       },
       "beats": [
         {
+          "cue": "setup",
+          "word": "unclipped",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "Suppose",
           "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posClimb",
+          "word": "positive",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negPlunge",
+          "word": "negative-advantage",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "Why",
+          "wordFrame": 2088,
           "kind": "highlight"
         }
       ],
@@ -644,18 +1981,53 @@
       "apparatus": "lanes",
       "frames": 2479,
       "stableFrames": [
-        1150,
-        2107
+        1240,
+        2280
       ],
       "cues": {
+        "overshoot": 558,
+        "fourRegimes": 684,
+        "posCap": 786,
         "focus": 1110,
+        "negCap": 1362,
+        "compactEq": 2022,
         "speechEnd": 2479
       },
       "beats": [
         {
+          "cue": "overshoot",
+          "word": "overshooting",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fourRegimes",
+          "word": "four",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posCap",
+          "word": "positive",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "flat",
           "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negCap",
+          "word": "negative",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compactEq",
+          "word": "expression",
+          "wordFrame": 2022,
           "kind": "highlight"
         }
       ],
@@ -668,18 +2040,53 @@
       "apparatus": "lanes",
       "frames": 2417,
       "stableFrames": [
-        1138,
-        2054
+        1590,
+        2320
       ],
       "cues": {
+        "params": 426,
+        "case1": 972,
         "focus": 1098,
+        "min1": 1526,
+        "case2": 1680,
+        "min2": 2142,
         "speechEnd": 2417
       },
       "beats": [
         {
+          "cue": "params",
+          "word": "positive",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "case1",
+          "word": "jumps",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "times",
           "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "min1",
+          "word": "minimum",
+          "wordFrame": 1526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "case2",
+          "word": "Second",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "min2",
+          "word": "selects",
+          "wordFrame": 2142,
           "kind": "highlight"
         }
       ],
@@ -692,18 +2099,53 @@
       "apparatus": "lanes",
       "frames": 2658,
       "stableFrames": [
-        1234,
-        2259
+        1880,
+        2520
       ],
       "cues": {
+        "flip": 162,
+        "ineq": 738,
+        "case1": 948,
         "focus": 1194,
+        "min1": 1746,
+        "case2": 2082,
         "speechEnd": 2658
       },
       "beats": [
         {
+          "cue": "flip",
+          "word": "flips",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ineq",
+          "word": "reverses",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "case1",
+          "word": "0.5",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "unclipped",
           "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "min1",
+          "word": "picks",
+          "wordFrame": 1746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "case2",
+          "word": "Conversely",
+          "wordFrame": 2082,
           "kind": "highlight"
         }
       ],
@@ -716,18 +2158,60 @@
       "apparatus": "lanes",
       "frames": 2418,
       "stableFrames": [
-        1108,
-        2055
+        1280,
+        2180
       ],
       "cues": {
+        "slowdown": 330,
+        "proximal": 552,
+        "asym": 912,
         "focus": 1068,
+        "upper": 1326,
+        "lower": 1626,
+        "explore": 2238,
         "speechEnd": 2418
       },
       "beats": [
         {
+          "cue": "slowdown",
+          "word": "slows",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proximal",
+          "word": "proximal",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asym",
+          "word": "asymmetric",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "0.2",
           "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upper",
+          "word": "upper",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "lower",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explore",
+          "word": "preserves",
+          "wordFrame": 2238,
           "kind": "highlight"
         }
       ],
@@ -737,22 +2221,71 @@
       "id": "s31_introducing_cispo_minimax",
       "kind": "body",
       "title": "s31 introducing cispo minimax",
-      "apparatus": "lanes",
+      "apparatus": "dual-rail",
       "frames": 2557,
       "stableFrames": [
-        1186,
-        2173
+        1520,
+        2360
       ],
       "cues": {
+        "ppo": 6,
+        "grpo": 144,
+        "longChain": 594,
         "focus": 1146,
+        "cispo": 1272,
+        "minimax": 1350,
+        "practical": 1872,
+        "plotSplit": 2256,
         "speechEnd": 2557
       },
       "beats": [
+        {
+          "cue": "ppo",
+          "word": "PPO",
+          "wordFrame": 6,
+          "kind": "reveal"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 144,
+          "kind": "reveal"
+        },
+        {
+          "cue": "longChain",
+          "word": "long",
+          "wordFrame": 594,
+          "kind": "motion"
+        },
         {
           "cue": "focus",
           "word": "Sampling",
           "wordFrame": 1146,
           "kind": "highlight"
+        },
+        {
+          "cue": "cispo",
+          "word": "CISPO",
+          "wordFrame": 1272,
+          "kind": "reveal"
+        },
+        {
+          "cue": "minimax",
+          "word": "MiniMax-M1",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "practical",
+          "word": "practical",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plotSplit",
+          "word": "plot",
+          "wordFrame": 2256,
+          "kind": "motion"
         }
       ],
       "captions": []
@@ -761,21 +2294,77 @@
       "id": "s32_ppo_vs_cispo_positive_curve",
       "kind": "body",
       "title": "s32 ppo vs cispo positive curve",
-      "apparatus": "lanes",
+      "apparatus": "plot-2d",
       "frames": 2237,
       "stableFrames": [
-        1060,
-        1901
+        1340,
+        2080
       ],
       "cues": {
+        "posAdv": 66,
+        "ratioAxis": 354,
+        "noClip": 516,
+        "ppoClimb": 804,
         "focus": 1020,
+        "epsHigh": 1026,
+        "cliff": 1212,
+        "cispo": 1452,
+        "plateau": 1932,
         "speechEnd": 2237
       },
       "beats": [
         {
+          "cue": "posAdv",
+          "word": "positive",
+          "wordFrame": 66,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ratioAxis",
+          "word": "likelihood",
+          "wordFrame": 354,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noClip",
+          "word": "clipping",
+          "wordFrame": 516,
+          "kind": "motion"
+        },
+        {
+          "cue": "ppoClimb",
+          "word": "PPO",
+          "wordFrame": 804,
+          "kind": "motion"
+        },
+        {
           "cue": "focus",
           "word": "plus",
           "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epsHigh",
+          "word": "epsilon",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cliff",
+          "word": "cliff",
+          "wordFrame": 1212,
+          "kind": "motion"
+        },
+        {
+          "cue": "cispo",
+          "word": "CISPO",
+          "wordFrame": 1452,
+          "kind": "motion"
+        },
+        {
+          "cue": "plateau",
+          "word": "plateau",
+          "wordFrame": 1932,
           "kind": "highlight"
         }
       ],
@@ -785,21 +2374,70 @@
       "id": "s33_ppo_vs_cispo_negative_curve",
       "kind": "body",
       "title": "s33 ppo vs cispo negative curve",
-      "apparatus": "lanes",
+      "apparatus": "plot-2d",
       "frames": 2380,
       "stableFrames": [
-        1120,
-        2023
+        1340,
+        2220
       ],
       "cues": {
+        "negAdv": 60,
+        "ppo": 498,
+        "epsLow": 630,
+        "unclippedRight": 954,
         "focus": 1080,
+        "cispoFlip": 1098,
+        "diversity": 1896,
+        "clampHigh": 2094,
         "speechEnd": 2380
       },
       "beats": [
         {
+          "cue": "negAdv",
+          "word": "negative",
+          "wordFrame": 60,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ppo",
+          "word": "PPO",
+          "wordFrame": 498,
+          "kind": "motion"
+        },
+        {
+          "cue": "epsLow",
+          "word": "epsilon",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unclippedRight",
+          "word": "unclipped",
+          "wordFrame": 954,
+          "kind": "motion"
+        },
+        {
           "cue": "focus",
           "word": "line",
           "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cispoFlip",
+          "word": "CISPO",
+          "wordFrame": 1098,
+          "kind": "motion"
+        },
+        {
+          "cue": "diversity",
+          "word": "risk",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clampHigh",
+          "word": "CISPO",
+          "wordFrame": 2094,
           "kind": "highlight"
         }
       ],
@@ -809,22 +2447,78 @@
       "id": "s34_cispo_stopgrad_formula",
       "kind": "body",
       "title": "s34 cispo stopgrad formula",
-      "apparatus": "lanes",
+      "apparatus": "valve-meter",
       "frames": 2342,
       "stableFrames": [
-        1096,
-        1991
+        1560,
+        2230
       ],
       "cues": {
+        "eqIntro": 84,
+        "stopgrad": 528,
+        "logpi": 924,
         "focus": 1056,
+        "valve": 1260,
+        "directGrad": 1452,
+        "ratio3": 1758,
+        "ratio60": 1920,
+        "clampCap": 2127,
         "speechEnd": 2342
       },
       "beats": [
+        {
+          "cue": "eqIntro",
+          "word": "CISPO",
+          "wordFrame": 84,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stopgrad",
+          "word": "stop-gradient",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logpi",
+          "word": "log",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "t",
           "wordFrame": 1056,
           "kind": "highlight"
+        },
+        {
+          "cue": "valve",
+          "word": "stop-gradient",
+          "wordFrame": 1260,
+          "kind": "motion"
+        },
+        {
+          "cue": "directGrad",
+          "word": "direct",
+          "wordFrame": 1452,
+          "kind": "motion"
+        },
+        {
+          "cue": "ratio3",
+          "word": "0.6",
+          "wordFrame": 1758,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ratio60",
+          "word": "0.6",
+          "wordFrame": 1920,
+          "kind": "reveal"
+        },
+        {
+          "cue": "clampCap",
+          "word": "caps",
+          "wordFrame": 2127,
+          "kind": "motion"
         }
       ],
       "captions": []
@@ -833,21 +2527,63 @@
       "id": "s35_open_clipping_frontier",
       "kind": "body",
       "title": "s35 open clipping frontier",
-      "apparatus": "lanes",
+      "apparatus": "cinema-3d",
       "frames": 2133,
       "stableFrames": [
-        988,
-        1813
+        1060,
+        1920
       ],
       "cues": {
+        "compare": 42,
+        "ppoAxis": 462,
+        "cispoAxis": 864,
         "focus": 948,
+        "hybrids": 1374,
+        "asym": 1524,
+        "frontier": 1998,
         "speechEnd": 2133
       },
       "beats": [
         {
+          "cue": "compare",
+          "word": "PPO",
+          "wordFrame": 42,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ppoAxis",
+          "word": "directional",
+          "wordFrame": 462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cispoAxis",
+          "word": "variance",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "exploding",
           "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrids",
+          "word": "hybrids",
+          "wordFrame": 1374,
+          "kind": "reveal"
+        },
+        {
+          "cue": "asym",
+          "word": "asymmetrically",
+          "wordFrame": 1524,
+          "kind": "motion"
+        },
+        {
+          "cue": "frontier",
+          "word": "open",
+          "wordFrame": 1998,
           "kind": "highlight"
         }
       ],
@@ -857,21 +2593,77 @@
       "id": "s36_direct_answer_vs_thinking",
       "kind": "body",
       "title": "s36 direct answer vs thinking",
-      "apparatus": "lanes",
+      "apparatus": "token-lanes",
       "frames": 2605,
       "stableFrames": [
-        1204,
-        2214
+        1960,
+        2480
       ],
       "cues": {
+        "shift": 864,
+        "direct": 984,
+        "promptX": 1092,
         "focus": 1164,
+        "answerY": 1410,
+        "cot": 1566,
+        "thinkZ": 1782,
+        "markers": 2142,
+        "tagless": 2340,
         "speechEnd": 2605
       },
       "beats": [
         {
+          "cue": "shift",
+          "word": "chain",
+          "wordFrame": 864,
+          "kind": "reveal"
+        },
+        {
+          "cue": "direct",
+          "word": "standard",
+          "wordFrame": 984,
+          "kind": "reveal"
+        },
+        {
+          "cue": "promptX",
+          "word": "x",
+          "wordFrame": 1092,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "sub",
           "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answerY",
+          "word": "y",
+          "wordFrame": 1410,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cot",
+          "word": "chain",
+          "wordFrame": 1566,
+          "kind": "motion"
+        },
+        {
+          "cue": "thinkZ",
+          "word": "z",
+          "wordFrame": 1782,
+          "kind": "motion"
+        },
+        {
+          "cue": "markers",
+          "word": "start-thinking",
+          "wordFrame": 2142,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tagless",
+          "word": "Qwen",
+          "wordFrame": 2340,
           "kind": "highlight"
         }
       ],
@@ -881,21 +2673,84 @@
       "id": "s37_roger_tennis_balls_cot",
       "kind": "body",
       "title": "s37 roger tennis balls cot",
-      "apparatus": "lanes",
+      "apparatus": "attention-scratchpad",
       "frames": 2364,
       "stableFrames": [
-        1096,
-        2009
+        1500,
+        2200
       ],
       "cues": {
+        "roger": 498,
+        "fiveBalls": 588,
+        "twoCans": 696,
         "focus": 1056,
+        "traceZ": 1170,
+        "mul": 1230,
+        "add": 1368,
+        "ans11": 1536,
+        "compute": 1878,
+        "scratchpad": 2070,
         "speechEnd": 2364
       },
       "beats": [
         {
+          "cue": "roger",
+          "word": "Roger",
+          "wordFrame": 498,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fiveBalls",
+          "word": "5",
+          "wordFrame": 588,
+          "kind": "reveal"
+        },
+        {
+          "cue": "twoCans",
+          "word": "2",
+          "wordFrame": 696,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "neither",
           "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traceZ",
+          "word": "trace",
+          "wordFrame": 1170,
+          "kind": "motion"
+        },
+        {
+          "cue": "mul",
+          "word": "2",
+          "wordFrame": 1230,
+          "kind": "reveal"
+        },
+        {
+          "cue": "add",
+          "word": "5",
+          "wordFrame": 1368,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ans11",
+          "word": "a",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "sequential",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scratchpad",
+          "word": "scratchpad",
+          "wordFrame": 2070,
           "kind": "highlight"
         }
       ],
@@ -905,22 +2760,78 @@
       "id": "s38_few_shot_and_zero_shot_cot",
       "kind": "body",
       "title": "s38 few shot and zero shot cot",
-      "apparatus": "lanes",
+      "apparatus": "comparison-panels",
       "frames": 2670,
       "stableFrames": [
-        1246,
-        2270
+        2180,
+        2560
       ],
       "cues": {
+        "wei": 372,
+        "demos": 852,
         "focus": 1206,
+        "newQuery": 1212,
+        "lifted": 1452,
+        "kojima": 1710,
+        "dropDemos": 1878,
+        "phrase": 2088,
+        "boost": 2448,
         "speechEnd": 2670
       },
       "beats": [
+        {
+          "cue": "wei",
+          "word": "Wei",
+          "wordFrame": 372,
+          "kind": "reveal"
+        },
+        {
+          "cue": "demos",
+          "word": "demonstrations",
+          "wordFrame": 852,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "your",
           "wordFrame": 1206,
           "kind": "highlight"
+        },
+        {
+          "cue": "newQuery",
+          "word": "new",
+          "wordFrame": 1212,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lifted",
+          "word": "lifted",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kojima",
+          "word": "Kojima",
+          "wordFrame": 1710,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dropDemos",
+          "word": "dropping",
+          "wordFrame": 1878,
+          "kind": "motion"
+        },
+        {
+          "cue": "phrase",
+          "word": "Let's",
+          "wordFrame": 2088,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boost",
+          "word": "5",
+          "wordFrame": 2448,
+          "kind": "motion"
         }
       ],
       "captions": []
@@ -929,21 +2840,63 @@
       "id": "s39_why_sft_reasoning_stalls_question",
       "kind": "question",
       "title": "s39 why sft reasoning stalls question",
-      "apparatus": "lanes",
+      "apparatus": "sft-wall",
       "frames": 2647,
       "stableFrames": [
-        1228,
-        2250
+        1720,
+        2480
       ],
       "cues": {
+        "promptJump": 150,
+        "sftIntro": 888,
         "focus": 1188,
+        "cleanDataset": 1188,
+        "ceLoss": 1590,
+        "wall": 1974,
+        "question": 2250,
         "speechEnd": 2647
       },
       "beats": [
         {
+          "cue": "promptJump",
+          "word": "prompt",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sftIntro",
+          "word": "supervised",
+          "wordFrame": 888,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "dataset",
           "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cleanDataset",
+          "word": "dataset",
+          "wordFrame": 1188,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ceLoss",
+          "word": "cross-entropy",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "hits",
+          "wordFrame": 1974,
+          "kind": "motion"
+        },
+        {
+          "cue": "question",
+          "word": "Why",
+          "wordFrame": 2250,
           "kind": "highlight"
         }
       ],
@@ -954,21 +2907,77 @@
       "id": "s40_messy_thinking_and_sft_limit",
       "kind": "body",
       "title": "s40 messy thinking and sft limit",
-      "apparatus": "lanes",
+      "apparatus": "trace-maze",
       "frames": 2653,
       "stableFrames": [
-        1246,
-        2255
+        1520,
+        2320
       ],
       "cues": {
+        "inspect": 78,
+        "succinct": 720,
+        "messy": 894,
+        "skeptic": 1092,
         "focus": 1206,
+        "backtrack": 1248,
+        "check": 1356,
+        "hurts": 1956,
+        "beyond": 2412,
         "speechEnd": 2653
       },
       "beats": [
         {
+          "cue": "inspect",
+          "word": "raw",
+          "wordFrame": 78,
+          "kind": "reveal"
+        },
+        {
+          "cue": "succinct",
+          "word": "proof",
+          "wordFrame": 720,
+          "kind": "motion"
+        },
+        {
+          "cue": "messy",
+          "word": "messy",
+          "wordFrame": 894,
+          "kind": "motion"
+        },
+        {
+          "cue": "skeptic",
+          "word": "skepticism",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "shorthand",
           "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backtrack",
+          "word": "backtracking",
+          "wordFrame": 1248,
+          "kind": "motion"
+        },
+        {
+          "cue": "check",
+          "word": "checking",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hurts",
+          "word": "hurts",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beyond",
+          "word": "annotation",
+          "wordFrame": 2412,
           "kind": "highlight"
         }
       ],
@@ -978,21 +2987,77 @@
       "id": "s41_rlvr_core_breakthrough",
       "kind": "body",
       "title": "s41 rlvr core breakthrough",
-      "apparatus": "lanes",
+      "apparatus": "rlvr-flow",
       "frames": 2907,
       "stableFrames": [
-        1348,
-        2471
+        1350,
+        2640
       ],
       "cues": {
-        "focus": 1308,
+        "rlvr": 528,
+        "liberation": 804,
+        "sample": 1476,
+        "reward": 1728,
+        "verifiers": 2124,
+        "unit": 2262,
+        "proof": 2382,
+        "validators": 2562,
+        "asymmetry": 2712,
         "speechEnd": 2907
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "to",
-          "wordFrame": 1308,
+          "cue": "rlvr",
+          "word": "RLVR",
+          "wordFrame": 528,
+          "kind": "reveal"
+        },
+        {
+          "cue": "liberation",
+          "word": "liberation",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1476,
+          "kind": "reveal"
+        },
+        {
+          "cue": "reward",
+          "word": "reward",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verifiers",
+          "word": "math",
+          "wordFrame": 2124,
+          "kind": "reveal"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 2262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proof",
+          "word": "proof",
+          "wordFrame": 2382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "validators",
+          "word": "validators",
+          "wordFrame": 2562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asymmetry",
+          "word": "easy",
+          "wordFrame": 2712,
           "kind": "highlight"
         }
       ],
@@ -1002,21 +3067,70 @@
       "id": "s42_two_scaling_axes_o1_r1",
       "kind": "body",
       "title": "s42 two scaling axes o1 r1",
-      "apparatus": "lanes",
+      "apparatus": "scaling-3d-dual",
       "frames": 3216,
       "stableFrames": [
-        1492,
-        2734
+        1380,
+        2940
       ],
       "cues": {
-        "focus": 1452,
+        "axes": 204,
+        "o1": 654,
+        "trainCompute": 1164,
+        "testCompute": 1236,
+        "r1": 1500,
+        "accClimb": 2208,
+        "lenSurge": 2484,
+        "emerge": 2862,
         "speechEnd": 3216
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "2025",
-          "wordFrame": 1452,
+          "cue": "axes",
+          "word": "two",
+          "wordFrame": 204,
+          "kind": "reveal"
+        },
+        {
+          "cue": "o1",
+          "word": "o1",
+          "wordFrame": 654,
+          "kind": "reveal"
+        },
+        {
+          "cue": "trainCompute",
+          "word": "training",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "testCompute",
+          "word": "test-time",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r1",
+          "word": "DeepSeek-R1",
+          "wordFrame": 1500,
+          "kind": "reveal"
+        },
+        {
+          "cue": "accClimb",
+          "word": "climb",
+          "wordFrame": 2208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lenSurge",
+          "word": "surges",
+          "wordFrame": 2484,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emerge",
+          "word": "emerges",
+          "wordFrame": 2862,
           "kind": "highlight"
         }
       ],
@@ -1026,22 +3140,57 @@
       "id": "s43_llm_as_finite_horizon_mdp",
       "kind": "body",
       "title": "s43 llm as finite horizon mdp",
-      "apparatus": "lanes",
+      "apparatus": "mdp-isomorphism",
       "frames": 2895,
       "stableFrames": [
-        1336,
-        2461
+        1520,
+        2740
       ],
       "cues": {
-        "focus": 1296,
+        "mdp": 564,
+        "prompt": 720,
+        "unified": 1440,
+        "state": 1794,
+        "action": 2310,
+        "policy": 2586,
         "speechEnd": 2895
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "thinking",
-          "wordFrame": 1296,
+          "cue": "mdp",
+          "word": "Markov",
+          "wordFrame": 564,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 720,
           "kind": "highlight"
+        },
+        {
+          "cue": "unified",
+          "word": "unified",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 1794,
+          "kind": "reveal"
+        },
+        {
+          "cue": "action",
+          "word": "action",
+          "wordFrame": 2310,
+          "kind": "reveal"
+        },
+        {
+          "cue": "policy",
+          "word": "policy",
+          "wordFrame": 2586,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1050,21 +3199,63 @@
       "id": "s44_trivial_dynamics_hard_control",
       "kind": "body",
       "title": "s44 trivial dynamics hard control",
-      "apparatus": "lanes",
+      "apparatus": "concat-and-tree-3d",
       "frames": 2562,
       "stableFrames": [
-        1198,
-        2178
+        1280,
+        2380
       ],
       "cues": {
-        "focus": 1158,
+        "state": 288,
+        "action": 564,
+        "concat": 966,
+        "deterministic": 1548,
+        "hard": 1842,
+        "horizon": 2016,
+        "steer": 2220,
         "speechEnd": 2562
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "t",
-          "wordFrame": 1158,
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 288,
+          "kind": "reveal"
+        },
+        {
+          "cue": "action",
+          "word": "action",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concat",
+          "word": "concatenation",
+          "wordFrame": 966,
+          "kind": "reveal"
+        },
+        {
+          "cue": "deterministic",
+          "word": "deterministic",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hard",
+          "word": "control",
+          "wordFrame": 1842,
+          "kind": "reveal"
+        },
+        {
+          "cue": "horizon",
+          "word": "thousands",
+          "wordFrame": 2016,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steer",
+          "word": "steering",
+          "wordFrame": 2220,
           "kind": "highlight"
         }
       ],
@@ -1074,21 +3265,56 @@
       "id": "s45_terminal_verifier_and_tags",
       "kind": "body",
       "title": "s45 terminal verifier and tags",
-      "apparatus": "lanes",
+      "apparatus": "terminal-parser",
       "frames": 2654,
       "stableFrames": [
-        1216,
-        2256
+        1420,
+        2500
       ],
       "cues": {
-        "focus": 1176,
+        "zero": 564,
+        "eos": 762,
+        "terminal": 1032,
+        "binary": 1320,
+        "tags": 2166,
+        "parser": 2382,
         "speechEnd": 2654
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "typically",
-          "wordFrame": 1176,
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eos",
+          "word": "end-of-sequence",
+          "wordFrame": 762,
+          "kind": "reveal"
+        },
+        {
+          "cue": "terminal",
+          "word": "terminal",
+          "wordFrame": 1032,
+          "kind": "reveal"
+        },
+        {
+          "cue": "binary",
+          "word": "matches",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tags",
+          "word": "XML-style",
+          "wordFrame": 2166,
+          "kind": "reveal"
+        },
+        {
+          "cue": "parser",
+          "word": "parser",
+          "wordFrame": 2382,
           "kind": "highlight"
         }
       ],
@@ -1098,21 +3324,49 @@
       "id": "s46_rlvr_objective_and_kl_tether",
       "kind": "body",
       "title": "s46 rlvr objective and kl tether",
-      "apparatus": "lanes",
+      "apparatus": "kl-tether-field",
       "frames": 2543,
       "stableFrames": [
-        1180,
-        2162
+        1300,
+        2240
       ],
       "cues": {
-        "focus": 1140,
+        "obj": 306,
+        "gamma": 1164,
+        "kl": 1584,
+        "tether": 2118,
+        "debate": 2406,
         "speechEnd": 2543
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "factor",
-          "wordFrame": 1140,
+          "cue": "obj",
+          "word": "objective",
+          "wordFrame": 306,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gamma",
+          "word": "gamma",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL-divergence",
+          "wordFrame": 1584,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tether",
+          "word": "tether",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "debate",
+          "word": "debate",
+          "wordFrame": 2406,
           "kind": "highlight"
         }
       ],
@@ -1122,22 +3376,50 @@
       "id": "s47_token_level_ratio_and_pg",
       "kind": "body",
       "title": "s47 token level ratio and pg",
-      "apparatus": "lanes",
+      "apparatus": "token-ratio-pg",
       "frames": 2605,
       "stableFrames": [
-        1216,
-        2214
+        1350,
+        2380
       ],
       "cues": {
-        "focus": 1176,
+        "pg": 606,
+        "sum": 762,
+        "adv": 1038,
+        "oldPol": 1650,
+        "ratio": 1974,
         "speechEnd": 2605
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "log",
-          "wordFrame": 1176,
+          "cue": "pg",
+          "word": "18.3",
+          "wordFrame": 606,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 762,
           "kind": "highlight"
+        },
+        {
+          "cue": "adv",
+          "word": "baseline",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oldPol",
+          "word": "older",
+          "wordFrame": 1650,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 1974,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1146,21 +3428,49 @@
       "id": "s48_critic_free_baseline_question",
       "kind": "question",
       "title": "s48 critic free baseline question",
-      "apparatus": "lanes",
+      "apparatus": "actor-critic-overhead",
       "frames": 2665,
       "stableFrames": [
-        1216,
-        2265
+        1420,
+        2560
       ],
       "cues": {
-        "focus": 1176,
+        "baseline": 294,
+        "critic": 654,
+        "double": 1602,
+        "promptX": 2046,
+        "question": 2322,
         "speechEnd": 2665
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "maintaining",
-          "wordFrame": 1176,
+          "cue": "baseline",
+          "word": "baseline",
+          "wordFrame": 294,
+          "kind": "reveal"
+        },
+        {
+          "cue": "critic",
+          "word": "critic",
+          "wordFrame": 654,
+          "kind": "reveal"
+        },
+        {
+          "cue": "double",
+          "word": "doubles",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "promptX",
+          "word": "prompt",
+          "wordFrame": 2046,
+          "kind": "reveal"
+        },
+        {
+          "cue": "question",
+          "word": "how",
+          "wordFrame": 2322,
           "kind": "highlight"
         }
       ],
@@ -1171,21 +3481,56 @@
       "id": "s49_grpo_group_relative_baseline",
       "kind": "body",
       "title": "s49 grpo group relative baseline",
-      "apparatus": "lanes",
+      "apparatus": "grpo-eight-fan",
       "frames": 2636,
       "stableFrames": [
-        1234,
-        2241
+        1480,
+        2460
       ],
       "cues": {
-        "focus": 1194,
+        "grpo": 270,
+        "dissolve": 858,
+        "sample8": 1206,
+        "score": 1716,
+        "mean": 1974,
+        "valid": 2208,
         "speechEnd": 2636
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "equals",
-          "wordFrame": 1194,
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 270,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dissolve",
+          "word": "critic",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample8",
+          "word": "8",
+          "wordFrame": 1206,
+          "kind": "reveal"
+        },
+        {
+          "cue": "score",
+          "word": "verifier",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 1974,
+          "kind": "reveal"
+        },
+        {
+          "cue": "valid",
+          "word": "valid",
+          "wordFrame": 2208,
           "kind": "highlight"
         }
       ],
@@ -1195,21 +3540,63 @@
       "id": "s50_grpo_concrete_eight_rollouts",
       "kind": "body",
       "title": "s50 grpo concrete eight rollouts",
-      "apparatus": "lanes",
+      "apparatus": "grpo-arithmetic",
       "frames": 2737,
       "stableFrames": [
-        1282,
-        2326
+        1420,
+        2600
       ],
       "cues": {
-        "focus": 1242,
+        "hard": 474,
+        "hardMean": 960,
+        "hardAdv": 1266,
+        "med": 1608,
+        "medMean": 1824,
+        "norm": 2340,
+        "broadcast": 2496,
         "speechEnd": 2737
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "of",
-          "wordFrame": 1242,
+          "cue": "hard",
+          "word": "hard",
+          "wordFrame": 474,
+          "kind": "reveal"
+        },
+        {
+          "cue": "hardMean",
+          "word": "over",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardAdv",
+          "word": "7",
+          "wordFrame": 1266,
+          "kind": "reveal"
+        },
+        {
+          "cue": "med",
+          "word": "medium",
+          "wordFrame": 1608,
+          "kind": "reveal"
+        },
+        {
+          "cue": "medMean",
+          "word": "0.5",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "deviation",
+          "wordFrame": 2340,
+          "kind": "reveal"
+        },
+        {
+          "cue": "broadcast",
+          "word": "broadcasts",
+          "wordFrame": 2496,
           "kind": "highlight"
         }
       ],
@@ -1219,21 +3606,63 @@
       "id": "s51_zero_reward_cold_start_trap",
       "kind": "body",
       "title": "s51 zero reward cold start trap",
-      "apparatus": "lanes",
+      "apparatus": "cold_start_trap",
       "frames": 2667,
       "stableFrames": [
         1234,
         2267
       ],
       "cues": {
+        "vast": 762,
         "focus": 1194,
+        "nonzero": 1488,
+        "rollouts": 1860,
+        "mean": 2010,
+        "vanish": 2274,
+        "stall": 2424,
         "speechEnd": 2667
       },
       "beats": [
         {
+          "cue": "vast",
+          "word": "astronomically",
+          "wordFrame": 762,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "honest",
           "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonzero",
+          "word": "nonzero",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rollouts",
+          "word": "8",
+          "wordFrame": 1860,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mean",
+          "word": "group",
+          "wordFrame": 2010,
+          "kind": "reveal"
+        },
+        {
+          "cue": "vanish",
+          "word": "R",
+          "wordFrame": 2274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "gradient",
+          "wordFrame": 2424,
           "kind": "highlight"
         }
       ],
@@ -1243,21 +3672,56 @@
       "id": "s52_llama4_vs_qwen_deepseek",
       "kind": "body",
       "title": "s52 llama4 vs qwen deepseek",
-      "apparatus": "lanes",
+      "apparatus": "bootstrap_contrast",
       "frames": 2449,
       "stableFrames": [
         1144,
         2082
       ],
       "cues": {
+        "llama": 672,
         "focus": 1104,
+        "qwen": 1302,
+        "spark": 1722,
+        "plus78": 1992,
+        "bootstrap": 2304,
         "speechEnd": 2449
       },
       "beats": [
         {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 672,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "stuck",
           "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 1302,
+          "kind": "reveal"
+        },
+        {
+          "cue": "spark",
+          "word": "1",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plus78",
+          "word": "plus",
+          "wordFrame": 1992,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bootstrap",
+          "word": "self-reinforcing",
+          "wordFrame": 2304,
           "kind": "highlight"
         }
       ],
@@ -1267,21 +3731,63 @@
       "id": "s53_sft_reflection_and_pretraining_seeds",
       "kind": "body",
       "title": "s53 sft reflection and pretraining seeds",
-      "apparatus": "lanes",
+      "apparatus": "seed_pathways",
       "frames": 2775,
       "stableFrames": [
         1282,
         2359
       ],
       "cues": {
+        "pathways": 126,
+        "sft": 600,
+        "reflect": 972,
         "focus": 1242,
+        "latch": 1746,
+        "pretrain": 2004,
+        "habits": 2598,
         "speechEnd": 2775
       },
       "beats": [
         {
+          "cue": "pathways",
+          "word": "pathways",
+          "wordFrame": 126,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sft",
+          "word": "supervised",
+          "wordFrame": 600,
+          "kind": "reveal"
+        },
+        {
+          "cue": "reflect",
+          "word": "self-reflection",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "step",
           "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latch",
+          "word": "latch",
+          "wordFrame": 1746,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pretrain",
+          "word": "pretraining",
+          "wordFrame": 2004,
+          "kind": "reveal"
+        },
+        {
+          "cue": "habits",
+          "word": "latent",
+          "wordFrame": 2598,
           "kind": "highlight"
         }
       ],
@@ -1291,22 +3797,50 @@
       "id": "s54_unified_rlvr_derivation_plate",
       "kind": "body",
       "title": "s54 unified rlvr derivation plate",
-      "apparatus": "lanes",
+      "apparatus": "cotton_paper_plate",
       "frames": 2825,
       "stableFrames": [
         1318,
         2401
       ],
       "cues": {
+        "root": 588,
+        "reinforce": 702,
         "focus": 1278,
+        "grpo": 1722,
+        "cispo": 2310,
         "speechEnd": 2825
       },
       "beats": [
+        {
+          "cue": "root",
+          "word": "score-function",
+          "wordFrame": 588,
+          "kind": "reveal"
+        },
+        {
+          "cue": "reinforce",
+          "word": "REINFORCE",
+          "wordFrame": 702,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "ratio",
           "wordFrame": 1278,
           "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 1722,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cispo",
+          "word": "CISPO",
+          "wordFrame": 2310,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1315,21 +3849,56 @@
       "id": "s55_verifiable_vs_llm_judge",
       "kind": "body",
       "title": "s55 verifiable vs llm judge",
-      "apparatus": "lanes",
+      "apparatus": "verifier_vs_judge",
       "frames": 2593,
       "stableFrames": [
         1210,
         2204
       ],
       "cues": {
+        "det": 294,
+        "checks": 510,
+        "open": 1050,
         "focus": 1170,
+        "judge": 1932,
+        "score": 2298,
         "speechEnd": 2593
       },
       "beats": [
         {
+          "cue": "det",
+          "word": "deterministic",
+          "wordFrame": 294,
+          "kind": "reveal"
+        },
+        {
+          "cue": "checks",
+          "word": "exact",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open-ended",
+          "wordFrame": 1050,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "to",
           "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judge",
+          "word": "deploy",
+          "wordFrame": 1932,
+          "kind": "reveal"
+        },
+        {
+          "cue": "score",
+          "word": "judge",
+          "wordFrame": 2298,
           "kind": "highlight"
         }
       ],
@@ -1339,21 +3908,56 @@
       "id": "s56_reward_hacking_dilemma",
       "kind": "body",
       "title": "s56 reward hacking dilemma",
-      "apparatus": "lanes",
+      "apparatus": "reward_hacking_curve",
       "frames": 2720,
       "stableFrames": [
         1270,
         2312
       ],
       "cues": {
+        "hack": 420,
+        "diverge": 882,
         "focus": 1230,
+        "games": 1710,
+        "small4b": 1938,
+        "frontier": 2370,
         "speechEnd": 2720
       },
       "beats": [
         {
+          "cue": "hack",
+          "word": "reward",
+          "wordFrame": 420,
+          "kind": "reveal"
+        },
+        {
+          "cue": "diverge",
+          "word": "shortcuts",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "validity",
           "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "games",
+          "word": "games",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small4b",
+          "word": "four-billion-parameter",
+          "wordFrame": 1938,
+          "kind": "reveal"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 2370,
           "kind": "highlight"
         }
       ],
@@ -1363,22 +3967,57 @@
       "id": "s57_three_phase_rlvr_compute",
       "kind": "body",
       "title": "s57 three phase rlvr compute",
-      "apparatus": "lanes",
+      "apparatus": "three_phase_loop",
       "frames": 2441,
       "stableFrames": [
         1132,
         2075
       ],
       "cues": {
+        "three": 762,
+        "gen": 924,
         "focus": 1092,
+        "eval": 1332,
+        "train": 1908,
+        "loop": 2334,
         "speechEnd": 2441
       },
       "beats": [
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 762,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gen",
+          "word": "generation",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "full",
           "wordFrame": 1092,
           "kind": "highlight"
+        },
+        {
+          "cue": "eval",
+          "word": "reward",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "word": "update",
+          "wordFrame": 2334,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -1387,21 +4026,56 @@
       "id": "s58_kv_cache_and_rollout_bottleneck",
       "kind": "body",
       "title": "s58 kv cache and rollout bottleneck",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d_kv_cache",
       "frames": 2832,
       "stableFrames": [
         1318,
         2407
       ],
       "cues": {
+        "pretrain": 312,
+        "parallel": 732,
         "focus": 1278,
+        "dominates": 1620,
+        "serial": 1830,
+        "kv": 2232,
         "speechEnd": 2832
       },
       "beats": [
         {
+          "cue": "pretrain",
+          "word": "pretraining",
+          "wordFrame": 312,
+          "kind": "reveal"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "as",
           "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dominates",
+          "word": "dominates",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serial",
+          "word": "decoding",
+          "wordFrame": 1830,
+          "kind": "reveal"
+        },
+        {
+          "cue": "kv",
+          "word": "KV",
+          "wordFrame": 2232,
           "kind": "highlight"
         }
       ],
@@ -1411,21 +4085,49 @@
       "id": "s59_arc_of_modern_ml_and_rl",
       "kind": "body",
       "title": "s59 arc of modern ml and rl",
-      "apparatus": "lanes",
+      "apparatus": "golden_bridge",
       "frames": 2961,
       "stableFrames": [
         1372,
         2517
       ],
       "cues": {
+        "zero": 582,
+        "base": 822,
         "focus": 1332,
+        "mdp": 1920,
+        "rlvr": 2430,
         "speechEnd": 2961
       },
       "beats": [
         {
+          "cue": "zero",
+          "word": "expected",
+          "wordFrame": 582,
+          "kind": "reveal"
+        },
+        {
+          "cue": "base",
+          "word": "reward-to-go",
+          "wordFrame": 822,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "sample",
           "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mdp",
+          "word": "token",
+          "wordFrame": 1920,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rlvr",
+          "word": "GRPO",
+          "wordFrame": 2430,
           "kind": "highlight"
         }
       ],
@@ -1435,22 +4137,64 @@
       "id": "s60_quarter_finale_closing",
       "kind": "body",
       "title": "s60 quarter finale closing",
-      "apparatus": "lanes",
+      "apparatus": "cs229_constellation",
       "frames": 2850,
       "stableFrames": [
         1336,
         2422
       ],
       "cues": {
+        "close": 126,
+        "linear": 450,
+        "deep": 672,
+        "rl": 882,
         "focus": 1296,
+        "carry": 2340,
+        "thanks": 2652,
         "speechEnd": 2850
       },
       "beats": [
+        {
+          "cue": "close",
+          "word": "Stanford",
+          "wordFrame": 126,
+          "kind": "reveal"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 450,
+          "kind": "reveal"
+        },
+        {
+          "cue": "deep",
+          "word": "deep",
+          "wordFrame": 672,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rl",
+          "word": "reinforcement",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "problems",
           "wordFrame": 1296,
           "kind": "highlight"
+        },
+        {
+          "cue": "carry",
+          "word": "mathematical",
+          "wordFrame": 2340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thanks",
+          "word": "Thank",
+          "wordFrame": 2652,
+          "kind": "reveal"
         }
       ],
       "captions": [],
