@@ -1,26 +1,21 @@
+// CS229-L12 Act 1 Painter Entry (s01..s10, True 3B1B v4 Gold Standard).
 import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {paintS01, paintS02, paintS03, paintS04, paintS05} from './scenesA';
+import {paintS06, paintS07, paintS08, paintS09, paintS10} from './scenesB';
 
 type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
+
 const scenes: Record<string, Draw> = {
-  "s01":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S01","60 fps"),
-  "s02":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S02","60 fps"),
-  "s03":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S03","60 fps"),
-  "s04":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S04","60 fps"),
-  "s05":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S05","60 fps"),
-  "s06":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S06","60 fps"),
-  "s07":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S07","60 fps"),
-  "s08":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S08","60 fps"),
-  "s09":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S09","60 fps"),
-  "s10":(g,b)=>placeholder(g,b,"CS229-L12 \u00b7 A1S10","60 fps"),
+  s01: paintS01,
+  s02: paintS02,
+  s03: paintS03,
+  s04: paintS04,
+  s05: paintS05,
+  s06: paintS06,
+  s07: paintS07,
+  s08: paintS08,
+  s09: paintS09,
+  s10: paintS10,
 };
+
 export const paintAct1 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
