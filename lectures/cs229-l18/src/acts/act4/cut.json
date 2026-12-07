@@ -17,23 +17,32 @@
       "id": "s31_introducing_cispo_minimax",
       "kind": "body",
       "title": "s31 introducing cispo minimax",
-      "apparatus": "lanes",
+      "apparatus": "dual-rail",
       "frames": 2557,
       "stableFrames": [
-        1186,
-        2173
+        1520,
+        2360
       ],
       "cues": {
+        "ppo": 6,
+        "grpo": 144,
+        "longChain": 594,
         "focus": 1146,
+        "cispo": 1272,
+        "minimax": 1350,
+        "practical": 1872,
+        "plotSplit": 2256,
         "speechEnd": 2557
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "Sampling",
-          "wordFrame": 1146,
-          "kind": "highlight"
-        }
+        { "cue": "ppo", "word": "PPO", "wordFrame": 6, "kind": "reveal" },
+        { "cue": "grpo", "word": "GRPO", "wordFrame": 144, "kind": "reveal" },
+        { "cue": "longChain", "word": "long", "wordFrame": 594, "kind": "motion" },
+        { "cue": "focus", "word": "Sampling", "wordFrame": 1146, "kind": "highlight" },
+        { "cue": "cispo", "word": "CISPO", "wordFrame": 1272, "kind": "reveal" },
+        { "cue": "minimax", "word": "MiniMax-M1", "wordFrame": 1350, "kind": "highlight" },
+        { "cue": "practical", "word": "practical", "wordFrame": 1872, "kind": "highlight" },
+        { "cue": "plotSplit", "word": "plot", "wordFrame": 2256, "kind": "motion" }
       ],
       "captions": []
     },
@@ -41,23 +50,34 @@
       "id": "s32_ppo_vs_cispo_positive_curve",
       "kind": "body",
       "title": "s32 ppo vs cispo positive curve",
-      "apparatus": "lanes",
+      "apparatus": "plot-2d",
       "frames": 2237,
       "stableFrames": [
-        1060,
-        1901
+        1340,
+        2080
       ],
       "cues": {
+        "posAdv": 66,
+        "ratioAxis": 354,
+        "noClip": 516,
+        "ppoClimb": 804,
         "focus": 1020,
+        "epsHigh": 1026,
+        "cliff": 1212,
+        "cispo": 1452,
+        "plateau": 1932,
         "speechEnd": 2237
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "plus",
-          "wordFrame": 1020,
-          "kind": "highlight"
-        }
+        { "cue": "posAdv", "word": "positive", "wordFrame": 66, "kind": "reveal" },
+        { "cue": "ratioAxis", "word": "likelihood", "wordFrame": 354, "kind": "reveal" },
+        { "cue": "noClip", "word": "clipping", "wordFrame": 516, "kind": "motion" },
+        { "cue": "ppoClimb", "word": "PPO", "wordFrame": 804, "kind": "motion" },
+        { "cue": "focus", "word": "plus", "wordFrame": 1020, "kind": "highlight" },
+        { "cue": "epsHigh", "word": "epsilon", "wordFrame": 1026, "kind": "highlight" },
+        { "cue": "cliff", "word": "cliff", "wordFrame": 1212, "kind": "motion" },
+        { "cue": "cispo", "word": "CISPO", "wordFrame": 1452, "kind": "motion" },
+        { "cue": "plateau", "word": "plateau", "wordFrame": 1932, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -65,23 +85,32 @@
       "id": "s33_ppo_vs_cispo_negative_curve",
       "kind": "body",
       "title": "s33 ppo vs cispo negative curve",
-      "apparatus": "lanes",
+      "apparatus": "plot-2d",
       "frames": 2380,
       "stableFrames": [
-        1120,
-        2023
+        1340,
+        2220
       ],
       "cues": {
+        "negAdv": 60,
+        "ppo": 498,
+        "epsLow": 630,
+        "unclippedRight": 954,
         "focus": 1080,
+        "cispoFlip": 1098,
+        "diversity": 1896,
+        "clampHigh": 2094,
         "speechEnd": 2380
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "line",
-          "wordFrame": 1080,
-          "kind": "highlight"
-        }
+        { "cue": "negAdv", "word": "negative", "wordFrame": 60, "kind": "reveal" },
+        { "cue": "ppo", "word": "PPO", "wordFrame": 498, "kind": "motion" },
+        { "cue": "epsLow", "word": "epsilon", "wordFrame": 630, "kind": "highlight" },
+        { "cue": "unclippedRight", "word": "unclipped", "wordFrame": 954, "kind": "motion" },
+        { "cue": "focus", "word": "line", "wordFrame": 1080, "kind": "highlight" },
+        { "cue": "cispoFlip", "word": "CISPO", "wordFrame": 1098, "kind": "motion" },
+        { "cue": "diversity", "word": "risk", "wordFrame": 1896, "kind": "highlight" },
+        { "cue": "clampHigh", "word": "CISPO", "wordFrame": 2094, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -89,23 +118,34 @@
       "id": "s34_cispo_stopgrad_formula",
       "kind": "body",
       "title": "s34 cispo stopgrad formula",
-      "apparatus": "lanes",
+      "apparatus": "valve-meter",
       "frames": 2342,
       "stableFrames": [
-        1096,
-        1991
+        1560,
+        2230
       ],
       "cues": {
+        "eqIntro": 84,
+        "stopgrad": 528,
+        "logpi": 924,
         "focus": 1056,
+        "valve": 1260,
+        "directGrad": 1452,
+        "ratio3": 1758,
+        "ratio60": 1920,
+        "clampCap": 2127,
         "speechEnd": 2342
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "t",
-          "wordFrame": 1056,
-          "kind": "highlight"
-        }
+        { "cue": "eqIntro", "word": "CISPO", "wordFrame": 84, "kind": "reveal" },
+        { "cue": "stopgrad", "word": "stop-gradient", "wordFrame": 528, "kind": "highlight" },
+        { "cue": "logpi", "word": "log", "wordFrame": 924, "kind": "highlight" },
+        { "cue": "focus", "word": "t", "wordFrame": 1056, "kind": "highlight" },
+        { "cue": "valve", "word": "stop-gradient", "wordFrame": 1260, "kind": "motion" },
+        { "cue": "directGrad", "word": "direct", "wordFrame": 1452, "kind": "motion" },
+        { "cue": "ratio3", "word": "0.6", "wordFrame": 1758, "kind": "reveal" },
+        { "cue": "ratio60", "word": "0.6", "wordFrame": 1920, "kind": "reveal" },
+        { "cue": "clampCap", "word": "caps", "wordFrame": 2127, "kind": "motion" }
       ],
       "captions": []
     },
@@ -113,23 +153,30 @@
       "id": "s35_open_clipping_frontier",
       "kind": "body",
       "title": "s35 open clipping frontier",
-      "apparatus": "lanes",
+      "apparatus": "cinema-3d",
       "frames": 2133,
       "stableFrames": [
-        988,
-        1813
+        1060,
+        1920
       ],
       "cues": {
+        "compare": 42,
+        "ppoAxis": 462,
+        "cispoAxis": 864,
         "focus": 948,
+        "hybrids": 1374,
+        "asym": 1524,
+        "frontier": 1998,
         "speechEnd": 2133
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "exploding",
-          "wordFrame": 948,
-          "kind": "highlight"
-        }
+        { "cue": "compare", "word": "PPO", "wordFrame": 42, "kind": "reveal" },
+        { "cue": "ppoAxis", "word": "directional", "wordFrame": 462, "kind": "highlight" },
+        { "cue": "cispoAxis", "word": "variance", "wordFrame": 864, "kind": "highlight" },
+        { "cue": "focus", "word": "exploding", "wordFrame": 948, "kind": "highlight" },
+        { "cue": "hybrids", "word": "hybrids", "wordFrame": 1374, "kind": "reveal" },
+        { "cue": "asym", "word": "asymmetrically", "wordFrame": 1524, "kind": "motion" },
+        { "cue": "frontier", "word": "open", "wordFrame": 1998, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -137,23 +184,34 @@
       "id": "s36_direct_answer_vs_thinking",
       "kind": "body",
       "title": "s36 direct answer vs thinking",
-      "apparatus": "lanes",
+      "apparatus": "token-lanes",
       "frames": 2605,
       "stableFrames": [
-        1204,
-        2214
+        1960,
+        2480
       ],
       "cues": {
+        "shift": 864,
+        "direct": 984,
+        "promptX": 1092,
         "focus": 1164,
+        "answerY": 1410,
+        "cot": 1566,
+        "thinkZ": 1782,
+        "markers": 2142,
+        "tagless": 2340,
         "speechEnd": 2605
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "sub",
-          "wordFrame": 1164,
-          "kind": "highlight"
-        }
+        { "cue": "shift", "word": "chain", "wordFrame": 864, "kind": "reveal" },
+        { "cue": "direct", "word": "standard", "wordFrame": 984, "kind": "reveal" },
+        { "cue": "promptX", "word": "x", "wordFrame": 1092, "kind": "reveal" },
+        { "cue": "focus", "word": "sub", "wordFrame": 1164, "kind": "highlight" },
+        { "cue": "answerY", "word": "y", "wordFrame": 1410, "kind": "reveal" },
+        { "cue": "cot", "word": "chain", "wordFrame": 1566, "kind": "motion" },
+        { "cue": "thinkZ", "word": "z", "wordFrame": 1782, "kind": "motion" },
+        { "cue": "markers", "word": "start-thinking", "wordFrame": 2142, "kind": "highlight" },
+        { "cue": "tagless", "word": "Qwen", "wordFrame": 2340, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -161,23 +219,36 @@
       "id": "s37_roger_tennis_balls_cot",
       "kind": "body",
       "title": "s37 roger tennis balls cot",
-      "apparatus": "lanes",
+      "apparatus": "attention-scratchpad",
       "frames": 2364,
       "stableFrames": [
-        1096,
-        2009
+        1500,
+        2200
       ],
       "cues": {
+        "roger": 498,
+        "fiveBalls": 588,
+        "twoCans": 696,
         "focus": 1056,
+        "traceZ": 1170,
+        "mul": 1230,
+        "add": 1368,
+        "ans11": 1536,
+        "compute": 1878,
+        "scratchpad": 2070,
         "speechEnd": 2364
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "neither",
-          "wordFrame": 1056,
-          "kind": "highlight"
-        }
+        { "cue": "roger", "word": "Roger", "wordFrame": 498, "kind": "reveal" },
+        { "cue": "fiveBalls", "word": "5", "wordFrame": 588, "kind": "reveal" },
+        { "cue": "twoCans", "word": "2", "wordFrame": 696, "kind": "reveal" },
+        { "cue": "focus", "word": "neither", "wordFrame": 1056, "kind": "highlight" },
+        { "cue": "traceZ", "word": "trace", "wordFrame": 1170, "kind": "motion" },
+        { "cue": "mul", "word": "2", "wordFrame": 1230, "kind": "reveal" },
+        { "cue": "add", "word": "5", "wordFrame": 1368, "kind": "reveal" },
+        { "cue": "ans11", "word": "a", "wordFrame": 1536, "kind": "highlight" },
+        { "cue": "compute", "word": "sequential", "wordFrame": 1878, "kind": "highlight" },
+        { "cue": "scratchpad", "word": "scratchpad", "wordFrame": 2070, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -185,23 +256,34 @@
       "id": "s38_few_shot_and_zero_shot_cot",
       "kind": "body",
       "title": "s38 few shot and zero shot cot",
-      "apparatus": "lanes",
+      "apparatus": "comparison-panels",
       "frames": 2670,
       "stableFrames": [
-        1246,
-        2270
+        2180,
+        2560
       ],
       "cues": {
+        "wei": 372,
+        "demos": 852,
         "focus": 1206,
+        "newQuery": 1212,
+        "lifted": 1452,
+        "kojima": 1710,
+        "dropDemos": 1878,
+        "phrase": 2088,
+        "boost": 2448,
         "speechEnd": 2670
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "your",
-          "wordFrame": 1206,
-          "kind": "highlight"
-        }
+        { "cue": "wei", "word": "Wei", "wordFrame": 372, "kind": "reveal" },
+        { "cue": "demos", "word": "demonstrations", "wordFrame": 852, "kind": "reveal" },
+        { "cue": "focus", "word": "your", "wordFrame": 1206, "kind": "highlight" },
+        { "cue": "newQuery", "word": "new", "wordFrame": 1212, "kind": "reveal" },
+        { "cue": "lifted", "word": "lifted", "wordFrame": 1452, "kind": "highlight" },
+        { "cue": "kojima", "word": "Kojima", "wordFrame": 1710, "kind": "reveal" },
+        { "cue": "dropDemos", "word": "dropping", "wordFrame": 1878, "kind": "motion" },
+        { "cue": "phrase", "word": "Let's", "wordFrame": 2088, "kind": "highlight" },
+        { "cue": "boost", "word": "5", "wordFrame": 2448, "kind": "motion" }
       ],
       "captions": []
     },
@@ -209,23 +291,30 @@
       "id": "s39_why_sft_reasoning_stalls_question",
       "kind": "question",
       "title": "s39 why sft reasoning stalls question",
-      "apparatus": "lanes",
+      "apparatus": "sft-wall",
       "frames": 2647,
       "stableFrames": [
-        1228,
-        2250
+        1720,
+        2480
       ],
       "cues": {
+        "promptJump": 150,
+        "sftIntro": 888,
         "focus": 1188,
+        "cleanDataset": 1188,
+        "ceLoss": 1590,
+        "wall": 1974,
+        "question": 2250,
         "speechEnd": 2647
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "dataset",
-          "wordFrame": 1188,
-          "kind": "highlight"
-        }
+        { "cue": "promptJump", "word": "prompt", "wordFrame": 150, "kind": "reveal" },
+        { "cue": "sftIntro", "word": "supervised", "wordFrame": 888, "kind": "reveal" },
+        { "cue": "focus", "word": "dataset", "wordFrame": 1188, "kind": "highlight" },
+        { "cue": "cleanDataset", "word": "dataset", "wordFrame": 1188, "kind": "reveal" },
+        { "cue": "ceLoss", "word": "cross-entropy", "wordFrame": 1590, "kind": "highlight" },
+        { "cue": "wall", "word": "hits", "wordFrame": 1974, "kind": "motion" },
+        { "cue": "question", "word": "Why", "wordFrame": 2250, "kind": "highlight" }
       ],
       "captions": [],
       "holdFrames": 180
@@ -234,23 +323,34 @@
       "id": "s40_messy_thinking_and_sft_limit",
       "kind": "body",
       "title": "s40 messy thinking and sft limit",
-      "apparatus": "lanes",
+      "apparatus": "trace-maze",
       "frames": 2653,
       "stableFrames": [
-        1246,
-        2255
+        1520,
+        2320
       ],
       "cues": {
+        "inspect": 78,
+        "succinct": 720,
+        "messy": 894,
+        "skeptic": 1092,
         "focus": 1206,
+        "backtrack": 1248,
+        "check": 1356,
+        "hurts": 1956,
+        "beyond": 2412,
         "speechEnd": 2653
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "shorthand",
-          "wordFrame": 1206,
-          "kind": "highlight"
-        }
+        { "cue": "inspect", "word": "raw", "wordFrame": 78, "kind": "reveal" },
+        { "cue": "succinct", "word": "proof", "wordFrame": 720, "kind": "motion" },
+        { "cue": "messy", "word": "messy", "wordFrame": 894, "kind": "motion" },
+        { "cue": "skeptic", "word": "skepticism", "wordFrame": 1092, "kind": "highlight" },
+        { "cue": "focus", "word": "shorthand", "wordFrame": 1206, "kind": "highlight" },
+        { "cue": "backtrack", "word": "backtracking", "wordFrame": 1248, "kind": "motion" },
+        { "cue": "check", "word": "checking", "wordFrame": 1356, "kind": "highlight" },
+        { "cue": "hurts", "word": "hurts", "wordFrame": 1956, "kind": "highlight" },
+        { "cue": "beyond", "word": "annotation", "wordFrame": 2412, "kind": "highlight" }
       ],
       "captions": []
     }
