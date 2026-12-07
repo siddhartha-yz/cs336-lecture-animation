@@ -13,7 +13,7 @@ export const PORTLAND_47: readonly HousePoint[] = [
   [2400, 369, true],
   [1416, 232, true],
   [3000, 540, true],
-  // Remaining 42 Portland houses (authentic spread across 850..3450 ft², $170k..$580k)
+  // Remaining 42 Portland houses (authentic spread across 850..3450 sq ft, $170k..$580k)
   [1985, 300],
   [1534, 315],
   [1427, 199],
@@ -58,26 +58,25 @@ export const PORTLAND_47: readonly HousePoint[] = [
   [3350, 560],
 ];
 
-// Clean OLS linear fit & smooth concave quadratic fit on Portland 47 houses (in $k vs ft²).
+// Clean OLS linear fit & smooth concave quadratic fit on Portland 47 houses (in $k vs sq ft).
 export function housingLinear(area: number): number {
   return 68 + 0.1375 * area; // 1250 -> ~240k, 2104 -> ~357k, 3000 -> ~481k
 }
 
 export function housingQuadratic(area: number): number {
   const u = (area - 500) / 3000;
-  // Smooth concave curve matching Ng's whiteboard quadratic example (starts slightly steeper, levels off)
-  return 108 + 545 * u - 108 * u * u; // 1250 (u=0.25) -> 237.5k? Let's lift mid slightly so delta at 1250 is visually distinct!
+  return 108 + 545 * u - 108 * u * u;
 }
 
 export function housingQuadraticClear(area: number): number {
   const u = (area - 500) / 3000;
-  // Clearly diverges from h1(x) at 1250 ft² (~272k vs ~240k) while tracking the 47-house cloud tightly
+  // Clearly diverges from h1(x) at 1250 sq ft (~261k vs ~240k) while tracking the 47-house cloud tightly
   return 112 + 650 * u - 210 * u * u;
 }
 
 // ---------------------------------------------------------------------------
 // Breast Cancer 14-sample shared dataset (reused seamlessly across s03, s04, s05!)
-// Each tuple: [tumorSize ∈ 0..1, label (0=benign O, 1=malignant ×), age ∈ 20..80, clump ∈ 0..1]
+// Each tuple: [tumorSize in 0..1, label (0=benign O, 1=malignant X), age in 20..80, clump in 0..1]
 // ---------------------------------------------------------------------------
 export type CancerPoint = readonly [size: number, y: 0 | 1, age: number, clump: number];
 
@@ -90,7 +89,7 @@ export const CANCER_POINTS: readonly CancerPoint[] = [
   [0.37, 0, 34, 0.35],
   [0.42, 0, 41, 0.28],
   [0.52, 0, 27, 0.38],
-  // 7 malignant (y = 1, ×) — larger size, older/upper-right in 2D
+  // 7 malignant (y = 1, X) — larger size, older/upper-right in 2D
   [0.47, 1, 66, 0.68],
   [0.57, 1, 58, 0.72],
   [0.64, 1, 71, 0.80],
@@ -100,7 +99,7 @@ export const CANCER_POINTS: readonly CancerPoint[] = [
   [0.89, 1, 73, 0.90],
 ];
 
-// Clean 2D linear decision boundary separating all O (below-left) from all × (above-right)
+// Clean 2D linear decision boundary separating all O (below-left) from all X (above-right)
 // Age(size) = 90 - 76 * size -> at size=0.15 => 78.6, at size=0.90 => 21.6
 export function cancerBoundaryAge(size: number): number {
   return 90 - 76 * size;
@@ -110,24 +109,24 @@ export function cancerSigmoid(size: number): number {
   return 1 / (1 + Math.exp(-12.5 * (size - 0.48)));
 }
 
-// Authentic 6 breast cancer features cited by Andrew Ng in CS229 L01 [00:49:13–00:49:33]
+// Authentic 6 breast cancer features cited by Andrew Ng in CS229 L01 [00:49:13-00:49:33]
 export const CANCER_FEATURES_6 = [
-  {en: 'Tumor Size', zh: '肿瘤尺寸', val: '2.4 cm', norm: 0.56},
-  {en: 'Age', zh: '患者年龄', val: '54', norm: 0.64},
-  {en: 'Clump Thickness', zh: '肿块厚度', val: '7', norm: 0.70},
-  {en: 'Cell Size Uniformity', zh: '细胞大小均匀度', val: '6', norm: 0.60},
-  {en: 'Cell Shape Uniformity', zh: '细胞形状均匀度', val: '8', norm: 0.80},
-  {en: 'Marginal Adhesion', zh: '边缘黏附性', val: '5', norm: 0.50},
+  {en: 'Tumor Size', val: '2.4 cm', norm: 0.56},
+  {en: 'Age', val: '54', norm: 0.64},
+  {en: 'Thickness', val: '7', norm: 0.70},
+  {en: 'Cell Size', val: '6', norm: 0.60},
+  {en: 'Cell Shape', val: '8', norm: 0.80},
+  {en: 'Adhesion', val: '5', norm: 0.50},
 ] as const;
 
 // ---------------------------------------------------------------------------
 // Scene 7: Non-linearly separable concentric 2D dataset -> 3D Paraboloid Kernel Lifting
-// Inner cyan O (r < 0.66) vs outer coral × (1.10 < r < 1.48)
+// Inner cyan O (r < 0.66) vs outer coral X (1.10 < r < 1.48)
 // ---------------------------------------------------------------------------
 export type KernelPoint = readonly [u: number, v: number, y: 0 | 1];
 
 export const KERNEL_POINTS: readonly KernelPoint[] = [
-  // 12 inner benign O points (bowl bottom after lifting z = 0.86 * (u² + v²))
+  // 12 inner benign O points (bowl bottom after lifting z = 0.82 * (u^2 + v^2))
   [0.08, -0.06, 0],
   [0.34, 0.16, 0],
   [-0.28, 0.25, 0],
@@ -140,7 +139,7 @@ export const KERNEL_POINTS: readonly KernelPoint[] = [
   [-0.46, -0.40, 0],
   [0.04, -0.58, 0],
   [0.48, -0.38, 0],
-  // 16 outer malignant × points (bowl rim after lifting)
+  // 16 outer malignant X points (bowl rim after lifting)
   [1.24, 0.18, 1],
   [1.06, 0.64, 1],
   [0.72, 1.04, 1],
