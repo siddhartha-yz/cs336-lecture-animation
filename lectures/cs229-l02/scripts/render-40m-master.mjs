@@ -46,7 +46,6 @@ try{
   ff('-f','concat','-safe','0','-i',list,'-c:v','copy','-video_track_timescale','90000',video);
   writeVoicePcm(dialogue,cuts,voice,tmp);
   const inputs=['-i',video,...pcmInput,'-i',dialogue];
-  const brief=JSON.parse(fs.readFileSync(path.join(repoRoot,'intake','cs229-l02','brief.json'),'utf8'));
   const audioLang=brief.audio_language==='zh'?'zho':'eng';
   const encode=['-c:v','copy','-c:a','aac','-ar','48000','-metadata:s:a:0',`language=${audioLang}`,'-movflags','+faststart'];
   const dryTmp=path.join(stage,path.basename(dry));
