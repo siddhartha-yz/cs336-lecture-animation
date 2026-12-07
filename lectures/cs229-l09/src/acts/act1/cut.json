@@ -17,23 +17,32 @@
       "id": "recap_loss_and_sgd",
       "kind": "body",
       "title": "recap loss and sgd",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 2714,
       "stableFrames": [
-        1264,
-        2307
+        1360,
+        2610
       ],
       "cues": {
+        "introNN": 120,
+        "backprop": 840,
         "focus": 1224,
+        "perEx": 1392,
+        "crossEnt": 1620,
+        "sgd": 2070,
+        "sampleIk": 2208,
+        "updateRule": 2340,
         "speechEnd": 2714
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "cost",
-          "wordFrame": 1224,
-          "kind": "highlight"
-        }
+        { "cue": "introNN", "word": "neural", "wordFrame": 120, "kind": "reveal" },
+        { "cue": "backprop", "word": "backpropagation", "wordFrame": 840, "kind": "highlight" },
+        { "cue": "focus", "word": "cost", "wordFrame": 1224, "kind": "highlight" },
+        { "cue": "perEx", "word": "per-example", "wordFrame": 1392, "kind": "highlight" },
+        { "cue": "crossEnt", "word": "cross-entropy", "wordFrame": 1620, "kind": "reveal" },
+        { "cue": "sgd", "word": "stochastic", "wordFrame": 2070, "kind": "morph" },
+        { "cue": "sampleIk", "word": "random", "wordFrame": 2208, "kind": "highlight" },
+        { "cue": "updateRule", "word": "update", "wordFrame": 2340, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -41,23 +50,36 @@
       "id": "why_backprop_matters",
       "kind": "body",
       "title": "why backprop matters",
-      "apparatus": "lanes",
+      "apparatus": "mlp-flow",
       "frames": 2489,
       "stableFrames": [
-        1150,
-        2116
+        1200,
+        2450
       ],
       "cues": {
+        "mlp": 402,
+        "matmul": 528,
+        "nonlin": 630,
+        "gradQ": 804,
         "focus": 1110,
+        "objective": 1374,
+        "automate": 1836,
+        "mem": 2286,
+        "par": 2310,
+        "arch": 2394,
         "speechEnd": 2489
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "tuning",
-          "wordFrame": 1110,
-          "kind": "highlight"
-        }
+        { "cue": "mlp", "word": "multi-layer", "wordFrame": 402, "kind": "reveal" },
+        { "cue": "matmul", "word": "matrix", "wordFrame": 528, "kind": "morph" },
+        { "cue": "nonlin", "word": "nonlinear", "wordFrame": 630, "kind": "highlight" },
+        { "cue": "gradQ", "word": "gradient", "wordFrame": 804, "kind": "reveal" },
+        { "cue": "focus", "word": "tuning", "wordFrame": 1110, "kind": "highlight" },
+        { "cue": "objective", "word": "backpropagation", "wordFrame": 1374, "kind": "highlight" },
+        { "cue": "automate", "word": "PyTorch", "wordFrame": 1836, "kind": "reveal" },
+        { "cue": "mem", "word": "memory", "wordFrame": 2286, "kind": "reveal" },
+        { "cue": "par", "word": "parallelism", "wordFrame": 2310, "kind": "reveal" },
+        { "cue": "arch", "word": "architecture", "wordFrame": 2394, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -65,23 +87,50 @@
       "id": "differentiable_circuits_intro",
       "kind": "body",
       "title": "differentiable circuits intro",
-      "apparatus": "lanes",
+      "apparatus": "dag-circuit",
       "frames": 2776,
       "stableFrames": [
-        1294,
-        2360
+        1380,
+        2710
       ],
       "cues": {
+        "general": 294,
+        "autoDiff": 378,
+        "forwardPass": 972,
         "focus": 1254,
+        "arith": 1692,
+        "opAdd": 1812,
+        "opSub": 1842,
+        "opMul": 1896,
+        "opDiv": 1962,
+        "elemFn": 2094,
+        "fnRelu": 2160,
+        "fnExp": 2196,
+        "fnLog": 2250,
+        "fnSin": 2292,
+        "fnCos": 2322,
+        "fnSig": 2370,
+        "gradComp": 2610,
         "speechEnd": 2776
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "differentiable",
-          "wordFrame": 1254,
-          "kind": "highlight"
-        }
+        { "cue": "general", "word": "general", "wordFrame": 294, "kind": "morph" },
+        { "cue": "autoDiff", "word": "Automatic", "wordFrame": 378, "kind": "reveal" },
+        { "cue": "forwardPass", "word": "forward", "wordFrame": 972, "kind": "morph" },
+        { "cue": "focus", "word": "differentiable", "wordFrame": 1254, "kind": "highlight" },
+        { "cue": "arith", "word": "arithmetic", "wordFrame": 1692, "kind": "reveal" },
+        { "cue": "opAdd", "word": "addition", "wordFrame": 1812, "kind": "highlight" },
+        { "cue": "opSub", "word": "subtraction", "wordFrame": 1842, "kind": "highlight" },
+        { "cue": "opMul", "word": "multiplication", "wordFrame": 1896, "kind": "highlight" },
+        { "cue": "opDiv", "word": "division", "wordFrame": 1962, "kind": "highlight" },
+        { "cue": "elemFn", "word": "functions", "wordFrame": 2094, "kind": "reveal" },
+        { "cue": "fnRelu", "word": "ReLU", "wordFrame": 2160, "kind": "highlight" },
+        { "cue": "fnExp", "word": "exponential", "wordFrame": 2196, "kind": "highlight" },
+        { "cue": "fnLog", "word": "logarithm", "wordFrame": 2250, "kind": "highlight" },
+        { "cue": "fnSin", "word": "sine", "wordFrame": 2292, "kind": "highlight" },
+        { "cue": "fnCos", "word": "cosine", "wordFrame": 2322, "kind": "highlight" },
+        { "cue": "fnSig", "word": "sigmoid", "wordFrame": 2370, "kind": "highlight" },
+        { "cue": "gradComp", "word": "gradient", "wordFrame": 2610, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -89,23 +138,40 @@
       "id": "circuit_reuse_vs_formula",
       "kind": "body",
       "title": "circuit reuse vs formula",
-      "apparatus": "lanes",
+      "apparatus": "split-dag-tree",
       "frames": 2468,
       "stableFrames": [
-        1144,
-        2098
+        1220,
+        2410
       ],
       "cues": {
+        "inputs12": 444,
+        "plusGate": 600,
+        "sumOut": 642,
+        "thirdIn": 864,
+        "mulGate": 984,
         "focus": 1104,
+        "secondWire": 1368,
+        "plusGate2": 1554,
+        "prod2": 1656,
+        "expanded": 2034,
+        "repeatSub": 2112,
+        "reuse": 2310,
         "speechEnd": 2468
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "x",
-          "wordFrame": 1104,
-          "kind": "highlight"
-        }
+        { "cue": "inputs12", "word": "inputs", "wordFrame": 444, "kind": "reveal" },
+        { "cue": "plusGate", "word": "plus", "wordFrame": 600, "kind": "reveal" },
+        { "cue": "sumOut", "word": "produce", "wordFrame": 642, "kind": "highlight" },
+        { "cue": "thirdIn", "word": "third", "wordFrame": 864, "kind": "reveal" },
+        { "cue": "mulGate", "word": "multiplication", "wordFrame": 984, "kind": "reveal" },
+        { "cue": "focus", "word": "x", "wordFrame": 1104, "kind": "highlight" },
+        { "cue": "secondWire", "word": "second", "wordFrame": 1368, "kind": "morph" },
+        { "cue": "plusGate2", "word": "another", "wordFrame": 1554, "kind": "reveal" },
+        { "cue": "prod2", "word": "producing", "wordFrame": 1656, "kind": "highlight" },
+        { "cue": "expanded", "word": "expanded", "wordFrame": 2034, "kind": "reveal" },
+        { "cue": "repeatSub", "word": "repeat", "wordFrame": 2112, "kind": "highlight" },
+        { "cue": "reuse", "word": "reuses", "wordFrame": 2310, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -113,23 +179,32 @@
       "id": "size_scalar_output_setup",
       "kind": "body",
       "title": "size scalar output setup",
-      "apparatus": "lanes",
+      "apparatus": "circuit-size",
       "frames": 2265,
       "stableFrames": [
-        1048,
-        1925
+        1120,
+        2190
       ],
       "cues": {
+        "sizeN": 390,
+        "arithOps": 606,
         "focus": 1008,
+        "evalN": 1236,
+        "inputVec": 1458,
+        "scalarOut": 1656,
+        "typeSig": 1872,
+        "partial": 2112,
         "speechEnd": 2265
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "constant",
-          "wordFrame": 1008,
-          "kind": "highlight"
-        }
+        { "cue": "sizeN", "word": "size", "wordFrame": 390, "kind": "reveal" },
+        { "cue": "arithOps", "word": "arithmetic", "wordFrame": 606, "kind": "highlight" },
+        { "cue": "focus", "word": "constant", "wordFrame": 1008, "kind": "highlight" },
+        { "cue": "evalN", "word": "N", "wordFrame": 1236, "kind": "reveal" },
+        { "cue": "inputVec", "word": "l-dimensional", "wordFrame": 1458, "kind": "highlight" },
+        { "cue": "scalarOut", "word": "scalar", "wordFrame": 1656, "kind": "highlight" },
+        { "cue": "typeSig", "word": "signature", "wordFrame": 1872, "kind": "reveal" },
+        { "cue": "partial", "word": "partial", "wordFrame": 2112, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -137,23 +212,34 @@
       "id": "auto_diff_complexity_theorem",
       "kind": "body",
       "title": "auto diff complexity theorem",
-      "apparatus": "lanes",
+      "apparatus": "cotton-paper-plate",
       "frames": 2577,
       "stableFrames": [
-        1180,
-        2190
+        1260,
+        2450
       ],
       "cues": {
+        "thmHead": 66,
+        "premise": 630,
+        "scalarFn": 768,
         "focus": 1140,
+        "timeON": 1320,
+        "dualCircuit": 1410,
+        "footnote5": 1668,
+        "zeroGrad": 2094,
+        "smallerL": 2514,
         "speechEnd": 2577
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "nabla",
-          "wordFrame": 1140,
-          "kind": "highlight"
-        }
+        { "cue": "thmHead", "word": "Theorem", "wordFrame": 66, "kind": "reveal" },
+        { "cue": "premise", "word": "size", "wordFrame": 630, "kind": "reveal" },
+        { "cue": "scalarFn", "word": "scalar", "wordFrame": 768, "kind": "highlight" },
+        { "cue": "focus", "word": "nabla", "wordFrame": 1140, "kind": "highlight" },
+        { "cue": "timeON", "word": "time", "wordFrame": 1320, "kind": "highlight" },
+        { "cue": "dualCircuit", "word": "another", "wordFrame": 1410, "kind": "reveal" },
+        { "cue": "footnote5", "word": "Footnote", "wordFrame": 1668, "kind": "reveal" },
+        { "cue": "zeroGrad", "word": "zero", "wordFrame": 2094, "kind": "highlight" },
+        { "cue": "smallerL", "word": "smaller", "wordFrame": 2514, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -161,23 +247,32 @@
       "id": "forward_and_backward_parity",
       "kind": "body",
       "title": "forward and backward parity",
-      "apparatus": "lanes",
+      "apparatus": "complexity-bars",
       "frames": 2556,
       "stableFrames": [
-        1192,
-        2173
+        1280,
+        2490
       ],
       "cues": {
+        "naive": 246,
+        "scaleLN": 576,
+        "backpropWin": 870,
         "focus": 1152,
+        "fwdTerm": 1560,
+        "bwdTerm": 1776,
+        "decomp": 1872,
+        "matches": 2370,
         "speechEnd": 2556
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "N",
-          "wordFrame": 1152,
-          "kind": "highlight"
-        }
+        { "cue": "naive", "word": "Naive", "wordFrame": 246, "kind": "reveal" },
+        { "cue": "scaleLN", "word": "scale", "wordFrame": 576, "kind": "morph" },
+        { "cue": "backpropWin", "word": "backpropagation", "wordFrame": 870, "kind": "reveal" },
+        { "cue": "focus", "word": "N", "wordFrame": 1152, "kind": "highlight" },
+        { "cue": "fwdTerm", "word": "forward", "wordFrame": 1560, "kind": "highlight" },
+        { "cue": "bwdTerm", "word": "backward", "wordFrame": 1776, "kind": "highlight" },
+        { "cue": "decomp", "word": "matrix", "wordFrame": 1872, "kind": "reveal" },
+        { "cue": "matches", "word": "matches", "wordFrame": 2370, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -185,23 +280,34 @@
       "id": "parameters_as_circuit_inputs",
       "kind": "body",
       "title": "parameters as circuit inputs",
-      "apparatus": "lanes",
+      "apparatus": "mapping-matrix",
       "frames": 2554,
       "stableFrames": [
-        1186,
-        2171
+        1260,
+        2480
       ],
       "cues": {
+        "mapF": 402,
+        "mapX": 738,
+        "mapL": 936,
         "focus": 1146,
+        "propParams": 1542,
+        "matVec": 1716,
+        "paramsD2": 1950,
+        "opsD2": 2076,
+        "therefore": 2106,
         "speechEnd": 2554
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "Remarkably",
-          "wordFrame": 1146,
-          "kind": "highlight"
-        }
+        { "cue": "mapF", "word": "f", "wordFrame": 402, "kind": "reveal" },
+        { "cue": "mapX", "word": "x", "wordFrame": 738, "kind": "reveal" },
+        { "cue": "mapL", "word": "l", "wordFrame": 936, "kind": "reveal" },
+        { "cue": "focus", "word": "Remarkably", "wordFrame": 1146, "kind": "highlight" },
+        { "cue": "propParams", "word": "proportional", "wordFrame": 1542, "kind": "highlight" },
+        { "cue": "matVec", "word": "d", "wordFrame": 1716, "kind": "reveal" },
+        { "cue": "paramsD2", "word": "squared", "wordFrame": 1950, "kind": "highlight" },
+        { "cue": "opsD2", "word": "operations", "wordFrame": 2076, "kind": "highlight" },
+        { "cue": "therefore", "word": "Therefore", "wordFrame": 2106, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -209,23 +315,38 @@
       "id": "second_order_meta_unrolling",
       "kind": "body",
       "title": "second order meta unrolling",
-      "apparatus": "lanes",
+      "apparatus": "meta-unroll",
       "frames": 2356,
       "stableFrames": [
-        1114,
-        2003
+        1240,
+        2325
       ],
       "cues": {
+        "gradCircuit": 384,
+        "secondDeriv": 936,
         "focus": 1074,
+        "gradStep": 1164,
+        "evalUpdated": 1374,
+        "costN": 1674,
+        "doubleBP": 1872,
+        "metaApps": 2082,
+        "lrTune": 2124,
+        "initLearn": 2184,
+        "ttt": 2274,
         "speechEnd": 2356
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "theta",
-          "wordFrame": 1074,
-          "kind": "highlight"
-        }
+        { "cue": "gradCircuit", "word": "gradient", "wordFrame": 384, "kind": "reveal" },
+        { "cue": "secondDeriv", "word": "second", "wordFrame": 936, "kind": "highlight" },
+        { "cue": "focus", "word": "theta", "wordFrame": 1074, "kind": "highlight" },
+        { "cue": "gradStep", "word": "step", "wordFrame": 1164, "kind": "reveal" },
+        { "cue": "evalUpdated", "word": "evaluate", "wordFrame": 1374, "kind": "reveal" },
+        { "cue": "costN", "word": "constant", "wordFrame": 1674, "kind": "highlight" },
+        { "cue": "doubleBP", "word": "twice", "wordFrame": 1872, "kind": "morph" },
+        { "cue": "metaApps", "word": "meta-learning", "wordFrame": 2082, "kind": "reveal" },
+        { "cue": "lrTune", "word": "learning-rate", "wordFrame": 2124, "kind": "reveal" },
+        { "cue": "initLearn", "word": "initialization", "wordFrame": 2184, "kind": "reveal" },
+        { "cue": "ttt", "word": "test-time", "wordFrame": 2274, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -233,23 +354,36 @@
       "id": "hessian_vector_product_trick",
       "kind": "body",
       "title": "hessian vector product trick",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d-hvp",
       "frames": 2268,
       "stableFrames": [
-        1060,
-        1928
+        1120,
+        2220
       ],
       "cues": {
+        "noHess": 198,
+        "vecV": 450,
+        "defG": 690,
+        "costGrad": 948,
         "focus": 1020,
+        "costNL": 1194,
+        "applyThm": 1284,
+        "hvpEq": 1596,
+        "noN2": 1932,
+        "secondOpt": 2166,
         "speechEnd": 2268
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "inner",
-          "wordFrame": 1020,
-          "kind": "highlight"
-        }
+        { "cue": "noHess", "word": "forming", "wordFrame": 198, "kind": "reveal" },
+        { "cue": "vecV", "word": "vector", "wordFrame": 450, "kind": "reveal" },
+        { "cue": "defG", "word": "inner", "wordFrame": 690, "kind": "reveal" },
+        { "cue": "costGrad", "word": "O", "wordFrame": 948, "kind": "highlight" },
+        { "cue": "focus", "word": "inner", "wordFrame": 1020, "kind": "highlight" },
+        { "cue": "costNL", "word": "N", "wordFrame": 1194, "kind": "highlight" },
+        { "cue": "applyThm", "word": "Theorem", "wordFrame": 1284, "kind": "morph" },
+        { "cue": "hvpEq", "word": "Hessian", "wordFrame": 1596, "kind": "reveal" },
+        { "cue": "noN2", "word": "matrix", "wordFrame": 1932, "kind": "highlight" },
+        { "cue": "secondOpt", "word": "second-order", "wordFrame": 2166, "kind": "highlight" }
       ],
       "captions": []
     }
