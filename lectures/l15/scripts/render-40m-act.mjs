@@ -105,7 +105,7 @@ try{
     const range=[frameStart,frameStart+len-1];
     frameStart+=len;
 
-    const hash=computeSceneHash(rt,{row,table,prevRow,actNo,clock:'fullAct',showCaps:true,engineTag});
+    const hash=computeSceneHash(rt,{row,table,prevRow,actNo,clock:'fullAct',showCaps:process.env.ANIM_BURN_SUBTITLES!=='0',engineTag});
     const prefix=`${String(i+1).padStart(2,'0')}_${row.id}_`;
     const clipPath=useCache
       ?path.join(cacheDir,`${prefix}${hash}.mp4`)
@@ -132,7 +132,7 @@ try{
   if(missScenes.length>0){
     if(useNative){
       await renderScenesNative({
-        projectRoot,bundlePath,scenes:missScenes,table,actNo,clock:'fullAct',showCaps:true,
+        projectRoot,bundlePath,scenes:missScenes,table,actNo,clock:'fullAct',showCaps:process.env.ANIM_BURN_SUBTITLES!=='0',
         outPaths:missOutPaths,bitrate:'8M',crf:18,fps:cut.fps,width:1920,height:1080,
       });
     }else{
