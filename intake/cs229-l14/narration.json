@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome back to Stanford CS229 Machine Learning. Today we examine representation learning and its most important modern application, semantic retrieval and retrieval augmented generation, tools that remain essential even in the era of large language models. At the heart of representation learning sits a deceptively simple mathematical goal. Given a raw input x, which might be an image, a passage of text, an audio clip, or a video stream, we want a neural mapping parameterized by theta that sends x to a vector phi sub theta of x in m-dimensional Euclidean space. Across the literature this vector is called a representation, a feature vector, or most commonly today, an embedding.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914010
+  },
+  {
+    "id": "s02",
+    "act": 1,
+    "sub": "",
+    "tts": "Once every raw input becomes a single point in m-dimensional Euclidean space, what geometric property makes an embedding genuinely useful. The core requirement is semantic proximity. Suppose we feed two different photographs of cats, cat one and cat two, through our mapping phi sub theta. Their resulting vectors should land right next to each other in Euclidean space. Now feed in a photograph of an airplane. Its embedding should land somewhere far away from the cat cluster. When that geometric rule holds across millions of items, similarity search becomes effortless. Given one cat photo, we simply look up whichever stored vectors sit closest in Euclidean space, and the exact same principle extends to text, audio, and video.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914020
+  },
+  {
+    "id": "s03",
+    "act": 1,
+    "sub": "",
+    "tts": "A natural classroom objection immediately surfaces here. An image is already a tensor of numerical pixel values, so why not use a simple deterministic rule, such as flattening the raw pixels into one long vector or averaging pixel patches, instead of training a deep neural network. Think about what happens to two photographs of the exact same Persian cat when the cat sits on the left side of the frame in one shot and on the right side in the other. Compared pixel by pixel, those two raw vectors lie remarkably far apart in Euclidean distance, even though any human immediately recognizes the same cat. A learned embedding must look past raw pixels and extract true semantic meaning.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914030
+  },
+  {
+    "id": "s04",
+    "act": 1,
+    "sub": "",
+    "tts": "In our previous chapter, we saw how pretrained representations serve as fixed feature inputs for downstream supervised tasks. There, you freeze the pretrained encoder phi sub theta hat and train only a lightweight linear head w transpose phi sub theta hat of x on top, a technique known as linear probing. Linear probing remains a clean diagnostic tool, yet in the modern era of large language models and strong end-to-end systems, practitioners rely on two-step linear probes far less often than they once did. Instead, the single most widespread production role for learned embeddings today is semantic similarity search across massive collections of images, documents, and code, powering both standalone search engines and modern AI assistants.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914040
+  },
+  {
+    "id": "s05",
+    "act": 1,
+    "sub": "",
+    "tts": "So our central engineering task for this lecture is clear: how do we actually train a neural network phi sub theta to produce embeddings with this clean semantic geometry. Following the canonical development in the literature, we will begin with images before generalizing seamlessly to text and multimodal pairs. Historically, researchers developed two major families of pretraining methods. The first is supervised pretraining. Although supervised pretraining is far less dominant today than self-supervised methods, it is remarkably transparent to formalize and establishes the exact architectural vocabulary we need. You begin with a large-scale labeled classification dataset such as ImageNet, containing a thousand distinct visual categories like bulldog, Persian cat, and fire truck.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914050
+  },
+  {
+    "id": "s06",
+    "act": 1,
+    "sub": "",
+    "tts": "On our first archival derivation sheet, look closely at the anatomy of supervised pretraining from section 16.1 of the CS229 notes. We train a deep neural network from scratch to predict discrete class labels through a standard softmax classifier. Write the network's output logits as U times phi sub theta hat of x, where U is the final fully connected classification matrix and theta hat collects the learned weights of every earlier layer. Once supervised training converges, we simply discard the final matrix U and declare the penultimate activation vector phi sub theta hat of x to be our finished deliverable. Crucially, there is never a ground-truth target embedding vector during training, only discrete class labels.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914060
+  },
+  {
+    "id": "s07",
+    "act": 1,
+    "sub": "",
+    "tts": "Wait a second, a sharp student asks in lecture: if supervised pretraining only sees discrete class labels and never supervises any explicit coordinate in Euclidean space, why should the penultimate layer phi sub theta hat of x satisfy our semantic similarity property at all. Strictly speaking, there is no universal theorem guaranteeing that every penultimate layer forms an ideal metric space. Yet the geometric intuition is compelling. The final layer U is merely a linear transformation followed by a softmax. If two images of Persian cats landed in wildly unrelated regions of the penultimate vector space, a single linear classifier on top could never accurately separate Persian cats from bulldogs and fire trucks.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914070
+  },
+  {
+    "id": "s08",
+    "act": 1,
+    "sub": "",
+    "tts": "That exact intuition immediately reveals the deepest weakness of supervised pretraining: the richness of the learned embedding is bottlenecked by the diversity of your labels. Suppose you train your network solely on MNIST, where the labels are just the ten handwritten digits from zero through nine. The penultimate layer only needs to capture stroke patterns relevant to digits and has zero incentive to represent textures, animals, or scenes. Take an even more extreme example. Imagine your dataset carries only a single binary label telling whether each photograph is black-and-white or color. A trivial internal feature predicts that label with near-perfect accuracy, leaving behind an embedding completely useless for any other visual task.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914080
+  },
+  {
+    "id": "s09",
+    "act": 1,
+    "sub": "",
+    "tts": "When your label taxonomy grows broad and fine-grained, such as the one thousand diverse object categories in ImageNet, supervised pretraining does force the penultimate layer to encode rich semantic structure that transfers surprisingly well to new downstream tasks and image similarity queries. Even so, supervised pretraining collides head-on with a severe scaling wall. Whenever you want stronger, more general representations covering wider slices of the visual and linguistic world, you must collect vastly more data and pay humans to supply vastly more detailed labels. Acquiring raw unlabeled images or raw text from the web is cheap and abundant, whereas curating millions of clean multi-class annotations is slow and expensive.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914090
+  },
+  {
+    "id": "s10",
+    "act": 1,
+    "sub": "",
+    "tts": "Notice also a subtle distinction from fine-tuning that students often ask about. In supervised pretraining, we train the entire encoder from scratch on the classification task, then throw away the classification head U completely and keep only the frozen representation map phi sub theta hat. Classification was never the real end goal. It was merely a temporary scaffold used to sculpt Euclidean space. So the natural leap forward is obvious: can we remove human classification labels altogether, take nothing but a giant raw pool of unlabeled images, and still train a neural network phi sub theta that groups semantically similar objects together and separates unrelated ones. That leap brings us directly to contrastive learning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914100
+  },
+  {
+    "id": "s11",
+    "act": 2,
+    "sub": "",
+    "tts": "Contrastive learning is a self-supervised pretraining paradigm that builds semantic embeddings using only unlabeled data. Its guiding philosophy mirrors our original geometric wish list directly. A strong representation function phi sub theta should map semantically related inputs, such as two huskies or two Persian cats, to nearby vectors, while mapping unrelated random pairs, such as a husky and an elephant, to distant vectors. Of course, whenever human class labels happen to be available, defining same-class examples as similar yields supervised contrastive learning. The real breakthrough, however, is discovering a simple way to manufacture pairs of semantically similar views automatically without a single human label in sight.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914110
+  },
+  {
+    "id": "s12",
+    "act": 2,
+    "sub": "",
+    "tts": "How do you conjure two genuinely different yet semantically related images from a single unlabeled photograph x. The answer is data augmentation. Starting from one original image x, we apply randomized semantic-preserving transformations to produce altered views. In computer vision, the single most important augmentation is random cropping: slicing out a smaller patch from the full scene, such as the top-right corner for one view and the bottom-left corner for another. Practitioners combine random cropping with horizontal flips, mild Gaussian blur, additive Gaussian noise, and color transformations such as shifting color balance or converting the patch to grayscale. Across this whole family, the exact recipe matters less than having rich, diverse augmentations.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914120
+  },
+  {
+    "id": "s13",
+    "act": 2,
+    "sub": "",
+    "tts": "Because data augmentation is stochastic, we simply draw two independent random seeds on the exact same original image x to produce two distinct views, denoted x hat and x tilde. Even though x hat and x tilde differ substantially at the raw pixel level, they originate from the very same photograph and therefore almost always depict the same underlying object or scene. We call x hat and x tilde a positive pair. Next, we pass both augmented views through the exact same shared neural network phi sub theta, obtaining two embedding vectors, phi sub theta of x hat and phi sub theta of x tilde, and we write an objective encouraging those two vectors to sit close together.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914130
+  },
+  {
+    "id": "s14",
+    "act": 2,
+    "sub": "",
+    "tts": "Pause right here before writing down a single line of optimization code. Notice that our unlabeled attraction objective requires zero human labels: for every image x in our dataset, generate two augmented crops x hat and x tilde, compute their embeddings phi sub theta of x hat and phi sub theta of x tilde, and minimize the Euclidean distance between them. That looks astonishingly clean on the blackboard, yet if you hand this exact objective by itself to gradient descent, training fails catastrophically on step one. What trivial degenerate neural network achieves zero loss instantly on every possible positive pair, and why is closeness meaningless on its own?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22914140
+  },
+  {
+    "id": "s15",
+    "act": 2,
+    "sub": "",
+    "tts": "The catastrophic trap is representation collapse. If your only objective is pulling phi sub theta of x hat and phi sub theta of x tilde together, the optimizer discovers an effortless shortcut: map every single image in the entire universe, cats, airplanes, chairs, and buildings alike, to the exact same constant point in Euclidean space. Every positive pair immediately sits at distance zero, achieving the global minimum of the loss while destroying 100 percent of the information in x. In geometry, declaring two points close is completely meaningless without a relative yardstick telling you what must stay far apart. We urgently need an opposing repulsive force to counterbalance attraction.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914150
+  },
+  {
+    "id": "s16",
+    "act": 2,
+    "sub": "",
+    "tts": "Where does that counterbalancing repulsive force come from when we still have zero class labels. We simply draw a completely different image z at random from our unlabeled dataset. Before encoding z, we apply a random augmentation to obtain z hat, acting as a type check so every view enters phi sub theta from the same augmented distribution. Passing z hat through the shared encoder yields phi sub theta of z hat. Because x hat and z hat come from different images, we call them a random or negative pair, and add a repulsive objective pushing phi sub theta of x hat and phi sub theta of x tilde far away from phi sub theta of z hat.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914160
+  },
+  {
+    "id": "s17",
+    "act": 2,
+    "sub": "",
+    "tts": "In lecture, a student immediately spots a glaring crack in this unlabeled sampling scheme. Without labels, how do we know that our randomly sampled image z is actually different in meaning from x. What if image x is a photograph of a Persian cat and our randomly sampled image z happens to be a second Persian cat in a different pose, or what if both x and z are photographs of airplanes. In that unlucky draw, both images truly belong right next to each other in semantic space, yet our repulsive loss term treats them as a negative pair and actively tries to shove their two embeddings far apart. That repulsive gradient is strictly counterproductive.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914170
+  },
+  {
+    "id": "s18",
+    "act": 2,
+    "sub": "",
+    "tts": "The classroom answer to this false-negative collision is both refreshingly honest and deeply illuminating: yes, those rare same-class collisions really do inflict small collateral damage inside the loss function, and yet the algorithm still succeeds remarkably well. Think about the sampling probabilities across a large, diverse pool of images. When you draw a random pair x and z, overwhelmingly they have nothing to do with one another: one is an airplane, the other is a chair or a building. Only a tiny fraction of random pairs happen to collide on the same semantic concept. Across millions of updates, the constructive equilibrium between strong positive attraction and millions of valid repulsions decisively overrides the occasional false negative.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914180
+  },
+  {
+    "id": "s19",
+    "act": 2,
+    "sub": "",
+    "tts": "Two follow-up questions in lecture sharpen this geometric picture even further. First, does pushing random pairs apart simply spread all points evenly around a circle with zero structure. Not at all, because random placement would rip positive augmented views apart and incur massive attraction loss. Second, what about fine-grained hierarchy, such as placing cats closer to dogs than to airplanes. At first order, contrastive learning simply pulls visually overlapping views of the same object or same cat breed tightly together while separating distinct categories, even separating different cat breeds to some degree. Broader hierarchical organization, where dogs sit somewhat nearer to cats than to airplanes, emerges naturally as a secondary effect from shared visual structure.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914190
+  },
+  {
+    "id": "s20",
+    "act": 2,
+    "sub": "",
+    "tts": "One more boundary condition came straight from the classroom floor. Suppose your entire unlabeled dataset contained nothing but cat photographs. Then almost every random pair x and z would be a false-negative collision, breaking the assumption that random pairs are usually unrelated. That observation is completely right: contrastive learning genuinely requires a diverse pool of unlabeled images. Crucially, however, acquiring diverse unlabeled images is vastly easier than acquiring diverse human labels. You can scrape billions of raw photographs from the web at tiny cost, and diversity is always relative to the universe you care about. Think of contrastive learning as an equilibrium of opposing forces pulling positive views together while pushing random pairs apart.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914200
+  },
+  {
+    "id": "s21",
+    "act": 3,
+    "sub": "",
+    "tts": "With the push-and-pull physics of contrastive learning crystal clear, our next step is translating that geometric intuition into an exact, differentiable loss function that runs efficiently on modern hardware. While many variants exist across the literature, section 16.2 of the CS229 notes presents SimCLR, introduced by Chen and colleagues in 2020, as the canonical concrete algorithm. Rather than processing one isolated positive pair and one negative at a time, SimCLR operates on a subsampled mini-batch of B random examples from the dataset, written x superscript 1 through x superscript B. In real training runs, that batch size B might be 128, 1,000, or even 4,000 images.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914210
+  },
+  {
+    "id": "s22",
+    "act": 3,
+    "sub": "",
+    "tts": "Take that mini-batch of B raw images, containing a mix of cats, dogs, airplanes, and everyday scenes, and apply two independent random augmentations to every single item. The first augmented copy gives us x hat superscript 1 through x hat superscript B. The second augmented copy gives us x tilde superscript 1 through x tilde superscript B. Altogether, our mini-batch now holds 2B augmented examples. Watch how cleanly we organize them into the rows and columns of a B by B grid. Row i corresponds to the first augmented view x hat superscript i, and column j corresponds to the second augmented view x tilde superscript j. Every diagonal cell pairs two views of the exact same image.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914220
+  },
+  {
+    "id": "s23",
+    "act": 3,
+    "sub": "",
+    "tts": "To fill in every cell of this B by B grid with a concrete number, we need a clean mathematical measure of similarity between two embeddings. Given any two inputs x and z, we define their similarity as the inner product of their embedding vectors, phi sub theta of x transpose times phi sub theta of z. In practice, we almost always L2-normalize every embedding vector to unit Euclidean norm, placing every representation onto the surface of the m-dimensional unit hypersphere. Once every vector has unit length, the inner product phi sub theta of x transpose phi sub theta of z is identically equal to the cosine similarity, measuring purely the angle between directions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914230
+  },
+  {
+    "id": "s24",
+    "act": 3,
+    "sub": "",
+    "tts": "Populate our entire B by B table with these inner products, letting entry S sub i j equal phi sub theta of x hat superscript i transpose times phi sub theta of x tilde superscript j. Every diagonal entry S sub i i measures the similarity of a positive pair, such as two augmented views of cat one or two views of airplane two, so we want every diagonal entry to grow large. Every off-diagonal entry S sub i j for j not equal to i compares two different images, such as a cat against an airplane, so we want it to stay small. How do we specify mathematically how big is big and how small is small in one smooth, differentiable loss function?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22914240
+  },
+  {
+    "id": "s25",
+    "act": 3,
+    "sub": "",
+    "tts": "Step onto our second archival derivation sheet, anchoring section 16.2 and Figure 16.1 of the CS229 notes. To turn our B by B similarity matrix into one crisp objective, SimCLR defines the contrastive pretraining loss L sub pre of theta as minus the sum from i equals 1 to B of the logarithm of a ratio. In the numerator sits the exponential of the diagonal positive similarity S sub i i, namely exp of phi sub theta of x hat superscript i transpose phi sub theta of x tilde superscript i. In the denominator sits that exact same positive exponential plus the sum over all j not equal to i of exp of the off-diagonal similarity S sub i j.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914250
+  },
+  {
+    "id": "s26",
+    "act": 3,
+    "sub": "",
+    "tts": "At first glance, that nested sum of exponentials inside a negative logarithm can look intimidating, so let us check its monotonicity directly as in lecture and footnote 3 of the notes. Fix one index i and introduce two positive scalars. Let A denote the positive term exp of S sub i i, and let B sub neg denote the sum of all off-diagonal terms exp of S sub i j for j not equal to i. Our loss for index i collapses to minus log of A over A plus B sub neg. Making B sub neg larger shrinks the ratio, lowers the logarithm, and with the leading minus sign makes the loss strictly larger.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914260
+  },
+  {
+    "id": "s27",
+    "act": 3,
+    "sub": "",
+    "tts": "Because the loss is strictly increasing in B sub neg, minimizing the loss pushes every off-diagonal similarity S sub i j downward, forcing embeddings of distinct images farther apart on the sphere. Now verify the opposite direction for the positive term A using a one-line algebraic rewrite. Express A divided by A plus B sub neg identically as 1 minus B sub neg divided by A plus B sub neg. As A increases, B sub neg over A plus B sub neg decreases, so 1 minus that ratio increases, its logarithm increases, and applying the leading minus sign makes the loss strictly decreasing in A. Therefore minimizing the objective drives every diagonal positive similarity S sub i i upward.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914270
+  },
+  {
+    "id": "s28",
+    "act": 3,
+    "sub": "",
+    "tts": "Even better than checking derivatives term by term, there is a second, extraordinarily illuminating way to recognize this exact formula. Look again at the ratio exp of S sub i i divided by the sum over all j from 1 to B of exp of S sub i j. That is literally a softmax probability distribution over B discrete classes, and taking its negative logarithm is literally standard multi-class cross-entropy loss. Fix one anchor view x hat superscript i and hand the network all B candidate views x tilde superscript 1 through x tilde superscript B. Using the similarities S sub i j as logits, the model plays a B-way matching game: pick which candidate is my true augmented friend.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914280
+  },
+  {
+    "id": "s29",
+    "act": 3,
+    "sub": "",
+    "tts": "Summing that B-way cross-entropy loss across every anchor index i from 1 to B yields the full mini-batch objective, and footnote 2 of the notes points out that this clean form is a slight simplification of the original SimCLR formulation that preserves its exact mathematical essence. Students also ask in lecture whether we need to pre-generate dozens of augmentations per image up front. We do not. Because augmentations are sampled randomly on the fly, whenever training makes another pass over the dataset, every image automatically receives fresh random combinations of crops, flips, blurs, and color shifts, though in large-scale modern pretraining you rarely cycle through the dataset more than a few times anyway.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914290
+  },
+  {
+    "id": "s30",
+    "act": 3,
+    "sub": "",
+    "tts": "One sharp computational question rounds out our SimCLR analysis. Filling the entire B by B similarity matrix requires B squared inner products, so why is that quadratic B squared cost not a bottleneck in practice. Compare the two steps side by side. Producing the 2B embedding vectors requires running 2B full forward and backward passes through a giant neural network containing potentially billions of parameters. That encoder pass is overwhelmingly the dominant computational expense. Once those 2B vectors are in hand, multiplying a B by m matrix by its transpose takes just B squared dot products, which is tiny by comparison. Reusing every other item in the batch hands us B times B minus 1 negative pairs practically for free.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22914300
+  },
+  {
+    "id": "s31",
+    "act": 4,
+    "sub": "",
+    "tts": "Look closely at the count of pairs inside our B by B similarity matrix. Only the B entries along the main diagonal are positive pairs, whereas all B times B minus 1 off-diagonal entries act as negative pairs. In lecture, a student notices this dramatic imbalance right away: the model sees far more negative pairs than positive pairs, and asks whether that skewed ratio is actually desirable. The answer is yes, and the reason goes straight to gradient signal strength. Almost any pair of randomly drawn images is already visually worlds apart, so each individual random negative contributes a relatively weak learning signal. Having many negatives in the denominator is precisely what balances the strong pull of each positive pair.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914310
+  },
+  {
+    "id": "s32",
+    "act": 4,
+    "sub": "",
+    "tts": "That observation uncovers a profound practical insight about training high-quality embeddings. Think about what happens once your encoder passes the earliest warm-up steps. Telling an airplane apart from a wooden chair or a city building becomes effortless. Their similarity score S sub i j drops close to zero, their exponential contribution inside the softmax denominator shrinks, and the gradient pushing the model to sharpen its representations fades away. If your loss function only ever asks the neural network to distinguish wildly unrelated random objects, the loss looks artificially low while the resulting embedding space stays coarse, blurry, and weak on fine-grained distinctions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914320
+  },
+  {
+    "id": "s33",
+    "act": 4,
+    "sub": "",
+    "tts": "To force the encoder to learn truly sharp semantic boundaries, practitioners turn to one of the biggest engineering levers in contrastive learning: hard negative mining. A hard negative is a potentially confusing, distracting pair that shares substantial surface overlap with the anchor yet still should not match. Consider Tengyu Ma's concrete classroom illustration. Suppose your anchor is an image of a cat playing soccer. Now pair it against a text passage about soccer, specifically the FIFA World Cup, with no cat anywhere in the story. Both mention soccer, creating a tempting distraction, yet the FIFA World Cup article is not a match for the cat playing soccer. Putting that hard negative into the denominator makes the loss far more demanding.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914330
+  },
+  {
+    "id": "s34",
+    "act": 4,
+    "sub": "",
+    "tts": "Hard negative mining sounds like an unbounded upgrade at first: the closer and more deceptive your negative pairs become, the harder the encoder must work to tell subtle semantic differences apart, and the richer your final representation should grow. Yet in real production pipelines, engineers cannot simply crank the hard-negative filter all the way to maximum similarity and walk away. Imagine iteratively filtering a massive dataset to find progressively more similar negative candidates for each anchor. What fundamental failure mode emerges if you push hard-negative mining too aggressively, and why must every practical pipeline choose a careful stopping boundary?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22914340
+  },
+  {
+    "id": "s35",
+    "act": 4,
+    "sub": "",
+    "tts": "Push hard-negative mining too far, and your mined negatives cross an invisible cliff and turn into true positive pairs. As you filter your corpus for increasingly similar candidates, you eventually stop finding clever distractors and start pulling up genuine semantic matches, such as two subtly different descriptions of the very same concept. Labeling those true matches as negatives forces the gradient to tear apart points that actually belong together, confusing the model and degrading embedding quality. In practice, hard-negative mining is a delicate balancing act: you want negatives hard enough to demand fine-grained discrimination, yet you must stop well before you can no longer reliably separate hard negatives from true positives.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914350
+  },
+  {
+    "id": "s36",
+    "act": 4,
+    "sub": "",
+    "tts": "Notice also how hard negatives change the structure of the denominator itself, answering another insightful classroom question. In vanilla SimCLR, we throw every other item in the mini-batch into the denominator simply because random negatives are cheap and plentiful. Once you have curated genuinely strong hard negatives for an anchor, however, you no longer need to contrast against every single random example in the pool. Replacing a noisy sea of easy random negatives with each positive pair plus a focused subset of carefully mined hard negatives makes the exact same InfoNCE objective dramatically more demanding and informative per gradient step.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914360
+  },
+  {
+    "id": "s37",
+    "act": 4,
+    "sub": "",
+    "tts": "Even without running an expensive offline miner, there is a remarkably clean engineering trick for generating harder in-batch negatives automatically when training across multiple real-world datasets. Suppose your training pipeline ingests one dataset consisting entirely of architectural buildings alongside another dataset scraped broadly from the open web. Because items drawn from the same data source share style, domain, and visual vocabulary, they are naturally more similar to one another. Therefore, instead of mixing wildly disparate datasets inside a single mini-batch, practitioners deliberately sample all B examples of a mini-batch from the same source. Every off-diagonal cell immediately becomes a harder, more informative comparison.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914370
+  },
+  {
+    "id": "s38",
+    "act": 4,
+    "sub": "",
+    "tts": "Tengyu Ma illustrates this same-source batching principle with a concrete lesson from a startup building natural language and code embeddings. A real software corpus spans many programming languages, including Java, C plus plus, Python, and more. Suppose a single mini-batch mixes snippets from completely different programming languages. The encoder can cheat the contrastive loss immediately just by spotting superficial syntax like curly braces or type keywords, driving the loss near zero without understanding program logic at all. To prevent that shortcut, you construct each batch of B examples from the same programming language, or even from the exact same codebase or repository, forcing the model to learn genuine algorithmic semantics.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914380
+  },
+  {
+    "id": "s39",
+    "act": 4,
+    "sub": "",
+    "tts": "Now step back and witness how effortlessly this exact matrix framework generalizes beyond single-modality image cropping. Nothing in the SimCLR objective requires positive pairs to come from visual augmentations at all. Take a paired dataset of images and their text descriptions. Assign every image to the row slot x hat superscript i and its matching caption to the column slot x tilde superscript i. Every diagonal entry pairs an image with its own caption as a positive pair, while every off-diagonal entry pairs an image with another image's caption as a negative pair. Optimizing the exact same InfoNCE matrix loss trains a shared Euclidean embedding space uniting vision and language, the exact core principle behind modern CLIP-style multimodal models.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914390
+  },
+  {
+    "id": "s40",
+    "act": 4,
+    "sub": "",
+    "tts": "What about training purely on natural language documents, where random cropping or Gaussian blur makes no sense at all. Here, the natural structure of human writing supplies abundant positive pairs without human labeling. Given any webpage, research article, or technical document, assign its title and section headers to the first view x tilde superscript i and assign its raw body text to the second view x hat superscript i. A document's title and its own body form a natural positive pair, whereas the title of document i paired with the body of a different document j forms a clean negative pair. With one unified contrastive engine, images, text, and code all inhabit geometric embedding spaces ready for retrieval.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914400
+  },
+  {
+    "id": "s41",
+    "act": 5,
+    "sub": "",
+    "tts": "Having built our contrastive embedding models across vision, text, and code, we now arrive at the centerpiece modern application highlighted in section 16.3 of the CS229 notes: semantic retrieval. In semantic retrieval, we hold a large corpus script D consisting of N objects, d sub 1 through d sub N, which may be documents, text passages, product listings, code snippets, or images. Given a new query q, our retrieval system computes a relevance score s of q and d and returns a short ranked list of top k items, d sub i 1 through d sub i k. Crucially, true relevance must be captured even when the query and the target document share zero exact keywords.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914410
+  },
+  {
+    "id": "s42",
+    "act": 5,
+    "sub": "",
+    "tts": "Consider the crisp example straight from section 16.3 of the CS229 notes. A student types the natural-language query: how do I stop my model from memorizing the training set. Classical keyword search scans for literal occurrences of the word memorizing and comes up empty if the textbook never uses that phrasing. Yet conceptually, the student is asking directly about overfitting and regularization. A semantic retrieval system powered by contrastively trained embeddings maps both the student's question and a textbook chapter on overfitting and regularization into the exact same neighborhood of Euclidean space, retrieving the right explanation immediately even though the word memorizing never appears once inside the document.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914420
+  },
+  {
+    "id": "s43",
+    "act": 5,
+    "sub": "",
+    "tts": "Embeddings convert semantic search into fast two-stage geometric search. Offline, in advance, we encode every document d sub 1 through d sub N through our frozen model phi sub theta once, obtaining N vectors in R to the m, and store them in a vector database. At test time, when a query q arrives, we never rerun the neural network over the corpus. We run one forward pass to obtain phi sub theta of q, then find the stored corpus vectors maximizing the inner product phi sub theta of q transpose phi sub theta of d sub i, which equals cosine similarity for unit-norm embeddings.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914430
+  },
+  {
+    "id": "s44",
+    "act": 5,
+    "sub": "",
+    "tts": "How do you find the top k largest inner products among N stored vectors. The simplest exact method is a brute-force scan: compute the inner product between phi sub theta of q and every stored vector phi sub theta of d sub i, inspect all N scores, and pick the largest or top 10. Multiplying m coordinates across N items costs O of N m per query. On a small corpus that runs in milliseconds, yet across millions or billions of documents, O of N m becomes far too slow. Practical vector databases therefore use approximate nearest-neighbor indexes, trading a tiny chance of missing an exact neighbor for massive speedups.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914440
+  },
+  {
+    "id": "s45",
+    "act": 5,
+    "sub": "",
+    "tts": "Approximate nearest-neighbor algorithms are a rich algorithmic field in their own right, and vector databases implement several distinct index structures depending on where the vectors physically live. Graph-based indexes like HNSW navigate neighbor links rapidly when the entire graph fits comfortably inside fast RAM. Now imagine a much larger industrial deployment where almost all of the corpus vectors reside on cheap cloud object storage instead of memory. On object storage, hopping randomly from node to node across a graph triggers dozens of slow network round trips. How can an approximate nearest-neighbor index avoid a full O of N m corpus scan while also avoiding slow random storage hops?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22914450
+  },
+  {
+    "id": "s46",
+    "act": 5,
+    "sub": "",
+    "tts": "Section 16.3 of the CS229 notes highlights the elegant architectural answer: a centroid-based approximate nearest-neighbor index, introduced by Chen and colleagues in 2021, alongside classic techniques like HNSW graphs by Malkov and Yashunin, vector quantization, and inverted-file indexes. In a centroid-based index, the corpus vectors are partitioned into geometric clusters, and the system keeps only a compact index of cluster centroids in fast memory. When a query arrives, it searches the tiny centroid index first to identify the handful of most promising clusters, fetches those entire clusters from object storage in just a few large sequential reads, and reranks the retrieved candidates. You slash random storage round trips while still skipping almost the entire corpus.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914460
+  },
+  {
+    "id": "s47",
+    "act": 5,
+    "sub": "",
+    "tts": "Once you build a semantic retrieval engine and tune its embeddings and index, how do you measure quantitatively whether one retriever outperforms another. A standard retrieval evaluation benchmark pairs a corpus script D with a collection of test queries. For every test query q, human annotators or benchmark labels specify a gold-standard set of relevant documents, denoted R of q. Meanwhile, our retrieval system returns an ordered top k list, denoted R hat of q, consisting of documents d sub i 1 of q through d sub i k of q. With gold ground truth R of q and predicted ranking R hat of q side by side, we can define exact quantitative metrics.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914470
+  },
+  {
+    "id": "s48",
+    "act": 5,
+    "sub": "",
+    "tts": "The simplest and most widely reported coverage metric is Recall at k. Formally, Recall at k of q equals the size of the intersection between the gold relevant set R of q and our top k retrieved items, divided by the total size of R of q. If five documents in the corpus answer a user's question and three of them appear somewhere inside our top ten results, Recall at 10 equals three fifths, or 0.6. Notice, however, a clear blind spot built right into Recall at k. It treats the returned top k items as an unordered set, awarding the exact same score whether the single most helpful document sits prominently at position 1 or lies buried down at position 10.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914480
+  },
+  {
+    "id": "s49",
+    "act": 5,
+    "sub": "",
+    "tts": "To reward placing more relevant documents earlier in the ranked list, retrieval benchmarks use normalized discounted cumulative gain, or NDCG, introduced by Yilmaz and colleagues in 2008 and detailed in equations 16.1 through 16.3 of the CS229 notes. Each query-document pair receives a non-negative ground-truth relevance grade s star of q and d. Given our ranked list R hat of q, Discounted Cumulative Gain, DCG at k of q, sums from rank j equals 1 to k the relevance grade s star of q and d sub i j divided by log base 2 of j plus 1. Footnote 4 notes a common exponential-gain variant replacing s with 2 to the s minus 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914490
+  },
+  {
+    "id": "s50",
+    "act": 5,
+    "sub": "",
+    "tts": "Look at that logarithmic discount log base 2 of j plus 1. At rank 1, log base 2 of 2 equals 1, giving full credit. By rank 3, log base 2 of 4 equals 2, cutting credit in half, and by rank 7, its weight drops to one third. Because raw DCG depends on how many relevant documents exist for query q, we normalize against the ideal ordering. Sort all corpus relevance grades in decreasing order, s star sub 1 through s star sub k, to compute Ideal DCG, IDCG at k of q. Dividing DCG at k by IDCG at k gives NDCG at k in the interval 0 to 1, set to 0 whenever IDCG is zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914500
+  },
+  {
+    "id": "s51",
+    "act": 6,
+    "sub": "",
+    "tts": "Standalone semantic search already powers countless modern search products, alongside hybrid legacy engines like Google that blend semantic signals with many other methods. Yet in the era of large language models, semantic retrieval unlocks an even bigger paradigm covered in section 16.4: retrieval-augmented generation, or RAG. Think about the fundamental limitation of an off-the-shelf frontier language model. It was trained by a frontier lab on broad public corpora and has never seen an enterprise's proprietary records, such as internal CEO memos or private earnings projections. Even for an individual building a personal assistant, you keep bank statements and private documents on your laptop that you would never send to a frontier lab for pretraining.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914510
+  },
+  {
+    "id": "s52",
+    "act": 6,
+    "sub": "",
+    "tts": "Somehow, we need the language model to ingest that private, customized knowledge at test time. One natural option is fine-tuning: start from a base language model and continue updating its neural weights on your own enterprise corpus. For certain high-value specialized tasks, fine-tuning works well, yet for many everyday enterprise and personal applications it hits steep practical barriers. If you only own a relatively small proprietary document collection, paying to fine-tune and host a trillion-parameter language model on dedicated GPUs is prohibitively expensive. Worse still, every time your company publishes a new memo or revises a policy, re-training those massive weights becomes a slow, costly operational burden.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914520
+  },
+  {
+    "id": "s53",
+    "act": 6,
+    "sub": "",
+    "tts": "Retrieval-augmented generation sidesteps parameter modification with a remarkably clean two-step pipeline, depicted in Figure 16.2 of the CS229 notes. Suppose a student asks the query: what do the CS229 notes say about bias-variance. Our corpus holds Stanford course notes, handouts, and FAQs. Step one runs semantic retrieval against that private corpus, pulling back a compact subset of relevant items, typically just five or ten passages, such as the exact CS229 passage on model complexity and the bias-variance tradeoff. Step two passes both the user's original query and those retrieved documents together into the prompt context of the frozen language model, which generates a grounded answer without changing a single internal parameter.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914530
+  },
+  {
+    "id": "s54",
+    "act": 6,
+    "sub": "",
+    "tts": "On our third and final archival derivation sheet, witness the entire modern retrieval-and-generation stack unified on one crisp page from sections 16.3 and 16.4 of the CS229 notes. First, unit-normalized contrastive embeddings turn corpus lookup into geometric maximization, selecting the top k documents R hat of q maximizing phi sub theta of q transpose phi sub theta of d over script D. Second, retrieval quality is audited quantitatively by NDCG at k, comparing discounted relevance against the ideal sorted order. Third, the language model with frozen parameters psi samples its final response y from the conditional distribution p sub psi of y given q and R hat of q, cleanly separating stored knowledge from generative reasoning.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914540
+  },
+  {
+    "id": "s55",
+    "act": 6,
+    "sub": "",
+    "tts": "Separating the retrieval engine from the language model delivers extraordinary system engineering benefits beyond raw cost savings. Because the retrieval module is completely modularized outside the generator, enterprises can enforce strict data governance and fine-grained access control right at retrieval time. Suppose an organization stores confidential quarterly earnings projections alongside general engineering handbooks. Some employees hold clearance to read those earnings projections, while others do not. With RAG, you simply apply each user's permission filter during the retrieval phase, forbidding unauthorized queries from ever fetching restricted documents. The language model never even sees forbidden data in its context window, guaranteeing clean per-user isolation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914550
+  },
+  {
+    "id": "s56",
+    "act": 6,
+    "sub": "",
+    "tts": "Consider a second critical real-world requirement: updating and deleting knowledge. In any living enterprise or personal workspace, documents expire, contracts get revoked, and sensitive records must be permanently removed on demand. Compare how our two architectures behave when a confidential file must disappear tomorrow morning. If you baked your entire enterprise database directly into the weights of a fine-tuned language model, surgically erasing one specific document from billions of entangled parameters is remarkably hard. In fact, teaching a trained neural network to genuinely forget selected training examples, a field known as machine unlearning, remains a deeply unsolved open research problem.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914560
+  },
+  {
+    "id": "s57",
+    "act": 6,
+    "sub": "",
+    "tts": "In retrieval-augmented generation, by contrast, forgetting is instantaneous, exact, and completely auditable. You simply delete the obsolete or restricted document from your external corpus and remove its precomputed embedding vector from the vector database. From that exact millisecond onward, the deleted document can never be retrieved again and can never enter the language model's context window. Combine that clean deletion guarantee with per-user permission filtering and the dramatic cost savings of lightweight vector lookup over training and hosting dedicated trillion-parameter weights, and it becomes immediately clear why RAG has become the default architecture for grounding off-the-shelf language models on live, private, and continuously evolving knowledge.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22914570
+  },
+  {
+    "id": "s58",
+    "act": 6,
+    "sub": "",
+    "tts": "Before closing the lecture, Tengyu Ma shares a candid frontier observation from modern AI engineering. Retrieval-augmented generation is unquestionably essential, yet dense vector embeddings are not the only way to implement the retrieval stage. Look at how frontier coding agents, including systems built by Anthropic, search large software repositories today. Rather than relying exclusively on semantic vector search, the language model itself generates rich, sophisticated regular expressions to scan across the repository for exact keyword variants, structural patterns, and symbol names. Because codebases live inside clean file trees with strict function names and variable identifiers, LLM-driven regular expression search delivers remarkable precision with zero embedding index overhead.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914580
+  },
+  {
+    "id": "s59",
+    "act": 6,
+    "sub": "",
+    "tts": "Does frontier regular expression search render semantic embeddings obsolete. Not at all. Regular expressions shine when documents follow rigid syntax and predictable identifiers like source code, yet they struggle whenever a user expresses an idea in fresh natural-language wording, as in our memorizing versus overfitting query, or searches across images, audio, and unstructured prose. In many domains, semantic retrieval remains indispensable, and increasingly the strongest production systems fuse both paradigms together, pairing exact lexical and regular-expression filters with dense semantic vector search. Which retrieval mechanism dominates still depends squarely on the application, and finding the optimal combination remains an active frontier.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914590
+  },
+  {
+    "id": "s60",
+    "act": 6,
+    "sub": "",
+    "tts": "Look back across the complete mathematical arc we built today. We began by seeing why raw pixel vectors fail Euclidean distance, extracted penultimate layers through supervised pretraining, replaced expensive human class labels with self-supervised augmentations and SimCLR's B-by-B softmax cross-entropy matrix, sharpened semantic boundaries through hard-negative mining and shared image-text pairs, scaled lookup through vector databases, centroid-based approximate nearest neighbors, Recall at k, and NDCG, and finally grounded off-the-shelf language models through modular retrieval-augmented generation and frontier hybrid search. Everything we built today leads straight into our next chapter, where we open the architecture of large language models themselves, beginning with tokenization and next-token prediction.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22914600
+  }
+]
