@@ -40,14 +40,10 @@ export function longHorizonOodBias(g: Stage, b: Clock) {
   const biasT = ramp(f, 1566, 220);
   const wasteT = ramp(f, 1940, 120);
 
-  // Subtle camera pan drifting gently rightward into the OOD tail.
-  g.camera(mix(1, 1.018, branchT * 0.6), mix(0, -14, branchT), 0, [960, 450]);
-
-  // Top centered concise concept (no header bar, no pill).
+  // Top centered concise concept (no header bar, no pill; locked 2D sharpness).
   ink(g, 'Aligned Prefix', 780, 96, 30, intro * dimTo(1 - 0.55 * branchT, 0.45), P.green, 'right', 'anchor', 700);
   ink(g, '→', 824, 96, 28, intro * 0.65, P.gloss, 'center', 'anchor');
   ink(g, 'OOD Tail Context Bias', 868, 96, 30, intro * dimTo(branchT, 0.36), P.coral, 'left', 'anchor', 700);
-  ink(g, '前段对齐 · 长尾分布外偏置', 960, 138, 21, intro * 0.66, P.gloss, 'center', 'gloss');
 
   const x0 = 200;
   const xSplit = 710;
@@ -177,7 +173,7 @@ export function longHorizonOodBias(g: Stage, b: Clock) {
       main: false,
     });
     ink(g, 'Clean Prefix', barX + prefW * 0.5, barY + 52, 20, intro * wasteT, P.green, 'center', 'gloss');
-    ink(g, 'Noisy Tail Compute & Context Bias', barX + prefW + (barW - prefW) * 0.5, barY + 52, 20, intro * wasteT, P.coral, 'center', 'gloss');
+    ink(g, 'Noisy Tail Compute', barX + prefW + (barW - prefW) * 0.5, barY + 52, 20, intro * wasteT, P.coral, 'center', 'gloss');
   }
 }
 
@@ -193,7 +189,7 @@ export function stagedHorizonExpansion(g: Stage, b: Clock) {
 
   // Top centered concise heading floating on pure black (no header bar, no "Stage 1/2" banned words!).
   ink(g, 'Staged Horizon Expansion', 960, 96, 34, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '分阶段视界扩展 · 前缀高信噪优先，按需选择性放开', 960, 140, 21, intro * 0.68, P.gloss, 'center', 'gloss');
+  ink(g, 'High-SNR Prefix · Selective Expansion', 960, 140, 21, intro * 0.68, P.gloss, 'center', 'gloss');
 
   const x0 = 380;
   const xFull = 1660;
@@ -291,7 +287,7 @@ export function stagedHorizonExpansion(g: Stage, b: Clock) {
       const env = clamp(phase / 0.08) * clamp((1 - phase) / 0.08);
       g.line([tx, my + 2, tx, my + 26], P.gold, 2.4, meterA * env * 0.92);
     }
-    ink(g, 'Prefix Horizon packs high-signal updates; expand tail only where needed', 960, 826, 20, meterA * 0.72, P.gloss, 'center', 'gloss');
+    ink(g, 'Prefix Updates · Selective Tail', 960, 826, 20, meterA * 0.72, P.gloss, 'center', 'gloss');
   }
 }
 
@@ -308,7 +304,7 @@ export function stagedVsFullFig19(g: Stage, b: Clock) {
 
   // Clean centered legend floating directly on pure black (zero boxes!).
   ink(g, 'Staged Horizon MOPD', 580, 98, 24, intro, P.gold, 'center', 'anchor', 700);
-  g.line([430, 98, 466, 98], P.gold, 3.2, intro);
+  g.line([404, 98, 440, 98], P.gold, 3.2, intro);
   ink(g, 'Full-Length MOPD', 980, 98, 24, intro * dimTo(fullDraw, 0.45), P.lightCyan, 'center', 'anchor', 700);
   g.line([838, 98, 874, 98], P.lightCyan, 2.8, intro * dimTo(fullDraw, 0.45), false, false, true);
   ink(g, 'Expert Ceiling', 1365, 98, 24, intro, P.green, 'center', 'anchor', 700);
@@ -435,10 +431,10 @@ export function stagedVsFullFig19(g: Stage, b: Clock) {
   const c1 = intro * ramp(f, 660, 44);
   const c2 = intro * ramp(f, 1200, 44);
   const c3 = intro * ramp(f, 1740, 44);
-  ink(g, '10%–15% GPU-hrs → ~80%+ Gap Closed', 370, 764, 22, c1, P.gold, 'center', 'anchor', 700);
-  ink(g, '≤ 40% Budget → Matches / Surpasses Expert', 960, 764, 22, c2, P.green, 'center', 'anchor', 700);
-  ink(g, '> 2.5× Full-Length → Still Below Ceiling', 1550, 764, 22, c3, P.coral, 'center', 'anchor', 700);
-  ink(g, '相对算力预算 (GPU-Hours) · 专家上限对照', 960, 816, 20, intro * 0.65, P.gloss, 'center', 'gloss');
+  ink(g, '10%–15% Compute → ~80% Gap Closed', 370, 764, 22, c1, P.gold, 'center', 'anchor', 700);
+  ink(g, '≤ 40% Budget → Matches Expert', 960, 764, 22, c2, P.green, 'center', 'anchor', 700);
+  ink(g, '> 2.5× Full → Below Ceiling', 1550, 764, 22, c3, P.coral, 'center', 'anchor', 700);
+  ink(g, 'Relative Compute (GPU-Hours)', 960, 816, 20, intro * 0.65, P.gloss, 'center', 'gloss');
 }
 
 // ── s10: adaptive_mopd_workflow (2102f, stableFrames=[974, 1787]) ────────────
@@ -456,7 +452,7 @@ export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
 
   // Top centered concise heading floating cleanly on pure black.
   ink(g, 'Adaptive MOPD Workflow', 960, 90, 32, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '四维遥测自适应调度 · 中途热插拔升级专家', 960, 130, 21, intro * 0.65, P.gloss, 'center', 'gloss');
+  ink(g, '4D Telemetry · Mid-Run Expert Hot-Swap', 960, 130, 21, intro * 0.65, P.gloss, 'center', 'gloss');
 
   // ── Top row: 4 minimalist line-art telemetry gauges (zero cards!).
   const gauges = [
@@ -581,7 +577,6 @@ export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
   // Quiet decoupled status text along bottom-left (zero boxes, plenty of pure black!).
   const noRestartA = intro * ramp(f, 1820, 48);
   ink(g, 'Decoupled Scoring · Zero Restart', 560, 704, 24, noRestartA, P.green, 'center', 'anchor', 700);
-  ink(g, '无需从零重启整轮蒸馏', 560, 740, 20, noRestartA * 0.78, P.gloss, 'center', 'gloss');
 }
 
 // ── s11: continuous_rl_distill_flywheel (1763f, stableFrames=[832, 1498]) ───
@@ -598,7 +593,7 @@ export function continuousRlFlywheel(g: Stage, b: Clock) {
 
   // Top centered concise heading floating on pure black.
   ink(g, 'RL – Distillation Flywheel', 960, 94, 34, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '先扩后收飞轮 · 更强底座反哺下一轮专精', 960, 136, 21, intro * 0.66, P.gloss, 'center', 'gloss');
+  ink(g, 'Scale-Out → Scale-In Compounding Loop', 960, 136, 21, intro * 0.66, P.gloss, 'center', 'gloss');
 
   // ── Left: Iconic cyclic flywheel with interior 3D Ascending Capability Helix (cinema3d.ts).
   const cx = 568;
@@ -721,7 +716,7 @@ export function continuousRlFlywheel(g: Stage, b: Clock) {
   // Smooth upward trend arrow floating above the rising staircase.
   if (cyc2 > 0.1) {
     g.line([1160, baseY - 160, 1590, baseY - 376], P.gold, 2.6, intro * cyc2 * 0.9, true);
-    ink(g, '每轮抬升全领域能力底座', 1375, baseY + 72, 20, intro * cyc2 * 0.78, P.gloss, 'center', 'gloss');
+    ink(g, 'Rising All-Domain Floor', 1375, baseY + 72, 20, intro * cyc2 * 0.78, P.gloss, 'center', 'gloss');
   }
 }
 
@@ -821,7 +816,7 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
     }
     ink(g, 'Sync RL Barrier', barrierX, 152, 23, baseLayer * 0.9, P.gloss, 'center', 'anchor', 700);
     ink(g, 'Sync RL Barrier', barrierX, 152, 23, fractureLayer * 0.95, P.coral, 'center', 'anchor', 700);
-    ink(g, '传统同步框架过载', barrierX, 118, 20, fractureLayer * 0.78, P.coral, 'center', 'gloss');
+    ink(g, 'Overloaded', barrierX, 118, 20, fractureLayer * 0.78, P.coral, 'center', 'gloss');
   }
 
   // ── Right: Forge Dedicated Post-Training Stack emerging smoothly on pure black!
@@ -834,7 +829,7 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
       {y: 592, h: 104, name: 'Decoupled 40+ Expert Prefill', color: P.blue, color2: P.green},
     ];
     ink(g, 'Forge', fx + fw * 0.5, 134, 46, intro * forgeIn, P.white, 'center', 'anchor', 700);
-    ink(g, 'Dedicated Post-Training Stack · 后训练底座', fx + fw * 0.5, 180, 20, intro * forgeIn * 0.74, P.gloss, 'center', 'gloss');
+    ink(g, 'Dedicated Post-Training Stack', fx + fw * 0.5, 180, 20, intro * forgeIn * 0.74, P.gloss, 'center', 'gloss');
 
     for (let i = 0; i < layers.length; i++) {
       const ly = layers[i];
@@ -850,6 +845,6 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
     }
     const forgeTagA = intro * ramp(f, 1384, 56); // starts 16f after barrier dissolves, done at 1440 < 1483
     braceH(g, fx, fx + fw, 728, 1, P.white, forgeTagA * 0.65, {depth: 14, st: 1.4});
-    ink(g, 'Built from the ground up for trillion-scale RL', fx + fw * 0.5, 774, 21, forgeTagA * 0.82, P.gloss, 'center', 'gloss');
+    ink(g, 'Engineered for Trillion-Scale RL', fx + fw * 0.5, 774, 21, forgeTagA * 0.82, P.gloss, 'center', 'gloss');
   }
 }

@@ -36,18 +36,14 @@ export function scaleInMopdConcept(g: Stage, b: Clock) {
   const f = b.frame;
   const intro = b.intro(0.5);
 
-  // Subtle camera breath (gentle zoom on consolidation).
-  const camS = mix(1, 1.022, ramp(f, 440, 180) * (1 - 0.5 * ramp(f, 1820, 120)));
-  g.camera(camS, 0, mix(0, -10, ramp(f, 1820, 120)), [960, 450]);
-
-  // Top centered mathematical concept (no header bar, no underline, no corner badge).
+  // Top centered mathematical concept (no header bar, no underline, no corner badge; locked 2D sharpness).
   const titleA = intro * ramp(f, 16, 36);
   ink(g, '28 Specialists', 696, 102, 34, titleA, P.gold, 'right', 'anchor', 700);
   ink(g, '→', 748, 102, 32, titleA * 0.72, P.gloss, 'center', 'anchor');
   ink(g, 'MOPD', 862, 102, 34, titleA, P.white, 'center', 'anchor', 700);
   ink(g, '→', 976, 102, 32, titleA * 0.72, P.gloss, 'center', 'anchor');
   ink(g, 'MiniMax-M4', 1028, 102, 34, titleA, P.cyan, 'left', 'anchor', 700);
-  ink(g, '多师在线策略蒸馏 · 28 专家归一', 960, 146, 22, titleA * 0.65, P.gloss, 'center', 'gloss');
+  ink(g, 'Multi-Teacher On-Policy Distillation', 960, 146, 22, titleA * 0.65, P.gloss, 'center', 'gloss');
 
   const orbitT = ramp(f, 24, 54);
   const mergeT = ramp(f, 438, 120);
@@ -209,7 +205,7 @@ export function scaleInMopdConcept(g: Stage, b: Clock) {
     }
     const labelA = intro * ramp(f, 756, 42);
     ink(g, 'MiniMax-M4', 1344, 398, 32, labelA, P.white, 'center', 'anchor', 700);
-    ink(g, '唯一通用模型', 1344, 536, 22, labelA * 0.8, P.gloss, 'center', 'gloss');
+    ink(g, 'Unified Generalist', 1344, 536, 22, labelA * 0.8, P.gloss, 'center', 'gloss');
   }
 
   // Bottom: 3 clean floating tension labels (ZERO boxes!) spotlighted in narration order.
@@ -222,9 +218,9 @@ export function scaleInMopdConcept(g: Stage, b: Clock) {
     const act2 = t2 * (1 - 0.72 * t3);
     const act3 = t3;
     const tensions = [
-      {x: 470, en: 'Routing', zh: '路由与梯度占比', active: act1, color: P.gold, color2: P.orange},
-      {x: 960, en: 'Horizon Bias', zh: '长程成本与尾偏置', active: act2, color: P.orange, color2: P.coral},
-      {x: 1450, en: 'Instability', zh: '多师优化震荡', active: act3, color: P.coral, color2: P.magenta},
+      {x: 470, en: 'Routing', sub: 'Token Share', active: act1, color: P.gold, color2: P.orange},
+      {x: 960, en: 'Horizon Bias', sub: 'Long-Tail Drift', active: act2, color: P.orange, color2: P.coral},
+      {x: 1450, en: 'Instability', sub: 'Momentum Overshoot', active: act3, color: P.coral, color2: P.magenta},
     ];
     for (const item of tensions) {
       const a = intro * chalT * dimTo(item.active, 0.34);
@@ -237,7 +233,7 @@ export function scaleInMopdConcept(g: Stage, b: Clock) {
       ];
       g.poly(diamond, {fill: item.color, fill2: item.color2, line: P.white, st: 1.1, a, fillAlpha: 0.92, main: false});
       ink(g, item.en, item.x, 796, 26, a, item.color, 'center', 'anchor', 700);
-      ink(g, item.zh, item.x, 830, 20, a * 0.82, P.gloss, 'center', 'gloss');
+      ink(g, item.sub, item.x, 830, 20, a * 0.82, P.gloss, 'center', 'gloss');
     }
   }
 }
@@ -440,9 +436,9 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
   const barH = 74;
   const botY = 442;
 
-  // Concise Chinese glosses cleanly flanking the two bars (zero middot clutter, extra breathing space).
-  ink(g, '采样权重', barX, topY - 22, 21, intro * topT * 0.78, P.gloss, 'left', 'gloss');
-  ink(g, '有效梯度占比', barX, botY + barH + 30, 21, intro * botT * 0.84, P.lightCyan, 'left', 'gloss');
+  // Crisp pure-English labels cleanly flanking the two bars.
+  ink(g, 'Sampling Mix', barX, topY - 22, 21, intro * topT * 0.78, P.gloss, 'left', 'gloss');
+  ink(g, 'Gradient Share', barX, botY + barH + 30, 21, intro * botT * 0.84, P.lightCyan, 'left', 'gloss');
 
   // Compute cumulative x boundaries for top bar & morphing bottom bar.
   let topCur = barX;
@@ -520,10 +516,10 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
     const s3 = ramp(f, 1908, 34);
     const s4 = ramp(f, 1992, 34);
     const signals = [
-      {x: 390, en: 'In-Domain', zh: '域内增益', color: P.cyan, val: 0.84, active: s1 * (1 - 0.7 * s2) + 0.5 * s4},
-      {x: 770, en: 'OOD', zh: '域外迁移', color: P.green, val: 0.72, active: s2 * (1 - 0.7 * s3) + 0.5 * s4},
-      {x: 1150, en: 'Token Eff', zh: '词元效率', color: P.gold, val: 0.78, active: s3 * (1 - 0.7 * s4) + 0.5 * s4},
-      {x: 1530, en: 'Absorption', zh: '吸收预算', color: P.purple, val: 0.68, active: s4},
+      {x: 390, en: 'In-Domain', color: P.cyan, val: 0.84, active: s1 * (1 - 0.7 * s2) + 0.5 * s4},
+      {x: 770, en: 'OOD Transfer', color: P.green, val: 0.72, active: s2 * (1 - 0.7 * s3) + 0.5 * s4},
+      {x: 1150, en: 'Token Efficiency', color: P.gold, val: 0.78, active: s3 * (1 - 0.7 * s4) + 0.5 * s4},
+      {x: 1530, en: 'Absorption', color: P.purple, val: 0.68, active: s4},
     ];
     braceH(g, 340, 1580, 588, -1, P.axis, intro * dialsT * 0.45, {depth: 14, st: 1.4});
     for (const sig of signals) {
@@ -532,7 +528,6 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
       miniDial(g, sig.x, 686, 46, frac, sig.color, a, {main: true});
       mono(g, `${Math.round(frac * 100)}%`, sig.x, 686, 20, a, P.white, 'center', 700);
       ink(g, sig.en, sig.x, 766, 23, a, sig.color, 'center', 'anchor', 700);
-      ink(g, sig.zh, sig.x, 798, 20, a * 0.82, P.gloss, 'center', 'gloss');
     }
   }
 }
