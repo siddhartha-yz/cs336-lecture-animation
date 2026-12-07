@@ -17,21 +17,52 @@
       "id": "l02_31_hundred_million_bottleneck",
       "kind": "body",
       "title": "l02 31 hundred million bottleneck",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1776,
       "stableFrames": [
-        844,
-        1510
+        1060,
+        1660
       ],
       "cues": {
+        "scale": 534,
+        "tb": 804,
+        "bgd": 906,
+        "tinyStep": 1092,
+        "sumEnd": 1332,
+        "iters": 1428,
+        "rescan": 1536,
         "focus": 804,
         "speechEnd": 1776
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "scale",
+          "word": "m",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tb",
           "word": "TB",
           "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bgd",
+          "word": "批",
+          "wordFrame": 906,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumEnd",
+          "word": "求",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescan",
+          "word": "100",
+          "wordFrame": 1536,
           "kind": "highlight"
         }
       ],
@@ -41,21 +72,47 @@
       "id": "l02_32_sgd_single_example_loop",
       "kind": "body",
       "title": "l02 32 sgd single example loop",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1647,
       "stableFrames": [
-        778,
-        1400
+        880,
+        1480
       ],
       "cues": {
+        "sgdIntro": 246,
+        "swap": 432,
+        "noSum": 600,
+        "innerLoop": 702,
+        "singleEx": 924,
+        "updateNow": 984,
+        "eqWrite": 1188,
+        "firstHouse": 1458,
         "focus": 738,
         "speechEnd": 1647
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "里",
-          "wordFrame": 738,
+          "cue": "sgdIntro",
+          "word": "随",
+          "wordFrame": 246,
+          "kind": "reveal"
+        },
+        {
+          "cue": "innerLoop",
+          "word": "内",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eqWrite",
+          "word": "是",
+          "wordFrame": 1188,
+          "kind": "reveal"
+        },
+        {
+          "cue": "firstHouse",
+          "word": "第",
+          "wordFrame": 1458,
           "kind": "highlight"
         }
       ],
@@ -65,21 +122,48 @@
       "id": "l02_33_bgd_vs_sgd_contour_race",
       "kind": "body",
       "title": "l02 33 bgd vs sgd contour race",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1616,
       "stableFrames": [
-        768,
-        1374
+        780,
+        1420
       ],
       "cues": {
+        "race": 186,
+        "bgd": 399,
+        "scanAll": 606,
+        "bgdOrtho": 720,
+        "sgd": 834,
+        "noisy": 1014,
+        "offCourse": 1116,
+        "passOne": 1266,
+        "nearMin": 1506,
         "focus": 728,
         "speechEnd": 1616
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "race",
+          "word": "椭",
+          "wordFrame": 186,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bgdOrtho",
           "word": "直",
           "wordFrame": 728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sgd",
+          "word": "机",
+          "wordFrame": 834,
+          "kind": "reveal"
+        },
+        {
+          "cue": "passOne",
+          "word": "第",
+          "wordFrame": 1266,
           "kind": "highlight"
         }
       ],
@@ -89,22 +173,43 @@
       "id": "l02_34_sgd_oscillation_question",
       "kind": "question",
       "title": "l02 34 sgd oscillation question",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1505,
       "stableFrames": [
-        718,
-        1279
+        720,
+        1380
       ],
       "cues": {
+        "questionCue": 198,
+        "bgd": 291,
+        "bgdStop": 462,
+        "sgd": 540,
+        "neverStop": 738,
+        "oscillate": 864,
+        "singleGrad": 1074,
+        "whyPulled": 1260,
+        "pulledAway": 1458,
         "focus": 678,
         "speechEnd": 1505
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "一",
-          "wordFrame": 678,
+          "cue": "bgdStop",
+          "word": "彻",
+          "wordFrame": 462,
           "kind": "highlight"
+        },
+        {
+          "cue": "oscillate",
+          "word": "围",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whyPulled",
+          "word": "刚",
+          "wordFrame": 1260,
+          "kind": "reveal"
         }
       ],
       "captions": [],
@@ -114,21 +219,57 @@
       "id": "l02_35_individual_gradients_nonzero_reveal",
       "kind": "body",
       "title": "l02 35 individual gradients nonzero reveal",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 2052,
       "stableFrames": [
-        970,
-        1744
+        980,
+        1780
       ],
       "cues": {
+        "starBloom": 42,
+        "sumZero": 474,
+        "polyClose": 588,
+        "cancelOut": 780,
+        "notCollinear": 936,
+        "offLine": 1158,
+        "residNonzero": 1332,
+        "gradNonzero": 1422,
+        "oneHouse": 1608,
+        "tugRight": 1728,
+        "tugLeft": 1800,
+        "wander": 1920,
         "focus": 930,
         "speechEnd": 2052
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "为",
-          "wordFrame": 930,
+          "cue": "starBloom",
+          "word": "全",
+          "wordFrame": 42,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumZero",
+          "word": "全",
+          "wordFrame": 474,
+          "kind": "reveal"
+        },
+        {
+          "cue": "notCollinear",
+          "word": "真",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradNonzero",
+          "word": "单",
+          "wordFrame": 1422,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tugRight",
+          "word": "套",
+          "wordFrame": 1728,
           "kind": "highlight"
         }
       ],
@@ -138,22 +279,41 @@
       "id": "l02_36_near_minimum_good_enough",
       "kind": "body",
       "title": "l02 36 near minimum good enough",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1437,
       "stableFrames": [
-        682,
-        1221
+        700,
+        1280
       ],
       "cues": {
+        "savior": 174,
+        "flatBowl": 282,
+        "notExact": 486,
+        "neighbor": 672,
+        "fitCompare": 810,
+        "tinyGap": 966,
+        "approxGood": 1218,
         "focus": 642,
         "speechEnd": 1437
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "是",
-          "wordFrame": 642,
+          "cue": "flatBowl",
+          "word": "碗",
+          "wordFrame": 282,
+          "kind": "reveal"
+        },
+        {
+          "cue": "neighbor",
+          "word": "谷",
+          "wordFrame": 672,
           "kind": "highlight"
+        },
+        {
+          "cue": "fitCompare",
+          "word": "拟",
+          "wordFrame": 810,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -162,21 +322,40 @@
       "id": "l02_37_decaying_learning_rate",
       "kind": "body",
       "title": "l02 37 decaying learning rate",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1475,
       "stableFrames": [
-        700,
-        1254
+        780,
+        1320
       ],
       "cues": {
+        "shrinkAmp": 156,
+        "trick": 396,
+        "decayAlpha": 540,
+        "toZero": 660,
+        "shorterPull": 846,
+        "tighten": 1098,
+        "lockCore": 1296,
         "focus": 660,
         "speechEnd": 1475
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "decayAlpha",
+          "word": "衰",
+          "wordFrame": 540,
+          "kind": "reveal"
+        },
+        {
+          "cue": "toZero",
           "word": "趋",
           "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lockCore",
+          "word": "锁",
+          "wordFrame": 1296,
           "kind": "highlight"
         }
       ],
@@ -186,22 +365,48 @@
       "id": "l02_38_minibatch_and_switching_qa",
       "kind": "body",
       "title": "l02 38 minibatch and switching qa",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1977,
       "stableFrames": [
-        928,
-        1680
+        960,
+        1780
       ],
       "cues": {
+        "qaStart": 168,
+        "switchAsk": 336,
+        "tbCost": 684,
+        "noOnePass": 858,
+        "cs230": 1158,
+        "minibatch": 1296,
+        "b100": 1434,
+        "lrScale": 1662,
         "focus": 888,
         "speechEnd": 1977
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "甚",
-          "wordFrame": 888,
+          "cue": "switchAsk",
+          "word": "先",
+          "wordFrame": 336,
           "kind": "highlight"
+        },
+        {
+          "cue": "tbCost",
+          "word": "TB",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b100",
+          "word": "100",
+          "wordFrame": 1434,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lrScale",
+          "word": "机",
+          "wordFrame": 1662,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -210,22 +415,48 @@
       "id": "l02_39_monitoring_convergence",
       "kind": "body",
       "title": "l02 39 monitoring convergence",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1535,
       "stableFrames": [
-        730,
-        1305
+        760,
+        1360
       ],
       "cues": {
+        "whenStop": 318,
+        "plotJ": 528,
+        "drop": 696,
+        "plateau": 798,
+        "stopTrain": 924,
+        "convex": 1021,
+        "deepNet": 1272,
+        "tricky": 1470,
         "focus": 690,
         "speechEnd": 1535
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "着",
-          "wordFrame": 690,
+          "cue": "plotJ",
+          "word": "J",
+          "wordFrame": 528,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stopTrain",
+          "word": "果",
+          "wordFrame": 924,
           "kind": "highlight"
+        },
+        {
+          "cue": "convex",
+          "word": "性",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepNet",
+          "word": "练",
+          "wordFrame": 1272,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -234,21 +465,50 @@
       "id": "l02_40_when_bgd_when_sgd",
       "kind": "body",
       "title": "l02 40 when bgd when sgd",
-      "apparatus": "lanes",
+      "apparatus": "custom",
       "frames": 1857,
       "stableFrames": [
-        874,
-        1578
+        920,
+        1740
       ],
       "cues": {
+        "summary": 108,
+        "smallData": 270,
+        "pickBgd": 540,
+        "noWorry": 676,
+        "largeData": 810,
+        "pickSgd": 1002,
+        "waitHold": 1182,
+        "bothIter": 1266,
+        "linReg": 1452,
+        "skipIter": 1596,
+        "oneStep": 1668,
         "focus": 834,
         "speechEnd": 1857
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "大",
-          "wordFrame": 834,
+          "cue": "pickBgd",
+          "word": "直",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "largeData",
+          "word": "旦",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skipIter",
+          "word": "跳",
+          "wordFrame": 1596,
+          "kind": "reveal"
+        },
+        {
+          "cue": "oneStep",
+          "word": "一",
+          "wordFrame": 1668,
           "kind": "highlight"
         }
       ],
