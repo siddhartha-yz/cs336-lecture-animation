@@ -1,5 +1,5 @@
 // Scenes 3-6: Automated Cryptanalysis, Repo Auditing, Finance-Last-Exam & Actuarial Scale.
-// Pure 3Blue1Brown aesthetic: razor-sharp matte visuals on #000000, spotlight dimming, zero glow, zero glass cards.
+// Refined 3Blue1Brown Cinema: luminous adjacent-hue gradients on #000000, zero glow on rects/text, zero glass cards.
 import {
   Clock,
   Stage,
@@ -12,12 +12,14 @@ import {
   cycle,
   fmt,
   footnote,
+  gradBar,
   hairline,
   hash,
+  heroPulse,
   ink,
   lin,
-  matteBar,
   mix,
+  packet,
   pieGauge,
   ramp,
   spotlight,
@@ -67,6 +69,8 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
     sp: number;
     t: number;
     color: string;
+    grad1: string;
+    grad2: string;
     barW: number;
     label?: string;
     texLabel?: string;
@@ -78,6 +82,8 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       sp: spColm,
       t: tColm,
       color: P.cyan,
+      grad1: P.blue,
+      grad2: P.lightCyan,
       barW: 145,
       texLabel: '\\mathrm{COLM}_0',
       metric: '2 queries',
@@ -88,6 +94,8 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       sp: spSbc,
       t: tSbc,
       color: P.blue,
+      grad1: P.blue,
+      grad2: P.cyan,
       barW: 205,
       label: 'SBC-VOLE',
       metric: '0.06 s, 1 sig',
@@ -98,6 +106,8 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       sp: spAradi,
       t: tAradi,
       color: P.purple,
+      grad1: P.purple,
+      grad2: P.magenta,
       barW: 265,
       label: 'NSA ARADI',
       metric: '8-round, 2.4–16.0 s',
@@ -108,6 +118,8 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       sp: spSha3,
       t: tSha3,
       color: P.orange,
+      grad1: P.coral,
+      grad2: P.orange,
       barW: 320,
       label: 'SHA-3',
       metric: '0.045 s / 0.73 s',
@@ -118,6 +130,8 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       sp: spMcEl,
       t: tMcEl,
       color: P.gold,
+      grad1: P.orange,
+      grad2: P.gold,
       barW: 395,
       label: 'TII McEliece',
       metric: '94 Track-2 (6,180×–43,400×)',
@@ -128,6 +142,8 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       sp: spHawk,
       t: tHawk,
       color: P.magenta,
+      grad1: P.purple,
+      grad2: P.magenta,
       barW: 345,
       label: 'HAWK',
       metric: '690× speedup',
@@ -143,10 +159,10 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
     } else if (r.label) {
       ink(g, r.label, axisX - 20, r.y + 12, 22, a, r.color, 'right', 'anchor', 700);
     }
-    matteBar(g, [axisX, r.y - 6, wNow, 34], r.color, a * 0.9, {
+    gradBar(g, [axisX, r.y - 6, wNow, 34], r.grad1, r.grad2, a * 0.9, {
+      dir: 'x',
       line: P.white,
-      st: 1.25,
-      fillAlpha: 0.82,
+      st: 1.3,
       main: true,
     });
     ink(g, r.metric, axisX + wNow + 16, r.y + 11, 21, a, P.white, 'left', 'number', 700);
@@ -156,7 +172,7 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
   // Quiet vertical separator between left progression and right hero exhibits
   hairline(g, 1020, 118, 1020, 825, a0 * 0.22);
 
-  // ── Top-Right Exhibit: LOCKER Dramatic Matte Bar Collapse (42 PB -> 58 MB, <2 s) ──
+  // ── Top-Right Exhibit: LOCKER Dramatic Gradient Bar Collapse (42 PB -> 58 MB, <2 s) ──
   {
     const a = a0 * spLocker;
     const collapse = ramp(f, 2232, 90);
@@ -174,30 +190,33 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
     });
     hairline(g, 1105, baseY, 1735, baseY, a * 0.55, P.axis);
 
-    // Before bar: 42 PB matte coral
-    matteBar(g, [leftX, baseY - hMax, colW, hMax], P.coral, a * 0.88, {
+    // Before bar: 42 PB luminous coral -> orange gradient
+    gradBar(g, [leftX, baseY - hMax, colW, hMax], P.coral, P.orange, a * 0.9, {
+      dir: 'y',
       line: P.white,
-      st: 1.25,
-      fillAlpha: 0.82,
+      st: 1.35,
       main: true,
     });
     ink(g, '42 PB', leftX + colW / 2, baseY - hMax - 24, 22, a, P.coral, 'center', 'number', 700);
 
-    // After bar: collapsing dramatically down to razor-thin 58 MB matte green sliver
-    matteBar(g, [rightX, baseY - hAfter, colW, hAfter], P.green, a * 0.94, {
+    // After bar: collapsing dramatically down to luminous green -> blue 58 MB sliver
+    gradBar(g, [rightX, baseY - hAfter, colW, hAfter], P.green, P.blue, a * 0.94, {
+      dir: 'y',
       line: P.white,
-      st: 1.25,
-      fillAlpha: 0.9,
+      st: 1.35,
       main: true,
     });
     ink(g, '58 MB', rightX + colW / 2, baseY - hAfter - 24, 22, a * mix(0.3, 1, collapse), P.green, 'center', 'number', 700);
 
-    // Clean curved collapse arrow
+    // Clean curved collapse arrow + 1 focal gold hero pulse gliding along the collapse trajectory
     const p0: XY = [leftX + colW + 18, baseY - hMax + 34];
     const p1: XY = [rightX - 18, baseY - hAfter - 16];
     const c1: XY = [1395, baseY - hMax + 24];
     const c2: XY = [1435, baseY - hAfter - 65];
     g.bezier(p0, c1, c2, p1, P.gold, {st: 2.2, a: a * mix(0.35, 1, collapse), t: mix(0.25, 1, collapse), arrow: true});
+    if (collapse > 0.15) {
+      packet(g, bezPts(p0, c1, c2, p1, 24), cycle(f, 84), P.gold, a * collapse * 0.95, 5, 6);
+    }
     ink(g, '<2 s (9/9 sets)', 1415, baseY + 34, 21, a, P.gold, 'center', 'number', 700);
   }
 
@@ -211,12 +230,19 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
         const bit = ((r & c) + (r >> 1) + c) % 2 === 0;
-        matteBar(g, [gx + c * (cell + 4), gy + r * (cell + 4), cell, cell], bit ? P.green : P.blue, a * 0.88, {
-          line: P.white,
-          st: 1.1,
-          fillAlpha: bit ? 0.84 : 0.25,
-          main: r === 0 || r === 3,
-        });
+        gradBar(
+          g,
+          [gx + c * (cell + 4), gy + r * (cell + 4), cell, cell],
+          bit ? P.blue : P.blue,
+          bit ? P.green : P.purple,
+          a * (bit ? 0.9 : 0.28),
+          {
+            dir: 'x',
+            line: P.white,
+            st: 1.1,
+            main: r === 0 || r === 3,
+          },
+        );
       }
     }
     const tx = 1315;
@@ -280,7 +306,7 @@ export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
   }
   ink(g, '10 Open-Source Repos across 6 Ecosystems', fx, 194, 21, a0 * mix(0.35, 1, tRepos) * leftSpot, P.gloss);
 
-  // Crisp matte funnel neck (24-pass sweep)
+  // Luminous dual-tone funnel neck (24-pass sweep)
   const funnelA = a0 * mix(0.35, 1, tSweep) * leftSpot;
   g.poly(
     [
@@ -289,12 +315,12 @@ export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
       [fx + 62, 545],
       [fx - 62, 545],
     ],
-    {fill: P.blue, line: P.white, st: 1.4, a: funnelA, fillAlpha: 0.16, main: true},
+    {fill: P.cyan, fill2: P.blue, line: P.lightCyan, st: 1.4, a: funnelA, fillAlpha: 0.28, main: true},
   );
   ink(g, '24-Pass Sweep', fx, 468, 21, funnelA, P.white, 'center', 'anchor', 700);
   ink(g, '24 轮深度扫描', fx, 498, 20, funnelA * 0.84, P.gloss);
 
-  // Verified output matte stacked bar directly beneath funnel (198 + 358 = 556)
+  // Verified output luminous gradient stacked bars directly beneath funnel (198 + 358 = 556)
   const barX = 190;
   const barY = 626;
   const barW = 710;
@@ -305,8 +331,21 @@ export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
   const w358 = w358Full * mix(0.25, 1, tNew);
 
   g.line([fx, 545, fx, barY - 12], P.gold, 2, a0 * mix(0.3, 1, tSum) * leftSpot, true);
-  matteBar(g, [barX, barY, w198, barH], P.blue, a0 * mix(0.35, 1, tHist) * leftSpot, {main: true});
-  matteBar(g, [barX + w198, barY, w358, barH], P.cyan, a0 * mix(0.35, 1, tNew) * leftSpot, {main: true});
+  if (tSum > 0.1) {
+    packet(g, [[fx, 545], [fx, barY - 12]], cycle(f, 70), P.gold, a0 * tSum * leftSpot, 4.8, 6);
+  }
+  gradBar(g, [barX, barY, w198, barH], P.blue, P.lightCyan, a0 * mix(0.35, 1, tHist) * leftSpot * 0.92, {
+    dir: 'x',
+    line: P.white,
+    st: 1.35,
+    main: true,
+  });
+  gradBar(g, [barX + w198, barY, w358, barH], P.blue, P.green, a0 * mix(0.35, 1, tNew) * leftSpot * 0.92, {
+    dir: 'x',
+    line: P.white,
+    st: 1.35,
+    main: true,
+  });
 
   // Thin 1.5px gold SurroundingRectangle locking in the 556 verified total
   surround(g, [barX - 8, barY - 8, barW + 16, barH + 16], P.gold, a0 * tSum * leftSpot * 0.9, 1.5);
@@ -328,19 +367,33 @@ export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
   // Gauge 1: >48.2% Pass@1 + F_2 = 52.4%
   const aG1 = a0 * rightSpot * spotlight(1 - 0.35 * tPass3, 0.55);
   const f1 = mix(0.08, 0.482, tPass1);
-  pieGauge(g, g1x, gy, gr, f1, P.cyan, aG1, {main: true});
+  pieGauge(g, g1x, gy, gr, f1, P.lightCyan, aG1, {fill2: P.blue, main: true});
   ink(g, 'Pass@1', g1x, gy - gr - 34, 24, aG1, P.white, 'center', 'anchor', 700);
   ink(g, '>48.2%', g1x, gy + gr + 42, 34, aG1, P.cyan, 'center', 'number', 700);
   g.tex(`F_2 = ${col(P.gold, '52.4\\%')}`, g1x, gy + gr + 94, 28, 'formula', {a: aG1 * mix(0.25, 1, tF2)});
 
-  // Connecting arrow between Pass@1 and Pass@3
+  // Connecting arrow between Pass@1 and Pass@3 + 1 focal green hero pulse
   g.line([g1x + gr + 24, gy, g2x - gr - 24, gy], P.green, 2.2, a0 * rightSpot * mix(0.25, 1, tPass3), true);
+  if (tPass3 > 0.15) {
+    packet(
+      g,
+      [
+        [g1x + gr + 24, gy],
+        [g2x - gr - 24, gy],
+      ],
+      cycle(f, 76),
+      P.green,
+      a0 * rightSpot * tPass3,
+      4.8,
+      6,
+    );
+  }
   ink(g, '+22.7 pp', (g1x + g2x) / 2, gy - 24, 20, a0 * rightSpot * tPass3, P.green, 'center', 'number', 700);
 
   // Gauge 2: >70.9% Pass@3
   const aG2 = a0 * rightSpot * spotlight(tPass3, 0.32);
   const f2 = mix(0.08, 0.709, tPass3);
-  pieGauge(g, g2x, gy, gr, f2, P.green, aG2, {main: true});
+  pieGauge(g, g2x, gy, gr, f2, P.green, aG2, {fill2: P.blue, main: true});
   ink(g, 'Pass@3', g2x, gy - gr - 34, 24, aG2, P.white, 'center', 'anchor', 700);
   ink(g, '>70.9%', g2x, gy + gr + 42, 34, aG2, P.green, 'center', 'number', 700);
 
@@ -399,6 +452,8 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
       pages: 7877,
       files: 116,
       color: P.cyan,
+      grad1: P.lightCyan,
+      grad2: P.blue,
       sp: spLbo,
       grow: tLbo,
       title: 'LBO 杠杆交易',
@@ -412,6 +467,8 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
       pages: 11464,
       files: 150,
       color: P.gold,
+      grad1: P.gold,
+      grad2: P.orange,
       sp: spIpo,
       grow: tIpo,
       title: 'IPO 尽调',
@@ -425,6 +482,8 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
       pages: 6242,
       files: 587,
       color: P.green,
+      grad1: P.green,
+      grad2: P.blue,
       sp: spTp,
       grow: tTp,
       title: 'Take-Private 私有化',
@@ -435,13 +494,15 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
     },
   ];
 
-  // Gliding 1.5px gold SurroundingRectangle highlighting active transaction bar
+  // Gliding 1.5px gold SurroundingRectangle highlighting active transaction bar + 1 focal tracking pulse
   const barHs = stacks.map((st) => (st.pages / maxPages) * maxH * mix(0.28, 1, st.grow));
   const hiCx = mix(mix(stacks[0].cx, stacks[1].cx, tIpo), stacks[2].cx, tTp);
   const hiH = mix(mix(barHs[0], barHs[1], tIpo), barHs[2], tTp);
   const hiA = tLbo * (1 - ramp(f, 2550, 30));
   if (hiA > 0.01) {
     surround(g, [hiCx - barW / 2 - 10, baseY - hiH - 10, barW + 20, hiH + 20], P.gold, a0 * hiA * 0.78, 1.5);
+    const sweepX = hiCx - barW / 2 + barW * cycle(f, 140);
+    heroPulse(g, sweepX, baseY - hiH - 10, 4.6, P.gold, a0 * hiA * 0.92, 6);
   }
 
   for (const [idx, st] of stacks.entries()) {
@@ -451,11 +512,11 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
     const x = st.cx - barW / 2;
     const y = baseY - h;
 
-    // Proportional matte document-stack bar
-    matteBar(g, [x, y, barW, h], st.color, a * 0.88, {
+    // Proportional luminous vertical gradient document-stack bar
+    gradBar(g, [x, y, barW, h], st.grad1, st.grad2, a * 0.88, {
+      dir: 'y',
       line: P.white,
       st: 1.4,
-      fillAlpha: 0.78,
       main: true,
     });
 
@@ -511,11 +572,11 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
 
   // Top intake slab: 621,255 rows, CAD 485.5M (~3 hrs)
   const inA = a0 * mix(0.4, 1, tRaw) * leftSpot;
-  matteBar(g, [sx - 245, 118, 490, 56], P.blue, inA * 0.9, {line: P.white, st: 1.35, fillAlpha: 0.82, main: true});
+  gradBar(g, [sx - 245, 118, 490, 56], P.blue, P.lightCyan, inA * 0.9, {dir: 'x', line: P.white, st: 1.35, main: true});
   ink(g, '621,255 rows, CAD 485.5M (~3 hrs)', sx, 146, 22, inA, P.white, 'center', 'number', 700);
   ink(g, '加拿大商用车险精算原始包', sx, 94, 20, inA * 0.82, P.gloss);
 
-  // Continuous matte falling data particles pouring through the two sieve planes
+  // Continuous falling data particles pouring through the two sieve planes
   const particleCount = 18;
   for (let i = 0; i < particleCount; i++) {
     const u = cycle(f, 140 + (i % 5) * 14, hash(i, 2));
@@ -540,6 +601,12 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     }
     const env = clamp(u / 0.08) * clamp((1 - u) / 0.1) * a0 * leftSpot;
     g.dot(px, py, 3.6, colDot, env * 0.85);
+  }
+  // 1 focal verified-record pulse descending cleanly through the center of the sieve
+  {
+    const hu = cycle(f, 130, 0.4);
+    const hEnv = clamp(hu / 0.08) * clamp((1 - hu) / 0.1) * a0 * leftSpot;
+    heroPulse(g, sx, mix(182, 636, hu), 5, P.green, hEnv, 6);
   }
 
   // Sieve Plane 1: Strips 244,805 decoy rows
@@ -568,7 +635,12 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
 
   // Verified Output Basin: CAD 430.7M (Delta <= 0.05%) + 25 sheets, 557,450 rows, 20,815 formulas, 0 errors
   const outA = a0 * leftSpot * mix(0.35, 1, clamp(tOut * 0.6 + tMatch * 0.4));
-  matteBar(g, [sx - 235, 644, 470, 62], P.green, outA * 0.9, {line: P.white, st: 1.4, fillAlpha: 0.82, main: true});
+  gradBar(g, [sx - 235, 644, 470, 62], P.green, P.lightCyan, outA * 0.92, {
+    dir: 'y',
+    line: P.white,
+    st: 1.4,
+    main: true,
+  });
   ink(g, 'CAD 430.7M Verified (0 Errors)', sx, 675, 23, outA, P.bg, 'center', 'number', 700);
   tex(g, `\\Delta \\le ${col(P.gold, '0.05\\%')}`, sx, 738, 28, {a: a0 * leftSpot * mix(0.25, 1, tMatch)});
   ink(g, '25 sheets, 557,450 rows, 20,815 formulas, 10,300 links', sx, 784, 20, outA * 0.86, P.gloss);
@@ -582,12 +654,22 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     const hTrue = 183;
     hairline(g, 920, cBase, 1190, cBase, ca * 0.55, P.axis);
     // Decoy 10.0%
-    matteBar(g, [946, cBase - hDec, bw, hDec], P.coral, ca * 0.52, {line: P.white, st: 1.1, fillAlpha: 0.45, main: false});
+    gradBar(g, [946, cBase - hDec, bw, hDec], P.coral, P.orange, ca * 0.54, {
+      dir: 'y',
+      line: P.white,
+      st: 1.15,
+      main: false,
+    });
     g.line([942, cBase - hDec + 12, 946 + bw + 4, cBase - 12], P.coral, 2.2, ca * tComm);
     ink(g, '10.0%', 946 + bw / 2, cBase - hDec - 22, 21, ca * 0.8, P.coral, 'center', 'number');
     ink(g, 'Decoy', 946 + bw / 2, cBase + 26, 20, ca * 0.72, P.gloss);
     // True 10.47%
-    matteBar(g, [1068, cBase - hTrue, bw, hTrue], P.gold, ca * 0.94, {line: P.white, st: 1.4, fillAlpha: 0.86, main: true});
+    gradBar(g, [1068, cBase - hTrue, bw, hTrue], P.gold, P.orange, ca * 0.94, {
+      dir: 'y',
+      line: P.white,
+      st: 1.4,
+      main: true,
+    });
     surround(g, [1062, cBase - hTrue - 6, bw + 12, hTrue + 12], P.gold, ca * tComm * 0.85, 1.5);
     ink(g, '10.47%', 1068 + bw / 2, cBase - hTrue - 22, 23, ca, P.gold, 'center', 'number', 700);
     ink(g, 'True 真实佣金', 1068 + bw / 2, cBase + 26, 20, ca, P.white);
@@ -613,10 +695,10 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     const levelH = eqH * mix(0.66, 0.74, 0.5 + 0.5 * Math.sin(f * 0.025));
 
     hairline(g, eqX - 24, eqBase, eqX + eqW + 24, eqBase, ra * 0.55, P.axis);
-    matteBar(g, [eqX, eqBase - levelH, eqW, levelH], P.green, ra * 0.86, {
+    gradBar(g, [eqX, eqBase - levelH, eqW, levelH], P.green, P.blue, ra * 0.88, {
+      dir: 'y',
       line: P.white,
-      st: 1.3,
-      fillAlpha: 0.78,
+      st: 1.35,
       main: true,
     });
     // Crisp 65% floor threshold line
@@ -630,10 +712,10 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     const advH = eqH * 0.44 * mix(0.4, 1, tAdv);
 
     hairline(g, advX - 24, eqBase, advX + eqW + 24, eqBase, ra * 0.55, P.axis);
-    matteBar(g, [advX, eqBase - advH, eqW, advH], P.cyan, ra * 0.86, {
+    gradBar(g, [advX, eqBase - advH, eqW, advH], P.lightCyan, P.blue, ra * 0.88, {
+      dir: 'y',
       line: P.white,
-      st: 1.3,
-      fillAlpha: 0.78,
+      st: 1.35,
       main: true,
     });
     g.line([advX - 28, capY, advX + eqW + 28, capY], P.cyan, 2.4, ra * mix(0.45, 1, tAdv), false, false, true);

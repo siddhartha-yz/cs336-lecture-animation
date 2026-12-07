@@ -1,4 +1,4 @@
-// Pure 3Blue1Brown Matte Vector Kit (glow = 0 everywhere, zero outer dashboard panels).
+// Refined 3B1B Cinema Kit: smooth adjacent-hue gradients, crisp 1px borders, glow = 0 on all rect/text, zero glass cards.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -17,15 +17,15 @@ export const cycle = (f: number, period: number, phase = 0) => (((f / period) + 
 
 /**
  * Pure 3B1B spotlight dimming envelope:
- * - Before `start`: ramps in smoothly or sits at `pre`
+ * - Before `start`: ramps in smoothly or sits at `low`
  * - Inside `[start, end]`: holds cleanly at 1.0
- * - After `end`: smoothly dims to `low` (0.26..0.32), then optionally restores via `restore`
+ * - After `end`: smoothly dims to `low` (0.24 default), then optionally restores via `restore`
  */
 export function spotlight(
   f: number,
   start: number,
   end: number,
-  {low = 0.28, pad = 26, restore = 0}: {low?: number; pad?: number; restore?: number} = {},
+  {low = 0.24, pad = 26, restore = 0}: {low?: number; pad?: number; restore?: number} = {},
 ) {
   const enter = ramp(f, start, pad);
   const leave = ramp(f, end, pad);
@@ -153,9 +153,51 @@ export function fmt(v: number, decimals = 0) {
 /** Count-up readout that lands smoothly on the published value. */
 export const counted = (value: number, t: number, decimals = 0) => fmt(value * clamp(t), decimals);
 
+/** Adjacent-hue jewel gradient pairings strictly from PALETTE (zero clashing rainbow stops). */
+export function gradPair(c: Ink): readonly [Ink, Ink] {
+  if (c === P.gold) return [P.gold, P.orange];
+  if (c === P.cyan || c === P.lightCyan) return [P.blue, P.lightCyan];
+  if (c === P.blue) return [P.blue, P.cyan];
+  if (c === P.green) return [P.blue, P.green];
+  if (c === P.purple || c === P.magenta || c === P.pink) return [P.purple, P.magenta];
+  if (c === P.coral || c === P.orange) return [P.coral, P.orange];
+  if (c === P.axis) return [P.axis, P.blue];
+  return [c, c];
+}
+
 /**
- * Pure 3B1B matte solid data bar (flat fill + crisp 1.25px border, glow = 0).
- * Uses `g.data` (which paints flat solid fill with 1.25px P.white border and main = true).
+ * Refined 3B1B Cinema gradient bar: smooth adjacent-hue fill + crisp 1px bright border, glow = 0.
+ * Horizontal bars sweep left -> right (`dir: 'x'`); vertical pillars sweep crown -> base (`dir: 'y'`).
+ */
+export function gradBar(
+  g: Stage,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  c1: Ink,
+  c2: Ink,
+  a = 1,
+  {
+    dir = 'x',
+    outline = P.white,
+    st = 1,
+    main = true,
+  }: {dir?: 'x' | 'y'; outline?: Ink; st?: number; main?: boolean} = {},
+) {
+  if (a <= 0.002 || w <= 0.5 || h <= 0.5) return;
+  g.gradRect([x, y, w, h], c1, c2, {
+    dir,
+    line: st > 0 ? outline : undefined,
+    st,
+    a: clamp(a),
+    glow: 0,
+    main,
+  });
+}
+
+/**
+ * Adjacent-hue jewel bar shorthand (delegates to `gradBar` with smooth PALETTE pair and crisp 1px border, glow = 0).
  */
 export function matteBar(
   g: Stage,
@@ -165,22 +207,17 @@ export function matteBar(
   h: number,
   fill: Ink,
   a = 1,
-  {main = true, outline = P.white, st = 1.2}: {main?: boolean; outline?: Ink; st?: number} = {},
+  {
+    main = true,
+    outline = P.white,
+    st = 1,
+    dir = 'x',
+    c2,
+  }: {main?: boolean; outline?: Ink; st?: number; dir?: 'x' | 'y'; c2?: Ink} = {},
 ) {
   if (a <= 0.002 || w <= 0.5 || h <= 0.5) return;
-  if (main && outline === P.white && Math.abs(st - 1.25) < 0.15) {
-    g.data([x, y, w, h], fill, clamp(a));
-  } else {
-    g.poly(
-      [
-        [x, y],
-        [x + w, y],
-        [x + w, y + h],
-        [x, y + h],
-      ],
-      {fill, line: outline, st, a: clamp(a), fillAlpha: 0.88, main},
-    );
-  }
+  const [p1, p2] = c2 ? [fill, c2] : gradPair(fill);
+  gradBar(g, x, y, w, h, p1, p2, a, {dir, outline, st, main});
 }
 
 /** Manim thin SurroundingRectangle (fill: none, crisp 1.5px stroke, glow = 0). */
@@ -306,12 +343,13 @@ export function checkMark(g: Stage, x: number, y: number, size: number, color: I
   if (seg.length >= 2) g.path(seg, color, 2.6, clamp(a), false);
 }
 
-/** Pure 3B1B minimalist circular pie gauge (modeled directly on p1_10.png; glow = 0). */
+/** Refined 3B1B minimalist circular pie gauge with smooth adjacent-hue gradient fill (glow = 0). */
 export function pieGauge(g: Stage, cx: number, cy: number, r: number, frac: number, color: Ink, a = 1, main = false) {
   if (a <= 0.002 || r <= 1) return;
   const f = clamp(frac);
-  // Subtle dark-outline circle ring
-  g.path(arc(cx, cy, r, 0, Math.PI * 2, 40), P.white, 1.3, 0.85 * clamp(a), main);
+  const [c1, c2] = gradPair(color);
+  // Crisp bright outer circle ring
+  g.path(arc(cx, cy, r, 0, Math.PI * 2, 40), P.white, 1.2, 0.85 * clamp(a), main);
   if (f > 0.005) {
     const steps = Math.max(4, Math.ceil(f * 36));
     const wedge: XY[] = [[cx, cy]];
@@ -319,7 +357,7 @@ export function pieGauge(g: Stage, cx: number, cy: number, r: number, frac: numb
       const ang = -Math.PI / 2 + (i / steps) * f * Math.PI * 2;
       wedge.push([cx + (r - 1.2) * Math.cos(ang), cy + (r - 1.2) * Math.sin(ang)]);
     }
-    g.poly(wedge, {fill: color, a: clamp(a), fillAlpha: 0.88, main});
+    g.poly(wedge, {fill: c2, fill2: c1, a: clamp(a), fillAlpha: 0.9, main});
   }
 }
 
@@ -369,12 +407,12 @@ export function hPath(p0: XY, p1: XY, n = 28): XY[] {
   return Array.from({length: n + 1}, (_, i) => bez(p0, [xm, p0[1]], [xm, p1[1]], p1, i / n));
 }
 
-/** Crisp matte travelling dot along a polyline (glow = 0). */
-export function mattePulse(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5) {
+/** Crisp travelling dot along a polyline (restrained focal glow 0..7 only on designated hero dots). */
+export function mattePulse(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5, glow = 0) {
   if (a <= 0.002 || u <= 0.01 || u >= 0.99) return;
   const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * clamp(a);
   if (env <= 0.004) return;
   const [x, y] = along(path, u);
-  g.dot(x, y, r, color, env);
+  g.dot(x, y, r, color, env, false, glow > 0 ? Math.min(7, glow) : 0);
   g.dot(x, y, r * 0.42, P.white, env);
 }

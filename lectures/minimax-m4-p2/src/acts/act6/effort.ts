@@ -1,6 +1,6 @@
-// Scenes 8–9 · Pure 3B1B Effort Elasticity Question (kind=question) & Seamless Fig 28 Reveal.
+// Scenes 8–9 · Refined 3B1B Cinema Effort Elasticity Question (kind=question) & Seamless Fig 28 Reveal.
 import {
-  P, arc, clamp, col, ink, lin, matteBar, mix, mono, monoCross, ramp, spotlight, surround,
+  P, arc, clamp, col, gradBar, ink, lin, mix, mono, monoCross, ramp, spotlight, surround,
   tex, trace, xAxisTicks, yAxisTicks,
   type Draw, type Ink, type Stage, type XY,
 } from './kit';
@@ -77,7 +77,7 @@ export const effortQuestion: Draw = (g, b) => {
 
   g.line([tx0, ty, tx1, ty], P.axis, 3, 0.65 * sliderA, false, true);
   if (puckX > tx0 + 2) {
-    g.line([tx0, ty, puckX, ty], P.gold, 3.5, 0.95 * sliderA);
+    gradBar(g, tx0, ty - 2.5, puckX - tx0, 5, P.gold, P.orange, 0.95 * sliderA, {dir: 'x', st: 0, main: false});
   }
 
   EFFORT_LEVELS.forEach(([lbl, st], i) => {
@@ -90,8 +90,8 @@ export const effortQuestion: Draw = (g, b) => {
     monoCross(g, lbl, nx, ty + 36, 22, na, P.white, P.gold, passed, 'center', 700);
   });
 
-  // Crisp matte slider puck (glow = 0)
-  g.dot(puckX, ty, 13, P.gold, sliderA);
+  // Single moving hero slider puck with restrained focal accent glow (glow = 7, solely on this moving dot!)
+  g.dot(puckX, ty, 13, P.gold, sliderA, false, 7);
   g.dot(puckX, ty, 5, P.white, sliderA);
 
   // ── Floating Question Text well ABOVE countdown zone (y = 696..732 << timer top 778!) ──
@@ -199,12 +199,13 @@ function drawFig28Axis(
   f: number,
   intro: number,
   restoreAll: number,
+  heroMaxGlow: boolean,
 ) {
   const oy = AXIS_OY;
   const pw = AXIS_PW;
   const ph = AXIS_PH;
-  const sp = spotlight(f, spec.startF - 20, spec.endF, {low: 0.36, pad: 26, restore: restoreAll});
-  const a = intro * mix(0.45, 1, sp);
+  const sp = spotlight(f, spec.startF - 20, spec.endF, {low: 0.24, pad: 26, restore: restoreAll});
+  const a = intro * mix(0.42, 1, sp);
   const drawT = ramp(f, spec.startF, 120);
   const badgeT = ramp(f, spec.badgeF, 40);
 
@@ -230,20 +231,21 @@ function drawFig28Axis(
     oy - ((spec.ys[i] - spec.yMin) / (spec.yMax - spec.yMin)) * ph,
   ]);
 
-  // Crisp matte traced curve (glow = 0)
+  // Crisp traced curve (glow = 0)
   if (drawT > 0.005) {
     const seg = trace(pts, drawT);
     g.path(seg, spec.color, 3.6, a, true);
   }
 
-  // Crisp matte data dots & non-overlapping milestone scores (low, high, max)
+  // Crisp data dots & non-overlapping milestone scores (restrained focal glow = 6 ONLY on 2 hero max-effort endpoints)
   pts.forEach(([px, py], i) => {
     const ptT = clamp((drawT * 5 - i * 0.85) * 1.4);
     if (ptT <= 0.01) return;
+    const endGlow = i === 4 && heroMaxGlow ? 6 * ptT : 0;
     if (i === 4) {
       g.path(arc(px, py, 12, 0, Math.PI * 2, 32), P.gold, 1.4, 0.78 * a * ptT);
     }
-    g.dot(px, py, i === 4 ? 7.5 : 5.5, i === 4 ? P.gold : spec.color, a * ptT);
+    g.dot(px, py, i === 4 ? 7.5 : 5.5, i === 4 ? P.gold : spec.color, a * ptT, false, endGlow);
     g.dot(px, py, 2.4, P.white, a * ptT);
     if (i === 0 || i === 2 || i === 4) {
       const yOff = i === 0 ? 24 : -24;
@@ -285,10 +287,10 @@ export const fig28Reveal: Draw = (g, b) => {
 
   // ── Top 3 Live Fig 28 Axes (EXACT same coordinates as Scene 8!) ──
   FIG28_CURVES.forEach((spec, i) => {
-    drawFig28Axis(g, AXIS_OX[i], spec, f, intro, restoreAll);
+    drawFig28Axis(g, AXIS_OX[i], spec, f, intro, restoreAll, i === 0 || i === 2);
   });
 
-  // ── Bottom 3 Proportional Matte Token-Multiplier Bars directly on Pure Black (ZERO outer card!) ──
+  // ── Bottom 3 Proportional Luminous Token-Multiplier Bars directly on Pure Black (ZERO outer card!) ──
   const barStageA = Math.max(intro * 0.25, ramp(f, 1020, 32));
   ink(g, 'Output Token Multiplier (low → max)', 440, 560, 21, barStageA, P.gloss, 'left', 'anchor', 700);
   ink(g, '词元倍率', 1400, 560, 20, 0.8 * barStageA, P.gloss, 'right', 'gloss');
@@ -302,23 +304,23 @@ export const fig28Reveal: Draw = (g, b) => {
     fmtTick: (v) => `${v}x`,
   });
 
-  const multRows: readonly [name: string, mult: number, pts: string, color: Ink, st: number][] = [
-    ['Code++', 1.5, '+18.3 pts', P.cyan, 1062],
-    ['OSWorld v2.1', 1.9, '+10.6 pts', P.green, 1590],
-    ['Frontier Finance', 5.7, '+7.4 pts', P.gold, 2046],
+  const multRows: readonly [name: string, mult: number, pts: string, c1: Ink, c2: Ink, accent: Ink, st: number][] = [
+    ['Code++', 1.5, '+18.3 pts', P.blue, P.lightCyan, P.cyan, 1062],
+    ['OSWorld v2.1', 1.9, '+10.6 pts', P.blue, P.green, P.green, 1590],
+    ['Frontier Finance', 5.7, '+7.4 pts', P.gold, P.orange, P.gold, 2046],
   ];
 
-  multRows.forEach(([name, mult, pts, color, st], i) => {
+  multRows.forEach(([name, mult, pts, c1, c2, accent, st], i) => {
     const ry = 600 + i * 58;
     const t = ramp(f, st, 42);
     const ra = Math.max(barStageA * 0.3, t);
     ink(g, name, mx - 20, ry + 16, 21, ra, P.white, 'right', 'anchor', 700);
     const bw = (mult / 6.0) * mw * t;
     if (bw > 1) {
-      matteBar(g, mx, ry, bw, 32, color, ra * t, {main: true});
+      gradBar(g, mx, ry, bw, 32, c1, c2, ra * t, {dir: 'x', outline: P.white, st: 1, main: true});
       if (i === 2) surround(g, mx - 4, ry - 4, bw + 8, 40, P.gold, 0.85 * ra * t, 1.5);
     }
-    mono(g, `${mult.toFixed(1)}x`, mx + bw + 16, ry + 16, 23, t, color, 'left', 700);
+    mono(g, `${mult.toFixed(1)}x`, mx + bw + 16, ry + 16, 23, t, accent, 'left', 700);
     ink(g, pts, 1730, ry + 16, 21, t, i === 2 ? P.orange : P.gold, 'right', 'anchor', 700);
   });
 };

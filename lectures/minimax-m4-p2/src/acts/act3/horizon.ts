@@ -1,6 +1,7 @@
 // MOPD Scenes 7-12: Long-Horizon OOD Bias, Staged Horizon Expansion, Fig 19,
-// Adaptive Workflow, RL-Distill Flywheel, and Causal Algorithms → Forge Bridge.
-// Pure 3Blue1Brown aesthetic: razor-sharp matte vectors on #000000, glow=0, zero cards/headers.
+// Adaptive Workflow, RL-Distill Flywheel (3D Helix), and Causal Algorithms → Forge Bridge.
+// Refined 3Blue1Brown Cinema: smooth adjacent-hue gradients + 3D depth on #000000, zero rect/text glow, zero cards/headers.
+import {drawCurve3D, drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
   P,
@@ -13,17 +14,15 @@ import {
   braceH,
   cite,
   clamp,
-  col,
   cycle,
   dimTo,
   ease,
+  gradBox,
   ink,
-  matteBox,
   matteDot,
   miniDial,
   mix,
   mono,
-  plotCurve,
   pulseDot,
   ramp,
   sCtlH,
@@ -63,8 +62,19 @@ export function longHorizonOodBias(g: Stage, b: Clock) {
   // Vertical dashed horizon split between aligned prefix & compounding OOD tail.
   g.line([xSplit, 204, xSplit, 728], P.gold, 1.4, intro * 0.52, false, true, true);
 
-  // Subtle OOD envelope cone boundaries (quiet coral hairlines).
+  // Subtle luminous OOD envelope cone (translucent coral-orange gradient + quiet hairlines).
   const coneA = intro * mix(0.20, 0.42, branchT);
+  if (branchT > 0.005) {
+    g.poly(
+      [
+        [xSplit, yMid - 28],
+        [x1, 212],
+        [x1, 724],
+        [xSplit, yMid + 28],
+      ],
+      {fill: P.coral, fill2: P.orange, st: 0, a: intro * branchT, fillAlpha: 0.075, main: false},
+    );
+  }
   g.line([xSplit, yMid - 28, x1, 212], P.coral, 1.2, coneA, false, true, true);
   g.line([xSplit, yMid + 28, x1, 724], P.coral, 1.2, coneA, false, true, true);
   // Placed cleanly ABOVE the upper cone hairline (y=186 vs cone y=212..248).
@@ -146,17 +156,24 @@ export function longHorizonOodBias(g: Stage, b: Clock) {
     }
   }
 
-  // Bottom minimal compute-budget proportion strip: tiny clean prefix drowned by massive noisy tail!
+  // Bottom luminous compute-budget proportion strip: tiny clean prefix drowned by massive noisy tail!
   if (wasteT > 0.005) {
     const barX = 360;
     const barW = 1200;
     const barY = 786;
     const prefW = barW * 0.22;
-    matteBox(g, [barX, barY, prefW, 28], P.green, intro * wasteT, {line: P.white, st: 1.2, fillAlpha: 0.86, main: false});
-    matteBox(g, [barX + prefW, barY, (barW - prefW) * wasteT, 28], P.coral, intro * wasteT, {
+    gradBox(g, [barX, barY, prefW, 28], P.blue, P.green, intro * wasteT, {
+      dir: 'x',
       line: P.white,
-      st: 1.2,
-      fillAlpha: 0.78,
+      st: 1.25,
+      fillAlpha: 0.90,
+      main: false,
+    });
+    gradBox(g, [barX + prefW, barY, (barW - prefW) * wasteT, 28], P.coral, P.orange, intro * wasteT, {
+      dir: 'x',
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.86,
       main: false,
     });
     ink(g, 'Clean Prefix', barX + prefW * 0.5, barY + 52, 20, intro * wasteT, P.green, 'center', 'gloss');
@@ -183,10 +200,10 @@ export function stagedHorizonExpansion(g: Stage, b: Clock) {
   const xPrefix = 760;
 
   const lanes = [
-    {y: 258, label: 'SWE / Code', note: 'Final Test Verification', color: P.cyan, expand: true, targetX: 1620},
-    {y: 384, label: 'Automation', note: 'End-State Check', color: P.green, expand: true, targetX: 1520},
-    {y: 510, label: 'Math Reasoning', note: 'Prefix Sufficient', color: P.gold, expand: false, targetX: 830},
-    {y: 636, label: 'Tool / Search', note: 'Prefix Sufficient', color: P.purple, expand: false, targetX: 800},
+    {y: 258, label: 'SWE / Code', note: 'Final Test Verification', color: P.blue, color2: P.lightCyan, expand: true, targetX: 1620},
+    {y: 384, label: 'Automation', note: 'End-State Check', color: P.blue, color2: P.green, expand: true, targetX: 1520},
+    {y: 510, label: 'Math Reasoning', note: 'Prefix Sufficient', color: P.gold, color2: P.orange, expand: false, targetX: 830},
+    {y: 636, label: 'Tool / Search', note: 'Prefix Sufficient', color: P.purple, color2: P.magenta, expand: false, targetX: 800},
   ];
   const barH = 44;
 
@@ -206,13 +223,19 @@ export function stagedHorizonExpansion(g: Stage, b: Clock) {
       g.rect([gateX, lane.y, tailW, barH], P.axis, 1.1, intro * ribbonsIn * 0.34, true, true);
     }
 
-    // Active crisp matte horizon ribbon.
-    matteBox(g, [x0, lane.y, activeW, barH], lane.color, intro * ribbonsIn, {
+    // Active jewel-gradient horizon expansion bar (smooth adjacent-hue gradient + crisp bright border).
+    gradBox(g, [x0, lane.y, activeW, barH], lane.color, lane.color2, intro * ribbonsIn, {
+      dir: 'x',
       line: P.white,
-      st: 1.5,
-      fillAlpha: 0.78,
+      st: 1.35,
+      fillAlpha: 0.88,
       main: true,
     });
+    // Subtle token-interval cell hairlines inside the active horizon ribbon.
+    const cellStep = 76;
+    for (let sx = x0 + cellStep; sx < gateX - 18; sx += cellStep) {
+      g.line([sx, lane.y + 3, sx, lane.y + barH - 3], P.white, 0.9, intro * ribbonsIn * 0.22);
+    }
 
     // Rapid clean gradient-update ticks firing along the active prefix/expanded ribbon!
     const numPulses = lane.expand && expandSelective > 0.5 ? 5 : 3;
@@ -220,13 +243,18 @@ export function stagedHorizonExpansion(g: Stage, b: Clock) {
     const trackPath: XY[] = [[x0 + 10, lane.y + barH * 0.5], [gateX - 10, lane.y + barH * 0.5]];
     for (let k = 0; k < numPulses; k++) {
       const u = cycle(f, speed, (k / numPulses) + i * 0.17);
-      pulseDot(g, trackPath, u, P.white, intro * ribbonsIn * 0.88, 4.4);
+      pulseDot(g, trackPath, u, P.white, intro * ribbonsIn * 0.90, 4.4);
     }
 
-    // Golden scissor/curtain segment on this lane.
-    g.line([gateX, lane.y - 16, gateX, lane.y + barH + 16], P.gold, 3.0, intro * ribbonsIn * mix(0.4, 1, lockPrefix), false, true);
-    matteDot(g, gateX, lane.y - 16, 4.5, P.gold, intro * ribbonsIn * lockPrefix);
-    matteDot(g, gateX, lane.y + barH + 16, 4.5, P.gold, intro * ribbonsIn * lockPrefix);
+    // Sleek golden gradient horizon gate blade on this lane (glow=0).
+    gradBox(g, [gateX - 2.5, lane.y - 12, 5, barH + 24], P.gold, P.orange, intro * ribbonsIn * mix(0.45, 1, lockPrefix), {
+      dir: 'y',
+      st: 0,
+      fillAlpha: 0.95,
+      main: true,
+    });
+    matteDot(g, gateX, lane.y - 14, 4.4, P.gold, intro * ribbonsIn * lockPrefix);
+    matteDot(g, gateX, lane.y + barH + 14, 4.4, P.gold, intro * ribbonsIn * lockPrefix);
 
     // Selective expansion annotation fades in cleanly AFTER the unified curtain clears and gates separate.
     const noteIn = ramp(f, 1595, 44);
@@ -331,12 +359,12 @@ export function stagedVsFullFig19(g: Stage, b: Clock) {
     ink(g, bm.name, bm.x + pw * 0.5, py - 34, 26, intro * plotsIn, P.white, 'center', 'anchor', 700);
     axisL(g, box, intro * plotsIn, {gridY: 4, main: true});
 
-    // Subtle shaded prefix budget band (0..15%).
+    // Subtle vertical gradient prefix budget band (0..15%).
     if (prefixDraw > 0.01) {
-      matteBox(g, [bm.x, py, pw * uPref, ph], P.gold, intro * prefixDraw * 0.12, {
-        line: P.gold,
+      gradBox(g, [bm.x, py, pw * uPref, ph], P.gold, P.orange, intro * prefixDraw, {
+        dir: 'y',
         st: 0,
-        fillAlpha: 1,
+        fillAlpha: 0.13,
         main: false,
       });
     }
@@ -375,9 +403,12 @@ export function stagedVsFullFig19(g: Stage, b: Clock) {
     const stagedT = mix(0, uPref / u40, prefixDraw) + mix(0, 1 - uPref / u40, expandDraw);
     const sDrawn = trace(stagedPts, stagedT);
     if (sDrawn.length >= 2) {
+      const basePlotY = py + ph;
+      const sFill: XY[] = [...sDrawn, [sDrawn[sDrawn.length - 1][0], basePlotY], [sDrawn[0][0], basePlotY]];
+      g.poly(sFill, {fill: P.gold, fill2: P.orange, st: 0, a: intro, fillAlpha: 0.10, main: false});
       g.path(sDrawn, P.gold, 3.4, intro, true);
       const tip = sDrawn[sDrawn.length - 1];
-      matteDot(g, tip[0], tip[1], 5.5, P.gold, intro, {ring: P.white, ringSt: 1.3});
+      matteDot(g, tip[0], tip[1], 5.6, P.gold, intro, {ring: P.white, ringSt: 1.3, core: true});
     }
 
     // Naive Full-Length MOPD curve (dashed lightCyan/coral): creeps slowly across 0..2.5× and lags!
@@ -487,11 +518,16 @@ export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
 
   // ── Center: Unbroken continuous student training rail (NEVER resets!).
   g.line([railX0, railY, railX1, railY], P.axis, 2.2, intro * 0.45, false, true);
-  // Continuously advancing progress along the unbroken rail.
+  // Continuously advancing jewel-gradient progress along the unbroken rail.
   const prog = clamp(0.14 + (f / 2102) * 0.78);
   const headX = mix(railX0, railX1, prog);
-  g.line([railX0, railY, headX, railY], P.cyan, 4.4, intro, false, true);
-  matteDot(g, headX, railY, 8.5, P.cyan, intro, {ring: P.white, ringSt: 1.8, main: true});
+  gradBox(g, [railX0, railY - 3.5, Math.max(4, headX - railX0), 7], P.blue, P.lightCyan, intro, {
+    dir: 'x',
+    st: 0,
+    fillAlpha: 0.94,
+    main: true,
+  });
+  matteDot(g, headX, railY, 8.8, P.cyan, intro, {ring: P.white, ringSt: 1.7, glow: 5, core: true, main: true});
   ink(g, 'Continuous Student Run', railX0, railY - 30, 22, intro * 0.9, P.cyan, 'left', 'anchor', 700);
 
   // Mid-run scheduler horizon & weight refresh marker at x = 860.
@@ -519,10 +555,12 @@ export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
   const v1X = mix(slotX, slotX - 270, ejectT);
   const v1Y = mix(slotY, slotY + 112, ejectT);
   const v1A = intro * mix(0.88, 0.28, ejectT);
-  matteBox(g, [v1X - slotW / 2, v1Y, slotW, slotH], P.blue, v1A, {
-    line: P.white,
+  gradBox(g, [v1X - slotW / 2, v1Y, slotW, slotH], P.blue, P.purple, v1A, {
+    dir: 'x',
+    line: P.lightCyan,
     st: 1.3,
-    fillAlpha: 0.72,
+    fillAlpha: 0.36,
+    borderAlpha: 0.92,
     main: false,
   });
   ink(g, 'Expert v1', v1X, v1Y + slotH * 0.5, 22, v1A, P.white, 'center', 'anchor', 700);
@@ -530,10 +568,11 @@ export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
   if (insertT > 0.005) {
     const v2X = mix(slotX + 310, slotX, insertT);
     const v2Y = slotY;
-    matteBox(g, [v2X - slotW / 2, v2Y, slotW, slotH], P.green, intro * insertT, {
+    gradBox(g, [v2X - slotW / 2, v2Y, slotW, slotH], P.blue, P.green, intro * insertT, {
+      dir: 'x',
       line: P.white,
-      st: 1.6,
-      fillAlpha: 0.86,
+      st: 1.4,
+      fillAlpha: 0.90,
       main: true,
     });
     ink(g, 'Expert v2 (Hot-Swap)', v2X, v2Y + slotH * 0.5, 21, intro * insertT, P.bg, 'center', 'anchor', 700);
@@ -561,10 +600,44 @@ export function continuousRlFlywheel(g: Stage, b: Clock) {
   ink(g, 'RL – Distillation Flywheel', 960, 94, 34, intro, P.white, 'center', 'anchor', 700);
   ink(g, '先扩后收飞轮 · 更强底座反哺下一轮专精', 960, 136, 21, intro * 0.66, P.gloss, 'center', 'gloss');
 
-  // ── Left: Iconic minimalist cyclic flywheel on pure black.
+  // ── Left: Iconic cyclic flywheel with interior 3D Ascending Capability Helix (cinema3d.ts).
   const cx = 568;
   const cy = 486;
   const R = 198;
+
+  // Compact 3D perspective capability helix nestled cleanly inside the R=198 flywheel core (zero label hits).
+  const helixCam = makeCam3D({
+    yaw: -0.45 + f * 0.004,
+    pitch: 0.40,
+    dist: 5.8,
+    cx,
+    cy: cy + 8,
+    scale: 330,
+  });
+  drawGrid3D(g, helixCam, {
+    xRange: [-1.15, 1.15],
+    yRange: [-1.15, 1.15],
+    z: -0.90,
+    stepX: 0.575,
+    stepY: 0.575,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: intro * 0.18,
+    borderAlpha: intro * 0.36,
+    st: 1.0,
+  });
+  const helixDraw = clamp(0.28 + 0.72 * stairT);
+  const helixPts: Vec3[] = Array.from({length: 64}, (_, k) => {
+    const u = (k / 63) * helixDraw;
+    const ang = u * 4.5 * Math.PI;
+    const rad = mix(0.92, 0.62, u);
+    return [rad * Math.cos(ang), rad * Math.sin(ang), mix(-0.78, 0.90, u)];
+  });
+  drawCurve3D(g, helixCam, helixPts, P.green, {st: 2.6, a: intro * mix(0.42, 0.82, stairT)});
+  const helixTip = helixCam.project(helixPts[helixPts.length - 1]);
+  if (helixTip.visible) {
+    matteDot(g, helixTip.x, helixTip.y, 4.8, P.gold, intro * mix(0.5, 1, stairT), {ring: P.white, ringSt: 1.1});
+  }
 
   // Quiet base circle track.
   g.path(arc(cx, cy, R, 0, Math.PI * 2, 72), P.axis, 1.4, intro * 0.34, true);
@@ -620,9 +693,9 @@ export function continuousRlFlywheel(g: Stage, b: Clock) {
   ink(g, 'All-Domain Floor', sBox[0], sBox[1] - 26, 22, intro * sDim * 0.88, P.white, 'left', 'anchor', 700);
 
   const steps = [
-    {label: 'Cycle 1', x: 1090, w: 160, h: 124, color: P.blue, t: cyc1},
-    {label: 'Cycle 2', x: 1295, w: 160, h: 232, color: P.cyan, t: cyc2},
-    {label: 'Cycle 3', x: 1500, w: 160, h: 344, color: P.green, t: cyc3},
+    {label: 'Cycle 1', x: 1090, w: 160, h: 124, color: P.lightCyan, color2: P.blue, t: cyc1},
+    {label: 'Cycle 2', x: 1295, w: 160, h: 232, color: P.cyan, color2: P.blue, t: cyc2},
+    {label: 'Cycle 3', x: 1500, w: 160, h: 344, color: P.green, color2: P.blue, t: cyc3},
   ];
   const baseY = sBox[1] + sBox[3];
 
@@ -630,10 +703,11 @@ export function continuousRlFlywheel(g: Stage, b: Clock) {
     const st = steps[i];
     const hh = st.h * Math.max(0.08, st.t);
     const a = intro * sDim * dimTo(st.t, 0.35);
-    matteBox(g, [st.x, baseY - hh, st.w, hh], st.color, a, {
+    gradBox(g, [st.x, baseY - hh, st.w, hh], st.color, st.color2, a, {
+      dir: 'y',
       line: P.white,
-      st: 1.5,
-      fillAlpha: 0.82,
+      st: 1.35,
+      fillAlpha: 0.88,
       main: true,
     });
     ink(g, st.label, st.x + st.w * 0.5, baseY + 30, 22, a, P.white, 'center', 'anchor', 700);
@@ -670,10 +744,11 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
   // 1) Crisp 2.74T Weight Slab (y = 204..294)
   const slabPush = mix(0, 110, slabIn * (1 - 0.35 * forgeIn));
   const slabX = leftX + slabPush;
-  matteBox(g, [slabX, 204, 340, 88], P.cyan, intro * Math.max(0.26, slabIn), {
+  gradBox(g, [slabX, 204, 340, 88], P.blue, P.lightCyan, intro * Math.max(0.26, slabIn), {
+    dir: 'x',
     line: P.white,
-    st: 1.8,
-    fillAlpha: 0.80,
+    st: 1.4,
+    fillAlpha: 0.88,
     main: true,
   });
   mono(g, '2.74T', slabX + 170, 238, 32, intro * Math.max(0.3, slabIn), P.bg, 'center', 700);
@@ -693,17 +768,19 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
   }
   ink(g, '1M-Token Stateful Sandboxes', trajBaseX + 180, 368, 22, trajA, P.gold, 'center', 'anchor', 700);
 
-  // 3) >40 Vertical-Domain Expert Silhouettes (8 × 5 crisp matte grid, y = 606..718)
+  // 3) >40 Vertical-Domain Expert Silhouettes (8 × 5 jewel-gradient grid, y = 606..718)
   const expBaseX = leftX + mix(0, 80, expIn * (1 - 0.35 * forgeIn));
   const expA = intro * Math.max(0.24, expIn);
   for (let r = 0; r < 5; r++) {
     for (let c = 0; c < 8; c++) {
       const ex = expBaseX + c * 42;
       const ey = 610 + r * 22;
-      matteBox(g, [ex, ey, 28, 14], (r + c) % 3 === 0 ? P.green : P.purple, expA * 0.86, {
+      const isGreen = (r + c) % 3 === 0;
+      gradBox(g, [ex, ey, 28, 14], isGreen ? P.blue : P.purple, isGreen ? P.green : P.magenta, expA * 0.90, {
+        dir: 'x',
         line: P.white,
-        st: 0.9,
-        fillAlpha: 0.84,
+        st: 1.0,
+        fillAlpha: 0.88,
         main: r === 4 && c === 0,
       });
     }
@@ -752,9 +829,9 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
     const fx = 1226;
     const fw = 504;
     const layers = [
-      {y: 224, h: 104, name: 'Streaming Weight Sync', color: P.cyan},
-      {y: 408, h: 104, name: 'Async Rollout Sandboxes', color: P.gold},
-      {y: 592, h: 104, name: 'Decoupled 40+ Expert Prefill', color: P.green},
+      {y: 224, h: 104, name: 'Streaming Weight Sync', color: P.blue, color2: P.lightCyan},
+      {y: 408, h: 104, name: 'Async Rollout Sandboxes', color: P.gold, color2: P.orange},
+      {y: 592, h: 104, name: 'Decoupled 40+ Expert Prefill', color: P.blue, color2: P.green},
     ];
     ink(g, 'Forge', fx + fw * 0.5, 134, 46, intro * forgeIn, P.white, 'center', 'anchor', 700);
     ink(g, 'Dedicated Post-Training Stack · 后训练底座', fx + fw * 0.5, 180, 20, intro * forgeIn * 0.74, P.gloss, 'center', 'gloss');
@@ -762,10 +839,11 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
     for (let i = 0; i < layers.length; i++) {
       const ly = layers[i];
       const slideX = mix(fx + 56, fx, forgeIn);
-      matteBox(g, [slideX, ly.y, fw, ly.h], ly.color, intro * forgeIn, {
+      gradBox(g, [slideX, ly.y, fw, ly.h], ly.color, ly.color2, intro * forgeIn, {
+        dir: 'x',
         line: P.white,
-        st: 1.6,
-        fillAlpha: 0.78,
+        st: 1.4,
+        fillAlpha: 0.88,
         main: true,
       });
       ink(g, ly.name, slideX + fw * 0.5, ly.y + ly.h * 0.5, 23, intro * forgeIn, P.bg, 'center', 'anchor', 700);

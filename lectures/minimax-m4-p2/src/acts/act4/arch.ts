@@ -1,25 +1,26 @@
 // Forge Post-Training Infra (Part 1) · Scenes 1–3:
-// 1. three_rl_infra_challenges
-// 2. forge_overall_architecture_fig20
-// 3. rl_and_opd_iteration_timeline_fig21
-// Pure 3Blue1Brown matte vector aesthetic on #000000: zero glow, zero headers, zero glass walls.
+// 1. three_rl_infra_challenges (subtle 3D architectural floor + jewel motifs)
+// 2. forge_overall_architecture_fig20 (3D perspective Colocated Accelerator Pool + jewel subsystems)
+// 3. rl_and_opd_iteration_timeline_fig21 (luminous smooth adjacent-hue Gantt ribbons)
+// Refined 3Blue1Brown Cinema aesthetic on #000000: luminous gradients, zero glass walls, zero rect/text glow.
+import {drawGrid3D, drawSurfaces3D, makeCam3D} from '../../cinema3d';
 import {
+  JEWEL,
   P,
   axesGrid,
-  blendBox,
+  blendJewelBox,
   braceH,
   cite,
   clamp,
   col,
   cycle,
   fall,
-  hPath,
+  heroDot,
   ink,
+  jewelBox,
   lin,
-  matteBox,
   matteDot,
   mix,
-  mono,
   ortho,
   pieGauge,
   pulse,
@@ -38,8 +39,30 @@ export const threeChallenges: Draw = (g, b) => {
   const env = b.intro(0.45);
   if (env <= 0.002) return;
 
-  // Gentle breathing camera — ultra-calm, authentic 3B1B feel.
+  // Gentle breathing camera — ultra-calm, authentic 3B1B Cinema feel.
   g.camera(1 + 0.008 * Math.sin(f / 320), 0, 0, [960, 440]);
+
+  // Subtle 3D architectural floor plane strictly below pillar labels (y=758..845, zero text crossing).
+  const floorCam = makeCam3D({
+    yaw: mix(-0.14, 0.14, lin(f, 0, b.row.frames)),
+    pitch: 0.36,
+    dist: 8.6,
+    cx: 960,
+    cy: 798,
+    scale: 940,
+    target: [0, 0, 0],
+  });
+  drawGrid3D(g, floorCam, {
+    xRange: [-4.2, 4.2],
+    yRange: [-0.62, 0.62],
+    stepX: 0.84,
+    stepY: 0.31,
+    color: P.blue,
+    borderColor: P.lightCyan,
+    a: 0.15 * env,
+    borderAlpha: 0.28 * env,
+    main: false,
+  });
 
   // Spotlight envelopes locked to freshly aligned Cloud STT beats:
   // First@528 stability@552, Second@1170 efficiency@1200, Third@1884 flexibility@1914.
@@ -94,24 +117,26 @@ export const threeChallenges: Draw = (g, b) => {
   if (healOn > 0.01) {
     ortho(g, trace(bypassL, healOn), P.green, 2.0, a1 * healOn, true, true);
     ortho(g, trace(bypassR, healOn), P.green, 2.0, a1 * healOn, true, true);
-    matteBox(
+    jewelBox(
       g,
       [nodeXs[2] - nodeS * 0.5, standbyY - nodeS * 0.5, nodeS, nodeS],
       P.green,
+      P.blue,
       a1 * healOn,
-      {fillA: 0.85, line: P.white, st: 1.25, main: true},
+      {dir: 'y', fillA: 0.88, line: P.white, st: 1.15, main: true},
     );
     ink(g, 'S', nodeXs[2], standbyY + 2, 22, a1 * healOn, P.bg, 'center', 'anchor', 700);
   }
 
-  // Five chain nodes: node #2 smoothly cross-fades Cyan -> Coral on fault.
+  // Five chain nodes: node #2 smoothly cross-fades Jewel Cyan -> Coral on fault.
   nodeXs.forEach((nx, idx) => {
     const bx: [number, number, number, number] = [nx - nodeS * 0.5, chainY - nodeS * 0.5, nodeS, nodeS];
     if (idx === 2) {
-      blendBox(g, bx, P.cyan, P.coral, faultBlend, a1 * mix(1, 0.55, healOn * 0.5), {
-        fillA: 0.84,
+      blendJewelBox(g, bx, JEWEL.cyan, JEWEL.coral, faultBlend, a1 * mix(1, 0.55, healOn * 0.5), {
+        dir: 'y',
+        fillA: 0.86,
         line: P.white,
-        st: 1.25,
+        st: 1.15,
         main: true,
       });
       // Clean X mark fading in on faulted node.
@@ -119,7 +144,7 @@ export const threeChallenges: Draw = (g, b) => {
       g.line([nx - 10, chainY - 10, nx + 10, chainY + 10], P.white, 2.0, xA);
       g.line([nx + 10, chainY - 10, nx - 10, chainY + 10], P.white, 2.0, xA);
     } else {
-      matteBox(g, bx, P.cyan, a1, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+      jewelBox(g, bx, P.lightCyan, P.blue, a1, {dir: 'y', fillA: 0.86, line: P.white, st: 1.15, main: true});
     }
   });
 
@@ -127,8 +152,14 @@ export const threeChallenges: Draw = (g, b) => {
   const trajY = 552;
   const trajLen = 380;
   const trajX0 = m1Cx - trajLen * 0.5;
-  matteBox(g, [trajX0, trajY, trajLen, 26], P.blue, a1 * 0.85, {fillA: 0.72, line: P.white, st: 1.2, main: true});
-  // Smooth travelling matte pulse showing continuous trajectory preservation.
+  jewelBox(g, [trajX0, trajY, trajLen, 26], P.blue, P.lightCyan, a1 * 0.88, {
+    dir: 'x',
+    fillA: 0.82,
+    line: P.white,
+    st: 1.1,
+    main: true,
+  });
+  // Restrained hero pulse showing continuous trajectory preservation (Hero Dot #1).
   const u1 = cycle(f, 110, 0);
   const bypassLiftY = mix(chainY, standbyY, healOn);
   const activeRoute: XY[] = [
@@ -139,7 +170,7 @@ export const threeChallenges: Draw = (g, b) => {
     [nodeXs[3], chainY],
     [nodeXs[4], chainY],
   ];
-  matteDot(g, activeRoute, u1, P.gold, a1 * 0.95, 5.2);
+  heroDot(g, activeRoute, u1, P.gold, a1 * 0.96, 5.4, 6);
 
   // Subtle math tag for per-iteration weight churn.
   tex(g, `${col(P.cyan, 'v_k')} \\to ${col(P.gold, 'v_{k+1}')}`, m1Cx, 616, 26, {
@@ -176,14 +207,28 @@ export const threeChallenges: Draw = (g, b) => {
     return [m2X0 + m2W * u, m2Y0 - m2H * clamp(val)];
   });
 
-  // Matte filled area under wave (cross-fading coral -> cyan smoothly!).
+  // Luminous vertical gradient area under wave (cross-fading coral -> cyan smoothly!).
   const areaPts: XY[] = [[m2X0, m2Y0], ...wavePts, [m2X0 + m2W, m2Y0]];
   if (1 - smoothMorph > 0.01) {
-    g.poly(areaPts, {fill: P.coral, a: a2 * (1 - smoothMorph) * 0.34, fillAlpha: 1, st: 0, main: false});
+    g.poly(areaPts, {
+      fill: P.coral,
+      fill2: P.bg,
+      a: a2 * (1 - smoothMorph) * 0.42,
+      fillAlpha: 1,
+      st: 0,
+      main: false,
+    });
     g.path(wavePts, P.coral, 2.8, a2 * (1 - smoothMorph), true);
   }
   if (smoothMorph > 0.01) {
-    g.poly(areaPts, {fill: P.cyan, a: a2 * smoothMorph * 0.34, fillAlpha: 1, st: 0, main: false});
+    g.poly(areaPts, {
+      fill: P.lightCyan,
+      fill2: P.bg,
+      a: a2 * smoothMorph * 0.42,
+      fillAlpha: 1,
+      st: 0,
+      main: false,
+    });
     g.path(wavePts, P.cyan, 2.8, a2 * smoothMorph, true);
   }
 
@@ -196,8 +241,9 @@ export const threeChallenges: Draw = (g, b) => {
   for (let i = 0; i < 8; i++) {
     const bh = 38 / Math.pow(i + 1, 0.75);
     const bx = m2X0 + 18 + i * 24;
-    matteBox(g, [bx, m2Y0 + 14 + (38 - bh), 16, bh], P.magenta, a2 * mix(0.28, 0.85, expertHint), {
-      fillA: 0.82,
+    jewelBox(g, [bx, m2Y0 + 14 + (38 - bh), 16, bh], P.purple, P.magenta, a2 * mix(0.28, 0.88, expertHint), {
+      dir: 'y',
+      fillA: 0.86,
       line: P.white,
       st: 0.9,
       main: false,
@@ -215,18 +261,18 @@ export const threeChallenges: Draw = (g, b) => {
   const bbW = 165;
   const bbH = 225;
 
-  // Black-box external agent monolith (matte dark fill, crisp purple border).
-  matteBox(g, [bbX, bbY, bbW, bbH], P.bg, a3, {fillA: 1, line: P.purple, st: 2.0, main: true});
+  // Black-box external agent monolith (deep dark gradient core, crisp purple border).
+  jewelBox(g, [bbX, bbY, bbW, bbH], P.purple, P.bg, a3, {dir: 'y', fillA: 0.24, line: P.purple, st: 1.8, main: true});
   ink(g, 'Black-Box', bbX + bbW * 0.5, bbY + 64, 22, a3, P.purple, 'center', 'anchor', 700);
   ink(g, 'Claude Code', bbX + bbW * 0.5, bbY + 116, 20, a3 * 0.88, P.white);
   ink(g, 'Codex', bbX + bbW * 0.5, bbY + 156, 20, a3 * 0.88, P.white);
 
-  // Clean proxy adapter ring (thin gold SurroundingRectangle — zero intrusion!).
+  // Clean proxy adapter ring (luminous gold -> orange jewel bar — zero intrusion!).
   const prX = 1556;
   const prY = 325;
   const prW = 48;
   const prH = 155;
-  matteBox(g, [prX, prY, prW, prH], P.gold, a3, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [prX, prY, prW, prH], P.gold, P.orange, a3, {dir: 'y', fillA: 0.88, line: P.white, st: 1.15, main: true});
   surround(g, [prX - 8, prY - 10, prW + 16, prH + 20], P.gold, a3 * ramp(f, 2060, 40), 1.5, false, true);
 
   // RL Stack target monolith.
@@ -234,11 +280,11 @@ export const threeChallenges: Draw = (g, b) => {
   const rlY = 315;
   const rlW = 115;
   const rlH = 175;
-  matteBox(g, [rlX, rlY, rlW, rlH], P.green, a3, {fillA: 0.82, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [rlX, rlY, rlW, rlH], P.green, P.blue, a3, {dir: 'y', fillA: 0.86, line: P.white, st: 1.15, main: true});
   ink(g, 'Forge', rlX + rlW * 0.5, rlY + 72, 24, a3, P.bg, 'center', 'anchor', 700);
   ink(g, 'RL', rlX + rlW * 0.5, rlY + 106, 22, a3, P.bg, 'center', 'anchor', 700);
 
-  // Clean bidirectional bridge conduits + travelling matte dots across proxy.
+  // Clean bidirectional bridge conduits + travelling pulses across proxy.
   const pTop: XY[] = [
     [bbX + bbW, bbY + 78],
     [prX, bbY + 78],
@@ -268,8 +314,8 @@ export const threeChallenges: Draw = (g, b) => {
     [rlX, bbY + 144],
     [bbX + bbW, bbY + 144],
   ];
-  matteDot(g, bridgeFullTop, cycle(f, 96, 0.1), P.cyan, a3, 4.8);
-  matteDot(g, bridgeFullBot, cycle(f, 96, 0.6), P.gold, a3, 4.8);
+  heroDot(g, bridgeFullTop, cycle(f, 96, 0.1), P.cyan, a3, 5.2, 6);
+  matteDot(g, bridgeFullBot, cycle(f, 96, 0.6), P.gold, a3, 4.6);
 
   braceH(g, prX - 8, prX + prW + 8, prY + prH + 20, 1, P.gold, a3 * 0.9, 12);
   ink(g, 'Zero-Intrusion Proxy', m3Cx + 30, prY + prH + 56, 20, a3 * 0.9, P.gold);
@@ -322,20 +368,20 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   const wStandby = Math.max(fStandby, ramp(f, 1985, 28) * 0.82);
   const wAflow = Math.max(overview * 0.55, fAflow);
 
-  const aSched = env * spot(wSched, 0.26);
-  const aVision = env * spot(wVision, 0.24);
-  const aPD = env * spot(wPD, 0.24);
-  const aFast = env * spot(wFast, 0.24);
-  const aTrainer = env * spot(wTrainer, 0.26);
-  const aOpd = env * spot(wOpd, 0.24);
-  const aCkpt = env * spot(wCkpt, 0.24);
-  const aDram = env * spot(wDram, 0.24);
-  const aStandby = env * spot(wStandby, 0.24);
-  const aAflow = env * spot(wAflow, 0.24);
+  const aSched = env * spot(wSched, 0.32);
+  const aVision = env * spot(wVision, 0.32);
+  const aPD = env * spot(wPD, 0.32);
+  const aFast = env * spot(wFast, 0.32);
+  const aTrainer = env * spot(wTrainer, 0.34);
+  const aOpd = env * spot(wOpd, 0.3);
+  const aCkpt = env * spot(wCkpt, 0.3);
+  const aDram = env * spot(wDram, 0.3);
+  const aStandby = env * spot(wStandby, 0.3);
+  const aAflow = env * spot(wAflow, 0.3);
 
   // ── 1. Top Central RL Scheduler ─────────────────────────────────────────
   const scBox: [number, number, number, number] = [740, 96, 440, 68];
-  matteBox(g, scBox, P.gold, aSched, {fillA: 0.86, line: P.white, st: 1.4, main: true});
+  jewelBox(g, scBox, P.gold, P.orange, aSched, {dir: 'x', fillA: 0.9, line: P.white, st: 1.25, main: true});
   ink(g, 'RL Scheduler', 960, 131, 25, aSched, P.bg, 'center', 'anchor', 700);
   surround(g, [scBox[0] - 8, scBox[1] - 8, scBox[2] + 16, scBox[3] + 16], P.gold, env * fSched * 0.85, 1.5, false);
 
@@ -376,26 +422,120 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
     true,
   );
 
-  // ── 2. Center Colocated Accelerator Pool (subtle 1px dashed perimeter ONLY) ─
-  g.rect([435, 232, 875, 548], P.axis, 1.2, env * 0.52, true, true);
-  // Placed cleanly at left edge (x=444..705), >140px clear of vertical drop at x=850!
-  ink(g, 'Colocated Accelerator Pool', 444, 212, 20, env * 0.78, P.gloss, 'left');
-  ink(g, '共址算力池', 444, 798, 20, env * 0.65, P.gloss, 'left');
+  // ── 2. Center Hero: 3D Perspective Forge Colocated Accelerator Pool ─────
+  // Sculptural 3D perspective accelerator deck (cinema3d.ts) enclosing all 4 inner blocks cleanly
+  // with smooth adjacent-hue facets (zero per-row dark striping) and crisp 3D chassis bevel!
+  const poolCam = makeCam3D({
+    yaw: -0.04 + 0.024 * Math.sin(f / 260),
+    pitch: 1.06,
+    dist: 9.2,
+    cx: 872,
+    cy: 506,
+    scale: 1360,
+    target: [0, 0, 0],
+  });
+  const p3 = (u: number, v: number, z: number): XY => {
+    const q = poolCam.project([u, v, z]);
+    return [q.x, q.y];
+  };
+
+  // Painter-sorted 3D accelerator substrate + raised EPD & Trainer sub-decks (smooth adjacent hues!).
+  drawSurfaces3D(g, poolCam, [
+    {
+      fn: () => 0.0,
+      uRange: [-3.08, 3.08],
+      vRange: [-1.85, 2.15],
+      opts: {
+        nu: 10,
+        nv: 6,
+        color: P.blue,
+        color2: P.lightCyan,
+        wireColor: P.blue,
+        wireSt: 0.75,
+        a: env * 0.14,
+        shadeStrength: 0.22,
+        yMaxScreen: 778,
+        main: false,
+      },
+    },
+    {
+      fn: () => 0.08,
+      uRange: [-2.88, 0.56],
+      vRange: [-1.68, 1.98],
+      opts: {
+        nu: 6,
+        nv: 5,
+        color: P.lightCyan,
+        color2: P.blue,
+        wireColor: P.lightCyan,
+        wireSt: 0.65,
+        a: env * 0.1,
+        shadeStrength: 0.2,
+        yMaxScreen: 772,
+        main: false,
+      },
+    },
+    {
+      fn: () => 0.08,
+      uRange: [0.84, 2.88],
+      vRange: [-1.68, 1.98],
+      opts: {
+        nu: 4,
+        nv: 5,
+        color: P.orange,
+        color2: P.coral,
+        wireColor: P.gold,
+        wireSt: 0.65,
+        a: env * 0.1,
+        shadeStrength: 0.2,
+        yMaxScreen: 772,
+        main: false,
+      },
+    },
+  ]);
+
+  // 3D extruded front chassis bevel skirt (z = 0.0 -> -0.22) + crisp 3D perimeter frame via g.path (zero line-thru!).
+  g.poly(
+    [p3(-3.08, -1.85, 0.0), p3(3.08, -1.85, 0.0), p3(3.08, -1.85, -0.22), p3(-3.08, -1.85, -0.22)],
+    {fill: P.blue, fill2: P.bg, line: P.lightCyan, st: 1.15, a: env * 0.72, fillAlpha: 0.52, main: false},
+  );
+  g.path(
+    [p3(-3.08, -1.85, 0.0), p3(3.08, -1.85, 0.0), p3(3.08, 2.15, 0.0), p3(-3.08, 2.15, 0.0), p3(-3.08, -1.85, 0.0)],
+    P.lightCyan,
+    1.35,
+    env * 0.68,
+    true,
+  );
+  // Placed cleanly above top-left corner of 3D deck (well clear of vertical drop at x=850!).
+  ink(g, 'Colocated Accelerator Pool', 444, 212, 20, env * 0.82, P.lightCyan, 'left');
+  ink(g, '共址算力池', 444, 804, 20, env * 0.72, P.gloss, 'left');
 
   // EPD Rollout Column (x = 468..942)
   // 2a. Vision Encoder
   const veBox: [number, number, number, number] = [468, 268, 474, 96];
-  matteBox(g, veBox, P.blue, aVision, {fillA: 0.84, line: P.white, st: 1.25, main: true});
-  ink(g, 'Vision Encoder', 705, 304, 24, aVision, P.white, 'center', 'anchor', 700);
-  ink(g, 'Shared with Trainer', 705, 338, 20, aVision * 0.88, P.white);
+  jewelBox(g, veBox, P.lightCyan, P.blue, aVision, {dir: 'x', fillA: 0.88, line: P.white, st: 1.15, main: true});
+  ink(g, 'Vision Encoder', 705, 304, 24, aVision, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Shared with Trainer', 705, 338, 20, aVision * 0.9, P.bg);
   surround(g, [veBox[0] - 8, veBox[1] - 8, veBox[2] + 16, veBox[3] + 16], P.gold, env * fVision * 0.85, 1.5, false);
 
   // 2b. Prefill <-> Regular Decode (animated in-place hot-switch!)
   const pfBox: [number, number, number, number] = [468, 422, 208, 122];
   const dcBox: [number, number, number, number] = [734, 422, 208, 122];
   const swapPhase = ramp(f, 1140, 50) * pulse(f, 90, 0);
-  blendBox(g, pfBox, P.cyan, P.green, swapPhase * 0.25, aPD, {fillA: 0.84, line: P.white, st: 1.25, main: true});
-  blendBox(g, dcBox, P.green, P.cyan, swapPhase * 0.25, aPD, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  blendJewelBox(g, pfBox, JEWEL.cyan, JEWEL.teal, swapPhase * 0.25, aPD, {
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.15,
+    main: true,
+  });
+  blendJewelBox(g, dcBox, JEWEL.teal, JEWEL.cyan, swapPhase * 0.25, aPD, {
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.15,
+    main: true,
+  });
   ink(g, 'Prefill', 572, 470, 25, aPD, P.bg, 'center', 'anchor', 700);
   ink(g, '预填充', 572, 506, 20, aPD * 0.9, P.bg);
   ink(g, 'Regular Decode', 838, 470, 23, aPD, P.bg, 'center', 'anchor', 700);
@@ -409,7 +549,7 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
 
   // 2c. Fast MegaEngine (dedicated low-latency long-tail tier)
   const fmBox: [number, number, number, number] = [468, 622, 474, 112];
-  matteBox(g, fmBox, P.gold, aFast, {fillA: 0.86, line: P.white, st: 1.35, main: true});
+  jewelBox(g, fmBox, P.gold, P.orange, aFast, {dir: 'x', fillA: 0.9, line: P.white, st: 1.2, main: true});
   ink(g, 'Fast MegaEngine', 705, 664, 26, aFast, P.bg, 'center', 'anchor', 700);
   ink(g, 'Low-Latency Long-Tail Decode', 705, 702, 20, aFast * 0.9, P.bg);
   surround(g, [fmBox[0] - 8, fmBox[1] - 8, fmBox[2] + 16, fmBox[3] + 16], P.gold, env * fFast * 0.9, 1.5, false);
@@ -418,9 +558,27 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   g.line([572, 364, 572, 420], P.lightCyan, 1.6, Math.max(aVision, aPD) * 0.8, true);
   g.line([838, 544, 838, 620], P.gold, 1.6, Math.max(aPD, aFast) * 0.8, true);
 
-  // 2d. Colocated Trainer slab (x = 1020..1275)
+  // 2d. Colocated Trainer slab (x = 1020..1275) with luminous coral->orange gradient + GPU mosaic accents.
   const trBox: [number, number, number, number] = [1020, 268, 255, 466];
-  matteBox(g, trBox, P.orange, aTrainer, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, trBox, P.orange, P.coral, aTrainer, {dir: 'y', fillA: 0.86, line: P.white, st: 1.2, main: true});
+  // Subtle shimmering 2x3 GPU tile bands cleanly above & below the centered Trainer label (zero text overlap!).
+  for (let band = 0; band < 2; band++) {
+    const baseY = band === 0 ? 292 : 576;
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        const tx = 1044 + c * 72;
+        const ty = baseY + r * 62;
+        const ph = pulse(f, 108, (band * 6 + r * 3 + c) * 0.13);
+        jewelBox(g, [tx, ty, 60, 48], P.gold, P.orange, aTrainer * mix(0.2, 0.42, ph), {
+          dir: 'y',
+          fillA: 0.52,
+          line: P.white,
+          st: 0.85,
+          main: false,
+        });
+      }
+    }
+  }
   ink(g, 'Trainer', 1148, 476, 28, aTrainer, P.bg, 'center', 'anchor', 700);
   ink(g, '分布式训练', 1148, 516, 21, aTrainer * 0.92, P.bg);
   surround(g, [trBox[0] - 8, trBox[1] - 8, trBox[2] + 16, trBox[3] + 16], P.gold, env * fTrainer * 0.85, 1.5, false);
@@ -434,13 +592,13 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   // ── 3. Left Column: AFlow Sandboxes + Inference Gateway ─────────────────
   const afBox: [number, number, number, number] = [115, 290, 240, 118];
   const gwBox: [number, number, number, number] = [115, 486, 240, 118];
-  matteBox(g, afBox, P.purple, aAflow, {fillA: 0.82, line: P.white, st: 1.25, main: true});
+  jewelBox(g, afBox, P.purple, P.magenta, aAflow, {dir: 'y', fillA: 0.84, line: P.white, st: 1.15, main: true});
   ink(g, 'AFlow Sandboxes', 235, 336, 23, aAflow, P.white, 'center', 'anchor', 700);
-  ink(g, 'Agent Environments', 235, 372, 20, aAflow * 0.86, P.white);
+  ink(g, 'Agent Environments', 235, 372, 20, aAflow * 0.88, P.white);
 
-  matteBox(g, gwBox, P.purple, aAflow, {fillA: 0.56, line: P.white, st: 1.25, main: true});
+  jewelBox(g, gwBox, P.purple, P.bg, aAflow, {dir: 'y', fillA: 0.56, line: P.purple, st: 1.35, main: true});
   ink(g, 'AFlow Gateway', 235, 532, 23, aAflow, P.white, 'center', 'anchor', 700);
-  ink(g, 'Inference Router', 235, 568, 20, aAflow * 0.86, P.white);
+  ink(g, 'Inference Router', 235, 568, 20, aAflow * 0.88, P.white);
   surround(g, [gwBox[0] - 8, gwBox[1] - 8, gwBox[2] + 16, gwBox[3] + 16], P.gold, env * fAflow * 0.85, 1.5, false);
 
   g.line([235, 408, 235, 484], P.purple, 1.8, aAflow, true);
@@ -479,22 +637,22 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   const drBox: [number, number, number, number] = [rx, 520, rw, rh];
   const stBox: [number, number, number, number] = [rx, 666, rw, rh];
 
-  matteBox(g, opdBox, P.magenta, aOpd, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, opdBox, P.purple, P.magenta, aOpd, {dir: 'x', fillA: 0.84, line: P.white, st: 1.15, main: true});
   ink(g, 'OPD Expert Nodes', rx + rw * 0.5, 266, 24, aOpd, P.white, 'center', 'anchor', 700);
   ink(g, 'Multi-Teacher Scoring', rx + rw * 0.5, 302, 20, aOpd * 0.88, P.white);
   surround(g, [opdBox[0] - 8, opdBox[1] - 8, opdBox[2] + 16, opdBox[3] + 16], P.gold, env * fOpd * 0.85, 1.5, false);
 
-  matteBox(g, ckBox, P.cyan, aCkpt, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, ckBox, P.blue, P.lightCyan, aCkpt, {dir: 'x', fillA: 0.88, line: P.white, st: 1.15, main: true});
   ink(g, 'Checkpoint Service', rx + rw * 0.5, 412, 24, aCkpt, P.bg, 'center', 'anchor', 700);
   ink(g, 'Unified Weight & Format Hub', rx + rw * 0.5, 448, 20, aCkpt * 0.9, P.bg);
   surround(g, [ckBox[0] - 8, ckBox[1] - 8, ckBox[2] + 16, ckBox[3] + 16], P.gold, env * fCkpt * 0.85, 1.5, false);
 
-  matteBox(g, drBox, P.lightCyan, aDram, {fillA: 0.8, line: P.white, st: 1.25, main: true});
+  jewelBox(g, drBox, P.blue, P.green, aDram, {dir: 'x', fillA: 0.86, line: P.white, st: 1.15, main: true});
   ink(g, 'DRAM + SSD Pool', rx + rw * 0.5, 558, 24, aDram, P.bg, 'center', 'anchor', 700);
   ink(g, 'Distributed RDMA Storage', rx + rw * 0.5, 594, 20, aDram * 0.9, P.bg);
   surround(g, [drBox[0] - 8, drBox[1] - 8, drBox[2] + 16, drBox[3] + 16], P.gold, env * fDram * 0.85, 1.5, false);
 
-  matteBox(g, stBox, P.bg, aStandby, {fillA: 1, line: P.gloss, st: 1.6, main: true});
+  jewelBox(g, stBox, P.axis, P.bg, aStandby, {dir: 'y', fillA: 0.34, line: P.gloss, st: 1.4, main: true});
   ink(g, 'Standby Node Pool', rx + rw * 0.5, 704, 24, aStandby, P.white, 'center', 'anchor', 700);
   ink(g, 'Preemptible Failover', rx + rw * 0.5, 740, 20, aStandby * 0.84, P.gloss);
   surround(g, [stBox[0] - 8, stBox[1] - 8, stBox[2] + 16, stBox[3] + 16], P.gold, env * fStandby * 0.85, 1.5, false);
@@ -523,11 +681,11 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
     true,
   );
 
-  // Crisp matte living pulses once Checkpoint Service & storage plane activate (@1745+).
+  // Living data pulses (2 restrained heroDots glow=6 + 1 matteDot) once Checkpoint Service activates (@1745+).
   const livePulse = ramp(f, 1755, 46);
   if (livePulse > 0.02) {
-    matteDot(g, pipeTrCk, cycle(f, 80, 0.0), P.gold, livePulse * env, 4.8);
-    matteDot(
+    heroDot(g, pipeTrCk, cycle(f, 80, 0.0), P.gold, livePulse * env, 5.2, 6);
+    heroDot(
       g,
       [
         [355, 545],
@@ -538,7 +696,8 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
       cycle(f, 92, 0.35),
       P.purple,
       livePulse * env,
-      4.8,
+      5.0,
+      6,
     );
     matteDot(
       g,
@@ -549,7 +708,7 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
       cycle(f, 100, 0.65),
       P.cyan,
       livePulse * env,
-      4.8,
+      4.6,
     );
   }
 };
@@ -619,24 +778,36 @@ export const iterationTimelineFig21: Draw = (g, b) => {
   const r2H = 92;
 
   // Phase 1: All-Prefill (x0..xRep)
-  matteBox(g, [x0, r1Y, xRep - x0 - 4, r1H], P.cyan, aAllP, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [x0, r1Y, xRep - x0 - 4, r1H], P.blue, P.lightCyan, aAllP, {
+    dir: 'x',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.15,
+    main: true,
+  });
   ink(g, 'All-Prefill', (x0 + xRep) * 0.5, r1Y + 44, 24, aAllP, P.bg, 'center', 'anchor', 700);
   ink(g, 'KV Reprefill', (x0 + xRep) * 0.5, r1Y + 78, 20, aAllP * 0.9, P.bg);
   surround(g, [x0 - 6, r1Y - 6, xRep - x0 + 8, r1H + 12], P.gold, env * sAllP * 0.88, 1.5, false);
 
-  // Phase 2: Dynamic P/D Hot-Switch (xRep..xDyn) — crisp interleaved matte P / D bands
-  const dynSegs: readonly [number, number, string, string][] = [
-    [0.0, 0.24, P.green, 'D'],
-    [0.24, 0.44, P.cyan, 'P'],
-    [0.44, 0.72, P.green, 'D'],
-    [0.72, 0.86, P.cyan, 'P'],
-    [0.86, 1.0, P.green, 'D'],
+  // Phase 2: Dynamic P/D Hot-Switch (xRep..xDyn) — luminous interleaved jewel D / P bands
+  const dynSegs: readonly [number, number, readonly [string, string], string][] = [
+    [0.0, 0.24, JEWEL.teal, 'D'],
+    [0.24, 0.44, JEWEL.cyan, 'P'],
+    [0.44, 0.72, JEWEL.teal, 'D'],
+    [0.72, 0.86, JEWEL.cyan, 'P'],
+    [0.86, 1.0, JEWEL.teal, 'D'],
   ];
   const dynW = xDyn - xRep - 4;
-  for (const [u0, u1, colSeg, tag] of dynSegs) {
+  for (const [u0, u1, pairSeg, tag] of dynSegs) {
     const sx = xRep + dynW * u0;
     const sw = dynW * (u1 - u0);
-    matteBox(g, [sx, r1Y, sw, r1H], colSeg, aDyn, {fillA: 0.82, line: P.white, st: 1.2, main: true});
+    jewelBox(g, [sx, r1Y, sw, r1H], pairSeg[0], pairSeg[1], aDyn, {
+      dir: 'y',
+      fillA: 0.88,
+      line: P.white,
+      st: 1.1,
+      main: true,
+    });
     ink(g, tag, sx + sw * 0.5, r1Y + r1H * 0.52, 22, aDyn, P.bg, 'center', 'anchor', 700);
   }
   ink(g, 'Dynamic P/D Hot-Switch', (xRep + xDyn) * 0.5, r1Y - 22, 21, aDyn, P.lightCyan, 'center', 'anchor', 700);
@@ -644,20 +815,33 @@ export const iterationTimelineFig21: Draw = (g, b) => {
 
   // Early straggler routing on Fast MegaEngine lane during second half of Dynamic P/D.
   const earlyX0 = mix(xRep, xDyn, 0.36);
-  matteBox(g, [earlyX0, r2Y, xDyn - earlyX0 - 4, r2H], P.gold, Math.max(aDyn * 0.88, aSemi * 0.5), {
-    fillA: 0.78,
+  jewelBox(g, [earlyX0, r2Y, xDyn - earlyX0 - 4, r2H], P.gold, P.orange, Math.max(aDyn * 0.88, aSemi * 0.5), {
+    dir: 'x',
+    fillA: 0.84,
     line: P.white,
-    st: 1.2,
+    st: 1.1,
     main: true,
   });
   ink(g, 'Early Tail Routing', (earlyX0 + xDyn) * 0.5, r2Y + 48, 21, Math.max(aDyn, aSemi * 0.5), P.bg, 'center', 'anchor', 700);
 
   // Phase 3: Semi-Async Trainer (xDyn..xTrn) + Parallel Fast MegaEngine Direct KV Migration
-  matteBox(g, [xDyn, r1Y, xTrn - xDyn - 4, r1H], P.orange, aSemi, {fillA: 0.86, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [xDyn, r1Y, xTrn - xDyn - 4, r1H], P.coral, P.orange, aSemi, {
+    dir: 'x',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.15,
+    main: true,
+  });
   ink(g, 'Trainer (Semi-Async)', (xDyn + xTrn) * 0.5, r1Y + 44, 24, aSemi, P.bg, 'center', 'anchor', 700);
   ink(g, 'Gradient Update', (xDyn + xTrn) * 0.5, r1Y + 78, 20, aSemi * 0.92, P.bg);
 
-  matteBox(g, [xDyn, r2Y, xTrn - xDyn - 4, r2H], P.gold, aSemi, {fillA: 0.86, line: P.white, st: 1.35, main: true});
+  jewelBox(g, [xDyn, r2Y, xTrn - xDyn - 4, r2H], P.gold, P.orange, aSemi, {
+    dir: 'x',
+    fillA: 0.9,
+    line: P.white,
+    st: 1.2,
+    main: true,
+  });
   ink(g, 'Direct KV Migration', (xDyn + xTrn) * 0.5, r2Y + 34, 22, aSemi, P.bg, 'center', 'anchor', 700);
   ink(g, 'Zero Reprefill Straggler Finish', (xDyn + xTrn) * 0.5, r2Y + 66, 20, aSemi * 0.9, P.bg);
   surround(g, [xDyn - 5, r1Y - 6, xTrn - xDyn + 6, r2Y + r2H - r1Y + 12], P.gold, env * sSemi * 0.88, 1.5, false);
@@ -689,7 +873,13 @@ export const iterationTimelineFig21: Draw = (g, b) => {
   }
 
   // Phase 4: Weight Sync (xTrn..x1)
-  matteBox(g, [xTrn, r1Y, x1 - xTrn, r1H], P.purple, aWS, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [xTrn, r1Y, x1 - xTrn, r1H], P.purple, P.magenta, aWS, {
+    dir: 'y',
+    fillA: 0.86,
+    line: P.white,
+    st: 1.15,
+    main: true,
+  });
   ink(g, 'WS', (xTrn + x1) * 0.5, r1Y + 46, 25, aWS, P.white, 'center', 'anchor', 700);
   ink(g, '权重同步', (xTrn + x1) * 0.5, r1Y + 80, 20, aWS * 0.9, P.white);
 
@@ -705,33 +895,36 @@ export const iterationTimelineFig21: Draw = (g, b) => {
   const opdStart = mix(xRep, xDyn, 0.16);
 
   // OPD Parallel Expert Scoring (running concurrently with Dynamic P/D)
-  matteBox(g, [opdStart, r3Y, xDyn - opdStart - 4, r3H], P.magenta, aOpdRow, {
-    fillA: 0.82,
+  jewelBox(g, [opdStart, r3Y, xDyn - opdStart - 4, r3H], P.purple, P.magenta, aOpdRow, {
+    dir: 'x',
+    fillA: 0.86,
     line: P.white,
-    st: 1.25,
+    st: 1.15,
     main: true,
   });
   ink(g, 'OPD Expert Scoring (Parallel)', (opdStart + xDyn) * 0.5, r3Y + 44, 23, aOpdRow, P.white, 'center', 'anchor', 700);
   ink(g, '并行专家打分', (opdStart + xDyn) * 0.5, r3Y + 80, 20, aOpdRow * 0.9, P.white);
 
   // OPD Residual Straggler Decoding during Trainer phase
-  matteBox(g, [xDyn, r3Y, xTrn - xDyn - 4, r3H], P.pink, aOpdRow, {
-    fillA: 0.82,
+  jewelBox(g, [xDyn, r3Y, xTrn - xDyn - 4, r3H], P.pink, P.magenta, aOpdRow, {
+    dir: 'x',
+    fillA: 0.86,
     line: P.white,
-    st: 1.25,
+    st: 1.15,
     main: true,
   });
   ink(g, 'Residual Straggler Fast Lane', (xDyn + xTrn) * 0.5, r3Y + 44, 23, aOpdRow, P.bg, 'center', 'anchor', 700);
   ink(g, '专家节点兼任残余拖尾解码', (xDyn + xTrn) * 0.5, r3Y + 80, 20, aOpdRow * 0.9, P.bg);
 
   // Quiet OPD sync cap
-  matteBox(g, [xTrn, r3Y, x1 - xTrn, r3H], P.purple, aOpdRow * 0.72, {
-    fillA: 0.6,
+  jewelBox(g, [xTrn, r3Y, x1 - xTrn, r3H], P.purple, P.magenta, aOpdRow * 0.76, {
+    dir: 'y',
+    fillA: 0.68,
     line: P.white,
     st: 1.1,
     main: true,
   });
-  ink(g, 'Sync', (xTrn + x1) * 0.5, r3Y + 58, 22, aOpdRow * 0.85, P.white);
+  ink(g, 'Sync', (xTrn + x1) * 0.5, r3Y + 58, 22, aOpdRow * 0.88, P.white);
   surround(g, [opdStart - 6, r3Y - 6, x1 - opdStart + 12, r3H + 12], P.gold, env * sOpd * 0.88, 1.5, false);
 
   // ── Clean 3B1B Ruler Playhead (top ruler diamond + gutter ticks ONLY — NEVER slices text!) ──
@@ -744,8 +937,11 @@ export const iterationTimelineFig21: Draw = (g, b) => {
       [phX, 148],
       [phX - 8, 136],
     ],
-    {fill: P.gold, line: P.white, st: 1.0, a: env, fillAlpha: 1, main: false},
+    {fill: P.gold, fill2: P.orange, line: P.white, st: 1.0, a: env, fillAlpha: 1, main: false},
   );
+  // Restrained focal playhead beacon dot (Hero Dot #1, glow=6).
+  g.dot(phX, 136, 4.4, P.gold, env * 0.95, false, 6);
+  g.dot(phX, 136, 2.0, P.white, env * 0.95, false, 0);
   // Subtle gutter tick between Lane 1 (bottom 302) and Lane 2 (top 336).
   g.line([phX, 308, phX, 330], P.gold, 1.8, env * 0.68, false, false);
   // Subtle gutter tick on the OPD separator hairline (y = 536).

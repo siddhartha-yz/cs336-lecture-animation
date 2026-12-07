@@ -1,10 +1,10 @@
-// Act 2 · Scenes 10–12 (Pure 3Blue1Brown Aesthetic):
-// 10. Fig 16 Pareto Frontier — Warm #F2F1EC .paper() Card #1 (Sole paper card in Act 2)
-// 11. Multi-Harness Mixing, Verifiable Rewards, CUA Window & Partial Segments (Zero outer cards)
+// Act 2 · Scenes 10–12 (Refined 3Blue1Brown Cinema):
+// 10. Fig 16 Pareto Frontier — Warm #F2F1EC .paper() Card #1 (Crisp & Archival, Sole paper card in Act 2)
+// 11. Multi-Harness Mixing, Verifiable Rewards, CUA Window & Partial Segments (Jewel Gradients)
 // 12. Fig 17 Four-Domain ~400-Step RL Scaling & 28-Thread Causal Convergence (Zero "Act 3" text)
 import {
-  P, axes2D, bez, check, cite, clamp, cross, cycle, dimTo, fall, hPath, ink,
-  matteBox, mix, mono, pulseDot, ramp, surround, trace,
+  P, along, axes2D, bez, check, cite, clamp, cross, cycle, dimTo, fall, focalDot, gradBox, hPath,
+  ink, matteBox, mix, mono, pulseDot, ramp, surround, trace,
   type Draw, type Ink, type XY,
 } from './kit';
 
@@ -87,12 +87,13 @@ function drawPaperPlot(
   const lenXY = lenPts.map(mapPt);
   const jointXY = jointPts.map(mapPt);
 
-  // Subtle translucent emerald Pareto dominance wedge between curves
+  // Subtle translucent emerald->cyan Pareto dominance wedge between curves (archival, zero glow)
   if (gapOn > 0.01) {
     g.poly([...jointXY, ...[...lenXY].reverse()], {
       fill: P.green,
+      fill2: P.cyan,
       a: base * gapOn,
-      fillAlpha: 0.14,
+      fillAlpha: 0.15,
       st: 0,
       main: false,
     });
@@ -223,7 +224,7 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
     g.path(trace(path, hT), c, 2.0, a1 * 0.8, true);
     pulseDot(g, path, cycle(f, 76, idx * 0.25), c, a1, 4.8);
   });
-  g.dot(polX, polY, 40, P.cyan, a1 * 0.9, true);
+  g.dot(polX, polY, 40, P.cyan, a1 * 0.92, true, 5 * v1Active);
   g.dot(polX, polY, 34, P.bg, a1);
   ink(g, 'Policy', polX, polY, 21, a1, P.white, 'center', 'anchor', 700);
   ink(g, 'No Protocol Lock-In', polX, polY + 62, 20, a1 * 0.85, P.gloss);
@@ -255,20 +256,32 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   const speedFill = ramp(f, 1510, 62);
   ink(g, 'Kernel Gate', gx, 196, 20, a2 * Math.max(0.4, ramp(f, 1350, 36)), P.gold, 'left', 'anchor', 700);
 
-  // Gate 1: Correctness bar
+  // Gate 1: Correctness bar (jewel cyan -> green gradient)
   g.rect([gx, 222, 260, 34], P.axis, 1.4, a2, true);
   if (corrPass > 0.01) {
-    matteBox(g, [gx, 222, 260 * corrPass, 34], P.green, a2 * corrPass, {fillAlpha: 0.80, line: P.white, st: 1.1, main: true});
+    gradBox(g, [gx, 222, 260 * corrPass, 34], P.cyan, P.green, a2 * corrPass, {
+      dir: 'x',
+      fillAlpha: 0.88,
+      line: P.white,
+      st: 1.2,
+      main: true,
+    });
   }
   ink(g, '1. Correctness Pass', gx + 130, 239, 20, a2, P.white, 'center', 'anchor', 700);
 
   // Gate arrow down
   g.line([gx + 130, 262, gx + 130, 294], P.green, 2.2, a2 * Math.max(0.3, corrPass), true);
 
-  // Gate 2: Speedup bar unlocks only after correctness passes
+  // Gate 2: Speedup bar unlocks only after correctness passes (jewel blue -> lightCyan gradient)
   g.rect([gx, 302, 260, 34], P.axis, 1.4, a2, true);
   if (speedFill > 0.01) {
-    matteBox(g, [gx, 302, 260 * speedFill * 0.84, 34], P.cyan, a2 * speedFill, {fillAlpha: 0.84, line: P.white, st: 1.1, main: true});
+    gradBox(g, [gx, 302, 260 * speedFill * 0.84, 34], P.blue, P.lightCyan, a2 * speedFill, {
+      dir: 'x',
+      fillAlpha: 0.88,
+      line: P.white,
+      st: 1.2,
+      main: true,
+    });
   }
   ink(g, '2. Speedup Award', gx + 130, 319, 20, a2, P.white, 'center', 'anchor', 700);
   ink(g, '先过正确性再计加速', gx + 130, 360, 20, a2 * Math.max(0.35, corrPass), P.gloss);
@@ -282,12 +295,22 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
     const sx = fX0 + i * (fW + fGap);
     const recent = i >= 4;
     const frameA = recent ? a3 : a3 * mix(0.75, 0.22, winSlide);
-    matteBox(g, [sx, fY, fW, fH], recent ? P.cyan : P.axis, frameA, {
-      fillAlpha: recent ? 0.28 : 0.16,
-      line: recent ? P.cyan : P.axis,
-      st: recent ? 1.5 : 1.0,
-      main: true,
-    });
+    if (recent) {
+      gradBox(g, [sx, fY, fW, fH], P.lightCyan, P.blue, frameA, {
+        dir: 'y',
+        fillAlpha: 0.30,
+        line: P.cyan,
+        st: 1.4,
+        main: true,
+      });
+    } else {
+      matteBox(g, [sx, fY, fW, fH], P.axis, frameA, {
+        fillAlpha: 0.16,
+        line: P.axis,
+        st: 1.0,
+        main: true,
+      });
+    }
     // Minimal wireframe inside each screenshot tile
     g.line([sx + 10, fY + 24, sx + fW - 10, fY + 24], recent ? P.white : P.axis, 1.2, frameA * 0.7);
     g.line([sx + 10, fY + 48, sx + fW - 22, fY + 48], recent ? P.lightCyan : P.axis, 1.2, frameA * 0.6);
@@ -302,25 +325,31 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   // ── Vignette 4 (Bottom-Right): Partial Trajectory Segments -> Prompt Pool Loop ──
   ink(g, 'Partial Segments → Prompt Pool', 1020, 520, 23, a4, P.gold, 'left', 'anchor', 700);
   const poolX = 1094, poolY = 640;
-  matteBox(g, [poolX - 70, poolY - 46, 140, 92], P.gold, a4, {
-    fillAlpha: 0.18,
+  gradBox(g, [poolX - 70, poolY - 46, 140, 92], P.gold, P.orange, a4, {
+    dir: 'y',
+    fillAlpha: 0.22,
     line: P.gold,
-    st: 1.6,
+    st: 1.5,
     main: true,
   });
   ink(g, 'Prompt', poolX, poolY - 12, 21, a4, P.gold, 'center', 'anchor', 700);
   ink(g, 'Pool', poolX, poolY + 16, 21, a4, P.white, 'center', 'anchor', 700);
 
-  // Arrow from Prompt Pool into 3 crisp matte trajectory segments
+  // Arrow from Prompt Pool into 3 jewel-gradient trajectory segments
   g.line([poolX + 74, poolY, 1218, poolY], P.cyan, 2.0, a4, true);
 
-  const segColors: readonly Ink[] = [P.cyan, P.blue, P.green];
+  const segPairs: readonly (readonly [Ink, Ink])[] = [
+    [P.blue, P.lightCyan],
+    [P.blue, P.green],
+    [P.cyan, P.green],
+  ];
   const segX0 = 1228, segW = 148, segGap = 24, segH = 68;
   for (let i = 0; i < 3; i++) {
     const sx = segX0 + i * (segW + segGap);
     const sPop = Math.max(0.35, ramp(f, 2210 + i * 36, 36));
-    matteBox(g, [sx, poolY - segH * 0.5, segW, segH], segColors[i], a4 * sPop, {
-      fillAlpha: 0.78,
+    gradBox(g, [sx, poolY - segH * 0.5, segW, segH], segPairs[i][0], segPairs[i][1], a4 * sPop, {
+      dir: 'x',
+      fillAlpha: 0.88,
       line: P.white,
       st: 1.2,
       main: true,
@@ -331,7 +360,7 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
     }
   }
 
-  // Graceful curved feedback loop carrying intermediate state back to Prompt Pool
+  // Graceful curved feedback loop carrying intermediate state back to Prompt Pool (focal bead glow = 6)
   const loopT = Math.max(0.35, ramp(f, 2340, 56)); // save intermediate states back@2346..2466
   const p0: XY = [segX0 + segW + segGap * 0.5, poolY + segH * 0.5 + 8];
   const c1: XY = [segX0 + segW, poolY + 136];
@@ -340,7 +369,12 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   const loopPts: XY[] = Array.from({length: 33}, (_, i) => bez(p0, c1, c2, p1, i / 32));
   g.path(trace(loopPts, loopT), P.gold, 2.4, a4 * loopT, true);
   if (loopT > 0.75) {
-    pulseDot(g, loopPts, cycle(f, 78, 0), P.gold, a4, 5.2);
+    const uLoop = cycle(f, 78, 0);
+    const env = clamp(uLoop / 0.08) * clamp((1 - uLoop) / 0.08) * a4;
+    if (env > 0.01) {
+      const [lx, ly] = along(loopPts, uLoop);
+      focalDot(g, lx, ly, 5.5, P.gold, env, {glow: 6, main: false});
+    }
   }
   ink(g, 'Intermediate State Saved Back', (p0[0] + p1[0]) * 0.5 + 32, poolY + 138, 20, a4 * loopT, P.gold, 'center', 'anchor', 700);
 };
@@ -432,8 +466,17 @@ export const fourDomainRlScalingFig17: Draw = (g, b) => {
       mono(g, '200', ox + PW * 0.5, oy + 22, 20, a * 0.7, P.gloss);
       mono(g, '~400', ox + PW, oy + 22, 20, a * 0.7, P.gloss);
 
-      // Subtle vertical dashed line at step 200 where joint efficiency penalty enters
+      // Subtle vertical dashed line + translucent cyan->blue gradient wash where joint penalty enters
       const midX = ox + PW * 0.5;
+      if (splitMark > 0.01) {
+        gradBox(g, [midX, oy - PH, PW * 0.5, PH], P.cyan, P.blue, a * splitMark, {
+          dir: 'y',
+          fillAlpha: 0.09,
+          line: undefined,
+          st: 0,
+          main: false,
+        });
+      }
       g.line([midX, oy, midX, oy - PH], P.gold, 1.3, a * Math.max(0.22, splitMark) * 0.7, false, false, true);
       if (idx < 2 && splitMark > 0.05) {
         ink(g, 'Joint Penalty On', midX + 10, oy - PH + 16, 20, a * splitMark * 0.85, P.gold, 'left');
@@ -453,13 +496,25 @@ export const fourDomainRlScalingFig17: Draw = (g, b) => {
         g.dot(lx, ly, 5, P.coral, a);
       }
 
-      // Solid emerald Score climbing steadily to peak
+      // Solid emerald Score climbing steadily to peak + jewel green->cyan under-curve wash
       const sTr = trace(sPts, curveT);
       if (sTr.length >= 2) {
-        g.path(sTr, P.green, 3.4, a, true, false);
         const [sx, sy] = sTr[sTr.length - 1];
-        g.dot(sx, sy, 6, P.green, a, true);
-        g.dot(sx, sy, 2.6, P.white, a);
+        g.poly([[ox, oy], ...sTr, [sx, oy]], {
+          fill: P.green,
+          fill2: P.cyan,
+          a,
+          fillAlpha: 0.11,
+          st: 0,
+          main: false,
+        });
+        g.path(sTr, P.green, 3.4, a, true, false);
+        if (idx === 0 || idx === 3) {
+          focalDot(g, sx, sy, 6.2, P.green, a, {glow: 6, main: true});
+        } else {
+          g.dot(sx, sy, 6, P.green, a, true);
+          g.dot(sx, sy, 2.6, P.white, a);
+        }
       }
     });
 
@@ -499,11 +554,11 @@ export const fourDomainRlScalingFig17: Draw = (g, b) => {
       }
     });
 
-    // Unified center point emerging cleanly as all 28 threads meet
+    // Unified center point emerging cleanly as all 28 threads meet (restrained focal glow = 7 on core bead)
     const coreR = mix(18, 48, pullT);
     g.dot(cx, cy, coreR, P.white, convA * mix(0.45, 0.95, pullT), true);
     g.dot(cx, cy, coreR - 4, P.bg, convA);
-    g.dot(cx, cy, mix(6, 16, pullT), P.cyan, convA);
+    focalDot(g, cx, cy, mix(6, 16, pullT), P.cyan, convA, {glow: 7 * pullT, main: false, core: true});
 
     ink(g, '28 Specialists → 1 Unified Model', cx, 118, 28, convA * ramp(f, 1980, 48), P.white, 'center', 'anchor', 700);
     ink(g, '28 位领域专家归一融合', cx, 814, 22, convA * ramp(f, 2040, 48) * 0.9, P.gold);

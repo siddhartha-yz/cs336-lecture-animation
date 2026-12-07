@@ -1,5 +1,5 @@
 // Act 5 · Scenes 4–6: DSpark Drift Question (Fig 27), RAR Entropy Spectrum + Reveal (Fig 27), Shared Vision Encoder (EPD).
-// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes.
+// Refined 3Blue1Brown Cinema: smooth adjacent-hue gradients, crisp borders, restrained focal hero dot glow (glow=0 on rect/text).
 import {
   Clock,
   P,
@@ -116,7 +116,7 @@ export function dsparkDraftDriftQuestion(g: Stage, b: Clock) {
   if (frozenPart.length >= 2) {
     g.path(frozenPart, P.coral, 3.6, a, true);
     const tip = frozenPart[frozenPart.length - 1];
-    g.dot(tip[0], tip[1], 5.5, P.coral, a);
+    g.dot(tip[0], tip[1], 5.8, P.coral, a, false, 6);
     g.dot(tip[0], tip[1], 2.2, P.white, a);
   }
   // Start dot at (0, 4.42)
@@ -141,7 +141,8 @@ export function dsparkDraftDriftQuestion(g: Stage, b: Clock) {
   if (unifPart.length >= 2) {
     g.path(unifPart, P.purple, 3.2, a, true, true);
     const tip = unifPart[unifPart.length - 1];
-    g.dot(tip[0], tip[1], 5.2, P.purple, a);
+    g.dot(tip[0], tip[1], 5.4, P.purple, a, false, 6);
+    g.dot(tip[0], tip[1], 2.0, P.white, a);
   }
   const unifEndA = a * ramp(f, 1450, 35);
   if (unifEndA > 0.004) {
@@ -237,11 +238,24 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
     const bh = (tk.bits / 8) * eH * grow;
     const by = eyBot - bh;
 
-    // Matte entropy bar (high-entropy spikes smoothly morph cyan -> coral)
+    // Jewel gradient entropy bar (high-entropy spikes smoothly morph blue->lightCyan to coral->orange)
     if (tk.hard && rejMorph > 0.005) {
-      matteMorph(g, [cx - barW / 2, by, barW, bh], P.cyan, P.coral, rejMorph, barAlpha, {fillA: 0.86, st: 1.05, main: true});
+      matteMorph(g, [cx - barW / 2, by, barW, bh], P.blue, P.coral, rejMorph, barAlpha, {
+        fill2_0: P.lightCyan,
+        fill2_1: P.orange,
+        dir: 'y',
+        fillA: 0.90,
+        st: 1.15,
+        main: true,
+      });
     } else {
-      matteRect(g, [cx - barW / 2, by, barW, bh], P.cyan, barAlpha, {fillA: 0.84, st: 1.05, main: true});
+      matteRect(g, [cx - barW / 2, by, barW, bh], P.blue, barAlpha, {
+        fill2: P.lightCyan,
+        dir: 'y',
+        fillA: 0.88,
+        st: 1.1,
+        main: true,
+      });
     }
 
     // Crisp matte white-bordered token tile below bar (like I N F O R M A T in p1_10.png!)
@@ -318,8 +332,10 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
   // Target emerald [4.4, 4.6] band
   const bandA = a * span(f, 1480, 1580);
   if (bandA > 0.004) {
-    matteRect(g, [rx0 + 1, rToY(4.6), rx1 - rx0 - 2, rToY(4.4) - rToY(4.6)], P.green, bandA, {
-      fillA: 0.14,
+    matteRect(g, [rx0 + 1, rToY(4.6), rx1 - rx0 - 2, rToY(4.4) - rToY(4.6)], P.cyan, bandA, {
+      fill2: P.green,
+      dir: 'y',
+      fillA: 0.16,
       line: undefined,
       main: false,
     });
@@ -340,8 +356,8 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
     if (rarPart.length >= 2) {
       g.path(rarPart, P.green, 3.8, a, true);
       const tip = rarPart[rarPart.length - 1];
-      g.dot(tip[0], tip[1], 6, P.green, a);
-      g.dot(tip[0], tip[1], 2.4, P.white, a);
+      g.dot(tip[0], tip[1], 6.4, P.green, a, false, 7);
+      g.dot(tip[0], tip[1], 2.5, P.white, a);
     }
     const rarEndA = a * span(f, 1740, 1850);
     if (rarEndA > 0.004) {
@@ -425,7 +441,14 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
 
   // ── Column 2: Single Dedicated EPD Frozen ViT (x: 435..650, y: 365..517) ──
   const vitShow = mix(0.28, 1, vitIn);
-  matteRect(g, [vitX, vitY, vitW, vitH], P.cyan, a * scrIn * vitShow, {fillA: 0.82, line: P.white, st: 1.4, main: true});
+  matteRect(g, [vitX, vitY, vitW, vitH], P.blue, a * scrIn * vitShow, {
+    fill2: P.lightCyan,
+    dir: 'y',
+    fillA: 0.90,
+    line: P.white,
+    st: 1.35,
+    main: true,
+  });
   ink(g, 'EPD ViT', vitX + vitW / 2, vitY + 46, 26, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
   ink(g, 'Frozen · Encode 1×', vitX + vitW / 2, vitY + 84, 20, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
   ink(g, '按位对齐预处理', vitX + vitW / 2, vitY + 118, 20, a * scrIn * vitShow, P.bg);
@@ -439,9 +462,9 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
   const cacheVis = mix(0.24, 1, cacheIn);
   const vitToCache = hPath([vitX + vitW, vitY + vitH / 2], [cX, cY + cH / 2], 20);
   g.path(vitToCache, P.gold, 2.0, a * cacheVis * 0.78);
-  matteStream(g, f, 1210, vitToCache, 74, 2, P.gold, a * cacheIn, 5.0);
+  matteStream(g, f, 1210, vitToCache, 74, 1, P.gold, a * cacheIn, 5.4, 6);
 
-  // Outer thin frame of cache pool + 6 crisp matte cached embedding slots
+  // Outer thin frame of cache pool + 6 crisp gradient cached embedding slots
   g.rect([cX, cY, cW, cH], P.gold, 1.5, a * scrIn * cacheVis, true);
   ink(g, 'Embedding Cache', cX + cW / 2, cY - 24, 23, a * scrIn * cacheVis, P.gold, 'center', 'anchor', 700);
   ink(g, '全局视觉特征池', cX + cW / 2, cY + cH + 26, 20, a * scrIn * cacheVis, P.gloss);
@@ -449,7 +472,9 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
     const sy = cY + 14 + s * 35;
     const slotFill = ramp(f, 1220 + s * 28, 26);
     matteRect(g, [cX + 14, sy, cW - 28, 26], P.gold, a * scrIn * cacheVis * mix(0.2, 0.95, slotFill), {
-      fillA: 0.78,
+      fill2: P.orange,
+      dir: 'x',
+      fillA: 0.88,
       line: P.white,
       st: 1.0,
       main: false,
@@ -470,16 +495,30 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
   const pToTr = hPath([cX + cW, cY + cH * 0.65], [dX, trY + trH / 2], 24);
   g.path(pToPre, P.green, 2.0, a * downVis * 0.82);
   g.path(pToTr, P.blue, 2.0, a * downVis * 0.82);
-  matteStream(g, f, 1465, pToPre, 78, 2, P.green, a * downIn, 5.0);
-  matteStream(g, f, 1530, pToTr, 78, 2, P.blue, a * downIn, 5.0);
+  matteStream(g, f, 1465, pToPre, 78, 1, P.green, a * downIn, 5.4, 6);
+  matteStream(g, f, 1530, pToTr, 78, 2, P.blue, a * downIn, 4.8);
 
   // Upper consumer: Multi-Turn Prefill
-  matteRect(g, [dX, preY, dW, preH], P.green, a * scrIn * downVis, {fillA: 0.82, line: P.white, st: 1.35, main: true});
+  matteRect(g, [dX, preY, dW, preH], P.cyan, a * scrIn * downVis, {
+    fill2: P.green,
+    dir: 'x',
+    fillA: 0.90,
+    line: P.white,
+    st: 1.35,
+    main: true,
+  });
   ink(g, 'Multi-Turn Prefill', dX + dW / 2, preY + 42, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
   ink(g, '零重复视觉编码', dX + dW / 2, preY + 82, 20, a * scrIn * downVis, P.bg);
 
   // Lower consumer: RL Trainer (with HBM freed dashed cutout!)
-  matteRect(g, [dX, trY, dW, trH], P.blue, a * scrIn * downVis, {fillA: 0.82, line: P.white, st: 1.35, main: true});
+  matteRect(g, [dX, trY, dW, trH], P.blue, a * scrIn * downVis, {
+    fill2: P.lightCyan,
+    dir: 'x',
+    fillA: 0.90,
+    line: P.white,
+    st: 1.35,
+    main: true,
+  });
   ink(g, 'RL Trainer', dX + dW / 2, trY + 38, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
   ink(g, '复用特征 · 释放 HBM', dX + dW / 2, trY + 74, 20, a * scrIn * downVis, P.bg);
   if (hbmFree > 0.004) {
@@ -508,7 +547,14 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
     const gyBot = 595;
     const gBarH = 265 * gainIn;
     g.line([gx - 28, gyBot, gx + 108, gyBot], P.white, 1.4, a * gainIn * 0.8);
-    matteRect(g, [gx + 10, gyBot - gBarH, 62, gBarH], P.green, a * gainIn, {fillA: 0.86, line: P.white, st: 1.3, main: true});
+    matteRect(g, [gx + 10, gyBot - gBarH, 62, gBarH], P.blue, a * gainIn, {
+      fill2: P.green,
+      dir: 'y',
+      fillA: 0.92,
+      line: P.white,
+      st: 1.3,
+      main: true,
+    });
     ink(g, '+4.6%', gx + 41, gyBot - gBarH - 34, 42, a * gainIn, P.green, 'center', 'number', 700);
     ink(g, 'Multimodal RL', gx + 41, gyBot + 26, 21, a * gainIn, P.white, 'center', 'anchor', 700);
     ink(g, '多模态吞吐增益', gx + 41, gyBot + 54, 20, a * gainIn, P.gloss);

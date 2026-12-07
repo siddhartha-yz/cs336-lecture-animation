@@ -1,6 +1,6 @@
 // Act 5 · Scenes 9–12: AFlow Zero-Intrusion Gateway, AFlow 3-Tier 3D Architecture, Forge+AFlow Ring Recap, Infra-to-Benchmarks Bridge.
-// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes, zero "Act N" meta-text.
-import {drawCurve3D, drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
+// Refined 3Blue1Brown Cinema: smooth adjacent-hue gradients, 3D dual-tone facets, restrained focal hero dot glow (glow=0 on rect/text).
+import {drawCurve3D, drawGrid3D, drawSurface3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
   P,
@@ -8,8 +8,10 @@ import {
   arc,
   clamp,
   col,
+  cycle,
   dimTo,
   down,
+  gradPair,
   hPath,
   ink,
   matteRect,
@@ -76,16 +78,19 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
     const ha = a * leftIn * enter;
     if (ha <= 0.004) return;
     const hy = hYs[i];
-    // Clean dark matte box with crisp colored outline (literally a "black box"!)
-    matteRect(g, [hX, hy, hW, hH], P.bg, ha, {fillA: 0.9, line: colH, st: 1.6, main: true});
+    const [hc1, hc2] = colH === P.lightCyan ? [P.blue, P.green] : gradPair(colH);
+    // Crisp dark backing + subtle jewel adjacent-hue gradient wash + 1.4px bright border (razor-sharp white text!)
+    matteRect(g, [hX, hy, hW, hH], P.bg, ha, {fillA: 0.94, line: undefined, st: 0, main: false});
+    matteRect(g, [hX, hy, hW, hH], hc1, ha, {fill2: hc2, fillA: 0.28, line: colH, st: 1.4, main: true});
     ink(g, name, hX + hW / 2, hy + hH / 2, 24, ha, P.white, 'center', 'anchor', 700);
 
     // Clean horizontal stream crossing right through the gateway boundary
     const cy = hy + hH / 2;
     const crossPath = hPath([hX + hW, cy], [gwX, cy], 16);
     g.path(crossPath, colH, 1.8, ha * 0.72);
-    matteStream(g, f, 300 + i * 30, crossPath, 88, 2, colH, ha * 0.9, 4.8);
-    // Crisp matte binding dot right on the boundary line
+    // Restrained focal hero glow ONLY on primary lead harness stream (i === 0, count = 1)
+    matteStream(g, f, 300 + i * 30, crossPath, 88, i === 0 ? 1 : 2, colH, ha * 0.92, i === 0 ? 5.2 : 4.6, i === 0 ? 6 : 0);
+    // Crisp binding dot right on the boundary line
     g.dot(gwX, cy, 5.5, P.gold, ha * gwVis);
   });
 
@@ -158,7 +163,7 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
 
     g.path(fanPath, tr.color, 2.0, Math.max(rightStandby * 0.45, activeAlpha * 0.85), false, !!tr.hollow);
     if (trEnter > 0.1) {
-      matteStream(g, f, tr.enterF + 20, fanPath, 76, 2, tr.color, activeAlpha, 4.8);
+      matteStream(g, f, tr.enterF + 20, fanPath, 76, idx === 0 ? 1 : 2, tr.color, activeAlpha, idx === 0 ? 5.4 : 4.8, idx === 0 ? 6 : 0);
     }
 
     // Track header & LaTeX mask readout
@@ -169,19 +174,22 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
       align: 'right',
     });
 
-    // 8 crisp matte token slots along each track (pure visual encoding: solid=1, hollow dashed=0, zero micro-text clutter)
+    // 8 crisp gradient token slots along each track (solid jewel gradient=1, hollow dashed=0)
     const nSlots = 8;
     const sw = (tW - (nSlots - 1) * 10) / nSlots;
+    const [tc1, tc2] = gradPair(tr.color);
     for (let s = 0; s < nSlots; s++) {
       const sx = tX + s * (sw + 10);
       const isMasked = tr.hollow || (idx === 1 && s >= 5);
       if (isMasked) {
         g.rect([sx, tr.y, sw, tH], tr.color, 1.3, Math.max(rightStandby * 0.4, activeAlpha * 0.68), true, true);
       } else {
-        matteRect(g, [sx, tr.y, sw, tH], tr.color, Math.max(rightStandby * 0.35, activeAlpha), {
-          fillA: 0.82,
+        matteRect(g, [sx, tr.y, sw, tH], tc1, Math.max(rightStandby * 0.35, activeAlpha), {
+          fill2: tc2,
+          dir: 'y',
+          fillA: 0.90,
           line: P.white,
-          st: 1.05,
+          st: 1.1,
           main: true,
         });
       }
@@ -218,7 +226,7 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
     {a},
   );
 
-  // Clean matte 3D perspective camera (cinema3d.ts, glow = 0 ALWAYS!)
+  // Enriched Cinema 3D perspective stage (cinema3d.ts dual-tone gradient facets + focal packet dot)
   const cam = makeCam3D({
     yaw: -0.58 + 0.04 * Math.sin(f / 320),
     pitch: 0.42,
@@ -228,33 +236,45 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
     scale: 910,
   });
 
-  const drawPlane = (z: number, color: Ink, pa: number, gridA: number) => {
-    const corners: Vec3[] = [
-      [-1.85, -1.35, z],
-      [1.85, -1.35, z],
-      [1.85, 1.35, z],
-      [-1.85, 1.35, z],
-    ];
-    const pts = corners.map(c => cam.project(c)).filter(p => p.visible).map(p => [p.x, p.y] as XY);
-    if (pts.length === 4) {
-      g.poly(pts, {fill: color, fillAlpha: 0.16, line: color, st: 1.8, a: pa, main: true});
-    }
+  const drawPlane = (z: number, c1: Ink, c2: Ink, wireCol: Ink, pa: number, gridA: number) => {
+    if (pa <= 0.004) return;
+    // Painter-sorted dual-tone gradient 3D facet mesh (fill -> fill2 with subtle Lambert shading)
+    drawSurface3D(
+      g,
+      cam,
+      (u: number, v: number): Vec3 => [u, v, z],
+      [-1.85, 1.85],
+      [-1.35, 1.35],
+      {
+        nu: 6,
+        nv: 4,
+        color: c1,
+        color2: c2,
+        wireColor: wireCol,
+        wireSt: 0.8,
+        a: pa * 0.38,
+        shadeStrength: 0.34,
+        yMaxScreen: 860,
+        main: true,
+      },
+    );
     drawGrid3D(g, cam, {
       xRange: [-1.85, 1.85],
       yRange: [-1.35, 1.35],
       z,
       stepX: 0.925,
       stepY: 0.675,
-      color,
-      borderColor: color,
-      a: pa * gridA,
-      borderAlpha: pa * 0.92,
-      st: 1.0,
+      color: wireCol,
+      borderColor: wireCol,
+      a: pa * gridA * 0.6,
+      borderAlpha: pa * 0.95,
+      st: 1.05,
       main: true,
     });
   };
 
-  const drawPad3D = (x0: number, x1: number, y0: number, y1: number, z: number, color: Ink, pa: number) => {
+  const drawPad3D = (x0: number, x1: number, y0: number, y1: number, z: number, c1: Ink, c2: Ink, pa: number) => {
+    if (pa <= 0.004) return;
     const cs: Vec3[] = [
       [x0, y0, z],
       [x1, y0, z],
@@ -263,18 +283,18 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
     ];
     const pts = cs.map(c => cam.project(c)).filter(p => p.visible).map(p => [p.x, p.y] as XY);
     if (pts.length === 4) {
-      g.poly(pts, {fill: color, fillAlpha: 0.72, line: P.white, st: 1.1, a: pa, main: false});
+      g.poly(pts, {fill: c1, fill2: c2, fillAlpha: 0.86, line: P.white, st: 1.2, a: pa, main: false});
     }
   };
 
   // Painter order: Bottom (z = -0.95) -> Middle (z = 0.0) -> Top (z = +0.95)
   // ── Tier 1 (Bottom): Task Representation ──
   const z1 = -0.95;
-  drawPlane(z1, P.blue, t1A, 0.28);
-  // 3 matte schema tiles on Tier 1 plane: AFlow, Harbor, Uni-Agent
-  drawPad3D(-1.3, -0.55, -0.55, 0.55, z1 + 0.02, P.cyan, t1A * ramp(f, 520, 32));
-  drawPad3D(-0.38, 0.38, -0.55, 0.55, z1 + 0.02, P.blue, t1A * ramp(f, 565, 32));
-  drawPad3D(0.55, 1.3, -0.55, 0.55, z1 + 0.02, P.lightCyan, t1A * ramp(f, 600, 32));
+  drawPlane(z1, P.blue, P.lightCyan, P.cyan, t1A, 0.28);
+  // 3 vibrant dual-tone schema tiles on Tier 1 plane: AFlow, Harbor, Uni-Agent
+  drawPad3D(-1.3, -0.55, -0.55, 0.55, z1 + 0.02, P.cyan, P.lightCyan, t1A * ramp(f, 520, 32));
+  drawPad3D(-0.38, 0.38, -0.55, 0.55, z1 + 0.02, P.blue, P.lightCyan, t1A * ramp(f, 565, 32));
+  drawPad3D(0.55, 1.3, -0.55, 0.55, z1 + 0.02, P.blue, P.green, t1A * ramp(f, 600, 32));
 
   // Vertical crisp 3D flow arrows Tier 1 -> Tier 2
   const flow12A = a * ramp(f, 680, 38) * dimTo(Math.max(t1Spot, t2Spot), 0.32);
@@ -292,11 +312,11 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
 
   // ── Tier 2 (Middle): Agent & Service Abstraction ──
   const z2 = 0.0;
-  drawPlane(z2, P.gold, t2A, 0.28);
+  drawPlane(z2, P.gold, P.orange, P.gold, t2A, 0.28);
   // Left zone on Tier 2: Agent primitive (White-Box + 4 external harnesses)
-  drawPad3D(-1.35, -0.12, -0.82, 0.82, z2 + 0.02, P.gold, t2A * ramp(f, 860, 32));
+  drawPad3D(-1.35, -0.12, -0.82, 0.82, z2 + 0.02, P.gold, P.orange, t2A * ramp(f, 860, 32));
   // Right zone on Tier 2: Service primitive (Sandboxes, Redis, Composite Rewards)
-  drawPad3D(0.12, 1.35, -0.82, 0.82, z2 + 0.02, P.orange, t2A * ramp(f, 1365, 32));
+  drawPad3D(0.12, 1.35, -0.82, 0.82, z2 + 0.02, P.coral, P.orange, t2A * ramp(f, 1365, 32));
 
   // Vertical crisp 3D flow arrows Tier 2 -> Tier 3
   const flow23A = a * ramp(f, 1680, 38) * dimTo(Math.max(t2Spot, t3Spot), 0.32);
@@ -313,8 +333,8 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
 
   // ── Tier 3 (Top): Stateful Runtime ──
   const z3 = 0.95;
-  drawPlane(z3, P.green, t3A, 0.28);
-  // Projected matte session cluster & collaborative multi-worker edges on Tier 3 plane
+  drawPlane(z3, P.cyan, P.green, P.green, t3A, 0.28);
+  // Projected session cluster & collaborative multi-worker edges on Tier 3 plane
   const sessNodes: readonly Vec3[] = [
     [-1.0, -0.55, z3 + 0.03],
     [-0.25, -0.65, z3 + 0.03],
@@ -340,6 +360,26 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
     if (pr.visible) {
       g.dot(pr.x, pr.y, 7.5, P.green, topoA);
       g.dot(pr.x, pr.y, 2.8, P.white, topoA);
+    }
+  }
+
+  // Focal moving 3D packet dot (glow = 6) ascending cleanly across Tier 1 -> Tier 2 -> Tier 3
+  const pktA = a * ramp(f, 680, 36);
+  if (pktA > 0.004) {
+    const u = cycle(f - 680, 148);
+    const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * pktA;
+    const pkt3: Vec3 = [0, 0, mix(z1 + 0.04, z3 + 0.04, u)];
+    const pr = cam.project(pkt3);
+    if (pr.visible && env > 0.004) {
+      g.dot(pr.x, pr.y, 6.4, P.gold, env, false, 6);
+      g.dot(pr.x, pr.y, 2.4, P.white, env);
+    }
+  }
+  // Second focal moving dot (glow = 6) orbiting the Tier 3 multi-worker topology once active
+  if (topoA > 0.08 && f >= 1840) {
+    const topoPts = [0, 1, 4, 5].map(idx => cam.project(sessNodes[idx])).filter(p => p.visible).map(p => [p.x, p.y] as XY);
+    if (topoPts.length >= 2) {
+      matteStream(g, f, 1840, topoPts, 96, 1, P.green, topoA, 5.6, 6);
     }
   }
 
@@ -425,12 +465,13 @@ export function forgeFullStackRecap(g: Stage, b: Clock) {
     return [cx + rx * Math.cos(q), cy + ry * Math.sin(q)];
   });
   g.path(orbitPts, P.axis, 1.2, a * ringIn * 0.36, true);
-  // Subtle orbiting matte pulse circulating around the full-stack ring
-  matteStream(g, f, 260, orbitPts, 240, 2, P.gold, a * ringIn * 0.78, 4.8);
+  // Restrained focal orbiting golden dot (glow = 6) circulating around the full-stack ring
+  matteStream(g, f, 260, orbitPts, 240, 1, P.gold, a * ringIn * 0.9, 5.4, 6);
 
-  // Central Matte Hub: Forge + AFlow (zero glow, crisp gold border on pure black)
+  // Central Hub: Forge + AFlow (deep black base + subtle warm gold->orange jewel sheen + crisp gold rim)
   const hubPts = arc(cx, cy, 98, 0, Math.PI * 2, 60);
-  g.poly(hubPts, {fill: P.bg, fillAlpha: 1, line: P.gold, st: 2.0, a: a * ringIn, main: true});
+  g.poly(hubPts, {fill: P.bg, fillAlpha: 1, line: undefined, st: 0, a: a * ringIn, main: false});
+  g.poly(hubPts, {fill: P.gold, fill2: P.orange, fillAlpha: 0.14, line: P.gold, st: 2.0, a: a * ringIn, main: true});
   const innerHub = arc(cx, cy, 86, 0, Math.PI * 2, 48);
   g.path(innerHub, P.axis, 1.0, a * ringIn * 0.45);
   ink(g, 'Forge + AFlow', cx, cy - 16, 26, a * ringIn, P.gold, 'center', 'anchor', 700);
@@ -477,16 +518,19 @@ export function forgeFullStackRecap(g: Stage, b: Clock) {
     // Crisp radial spoke connecting central hub to satellite node
     g.line([hx, hy, nx, ny], sp.color, mix(1.3, 2.4, active), sa * mix(0.55, 0.95, active));
     if (active > 0.25) {
-      matteStream(g, f, sp.s0, [[hx, hy], [nx, ny]], 54, 1, sp.color, sa * active, 4.6);
+      const isHeroSpoke = finale < 0.05;
+      matteStream(g, f, sp.s0, [[hx, hy], [nx, ny]], 54, 1, sp.color, sa * active, 4.8, isHeroSpoke ? 6 : 0);
     }
 
-    // Crisp matte satellite node
+    // Jewel dual-tone gradient satellite node
     const nodeR = mix(20, 25, active);
+    const [nc1, nc2] = gradPair(sp.color);
     g.poly(arc(nx, ny, nodeR, 0, Math.PI * 2, 32), {
-      fill: sp.color,
-      fillAlpha: 0.86,
+      fill: nc1,
+      fill2: nc2,
+      fillAlpha: 0.90,
       line: P.white,
-      st: 1.4,
+      st: 1.35,
       a: sa,
       main: true,
     });
@@ -569,7 +613,15 @@ export function infraToBenchmarksBridge(g: Stage, b: Clock) {
     const sa = a * enter * mix(0.65, dimTo(active, 0.30), tourOn);
     if (sa <= 0.004) return;
 
-    matteRect(g, [sX, st.y, sW, sH], st.color, sa, {fillA: 0.82, line: P.white, st: 1.35, main: true});
+    const [sc1, sc2] = gradPair(st.color);
+    matteRect(g, [sX, st.y, sW, sH], sc1, sa, {
+      fill2: sc2,
+      dir: 'x',
+      fillA: 0.90,
+      line: P.white,
+      st: 1.3,
+      main: true,
+    });
     ink(g, st.name, sX + sW / 2, st.y + 27, 23, sa, P.bg, 'center', 'anchor', 700);
     ink(g, st.sub, sX + sW / 2, st.y + 56, 20, sa, P.bg);
 
@@ -579,15 +631,17 @@ export function infraToBenchmarksBridge(g: Stage, b: Clock) {
     const curve = hPath(p0, p1, 28);
     g.path(curve, st.color, mix(1.6, 2.6, active), sa * 0.88);
     if (active > 0.2) {
-      matteStream(g, f, st.s0, curve, 76, 2, st.color, sa * active, 5.0);
+      const heroGlow = convergeAll < 0.05 ? 6 : i === 3 ? 6 : 0;
+      matteStream(g, f, st.s0, curve, 76, heroGlow > 0 ? 1 : 2, st.color, sa * active, 5.2, heroGlow);
     }
   });
 
   // ── Center: Unified MiniMax-M4 Checkpoint Tile (x: 790..1080, y: 398..510) ──
   const ckptVis = mix(0.42, 1, ckptIn);
   const ckptA = a * ckptVis;
-  matteRect(g, [mX, mY, mW, mH], P.bg, ckptA, {fillA: 0.94, line: P.white, st: 2.0, main: true});
-  surroundRect(g, [mX + 6, mY + 6, mW - 12, mH - 12], P.gold, ckptA * 0.9, {st: 1.4});
+  matteRect(g, [mX, mY, mW, mH], P.bg, ckptA, {fillA: 0.94, line: undefined, st: 0, main: false});
+  matteRect(g, [mX, mY, mW, mH], P.gold, ckptA, {fill2: P.orange, fillA: 0.14, line: P.white, st: 1.8, main: true});
+  surroundRect(g, [mX + 6, mY + 6, mW - 12, mH - 12], P.gold, ckptA * 0.9, {st: 1.3});
   ink(g, 'MiniMax-M4', mX + mW / 2, mY + 42, 30, ckptA, P.white, 'center', 'anchor', 700);
   ink(g, 'Unified Checkpoint · 统一权重', mX + mW / 2, mY + 80, 20, ckptA, P.gold);
 
@@ -614,22 +668,25 @@ export function infraToBenchmarksBridge(g: Stage, b: Clock) {
     const fan = hPath([mX + mW, mY + mH / 2], [bX0 - 110, ry], 24);
     g.path(fan, colD, 1.4, benchVis * 0.62);
     if (benchIn > 0.15) {
-      matteStream(g, f, 1510 + row * 18, fan, 80, 1, colD, a * benchIn * 0.85, 4.4);
+      matteStream(g, f, 1510 + row * 18, fan, 80, 1, colD, a * benchIn * 0.88, row === 2 ? 5.2 : 4.4, row === 2 ? 6 : 0);
     }
 
     // Quiet domain label & horizontal rail
     ink(g, dom, bX0 - 20, ry, 21, benchVis, colD, 'right', 'anchor', 700);
     g.line([bX0, ry, bX1, ry], P.axis, 1.1, benchVis * 0.55, false, true);
 
-    // 6 crisp matte vertical benchmark tick marks along each domain rail (5 × 6 = 30!)
+    // 6 crisp jewel gradient vertical benchmark tick marks along each domain rail (5 × 6 = 30!)
+    const [dc1, dc2] = gradPair(colD);
     for (let k = 0; k < 6; k++) {
       const tx = mix(bX0 + 24, bX1 - 24, k / 5);
       const tickWave = ramp(f, 1505 + (row * 6 + k) * 9, 24);
       const tH = mix(10, 32, tickWave);
-      matteRect(g, [tx - 5, ry - tH / 2, 10, tH], colD, benchVis * mix(0.35, 1, tickWave), {
-        fillA: 0.86,
+      matteRect(g, [tx - 5, ry - tH / 2, 10, tH], dc1, benchVis * mix(0.35, 1, tickWave), {
+        fill2: dc2,
+        dir: 'y',
+        fillA: 0.92,
         line: P.white,
-        st: 0.9,
+        st: 1.0,
         main: true,
       });
     }

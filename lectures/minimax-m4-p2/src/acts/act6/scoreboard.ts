@@ -1,17 +1,26 @@
-// Scenes 1–2 · Pure 3B1B 30-Benchmark Proportional Strip & Warm .paper() Card #3 (Table 2 Panorama).
+// Scenes 1–2 · Refined 3B1B Cinema 30-Benchmark Proportional Strip & Clean Archival Warm .paper() Card #3 (Table 2).
 import {
-  P, braceH, checkMark, clamp, col, ink, lin, matteBar, mix, mono, ramp, surround, tex,
+  P, braceH, checkMark, clamp, col, gradBar, gradPair, ink, lin, mix, mono, ramp, surround, tex,
   type Draw, type Ink, type Stage,
 } from './kit';
 
 // ── Scene 1 · eval_setup_30_benchmarks (frames = 2667, stableFrames = [1239, 2267]) ──
-type DomainSpan = readonly [en: string, zh: string, count: number, color: Ink, startIdx: number, startF: number];
+type DomainSpan = readonly [
+  en: string,
+  zh: string,
+  count: number,
+  color: Ink,
+  topGrad: Ink,
+  botGrad: Ink,
+  startIdx: number,
+  startF: number,
+];
 const DOMAIN_SPANS: readonly DomainSpan[] = [
-  ['Coding', '代码', 11, P.cyan, 0, 264],
-  ['Research', '科研', 6, P.lightCyan, 11, 336],
-  ['Agent', '通用', 4, P.green, 17, 408],
-  ['Chip', '芯片', 2, P.purple, 21, 462],
-  ['Finance', '金融', 7, P.gold, 23, 510],
+  ['Coding', '代码', 11, P.cyan, P.lightCyan, P.blue, 0, 264],
+  ['Research', '科研', 6, P.lightCyan, P.lightCyan, P.cyan, 11, 336],
+  ['Agent', '通用', 4, P.green, P.green, P.blue, 17, 408],
+  ['Chip', '芯片', 2, P.purple, P.magenta, P.purple, 21, 462],
+  ['Finance', '金融', 7, P.gold, P.gold, P.orange, 23, 510],
 ];
 
 // The 3 human-vote blind arenas among the 30 benchmarks:
@@ -62,7 +71,7 @@ export const evalSetup: Draw = (g, b) => {
   // Spotlight dimming on the strip when lineup takes focus after f = 1320
   const stripDim = mix(1, 0.56, ramp(f, 1340, 40));
 
-  for (const [en, zh, count, color, startIdx, st] of DOMAIN_SPANS) {
+  for (const [en, zh, count, color, topGrad, botGrad, startIdx, st] of DOMAIN_SPANS) {
     const domA = Math.max(intro * 0.25, ramp(f, st, 32));
     for (let k = 0; k < count; k++) {
       const idx = startIdx + k;
@@ -70,8 +79,8 @@ export const evalSetup: Draw = (g, b) => {
       const cellT = ramp(f, st + k * 4, 22);
       const isArena = ARENA_INDICES.includes(idx);
       const cellA = Math.max(intro * 0.2, cellT) * (isArena ? mix(stripDim, 1, arenaA * (1 - ramp(f, 1340, 40))) : stripDim);
-      // Flat matte solid block with crisp 1.25px white divider stroke
-      g.data([bx, stripY, blockW, blockH], color, 0.88 * cellA);
+      // Luminous smooth adjacent-hue jewel block with crisp 1px bright border (glow = 0)
+      gradBar(g, bx, stripY, blockW, blockH, topGrad, botGrad, 0.9 * cellA, {dir: 'y', outline: P.white, st: 1, main: true});
 
       if (isArena && arenaA > 0.01) {
         const cx = bx + blockW * 0.5;
@@ -120,9 +129,9 @@ export const evalSetup: Draw = (g, b) => {
     const ry = 588 + i * 62;
     const lit = ramp(f, st, 28);
     const ma = Math.max(openStage * 0.55, lit) * openDim;
-    const swColor = hero ? P.gold : P.cyan;
-    // Crisp matte swatch square (main: true ensures stable vertical coverage on stableFrames)
-    matteBar(g, 244, ry - 9, 18, 18, swColor, ma, {main: true});
+    const [sc1, sc2] = hero ? [P.gold, P.orange] : [P.blue, P.lightCyan];
+    // Crisp jewel gradient swatch square (main: true ensures stable vertical coverage on stableFrames)
+    gradBar(g, 244, ry - 9, 18, 18, sc1, sc2, ma, {dir: 'x', outline: P.white, st: 1, main: true});
     ink(g, name, 284, ry, hero ? 27 : 24, ma, hero ? P.gold : P.white, 'left', 'anchor', hero ? 700 : 400);
     if (hero) {
       ink(g, '本报告模型', 876, ry, 20, ma, P.gold, 'right', 'gloss');
@@ -139,7 +148,8 @@ export const evalSetup: Draw = (g, b) => {
     const ry = 588 + i * 62;
     const lit = ramp(f, st, 28);
     const ma = Math.max(propStage * 0.55, lit);
-    matteBar(g, 1044, ry - 9, 18, 18, color, ma, {main: true});
+    const [pc1, pc2] = gradPair(color);
+    gradBar(g, 1044, ry - 9, 18, 18, pc1, pc2, ma, {dir: 'x', outline: P.white, st: 1, main: true});
     ink(g, name, 1084, ry, 24, ma, P.white, 'left', 'anchor', 400);
   });
 };

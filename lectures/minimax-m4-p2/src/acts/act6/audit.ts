@@ -1,6 +1,7 @@
-// Scenes 10–12 · Pure 3B1B Honest Audit Radar, Appendix B Minimalist Checklist, and Kinetic Unfolding Bridge.
+// Scenes 10–12 · Refined 3B1B Cinema Honest Audit Radar, Appendix B Checklist, and 3D Perspective Unfolding Bridge.
+import {drawGrid3D, drawSurface3D, makeCam3D} from '../../cinema3d';
 import {
-  P, checkMark, clamp, counted, cycle, hPath, ink, lin, matteBar, mattePulse, mix, mono,
+  P, checkMark, clamp, counted, cycle, gradBar, hPath, ink, lin, mattePulse, mix, mono,
   ramp, spotlight, surround, xAxisTicks,
   type Draw, type Ink, type XY,
 } from './kit';
@@ -82,34 +83,35 @@ export const candidAudit: Draw = (g, b) => {
     ink(g, lbl, lx + xPad, ly + yPad, 20, radA, isGap ? P.coral : P.white, align, 'anchor', isGap ? 700 : 400);
   });
 
-  // Proprietary Frontier Polygon (matte translucent purple)
+  // Proprietary Frontier Polygon (smooth adjacent-hue purple -> magenta translucent layer)
   if (propPolyT > 0.01) {
     const propPts: XY[] = RADAR_AXES.map(([, , pv], i) => {
       const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
       const r = R * pv * propPolyT;
       return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
     });
-    g.poly(propPts, {fill: P.purple, line: P.magenta, st: 2.2, a: 0.9 * propPolyT, fillAlpha: 0.16, main: false});
+    g.poly(propPts, {fill: P.purple, fill2: P.magenta, line: P.magenta, st: 2.2, a: 0.9 * propPolyT, fillAlpha: 0.18, main: false});
   }
 
-  // MiniMax-M4 Polygon (matte translucent green + gold border)
+  // MiniMax-M4 Polygon (smooth adjacent-hue green -> cyan luminous layer + gold border)
   if (m4PolyT > 0.01) {
     const m4Pts: XY[] = RADAR_AXES.map(([, mv], i) => {
       const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
       const r = R * mv * m4PolyT;
       return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
     });
-    g.poly(m4Pts, {fill: P.green, line: P.gold, st: 2.6, a: 0.95 * m4PolyT, fillAlpha: 0.24, main: false});
+    g.poly(m4Pts, {fill: P.green, fill2: P.cyan, line: P.gold, st: 2.6, a: 0.95 * m4PolyT, fillAlpha: 0.25, main: false});
     m4Pts.forEach(([px, py]) => g.dot(px, py, 4.8, P.gold, m4PolyT));
   }
 
-  // Crisp coral gap arrow directly along the Multi-File Coding spoke
+  // Crisp coral gap arrow directly along the Multi-File Coding spoke (1 focal hero dot glow = 6)
   if (gapHi > 0.01) {
     const ang = -Math.PI / 2 + (5 * Math.PI * 2) / 6;
     const pM4: XY = [cx + R * 0.56 * Math.cos(ang), cy + R * 0.56 * Math.sin(ang)];
     const pPr: XY = [cx + R * 0.96 * Math.cos(ang), cy + R * 0.96 * Math.sin(ang)];
     g.line([pM4[0], pM4[1], pPr[0], pPr[1]], P.coral, 3.8, gapHi, true);
-    g.dot(pM4[0], pM4[1], 6, P.coral, gapHi);
+    g.dot(pM4[0], pM4[1], 6.5, P.coral, gapHi, false, 6);
+    g.dot(pM4[0], pM4[1], 2.5, P.white, gapHi);
   }
 
   // Quiet vertical hairline separating radar and gap bars
@@ -136,12 +138,12 @@ export const candidAudit: Draw = (g, b) => {
   CODING_GAPS.forEach(([name, m4v, pv, st, en], i) => {
     const ry = 414 + i * 108;
     const t = ramp(f, st, 42);
-    const sp = spotlight(f, st - 16, en, {low: 0.36, pad: 24, restore: restoreAll});
+    const sp = spotlight(f, st - 16, en, {low: 0.24, pad: 24, restore: restoreAll});
     const a = Math.max(gapStageA * 0.28, t) * sp;
 
     ink(g, name, gx - 18, ry + 18, 21, a, P.white, 'right', 'anchor', 700);
 
-    // Proprietary frontier extent (translucent purple + crisp coral outline)
+    // Proprietary frontier extent (smooth purple -> magenta translucent layer + crisp coral outline)
     const pW = (pv / 100) * gw * t;
     const mW = (m4v / 100) * gw * t;
     if (pW > 1) {
@@ -152,11 +154,15 @@ export const candidAudit: Draw = (g, b) => {
           [gx + pW, ry + 36],
           [gx, ry + 36],
         ],
-        {fill: P.purple, line: P.coral, st: 1.5, a: a * t, fillAlpha: 0.28, main: true},
+        {fill: P.purple, fill2: P.magenta, line: P.coral, st: 1.4, a: a * t, fillAlpha: 0.28, main: true},
       );
     }
-    // M4 matte foreground bar
-    if (mW > 1) matteBar(g, gx, ry, mW, 36, P.cyan, a * t, {main: true});
+    // Luminous coral -> orange top cap ribbon highlighting the open gap span
+    if (pW - mW > 2) {
+      gradBar(g, gx + mW, ry, pW - mW, 5, P.coral, P.orange, 0.9 * a * t, {dir: 'x', st: 0, main: false});
+    }
+    // M4 luminous adjacent-hue foreground bar (blue -> lightCyan, crisp 1px white border, glow = 0)
+    if (mW > 1) gradBar(g, gx, ry, mW, 36, P.blue, P.lightCyan, a * t, {dir: 'x', outline: P.white, st: 1, main: true});
 
     // Crisp readout cleanly to the right
     mono(g, `${counted(m4v, t, 1)} vs ${counted(pv, t, 1)}`, gx + gw + 18, ry + 18, 22, a * t, P.coral, 'left', 700);
@@ -234,17 +240,21 @@ export const appendixBTransparency: Draw = (g, b) => {
   const spineBottom = y0 + rowStep * 3;
   g.line([spineX, y0, spineX, spineBottom], P.axis, 1.5, 0.4 * intro, false, true);
 
-  // Smooth continuous progress tracer along the spine
+  // Smooth continuous progress tracer along the spine + 1 focal moving hero head dot (glow = 6)
   const progT =
     (ramp(f, 210, 40) + ramp(f, 624, 40) + ramp(f, 960, 40) + ramp(f, 1380, 40)) / 4;
   const progY = mix(y0, spineBottom, clamp(progT));
-  if (progY > y0 + 2) g.line([spineX, y0, spineX, progY], P.gold, 2.5, 0.9 * intro);
+  if (progY > y0 + 2) {
+    g.line([spineX, y0, spineX, progY], P.gold, 2.5, 0.9 * intro);
+    g.dot(spineX, progY, 6, P.gold, 0.95 * intro, false, 6);
+    g.dot(spineX, progY, 2.4, P.white, 0.95 * intro);
+  }
 
   APP_B_ITEMS.forEach((item, i) => {
     const cy = y0 + i * rowStep;
     const enter = ramp(f, item.st, 32);
     const tick = ramp(f, item.st + 24, 30);
-    const sp = spotlight(f, item.st, item.en, {low: 0.3, pad: 26, restore: restoreAll});
+    const sp = spotlight(f, item.st, item.en, {low: 0.24, pad: 26, restore: restoreAll});
     const a = Math.max(intro * 0.22, enter) * sp;
 
     // Quiet horizontal hairline rule beneath each row (NO outer card boxes!)
@@ -264,7 +274,7 @@ export const appendixBTransparency: Draw = (g, b) => {
     // Proof detail on right
     ink(g, item.detail, 1720, item.hasStrip ? cy - 14 : cy, 22, a, P.gloss, 'right', 'anchor', 400);
 
-    // Echo of Scene 1's 30-block strip on Row 2: 27 cyan deterministic + 3 gold blind arenas!
+    // Echo of Scene 1's 30-block jewel strip on Row 2: 27 blue->lightCyan deterministic + 3 gold->orange blind arenas!
     if (item.hasStrip && enter > 0.02) {
       const sx = 1240;
       const sy = cy + 16;
@@ -273,7 +283,17 @@ export const appendixBTransparency: Draw = (g, b) => {
         const isArena = k >= 27;
         const cellA = a * clamp(enter * 30 - k * 0.6);
         if (cellA > 0.01) {
-          matteBar(g, sx + k * bw, sy, bw - 1, 18, isArena ? P.gold : P.cyan, cellA, {main: true});
+          gradBar(
+            g,
+            sx + k * bw,
+            sy,
+            bw - 1,
+            18,
+            isArena ? P.gold : P.lightCyan,
+            isArena ? P.orange : P.blue,
+            cellA,
+            {dir: 'y', outline: P.white, st: 0.8, main: true},
+          );
         }
       }
     }
@@ -323,6 +343,70 @@ export const realWorldBridge: Draw = (g, b) => {
   const unfoldT = ramp(f, 540, 126);
   const fullT = ramp(f, 1340, 40);
 
+  // ── Restored f62f407 3D Perspective Stage (cinema3d.ts): parting standardized leaderboard floor wings ──
+  // Subtle atmospheric 3D floor planes + wireframe wings open smoothly with unfoldT, staying clean of text lines.
+  const cam = makeCam3D({
+    yaw: mix(-0.18, 0.0, unfoldT),
+    pitch: mix(0.46, 0.34, unfoldT),
+    dist: mix(5.8, 5.1, unfoldT),
+    cx: 960,
+    cy: 472,
+    scale: 880,
+    target: [0, 0, 0],
+  });
+  const wingShift = mix(0.0, 0.92, unfoldT);
+  const surfAlpha = mix(0.22, 0.13, unfoldT) * intro;
+  drawSurface3D(g, cam, () => -0.66, [-2.6 - wingShift, -0.08 - wingShift], [-1.4, 1.4], {
+    nu: 5,
+    nv: 5,
+    color: P.blue,
+    color2: P.cyan,
+    wireColor: P.cyan,
+    wireSt: 0.85,
+    a: surfAlpha,
+    shadeStrength: 0.35,
+    yMaxScreen: 860,
+    main: false,
+  });
+  drawSurface3D(g, cam, () => -0.66, [0.08 + wingShift, 2.6 + wingShift], [-1.4, 1.4], {
+    nu: 5,
+    nv: 5,
+    color: P.blue,
+    color2: P.cyan,
+    wireColor: P.cyan,
+    wireSt: 0.85,
+    a: surfAlpha,
+    shadeStrength: 0.35,
+    yMaxScreen: 860,
+    main: false,
+  });
+  const gridAlpha = mix(0.18, 0.12, unfoldT) * intro;
+  const borderAlpha = mix(0.21, 0.18, unfoldT) * intro;
+  drawGrid3D(g, cam, {
+    xRange: [-2.6 - wingShift, -0.08 - wingShift],
+    yRange: [-1.4, 1.4],
+    z: -0.65,
+    stepX: 0.5,
+    stepY: 0.5,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: gridAlpha,
+    borderAlpha,
+    main: false,
+  });
+  drawGrid3D(g, cam, {
+    xRange: [0.08 + wingShift, 2.6 + wingShift],
+    yRange: [-1.4, 1.4],
+    z: -0.65,
+    stepX: 0.5,
+    stepY: 0.5,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: gridAlpha,
+    borderAlpha,
+    main: false,
+  });
+
   // ── Phase 1 -> 2: Crisp 10-Minute Bounded 6x5 Benchmark Grid zooming out to the left ──
   const gx = mix(660, 160, unfoldT);
   const gy = mix(244, 366, unfoldT);
@@ -332,7 +416,7 @@ export const realWorldBridge: Draw = (g, b) => {
   const rows = 5;
   const cw = gw / cols;
   const ch = gh / rows;
-  const gridA = intro * mix(0.92, 0.55, unfoldT);
+  const gridA = intro * mix(0.92, 0.62, unfoldT);
 
   // Outer crisp matte boundary of the 30-task bounded exam
   surround(g, gx, gy, gw, gh, P.cyan, gridA, 1.8);
@@ -343,19 +427,30 @@ export const realWorldBridge: Draw = (g, b) => {
   for (let r = 1; r < rows; r++) {
     g.line([gx, gy + r * ch, gx + gw, gy + r * ch], P.cyan, 1, 0.45 * gridA, false, true);
   }
-  // Fill a few subtle matte unit cells so the grid reads clearly as 30 bounded tasks
+  // Luminous smooth adjacent-hue unit cells matching Scene 1's 5 domain gradient pairs
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const idx = r * cols + c;
-      const cellColor = idx < 11 ? P.cyan : idx < 17 ? P.lightCyan : idx < 21 ? P.green : idx < 23 ? P.purple : P.gold;
-      g.poly(
-        [
-          [gx + c * cw + 2, gy + r * ch + 2],
-          [gx + (c + 1) * cw - 2, gy + r * ch + 2],
-          [gx + (c + 1) * cw - 2, gy + (r + 1) * ch - 2],
-          [gx + c * cw + 2, gy + (r + 1) * ch - 2],
-        ],
-        {fill: cellColor, a: gridA, fillAlpha: 0.24, main: false},
+      const [topC, botC]: readonly [Ink, Ink] =
+        idx < 11
+          ? [P.lightCyan, P.blue]
+          : idx < 17
+            ? [P.lightCyan, P.cyan]
+            : idx < 21
+              ? [P.green, P.blue]
+              : idx < 23
+                ? [P.magenta, P.purple]
+                : [P.gold, P.orange];
+      gradBar(
+        g,
+        gx + c * cw + 2,
+        gy + r * ch + 2,
+        Math.max(1, cw - 4),
+        Math.max(1, ch - 4),
+        topC,
+        botC,
+        0.34 * gridA,
+        {dir: 'y', st: 0, main: false},
       );
     }
   }
@@ -374,7 +469,7 @@ export const realWorldBridge: Draw = (g, b) => {
     const ty = 186 + i * 120;
     const branchT = ramp(f, 590 + i * 24, 52);
     const litT = ramp(f, st, 38);
-    const sp = spotlight(f, st - 12, st + 110, {low: 0.42, pad: 24, restore: fullT});
+    const sp = spotlight(f, st - 12, st + 110, {low: 0.24, pad: 24, restore: fullT});
     const ta = Math.max(branchT * 0.45, litT) * mix(0.65, 1, sp);
 
     // Smooth matte Bezier streamline branching out of the shrunken leaderboard grid
@@ -394,9 +489,9 @@ export const realWorldBridge: Draw = (g, b) => {
         g.line([trackStartX, ty, trackStartX + lineLen, ty], color, 2.6, 0.9 * ta, true, true);
       }
 
-      // Travelling matte pulse gliding along branch + track (glow = 0)
+      // Travelling pulse gliding along branch + track (restrained focal glow = 6 ONLY on 2 hero tracks: Finance & Live Silicon)
       const fullPath: XY[] = [...hPath(origin, dst, 20), [trackEndX - 10, ty]];
-      mattePulse(g, fullPath, cycle(f, 118, i * 0.19), color, ta, 5);
+      mattePulse(g, fullPath, cycle(f, 118, i * 0.19), color, ta, 5, i === 2 || i === 4 ? 6 : 0);
     }
 
     // Crisp track label cleanly above the line, concrete engineering detail below

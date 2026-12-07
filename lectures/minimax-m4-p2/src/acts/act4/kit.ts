@@ -1,5 +1,5 @@
-// Pure 3Blue1Brown vector kit for Forge Post-Training Infra (Part 1).
-// Zero glow, zero slide headers, zero glass cards — razor-sharp matte geometry on pure #000000.
+// Refined 3Blue1Brown Cinema vector kit for Forge Post-Training Infra (Part 1).
+// Luminous smooth adjacent-hue gradients, crisp 1px borders, zero glass walls, zero rect/text glow.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -98,9 +98,73 @@ export function cite(g: Stage, label: string, a: number, x = 1832, y = 64, color
 export const texW = (latex: string, size: number) => measureTex(latex, size).width;
 export const col = (c: Ink, s: string) => `\\textcolor{${c}}{${s}}`;
 
-// ── Pure 3B1B Matte Vector Primitives (ZERO glow!) ──────────────────────────
+// ── Refined 3B1B Cinema Vector Primitives (ZERO glow on rect/text, ZERO glass!) ──
 
-/** Flat matte solid data/structural block with crisp 1px–1.5px stroke (3B1B signature). */
+/** Smooth adjacent-hue jewel gradient pairs (100% PALETTE compliant). */
+export const JEWEL = {
+  cyan: [P.lightCyan, P.blue] as readonly [Ink, Ink],
+  teal: [P.green, P.blue] as readonly [Ink, Ink],
+  gold: [P.gold, P.orange] as readonly [Ink, Ink],
+  amber: [P.orange, P.coral] as readonly [Ink, Ink],
+  coral: [P.coral, P.orange] as readonly [Ink, Ink],
+  purple: [P.purple, P.magenta] as readonly [Ink, Ink],
+  magenta: [P.magenta, P.pink] as readonly [Ink, Ink],
+  slate: [P.gloss, P.axis] as readonly [Ink, Ink],
+  deepBlue: [P.blue, P.purple] as readonly [Ink, Ink],
+} as const;
+
+/** Luminous smooth adjacent-hue gradient block with crisp 1px–1.25px bright border (STRICTLY glow = 0). */
+export function jewelBox(
+  g: Stage,
+  box: Bounds,
+  fill: Ink,
+  fill2: Ink,
+  a = 1,
+  {
+    dir = 'y' as 'x' | 'y',
+    fillA = 0.86,
+    line = P.white as Ink,
+    st = 1.15,
+    main = true,
+  } = {},
+) {
+  const [, , w, h] = box;
+  if (a <= 0.002 || w <= 0.5 || h <= 0.5) return;
+  g.gradRect(box, fill, fill2, {
+    dir,
+    line: P.bg,
+    st: 0,
+    a: clamp(a * fillA),
+    glow: 0,
+    main,
+  });
+  if (st > 0) g.rect(box, line, st, clamp(a), main, false, 0);
+}
+
+/** Smooth dual-layer gradient cross-fade block (zero hard-cut ternaries, STRICTLY glow = 0). */
+export function blendJewelBox(
+  g: Stage,
+  box: Bounds,
+  pairA: readonly [Ink, Ink],
+  pairB: readonly [Ink, Ink],
+  blend: number,
+  a = 1,
+  {
+    dir = 'y' as 'x' | 'y',
+    fillA = 0.86,
+    line = P.white as Ink,
+    st = 1.15,
+    main = true,
+  } = {},
+) {
+  const t = clamp(blend);
+  if (a <= 0.002) return;
+  if (1 - t > 0.004) jewelBox(g, box, pairA[0], pairA[1], a * (1 - t), {dir, fillA, st: 0, main});
+  if (t > 0.004) jewelBox(g, box, pairB[0], pairB[1], a * t, {dir, fillA, st: 0, main});
+  if (st > 0) g.rect(box, line, st, clamp(a), main, false, 0);
+}
+
+/** Flat matte solid data/structural block with crisp 1px–1.5px stroke (used on archival .paper() cards). */
 export function matteBox(
   g: Stage,
   [x, y, w, h]: Bounds,
@@ -241,7 +305,7 @@ export function ortho(
   g.line([p0[0], p0[1], p1[0], p1[1]], color, st, clamp(a), arrow, main, dashed);
 }
 
-/** Crisp matte travelling data dot (zero neon glow!). */
+/** Crisp matte travelling data dot (zero glow). */
 export function matteDot(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.2) {
   if (a <= 0.002 || u <= 0 || u >= 1) return;
   const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
@@ -249,6 +313,17 @@ export function matteDot(g: Stage, path: XY[], u: number, color: Ink, a = 1, r =
   const [x, y] = along(path, u);
   g.dot(x, y, r, color, env);
   g.dot(x, y, r * 0.42, P.white, env * 0.9);
+}
+
+/** Restrained focal accent hero dot (glow = 5..7, use ONLY on 1–2 moving hero pulses per scene). */
+export function heroDot(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.4, glow = 6) {
+  if (a <= 0.002 || u <= 0 || u >= 1) return;
+  const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
+  if (env <= 0.002) return;
+  const [x, y] = along(path, u);
+  const clampedGlow = Math.min(7, Math.max(5, glow));
+  g.dot(x, y, r, color, env, false, clampedGlow);
+  g.dot(x, y, r * 0.44, P.white, env * 0.94, false, 0);
 }
 
 // ── Geometry & Motion Helpers ───────────────────────────────────────────────

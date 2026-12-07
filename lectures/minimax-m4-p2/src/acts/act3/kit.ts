@@ -1,4 +1,4 @@
-// Pure 3Blue1Brown matte vector kit (1080p, glow=0 everywhere, 16+1 palette only).
+// Refined 3Blue1Brown Cinema kit (1080p, jewel adjacent-hue gradients, zero rect/text glow, 16+1 palette only).
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -123,6 +123,50 @@ export function matteBox(
   g.poly(pts, {fill, line, st, a: clamp(a), fillAlpha: clamp(fillAlpha), main});
 }
 
+/** Jewel-like smooth adjacent-hue gradient block with crisp 1-1.4px bright border (strictly glow=0). */
+export function gradBox(
+  g: Stage,
+  box: Box,
+  fill: Ink,
+  fill2: Ink,
+  a = 1,
+  {
+    dir = 'x' as 'x' | 'y',
+    line = P.white as Ink,
+    st = 1.25,
+    fillAlpha = 0.90,
+    borderAlpha = 1,
+    main = true,
+  }: {
+    dir?: 'x' | 'y';
+    line?: Ink;
+    st?: number;
+    fillAlpha?: number;
+    borderAlpha?: number;
+    main?: boolean;
+  } = {},
+) {
+  const [x, y, w, h] = box;
+  if (a <= 0.002 || w <= 0.5 || h <= 0.5) return;
+  const b: Bounds = [x, y, w, h];
+  const alpha = clamp(a);
+  const fa = clamp(fillAlpha);
+  const ba = clamp(borderAlpha);
+  if (st <= 0 || Math.abs(fa - ba) <= 0.14) {
+    g.gradRect(b, fill, fill2, {
+      dir,
+      line: st > 0 ? line : '',
+      st: st > 0 ? st : 0,
+      a: alpha * fa,
+      glow: 0,
+      main,
+    });
+  } else {
+    g.gradRect(b, fill, fill2, {dir, line: '', st: 0, a: alpha * fa, glow: 0, main});
+    g.rect(b, line, st, alpha * ba, main, false, 0);
+  }
+}
+
 /** Thin 1.5px Manim SurroundingRectangle spotlighting one key term or cell (no fill, zero glow). */
 export function surround(
   g: Stage,
@@ -135,7 +179,7 @@ export function surround(
   g.rect([x, y, w, h], color, st, clamp(a), main, dashed);
 }
 
-/** Razor-sharp matte dot, with optional crisp outline ring (zero glow). */
+/** Razor-sharp dot, with optional crisp outline ring and restrained focal accent glow (<=7, hero balls only). */
 export function matteDot(
   g: Stage,
   x: number,
@@ -143,10 +187,14 @@ export function matteDot(
   r: number,
   color: Ink,
   a = 1,
-  {ring = '', ringSt = 1.5, main = false}: {ring?: Ink; ringSt?: number; main?: boolean} = {},
+  {ring = '', ringSt = 1.5, glow = 0, core = false, main = false}: {ring?: Ink; ringSt?: number; glow?: number; core?: boolean; main?: boolean} = {},
 ) {
   if (a <= 0.002 || r <= 0.2) return;
-  g.dot(x, y, r, color, clamp(a), main);
+  const gRad = glow > 0 ? Math.min(7, glow) : 0;
+  g.dot(x, y, r, color, clamp(a), main, gRad);
+  if (core) {
+    g.dot(x, y, r * 0.36, P.white, clamp(a), false, 0);
+  }
   if (ring) {
     g.path(arc(x, y, r, 0, Math.PI * 2, 32), ring, ringSt, clamp(a), main);
   }

@@ -1,34 +1,33 @@
 // Forge Post-Training Infra (Part 1) · Scenes 9–12:
-// 9.  checkpoint_service_unified_plane (matte 3D storage tiers, zero glow)
-// 10. mopd_40_experts_time_multiplex_fig23
-// 11. delta_hot_switching_and_blocking_fig24_paper (Warm #F2F1EC .paper() Card #2)
+// 9.  checkpoint_service_unified_plane (luminous dual-tone 3D storage tiers + beveled edges)
+// 10. mopd_40_experts_time_multiplex_fig23 (jewel-gradient >40-expert multiplex tiles & swap drop)
+// 11. delta_hot_switching_and_blocking_fig24_paper (Warm #F2F1EC .paper() Card #2 — crisp & archival)
 // 12. scheduling_to_bidirectional_coopt_bridge (ZERO chapter/act meta-text!)
-// Pure 3Blue1Brown matte vector aesthetic on #000000 (and #F2F1EC on Scene 11).
+// Refined 3Blue1Brown Cinema aesthetic on #000000 (and archival #F2F1EC on Scene 11).
 import {drawSurfaces3D, makeCam3D} from '../../cinema3d';
 import {
+  JEWEL,
   P,
   axesGrid,
+  bez,
   blendBox,
-  braceH,
-  check,
   cite,
   clamp,
   col,
   cycle,
   fall,
+  heroDot,
   ink,
-  lin,
+  jewelBox,
   matteBox,
   matteDot,
   mix,
   mono,
   ortho,
-  pulse,
   ramp,
   spot,
   surround,
   tex,
-  trace,
   type Draw,
   type XY,
 } from './kit';
@@ -59,30 +58,31 @@ export const checkpointServicePlane: Draw = (g, b) => {
   const aHBM = env * spot(Math.max(t3Beat, convBeat * 0.95, fall(f, 450, 36) * 0.72), 0.32);
   const aConv = env * mix(0.28, 1, unifiedOn);
 
-  // Subtle living 3D camera over the 3 stacked matte storage planes (ZERO glow!).
+  // Subtle living 3D camera over the 3 stacked dual-tone storage planes (generous clearance above y=816 caption!).
   const cam = makeCam3D({
     yaw: -0.58 + 0.045 * Math.sin(f / 260),
     pitch: 0.44,
-    dist: 6.2,
+    dist: 6.3,
     cx: 960,
-    cy: 472,
-    scale: 940,
+    cy: 446,
+    scale: 920,
   });
 
-  // Painter-sorted 3 matte horizontal storage planes (bottom=FS, mid=DRAM+SSD, top=HBM).
+  // Painter-sorted 3 luminous dual-tone gradient 3D storage planes (bottom=FS, mid=DRAM+SSD, top=HBM).
   drawSurfaces3D(g, cam, [
     {
       fn: () => -1.05,
       uRange: [-1.55, 1.55],
       vRange: [-1.15, 1.15],
       opts: {
-        nu: 6,
+        nu: 7,
         nv: 5,
         color: P.blue,
-        wireColor: P.white,
-        wireSt: 0.8,
-        a: aFS * 0.42,
-        shadeStrength: 0.25,
+        color2: P.purple,
+        wireColor: P.lightCyan,
+        wireSt: 0.85,
+        a: aFS * 0.52,
+        shadeStrength: 0.28,
         yMaxScreen: 855,
       },
     },
@@ -91,13 +91,14 @@ export const checkpointServicePlane: Draw = (g, b) => {
       uRange: [-1.32, 1.32],
       vRange: [-0.98, 0.98],
       opts: {
-        nu: 6,
+        nu: 7,
         nv: 5,
         color: P.lightCyan,
+        color2: P.blue,
         wireColor: P.white,
-        wireSt: 0.85,
-        a: aPool * 0.52,
-        shadeStrength: 0.25,
+        wireSt: 0.9,
+        a: aPool * 0.6,
+        shadeStrength: 0.28,
         yMaxScreen: 855,
       },
     },
@@ -109,32 +110,44 @@ export const checkpointServicePlane: Draw = (g, b) => {
         nu: 6,
         nv: 5,
         color: P.green,
+        color2: P.blue,
         wireColor: P.white,
-        wireSt: 0.9,
-        a: aHBM * 0.58,
-        shadeStrength: 0.25,
+        wireSt: 0.95,
+        a: aHBM * 0.68,
+        shadeStrength: 0.28,
         yMaxScreen: 855,
       },
     },
   ]);
 
-  // Crisp 4-corner perimeter outline on each 3D tier (using g.path — zero interior crosshairs hitting the hub!).
-  const tierBorder = (rx3: number, ry3: number, z3: number, aBorder: number) => {
-    const corners: XY[] = [
-      [-rx3, -ry3],
-      [rx3, -ry3],
-      [rx3, ry3],
-      [-rx3, ry3],
-      [-rx3, -ry3],
-    ].map(([ux, uy]) => {
-      const p = cam.project([ux, uy, z3]);
-      return [p.x, p.y] as XY;
-    });
-    g.path(corners, P.white, 1.15, aBorder, true);
+  // Sculpted 3D slab bevel skirts + crisp 4-corner perimeter outline on each 3D tier (zero interior crosshairs!).
+  const pr3 = (ux: number, uy: number, uz: number): XY => {
+    const p = cam.project([ux, uy, uz]);
+    return [p.x, p.y];
   };
-  tierBorder(1.55, 1.15, -1.05, aFS * 0.72);
-  tierBorder(1.32, 0.98, 0.0, aPool * 0.78);
-  tierBorder(1.08, 0.82, 1.05, aHBM * 0.84);
+  const tierSlabEdge = (rx3: number, ry3: number, z3: number, fill: string, fill2: string, aTier: number) => {
+    const dz = 0.14;
+    // Front-left skirt (v = -ry3) & front-right skirt (u = +rx3) facing the camera at yaw ~ -0.58.
+    g.poly(
+      [pr3(-rx3, -ry3, z3), pr3(rx3, -ry3, z3), pr3(rx3, -ry3, z3 - dz), pr3(-rx3, -ry3, z3 - dz)],
+      {fill, fill2, line: P.white, st: 0.95, a: aTier * 0.85, fillAlpha: 0.64, main: false},
+    );
+    g.poly(
+      [pr3(rx3, -ry3, z3), pr3(rx3, ry3, z3), pr3(rx3, ry3, z3 - dz), pr3(rx3, -ry3, z3 - dz)],
+      {fill: fill2, fill2: P.bg, line: P.white, st: 0.95, a: aTier * 0.78, fillAlpha: 0.58, main: false},
+    );
+    const corners: XY[] = [
+      pr3(-rx3, -ry3, z3),
+      pr3(rx3, -ry3, z3),
+      pr3(rx3, ry3, z3),
+      pr3(-rx3, ry3, z3),
+      pr3(-rx3, -ry3, z3),
+    ];
+    g.path(corners, P.white, 1.35, aTier * 0.9, true);
+  };
+  tierSlabEdge(1.55, 1.15, -1.05, P.blue, P.purple, aFS);
+  tierSlabEdge(1.32, 0.98, 0.0, P.lightCyan, P.blue, aPool);
+  tierSlabEdge(1.08, 0.82, 1.05, P.green, P.blue, aHBM);
 
   // Clean tier labels projected right beside each 3D plane's front-right corner.
   const pFS = cam.project([1.62, -0.95, -1.05]);
@@ -160,15 +173,21 @@ export const checkpointServicePlane: Draw = (g, b) => {
   g.line([pBot.x, pBot.y, pMid.x, hubBot], P.gold, 2.4, aConv * 0.9, true);
   g.line([pMid.x, hubBot, pBot.x, pBot.y], P.gold, 2.4, aConv * 0.9, true);
 
-  // Crisp matte Format Converter hub centered between upper & lower pipes.
+  // Crisp gold-trimmed Format Converter hub with top luminous gold->orange bar.
   matteBox(g, [pMid.x - hubW * 0.5, pMid.y - hubH * 0.5, hubW, hubH], P.bg, aConv, {
     fillA: 0.96,
     line: P.gold,
     st: 2.0,
     main: true,
   });
-  ink(g, 'Checkpoint Service', pMid.x, pMid.y - 14, 22, aConv, P.gold, 'center', 'anchor', 700);
-  ink(g, 'Format Converter', pMid.x, pMid.y + 18, 20, aConv * 0.92, P.white);
+  jewelBox(g, [pMid.x - hubW * 0.5 + 2, pMid.y - hubH * 0.5 + 2, hubW - 4, 5], P.gold, P.orange, aConv, {
+    dir: 'x',
+    fillA: 0.95,
+    st: 0,
+    main: false,
+  });
+  ink(g, 'Checkpoint Service', pMid.x, pMid.y - 12, 22, aConv, P.gold, 'center', 'anchor', 700);
+  ink(g, 'Format Converter', pMid.x, pMid.y + 19, 20, aConv * 0.92, P.white);
 
   // Top centered concise label (stacked bilingual, zero middots!).
   ink(g, 'Unified Checkpoint Service', 960, 88, 28, env * 0.94, P.white, 'center', 'anchor', 700);
@@ -176,16 +195,34 @@ export const checkpointServicePlane: Draw = (g, b) => {
 
   // ── Left Endpoint: Trainer (x = 125..365) ───────────────────────────────
   const aEnd = env * mix(0.65, 1, Math.max(mismatchBeat, convBeat));
-  matteBox(g, [130, 355, 225, 165], P.orange, aEnd, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [130, 355, 225, 165], P.orange, P.coral, aEnd, {
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.2,
+    main: true,
+  });
   ink(g, 'Trainer', 242, 418, 26, aEnd, P.bg, 'center', 'anchor', 700);
   ink(g, 'TP / PP / EP', 242, 456, 20, aEnd * 0.9, P.bg);
 
   // ── Right Endpoints: Rollout & OPD Experts (x = 1565..1795) ─────────────
-  matteBox(g, [1565, 225, 225, 126], P.cyan, aEnd, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [1565, 225, 225, 126], P.lightCyan, P.blue, aEnd, {
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.2,
+    main: true,
+  });
   ink(g, 'Rollout', 1678, 274, 25, aEnd, P.bg, 'center', 'anchor', 700);
   ink(g, 'Inference Layout', 1678, 310, 20, aEnd * 0.9, P.bg);
 
-  matteBox(g, [1565, 525, 225, 126], P.magenta, aEnd, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+  jewelBox(g, [1565, 525, 225, 126], P.purple, P.magenta, aEnd, {
+    dir: 'y',
+    fillA: 0.86,
+    line: P.white,
+    st: 1.2,
+    main: true,
+  });
   ink(g, 'OPD Experts', 1678, 574, 24, aEnd, P.white, 'center', 'anchor', 700);
   ink(g, 'Expert Shards', 1678, 610, 20, aEnd * 0.9, P.white);
 
@@ -215,11 +252,11 @@ export const checkpointServicePlane: Draw = (g, b) => {
   ortho(g, pOutTop, P.cyan, 2.0, aConv, true);
   ortho(g, pOutBot, P.magenta, 2.0, aConv, true);
 
-  // Travelling matte weight packets flowing cleanly through the unified control plane.
+  // Travelling weight packets (2 restrained heroDots glow=6 + 3 matteDots).
   if (unifiedOn > 0.02) {
-    matteDot(g, pIn, cycle(f, 84, 0.0), P.orange, env * unifiedOn, 5.2);
-    matteDot(g, pOutTop, cycle(f, 92, 0.3), P.cyan, env * unifiedOn, 5.2);
-    matteDot(g, pOutBot, cycle(f, 92, 0.7), P.magenta, env * unifiedOn, 5.2);
+    heroDot(g, pIn, cycle(f, 84, 0.0), P.orange, env * unifiedOn, 5.4, 6);
+    heroDot(g, pOutTop, cycle(f, 92, 0.3), P.cyan, env * unifiedOn, 5.4, 6);
+    matteDot(g, pOutBot, cycle(f, 92, 0.7), P.magenta, env * unifiedOn, 4.8);
     matteDot(g, [[pBot.x, pBot.y], [pMid.x, hubBot]], cycle(f, 88, 0.25), P.gold, env * unifiedOn, 4.6);
     matteDot(g, [[pMid.x, hubTop], [pTop.x, pTop.y]], cycle(f, 88, 0.75), P.gold, env * unifiedOn, 4.6);
   }
@@ -260,7 +297,7 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   axesGrid(g, hx0, hy0, hW, hH, 4, aLeft);
   ink(g, 'Traffic', hx0 + 12, hy0 - hH - 16, 20, aLeft * 0.72, P.gloss, 'left');
 
-  // 24 crisp matte Zipf bars representing >40 skewed experts.
+  // 24 luminous jewel-gradient Zipf bars representing >40 skewed experts.
   const nBars = 24;
   const stepX = (hW - 44) / nBars;
   const bw = stepX - 7;
@@ -270,7 +307,7 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
     const bx = hx0 + 22 + i * stepX;
     const frac = 0.94 / Math.pow(i + 1, 0.86);
     const bh = Math.max(12, hH * frac * growH);
-    const colBar = i < 3 ? P.magenta : i < 8 ? P.cyan : P.blue;
+    const pairBar = i < 3 ? JEWEL.purple : i < 8 ? JEWEL.cyan : JEWEL.deepBlue;
 
     // Dedicated pool idle silicon waste rectangle above short tail bars (@740..1140)!
     if (idleOn > 0.01 && i >= 3) {
@@ -278,8 +315,9 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
       g.rect([bx, hy0 - capH, bw, capH - bh], P.coral, 1.15, aLeft * idleOn * 0.65, false, true);
     }
 
-    matteBox(g, [bx, hy0 - bh, bw, bh], colBar, aLeft, {
-      fillA: 0.84,
+    jewelBox(g, [bx, hy0 - bh, bw, bh], pairBar[0], pairBar[1], aLeft, {
+      dir: 'y',
+      fillA: 0.88,
       line: P.white,
       st: 1.0,
       main: true,
@@ -299,24 +337,25 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   const muxH = 78;
   const muxX = hx0 + 22;
   const muxW = hW - 44;
-  const slots: readonly [string, number, string][] = [
-    ['E1', 0.22, P.magenta],
-    ['E2', 0.16, P.magenta],
-    ['E3', 0.13, P.magenta],
-    ['E4–E8', 0.19, P.cyan],
-    ['E9–E22', 0.16, P.blue],
-    ['E23–E40+', 0.14, P.green],
+  const slots: readonly [string, number, readonly [string, string], boolean][] = [
+    ['E1', 0.22, JEWEL.purple, true],
+    ['E2', 0.16, JEWEL.purple, true],
+    ['E3', 0.13, JEWEL.magenta, true],
+    ['E4–E8', 0.19, JEWEL.cyan, false],
+    ['E9–E22', 0.16, JEWEL.deepBlue, true],
+    ['E23–E40+', 0.14, JEWEL.teal, false],
   ];
   let curX = muxX;
-  for (const [sLbl, sFrac, sCol] of slots) {
+  for (const [sLbl, sFrac, sPair, whiteInk] of slots) {
     const sw = muxW * sFrac;
-    matteBox(g, [curX, muxY, sw - 4, muxH], sCol, aLeft * mix(0.26, 1, muxOn), {
-      fillA: 0.84,
+    jewelBox(g, [curX, muxY, sw - 4, muxH], sPair[0], sPair[1], aLeft * mix(0.26, 1, muxOn), {
+      dir: 'y',
+      fillA: 0.88,
       line: P.white,
-      st: 1.25,
+      st: 1.15,
       main: true,
     });
-    ink(g, sLbl, curX + (sw - 4) * 0.5, muxY + muxH * 0.52, 20, aLeft * mix(0.3, 1, muxOn), sCol === P.magenta || sCol === P.blue ? P.white : P.bg, 'center', 'anchor', 700);
+    ink(g, sLbl, curX + (sw - 4) * 0.5, muxY + muxH * 0.52, 20, aLeft * mix(0.3, 1, muxOn), whiteInk ? P.white : P.bg, 'center', 'anchor', 700);
     curX += sw;
   }
   surround(g, [muxX - 6, muxY - 6, muxW + 8, muxH + 12], P.gold, aLeft * muxOn * fall(f, 1510, 40) * 0.85, 1.5, false);
@@ -343,29 +382,42 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   const fsX = rx0 + 78;
   const rdmaX = rx0 + 322;
 
-  // Bar 1: Filesystem (>100 s, tall matte coral)
+  // Bar 1: Filesystem (>100 s, tall jewel coral->orange)
   const fsH = 408 * fsGrow;
-  matteBox(g, [fsX, ry0 - fsH, barW, fsH], P.coral, aRight, {fillA: 0.84, line: P.white, st: 1.3, main: true});
+  jewelBox(g, [fsX, ry0 - fsH, barW, fsH], P.coral, P.orange, aRight, {
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.2,
+    main: true,
+  });
   ink(g, '>100 s', fsX + barW * 0.5, ry0 - 408 - 28, 30, aRight * ramp(f, 1680, 28), P.coral, 'center', 'anchor', 700);
   ink(g, 'Filesystem', fsX + barW * 0.5, ry0 + 34, 22, aRight, P.white, 'center', 'anchor', 700);
 
-  // Bar 2: RDMA Preloaded Pool (<10 s, razor-compact matte green!)
+  // Bar 2: RDMA Preloaded Pool (<10 s, razor-compact jewel green->blue!)
   const rdmaH = 38 * rdmaGrow;
-  matteBox(g, [rdmaX, ry0 - rdmaH, barW, rdmaH], P.green, aRight, {fillA: 0.88, line: P.white, st: 1.3, main: true});
+  jewelBox(g, [rdmaX, ry0 - rdmaH, barW, rdmaH], P.green, P.blue, aRight, {
+    dir: 'y',
+    fillA: 0.9,
+    line: P.white,
+    st: 1.2,
+    main: true,
+  });
   ink(g, '<10 s', rdmaX + barW * 0.5, ry0 - 38 - 30, 34, aRight * ramp(f, 1985, 28), P.gold, 'center', 'anchor', 700);
   ink(g, 'RDMA Pool', rdmaX + barW * 0.5, ry0 + 34, 22, aRight, P.green, 'center', 'anchor', 700);
 
-  // Crisp sweeping curved drop arrow from >100 s down to <10 s!
+  // Crisp sweeping curved drop arrow from >100 s down to <10 s + restrained Hero Dot #1 (glow=6)!
   const dropOn = ramp(f, 2060, 44);
   if (dropOn > 0.01) {
-    g.bezier(
-      [fsX + barW + 10, ry0 - fsH + 20],
-      [rdmaX + 35, ry0 - fsH + 20],
-      [rdmaX + barW * 0.5, ry0 - 210],
-      [rdmaX + barW * 0.5, ry0 - rdmaH - 64],
-      P.gold,
-      {st: 2.4, a: aRight * dropOn, t: dropOn, arrow: true},
-    );
+    const dp0: XY = [fsX + barW + 10, ry0 - fsH + 20];
+    const dc1: XY = [rdmaX + 35, ry0 - fsH + 20];
+    const dc2: XY = [rdmaX + barW * 0.5, ry0 - 210];
+    const dp1: XY = [rdmaX + barW * 0.5, ry0 - rdmaH - 64];
+    g.bezier(dp0, dc1, dc2, dp1, P.gold, {st: 2.4, a: aRight * dropOn, t: dropOn, arrow: true});
+    if (dropOn > 0.5) {
+      const dropPts: XY[] = Array.from({length: 25}, (_, i) => bez(dp0, dc1, dc2, dp1, i / 24));
+      heroDot(g, dropPts, cycle(f, 88, 0.2), P.gold, aRight * dropOn, 5.2, 6);
+    }
     ink(g, '>10× Faster', rdmaX + barW * 0.5 - 6, ry0 - 256, 24, aRight * dropOn, P.gold, 'center', 'anchor', 700);
   }
 };
@@ -574,18 +626,30 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   const art4On = ramp(f, 1650, 38);
   const returnOn = ramp(f, 1830, 52);
 
-  // ── Two Clean Opposite Matte Monolith Nodes (Rollout <-> Trainer) ──────
+  // ── Two Luminous Opposite Jewel Monolith Nodes (Rollout <-> Trainer) ───
   const nodeY = 235;
   const nodeH = 420;
   const nodeW = 265;
   const lx = 145;
   const rx = 1510;
 
-  matteBox(g, [lx, nodeY, nodeW, nodeH], P.cyan, env, {fillA: 0.84, line: P.white, st: 1.5, main: true});
+  jewelBox(g, [lx, nodeY, nodeW, nodeH], P.lightCyan, P.blue, env, {
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.3,
+    main: true,
+  });
   ink(g, 'Rollout', lx + nodeW * 0.5, nodeY + 185, 32, env, P.bg, 'center', 'anchor', 700);
   ink(g, '轨迹采样', lx + nodeW * 0.5, nodeY + 230, 22, env * 0.9, P.bg);
 
-  matteBox(g, [rx, nodeY, nodeW, nodeH], P.orange, env, {fillA: 0.84, line: P.white, st: 1.5, main: true});
+  jewelBox(g, [rx, nodeY, nodeW, nodeH], P.orange, P.coral, env, {
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.3,
+    main: true,
+  });
   ink(g, 'Trainer', rx + nodeW * 0.5, nodeY + 185, 32, env, P.bg, 'center', 'anchor', 700);
   ink(g, '策略优化', rx + nodeW * 0.5, nodeY + 230, 22, env * 0.9, P.bg);
 
@@ -607,7 +671,7 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   const iconLeft = cx - 140;
   const iconRight = cx + 40;
 
-  const track = (y: number, colT: string, aTrack: number, phaseOffset: number) => {
+  const track = (y: number, colT: string, aTrack: number, phaseOffset: number, isHero = false) => {
     g.line([xStart, y, iconLeft, y], colT, 1.6, aTrack * 0.78, false);
     g.line([iconRight, y, xEnd, y], colT, 1.6, aTrack * 0.78, true);
     matteDot(
@@ -619,24 +683,39 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
       cycle(f, 82, phaseOffset),
       colT,
       aTrack,
-      4.8,
+      4.6,
     );
-    matteDot(
-      g,
-      [
-        [iconRight, y],
-        [xEnd, y],
-      ],
-      cycle(f, 92, (phaseOffset + 0.5) % 1),
-      colT,
-      aTrack,
-      4.8,
-    );
+    if (isHero) {
+      heroDot(
+        g,
+        [
+          [iconRight, y],
+          [xEnd, y],
+        ],
+        cycle(f, 92, (phaseOffset + 0.5) % 1),
+        colT,
+        aTrack,
+        5.2,
+        6,
+      );
+    } else {
+      matteDot(
+        g,
+        [
+          [iconRight, y],
+          [xEnd, y],
+        ],
+        cycle(f, 92, (phaseOffset + 0.5) % 1),
+        colT,
+        aTrack,
+        4.6,
+      );
+    }
   };
 
-  // Artifact 1 (y = 225): Prefix Call Tree (crisp branching trie motif!)
+  // Artifact 1 (y = 225): Prefix Call Tree (crisp branching trie motif + Hero Dot #1!)
   const a1 = env * mix(0.24, 1, art1On);
-  track(225, P.cyan, a1, 0.0);
+  track(225, P.cyan, a1, 0.0, true);
   const tRoot: XY = [cx - 115, 225];
   const tM1: XY = [cx - 45, 196];
   const tM2: XY = [cx - 45, 254];
@@ -659,7 +738,7 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   ink(g, 'Prefix Trees', cx + 58, 198, 22, a1, P.cyan, 'left', 'anchor', 700);
   ink(g, '前缀调用树', cx + 58, 252, 20, a1 * 0.85, P.gloss, 'left');
 
-  // Artifact 2 (y = 365): Expert Routing Heatmap (crisp 5x3 matte grid!)
+  // Artifact 2 (y = 365): Expert Routing Heatmap (crisp 5x3 luminous jewel grid!)
   const a2 = env * mix(0.24, 1, art2On);
   track(365, P.magenta, a2, 0.25);
   const hmX = cx - 122;
@@ -671,8 +750,9 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   ];
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 5; c++) {
-      matteBox(g, [hmX + c * 28, hmY + r * 20, 24, 16], P.magenta, a2 * heatVals[r][c], {
-        fillA: 0.9,
+      jewelBox(g, [hmX + c * 28, hmY + r * 20, 24, 16], P.purple, P.magenta, a2 * heatVals[r][c], {
+        dir: 'y',
+        fillA: 0.92,
         line: P.white,
         st: 0.8,
         main: true,
@@ -682,19 +762,27 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   ink(g, 'Token Routes', cx + 58, 338, 22, a2, P.magenta, 'left', 'anchor', 700);
   ink(g, '专家路由热图', cx + 58, 392, 20, a2 * 0.85, P.gloss, 'left');
 
-  // Artifact 3 (y = 505): Speculative Draft Anchors (4 accepted green tiles + 1 coral rejection anchor!)
+  // Artifact 3 (y = 505): Speculative Draft Anchors (4 accepted jewel teal tiles + 1 coral rejection anchor!)
   const a3 = env * mix(0.24, 1, art3On);
   track(505, P.gold, a3, 0.5);
   const daX = cx - 126;
   const daY = 488;
   for (let k = 0; k < 5; k++) {
     const isRej = k === 3;
-    matteBox(g, [daX + k * 30, daY, 24, 34], isRej ? P.coral : P.green, a3, {
-      fillA: 0.86,
-      line: P.white,
-      st: 1.1,
-      main: true,
-    });
+    jewelBox(
+      g,
+      [daX + k * 30, daY, 24, 34],
+      isRej ? P.coral : P.green,
+      isRej ? P.orange : P.blue,
+      a3,
+      {
+        dir: 'y',
+        fillA: 0.88,
+        line: P.white,
+        st: 1.05,
+        main: true,
+      },
+    );
   }
   surround(g, [daX + 3 * 30 - 4, daY - 4, 32, 42], P.gold, a3, 1.5, false);
   ink(g, 'Draft Anchors', cx + 58, 478, 22, a3, P.gold, 'left', 'anchor', 700);
@@ -707,8 +795,9 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   const veY = 621;
   for (let r = 0; r < 2; r++) {
     for (let c = 0; c < 2; c++) {
-      matteBox(g, [veX + c * 26, veY + r * 26, 22, 22], P.lightCyan, a4, {
-        fillA: 0.84,
+      jewelBox(g, [veX + c * 26, veY + r * 26, 22, 22], P.lightCyan, P.blue, a4, {
+        dir: 'y',
+        fillA: 0.86,
         line: P.white,
         st: 1.0,
         main: true,
@@ -716,11 +805,17 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     }
   }
   g.line([veX + 56, 645, veX + 86, 645], P.white, 1.6, a4, true);
-  matteBox(g, [veX + 94, 631, 48, 28], P.green, a4, {fillA: 0.86, line: P.white, st: 1.15, main: true});
+  jewelBox(g, [veX + 94, 631, 48, 28], P.green, P.blue, a4, {
+    dir: 'x',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.1,
+    main: true,
+  });
   ink(g, 'Vision Embeds', cx + 58, 618, 22, a4, P.green, 'left', 'anchor', 700);
   ink(g, '视觉嵌入缓存', cx + 58, 672, 20, a4 * 0.85, P.gloss, 'left');
 
-  // ── Lower Sweeping Bidirectional Return Arc (Trainer -> Rollout) ────────
+  // ── Lower Sweeping Bidirectional Return Arc (Trainer -> Rollout) + Hero Dot #2! ──
   if (returnOn > 0.01) {
     const retP0: XY = [rx + nodeW * 0.5, nodeY + nodeH + 8];
     const retC1: XY = [rx + nodeW * 0.5, 792];
@@ -733,6 +828,10 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
       arrow: true,
       main: true,
     });
+    if (returnOn > 0.45) {
+      const retPts: XY[] = Array.from({length: 33}, (_, i) => bez(retP0, retC1, retC2, retP1, i / 32));
+      heroDot(g, retPts, cycle(f, 110, 0.25), P.gold, env * returnOn, 5.4, 6);
+    }
     ink(g, 'Bidirectional Co-Optimization   /   Fault Tolerance   /   AFlow', 960, 816, 23, env * returnOn, P.gold, 'center', 'anchor', 700);
   }
 };

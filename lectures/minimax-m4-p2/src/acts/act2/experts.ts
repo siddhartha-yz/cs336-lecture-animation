@@ -1,20 +1,22 @@
-// Act 2 · Scenes 1–4 (Pure 3Blue1Brown Aesthetic):
-// 1. Scale-Out 28 Parallel RL Specialists (Table 1)
+// Act 2 · Scenes 1–4 (Refined 3Blue1Brown Cinema):
+// 1. Scale-Out 28 Parallel RL Specialists — 3D Constellation Stage (Table 1)
 // 2. CISPO Clipped IS Objective & FP4 Alignment (Eq 21–22)
-// 3. LM Head Softmax Residual Drift Question (Eq 23)
+// 3. LM Head Softmax Residual Drift Question — 3D Vocabulary Skyline (Eq 23)
 // 4. AdamW Selective Epsilon Damping & FP4 Stability Toggles (Eq 24)
+import {makeCam3D, drawCurve3D, drawGrid3D, type Vec3} from '../../cinema3d';
 import {
-  P, axes2D, cite, clamp, col, cycle, dimTo, fall, glideBox, hash, hBrace, ink,
-  matteBox, mix, mono, projHairlines, pulseDot, ramp, sPath, surround, tex, texW, trace,
+  P, axes2D, cite, clamp, col, cycle, dimTo, fall, focalDot, glideBox, gradBox, hash, hBrace,
+  ink, mix, mono, projHairlines, pulseDot, ramp, sPath, surround, tex, texW, trace,
   type Bounds, type Draw, type Ink, type XY,
 } from './kit';
 
-// ── Scene 1: Scale-Out 28 Parallel RL Specialists (Table 1) ─────────────────
+// ── Scene 1: Scale-Out 28 Parallel RL Specialists (Table 1 · 3D Stage) ──────
 type DomainSpec = {
   readonly name: string;
   readonly zh: string;
   readonly count: number;
   readonly color: Ink;
+  readonly color2: Ink;
   readonly row: 0 | 1;
   readonly start: number;
   readonly end: number;
@@ -22,14 +24,14 @@ type DomainSpec = {
 
 // Exact Table 1 counts: 9 + 6 + 4 + 2 + 2 + 2 + 1 + 2 = 28 experts across 7+ domains.
 const DOMAINS: readonly DomainSpec[] = [
-  {name: 'Coding', zh: '代码工程', count: 9, color: P.cyan, row: 0, start: 1584, end: 1662},
-  {name: 'Terminal & Agent', zh: '终端与智能体', count: 6, color: P.green, row: 0, start: 1662, end: 1806},
-  {name: 'Computer Use', zh: '桌面操作', count: 4, color: P.gold, row: 0, start: 1806, end: 1902},
-  {name: 'Design & Artifacts', zh: '设计与产物', count: 2, color: P.purple, row: 1, start: 1902, end: 2022},
-  {name: 'Science', zh: '科学计算', count: 2, color: P.lightCyan, row: 1, start: 2022, end: 2094},
-  {name: 'Finance', zh: '金融分析', count: 2, color: P.blue, row: 1, start: 2094, end: 2166},
-  {name: 'Cybersecurity', zh: '网络安全', count: 1, color: P.coral, row: 1, start: 2166, end: 2280},
-  {name: 'Legal & Circuit', zh: '法务与电路', count: 2, color: P.pink, row: 1, start: 2280, end: 2410},
+  {name: 'Coding', zh: '代码工程', count: 9, color: P.cyan, color2: P.blue, row: 0, start: 1584, end: 1662},
+  {name: 'Terminal & Agent', zh: '终端与智能体', count: 6, color: P.green, color2: P.cyan, row: 0, start: 1662, end: 1806},
+  {name: 'Computer Use', zh: '桌面操作', count: 4, color: P.gold, color2: P.orange, row: 0, start: 1806, end: 1902},
+  {name: 'Design & Artifacts', zh: '设计与产物', count: 2, color: P.purple, color2: P.magenta, row: 1, start: 1902, end: 2022},
+  {name: 'Science', zh: '科学计算', count: 2, color: P.lightCyan, color2: P.blue, row: 1, start: 2022, end: 2094},
+  {name: 'Finance', zh: '金融分析', count: 2, color: P.blue, color2: P.green, row: 1, start: 2094, end: 2166},
+  {name: 'Cybersecurity', zh: '网络安全', count: 1, color: P.coral, color2: P.orange, row: 1, start: 2166, end: 2280},
+  {name: 'Legal & Circuit', zh: '法务与电路', count: 2, color: P.pink, color2: P.purple, row: 1, start: 2280, end: 2410},
 ];
 
 function computeTilePositions(): {
@@ -147,11 +149,11 @@ export const scaleOut28Experts: Draw = (g, b) => {
       ink(g, zh, lx, ly + 18, 20, monoFade * t * 0.82, P.gloss, align);
     }
 
-    // Center monolithic dot + tension ring
+    // Center monolithic dot + tension ring (restrained focal glow = 6 on core)
     g.dot(cx, cy, 34, P.coral, monoFade * mix(0.25, 0.88, clash), true);
     g.dot(cx, cy, 24, P.bg, monoFade);
     g.dot(cx, cy, 18, P.white, monoFade * (1 - clash * 0.65));
-    g.dot(cx, cy, 18, P.coral, monoFade * clash);
+    g.dot(cx, cy, 18, P.coral, monoFade * clash, false, 6 * clash);
 
     // Strictly finish old label fade-out BEFORE new label fade-in (zero overlap!)
     const monoLblA = monoFade * fall(f, 836, 24);
@@ -165,18 +167,79 @@ export const scaleOut28Experts: Draw = (g, b) => {
     }
   }
 
-  // Phase 2 (f >= 1044): Clean split from shared SFT origin into 28 crisp matte tiles
+  // Phase 2 (f >= 1044): 3D 28-Expert Constellation Stage + Jewel-Gradient Specialist Pillars
   if (sftA > 0.005) {
     const sftX = 960;
     const sftY = mix(442, 134, splitT);
 
-    // Subtle SFT origin node (clean matte ring, zero neon glow)
-    g.dot(sftX, sftY, 34, P.cyan, sftA * 0.9, true);
+    // Gently orbiting 3D terraced constellation stage (2 perspective decks cleanly cradling Row 0 & Row 1, 100% clear of labels!)
+    const stageA = sftA * splitT;
+    if (stageA > 0.01) {
+      const yaw = -0.035 + 0.035 * Math.sin(f * 0.0045);
+      const cam3d = makeCam3D({
+        yaw,
+        pitch: 0.38,
+        dist: 6.0,
+        cx: 960,
+        cy: 510,
+        scale: 880,
+        target: [0, 0, 0],
+      });
+      const drawTerrace = (
+        xRange: readonly [number, number],
+        yRange: readonly [number, number],
+        z: number,
+        stepX: number,
+      ) => {
+        drawGrid3D(g, cam3d, {
+          xRange,
+          yRange,
+          z,
+          stepX,
+          stepY: (yRange[1] - yRange[0]) * 0.5,
+          color: P.blue,
+          borderColor: P.cyan,
+          a: 0.17 * stageA,
+          borderAlpha: 0.20 * stageA,
+          st: 1.0,
+          main: false,
+        });
+        const perim: Vec3[] = [
+          [xRange[0], yRange[0], z],
+          [xRange[1], yRange[0], z],
+          [xRange[1], yRange[1], z],
+          [xRange[0], yRange[1], z],
+          [xRange[0], yRange[0], z],
+        ];
+        drawCurve3D(g, cam3d, perim, P.cyan, {st: 1.35, a: 0.44 * stageA, main: false});
+      };
+
+      // Upper 3D terrace cradling the 19 Row-0 specialist pillars (projected y ~ 380..438)
+      drawTerrace([-4.15, 4.15], [-0.25, 0.78], 0.68, 0.83);
+      // Lower 3D terrace cradling the 9 Row-1 specialist pillars (projected y ~ 608..694)
+      drawTerrace([-3.55, 3.55], [-0.92, 0.12], -0.82, 0.71);
+
+      // Subtle 3D constellation star-anchors along the front rim of each terrace
+      DOMAINS.forEach((d, dIdx) => {
+        const isRow0 = d.row === 0;
+        const frac = isRow0 ? (dIdx + 0.5) / 3 : (dIdx - 3 + 0.5) / 5;
+        const x3 = isRow0 ? mix(-3.2, 3.2, frac) : mix(-2.8, 2.8, frac);
+        const p3: Vec3 = isRow0 ? [x3, -0.25, 0.69] : [x3, -0.92, -0.81];
+        const pr = cam3d.project(p3);
+        if (pr.visible && pr.y < 840) {
+          g.dot(pr.x, pr.y, 4.0, d.color, 0.62 * stageA);
+          g.dot(pr.x, pr.y, 1.7, P.white, 0.72 * stageA);
+        }
+      });
+    }
+
+    // Elevated SFT origin apex (restrained focal glow = 6 on the outer halo bead)
+    g.dot(sftX, sftY, 34, P.cyan, sftA * 0.92, true, 6 * splitT);
     g.dot(sftX, sftY, 29, P.bg, sftA);
     ink(g, 'SFT', sftX, sftY + 1, 22, sftA, P.white, 'center', 'anchor', 700);
     ink(g, 'Shared Cold-Start (2.74T / 66B)', sftX, sftY - 52, 21, sftA * 0.85, P.gloss);
 
-    // Spotlight envelope: during domain callouts (1570..2410), active family = 1.0, others = 0.24
+    // Spotlight envelope: during domain callouts (1570..2410), active family = 1.0, others = 0.30
     const spotlightActive = ramp(f, 1560, 32) * fall(f, 2410, 38);
 
     // Group stems from SFT origin to each of the 8 domain groups
@@ -184,7 +247,7 @@ export const scaleOut28Experts: Draw = (g, b) => {
     for (const tile of TILES) {
       const d = DOMAINS[tile.domainIdx];
       const isLit = ramp(f, d.start - 14, 24) * fall(f, d.end - 10, 24);
-      const groupAlpha = sftA * mix(1, dimTo(isLit, 0.24), spotlightActive);
+      const groupAlpha = sftA * mix(1, dimTo(isLit, 0.30), spotlightActive);
 
       if (!drawnGroup.has(tile.domainIdx)) {
         drawnGroup.add(tile.domainIdx);
@@ -192,9 +255,9 @@ export const scaleOut28Experts: Draw = (g, b) => {
         const gy = tile.y - 12;
         const stem = sPath([sftX, sftY + 34], [gx, gy], 28);
         const stemT = ramp(f, 1086 + tile.domainIdx * 10, 56);
-        g.path(trace(stem, stemT), d.color, mix(1.2, 2.0, isLit * spotlightActive), groupAlpha * 0.55);
+        g.path(trace(stem, stemT), d.color, mix(1.3, 2.2, isLit * spotlightActive), groupAlpha * 0.62);
         if (splitT > 0.8) {
-          pulseDot(g, stem, cycle(f, 96, tile.domainIdx * 0.13), d.color, groupAlpha * 0.85, 4.5);
+          pulseDot(g, stem, cycle(f, 96, tile.domainIdx * 0.13), d.color, groupAlpha * 0.88, 4.5);
         }
 
         // Thin 1.5px Manim SurroundingRectangle highlighting the active domain family
@@ -204,7 +267,7 @@ export const scaleOut28Experts: Draw = (g, b) => {
             g,
             [tile.groupX0 - 6, tile.y - 6, tile.groupX1 - tile.groupX0 + 12, tile.h + 12],
             P.yellow,
-            spotRing * 0.9,
+            spotRing * 0.92,
             1.5,
           );
         }
@@ -217,7 +280,7 @@ export const scaleOut28Experts: Draw = (g, b) => {
         ink(g, `${d.zh} (${d.count})`, gx, by + 58, 20, braceA * 0.88, d.color);
       }
 
-      // Tile glides smoothly out from SFT origin into its exact Table 1 slot
+      // Tile glides smoothly out from SFT origin into its exact Table 1 slot with jewel-like gradient
       const delay = tile.domainIdx * 7 + tile.localIdx * 2.5;
       const moveT = ramp(f, 1072 + delay, 62);
       const tx = mix(sftX - tile.w * 0.5, tile.x, moveT);
@@ -225,10 +288,11 @@ export const scaleOut28Experts: Draw = (g, b) => {
       const tw = mix(10, tile.w, moveT);
       const th = mix(10, tile.h, moveT);
 
-      matteBox(g, [tx, ty, tw, th], d.color, groupAlpha * moveT, {
-        fillAlpha: mix(0.76, 0.90, isLit * spotlightActive),
+      gradBox(g, [tx, ty, tw, th], d.color, d.color2, groupAlpha * moveT, {
+        dir: 'y',
+        fillAlpha: mix(0.80, 0.94, isLit * spotlightActive),
         line: P.white,
-        st: mix(1.0, 1.5, isLit * spotlightActive),
+        st: mix(1.1, 1.4, isLit * spotlightActive),
         main: true,
       });
     }
@@ -325,13 +389,25 @@ export const cispoObjective: Draw = (g, b) => {
   tex(g, col(P.gold, 'c'), cxClip, oy + 28, 22, {a: base * plotDim});
   g.line([cxClip, oy, cxClip, cy], P.gold, 1.2, base * plotDim * 0.45, false, false, true);
 
-  // Crisp matte cyan clipped curve min(r, c)
+  // Crisp luminous cyan clipped curve min(r, c) + subtle jewel-gradient fill beneath
   const curvePts: XY[] = [
     [xOfR(0), yOfW(0)],
     [cxClip, cy],
     [xOfR(rMax), cy],
   ];
-  g.path(trace(curvePts, Math.max(0.35, clipT)), P.cyan, 3.6, base * plotDim, true);
+  const tracedCurve = trace(curvePts, Math.max(0.35, clipT));
+  if (tracedCurve.length >= 2) {
+    const endPt = tracedCurve[tracedCurve.length - 1];
+    g.poly([[xOfR(0), yOfW(0)], ...tracedCurve, [endPt[0], yOfW(0)]], {
+      fill: P.lightCyan,
+      fill2: P.blue,
+      a: base * plotDim,
+      fillAlpha: 0.14,
+      st: 0,
+      main: false,
+    });
+    g.path(tracedCurve, P.cyan, 3.6, base * plotDim, true);
+  }
 
   // Travelling ratio dot climbing r and physically clamping flat along c
   const probeU = mix(0.18, 0.92, ramp(f, 740, 560));
@@ -347,13 +423,12 @@ export const cispoObjective: Draw = (g, b) => {
   if (probeR > cVal + 0.02) {
     // Show clipped excess above c with crisp coral hairline; place label cleanly above top gridline
     g.line([px, pyRaw, px, pyClip], P.coral, 2.0, base * plotDim * 0.85, false, false, true);
-    g.dot(px, pyRaw, 5, P.coral, base * plotDim * 0.75);
+    focalDot(g, px, pyRaw, 5.5, P.coral, base * plotDim * 0.82, {glow: 5, main: false, core: false});
     ink(g, 'Upper-Clipped', ox + pw, oy - ph - 20, 20, base * plotDim, P.coral, 'right', 'anchor', 700);
   }
-  g.dot(px, pyClip, 8.5, P.cyan, base * plotDim, true);
-  g.dot(px, pyClip, 3.5, P.white, base * plotDim);
+  focalDot(g, px, pyClip, 8.5, P.cyan, base * plotDim, {glow: 7, main: true});
 
-  // ── Bottom-Right: Minimalist FP4 Precision Tick Alignment ──
+  // ── Bottom-Right: Jewel-Gradient FP4 Precision Bucket Alignment ──
   const fpA = base * dimTo(fp4On, 0.24);
   const rx0 = 1140, rx1 = 1710;
   const trainY = 508, inferY = 648;
@@ -365,17 +440,29 @@ export const cispoObjective: Draw = (g, b) => {
   g.line([rx0, trainY, rx1, trainY], P.cyan, 2.2, fpA, false, true);
   g.line([rx0, inferY, rx1, inferY], P.green, 2.2, fpA, false, true);
 
-  // 9 discrete FP4 quantization ticks gliding into exact 1-to-1 vertical alignment
+  // 9 discrete FP4 quantization jewel bars gliding into exact 1-to-1 vertical alignment
   const N_TICKS = 9;
   for (let i = 0; i < N_TICKS; i++) {
     const u = (i + 0.5) / N_TICKS;
-    const txInfer = mix(rx0 + 24, rx1 - 24, u);
+    const txInfer = mix(rx0 + 28, rx1 - 28, u);
     const drift = (i % 2 === 0 ? 1 : -1) * 18 * (1 - alignT);
     const txTrain = txInfer + drift;
 
-    g.line([txTrain, trainY - 14, txTrain, trainY + 14], P.cyan, 2.2, fpA);
-    g.line([txInfer, inferY - 14, txInfer, inferY + 14], P.green, 2.2, fpA);
-    g.line([txTrain, trainY + 18, txInfer, inferY - 18], P.gold, 1.2, fpA * mix(0.25, 0.8, alignT), false, false, true);
+    gradBox(g, [txTrain - 9, trainY - 15, 18, 30], P.lightCyan, P.blue, fpA, {
+      dir: 'y',
+      fillAlpha: 0.88,
+      line: P.white,
+      st: 1.1,
+      main: true,
+    });
+    gradBox(g, [txInfer - 9, inferY - 15, 18, 30], P.green, P.cyan, fpA, {
+      dir: 'y',
+      fillAlpha: 0.88,
+      line: P.white,
+      st: 1.1,
+      main: true,
+    });
+    g.line([txTrain, trainY + 18, txInfer, inferY - 18], P.gold, 1.2, fpA * mix(0.25, 0.82, alignT), false, false, true);
   }
   ink(g, 'Zero Precision Mismatch', (rx0 + rx1) * 0.5, inferY + 90, 21, fpA * alignT, P.gold, 'center', 'anchor', 700);
 
@@ -430,20 +517,44 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
     write: unsampW,
   });
 
-  // ── Centerpiece: ONE Dramatic 3B1B Bar Spectrum (y = 336..712, strictly clear of (960, 831)!) ──
+  // ── Centerpiece: 3D Perspective Vocabulary Skyline (y = 336..712, strictly clear of (960, 843)!) ──
   const BX0 = 188, BX1 = 1732, BY_TOP = 336, BY_BASE = 712;
   const BW = BX1 - BX0;
   const BH = BY_BASE - BY_TOP;
 
+  // Subtle 3D perspective floor horizon receding behind the vocabulary skyline
+  const vocabCam = makeCam3D({
+    yaw: -0.05 + 0.03 * Math.sin(f * 0.005),
+    pitch: 0.34,
+    dist: 6.2,
+    cx: 960,
+    cy: 642,
+    scale: 880,
+    target: [0, 0, 0],
+  });
+  drawGrid3D(g, vocabCam, {
+    xRange: [-3.8, 3.8],
+    yRange: [-0.95, 0.95],
+    z: 0,
+    stepX: 0.76,
+    stepY: 0.475,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: 0.16 * base,
+    borderAlpha: 0.20 * base,
+    st: 1.0,
+    main: false,
+  });
+
   // 4 ultra-quiet 1px horizontal hairlines (94px lanes: 336, 430, 524, 618)
   for (let i = 1; i <= 4; i++) {
     const hy = BY_BASE - (BH * i) / 4;
-    g.line([BX0, hy, BX1, hy], P.axis, 1, base * 0.28, false, i === 4);
+    g.line([BX0, hy, BX1, hy], P.axis, 1, base * 0.26, false, i === 4);
   }
   // Crisp white baseline
   g.line([BX0, BY_BASE, BX1, BY_BASE], P.white, 1.8, base * 0.92, false, true);
 
-  // 44 crisp matte bars across vocabulary (index 5 = sampled token y_t; 43 others = unsampled)
+  // 44 jewel-gradient bars across vocabulary (index 5 = sampled token y_t; 43 others = unsampled)
   const N_BARS = 44;
   const SAMP_IDX = 5;
   const step = BW / N_BARS;
@@ -454,36 +565,40 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
     if (i === SAMP_IDX) {
       const h = 296 * Math.max(base * 0.5, sampA);
       // Spotlight dimming gently lowers sampled bar once coral drift explodes
-      const aSamp = base * mix(1, 0.55, blowUp);
-      matteBox(g, [x - 1, BY_BASE - h, barW + 2, h], P.cyan, aSamp, {
-        fillAlpha: 0.90,
+      const aSamp = base * mix(1, 0.58, blowUp);
+      gradBox(g, [x - 1, BY_BASE - h, barW + 2, h], P.lightCyan, P.blue, aSamp, {
+        dir: 'y',
+        fillAlpha: 0.92,
         line: P.white,
         st: 1.4,
         main: true,
       });
-      tex(g, col(P.cyan, 'y_{t}'), x + barW * 0.5, BY_BASE - h - 22, 24, {a: aSamp});
-      ink(g, 'Sampled', x + barW * 0.5, BY_BASE - h - 52, 20, aSamp * 0.85, P.gloss);
+      focalDot(g, x + barW * 0.5, BY_BASE - h, 5.2, P.cyan, aSamp, {glow: 6, main: false});
+      tex(g, col(P.cyan, 'y_{t}'), x + barW * 0.5, BY_BASE - h - 24, 24, {a: aSamp});
+      ink(g, 'Sampled', x + barW * 0.5, BY_BASE - h - 54, 20, aSamp * 0.85, P.gloss);
     } else {
       const tinyH = 4 + 5 * hash(i, 3);
       const wave = 0.78 + 0.22 * Math.sin(f * 0.065 + i * 0.42);
       const tallH = (118 + 68 * hash(i, 7)) * wave;
       const h = mix(tinyH, tallH, blowUp);
 
-      // Smooth dual-layer alpha cross-fade from faint muted ripples to vivid matte coral bars
+      // Smooth dual-layer alpha cross-fade from faint cyan ripples to luminous coral->orange bars
       const restA = base * (1 - blowUp * 0.8);
       if (restA > 0.01) {
-        matteBox(g, [x, BY_BASE - h, barW, h], P.coral, restA * 0.55, {
-          fillAlpha: 0.65,
-          line: P.coral,
-          st: 0.8,
+        gradBox(g, [x, BY_BASE - h, barW, h], P.lightCyan, P.blue, restA * 0.55, {
+          dir: 'y',
+          fillAlpha: 0.72,
+          line: P.cyan,
+          st: 0.9,
           main: false,
         });
       }
       if (blowUp > 0.01) {
-        matteBox(g, [x, BY_BASE - h, barW, h], P.coral, blowUp * 0.90, {
-          fillAlpha: 0.84,
+        gradBox(g, [x, BY_BASE - h, barW, h], P.coral, P.orange, blowUp * 0.92, {
+          dir: 'y',
+          fillAlpha: 0.88,
           line: P.white,
-          st: 1.0,
+          st: 1.1,
           main: true,
         });
       }
@@ -573,37 +688,39 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   const epsVal = Math.pow(10, epsLog);
   const epsX = xAtLog(epsLog);
 
-  // 10 coral residual bars (10^-8.2 .. 10^-6.6) physically flattening as ε glides right!
+  // 10 coral->orange residual bars (10^-8.2 .. 10^-6.6) physically flattening as ε glides right!
   for (let i = 0; i < 10; i++) {
     const lg = mix(-8.2, -6.6, i / 9);
     const s = Math.pow(10, lg);
     const gain = s / (s + epsVal);
     const bx = xAtLog(lg) - 8;
     const bh = Math.max(3, ph * gain);
-    matteBox(g, [bx, oy - bh, 16, bh], P.coral, base * plotDim * 0.86, {
-      fillAlpha: 0.78,
-      line: P.white,
-      st: 0.9,
-      main: true,
-    });
-  }
-
-  // 8 bright green signal bars (10^-3.4 .. 10^-1.8) staying completely untouched at 1.0!
-  for (let i = 0; i < 8; i++) {
-    const lg = mix(-3.4, -1.8, i / 7);
-    const s = Math.pow(10, lg);
-    const gain = s / (s + epsVal);
-    const bx = xAtLog(lg) - 9;
-    const bh = ph * gain;
-    matteBox(g, [bx, oy - bh, 18, bh], P.green, base * plotDim * 0.90, {
-      fillAlpha: 0.82,
+    gradBox(g, [bx, oy - bh, 16, bh], P.coral, P.orange, base * plotDim * 0.90, {
+      dir: 'y',
+      fillAlpha: 0.86,
       line: P.white,
       st: 1.0,
       main: true,
     });
   }
 
-  // Smooth matte cyan transfer curve G(s) = s / (s + ε)
+  // 8 bright green->cyan signal bars (10^-3.4 .. 10^-1.8) staying completely untouched at 1.0!
+  for (let i = 0; i < 8; i++) {
+    const lg = mix(-3.4, -1.8, i / 7);
+    const s = Math.pow(10, lg);
+    const gain = s / (s + epsVal);
+    const bx = xAtLog(lg) - 9;
+    const bh = ph * gain;
+    gradBox(g, [bx, oy - bh, 18, bh], P.green, P.cyan, base * plotDim * 0.92, {
+      dir: 'y',
+      fillAlpha: 0.88,
+      line: P.white,
+      st: 1.1,
+      main: true,
+    });
+  }
+
+  // Smooth luminous cyan transfer curve G(s) = s / (s + ε)
   const curvePts: XY[] = Array.from({length: 65}, (_, i) => {
     const lg = mix(logMin, logMax, i / 64);
     const s = Math.pow(10, lg);
@@ -615,8 +732,7 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   // Crisp vertical golden gate line ε + dashed half-gain projection hairline to G = 0.5
   g.line([epsX, oy, epsX, oy - ph - 8], P.gold, 2.8, base * plotDim, false, true);
   g.line([ox, oy - ph * 0.5, epsX, oy - ph * 0.5], P.gold, 1.2, base * plotDim * 0.52, false, false, true);
-  g.dot(epsX, oy - ph * 0.5, 7.5, P.gold, base * plotDim);
-  g.dot(epsX, oy - ph * 0.5, 3, P.white, base * plotDim);
+  focalDot(g, epsX, oy - ph * 0.5, 7.5, P.gold, base * plotDim, {glow: 7, main: false});
   tex(g, col(P.gold, '\\varepsilon'), epsX + 20, oy - ph * 0.5 - 24, 28, {a: base * plotDim});
 
   // Clean direct annotations
@@ -624,7 +740,7 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   ink(g, 'Damped → 0', xAtLog(-7.4), oy - 64, 20, dampOn * plotDim, P.green, 'center', 'anchor', 700);
   ink(g, 'Informative Signal', xAtLog(-2.6), oy - ph - 18, 20, base * plotDim, P.green, 'center', 'anchor', 700);
 
-  // ── Right: Two Clean Matte FP4 Stability Toggles (ZERO outer container walls!) ──
+  // ── Right: Two Jewel-Gradient FP4 Stability Toggles (ZERO outer container walls!) ──
   const tx = 1368;
   const fpA = base * dimTo(fp4On, 0.24);
   ink(g, 'FP4 Update Stability', tx, 344, 22, fpA, P.white, 'left', 'anchor', 700);
@@ -636,8 +752,9 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
     const trackW = 54, trackH = 26;
     g.rect([tx, y - trackH * 0.5, trackW, trackH], P.axis, 1.5, ta * (1 - active * 0.6), true);
     if (active > 0.01) {
-      matteBox(g, [tx, y - trackH * 0.5, trackW, trackH], P.green, ta * active, {
-        fillAlpha: 0.78,
+      gradBox(g, [tx, y - trackH * 0.5, trackW, trackH], P.cyan, P.green, ta * active, {
+        dir: 'x',
+        fillAlpha: 0.86,
         line: P.white,
         st: 1.2,
         main: true,
@@ -664,7 +781,7 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   g.line([qx0, qy - 12, qx0, qy + 12], P.cyan, 2.2, sA);
   g.line([qx1, qy - 12, qx1, qy + 12], P.green, 2.2, sA);
   const uPos = mix(qx0 + 54, qx0 + 116, 0.5 + 0.5 * Math.sin(f * 0.045));
-  g.dot(uPos, qy, 6, P.gold, sA);
+  focalDot(g, uPos, qy, 6.2, P.gold, sA, {glow: 6, main: false});
   g.bezier([uPos, qy - 8], [uPos + 40, qy - 48], [qx1 - 42, qy - 48], [qx1 - 2, qy - 12], P.green, {
     st: 2.0,
     a: sA,

@@ -1,5 +1,6 @@
-// Pure 3Blue1Brown visual grammar kit for the finale sequence.
-// Strict 16+1 palette, razor-sharp matte vectors on #000000, ZERO neon glow, ZERO glass cards.
+// Refined 3Blue1Brown Cinema visual grammar kit for the Act 7 finale sequence.
+// Strict 16+1 palette, jewel-like smooth adjacent-hue gradients on #000000,
+// strictly ZERO glow on rect/text, ZERO glass cards, restrained focal glow (5..7) on hero dots only.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -112,20 +113,46 @@ export function fmt(v: number, decimals = 0) {
   return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (frac ? '.' + frac : '');
 }
 
-// ── Pure 3Blue1Brown Matte Vector Primitives (ZERO glow, ZERO glass cards) ───
+// ── Refined 3Blue1Brown Luminous Gradient Primitives (ZERO glow on rects, ZERO glass) ───
 
-/** Flat matte solid data bar/block with crisp 1.25px white (or semantic) stroke. */
+/** Smooth adjacent-hue jewel gradient bar via g.gradRect (strictly glow = 0, crisp 1–1.4px border). */
+export function gradBar(
+  g: Stage,
+  [x, y, w, h]: Bounds,
+  fill: Ink,
+  fill2: Ink,
+  a: number,
+  {
+    dir = 'x',
+    line = P.white as Ink,
+    st = 1.3,
+    main = true,
+  }: {dir?: 'x' | 'y'; line?: Ink; st?: number; main?: boolean} = {},
+) {
+  if (a <= 0.002 || w <= 0.4 || h <= 0.4) return;
+  g.gradRect([x, y, w, h], fill, fill2, {
+    dir,
+    line,
+    st,
+    a: clamp(a),
+    glow: 0,
+    main,
+  });
+}
+
+/** Flat matte or dual-tone vertical gradient data bar/block with crisp 1.25px bright stroke. */
 export function matteBar(
   g: Stage,
   [x, y, w, h]: Bounds,
   fill: Ink,
   a: number,
   {
+    fill2,
     line = P.white as Ink,
     st = 1.25,
     fillAlpha = 0.86,
     main = true,
-  }: {line?: Ink; st?: number; fillAlpha?: number; main?: boolean} = {},
+  }: {fill2?: Ink; line?: Ink; st?: number; fillAlpha?: number; main?: boolean} = {},
 ) {
   if (a <= 0.002 || w <= 0.4 || h <= 0.4) return;
   g.poly(
@@ -135,7 +162,7 @@ export function matteBar(
       [x + w, y + h],
       [x, y + h],
     ],
-    {fill, line, st, a: clamp(a), fillAlpha: clamp(fillAlpha), main},
+    {fill, fill2, line, st, a: clamp(a), fillAlpha: clamp(fillAlpha), main},
   );
 }
 
@@ -179,7 +206,7 @@ export function cite(g: Stage, text: string, a: number, x = 1815, y = 42) {
   ink(g, text, x, y, 18, a * 0.42, P.gloss, 'right', 'source', 400);
 }
 
-/** Minimalist 3B1B pie-sector gauge (matte fill + crisp white rim, zero glow). */
+/** Minimalist 3B1B pie-sector gauge (optional dual-tone jewel gradient + crisp white rim, zero glow). */
 export function pieGauge(
   g: Stage,
   cx: number,
@@ -189,10 +216,11 @@ export function pieGauge(
   fill: Ink,
   a: number,
   {
+    fill2,
     track = P.axis as Ink,
     border = P.white as Ink,
     main = true,
-  }: {track?: Ink; border?: Ink; main?: boolean} = {},
+  }: {fill2?: Ink; track?: Ink; border?: Ink; main?: boolean} = {},
 ) {
   if (a <= 0.002) return;
   // Subtle circular outline track
@@ -203,7 +231,7 @@ export function pieGauge(
     const end = start + 2 * Math.PI * f;
     const steps = Math.max(8, Math.ceil(64 * f));
     const pts: XY[] = [[cx, cy], ...arc(cx, cy, r, start, end, steps)];
-    g.poly(pts, {fill, line: border, st: 1.35, a: clamp(a), fillAlpha: 0.85, main});
+    g.poly(pts, {fill, fill2, line: border, st: 1.35, a: clamp(a), fillAlpha: 0.88, main});
   }
   // Crisp full circle hairline rim
   g.path(arc(cx, cy, r, 0, 2 * Math.PI, 64), border, 1.1, a * 0.65, false);
@@ -304,17 +332,26 @@ export function bezPts(p0: XY, c1: XY, c2: XY, p1: XY, n = 32): XY[] {
   return Array.from({length: n + 1}, (_, i) => bez(p0, c1, c2, p1, i / n));
 }
 
-/** Crisp matte travelling data pulse (no halo, no glow). */
-export function packet(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 4.8) {
+/** Restrained focal hero pulse dot (glow strictly 5..7, used on only 1–2 moving focal accents per scene). */
+export function heroPulse(g: Stage, x: number, y: number, r: number, color: Ink, a = 1, glow = 6) {
+  if (a <= 0.002 || r <= 0) return;
+  const gVal = Math.min(7, Math.max(0, glow));
+  g.dot(x, y, r, color, clamp(a), false, gVal);
+  g.dot(x, y, r * 0.42, P.white, clamp(a), false, 0);
+}
+
+/** Crisp travelling data pulse (optional restrained focal glow <= 7 for 1–2 hero dots). */
+export function packet(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 4.8, glow = 0) {
   if (a <= 0.002 || u <= 0 || u >= 1) return;
   const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
   if (env <= 0.002) return;
   const [x, y] = along(path, u);
-  g.dot(x, y, r, color, env);
-  g.dot(x, y, r * 0.4, P.white, env);
+  const gVal = Math.min(7, Math.max(0, glow));
+  g.dot(x, y, r, color, env, false, gVal);
+  g.dot(x, y, r * 0.4, P.white, env, false, 0);
 }
 
-/** Continuous stream of crisp matte dots along a path. */
+/** Continuous stream of crisp dots along a path (optional focal glow on the lead pulse only). */
 export function stream(
   g: Stage,
   f: number,
@@ -325,12 +362,13 @@ export function stream(
   color: Ink,
   a: number,
   r = 4.6,
+  leadGlow = 0,
 ) {
   if (a <= 0.002 || f < start) return;
   const elapsed = f - start;
   for (let i = 0; i < count; i++) {
     const u = (((elapsed / period) + i / count) % 1 + 1) % 1;
-    packet(g, path, u, color, a, r);
+    packet(g, path, u, color, a, r, i === 0 ? leadGlow : 0);
   }
 }
 

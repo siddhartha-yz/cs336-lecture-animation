@@ -1,5 +1,6 @@
-// Act 2 · Pure 3Blue1Brown toolkit (Compression is Intelligence aesthetic).
-// Razor-sharp matte vector graphics on #000000 black: ZERO glow, ZERO outer cards, ZERO slide headers.
+// Act 2 · Refined 3Blue1Brown Cinema toolkit.
+// Jewel-like smooth adjacent-hue gradients, crisp vector geometry on #000000 black,
+// ZERO glow on rect/text, ZERO glass material, restrained focal glow (5..7) on 1–2 hero dots.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -94,6 +95,61 @@ export const col = (c: Ink, s: string) => `\\textcolor{${c}}{${s}}`;
 export function cite(g: Stage, label: string, a: number, x = 1812, y = 858, color: Ink = P.gloss) {
   if (a <= 0.002) return;
   ink(g, label, x, y, 18, a * 0.42, color, 'right', 'source');
+}
+
+/** Jewel-like smooth adjacent-hue gradient bar/box with crisp 1px–1.4px border (strictly glow = 0). */
+export function gradBox(
+  g: Stage,
+  [x, y, w, h]: Bounds,
+  fill: Ink,
+  fill2: Ink,
+  a = 1,
+  {
+    dir = 'y' as 'x' | 'y',
+    fillAlpha = 0.88,
+    line = P.white as Ink | undefined,
+    st = 1.2,
+    main = true,
+  }: {dir?: 'x' | 'y'; fillAlpha?: number; line?: Ink; st?: number; main?: boolean} = {},
+) {
+  if (a <= 0.002 || w <= 0 || h <= 0) return;
+  const al = clamp(a);
+  const fa = clamp(fillAlpha);
+  if (fa >= 0.72 || !line || st <= 0) {
+    g.gradRect([x, y, w, h], fill, fill2, {
+      dir,
+      a: clamp(al * fa),
+      line: line && st > 0 ? line : fill,
+      st: line && st > 0 ? st : 0,
+      main,
+    });
+  } else {
+    g.gradRect([x, y, w, h], fill, fill2, {
+      dir,
+      a: clamp(al * fa),
+      line: fill,
+      st: 0,
+      main,
+    });
+    g.rect([x, y, w, h], line, st, al, main, false, 0);
+  }
+}
+
+/** Restrained luminous focal accent bead (glow = 5..7) ONLY for 1–2 moving hero dots/curve tips per scene. */
+export function focalDot(
+  g: Stage,
+  x: number,
+  y: number,
+  r: number,
+  color: Ink,
+  a = 1,
+  {glow = 6, main = true, core = true}: {glow?: number; main?: boolean; core?: boolean} = {},
+) {
+  if (a <= 0.002 || r <= 0) return;
+  const al = clamp(a);
+  const gl = Math.min(7, Math.max(0, glow));
+  g.dot(x, y, r, color, al, main, gl);
+  if (core) g.dot(x, y, r * 0.42, P.white, al);
 }
 
 /** Flat matte solid data rectangle with crisp 1px–1.25px border (zero gradient sheen, zero glow). */

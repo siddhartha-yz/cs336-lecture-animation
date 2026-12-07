@@ -1,9 +1,10 @@
 // Act 5 · Scenes 7–8: Per-Iteration Async Snapshots & 7s HBM Holder Recovery + Preemptible Standby Hot-Swap.
-// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes.
+// Refined 3Blue1Brown Cinema: smooth adjacent-hue gradients, crisp borders, restrained focal hero dot glow (glow=0 on rect/text).
 import {
   Clock,
   P,
   Stage,
+  bez,
   clamp,
   col,
   dimTo,
@@ -91,27 +92,35 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
       const remW = iterW - splitW;
       // Left partial slice: lost compute (<= 1 Iter)
       matteMorph(g, [ix, iterY, splitW, iterH], P.blue, P.coral, faultOn, a * enter, {
-        fillA: 0.82,
+        fill2_0: P.lightCyan,
+        fill2_1: P.orange,
+        dir: 'x',
+        fillA: 0.90,
         line: P.white,
-        st: 1.3,
+        st: 1.25,
         main: true,
       });
       // Right resumed slice: replays smoothly after rollback
       const resumeA = span(f, 1660, 1755);
-      matteRect(g, [ix + splitW, iterY, remW, iterH], P.green, a * enter * mix(0.28, 1, resumeA), {
-        fillA: 0.84,
+      matteRect(g, [ix + splitW, iterY, remW, iterH], P.cyan, a * enter * mix(0.28, 1, resumeA), {
+        fill2: P.green,
+        dir: 'x',
+        fillA: 0.90,
         line: P.white,
-        st: 1.3,
+        st: 1.25,
         main: true,
       });
       mono(g, 'Iter k+2', ix + mix(iterW / 2, splitW * 0.48, faultOn), iterY + iterH / 2, 22, a * enter, P.bg);
     } else {
-      const colBlock = i >= 3 ? P.green : P.blue;
+      const colBlock = i >= 3 ? P.cyan : P.blue;
+      const colBlock2 = i >= 3 ? P.green : P.lightCyan;
       const blkVis = i >= 3 ? mix(0.32, 1, span(f, 1680 + (i - 3) * 80, 1760 + (i - 3) * 80)) : 1;
       matteRect(g, [ix, iterY, iterW, iterH], colBlock, a * enter * blkVis, {
-        fillA: 0.84,
+        fill2: colBlock2,
+        dir: 'x',
+        fillA: 0.90,
         line: P.white,
-        st: 1.3,
+        st: 1.25,
         main: true,
       });
       mono(g, `Iter ${iters[i]}`, ix + iterW / 2, iterY + iterH / 2, 22, a * enter * blkVis, P.bg);
@@ -147,8 +156,10 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
     const landed = ramp(f, 1085 + i * 75, 28);
     if (landed > 0.004) {
       g.dot(landX, railY, 4.2, P.cyan, a * landed);
-      matteRect(g, [landX - 46, pillTop, 92, pillH], P.cyan, a * landed, {
-        fillA: 0.84,
+      matteRect(g, [landX - 46, pillTop, 92, pillH], P.blue, a * landed, {
+        fill2: P.lightCyan,
+        dir: 'x',
+        fillA: 0.90,
         line: P.white,
         st: 1.15,
         main: true,
@@ -170,13 +181,20 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
     if (rollbackT > 0.004) {
       const snapX = x0 + 1 * iterStep + iterW - 14 + 74;
       const p0: XY = [fx, iterY + iterH + 8];
+      const c1: XY = [fx - 30, iterY + iterH + 88];
+      const c2: XY = [snapX + 110, railY - 25];
       const p1: XY = [snapX + 46, railY - 25];
-      g.bezier(p0, [fx - 30, iterY + iterH + 88], [snapX + 110, railY - 25], p1, P.gold, {
+      g.bezier(p0, c1, c2, p1, P.gold, {
         st: 2.8,
         a: a * rollbackT,
         t: rollbackT,
         arrow: true,
       });
+      if (rollbackT > 0.02 && rollbackT < 0.98) {
+        const [rx, ry] = bez(p0, c1, c2, p1, rollbackT);
+        g.dot(rx, ry, 5.8, P.gold, a, false, 6);
+        g.dot(rx, ry, 2.2, P.white, a);
+      }
       hBrace(g, x0 + 2 * iterStep, fx, iterY + iterH + 10, 1, P.gold, a * rollbackT, 12);
       ink(g, 'Lost <= 1 Iter', x0 + 2 * iterStep + iterW * 0.28, iterY + iterH + 42, 21, a * rollbackT, P.gold, 'center', 'number', 700);
     }
@@ -192,8 +210,10 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
   const hostMaxW = 420;
   const hostCurW = mix(hostMaxW, 84, recycleT);
   g.rect([hostX, memY, hostMaxW, memH], P.axis, 1.2, a * timelineIn * memVis * 0.7, true, true);
-  matteRect(g, [hostX, memY, hostCurW, memH], P.cyan, a * timelineIn * memVis, {
-    fillA: 0.80,
+  matteRect(g, [hostX, memY, hostCurW, memH], P.blue, a * timelineIn * memVis, {
+    fill2: P.lightCyan,
+    dir: 'x',
+    fillA: 0.88,
     line: P.white,
     st: 1.25,
     main: true,
@@ -206,7 +226,7 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
   const kvMaxW = 640;
   const recPath = hPath([hostX + hostMaxW + 14, memY + memH / 2], [kvX - 14, memY + memH / 2], 24);
   g.path(recPath, P.green, 2.2, a * memVis * 0.85);
-  matteStream(g, f, 1790, recPath, 68, 3, P.green, a * ramp(f, 1790, 28), 5.2);
+  matteStream(g, f, 1790, recPath, 68, 2, P.green, a * ramp(f, 1790, 28), 5.4, 6);
   ink(g, 'Recycle RAM', (hostX + hostMaxW + kvX) * 0.5, memY + memH / 2 - 22, 21, a * ramp(f, 1790, 32), P.green, 'center', 'anchor', 700);
 
   // Right: Distributed KV Cache Pool expanding smoothly as host memory returns
@@ -214,14 +234,18 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
   const kvBaseW = kvMaxW * 0.45;
   const kvAddedW = kvMaxW * 0.55 * recycleT;
   matteRect(g, [kvX, memY, kvBaseW, memH], P.blue, a * timelineIn * memVis, {
-    fillA: 0.78,
+    fill2: P.lightCyan,
+    dir: 'x',
+    fillA: 0.86,
     line: P.white,
-    st: 1.1,
+    st: 1.15,
     main: true,
   });
   if (kvAddedW > 2) {
-    matteRect(g, [kvX + kvBaseW, memY, kvAddedW, memH], P.green, a * ramp(f, 1785, 30), {
-      fillA: 0.86,
+    matteRect(g, [kvX + kvBaseW, memY, kvAddedW, memH], P.cyan, a * ramp(f, 1785, 30), {
+      fill2: P.green,
+      dir: 'x',
+      fillA: 0.90,
       line: P.white,
       st: 1.25,
       main: true,
@@ -273,8 +297,11 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
 
   // Old worker crashes and fades out
   if (crashFade > 0.004) {
-    matteMorph(g, [wX, wY, wW, wH], P.cyan, P.coral, crashMorph, lA * crashFade, {
-      fillA: 0.84,
+    matteMorph(g, [wX, wY, wW, wH], P.blue, P.coral, crashMorph, lA * crashFade, {
+      fill2_0: P.lightCyan,
+      fill2_1: P.orange,
+      dir: 'x',
+      fillA: 0.90,
       line: P.white,
       st: 1.3,
       main: true,
@@ -289,7 +316,14 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
   // Fresh Replacement Worker glides smoothly into slot and snaps onto HBM handle!
   if (respawnT > 0.004) {
     const ry = mix(wY - 46, wY, respawnT);
-    matteRect(g, [wX, ry, wW, wH], P.green, lA * respawnT, {fillA: 0.86, line: P.white, st: 1.35, main: true});
+    matteRect(g, [wX, ry, wW, wH], P.cyan, lA * respawnT, {
+      fill2: P.green,
+      dir: 'x',
+      fillA: 0.90,
+      line: P.white,
+      st: 1.35,
+      main: true,
+    });
     ink(g, 'New Worker', wX + wW / 2, ry + 34, 22, lA * respawnT, P.bg, 'center', 'anchor', 700);
     ink(g, 'Reclaimed ~7 s', wX + wW / 2, ry + 66, 20, lA * respawnT, P.bg);
   }
@@ -299,7 +333,14 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
   const hY = 242;
   const hW = 315;
   const hH = 92;
-  matteRect(g, [hX, hY, hW, hH], P.cyan, lA, {fillA: 0.84, line: P.white, st: 1.4, main: true});
+  matteRect(g, [hX, hY, hW, hH], P.blue, lA, {
+    fill2: P.lightCyan,
+    dir: 'x',
+    fillA: 0.90,
+    line: P.white,
+    st: 1.35,
+    main: true,
+  });
   ink(g, 'HBM Weights', hX + hW / 2, hY + 34, 24, lA, P.bg, 'center', 'anchor', 700);
   ink(g, '常驻显存权重 零重载', hX + hW / 2, hY + 66, 20, lA, P.bg);
 
@@ -311,7 +352,7 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
   if (respawnT > 0.004) {
     const reclaimLink = hPath([wX + wW, wY + wH / 2], [hX, hY + hH / 2], 18);
     g.path(reclaimLink, P.green, 2.6, lA * respawnT);
-    matteStream(g, f, 760, reclaimLink, 55, 2, P.green, lA * respawnT, 4.8);
+    matteStream(g, f, 760, reclaimLink, 55, 1, P.green, lA * respawnT, 5.2, 6);
     ink(g, 'Handle', (wX + wW + hX) * 0.5, wY + wH / 2 - 20, 20, lA * respawnT, P.green, 'center', 'anchor', 700);
   }
 
@@ -320,7 +361,14 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
   const hdY = 422;
   const hdH = 82;
   const hdA = lA * mix(0.24, 1, hdIn);
-  matteRect(g, [hX, hdY, hW, hdH], P.gold, hdA, {fillA: 0.84, line: P.white, st: 1.35, main: true});
+  matteRect(g, [hX, hdY, hW, hdH], P.gold, hdA, {
+    fill2: P.orange,
+    dir: 'x',
+    fillA: 0.90,
+    line: P.white,
+    st: 1.35,
+    main: true,
+  });
   ink(g, 'Holder Daemon', hX + hW / 2, hdY + 29, 23, hdA, P.bg, 'center', 'anchor', 700);
   ink(g, '本地句柄守护 按引用持有', hX + hW / 2, hdY + 60, 20, hdA, P.bg);
   g.line([hX + hW / 2, hdY, hX + hW / 2, hY + hH + 4], P.gold, 2.4, hdA, true);
@@ -336,12 +384,26 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
   // Bar 1: Holder Reclaim (~7 s)
   const fastW = 54 * fastIn;
   if (fastIn > 0.004) {
-    matteRect(g, [cmpX + 2, 590, fastW, 42], P.green, lA * fastIn, {fillA: 0.88, line: P.white, st: 1.25, main: true});
+    matteRect(g, [cmpX + 2, 590, fastW, 42], P.cyan, lA * fastIn, {
+      fill2: P.green,
+      dir: 'x',
+      fillA: 0.92,
+      line: P.white,
+      st: 1.25,
+      main: true,
+    });
     ink(g, '~7 s  HBM Reclaim', cmpX + fastW + 16, 611, 24, lA * fastIn, P.green, 'left', 'number', 700);
   }
   // Bar 2: Storage Reload (Minutes) — labels appear only once bar has expanded past text width
   const slowW = 535 * cmpIn;
-  matteRect(g, [cmpX + 2, 658, slowW, 42], P.coral, lA * cmpIn, {fillA: 0.82, line: P.white, st: 1.25, main: true});
+  matteRect(g, [cmpX + 2, 658, slowW, 42], P.coral, lA * cmpIn, {
+    fill2: P.orange,
+    dir: 'x',
+    fillA: 0.90,
+    line: P.white,
+    st: 1.25,
+    main: true,
+  });
   ink(g, 'Minutes', cmpX + slowW + 16, 679, 24, slowLabelA, P.coral, 'left', 'anchor', 700);
   ink(g, 'TB Storage Reload', cmpX + 14, 679, 20, slowLabelA, P.bg, 'left', 'anchor', 700);
 
@@ -380,8 +442,11 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
       const failVis = 1 - slideOut;
       if (failVis > 0.004) {
         const fy = mix(activeY, activeY - 16, slideOut);
-        matteMorph(g, [nx, fy, nW, nH], P.cyan, P.coral, eccMorph, rA * failVis, {
-          fillA: 0.84,
+        matteMorph(g, [nx, fy, nW, nH], P.blue, P.coral, eccMorph, rA * failVis, {
+          fill2_0: P.lightCyan,
+          fill2_1: P.orange,
+          dir: 'y',
+          fillA: 0.90,
           line: P.white,
           st: 1.3,
           main: true,
@@ -390,7 +455,14 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
         ink(g, 'ECC/NIC', nx + nW / 2, fy + 74, 20, rA * failVis * eccMorph, P.bg, 'center', 'anchor', 700);
       }
     } else {
-      matteRect(g, [nx, activeY, nW, nH], P.cyan, rA, {fillA: 0.82, line: P.white, st: 1.3, main: true});
+      matteRect(g, [nx, activeY, nW, nH], P.blue, rA, {
+        fill2: P.lightCyan,
+        dir: 'y',
+        fillA: 0.88,
+        line: P.white,
+        st: 1.25,
+        main: true,
+      });
       mono(g, `N${i}`, nx + nW / 2, activeY + nH / 2, 24, rA, P.bg);
     }
   }
@@ -422,15 +494,23 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
       arrow: true,
       dashed: true,
     });
+    if (swapGlide > 0.02 && swapGlide < 0.98) {
+      const [gx, gy] = bez(glideCurve[0], glideCurve[1], glideCurve[2], glideCurve[3], swapGlide);
+      g.dot(gx, gy, 5.8, P.green, rA, false, 6);
+      g.dot(gx, gy, 2.2, P.white, rA);
+    }
   }
 
-  // Animated S0 node gliding into N2 slot and cross-fading gold -> green
+  // Animated S0 node gliding into N2 slot and cross-fading gold->orange into cyan->green
   const curS0X = mix(s0X, n2X, swapGlide);
   const curS0Y = mix(standbyY, activeY, swapGlide);
-  matteMorph(g, [curS0X, curS0Y, nW, nH], P.gold, P.green, swapGlide, rA, {
-    fillA: 0.86,
+  matteMorph(g, [curS0X, curS0Y, nW, nH], P.gold, P.cyan, swapGlide, rA, {
+    fill2_0: P.orange,
+    fill2_1: P.green,
+    dir: 'y',
+    fillA: 0.92,
     line: P.white,
-    st: 1.4,
+    st: 1.35,
     main: true,
   });
   mono(g, 'S0', curS0X + nW / 2, curS0Y + 38, 24, rA, P.bg);
@@ -441,7 +521,14 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
   ink(g, 'Hot-Swap', curS0X + nW / 2, curS0Y + 74, 20, hotSwapTxtA, P.bg, 'center', 'anchor', 700);
 
   // Standby Node S1 stays contributing low-priority rollout + DRAM/SSD storage
-  matteRect(g, [s1X, standbyY, nW, nH], P.gold, rA * 0.9, {fillA: 0.82, line: P.white, st: 1.3, main: true});
+  matteRect(g, [s1X, standbyY, nW, nH], P.gold, rA * 0.9, {
+    fill2: P.orange,
+    dir: 'y',
+    fillA: 0.88,
+    line: P.white,
+    st: 1.25,
+    main: true,
+  });
   mono(g, 'S1', s1X + nW / 2, standbyY + 38, 24, rA, P.bg);
   ink(g, 'Standby', s1X + nW / 2, standbyY + 74, 20, rA, P.bg);
 

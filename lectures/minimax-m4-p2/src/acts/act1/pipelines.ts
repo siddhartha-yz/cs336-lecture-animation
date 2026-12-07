@@ -1,4 +1,5 @@
-// Scenes 4-7: Standard 4-Stage Conveyor, Weak-Category Heatmap, Online Failure Funnel, Workspace Replay Scale.
+// Scenes 4-7: Standard 4-Stage Conveyor, Weak-Category Heatmap + 3D Repo Lake, Online Failure Funnel, Workspace Replay Scale.
+import {drawGrid3D, makeCam3D} from '../../cinema3d';
 import {
   Clock,
   P,
@@ -11,7 +12,9 @@ import {
   cycle,
   ease,
   fadeMatteBox,
+  focalDot,
   frameBox,
+  gradBox,
   hCtl,
   hPath,
   hash,
@@ -71,14 +74,13 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     ['4. Anti-Hack', '脱敏与双容器', P.coral, a4],
   ];
 
-  // Living PR carriage gliding smoothly from Station 1 -> 2 -> 3 -> 4
+  // Living PR carriage gliding smoothly from Station 1 -> 2 -> 3 -> 4 (single restrained focal pulse)
   const carX =
     sx[0] +
     (sx[1] - sx[0]) * ramp(f, 1340, 56) +
     (sx[2] - sx[1]) * ramp(f, 2060, 52) +
     (sx[3] - sx[2]) * ramp(f, 2360, 52);
-  g.dot(carX, railY, 8, P.white, intro * 0.92);
-  g.dot(carX, railY, 4.5, P.gold, intro);
+  focalDot(g, carX, railY, 8.2, P.gold, intro, 6.5);
 
   // Gliding 1.5px gold Manim SurroundingRectangle tracking the active conveyor station
   const stTrackA = intro * span(f, 318, 2735, 26, 34) * 0.72;
@@ -120,7 +122,7 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     // Unified Raw PR fades out cleanly (f=1136..1158) BEFORE physical Ref Patch / Candidate Tests split (f=1166..1220)
     const rawPrA = a1 * (1 - ramp(f, 1136, 22));
     if (rawPrA > 0.004) {
-      matteBox(g, [cx - 122, 540, 244, 54], P.blue, rawPrA, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
+      gradBox(g, [cx - 122, 540, 244, 54], P.blue, P.lightCyan, rawPrA, {line: P.white, st: 1.25, fillAlpha: 0.9, main: true});
       ink(g, 'Pull Request', cx, 568, 22, rawPrA, P.bg, 'center', 'anchor', 700);
     }
 
@@ -130,13 +132,13 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     if (boxIn > 0.004) {
       const yRef = mix(540, 504, split);
       const yTest = mix(540, 610, split);
-      matteBox(g, [cx - 122, yRef, 244, 54], P.cyan, a1 * boxIn, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
+      gradBox(g, [cx - 122, yRef, 244, 54], P.blue, P.lightCyan, a1 * boxIn, {line: P.white, st: 1.25, fillAlpha: 0.9, main: true});
       ink(g, 'Ref Patch', cx, yRef + 28, 22, a1 * labelIn, P.bg, 'center', 'anchor', 700);
 
-      matteBox(g, [cx - 122, yTest, 244, 54], P.green, a1 * boxIn, {
+      gradBox(g, [cx - 122, yTest, 244, 54], P.cyan, P.green, a1 * boxIn, {
         line: P.white,
         st: 1.25,
-        fillAlpha: 0.84,
+        fillAlpha: 0.9,
         main: true,
       });
       ink(g, 'Candidate Tests', cx, yTest + 28, 21, a1 * labelIn, P.bg, 'center', 'anchor', 700);
@@ -171,7 +173,7 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     }
     ink(g, 'Flaky Removed', cx, 384, 20, a2 * clamp(0.3 + 0.7 * flakyDrop) * 0.9, P.coral, 'center', 'gloss');
 
-    // Deterministic F2P / M2P / P2P crisp matte tiles below rail
+    // Deterministic F2P / M2P / P2P jewel-gradient tiles below rail
     const sigs: readonly [string, number][] = [
       ['F2P', 1848],
       ['M2P', 1896],
@@ -182,10 +184,11 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
       const on = ramp(f, beat, 26);
       const tx = cx - 134 + i * 94;
       const ty = 524;
-      matteBox(g, [tx, ty, 80, 64], P.green, a2 * spot(on, 0.32), {
+      gradBox(g, [tx, ty, 80, 64], P.cyan, P.green, a2 * spot(on, 0.32), {
+        dir: 'x',
         line: P.white,
         st: 1.25,
-        fillAlpha: 0.86,
+        fillAlpha: 0.9,
         main: true,
       });
       mono(g, lbl, tx + 40, ty + 33, 22, a2 * spot(on, 0.32), P.bg, 'center', 700);
@@ -197,22 +200,22 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
   {
     const cx = sx[2];
     const multi = ramp(f, 2244, 44);
-    const langs: readonly [string, Ink, number][] = [
-      ['EN Clean Spec', P.gold, 2118],
-      ['ZH 双语变体', P.lightCyan, 2260],
-      ['Style 多样表达', P.green, 2300],
+    const langs: readonly [string, Ink, Ink, number][] = [
+      ['EN Clean Spec', P.gold, P.orange, 2118],
+      ['ZH 双语变体', P.blue, P.lightCyan, 2260],
+      ['Style 多样表达', P.cyan, P.green, 2300],
     ];
     for (let i = 0; i < 3; i++) {
-      const [lbl, color, beat] = langs[i];
+      const [lbl, c1, c2, beat] = langs[i];
       const on = ramp(f, beat, 28);
       const ly = 232 + i * 56;
       const a = a3 * spot(on, 0.32);
-      matteBox(g, [cx - 128, ly, 256, 42], color, a, {line: P.white, st: 1.25, fillAlpha: 0.22, main: i === 0});
+      gradBox(g, [cx - 128, ly, 256, 42], c1, c2, a, {dir: 'x', line: P.white, st: 1.25, fillAlpha: 0.26, main: i === 0});
       ink(g, lbl, cx, ly + 22, 20, a, P.white, 'center', 'anchor', 700);
     }
 
     // Leak-Free verification seal below rail
-    matteBox(g, [cx - 118, 524, 236, 64], P.gold, a3, {line: P.white, st: 1.3, fillAlpha: 0.22, main: true});
+    gradBox(g, [cx - 118, 524, 236, 64], P.gold, P.orange, a3, {dir: 'x', line: P.white, st: 1.3, fillAlpha: 0.26, main: true});
     checkMark(g, cx - 78, 556, 18, P.green, a3 * clamp(0.4 + 0.6 * multi));
     ink(g, 'Leak-Free', cx + 16, 557, 23, a3, P.white, 'center', 'anchor', 700);
     ink(g, '零测试剧透', cx, 624, 20, a3 * 0.88, P.gloss, 'center', 'gloss');
@@ -245,10 +248,10 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     // Dual isolated containers below rail
     const dual = ramp(f, 2710, 34);
     const dy = 520;
-    matteBox(g, [cx - 146, dy, 128, 72], P.cyan, a4, {line: P.white, st: 1.3, fillAlpha: 0.24, main: true});
+    gradBox(g, [cx - 146, dy, 128, 72], P.blue, P.lightCyan, a4, {dir: 'x', line: P.white, st: 1.3, fillAlpha: 0.28, main: true});
     ink(g, 'Policy', cx - 82, dy + 37, 22, a4, P.white, 'center', 'anchor', 700);
     g.line([cx, dy - 14, cx, dy + 86], P.coral, 2.4, a4 * clamp(0.4 + 0.6 * dual), false, false, true);
-    matteBox(g, [cx + 18, dy, 128, 72], P.coral, a4, {line: P.white, st: 1.3, fillAlpha: 0.24, main: true});
+    gradBox(g, [cx + 18, dy, 128, 72], P.coral, P.orange, a4, {dir: 'x', line: P.white, st: 1.3, fillAlpha: 0.28, main: true});
     ink(g, 'Grader', cx + 82, dy + 37, 22, a4, P.white, 'center', 'anchor', 700);
     ink(g, '双容器隔离判分', cx, 628, 20, a4 * 0.88, P.gloss, 'center', 'gloss');
   }
@@ -318,10 +321,11 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
       if (def) {
         const [, , acc] = def;
         const a = intro * spot(clamp(rowHit + (1 - flagOn) * 0.65), 0.45);
-        matteBox(g, [cx, ry, cw, ch], P.coral, a, {
+        gradBox(g, [cx, ry, cw, ch], P.coral, P.orange, a, {
+          dir: 'x',
           line: P.white,
-          st: 1.5,
-          fillAlpha: 0.86,
+          st: 1.4,
+          fillAlpha: 0.9,
           main: true,
         });
         mono(g, `${Math.round(acc * 100)}%`, cx + cw / 2, ry + ch / 2, 24, a, P.bg, 'center', 700);
@@ -329,19 +333,21 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
         frameBox(g, [cx - 4, ry - 4, cw + 8, ch + 8], P.gold, intro * rowHit, {st: 1.8});
       } else {
         const acc = 0.74 + hash(r, c) * 0.2;
-        const a = intro * mix(0.82, 0.24, flagOn);
-        matteBox(g, [cx, ry, cw, ch], P.blue, a, {
+        const a = intro * mix(0.84, 0.26, flagOn);
+        gradBox(g, [cx, ry, cw, ch], P.blue, P.lightCyan, a, {
+          dir: 'y',
           line: P.white,
           st: 1.0,
-          fillAlpha: 0.24,
+          fillAlpha: 0.2,
           main: true,
         });
-        // Pure visual accuracy fill level (no cluttered percentage text wall on healthy cells!)
+        // Luminous vertical gradient accuracy fill (green -> blue jewel sheen, no cluttered text wall)
         const fillH = (ch - 14) * acc;
-        matteBox(g, [cx + 7, ry + ch - 7 - fillH, cw - 14, fillH], P.blue, a, {
-          line: P.blue,
+        gradBox(g, [cx + 7, ry + ch - 7 - fillH, cw - 14, fillH], P.green, P.blue, a, {
+          dir: 'y',
+          line: P.lightCyan,
           st: 0,
-          fillAlpha: 0.62,
+          fillAlpha: 0.68,
           main: false,
         });
       }
@@ -361,14 +367,38 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
 
   ink(g, 'Policy Accuracy Profile', gx + (cols * (cw + gap)) / 2, gy + rows * (ch + gap) + 38, 22, intro * 0.9, P.gloss, 'center', 'gloss');
 
-  // ── Right Apparatus: Floating Constellation of GitHub Repos (zero outer card box!)
+  // ── Right Apparatus: Floating Constellation of GitHub Repos on 3D Perspective Lake Grid (restored from f62f407)
   const lakeX0 = 1176;
   const lakeY0 = 232;
   const lakeW = 556;
   const lakeH = 442;
   ink(g, 'GitHub Repo & PR Lake', lakeX0 + lakeW / 2, lakeY0 - 26, 23, intro * 0.9, P.white, 'center', 'anchor', 700);
 
-  // 36 deterministic matte constellation dots
+  // Signature 3D perspective lake floor cleanly inside the constellation area (zero text intersection!)
+  const lakeCam = makeCam3D({
+    yaw: 0,
+    pitch: 0.52,
+    dist: 5.5,
+    cx: lakeX0 + lakeW / 2,
+    cy: lakeY0 + lakeH * 0.64,
+    scale: 440,
+    target: [0, 0, 0],
+  });
+  drawGrid3D(g, lakeCam, {
+    xRange: [-2.3, 2.3],
+    yRange: [-1.05, 1.05],
+    z: 0,
+    stepX: 0.767,
+    stepY: 0.525,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: 0.24 * intro,
+    borderAlpha: 0.58 * intro,
+    st: 1.0,
+    main: false,
+  });
+
+  // 36 deterministic constellation dots
   const targetIndices = [4, 13, 22, 31];
   const dots: XY[] = Array.from({length: 36}, (_, i) => {
     const colIdx = i % 6;
@@ -395,7 +425,7 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
     }
   }
 
-  // 4 Precision Matte Query Curves arcing from deficit cells into matching lake dots
+  // 4 Precision Query Curves arcing from deficit cells into matching lake dots (restrained glow=6 on 2 returning pulses)
   for (let i = 0; i < 4; i++) {
     const [dr, dc] = deficits[i];
     const start: XY = [gx + dc * (cw + gap) + cw, gy + dr * (ch + gap) + ch / 2];
@@ -405,7 +435,7 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
       const [p0, c1, c2, p1] = hCtl(start, end);
       g.bezier(p0, c1, c2, p1, P.orange, {st: 2.2, a: intro * 0.92, t: drawT, arrow: true, main: false});
       if (drawT > 0.85) {
-        tokenDot(g, hPath(end, start), cycle(f, 105, i * 0.25), P.gold, intro * drawT, 5.5);
+        tokenDot(g, hPath(end, start), cycle(f, 105, i * 0.25), P.gold, intro * drawT, 5.5, i === 0 || i === 2 ? 6 : 0);
       }
     }
   }
@@ -476,9 +506,19 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   // Anchor bracket on left so stableFrames always holds left bound cleanly
   g.line([172, 282, 172, 668], P.coral, 2, a1 * 0.65, false, true);
 
-  // ── Zone 2 (x = 445..735): Converging Matte Repo-Fit Sieve
+  // ── Zone 2 (x = 445..735): Converging Jewel Repo-Fit Sieve
   ink(g, 'Repo-Fit Sieve', 590, 206, 23, a2, P.cyan, 'center', 'anchor', 700);
   ink(g, '仓库自然适配筛', 590, 238, 20, a2 * 0.85, P.gloss, 'center', 'gloss');
+  // Subtle translucent gradient interior sheen for the converging funnel
+  g.poly(
+    [
+      [448, 280],
+      [728, 408],
+      [728, 536],
+      [448, 668],
+    ],
+    {fill: P.blue, fill2: P.cyan, a: a2, fillAlpha: 0.14, main: false},
+  );
   // Converging funnel walls
   g.line([448, 280, 728, 408], P.white, 1.8, a2 * 0.88, false, true);
   g.line([448, 668, 728, 536], P.white, 1.8, a2 * 0.88, false, true);
@@ -496,35 +536,35 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
     const dy = mix(594, 724, u);
     g.dot(dx, dy, 5.5, P.axis, a2 * clamp(1 - u));
   }
-  // Fit seed gliding cleanly through center
-  tokenDot(g, [[430, midY], [770, midY]], cycle(f, 120), P.cyan, a2, 6.5);
+  // Single hero fit seed gliding cleanly through center (restrained glow=6.5)
+  tokenDot(g, [[430, midY], [770, midY]], cycle(f, 120), P.cyan, a2, 6.5, 6.5);
 
   // ── Zone 3 (x = 790..1130): Harbor Task + Alt + Trap Synthesis
   ink(g, 'Harbor + Trap', 960, 206, 23, a3, P.gold, 'center', 'anchor', 700);
   ink(g, '完整任务与陷阱', 960, 238, 20, a3 * 0.85, P.gloss, 'center', 'gloss');
   const hY = midY - 62;
-  matteBox(g, [816, hY, 90, 56], P.cyan, a3, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
+  gradBox(g, [816, hY, 90, 56], P.blue, P.lightCyan, a3, {line: P.white, st: 1.25, fillAlpha: 0.9, main: true});
   ink(g, 'Q', 861, hY + 29, 23, a3, P.bg, 'center', 'anchor', 700);
-  matteBox(g, [915, hY, 90, 56], P.green, a3, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
+  gradBox(g, [915, hY, 90, 56], P.cyan, P.green, a3, {line: P.white, st: 1.25, fillAlpha: 0.9, main: true});
   ink(g, 'W', 960, hY + 29, 23, a3, P.bg, 'center', 'anchor', 700);
-  matteBox(g, [1014, hY, 90, 56], P.coral, a3, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
+  gradBox(g, [1014, hY, 90, 56], P.coral, P.orange, a3, {line: P.white, st: 1.25, fillAlpha: 0.9, main: true});
   ink(g, 'V', 1059, hY + 29, 23, a3, P.bg, 'center', 'anchor', 700);
 
   // Alt & Trap attachment chips below
   const altOn = ramp(f, 1422, 28);
   const trapOn = ramp(f, 1554, 28);
-  matteBox(g, [826, midY + 24, 122, 48], P.green, a3 * spot(altOn, 0.35), {
+  gradBox(g, [826, midY + 24, 122, 48], P.cyan, P.green, a3 * spot(altOn, 0.35), {
     line: P.white,
     st: 1.25,
-    fillAlpha: 0.24,
+    fillAlpha: 0.28,
     main: true,
   });
   ink(g, 'Alt', 887, midY + 49, 21, a3 * spot(altOn, 0.35), P.green, 'center', 'anchor', 700);
 
-  matteBox(g, [972, midY + 24, 122, 48], P.orange, a3 * spot(trapOn, 0.35), {
+  gradBox(g, [972, midY + 24, 122, 48], P.gold, P.orange, a3 * spot(trapOn, 0.35), {
     line: P.white,
     st: 1.25,
-    fillAlpha: 0.24,
+    fillAlpha: 0.28,
     main: true,
   });
   ink(g, 'Trap', 1033, midY + 49, 21, a3 * spot(trapOn, 0.35), P.orange, 'center', 'anchor', 700);
@@ -624,10 +664,10 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
   g.line([sx - 32, baseLineY, sx + sw + 32, baseLineY], P.axis, 1.6, aLeft * 0.72, false, true);
   ink(g, '本地工作区', sx + sw / 2, baseLineY + 34, 20, aLeft * 0.85, P.gloss, 'center', 'gloss');
 
-  const strata: readonly [string, string, Ink, number, number][] = [
-    ['Local Diffs', '跨文件未提交改动', P.green, 578, 496],
-    ['Build Cache', '构建缓存态', P.cyan, 492, 404],
-    ['Dependency Tree', '本地依赖树', P.blue, 406, 312],
+  const strata: readonly [string, string, Ink, Ink, number, number][] = [
+    ['Local Diffs', '跨文件未提交改动', P.cyan, P.green, 578, 496],
+    ['Build Cache', '构建缓存态', P.blue, P.lightCyan, 492, 404],
+    ['Dependency Tree', '本地依赖树', P.blue, P.cyan, 406, 312],
   ];
 
   // Gold redaction sweep restricted strictly to the open central corridor [422..584] between left & right labels!
@@ -638,12 +678,13 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
   const sweepVis = aLeft * span(f, 995, 1240, 20, 30);
 
   for (let i = 0; i < strata.length; i++) {
-    const [en, zh, color, y0, y1] = strata[i];
+    const [en, zh, c1, c2, y0, y1] = strata[i];
     const y = mix(y0, y1, lift);
-    matteBox(g, [sx, y, sw, 64], color, aLeft, {
+    gradBox(g, [sx, y, sw, 64], c1, c2, aLeft, {
+      dir: 'x',
       line: P.white,
       st: 1.35,
-      fillAlpha: 0.24,
+      fillAlpha: 0.28,
       main: true,
     });
     ink(g, en, sx + 22, y + 33, 22, aLeft, P.white, 'left', 'anchor', 700);
@@ -696,14 +737,14 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
   const fy = 594;
   const halfBeam = 264;
 
-  // Fulcrum triangle resting cleanly on pure black
+  // Fulcrum triangle resting cleanly on pure black with subtle depth gradient
   g.poly(
     [
       [fx, fy],
       [fx - 34, fy + 64],
       [fx + 34, fy + 64],
     ],
-    {fill: P.axis, line: P.white, st: 1.5, a: aRight, fillAlpha: 0.35, main: true},
+    {fill: P.blue, fill2: P.bg, line: P.white, st: 1.4, a: aRight, fillAlpha: 0.45, main: true},
   );
   g.line([fx - 90, fy + 64, fx + 90, fy + 64], P.white, 1.6, aRight * 0.85, false, true);
 
@@ -720,32 +761,34 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
   const rx = fx + halfBeam * cosA;
   const ry = fy + halfBeam * sinA;
 
-  // Balance beam + fulcrum pivot dot
+  // Balance beam + restrained focal pivot dot (glow=6)
   g.line([lx, ly, rx, ry], P.white, 2.8, aRight, false, true);
-  g.dot(fx, fy, 6, P.gold, aRight);
+  focalDot(g, fx, fy, 6.5, P.gold, aRight, 6);
 
-  // Left Pan: Targeted Batch (orange-gold matte blocks)
+  // Left Pan: Targeted Batch (luminous gold -> orange gradient blocks)
   g.line([lx - 78, ly, lx + 78, ly], P.gold, 2.2, aRight);
   const tDropY = mix(-80, 0, targetDrop);
   for (let k = 0; k < 2; k++) {
-    matteBox(g, [lx - 62, ly - 44 * (k + 1) - 6 + tDropY, 124, 38], P.gold, aRight * clamp(0.35 + 0.65 * targetDrop), {
+    gradBox(g, [lx - 62, ly - 44 * (k + 1) - 6 + tDropY, 124, 38], P.gold, P.orange, aRight * clamp(0.35 + 0.65 * targetDrop), {
+      dir: 'x',
       line: P.white,
       st: 1.25,
-      fillAlpha: 0.86,
+      fillAlpha: 0.9,
       main: k === 1,
     });
   }
   ink(g, 'Targeted', lx, ly + 36, 22, aRight, P.gold, 'center', 'anchor', 700);
   ink(g, '靶向补强批次', lx, ly + 66, 20, aRight * 0.85, P.gloss, 'center', 'gloss');
 
-  // Right Pan: Broad Standard Pool (cyan-blue matte blocks)
+  // Right Pan: Broad Standard Pool (luminous blue -> lightCyan gradient blocks)
   g.line([rx - 78, ry, rx + 78, ry], P.cyan, 2.2, aRight);
   const bDropY = mix(-90, 0, broadDrop);
   for (let k = 0; k < 3; k++) {
-    matteBox(g, [rx - 66, ry - 38 * (k + 1) - 6 + bDropY, 132, 32], P.cyan, aRight * clamp(0.35 + 0.65 * broadDrop), {
+    gradBox(g, [rx - 66, ry - 38 * (k + 1) - 6 + bDropY, 132, 32], P.blue, P.lightCyan, aRight * clamp(0.35 + 0.65 * broadDrop), {
+      dir: 'x',
       line: P.white,
       st: 1.25,
-      fillAlpha: 0.82,
+      fillAlpha: 0.88,
       main: k === 2,
     });
   }

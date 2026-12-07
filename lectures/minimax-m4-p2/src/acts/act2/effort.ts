@@ -1,13 +1,13 @@
-// Act 2 · Scenes 5–9 (Pure 3Blue1Brown Aesthetic):
+// Act 2 · Scenes 5–9 (Refined 3Blue1Brown Cinema):
 // 5. Effort-Conditioned Sampling & Exponential Weight (Eq 25–26)
 // 6. Length-Only Fragmentation Trap
-// 7. Joint Reasoning-Token & Turn Penalty — Matte 3D Cost Surface (Eq 27)
+// 7. Joint Reasoning-Token & Turn Penalty — Dual-Tone 3D Cost Surface (Eq 27)
 // 8. Heavy-Tail Quantile Shift (Eq 28–29)
 // 9. Strict Positive–Negative Ordering Preservation (Eq 30–31)
 import {makeCam3D, drawAxes3D, drawCurve3D, drawGrid3D, drawSurface3D, type Vec3} from '../../cinema3d';
 import {
-  P, along, axes2D, check, cite, clamp, col, dimTo, ease, fall, glideBox, hash, hBrace,
-  ink, matteBox, mix, projHairlines, ramp, surround, tex, texW, trace, vBrace,
+  P, along, axes2D, check, cite, clamp, col, dimTo, ease, fall, focalDot, glideBox, gradBox, hash,
+  hBrace, ink, mix, projHairlines, ramp, surround, tex, texW, trace, vBrace,
   type Bounds, type Draw, type Ink, type XY,
 } from './kit';
 
@@ -18,13 +18,14 @@ const EFFORTS: readonly {
   b: number;
   depth: number;
   color: Ink;
+  color2: Ink;
   beat: number;
 }[] = [
-  {name: 'low', zh: '低', b: 0, depth: 0.24, color: P.coral, beat: 720},
-  {name: 'medium', zh: '中', b: 1, depth: 0.42, color: P.orange, beat: 768},
-  {name: 'high', zh: '高', b: 2, depth: 0.62, color: P.gold, beat: 804},
-  {name: 'xhigh', zh: '超高', b: 3, depth: 0.80, color: P.cyan, beat: 834},
-  {name: 'max', zh: '最大', b: 4, depth: 0.96, color: P.green, beat: 912},
+  {name: 'low', zh: '低', b: 0, depth: 0.24, color: P.coral, color2: P.orange, beat: 720},
+  {name: 'medium', zh: '中', b: 1, depth: 0.42, color: P.orange, color2: P.gold, beat: 768},
+  {name: 'high', zh: '高', b: 2, depth: 0.62, color: P.gold, color2: P.orange, beat: 804},
+  {name: 'xhigh', zh: '超高', b: 3, depth: 0.80, color: P.lightCyan, color2: P.blue, beat: 834},
+  {name: 'max', zh: '最大', b: 4, depth: 0.96, color: P.green, color2: P.cyan, beat: 912},
 ];
 
 export const effortConditionedSampling: Draw = (g, b) => {
@@ -90,10 +91,11 @@ export const effortConditionedSampling: Draw = (g, b) => {
       const bh = clamp(lv.depth * jitter) * maxBarH * Math.max(0.28, lit);
       avgH += bh * 0.25;
       const bx = gx0 + j * (barW + barGap);
-      matteBox(g, [bx, baseLineY - bh, barW, bh], lv.color, nodeA * 0.90, {
-        fillAlpha: 0.82,
+      gradBox(g, [bx, baseLineY - bh, barW, bh], lv.color, lv.color2, nodeA * 0.92, {
+        dir: 'y',
+        fillAlpha: 0.88,
         line: P.white,
-        st: 1.0,
+        st: 1.1,
         main: true,
       });
     }
@@ -137,6 +139,15 @@ export const effortConditionedSampling: Draw = (g, b) => {
   const cTrace = Math.max(base * 0.35, curveT);
   const traced = trace(kPts, cTrace);
   if (traced.length >= 2) {
+    const endK = traced[traced.length - 1];
+    g.poly([[ox, oy], ...traced, [endK[0], oy]], {
+      fill: P.lightCyan,
+      fill2: P.blue,
+      a: base * rightDim,
+      fillAlpha: 0.14,
+      st: 0,
+      main: false,
+    });
     g.path(traced, P.cyan, 3.4, base * rightDim, true);
   }
 
@@ -152,11 +163,11 @@ export const effortConditionedSampling: Draw = (g, b) => {
     ink(g, lv.name, px, oy + 24, 20, dotA, lv.color);
   });
 
-  // Living spotlight ring gliding from low -> max along k(b) with orthogonal projection hairlines
+  // Living spotlight bead gliding from low -> max along k(b) with focal glow = 7
   if (glideT > 0.01) {
     const [gx, gy] = along(kPts, glideT);
     projHairlines(g, gx, gy, ox, oy, P.yellow, glideT * rightDim * 0.45);
-    g.dot(gx, gy, 13, P.yellow, glideT * rightDim * 0.9);
+    g.dot(gx, gy, 13, P.yellow, glideT * rightDim * 0.92, false, 7);
     g.dot(gx, gy, 9.5, P.bg, glideT * rightDim);
     g.dot(gx, gy, 5.5, P.white, glideT * rightDim);
     ink(g, 'Tight Compression', ox + 174, oy - ph * 0.88, 20, glideT * rightDim, P.coral, 'center', 'anchor', 700);
@@ -199,33 +210,36 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   for (let i = 0; i < 3; i++) {
     const tA = Math.max(base * 0.5, ramp(f, 140 + i * 36, 36)) * topDim;
     const bx = X0 + i * (deepW + toolW + gap * 2);
-    matteBox(g, [bx, ty, deepW, th], P.cyan, tA, {
-      fillAlpha: 0.82,
+    gradBox(g, [bx, ty, deepW, th], P.blue, P.lightCyan, tA, {
+      dir: 'x',
+      fillAlpha: 0.88,
       line: P.white,
-      st: 1.25,
+      st: 1.3,
       main: true,
     });
     ink(g, `Think ${i + 1}`, bx + deepW * 0.5, ty + th * 0.5, 21, tA, P.bg, 'center', 'anchor', 700);
 
     const toolX = bx + deepW + gap;
-    matteBox(g, [toolX, ty + 14, toolW, th - 28], P.green, tA, {
-      fillAlpha: 0.86,
+    gradBox(g, [toolX, ty + 14, toolW, th - 28], P.green, P.cyan, tA, {
+      dir: 'y',
+      fillAlpha: 0.90,
       line: P.white,
       st: 1.1,
       main: true,
     });
     ink(g, 'T', toolX + toolW * 0.5, ty + th * 0.5, 20, tA, P.bg, 'center', 'anchor', 700);
   }
+  g.dot(FINISH_X + 34, ty + th * 0.5, 20, P.green, Math.max(base * 0.3, topOn) * topDim * 0.24, false, 5);
   check(g, FINISH_X + 34, ty + th * 0.5, 22, P.green, Math.max(base * 0.5, topOn) * topDim);
 
-  // ── Bottom Row: Compressed Thoughts Bursting into 12 Frantic Coral Turns (y = 516..608; track cleanly below at y = 616) ──
+  // ── Bottom Row: Compressed Thoughts Bursting into 12 Frantic Coral->Orange Turns (y = 516..608) ──
   const by = 516, bh = 92;
   const botA = Math.max(base * 0.45, botOn);
   ink(g, 'Length-Only Penalty', X0, by - 28, 23, botA, P.coral, 'left', 'anchor', 700);
   ink(g, '12 Fragmented Turns (碎片试错)', X0 + 244, by - 28, 20, Math.max(botA * 0.4, explode), P.gloss, 'left');
   g.line([X0, by + bh + 8, RAIL_X1, by + bh + 8], P.axis, 1.3, botA * 0.48, false, true);
 
-  // First 3 blocks smoothly compress from 242px -> 76px and cross-fade cyan -> coral!
+  // First 3 blocks smoothly compress from 242px -> 76px and cross-fade blue->lightCyan into coral->orange!
   const fragThoughtW = 76;
   const fragToolW = 34;
   const fragStep = fragThoughtW + fragToolW + 18; // 128px per turn -> 12 turns = 1536px (X0=192..1728!)
@@ -236,18 +250,20 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
     const x = mix(startX, endX, squeeze);
     const w = mix(deepW, fragThoughtW, squeeze);
 
-    // Smooth dual-layer alpha cross-fade cyan -> coral (ZERO threshold color switch!)
+    // Smooth dual-layer alpha cross-fade (ZERO threshold color switch!)
     if (1 - squeeze > 0.01) {
-      matteBox(g, [x, by, w, bh], P.cyan, botA * (1 - squeeze), {
-        fillAlpha: 0.80,
+      gradBox(g, [x, by, w, bh], P.blue, P.lightCyan, botA * (1 - squeeze), {
+        dir: 'x',
+        fillAlpha: 0.86,
         line: P.white,
         st: 1.2,
         main: true,
       });
     }
     if (squeeze > 0.01) {
-      matteBox(g, [x, by, w, bh], P.coral, botA * squeeze, {
-        fillAlpha: 0.84,
+      gradBox(g, [x, by, w, bh], P.coral, P.orange, botA * squeeze, {
+        dir: 'x',
+        fillAlpha: 0.88,
         line: P.white,
         st: 1.2,
         main: true,
@@ -258,16 +274,18 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
     const tx = x + w + mix(gap, 8, squeeze);
     const tw = mix(toolW, fragToolW, squeeze);
     if (1 - squeeze > 0.01) {
-      matteBox(g, [tx, by + 14, tw, bh - 28], P.green, botA * (1 - squeeze), {
-        fillAlpha: 0.82,
+      gradBox(g, [tx, by + 14, tw, bh - 28], P.green, P.cyan, botA * (1 - squeeze), {
+        dir: 'y',
+        fillAlpha: 0.88,
         line: P.white,
         st: 1.1,
         main: true,
       });
     }
     if (squeeze > 0.01) {
-      matteBox(g, [tx, by + 14, tw, bh - 28], P.orange, botA * squeeze, {
-        fillAlpha: 0.86,
+      gradBox(g, [tx, by + 14, tw, bh - 28], P.gold, P.orange, botA * squeeze, {
+        dir: 'y',
+        fillAlpha: 0.90,
         line: P.white,
         st: 1.1,
         main: true,
@@ -275,21 +293,23 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
     }
   }
 
-  // Compression arrows while squeezing (f = 744..1020)
+  // Compression cue while squeezing (f = 744..1020)
   const sqCue = ramp(f, 750, 30) * fall(f, 990, 32);
   if (sqCue > 0.01) {
     ink(g, 'Shortened Thoughts', 580, by - 64, 21, sqCue, P.gold, 'center', 'anchor', 700);
   }
 
   // Turns 4..12 burst outward sequentially past the Finish Line!
+  let frontierX = X0 + 3 * fragStep;
   for (let i = 3; i < 12; i++) {
     const tPop = clamp((explode - (i - 3) * 0.085) / 0.22);
     if (tPop <= 0.01) continue;
     const x = X0 + i * fragStep;
     const jitterY = Math.sin(f * 0.14 + i * 1.1) * 3 * (1 - tPop * 0.5);
     const w = fragThoughtW * tPop;
-    matteBox(g, [x, by + jitterY, w, bh], P.coral, tPop * 0.88, {
-      fillAlpha: 0.82,
+    gradBox(g, [x, by + jitterY, w, bh], P.coral, P.orange, tPop * 0.90, {
+      dir: 'x',
+      fillAlpha: 0.88,
       line: P.white,
       st: 1.1,
       main: true,
@@ -298,12 +318,17 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
       ink(g, `${i + 1}`, x + w * 0.5, by + bh * 0.5 + jitterY, 20, tPop, P.bg, 'center', 'anchor', 700);
     }
     const tx = x + fragThoughtW + 8;
-    matteBox(g, [tx, by + 14 + jitterY, fragToolW * tPop, bh - 28], P.orange, tPop * 0.90, {
-      fillAlpha: 0.84,
+    gradBox(g, [tx, by + 14 + jitterY, fragToolW * tPop, bh - 28], P.gold, P.orange, tPop * 0.92, {
+      dir: 'y',
+      fillAlpha: 0.90,
       line: P.white,
-      st: 1.0,
+      st: 1.1,
       main: true,
     });
+    frontierX = tx + fragToolW * tPop;
+  }
+  if (explode > 0.02) {
+    focalDot(g, Math.min(RAIL_X1, frontierX + 6), by + bh + 8, 5.5, P.coral, explode, {glow: 6, main: false});
   }
 
   // Manim horizontal brace highlighting the massive overshoot past the Finish Line
@@ -404,17 +429,18 @@ export const jointTurnPenalty: Draw = (g, b) => {
     return Math.min(CAP, 0.78 * un + 0.86 * vn);
   };
 
-  // Pure flat matte Lambert-shaded facets (ZERO fill2 gradient, ZERO glow!)
+  // Rich dual-tone luminous gradient facets (P.cyan -> P.gold) with crisp thin wireframe
   drawSurface3D(g, cam, costFn, [-1.35, 1.35], [-1.35, 1.35], {
     nu: 16,
     nv: 16,
     color: P.cyan,
+    color2: P.gold,
     wireColor: P.white,
     wireSt: 0.65,
     shadeStrength: 0.56,
-    a: 0.72 * base,
+    a: 0.76 * base,
     yMaxScreen: 848,
-    opacityFn: (_u, _v, z, shade) => base * shade * (z >= CAP - 0.015 ? 0.46 : 0.72),
+    opacityFn: (_u, _v, z, shade) => base * shade * (z >= CAP - 0.015 ? 0.56 : 0.78),
     main: true,
   });
 
@@ -451,8 +477,7 @@ export const jointTurnPenalty: Draw = (g, b) => {
       g.path(part, P.green, 3.8, pathA, true);
     }
     const [bx, by] = along(traj2D, Math.max(0.08, flowT));
-    g.dot(bx, by, 9, P.green, pathA, true);
-    g.dot(bx, by, 3.8, P.white, pathA);
+    focalDot(g, bx, by, 9, P.green, pathA, {glow: 7, main: true});
 
     // Direct clean endpoint annotation floating quietly below the 3D surface
     ink(g, 'Complete Thinking per Turn', 618, 834, 21, ramp(f, 1580, 44), P.green, 'center', 'anchor', 700);
@@ -492,8 +517,7 @@ export const jointTurnPenalty: Draw = (g, b) => {
   g.dot(pStart[0], pStart[1], 7, P.coral, base * 0.9);
   const [tipX, tipY] = along(pullPts, Math.max(0.15, flowT));
   projHairlines(g, tipX, tipY, qx, qy, P.green, pathA * 0.42);
-  g.dot(tipX, tipY, 8, P.green, pathA, true);
-  g.dot(tipX, tipY, 3.2, P.white, pathA);
+  focalDot(g, tipX, tipY, 8, P.green, pathA, {glow: 6, main: true});
 
   ink(g, 'Shallow, Hasty', pStart[0] + 16, pStart[1] - 26, 20, base * 0.85, P.coral, 'left');
   ink(g, 'Deep, Fewer Turns', pEnd[0] + 18, 694, 21, Math.max(base * 0.35, ramp(f, 1580, 44)), P.green, 'left', 'anchor', 700);
@@ -553,16 +577,17 @@ export const heavyTailQuantile: Draw = (g, b) => {
   ink(g, 'Trajectory Length & Turns', ox + pw - 8, oy + 40, 21, base * 0.85, P.gloss, 'right');
   ink(g, 'Penalty / Density', ox - 14, oy - ph - 18, 20, base * 0.85, P.gloss, 'right');
 
-  // Heavy-tailed density curve (matte flat fill, crisp lightCyan outline)
+  // Heavy-tailed density curve (jewel-gradient lightCyan->blue fill, crisp lightCyan outline)
   const pdfPts: XY[] = Array.from({length: 81}, (_, i) => {
     const u = i / 80;
     const h = clamp(heavyTailPdf(u) * 1.15);
     return [ox + pw * u, oy - ph * 0.78 * h] as XY;
   });
   g.poly([[ox, oy], ...pdfPts, [ox + pw, oy]], {
-    fill: P.blue,
-    a: base * 0.85,
-    fillAlpha: 0.22,
+    fill: P.lightCyan,
+    fill2: P.blue,
+    a: base * 0.88,
+    fillAlpha: 0.24,
     line: P.lightCyan,
     st: 1.8,
     main: true,
@@ -594,16 +619,17 @@ export const heavyTailQuantile: Draw = (g, b) => {
 
   // 7 hard-problem rollouts in the upper tail (u = 0.44 .. 0.84)
   const tailUs = [0.44, 0.50, 0.57, 0.64, 0.71, 0.78, 0.84];
-  for (const u of tailUs) {
+  tailUs.forEach((u, idx) => {
     const px = ox + pw * u;
     const pen = clamp((u - origU) / rampSpan);
     const py = oy - ph * 0.84 * pen;
+    const isHero = idx === tailUs.length - 1;
     // Vertical dashed stem down to baseline showing distinct penalties once shifted
     g.line([px, oy, px, py], P.green, 1.1, shiftT * 0.38, false, false, true);
-    if (1 - shiftT > 0.01) g.dot(px, py, 8, P.coral, base * (1 - shiftT), true);
-    if (shiftT > 0.01) g.dot(px, py, 8, P.green, base * shiftT, true);
+    if (1 - shiftT > 0.01) g.dot(px, py, 8, P.coral, base * (1 - shiftT), true, isHero ? 6 : 0);
+    if (shiftT > 0.01) g.dot(px, py, 8, P.green, base * shiftT, true, isHero ? 6 : 0);
     g.dot(px, py, 3.2, P.white, base);
-  }
+  });
 
   // Phase 1 Callout: Zero slope = dead gradient (fades cleanly BEFORE quantile arrives)
   const deadA = warnOn * fall(f, 1185, 24);
@@ -612,10 +638,11 @@ export const heavyTailQuantile: Draw = (g, b) => {
     ink(g, '上尾撞顶，相对梯度归零', ox + pw * 0.65, capY - 16, 20, deadA * 0.88, P.gloss);
   }
 
-  // Phase 2 Emerald vertical quantile line + restored slope annotation cleanly above capY (zero stem hits!)
+  // Phase 2 Emerald vertical quantile line + focal pivot bead + restored slope annotation cleanly above capY
   if (shiftT > 0.01) {
     const qx = ox + pw * origU;
     g.line([qx, oy, qx, oy - ph - 6], P.green, 2.6, shiftT, false, true);
+    focalDot(g, qx, oy, 7, P.green, shiftT, {glow: 6, main: false});
     tex(g, col(P.green, 'q_{x,b}^{\\ell},\\, q_{x,b}^{n}'), qx + 14, oy - ph - 22, 24, {a: shiftT, align: 'left'});
     ink(g, 'Subgroup Lower Quantile', qx + 18, capY - 36, 20, shiftT * 0.88, P.gloss, 'left');
 
@@ -664,9 +691,10 @@ export const orderingPreservation: Draw = (g, b) => {
   const yPosTop = yOf(1.0), yPosBot = yOf(1.0 - C_MAX);
   const yZero = yOf(0.0), yNegBot = yOf(-C_MAX);
 
-  // Upper emerald band [1 - C_max, 1] (matte solid fill, thin crisp border)
-  matteBox(g, [bandX, yPosTop, bandW, yPosBot - yPosTop], P.green, base, {
-    fillAlpha: 0.14,
+  // Upper emerald->cyan band [1 - C_max, 1] (jewel-gradient fill, crisp 1.4px border)
+  gradBox(g, [bandX, yPosTop, bandW, yPosBot - yPosTop], P.green, P.cyan, base, {
+    dir: 'y',
+    fillAlpha: 0.18,
     line: P.green,
     st: 1.4,
     main: true,
@@ -678,13 +706,18 @@ export const orderingPreservation: Draw = (g, b) => {
   posPens.forEach((pen, i) => {
     const dx = mix(bandX + 42, bandX + bandW - 42, i / 6);
     const dy = yOf(1.0 - pen * shiftOn);
-    g.dot(dx, dy, 7.5, P.green, base, true);
-    g.dot(dx, dy, 3, P.white, base);
+    if (i === posPens.length - 1) {
+      focalDot(g, dx, dy, 8, P.green, base, {glow: 6, main: true});
+    } else {
+      g.dot(dx, dy, 7.5, P.green, base, true);
+      g.dot(dx, dy, 3, P.white, base);
+    }
   });
 
-  // Lower coral band [-C_max, 0]
-  matteBox(g, [bandX, yZero, bandW, yNegBot - yZero], P.coral, base, {
-    fillAlpha: 0.14,
+  // Lower coral->orange band [-C_max, 0]
+  gradBox(g, [bandX, yZero, bandW, yNegBot - yZero], P.coral, P.orange, base, {
+    dir: 'y',
+    fillAlpha: 0.18,
     line: P.coral,
     st: 1.4,
     main: true,
@@ -696,8 +729,12 @@ export const orderingPreservation: Draw = (g, b) => {
   negPens.forEach((pen, i) => {
     const dx = mix(bandX + 42, bandX + bandW - 42, i / 6);
     const dy = yOf(0.0 - pen * shiftOn);
-    g.dot(dx, dy, 7.5, P.coral, base, true);
-    g.dot(dx, dy, 3, P.white, base);
+    if (i === 0) {
+      focalDot(g, dx, dy, 8, P.coral, base, {glow: 6, main: true});
+    } else {
+      g.dot(dx, dy, 7.5, P.coral, base, true);
+      g.dot(dx, dy, 3, P.white, base);
+    }
   });
 
   // Unmistakable open pure-black Golden Gap (0, 1 - C_max) with split dimension arrows clear of LaTeX
@@ -732,12 +769,12 @@ export const orderingPreservation: Draw = (g, b) => {
     surround(g, [rx - w31 * 0.5 - 8, 444 - 28, wC + 16, 56], P.yellow, cSpot, 1.5, true);
   }
 
-  // Minimal horizontal separation bar (x = 972..1716, y = 626..668) reinforcing the strict invariant
+  // Minimal jewel-gradient horizontal separation bar (x = 972..1716, y = 636..664) reinforcing the strict invariant
   const barA = Math.max(base * 0.4, ruleOn);
   const bx0 = 972, by0 = 636, segW = 248, gapW = 248, bh = 28;
-  matteBox(g, [bx0, by0, segW, bh], P.coral, barA, {fillAlpha: 0.72, line: P.white, st: 1.1, main: true});
+  gradBox(g, [bx0, by0, segW, bh], P.coral, P.orange, barA, {dir: 'x', fillAlpha: 0.86, line: P.white, st: 1.2, main: true});
   g.line([bx0 + segW + 8, by0 + bh * 0.5, bx0 + segW + gapW - 8, by0 + bh * 0.5], P.gold, 2.2, barA, true, true);
-  matteBox(g, [bx0 + segW + gapW, by0, segW, bh], P.green, barA, {fillAlpha: 0.78, line: P.white, st: 1.1, main: true});
+  gradBox(g, [bx0 + segW + gapW, by0, segW, bh], P.cyan, P.green, barA, {dir: 'x', fillAlpha: 0.88, line: P.white, st: 1.2, main: true});
 
   ink(g, 'All Failures', bx0 + segW * 0.5, by0 - 20, 20, barA, P.coral);
   ink(g, 'Strict Gap', bx0 + segW + gapW * 0.5, by0 - 20, 20, barA, P.gold, 'center', 'anchor', 700);

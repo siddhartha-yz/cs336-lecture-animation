@@ -1,4 +1,5 @@
-// Scenes 1-3: Cold-Start Compute Ledger, Three Interlocking RL Pillars, and Harbor Triplet.
+// Scenes 1-3: Cold-Start 3D Monolith & Compute Ledger, Three Interlocking RL Pillars, and Harbor Triplet.
+import {drawCurve3D, drawGrid3D, makeCam3D} from '../../cinema3d';
 import {
   Clock,
   P,
@@ -7,15 +8,19 @@ import {
   clamp,
   col,
   cycle,
+  focalDot,
   frameBox,
+  gradBox,
   hBrace,
+  hash,
   ink,
   lerpBox,
-  matteBox,
+  lin,
   matteGear,
   mix,
   mono,
   padlock,
+  proj,
   ramp,
   sCtl,
   sPath,
@@ -33,7 +38,7 @@ import {
 export function openingFromColdStart(g: Stage, b: Clock) {
   const f = b.frame;
   const intro = b.intro(0.45);
-  const morph = ramp(f, 1180, 72); // Column smoothly compresses into compute bar origin
+  const morph = ramp(f, 1180, 72); // 3D monolith smoothly scales up-left as Compute Ledger enters
   const actBandPhase = cycle(f, 180);
 
   // Subtle breathing camera drift
@@ -61,41 +66,101 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     {a: intro * ramp(f, 1545, 22), write: rightEqWrite},
   );
 
-  // ── Left Apparatus 1: 68-layer matte MoE column (morphs smoothly left/up when compute bar arrives)
-  const colX = mix(240, 168, morph);
-  const colW = mix(128, 72, morph);
-  const colTop = mix(186, 174, morph);
-  const colH = mix(496, 236, morph);
-  const layers = 17; // 17 visual strata representing 68 layers (4 layers per slab)
-  const slabH = colH / layers;
-  const colVis = intro * mix(1, 0.44, morph);
+  // ── Left Apparatus 1: Signature 3D Perspective 68-Layer Translucent MoE Monolith (restored from f62f407)
+  const yaw = mix(-0.62, -0.44, lin(f, 0, b.row.frames));
+  const cam = makeCam3D({
+    yaw,
+    pitch: 0.34,
+    dist: 7.4,
+    cx: mix(304, 214, morph),
+    cy: mix(442, 294, morph),
+    scale: mix(760, 360, morph),
+    target: [0, 0, 1.05],
+  });
+  const colVis = intro * mix(1, 0.52, morph);
   const activeReveal = ramp(f, 372, 34);
+
+  // 3D perspective floor grid grounding the monolith
+  drawGrid3D(g, cam, {
+    xRange: [-1.35, 1.35],
+    yRange: [-0.95, 0.95],
+    z: 0,
+    stepX: 0.675,
+    stepY: 0.475,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: 0.24 * colVis,
+    borderAlpha: 0.68 * colVis,
+    st: 1.05,
+    main: true,
+  });
+
+  const XW = 1.02;
+  const YW = 0.48;
+  const ZTOP = 2.08;
+  const corners: readonly [number, number][] = [
+    [-XW, -YW],
+    [XW, -YW],
+    [XW, YW],
+    [-XW, YW],
+  ];
+  for (const [cx3, cy3] of corners) {
+    drawCurve3D(g, cam, [[cx3, cy3, 0], [cx3, cy3, ZTOP]], P.lightCyan, {st: 1.15, a: 0.4 * colVis, dashed: true});
+  }
+
+  const layers = 17; // 17 visual 3D strata representing 68 layers (4 layers per slab)
   const activeCenter = 2.5 + 11.5 * (0.5 - 0.5 * Math.cos(actBandPhase * 2 * Math.PI));
+  let heroPulsePt: XY | null = null;
+  let heroPulseW = 0;
 
   for (let i = 0; i < layers; i++) {
-    const sy = colTop + i * slabH;
+    const z = 0.08 + (i * (ZTOP - 0.16)) / (layers - 1);
+    const p00 = proj(cam, [-XW, -YW, z]);
+    const p10 = proj(cam, [XW, -YW, z]);
+    const p11 = proj(cam, [XW, YW, z]);
+    const p01 = proj(cam, [-XW, YW, z]);
+
     const dist = Math.abs(i - activeCenter);
     const activeW = clamp(1 - dist / 2.2) * activeReveal;
-    const baseA = colVis * mix(0.32, 0.24, activeReveal);
-    matteBox(g, [colX, sy + 1.2, colW, slabH - 2.4], P.blue, baseA, {
-      line: P.white,
+    const baseA = colVis * mix(0.68, 0.5, activeReveal);
+
+    g.poly([p00, p10, p11, p01], {
+      fill: P.blue,
+      fill2: P.lightCyan,
+      line: P.lightCyan,
       st: 0.9,
-      fillAlpha: 0.82,
+      a: baseA,
+      fillAlpha: 0.2,
       main: i === 0 || i === layers - 1,
     });
-    if (activeW > 0.01) {
-      matteBox(g, [colX, sy + 1.2, colW, slabH - 2.4], P.cyan, colVis * activeW * 0.92, {
+    if (activeW > 0.015) {
+      g.poly([p00, p10, p11, p01], {
+        fill: P.cyan,
+        fill2: P.green,
         line: P.white,
         st: 1.25,
-        fillAlpha: 0.88,
+        a: colVis * activeW * 0.92,
+        fillAlpha: 0.42 * activeW,
         main: false,
       });
+      if (activeW > heroPulseW) {
+        heroPulseW = activeW;
+        const uSlot = mix(-0.4, 0.65, hash(i * 13, 7));
+        heroPulsePt = proj(cam, [uSlot * XW, 0, z]);
+      }
     }
   }
-  // Crisp outer 1.5px frame of the 68-layer tower
-  frameBox(g, [colX, colTop, colW, colH], P.white, colVis * 0.85, {st: 1.4, main: true});
+  // Single restrained focal pulse riding the active 66B MoE stratum (glow=6 on dot only)
+  if (heroPulsePt && heroPulseW > 0.1) {
+    focalDot(g, heroPulsePt[0], heroPulsePt[1], mix(5.5, 3.6, morph), P.cyan, colVis * heroPulseW, 6);
+  }
 
-  // Annotations beside the column (finish fade-out strictly before compact label fades in)
+  // Right edge of 3D monolith before morph (~x=444), keeping pointers cleanly clear of 3D grid & strata
+  const colRightX = 456;
+  const colTop = 196;
+  const colH = 468;
+
+  // Annotations beside the 3D monolith (finish fade-out strictly before compact label fades in)
   const colNotes = intro * (1 - ramp(f, 1170, 32));
   if (colNotes > 0.004) {
     const a274 = colNotes * ramp(f, 138, 30);
@@ -104,33 +169,33 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     const aSft = colNotes * ramp(f, 702, 30);
 
     // 2.74T total params pointer
-    g.line([colX + colW + 14, colTop + 62, colX + colW + 84, colTop + 62], P.white, 1.4, a274 * 0.75);
-    mono(g, '2.74T', colX + colW + 96, colTop + 56, 30, a274, P.white, 'left', 700);
-    ink(g, '68-Layer MoE', colX + colW + 96, colTop + 88, 20, a274 * 0.88, P.gloss, 'left', 'gloss');
+    g.line([colRightX, colTop + 62, colRightX + 64, colTop + 62], P.white, 1.4, a274 * 0.75);
+    mono(g, '2.74T', colRightX + 76, colTop + 56, 30, a274, P.white, 'left', 700);
+    ink(g, '68-Layer MoE', colRightX + 76, colTop + 88, 20, a274 * 0.88, P.gloss, 'left', 'gloss');
 
-    // 66B active pointer tracking the live active window gently
+    // 66B active pointer
     const py66 = colTop + colH * 0.48;
-    g.line([colX + colW + 14, py66, colX + colW + 84, py66], P.cyan, 1.6, a66 * 0.9);
-    mono(g, '66B', colX + colW + 96, py66 - 6, 30, a66, P.cyan, 'left', 700);
-    ink(g, '激活参数', colX + colW + 96, py66 + 26, 20, a66 * 0.88, P.gloss, 'left', 'gloss');
+    g.line([colRightX, py66, colRightX + 64, py66], P.cyan, 1.6, a66 * 0.9);
+    mono(g, '66B', colRightX + 76, py66 - 6, 30, a66, P.cyan, 'left', 700);
+    ink(g, '激活参数', colRightX + 76, py66 + 26, 20, a66 * 0.88, P.gloss, 'left', 'gloss');
 
     // 1M context horizontal rail
     const py1m = colTop + colH - 44;
-    g.line([colX + colW + 14, py1m, colX + colW + 290 * a1m, py1m], P.green, 2.2, a1m, true);
-    mono(g, '1M', colX + colW + 96, py1m - 30, 28, a1m, P.green, 'left', 700);
-    ink(g, '上下文', colX + colW + 150, py1m - 30, 20, a1m * 0.88, P.gloss, 'left', 'gloss');
+    g.line([colRightX, py1m, colRightX + 272 * a1m, py1m], P.green, 2.2, a1m, true);
+    mono(g, '1M', colRightX + 76, py1m - 30, 28, a1m, P.green, 'left', 700);
+    ink(g, '上下文', colRightX + 130, py1m - 30, 20, a1m * 0.88, P.gloss, 'left', 'gloss');
 
-    // Cold-start base caption beneath column
-    ink(g, 'SFT Cold-Start', colX + colW / 2, colTop + colH + 34, 23, aSft, P.white, 'center', 'anchor', 700);
-    ink(g, '冷启动基座', colX + colW / 2, colTop + colH + 64, 20, aSft * 0.88, P.gloss, 'center', 'gloss');
+    // Cold-start base caption cleanly beneath 3D floor grid
+    ink(g, 'SFT Cold-Start', 304, 718, 23, aSft, P.white, 'center', 'anchor', 700);
+    ink(g, '冷启动基座', 304, 748, 20, aSft * 0.88, P.gloss, 'center', 'gloss');
   }
-  // Compact label under shrunken tower during compute ledger phase (clean >= 50px gap above Compute Ledger)
-  const compactLblA = intro * ramp(f, 1226, 26) * 0.76;
+  // Compact label under shrunken 3D monolith during compute ledger phase (clean gap above Compute Ledger at y=510)
+  const compactLblA = intro * ramp(f, 1226, 26) * 0.78;
   if (compactLblA > 0.004) {
-    ink(g, '68L MoE', colX + colW / 2, colTop + colH + 26, 20, compactLblA, P.gloss, 'center', 'gloss');
+    ink(g, '68L MoE', 214, 434, 20, compactLblA, P.gloss, 'center', 'gloss');
   }
 
-  // ── Left Apparatus 2: Proportional 3-Segment Matte Compute Bar (100% / 20% / 21%)
+  // ── Left Apparatus 2: Proportional 3-Segment Luminous Gradient Compute Bar (100% / 20% / 21%)
   const barIn = ramp(f, 1460, 42);
   if (barIn > 0.004) {
     const bx = 168;
@@ -147,37 +212,40 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     const midPeak = span(f, 1775, 1900, 26, 30);
     const allSettle = ramp(f, 1890, 36);
 
-    const aPre = barIn * mix(spot(0, 0.28), 0.88, clamp(allSettle + (1 - rlPeak) * (1 - midPeak) * 0.5));
-    const aMid = barIn * mix(spot(midPeak, 0.24), 0.94, allSettle);
+    const aPre = barIn * mix(spot(0, 0.28), 0.9, clamp(allSettle + (1 - rlPeak) * (1 - midPeak) * 0.5));
+    const aMid = barIn * mix(spot(midPeak, 0.24), 0.95, allSettle);
     const aRl = barIn * mix(spot(rlPeak, 0.34), 1.0, clamp(allSettle + rlPeak));
 
-    // Pre-Training 100%
-    matteBox(g, [bx, by, wPre * barIn, bh], P.blue, aPre, {
+    // Pre-Training 100%: luminous blue -> lightCyan horizontal gradient
+    gradBox(g, [bx, by, wPre * barIn, bh], P.blue, P.lightCyan, aPre, {
+      dir: 'x',
       line: P.white,
       st: 1.25,
-      fillAlpha: 0.84,
+      fillAlpha: 0.9,
       main: true,
     });
     mono(g, '100%', bx + wPre / 2, by + bh / 2 - 2, 28, aPre, P.bg, 'center', 700);
     ink(g, '预训练', bx + wPre / 2, by + bh + 32, 20, aPre, P.gloss, 'center', 'gloss');
 
-    // Mid-Training 20%
+    // Mid-Training 20%: luminous cyan -> green horizontal gradient
     const xMid = bx + wPre;
-    matteBox(g, [xMid, by, wMid * barIn, bh], P.lightCyan, aMid, {
+    gradBox(g, [xMid, by, wMid * barIn, bh], P.cyan, P.green, aMid, {
+      dir: 'x',
       line: P.white,
       st: 1.25,
-      fillAlpha: 0.84,
+      fillAlpha: 0.9,
       main: true,
     });
     mono(g, '20%', xMid + wMid / 2, by + bh / 2 - 2, 22, aMid, P.bg, 'center', 700);
     ink(g, 'Mid', xMid + wMid / 2, by - 26, 20, aMid, P.lightCyan, 'center', 'anchor', 700);
 
-    // Post-Training RL + MOPD 21%
+    // Post-Training RL + MOPD 21%: luminous gold -> orange horizontal gradient
     const xRl = xMid + wMid;
-    matteBox(g, [xRl, by, wRl * barIn, bh], P.gold, aRl, {
+    gradBox(g, [xRl, by, wRl * barIn, bh], P.gold, P.orange, aRl, {
+      dir: 'x',
       line: P.white,
-      st: 1.5,
-      fillAlpha: 0.9,
+      st: 1.4,
+      fillAlpha: 0.94,
       main: true,
     });
     mono(g, '21%', xRl + wRl / 2, by + bh / 2 - 2, 24, aRl, P.bg, 'center', 700);
@@ -198,7 +266,7 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     ink(g, 'Compute Ledger', bx, by - 66, 22, barIn * 0.9, P.white, 'left', 'anchor', 700);
   }
 
-  // ── Right Apparatus: Matte Fig 2 Non-Saturating RL Scaling Curve (1x -> 100x)
+  // ── Right Apparatus: Fig 2 Non-Saturating RL Scaling Curve (1x -> 100x) with Luminous Gradient Area
   const plotIn = intro * ramp(f, 880, 40);
   const px0 = 1010;
   const px1 = 1750;
@@ -207,7 +275,7 @@ export function openingFromColdStart(g: Stage, b: Clock) {
   const pw = px1 - px0;
   const ph = py1 - py0;
 
-  // Quiet matte horizontal gridlines (authentic p1_10 / p1_14 hairlines)
+  // Quiet horizontal gridlines
   for (let k = 1; k <= 4; k++) {
     const gy = mix(py1, py0, k / 4);
     g.line([px0, gy, px1, gy], P.axis, 1, plotIn * 0.28);
@@ -239,7 +307,7 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     }
   }
 
-  // Smooth non-saturating log curve with sample checkpoints
+  // Smooth non-saturating log curve with luminous gold->bg area sheen and sample checkpoints
   const curvePts: XY[] = Array.from({length: 61}, (_, i) => {
     const u = i / 60; // 0..1 corresponding to 1x..100x
     const yNorm = 0.12 + 0.78 * Math.pow(u, 0.86) + 0.05 * Math.sin(u * Math.PI);
@@ -248,18 +316,24 @@ export function openingFromColdStart(g: Stage, b: Clock) {
   const curveDraw = clamp(ramp(f, 1060, 140) * 0.35 + ramp(f, 1965, 195) * 0.65);
   const shownCurve = trace(curvePts, curveDraw);
   if (shownCurve.length >= 2) {
+    const last = shownCurve[shownCurve.length - 1];
+    const first = shownCurve[0];
+    const area: XY[] = [...shownCurve, [last[0], py1], [first[0], py1]];
+    g.poly(area, {fill: P.gold, fill2: P.bg, a: plotIn * 0.32, fillAlpha: 0.48, main: false});
     g.path(shownCurve, P.gold, 3.2, plotIn, true);
+    // Single restrained hero moving tip dot (glow=6.5 on dot only)
+    focalDot(g, last[0], last[1], 7.2, P.gold, plotIn, 6.5);
   }
 
-  // Crisp matte sample dots along the curve
+  // Crisp checkpoint dots along the curve (zero glow)
   const samples = [0.0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.84, 1.0];
   for (const su of samples) {
     const dotIn = clamp((curveDraw - su) / 0.06);
     if (dotIn <= 0.01) continue;
     const idx = Math.min(curvePts.length - 1, Math.round(su * (curvePts.length - 1)));
     const [dx, dy] = curvePts[idx];
-    g.dot(dx, dy, 6.5 * dotIn, P.white, plotIn * dotIn);
-    g.dot(dx, dy, 4.4 * dotIn, P.gold, plotIn * dotIn);
+    g.dot(dx, dy, 5.8 * dotIn, P.white, plotIn * dotIn);
+    g.dot(dx, dy, 3.8 * dotIn, P.gold, plotIn * dotIn);
   }
 
   // Zero Loss Spikes + Non-saturating callout
@@ -277,6 +351,22 @@ export function openingFromColdStart(g: Stage, b: Clock) {
 export function threeCoupledRlPillars(g: Stage, b: Clock) {
   const f = b.frame;
   const intro = b.intro(0.45);
+
+  // Signature 3D perspective stage floor grounded cleanly below the 3 interlocking gears (clear of y=782 label)
+  const floorCam = makeCam3D({yaw: 0, pitch: 0.52, dist: 6.2, cx: 960, cy: 676, scale: 860, target: [0, 0, 0]});
+  drawGrid3D(g, floorCam, {
+    xRange: [-3.1, 3.1],
+    yRange: [-0.62, 0.62],
+    z: 0,
+    stepX: 0.775,
+    stepY: 0.31,
+    color: P.blue,
+    borderColor: P.lightCyan,
+    a: 0.2 * intro,
+    borderAlpha: 0.54 * intro,
+    st: 1.05,
+    main: false,
+  });
 
   // Spotlight envelopes synced to First (666), Second (960), Third (1692), All (2160)
   const w1 = span(f, 640, 960, 28, 30);
@@ -305,10 +395,10 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
   const ang1 = -baseAngle * (20 / 16) + 0.16;
   const ang3 = -baseAngle * (20 / 16) + 0.16;
 
-  // Draw the three meshed matte gears (annular spokes keep hub labels 100% clear!)
-  matteGear(g, c1[0], c1[1], 160, 96, 16, ang1, P.green, a1, {fillAlpha: 0.2, spokes: 4, main: true});
-  matteGear(g, c3[0], c3[1], 160, 96, 16, ang3, P.cyan, a3, {fillAlpha: 0.2, spokes: 4, main: true});
-  matteGear(g, c2[0], c2[1], 198, 114, 20, ang2, P.gold, a2, {fillAlpha: 0.22, spokes: 5, main: true});
+  // Draw the three meshed jewel-gradient gears (annular spokes keep hub labels 100% clear!)
+  matteGear(g, c1[0], c1[1], 160, 96, 16, ang1, P.green, a1, {fill2: P.cyan, fillAlpha: 0.28, spokes: 4, main: true});
+  matteGear(g, c3[0], c3[1], 160, 96, 16, ang3, P.cyan, a3, {fill2: P.blue, fillAlpha: 0.28, spokes: 4, main: true});
+  matteGear(g, c2[0], c2[1], 198, 114, 20, ang2, P.gold, a2, {fill2: P.orange, fillAlpha: 0.3, spokes: 5, main: true});
 
   // Gliding 1.5px gold Manim tracking halo following active pillar c1 -> c2 -> c3
   const toP2 = ramp(f, 945, 38);
@@ -351,7 +441,8 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
     main: true,
   });
   for (let k = 0; k < 3; k++) {
-    tokenDot(g, loopPts, cycle(f, 210, k / 3), P.lightCyan, loopIn * 0.9, 5);
+    // Restrained focal glow (6) only on the 2 leading pulses
+    tokenDot(g, loopPts, cycle(f, 210, k / 3), P.lightCyan, loopIn * 0.92, 5.2, k < 2 ? 6 : 0);
   }
   ink(g, '闭环协同演进', 960, 782, 21, loopIn * 0.86, P.gloss, 'center', 'gloss');
 
@@ -383,7 +474,23 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
 export function harborTripletStandard(g: Stage, b: Clock) {
   const f = b.frame;
   const intro = b.intro(0.45);
-  const split = ramp(f, 340, 72); // Single Harbor block physically opens into 3 matte tiles
+  const split = ramp(f, 340, 72); // Single Harbor block physically opens into 3 jewel-gradient tiles
+
+  // Signature 3D perspective stage floor grounded cleanly below the domain tracks (y ≈ 760..842, zero text hits)
+  const railCam = makeCam3D({yaw: 0, pitch: 0.54, dist: 6.4, cx: 960, cy: 800, scale: 880, target: [0, 0, 0]});
+  drawGrid3D(g, railCam, {
+    xRange: [-3.3, 3.3],
+    yRange: [-0.52, 0.52],
+    z: 0,
+    stepX: 0.825,
+    stepY: 0.26,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: 0.2 * intro,
+    borderAlpha: 0.54 * intro,
+    st: 1.05,
+    main: false,
+  });
 
   // Top centered tuple equation (writes 355..402, complete well before stableFrames[0]=1098)
   tex(
@@ -407,7 +514,7 @@ export function harborTripletStandard(g: Stage, b: Clock) {
   const aW = intro * spot(clamp(wW + allOn), 0.24);
   const aV = intro * spot(clamp(wV + allOn), 0.24);
 
-  // Physical horizontal split of the 3 crisp matte tiles (y = 204..430)
+  // Physical horizontal split of the 3 crisp jewel-gradient tiles (y = 204..430)
   const tileW = 344;
   const tileH = 226;
   const tileY = 204;
@@ -419,10 +526,11 @@ export function harborTripletStandard(g: Stage, b: Clock) {
   // Strictly finish unified Harbor fade-out (f=326..348) well BEFORE separated tile labels appear (f=400..424)
   const unifiedA = intro * (1 - ramp(f, 326, 22));
   if (unifiedA > 0.004) {
-    matteBox(g, [xCenter, tileY, tileW, tileH], P.blue, unifiedA, {
+    gradBox(g, [xCenter, tileY, tileW, tileH], P.blue, P.lightCyan, unifiedA, {
+      dir: 'x',
       line: P.white,
-      st: 1.5,
-      fillAlpha: 0.82,
+      st: 1.4,
+      fillAlpha: 0.88,
       main: true,
     });
     ink(g, 'Harbor', 960, tileY + tileH / 2 - 10, 34, unifiedA, P.bg, 'center', 'anchor', 700);
@@ -432,17 +540,19 @@ export function harborTripletStandard(g: Stage, b: Clock) {
   const tileBoxIn = ramp(f, 346, 26);
   const tileTextIn = ramp(f, 400, 24);
   if (tileBoxIn > 0.004) {
-    // Tile 1: Query
-    matteBox(g, [xQ, tileY, tileW, tileH], P.cyan, aQ * tileBoxIn, {
+    // Tile 1: Query (blue -> lightCyan)
+    gradBox(g, [xQ, tileY, tileW, tileH], P.blue, P.lightCyan, aQ * tileBoxIn, {
+      dir: 'y',
       line: P.white,
-      st: 1.4,
-      fillAlpha: 0.2,
+      st: 1.35,
+      fillAlpha: 0.22,
       main: true,
     });
-    matteBox(g, [xQ, tileY, tileW, 44], P.cyan, aQ * tileBoxIn, {
+    gradBox(g, [xQ, tileY, tileW, 44], P.blue, P.lightCyan, aQ * tileBoxIn, {
+      dir: 'x',
       line: P.white,
       st: 1.25,
-      fillAlpha: 0.88,
+      fillAlpha: 0.92,
       main: false,
     });
     ink(g, 'Query', xQ + tileW / 2, tileY + 23, 24, aQ * tileTextIn, P.bg, 'center', 'anchor', 700);
@@ -450,17 +560,19 @@ export function harborTripletStandard(g: Stage, b: Clock) {
     ink(g, 'Solution-Agnostic', xQ + tileW / 2, tileY + 148, 20, aQ * tileTextIn * 0.92, P.lightCyan, 'center', 'anchor');
     ink(g, '自然语言目标', xQ + tileW / 2, tileY + 184, 20, aQ * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
 
-    // Tile 2: World
-    matteBox(g, [xW, tileY, tileW, tileH], P.green, aW * tileBoxIn, {
+    // Tile 2: World (cyan -> green)
+    gradBox(g, [xW, tileY, tileW, tileH], P.cyan, P.green, aW * tileBoxIn, {
+      dir: 'y',
       line: P.white,
-      st: 1.4,
-      fillAlpha: 0.2,
+      st: 1.35,
+      fillAlpha: 0.22,
       main: true,
     });
-    matteBox(g, [xW, tileY, tileW, 44], P.green, aW * tileBoxIn, {
+    gradBox(g, [xW, tileY, tileW, 44], P.cyan, P.green, aW * tileBoxIn, {
+      dir: 'x',
       line: P.white,
       st: 1.25,
-      fillAlpha: 0.88,
+      fillAlpha: 0.92,
       main: false,
     });
     ink(g, 'World', xW + tileW / 2, tileY + 23, 24, aW * tileTextIn, P.bg, 'center', 'anchor', 700);
@@ -468,17 +580,19 @@ export function harborTripletStandard(g: Stage, b: Clock) {
     ink(g, 'Isolated Reproducible', xW + tileW / 2, tileY + 148, 20, aW * tileTextIn * 0.92, P.green, 'center', 'anchor');
     ink(g, '隔离可复现环境', xW + tileW / 2, tileY + 184, 20, aW * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
 
-    // Tile 3: Verifier
-    matteBox(g, [xV, tileY, tileW, tileH], P.coral, aV * tileBoxIn, {
+    // Tile 3: Verifier (coral -> orange)
+    gradBox(g, [xV, tileY, tileW, tileH], P.coral, P.orange, aV * tileBoxIn, {
+      dir: 'y',
       line: P.white,
-      st: 1.4,
-      fillAlpha: 0.2,
+      st: 1.35,
+      fillAlpha: 0.22,
       main: true,
     });
-    matteBox(g, [xV, tileY, tileW, 44], P.coral, aV * tileBoxIn, {
+    gradBox(g, [xV, tileY, tileW, 44], P.coral, P.orange, aV * tileBoxIn, {
+      dir: 'x',
       line: P.white,
       st: 1.25,
-      fillAlpha: 0.88,
+      fillAlpha: 0.92,
       main: false,
     });
     ink(g, 'Verifier', xV + tileW / 2, tileY + 23, 24, aV * tileTextIn, P.bg, 'center', 'anchor', 700);
@@ -527,7 +641,13 @@ export function harborTripletStandard(g: Stage, b: Clock) {
       const fx = sx + i * (fw + fg);
       const itemOn = ramp(f, beat, 26);
       const a = worldStrip * spot(itemOn, 0.28);
-      matteBox(g, [fx, sy, fw, 62], P.green, a, {line: P.white, st: 1.25, fillAlpha: mix(0.12, 0.28, itemOn), main: true});
+      gradBox(g, [fx, sy, fw, 62], P.cyan, P.green, a, {
+        dir: 'x',
+        line: P.white,
+        st: 1.25,
+        fillAlpha: mix(0.16, 0.34, itemOn),
+        main: true,
+      });
       ink(g, name, fx + fw / 2, sy + 32, 22, a, P.white, 'center', 'anchor', 700);
     }
   }
@@ -535,11 +655,11 @@ export function harborTripletStandard(g: Stage, b: Clock) {
   // ── Lower Apparatus: 4 Floating Agentic Domain Tracks (1880..2367)
   const domIn = intro * ramp(f, 1880, 44);
   if (domIn > 0.004) {
-    const domains: readonly [string, string, Ink, number][] = [
-      ['Coding', '代码工程', P.cyan, 2094],
-      ['Cowork', '办公协同', P.green, 2148],
-      ['Computer Use', '桌面操作', P.gold, 2196],
-      ['Cybersecurity', '网络安全', P.purple, 2280],
+    const domains: readonly [string, string, Ink, Ink, number][] = [
+      ['Coding', '代码工程', P.blue, P.lightCyan, 2094],
+      ['Cowork', '办公协同', P.cyan, P.green, 2148],
+      ['Computer Use', '桌面操作', P.gold, P.orange, 2196],
+      ['Cybersecurity', '网络安全', P.purple, P.magenta, 2280],
     ];
     const dw = 310;
     const dh = 76;
@@ -551,20 +671,22 @@ export function harborTripletStandard(g: Stage, b: Clock) {
     const originY = tileY + tileH + 10;
 
     for (let i = 0; i < domains.length; i++) {
-      const [en, zh, color, beat] = domains[i];
+      const [en, zh, c1, c2, beat] = domains[i];
       const dx = dx0 + i * (dw + dgap);
       const dcx = dx + dw / 2;
       const hi = ramp(f, beat, 26);
       const a = domIn * spot(hi, 0.34);
 
-      const [p0, c1, c2, p1] = sCtl([originX, originY], [dcx, dy - 6]);
-      g.bezier(p0, c1, c2, p1, color, {st: 2, a: a * 0.85, t: domIn, arrow: true, main: false});
-      tokenDot(g, sPath([originX, originY], [dcx, dy - 6]), cycle(f, 110, i * 0.25), color, a, 5.5);
+      const [p0, c1p, c2p, p1] = sCtl([originX, originY], [dcx, dy - 6]);
+      g.bezier(p0, c1p, c2p, p1, c1, {st: 2, a: a * 0.85, t: domIn, arrow: true, main: false});
+      // Restrained focal glow (6) on 2 alternating domain token pulses
+      tokenDot(g, sPath([originX, originY], [dcx, dy - 6]), cycle(f, 110, i * 0.25), c1, a, 5.5, i === 0 || i === 2 ? 6 : 0);
 
-      matteBox(g, [dx, dy, dw, dh], color, a, {
+      gradBox(g, [dx, dy, dw, dh], c1, c2, a, {
+        dir: 'x',
         line: P.white,
-        st: 1.4,
-        fillAlpha: mix(0.18, 0.32, hi),
+        st: 1.35,
+        fillAlpha: mix(0.2, 0.36, hi),
         main: true,
       });
       ink(g, en, dcx, dy + 28, 24, a, P.white, 'center', 'anchor', 700);

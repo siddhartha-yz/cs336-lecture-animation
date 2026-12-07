@@ -1,11 +1,11 @@
-// MOPD Scenes 1-3: Scale-In MOPD, Sampled-Token Supervision (Eq 32-34), Expert Routing & 4 Signals.
-// Pure 3Blue1Brown aesthetic: matte vector geometry on pure #000000 black, glow=0, zero cards/headers.
+// MOPD Scenes 1-3: Scale-In MOPD (3D Converging Funnel), Sampled-Token Supervision (Eq 32-34), Expert Routing & 4 Signals.
+// Refined 3Blue1Brown Cinema: smooth adjacent-hue gradients + signature 3D depth on #000000, zero rect/text glow, zero cards/headers.
+import {drawCurve3D, drawGrid3D, drawSurface3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
   P,
   Stage,
   XY,
-  arc,
   axisL,
   bezPath,
   braceH,
@@ -16,8 +16,8 @@ import {
   cycle,
   dimTo,
   ease,
+  gradBox,
   ink,
-  matteBox,
   matteDot,
   miniDial,
   miniPie,
@@ -49,32 +49,72 @@ export function scaleInMopdConcept(g: Stage, b: Clock) {
   ink(g, 'MiniMax-M4', 1028, 102, 34, titleA, P.cyan, 'left', 'anchor', 700);
   ink(g, '多师在线策略蒸馏 · 28 专家归一', 960, 146, 22, titleA * 0.65, P.gloss, 'center', 'gloss');
 
-  // Left: 28 crisp matte trajectory points on 3 concentric quiet orbital rings.
-  const cx = 438;
-  const cy = 468;
-  const rings = [
-    {n: 12, rx: 196, ry: 222, speed: 0.0042, phase: 0.1},
-    {n: 10, rx: 136, ry: 154, speed: -0.0056, phase: 0.6},
-    {n: 6, rx: 76, ry: 86, speed: 0.0072, phase: 1.2},
-  ];
   const orbitT = ramp(f, 24, 54);
   const mergeT = ramp(f, 438, 120);
   const streamT = ramp(f, 720, 84);
   const mopdHi = ramp(f, 1134, 48);
   const chalT = ramp(f, 1830, 56);
 
-  // Quiet orbital hairlines.
-  for (let rIdx = 0; rIdx < rings.length; rIdx++) {
-    const r = rings[rIdx];
-    const pts: XY[] = Array.from({length: 65}, (_, k) => {
-      const q = (k / 64) * Math.PI * 2;
-      return [cx + r.rx * Math.cos(q), cy + r.ry * Math.sin(q)];
-    });
-    g.path(pts, P.axis, 1, intro * orbitT * (rIdx === 0 ? 0.30 : 0.22), rIdx === 0);
-  }
-  ink(g, '28 Experts', cx, cy + 254, 24, intro * orbitT * 0.88, P.gloss, 'center', 'anchor');
+  // Left: Signature 3D Converging Specialist Funnel stage (cleanly above y=690, zero label collisions).
+  const cam = makeCam3D({
+    yaw: -0.50 + 0.055 * Math.sin(f / 260),
+    pitch: 0.30,
+    dist: 5.8,
+    cx: 486,
+    cy: 438,
+    scale: 675,
+  });
 
-  // Center matte prism (x = 856..1016, y = 342..594).
+  drawGrid3D(g, cam, {
+    xRange: [-1.55, 1.55],
+    yRange: [-1.22, 1.22],
+    z: -1.32,
+    stepX: 0.775,
+    stepY: 0.61,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: intro * orbitT * 0.22,
+    borderAlpha: intro * orbitT * 0.44,
+    st: 1.1,
+    main: true,
+  });
+
+  if (mergeT > 0.005) {
+    drawSurface3D(
+      g,
+      cam,
+      (u, v) => {
+        const t = (u + 1.38) / 2.86;
+        const r = mix(1.30, 0.26, Math.pow(clamp(t), 0.85));
+        return [u, r * Math.cos(v), r * Math.sin(v)] as Vec3;
+      },
+      [-1.38, 1.48],
+      [0, 2 * Math.PI],
+      {
+        nu: 14,
+        nv: 18,
+        color: P.blue,
+        color2: P.lightCyan,
+        wireColor: P.lightCyan,
+        wireSt: 0.6,
+        a: intro * mergeT * 0.26,
+        shadeStrength: 0.54,
+        main: true,
+      },
+    );
+  }
+
+  // Two crisp 3D orbital rings holding the 28 domain specialists.
+  for (const [xOff, rad, colR] of [[-1.44, 1.34, P.cyan], [-0.96, 0.96, P.purple]] as const) {
+    const ringPts: Vec3[] = Array.from({length: 49}, (_, k) => {
+      const ang = (k / 48) * 2 * Math.PI;
+      return [xOff, rad * Math.cos(ang), rad * Math.sin(ang)];
+    });
+    drawCurve3D(g, cam, ringPts, colR, {st: 1.4, a: intro * orbitT * 0.50, main: xOff < -1.2});
+  }
+  ink(g, '28 Experts', 466, 718, 24, intro * orbitT * 0.88, P.gloss, 'center', 'anchor');
+
+  // Center jewel-gradient prism (x = 856..1016, y = 342..594).
   const prismPts: XY[] = [
     [856, 342],
     [1016, 468],
@@ -82,55 +122,90 @@ export function scaleInMopdConcept(g: Stage, b: Clock) {
   ];
   const prismA = intro * ramp(f, 380, 64);
 
-  // 28 orbiting dots + delicate converging filaments into prism left face.
-  let idx = 0;
-  for (const r of rings) {
-    for (let i = 0; i < r.n; i++) {
-      const angle = r.phase + (i / r.n) * Math.PI * 2 + f * r.speed;
-      const px = cx + r.rx * Math.cos(angle);
-      const py = cy + r.ry * Math.sin(angle);
-      const color = EXPERT_COLORS[idx % EXPERT_COLORS.length];
-      const dotIn = ramp(f, 24 + idx * 4, 28);
-      const targetY = mix(364, 572, idx / 27);
-      const [p0, c1, c2, p1] = sCtlH([px, py], [856, targetY]);
-      const filamentAlpha = intro * mergeT * mix(0.24, 0.38, mopdHi);
-      if (mergeT > 0.005) {
-        g.bezier(p0, c1, c2, p1, color, {st: 1.25, a: filamentAlpha, t: mergeT, main: idx === 0 || idx === 27});
-        if (idx % 3 === 0 && mergeT > 0.45) {
-          const u = cycle(f, 110 + (idx % 5) * 14, idx / 28);
-          pulseDot(g, bezPath(p0, c1, c2, p1, 20), u, color, intro * mergeT * 0.9, 4.2);
-        }
+  // 28 depth-sorted 3D orbiting dots + converging filaments into funnel mouth and prism.
+  const orbs: {x: number; y: number; depth: number; color: string; a: number; r: number; idx: number}[] = [];
+  for (let i = 0; i < 28; i++) {
+    const outer = i < 16;
+    const localIdx = outer ? i : i - 16;
+    const count = outer ? 16 : 12;
+    const ang = (localIdx / count) * 2 * Math.PI + f * (outer ? 0.0044 : -0.0058);
+    const rad = outer ? 1.34 : 0.96;
+    const x3 = outer ? -1.44 : -0.96;
+    const pr = cam.project([x3, rad * Math.cos(ang), rad * Math.sin(ang)]);
+    if (!pr.visible) continue;
+    const dotIn = ramp(f, 24 + i * 3.5, 28);
+    orbs.push({
+      x: pr.x,
+      y: pr.y,
+      depth: pr.depth,
+      color: EXPERT_COLORS[i % EXPERT_COLORS.length],
+      a: intro * dotIn,
+      r: outer ? 6.8 : 5.8,
+      idx: i,
+    });
+  }
+  orbs.sort((a, c) => c.depth - a.depth);
+  const funnelMouth = cam.project([1.50, 0, 0]);
+
+  for (const o of orbs) {
+    if (o.a <= 0.004) continue;
+    if (mergeT > 0.005 && o.idx % 2 === 0) {
+      const targetY = mix(370, 566, o.idx / 27);
+      const [p0, c1, c2, p1] = sCtlH([o.x, o.y], [funnelMouth.x, funnelMouth.y]);
+      const filamentAlpha = intro * mergeT * mix(0.26, 0.42, mopdHi);
+      g.bezier(p0, c1, c2, p1, o.color, {st: 1.25, a: filamentAlpha, t: mergeT, main: o.idx === 0});
+      if (o.idx % 4 === 0 && mergeT > 0.45) {
+        const u = cycle(f, 96 + (o.idx % 5) * 12, o.idx / 28);
+        pulseDot(g, bezPath(p0, c1, c2, p1, 18), u, o.color, intro * mergeT * 0.88, 4.0);
       }
-      matteDot(g, px, py, 6.4, color, intro * dotIn, {ring: P.white, ringSt: 1.1, main: idx === 0});
-      idx++;
+      // Subtle outer fan threads linking funnel mouth into prism face.
+      if (o.idx % 4 === 0) {
+        const [f0, fc1, fc2, f1] = sCtlH([funnelMouth.x, funnelMouth.y], [856, targetY]);
+        g.bezier(f0, fc1, fc2, f1, o.color, {st: 1.25, a: filamentAlpha * 0.9, t: mergeT, main: false});
+      }
+    }
+    matteDot(g, o.x, o.y, o.r, o.color, o.a, {ring: P.white, ringSt: 1.05, main: o.idx === 0});
+  }
+
+  // Focused central golden-cyan collector bundle from funnel mouth to MOPD prism.
+  if (mergeT > 0.005) {
+    for (const [dy, colB, stB] of [[-16, P.lightCyan, 1.5], [0, P.gold, 2.6], [16, P.cyan, 1.5]] as const) {
+      const [p0, c1, c2, p1] = sCtlH([funnelMouth.x, funnelMouth.y + dy * 0.35], [856, 468 + dy]);
+      g.bezier(p0, c1, c2, p1, colB, {st: stB, a: intro * mergeT * (dy === 0 ? 0.92 : 0.62), t: mergeT, main: dy === 0});
+    }
+    const coreStream = bezPath([funnelMouth.x, funnelMouth.y], [730, 468], [790, 468], [856, 468], 20);
+    for (let k = 0; k < 3; k++) {
+      pulseDot(g, coreStream, cycle(f, 58, k / 3), P.gold, intro * mergeT * 0.92, 4.8);
     }
   }
 
-  // Paint matte prism on top of filament endpoints.
+  // Paint jewel-gradient prism on top of filament endpoints.
   g.poly(prismPts, {
     fill: P.blue,
+    fill2: P.lightCyan,
     line: P.white,
-    st: mix(1.6, 2.2, mopdHi),
+    st: mix(1.5, 2.0, mopdHi),
     a: prismA,
-    fillAlpha: mix(0.16, 0.26, mopdHi),
+    fillAlpha: mix(0.24, 0.38, mopdHi),
     main: true,
   });
   ink(g, 'MOPD', 908, 468, 25, prismA, P.white, 'center', 'anchor', 700);
 
-  // Right: ONE unified white-bordered MiniMax-M4 stream floating on pure black.
+  // Right: ONE unified jewel-gradient MiniMax-M4 stream floating on pure black.
   const streamX = 1016;
   const streamW = 656 * streamT;
   if (streamT > 0.005) {
-    matteBox(g, [streamX, 434, streamW, 68], P.cyan, intro * streamT, {
+    gradBox(g, [streamX, 434, streamW, 68], P.blue, P.lightCyan, intro * streamT, {
+      dir: 'x',
       line: P.white,
-      st: 1.8,
-      fillAlpha: 0.78,
+      st: 1.4,
+      fillAlpha: 0.88,
       main: true,
     });
     // Internal crisp white travelling pulses along the unified stream.
     const streamPath: XY[] = [[streamX + 16, 468], [streamX + Math.max(20, streamW - 16), 468]];
     for (let k = 0; k < 4; k++) {
-      pulseDot(g, streamPath, cycle(f, 84, k * 0.25), P.white, intro * streamT * 0.85, 4.8);
+      pulseDot(g, streamPath, cycle(f, 84, k * 0.25), P.white, intro * streamT * 0.88, 4.8);
     }
     const labelA = intro * ramp(f, 756, 42);
     ink(g, 'MiniMax-M4', 1344, 398, 32, labelA, P.white, 'center', 'anchor', 700);
@@ -147,20 +222,20 @@ export function scaleInMopdConcept(g: Stage, b: Clock) {
     const act2 = t2 * (1 - 0.72 * t3);
     const act3 = t3;
     const tensions = [
-      {x: 470, en: 'Routing', zh: '路由与梯度占比', active: act1, color: P.gold},
-      {x: 960, en: 'Horizon Bias', zh: '长程成本与尾偏置', active: act2, color: P.orange},
-      {x: 1450, en: 'Instability', zh: '多师优化震荡', active: act3, color: P.coral},
+      {x: 470, en: 'Routing', zh: '路由与梯度占比', active: act1, color: P.gold, color2: P.orange},
+      {x: 960, en: 'Horizon Bias', zh: '长程成本与尾偏置', active: act2, color: P.orange, color2: P.coral},
+      {x: 1450, en: 'Instability', zh: '多师优化震荡', active: act3, color: P.coral, color2: P.magenta},
     ];
     for (const item of tensions) {
       const a = intro * chalT * dimTo(item.active, 0.34);
-      const d = 6;
+      const d = 6.5;
       const diamond: XY[] = [
         [item.x, 756 - d],
         [item.x + d, 756],
         [item.x, 756 + d],
         [item.x - d, 756],
       ];
-      g.poly(diamond, {fill: item.color, line: P.white, st: 1, a, fillAlpha: 0.9, main: false});
+      g.poly(diamond, {fill: item.color, fill2: item.color2, line: P.white, st: 1.1, a, fillAlpha: 0.92, main: false});
       ink(g, item.en, item.x, 796, 26, a, item.color, 'center', 'anchor', 700);
       ink(g, item.zh, item.x, 830, 20, a * 0.82, P.gloss, 'center', 'gloss');
     }
@@ -264,27 +339,37 @@ export function sampledTokenSupervision(g: Stage, b: Clock) {
     const barW = 34;
     if (barH > 1) {
       const by = curVal >= 0 ? zeroY - barH : zeroY;
-      // Smooth dual-layer crossfade from raw cyan/coral to gold-capped clipped advantage, with spotlight dim on non-outliers.
-      const baseColor = raw >= 0 ? P.cyan : P.coral;
+      // Smooth dual-layer crossfade from luminous cyan/coral to gold-orange clipped advantage, with spotlight dim on non-outliers.
+      const baseC1 = raw >= 0 ? P.lightCyan : P.coral;
+      const baseC2 = raw >= 0 ? P.blue : P.orange;
       const nonOutlierDim = exceeds ? 1 : mix(1, 0.42, clipSpot);
-      matteBox(g, [cx - barW / 2, by, barW, barH], baseColor, intro * barIn * nonOutlierDim * mix(1, exceeds ? 0.24 : 0.88, clipMorph), {
+      gradBox(g, [cx - barW / 2, by, barW, barH], baseC1, baseC2, intro * barIn * nonOutlierDim * mix(1, exceeds ? 0.24 : 0.90, clipMorph), {
+        dir: 'y',
         line: P.white,
         st: 1.2,
-        fillAlpha: 0.84,
+        fillAlpha: 0.88,
         main: true,
       });
       if (exceeds && clipMorph > 0.01) {
-        matteBox(g, [cx - barW / 2, by, barW, barH], P.gold, intro * barIn * clipMorph, {
+        gradBox(g, [cx - barW / 2, by, barW, barH], P.gold, P.orange, intro * barIn * clipMorph, {
+          dir: 'y',
           line: P.white,
-          st: 1.4,
-          fillAlpha: 0.86,
+          st: 1.35,
+          fillAlpha: 0.90,
           main: false,
         });
       }
     }
 
-    // Crisp sampled token tile along bottom (like p2_10.png).
-    g.rect([cx - tileW / 2, tileY, tileW, 42], P.lightCyan, 1.2, intro * tokIn * 0.82, true);
+    // Jewel-tinted sampled token tile along bottom (subtle gradient shimmer + crisp bright border, glow=0).
+    gradBox(g, [cx - tileW / 2, tileY, tileW, 42], P.blue, P.lightCyan, intro * tokIn, {
+      dir: 'x',
+      line: P.lightCyan,
+      st: 1.25,
+      fillAlpha: 0.22,
+      borderAlpha: 0.88,
+      main: true,
+    });
     mono(g, tokens[i], cx, tileY + 21, 20, intro * tokIn, P.white);
 
     // Minimalist probability pie under each sampled token (direct homage to p2_10.png).
@@ -333,11 +418,11 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
   const balT = ramp(f, 1660, 340); // four signals rebalance effective token share
 
   const domains = [
-    {name: 'Code', color: P.cyan, wTop: 0.22, wSkew: 0.38, wBal: 0.25},
-    {name: 'Math', color: P.green, wTop: 0.20, wSkew: 0.11, wBal: 0.21},
-    {name: 'Agent', color: P.gold, wTop: 0.22, wSkew: 0.28, wBal: 0.22},
-    {name: 'Tool', color: P.purple, wTop: 0.18, wSkew: 0.08, wBal: 0.17},
-    {name: 'Chat', color: P.blue, wTop: 0.18, wSkew: 0.15, wBal: 0.15},
+    {name: 'Code', color: P.blue, color2: P.lightCyan, wTop: 0.22, wSkew: 0.38, wBal: 0.25},
+    {name: 'Math', color: P.blue, color2: P.green, wTop: 0.20, wSkew: 0.11, wBal: 0.21},
+    {name: 'Agent', color: P.gold, color2: P.orange, wTop: 0.22, wSkew: 0.28, wBal: 0.22},
+    {name: 'Tool', color: P.purple, color2: P.magenta, wTop: 0.18, wSkew: 0.08, wBal: 0.17},
+    {name: 'Chat', color: P.cyan, color2: P.blue, wTop: 0.18, wSkew: 0.15, wBal: 0.15},
   ];
 
   // Top centered concise identity floating on pure black (no header bar!).
@@ -368,33 +453,36 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
     const curShare = mix(mix(d.wTop, d.wSkew, skewT), d.wBal, balT);
     const w1 = curShare * barW;
 
-    // Translucent matte ribbon connecting top segment to bottom segment (zero glow).
+    // Translucent adjacent-hue gradient ribbon connecting top segment to bottom segment (zero glow).
     if (botT > 0.005) {
       g.zoomRibbon([topCur, topCur + w0, topY + barH], [botCur, botCur + w1, botY], d.color, {
-        line: d.color,
+        fill2: d.color2,
+        line: d.color2,
         st: 1.2,
-        a: intro * botT * 0.72,
-        fillAlpha: 0.20,
+        a: intro * botT * 0.74,
+        fillAlpha: 0.22,
         t: botT,
         main: false,
       });
     }
 
-    // Top matte proportion segment (p1_14.png style: solid matte + crisp 1.25px white edge).
-    matteBox(g, [topCur, topY, w0, barH], d.color, intro * topT, {
+    // Top jewel-gradient proportion segment (adjacent-hue gradient + crisp 1.35px white edge).
+    gradBox(g, [topCur, topY, w0, barH], d.color, d.color2, intro * topT, {
+      dir: 'x',
       line: P.white,
-      st: 1.4,
-      fillAlpha: 0.84,
+      st: 1.35,
+      fillAlpha: 0.90,
       main: true,
     });
     ink(g, d.name, topCur + w0 * 0.5, topY + barH * 0.5, 22, intro * topT, P.bg, 'center', 'anchor', 700);
 
-    // Bottom matte proportion segment.
+    // Bottom jewel-gradient proportion segment.
     if (botT > 0.005) {
-      matteBox(g, [botCur, botY, w1, barH], d.color, intro * botT, {
+      gradBox(g, [botCur, botY, w1, barH], d.color, d.color2, intro * botT, {
+        dir: 'x',
         line: P.white,
-        st: 1.4,
-        fillAlpha: 0.86,
+        st: 1.35,
+        fillAlpha: 0.90,
         main: true,
       });
       const pct = Math.round(curShare * 100);

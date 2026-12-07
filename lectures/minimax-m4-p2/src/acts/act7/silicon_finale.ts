@@ -1,6 +1,6 @@
 // Scenes 7-12: 7 nm EDA, Self-Designed Silicon Question, FPGA Running MiniMax-H3 Reveal,
 // Candid Limitations (Section 7), and the Poetic Two-Part Grand Synthesis.
-// Pure 3Blue1Brown aesthetic: razor-sharp matte geometry on #000000, ZERO glow, ZERO glass cards.
+// Refined 3Blue1Brown Cinema: luminous adjacent-hue gradients & rich 3D facets on #000000, zero glow on rects/text.
 import {drawCurve3D, drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
@@ -15,11 +15,13 @@ import {
   col,
   cycle,
   fmt,
+  gradBar,
   hairline,
+  heroPulse,
   ink,
   lin,
-  matteBar,
   mix,
+  packet,
   ramp,
   spotlight,
   stream,
@@ -74,12 +76,12 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
     ];
     g.line([330, ty, 610, ty], P.cyan, 2.2, a * mix(0.4, 1, tPyaether), true, true);
     if (tPyaether > 0.1) {
-      stream(g, f, 648, cPath, 76, 3, P.cyan, a * tPyaether, 4.4);
+      stream(g, f, 648, cPath, 76, 3, P.cyan, a * tPyaether, 4.6, 5.5);
     }
     ink(g, 'Aether + ALPS', 470, ty - 26, 20, a * mix(0.35, 1, tPyaether), P.lightCyan, 'center', 'anchor', 700);
     ink(g, 'Process Migration', 470, ty + 28, 20, a * 0.78, P.gloss);
 
-    // 20 x 10 = 200 minimalist matte topology cells filling progressively on pure black
+    // 20 x 10 = 200 luminous gradient topology cells filling progressively on pure black
     const gx0 = 640;
     const gy0 = ty - 78;
     const cols = 20;
@@ -94,10 +96,10 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
         const bx = gx0 + c * (cw + 4);
         const by = gy0 + r * (ch + 3);
         if (fillT > 0.02) {
-          matteBar(g, [bx, by, cw, ch], P.cyan, a * mix(0.35, 0.92, fillT), {
+          gradBar(g, [bx, by, cw, ch], P.blue, P.lightCyan, a * mix(0.35, 0.92, fillT) * fillT, {
+            dir: 'x',
             line: P.white,
-            st: 0.75,
-            fillAlpha: 0.78 * fillT,
+            st: 0.85,
             main: (r === 0 || r === rows - 1) && (c === 0 || c === cols - 1),
           });
         } else {
@@ -168,7 +170,7 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
       const nodeColor = i < 6 ? P.gold : P.green;
       const r = 18;
 
-      // Matte diamond node on the spine (smooth dual-layer cross-fade, zero threshold color ternary!)
+      // Luminous dual-tone gradient diamond node on the spine (smooth dual-layer cross-fade, zero hard cuts!)
       const diamondPts: XY[] = [
         [nx, by - r],
         [nx + r, by],
@@ -178,20 +180,22 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
       if (nodeA * (1 - tAsap7) > 0.005) {
         g.poly(diamondPts, {
           fill: nodeColor,
+          fill2: i < 6 ? P.orange : P.blue,
           line: P.white,
           st: 1.4,
           a: nodeA * (1 - tAsap7),
-          fillAlpha: mix(0.22, 0.9, tOn),
+          fillAlpha: mix(0.26, 0.92, tOn),
           main: true,
         });
       }
       if (nodeA * tAsap7 > 0.005) {
         g.poly(diamondPts, {
           fill: P.green,
+          fill2: P.blue,
           line: P.white,
           st: 1.4,
           a: nodeA * tAsap7,
-          fillAlpha: 0.9,
+          fillAlpha: 0.92,
           main: true,
         });
       }
@@ -200,9 +204,9 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
       ink(g, tools[i].sub, nx, by + 44, 20, nodeA * 0.85, P.gloss);
     }
 
-    // Continuous signal pulse once ASAP7 7 nm chain closes
+    // Continuous signal pulse once ASAP7 7 nm chain closes (1 restrained glowing hero pulse)
     if (tAsap7 > 0.1) {
-      stream(g, f, 1914, [[spineStart, by], [spineEnd, by]], 120, 4, P.green, a * tAsap7, 4.8);
+      stream(g, f, 1914, [[spineStart, by], [spineEnd, by]], 120, 4, P.green, a * tAsap7, 5, 6);
     }
     ink(g, 'ASAP7 7 nm 数百万门级硬件流', 960, 775, 22, a * mix(0.3, 1, tAsap7), P.green, 'center', 'number', 700);
   }
@@ -240,7 +244,7 @@ export function modelDesignsOwnHardwareQuestion(g: Stage, b: Clock) {
     arrowHead(g, tip, tip[0] - prev[0], tip[1] - prev[1], P.cyan, a0 * tTop, 11);
   }
   if (tTop > 0.3) {
-    stream(g, f, 420, topArcPts, 140, 2, P.cyan, a0 * tTop * 0.85, 4.5);
+    stream(g, f, 420, topArcPts, 140, 2, P.cyan, a0 * tTop * 0.9, 4.8, 6);
   }
 
   // Bottom sweeping arc: MSA (right) -> Self-Designed Silicon (left)
@@ -260,7 +264,7 @@ export function modelDesignsOwnHardwareQuestion(g: Stage, b: Clock) {
     }
   }
   if (tBot > 0.6) {
-    stream(g, f, 1080, botArcPts, 145, 2, P.gold, a0 * tBot * 0.85, 4.5);
+    stream(g, f, 1080, botArcPts, 145, 2, P.gold, a0 * tBot * 0.9, 4.8, 6);
   }
 
   // Left Pole: Silicon Constraints (x = cx - rx = 470, y = cy)
@@ -280,11 +284,15 @@ export function modelDesignsOwnHardwareQuestion(g: Stage, b: Clock) {
     const rpx = cx + rx;
     const msaA = a0 * mix(0.45, 1, tMsa);
     g.rect([rpx - 42, cy - 42, 84, 84], P.gold, 2, msaA, true);
-    // Crisp sparse-attention top-k mini pattern inside
+    // Crisp sparse-attention top-k mini gradient cells inside
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) {
         if ((r + c) % 2 === 0) {
-          matteBar(g, [rpx - 28 + c * 20, cy - 28 + r * 20, 14, 14], P.cyan, msaA * 0.85, {st: 0.8, main: false});
+          gradBar(g, [rpx - 28 + c * 20, cy - 28 + r * 20, 14, 14], P.blue, P.lightCyan, msaA * 0.9, {
+            dir: 'x',
+            st: 0.9,
+            main: false,
+          });
         }
       }
     }
@@ -309,10 +317,19 @@ export function modelDesignsOwnHardwareQuestion(g: Stage, b: Clock) {
   );
   ink(g, '能否自造 MSA 芯片并实跑大模型？', cx, cy + ry + 76, 21, a0 * mix(0.25, 0.92, tBot), P.white, 'center', 'question');
 
-  // Center Heart: Minimalist Silicon Die Wireframe + Quiet Golden '?'
+  // Center Heart: Silicon Die with subtle dual-tone jewel depth + Quiet Golden '?'
   {
     const dieA = a0 * mix(0.25, 1, tDie);
     const s = 166;
+    g.poly(
+      [
+        [cx - s / 2, cy - s / 2],
+        [cx + s / 2, cy - s / 2],
+        [cx + s / 2, cy + s / 2],
+        [cx - s / 2, cy + s / 2],
+      ],
+      {fill: P.blue, fill2: P.purple, a: dieA, fillAlpha: 0.16, main: false},
+    );
     g.rect([cx - s / 2, cy - s / 2, s, s], P.white, 1.8, dieA, true);
     g.rect([cx - s / 2 + 12, cy - s / 2 + 12, s - 24, s - 24], P.gold, 1.1, dieA * 0.55, false, true);
     // Clean IC pin leads around all 4 edges
@@ -377,7 +394,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
     main: true,
   });
 
-  // 3D Raised Matte Silicon Die Slab
+  // 3D Raised Silicon Die Slab with vibrant dual-tone jewel gradient facets (fill2)
   const dx = 0.92;
   const dy = 0.78;
   const z0 = -0.18;
@@ -393,12 +410,12 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
     [-dx, dy, z1],
   ];
   const dp = diePts3.map((v) => cam.project(v));
-  const slabFaces: [number, number, number, number, string, number][] = [
-    [0, 1, 5, 4, P.blue, 0.58],
-    [1, 2, 6, 5, P.blue, 0.42],
-    [4, 5, 6, 7, P.cyan, 0.32],
+  const slabFaces: [number, number, number, number, string, string, string, number][] = [
+    [0, 1, 5, 4, P.cyan, P.blue, P.lightCyan, 0.72],
+    [1, 2, 6, 5, P.blue, P.purple, P.lightCyan, 0.62],
+    [4, 5, 6, 7, P.lightCyan, P.blue, P.white, 0.44],
   ];
-  for (const [i, j, k, l, fill, fa] of slabFaces) {
+  for (const [i, j, k, l, fill, fill2, edge, fa] of slabFaces) {
     g.poly(
       [
         [dp[i].x, dp[i].y],
@@ -406,11 +423,11 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
         [dp[k].x, dp[k].y],
         [dp[l].x, dp[l].y],
       ],
-      {fill, line: P.white, st: 1.35, a: aFpga * mix(0.45, 1, tFpga), fillAlpha: fa, main: true},
+      {fill, fill2, line: edge, st: 1.4, a: aFpga * mix(0.45, 1, tFpga), fillAlpha: fa, main: true},
     );
   }
 
-  // Sparse-attention top-k compute tiles ticking cleanly across the 3D FPGA top face
+  // Sparse-attention top-k compute tiles ticking cleanly across the 3D FPGA top face (dual-tone facets)
   const tileN = 4;
   const tickPhase = cycle(f, 48) * tileN;
   for (let r = 0; r < tileN; r++) {
@@ -430,18 +447,19 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
       g.poly(
         q.map((pt) => [pt.x, pt.y] as XY),
         {
-          fill: isTopK ? P.gold : P.cyan,
+          fill: isTopK ? P.gold : P.lightCyan,
+          fill2: isTopK ? P.orange : P.blue,
           line: P.white,
-          st: 0.85,
-          a: clamp(aFpga * mix(0.35, 0.95, clamp(tClock * activeWave + 0.3))),
-          fillAlpha: isTopK ? mix(0.45, 0.9, activeWave) : 0.35,
+          st: isTopK ? 1.05 : 0.9,
+          a: clamp(aFpga * mix(0.4, 0.96, clamp(tClock * activeWave + 0.32))),
+          fillAlpha: isTopK ? mix(0.54, 0.94, activeWave) : 0.48,
           main: false,
         },
       );
     }
   }
 
-  // Crisp 3D pin leads descending from die onto PCB
+  // Crisp 3D pin leads & bus-side traces descending from die onto PCB
   for (let k = -3; k <= 3; k++) {
     const u = k * 0.24;
     drawCurve3D(
@@ -451,8 +469,8 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
         [u, -dy, z0 + 0.04],
         [u, -dy - 0.28, -0.22],
       ],
-      P.gloss,
-      {st: 1.4, a: aFpga * 0.72},
+      P.lightCyan,
+      {st: 1.4, a: aFpga * 0.78},
     );
     drawCurve3D(
       g,
@@ -461,8 +479,8 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
         [dx, u, z0 + 0.04],
         [dx + 0.28, u, -0.22],
       ],
-      P.gloss,
-      {st: 1.4, a: aFpga * 0.72},
+      P.gold,
+      {st: 1.5, a: aFpga * 0.82},
     );
   }
 
@@ -510,7 +528,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
     ink(g, '32K 稀疏注意力', 765, mY + 74, 20, ma * 0.76, P.gloss);
   }
 
-  // ── Interconnect Bus: FPGA + GPU -> MiniMax-H3 ──
+  // ── Interconnect Bus: FPGA + GPU -> MiniMax-H3 (restrained focal glow = 6.5 on lead pulse) ──
   const busA = a0 * mix(0.24, 1, tGpu);
   const busP0: XY = [825, 412];
   const busP1: XY = [1165, 368];
@@ -518,7 +536,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
   const busC2: XY = [1030, 368];
   g.bezier(busP0, busC1, busC2, busP1, P.gold, {st: 2.6, a: busA, t: mix(0.25, 1, tGpu), arrow: true, main: true});
   if (tGpu > 0.1) {
-    stream(g, f, 1608, bezPts(busP0, busC1, busC2, busP1, 28), 66, 3, P.gold, busA, 5);
+    stream(g, f, 1608, bezPts(busP0, busC1, busC2, busP1, 28), 66, 3, P.gold, busA, 5.4, 6.5);
   }
   ink(g, 'FPGA + GPU', 995, 356, 21, busA, P.gold, 'center', 'anchor', 700);
   ink(g, 'Attention Stream', 995, 424, 20, busA * 0.8, P.gloss);
@@ -568,7 +586,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
     hairline(g, vx, pbY, vx + vw, pbY, ha * 0.45, P.axis);
     const playT = mix(0.08, 1, tVid);
     g.line([vx, pbY, vx + vw * playT, pbY], P.gold, 3, ha);
-    g.dot(vx + vw * playT, pbY, 5, P.gold, ha);
+    heroPulse(g, vx + vw * playT, pbY, 5.2, P.gold, ha, 6);
     const secStr = (5.17 * playT).toFixed(2);
     ink(g, `960 × 544 (${secStr} s / 5.17 s)`, vx + vw / 2, pbY + 32, 22, ha * mix(0.4, 1, tVid), P.gold, 'center', 'number', 700);
 
@@ -648,8 +666,8 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     const wM4 = 335 * mix(0.4, 1, t1);
     // Dashed frontier outline
     g.rect([x0, y0, wFull, 44], P.gloss, 1.4, a * 0.65, true, true);
-    // Matte M4 coverage bar inside
-    matteBar(g, [x0, y0, wM4, 44], P.blue, a * 0.88, {line: P.white, st: 1.25, fillAlpha: 0.82, main: true});
+    // Luminous gradient M4 coverage bar inside
+    gradBar(g, [x0, y0, wM4, 44], P.blue, P.lightCyan, a * 0.9, {dir: 'x', line: P.white, st: 1.3, main: true});
     // Headroom bracket in gold
     g.line([x0 + wM4 + 6, y0 - 16, x0 + wFull, y0 - 16], P.gold, 2, a, true);
     ink(g, 'Headroom', x0 + (wM4 + wFull) / 2, y0 - 34, 20, a, P.gold, 'center', 'anchor', 700);
@@ -667,7 +685,8 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     for (let i = 0; i < 5; i++) {
       const covered = i < 3;
       if (covered) {
-        g.dot(xs[i], cy, 20, P.cyan, a * 0.85, true);
+        g.dot(xs[i], cy, 20, P.blue, a * 0.9, true);
+        g.dot(xs[i], cy, 14, P.lightCyan, a * 0.82, false);
         g.path(arc(xs[i], cy, 20, 0, 2 * Math.PI, 32), P.white, 1.3, a);
         check(g, xs[i], cy, 16, P.bg, a);
       } else {
@@ -686,10 +705,10 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     const wTop = 490;
     const wM4 = 408 * mix(0.45, 1, t3);
     // Top proprietary bar
-    matteBar(g, [x0, 560, wTop, 32], P.gloss, a * 0.55, {line: P.white, st: 1.1, fillAlpha: 0.45, main: true});
+    gradBar(g, [x0, 560, wTop, 32], P.axis, P.gloss, a * 0.62, {dir: 'x', line: P.white, st: 1.15, main: true});
     ink(g, 'Top Proprietary', x0 + 12, 542, 20, a * 0.82, P.gloss, 'left');
-    // M4 SWE bar
-    matteBar(g, [x0, 616, wM4, 32], P.cyan, a * 0.9, {line: P.white, st: 1.25, fillAlpha: 0.85, main: true});
+    // M4 SWE luminous gradient bar
+    gradBar(g, [x0, 616, wM4, 32], P.blue, P.lightCyan, a * 0.92, {dir: 'x', line: P.white, st: 1.3, main: true});
     ink(g, 'MiniMax-M4', x0 + 12, 668, 20, a, P.cyan, 'left', 'anchor', 700);
     // Honest coral gap bracket
     g.line([x0 + wM4 + 4, 632, x0 + wTop, 632], P.coral, 2.4, a, true);
@@ -706,18 +725,17 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     const x0 = 1175;
     const wBar = 470;
     const wobble = Math.sin(f * 0.045) * 28;
-    // Effort slider
+    // Effort slider (1 focal hero pulse dot in Scene 10)
     hairline(g, x0, 564, x0 + wBar, 564, a * 0.5, P.axis);
     const sliderX = x0 + wBar * 0.52 + wobble;
-    g.dot(sliderX, 564, 9, P.gold, a, true);
-    g.dot(sliderX, 564, 3.5, P.white, a);
+    heroPulse(g, sliderX, 564, 9, P.gold, a, 6);
     ink(g, 'Adaptive Effort', 1410, 534, 20, a * 0.88, P.gold);
 
-    // Claim vs Artifact alignment gate
+    // Claim vs Artifact alignment gate (luminous adjacent-hue gradient bars)
     const claimEnd = x0 + 380;
     const artEnd = x0 + 310 + 22 * Math.sin(f * 0.03);
-    matteBar(g, [x0, 604, claimEnd - x0, 22], P.purple, a * 0.82, {line: P.white, st: 1, fillAlpha: 0.72, main: false});
-    matteBar(g, [x0, 644, artEnd - x0, 22], P.green, a * 0.88, {line: P.white, st: 1, fillAlpha: 0.82, main: true});
+    gradBar(g, [x0, 604, claimEnd - x0, 22], P.purple, P.magenta, a * 0.86, {dir: 'x', line: P.white, st: 1.15, main: false});
+    gradBar(g, [x0, 644, artEnd - x0, 22], P.blue, P.green, a * 0.9, {dir: 'x', line: P.white, st: 1.15, main: true});
     ink(g, 'Claim', x0 - 12, 615, 20, a * 0.88, P.purple, 'right');
     ink(g, 'Artifact', x0 - 12, 655, 20, a * 0.88, P.green, 'right');
     // Vertical consistency check tick
@@ -778,11 +796,11 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
     const a = a0 * sp5;
     const x0 = 285;
     // Skilled Human fast track
-    matteBar(g, [x0, 204, 210, 28], P.green, a * 0.88, {line: P.white, st: 1.2, fillAlpha: 0.82, main: true});
+    gradBar(g, [x0, 204, 210, 28], P.blue, P.green, a * 0.9, {dir: 'x', line: P.white, st: 1.25, main: true});
     ink(g, 'Human', x0 - 16, 218, 20, a, P.green, 'right', 'anchor', 700);
     // Desktop CUA slower track with Windows input/focus contention ticks
     const cuaW = 425 * mix(0.45, 1, t5);
-    matteBar(g, [x0, 260, cuaW, 28], P.orange, a * 0.86, {line: P.white, st: 1.2, fillAlpha: 0.78, main: true});
+    gradBar(g, [x0, 260, cuaW, 28], P.coral, P.orange, a * 0.88, {dir: 'x', line: P.white, st: 1.25, main: true});
     ink(g, 'CUA', x0 - 16, 274, 20, a, P.orange, 'right', 'anchor', 700);
     // Focus contention notches
     for (const fx of [x0 + 165, x0 + 305]) {
@@ -797,14 +815,14 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
   // ── 6) Organic Realism & AAA Scale (Top-Right, cx=1410) ──
   {
     const a = a0 * sp6;
-    // Left crisp geometric hexagon (Code-driven rigid)
+    // Left crisp geometric hexagon (Code-driven rigid) with dual-tone jewel fill
     const hx = 1265;
     const hy = 248;
     const hexPts: XY[] = Array.from({length: 6}, (_, i) => {
       const q = (i * Math.PI) / 3 - Math.PI / 6;
       return [hx + 52 * Math.cos(q), hy + 52 * Math.sin(q)] as XY;
     });
-    g.poly(hexPts, {fill: P.cyan, line: P.white, st: 1.4, a: a * 0.88, fillAlpha: 0.32, main: true});
+    g.poly(hexPts, {fill: P.lightCyan, fill2: P.blue, line: P.white, st: 1.4, a: a * 0.9, fillAlpha: 0.44, main: true});
     ink(g, 'Rigid', hx, hy, 20, a, P.cyan, 'center', 'anchor', 700);
 
     // Arrow toward organic flowing spline curve (AAA scale)
@@ -816,6 +834,7 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
       const r = 46 + 11 * Math.sin(q * 3 + f * 0.03) + 6 * Math.cos(q * 5 - f * 0.02);
       return [ox + r * Math.cos(q), hy + r * Math.sin(q)] as XY;
     });
+    g.poly(orgPts, {fill: P.purple, fill2: P.magenta, a: a * 0.9, fillAlpha: 0.22, main: false});
     g.path(orgPts, P.purple, 2.2, a * 0.9, true, true);
     ink(g, 'Organic', ox, hy, 20, a, P.purple, 'center', 'anchor', 700);
 
@@ -832,9 +851,9 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
     const rIn = 46 * mix(0.5, 1, t7);
     // Dashed frontier science horizon circle
     g.path(arc(cx, cy, rOut, 0, 2 * Math.PI, 64), P.gloss, 1.4, a * 0.48, true, true);
-    // Early-stage matte blue wedge inside
+    // Early-stage dual-tone gradient blue wedge inside
     const wPts: XY[] = [[cx, cy], ...arc(cx, cy, rIn, -Math.PI * 0.75, -Math.PI * 0.15, 24)];
-    g.poly(wPts, {fill: P.blue, line: P.white, st: 1.35, a: a * 0.9, fillAlpha: 0.78, main: true});
+    g.poly(wPts, {fill: P.lightCyan, fill2: P.blue, line: P.white, st: 1.35, a: a * 0.92, fillAlpha: 0.84, main: true});
     ink(g, 'Early-Stage', cx + 122, cy - 26, 20, a, P.cyan, 'left', 'anchor', 700);
     ink(g, 'Frontier Horizon', cx + 122, cy + 12, 20, a * 0.72, P.gloss, 'left');
 
@@ -867,6 +886,8 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
     }
     g.path(peakPts, P.gold, 1.8, a * 0.85, false, true);
     g.path(m4Pts, P.cyan, 2.4, a, true);
+    // 1 restrained focal hero pulse gliding along the unified M4 MOPD curve
+    packet(g, m4Pts, cycle(f, 120), P.cyan, a, 5.2, 6);
 
     ink(g, '28 Specialist Peaks', 1290, 500, 20, a, P.gold, 'center', 'anchor', 700);
     ink(g, 'Unified M4 (MOPD)', 1545, 500, 20, a, P.cyan, 'center', 'anchor', 700);
@@ -901,6 +922,29 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
 
   const cx = 960;
   const cy = 535;
+
+  // Quiet 3D perspective compute-regime floor grid for grand finale depth (alpha <= 0.19, zero line-hits)
+  const camFin = makeCam3D({
+    yaw: -0.52 + 0.05 * Math.sin(f / 200),
+    pitch: 0.36,
+    dist: 6.8,
+    cx,
+    cy: 500,
+    scale: 600,
+  });
+  drawGrid3D(g, camFin, {
+    xRange: [-2.5, 2.5],
+    yRange: [-1.5, 1.5],
+    z: -0.45,
+    stepX: 0.625,
+    stepY: 0.5,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: a0 * 0.13,
+    borderAlpha: a0 * 0.19,
+    st: 1.0,
+    main: false,
+  });
 
   // Gliding 1.5px gold SurroundingRectangle: Part 1 -> Part 2 -> MiniMax-M4 Core Emblem
   const sBoxes: [number, number, number, number][] = [
@@ -976,13 +1020,13 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
     }
   }
 
-  // ── Center Crisp White-Bordered MiniMax-M4 Emblem (ZERO glow!) ──
+  // ── Center Crisp White-Bordered MiniMax-M4 Emblem with Jewel Gradient Accents (ZERO glow on rects!) ──
   {
     const ew = 284;
     const eh = 122;
     const ex = cx - ew / 2;
     const ey = cy - eh / 2;
-    // Matte pure black core + crisp 2px white border + thin inner gold hairline
+    // Solid black backing + subtle dual-tone jewel interior + crisp 2.2px white border
     g.poly(
       [
         [ex, ey],
@@ -992,12 +1036,34 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
       ],
       {fill: P.bg, line: P.white, st: 2.2, a: a0, fillAlpha: 1, main: true},
     );
+    g.poly(
+      [
+        [ex + 2, ey + 2],
+        [ex + ew - 2, ey + 2],
+        [ex + ew - 2, ey + eh - 2],
+        [ex + 2, ey + eh - 2],
+      ],
+      {fill: P.blue, fill2: P.purple, a: a0, fillAlpha: 0.18, main: false},
+    );
+    // Luminous horizontal jewel top & bottom accent rails (strictly glow = 0)
+    gradBar(g, [ex + 8, ey + 7, ew - 16, 4], P.cyan, P.gold, a0 * mix(0.55, 0.95, tRegime), {
+      dir: 'x',
+      line: P.white,
+      st: 0,
+      main: false,
+    });
+    gradBar(g, [ex + 8, ey + eh - 11, ew - 16, 4], P.blue, P.purple, a0 * mix(0.55, 0.95, tRegime), {
+      dir: 'x',
+      line: P.white,
+      st: 0,
+      main: false,
+    });
     surround(g, [ex + 7, ey + 7, ew - 14, eh - 14], P.gold, a0 * mix(0.45, 0.95, tRegime), 1.2);
     ink(g, 'MiniMax-M4', cx, cy - 16, 34, a0, P.white, 'center', 'anchor', 700);
     ink(g, '2.74T · 66B · 1M', cx, cy + 28, 23, a0, P.gold, 'center', 'number', 700);
   }
 
-  // ── Rising Dashed Trajectory into the Unexplored Compute Regime ──
+  // ── Rising Dashed Trajectory into the Unexplored Compute Regime (hero glow = 6..7 on frontier tip!) ──
   {
     const solidCurve = bezPts([cx, cy - 61], [cx + 25, 340], [cx + 150, 260], [cx + 290, 212], 32);
     const dashedCurve = bezPts([cx + 290, 212], [cx + 435, 162], [cx + 585, 134], [cx + 735, 118], 36);
@@ -1007,6 +1073,9 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
     if (sDrawn.length >= 2) {
       g.path(sDrawn, P.gold, 2.8, ra, true);
     }
+    if (tRegime > 0.2) {
+      packet(g, solidCurve, cycle(f, 110), P.gold, ra * 0.9, 4.8, 5.5);
+    }
     const dProgress = clamp((tRegime - 0.35) / 0.65);
     const dDrawn = trace(dashedCurve, mix(0.12, 1, dProgress));
     if (dDrawn.length >= 2) {
@@ -1015,6 +1084,7 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
         const tip = dDrawn[dDrawn.length - 1];
         const prev = dDrawn[dDrawn.length - 2];
         arrowHead(g, tip, tip[0] - prev[0], tip[1] - prev[1], P.gold, ra, 11);
+        heroPulse(g, tip[0], tip[1], 5.6, P.gold, ra, 7);
       }
     }
     // Clean coordinate horizon hairlines hinting at the compute frontier

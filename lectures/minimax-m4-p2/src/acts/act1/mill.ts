@@ -9,7 +9,9 @@ import {
   col,
   crossMark,
   cycle,
+  focalDot,
   frameBox,
+  gradBox,
   hCtl,
   hPath,
   ink,
@@ -52,17 +54,18 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
   }
   g.line([230, 144, 1690, 144], P.axis, 1, safeA * 0.45);
 
-  // ── Two Floating Parallel Matte Regions Separated by Central Chasm (y = 216..668)
+  // ── Two Floating Parallel Jewel-Gradient Regions Separated by Central Chasm (y = 216..668)
   // Left: True Spec covers y = 232..540 (all genuinely valid solutions)
   const leftX = 246;
   const leftW = 472;
   const specY0 = 232;
   const specH = 308;
 
-  matteBox(g, [leftX, specY0, leftW, specH], P.cyan, intro, {
+  gradBox(g, [leftX, specY0, leftW, specH], P.cyan, P.green, intro, {
+    dir: 'y',
     line: P.white,
-    st: 1.5,
-    fillAlpha: 0.22,
+    st: 1.4,
+    fillAlpha: 0.24,
     main: true,
   });
   ink(g, 'True Spec', leftX + leftW / 2, specY0 - 30, 26, intro, P.cyan, 'center', 'anchor', 700);
@@ -75,10 +78,11 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
   const testY0 = 336;
   const testH = 308;
 
-  matteBox(g, [rightX, testY0, rightW, testH], P.blue, intro, {
+  gradBox(g, [rightX, testY0, rightW, testH], P.blue, P.lightCyan, intro, {
+    dir: 'y',
     line: P.white,
-    st: 1.5,
-    fillAlpha: 0.2,
+    st: 1.4,
+    fillAlpha: 0.24,
     main: true,
   });
   ink(g, 'Test Suite', rightX + rightW / 2, testY0 - 30, 26, intro, P.white, 'center', 'anchor', 700);
@@ -101,6 +105,9 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
     const pHit = ramp(f, 1445, 75);
     const curX = mix(leftX + leftW - 36, hitX, pHit);
     g.line([leftX + leftW - 36, fnY, curX, fnY], P.green, 3.0, fnIn, true);
+    if (pHit > 0.04 && pHit < 0.98) {
+      focalDot(g, curX, fnY, 6, P.green, fnIn, 6);
+    }
     // Solid blocking lip above Test Suite (y = 232..334)
     g.line([rightX, specY0, rightX, testY0], P.coral, 4.0, fnIn);
     // Crisp bounce deflection arrow
@@ -127,6 +134,9 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
     const endX = rightX + 128;
     const curX = mix(startX, endX, slip);
     g.line([startX, fpY, curX, fpY], P.coral, 3.0, fpIn, true);
+    if (slip > 0.04 && slip < 0.98) {
+      focalDot(g, curX, fpY, 6, P.coral, fpIn, 6);
+    }
     // Deceptive PASS check inside Test Suite bottom region (outside True Spec!)
     const passIn = ramp(f, 1740, 34);
     if (passIn > 0.01) {
@@ -220,21 +230,22 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
     frameBox(g, [roomCx - 156, 404, 312, 176], P.gold, roomTrackA, {st: 1.5});
   }
 
-  const rooms: readonly [number, string, string, string, Ink, number][] = [
-    [438, 'Author', '需求拆解与测试精修', 'Blind Alt + Traps', P.cyan, aAuthor],
-    [960, 'Solver', '屏蔽测试独立求解', 'Tests Hidden', P.green, aSolver],
-    [1482, 'Reviewer', '盲审缺陷与作弊分类', 'No Author Notes', P.purple, aReviewer],
+  const rooms: readonly [number, string, string, string, Ink, Ink, number][] = [
+    [438, 'Author', '需求拆解与测试精修', 'Blind Alt + Traps', P.blue, P.lightCyan, aAuthor],
+    [960, 'Solver', '屏蔽测试独立求解', 'Tests Hidden', P.cyan, P.green, aSolver],
+    [1482, 'Reviewer', '盲审缺陷与作弊分类', 'No Author Notes', P.purple, P.magenta, aReviewer],
   ];
-  for (const [cx, name, zh, note, color, a] of rooms) {
-    matteBox(g, [cx - 144, 416, 288, 74], color, a, {
+  for (const [cx, name, zh, note, c1, c2, a] of rooms) {
+    gradBox(g, [cx - 144, 416, 288, 74], c1, c2, a, {
+      dir: 'x',
       line: P.white,
-      st: 1.5,
-      fillAlpha: 0.84,
+      st: 1.4,
+      fillAlpha: 0.9,
       main: true,
     });
     ink(g, name, cx, 454, 28, a, P.bg, 'center', 'anchor', 700);
     ink(g, zh, cx, 524, 20, a * 0.92, P.white, 'center', 'gloss');
-    ink(g, note, cx, 558, 20, a * 0.8, color, 'center', 'anchor');
+    ink(g, note, cx, 558, 20, a * 0.8, c1, 'center', 'anchor');
   }
 
   // ── Two Agent-Free Deterministic Rule Modules Below (y = 668..748)
@@ -242,16 +253,16 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
   const aCtrl = intro * spot(clamp(ramp(f, 2240, 28) + (1 - gatePhase) * 0.4), 0.34);
 
   // Mechanical Gate between Author and Solver
-  matteBox(g, [524, 668, 340, 76], P.gold, aGate, {line: P.gold, st: 1.8, fillAlpha: 0.16, main: true});
+  gradBox(g, [524, 668, 340, 76], P.gold, P.orange, aGate, {dir: 'x', line: P.gold, st: 1.4, fillAlpha: 0.2, main: true});
   ink(g, 'Mechanical Gate', 694, 696, 23, aGate, P.gold, 'center', 'anchor', 700);
   ink(g, '无智能体规则门禁', 694, 726, 20, aGate * 0.88, P.gloss, 'center', 'gloss');
 
   // Controller after Reviewer
-  matteBox(g, [1056, 668, 340, 76], P.lightCyan, aCtrl, {line: P.lightCyan, st: 1.8, fillAlpha: 0.16, main: true});
+  gradBox(g, [1056, 668, 340, 76], P.blue, P.lightCyan, aCtrl, {dir: 'x', line: P.lightCyan, st: 1.4, fillAlpha: 0.2, main: true});
   ink(g, 'Controller', 1226, 696, 23, aCtrl, P.lightCyan, 'center', 'anchor', 700);
   ink(g, '无智能体状态分流', 1226, 726, 20, aCtrl * 0.88, P.gloss, 'center', 'gloss');
 
-  // Orbiting matte flow arcs connecting the full 4-stage loop
+  // Orbiting flow arcs connecting the full 4-stage loop (restrained glow=6 on 2 alternating pulses)
   const flowA = intro * ramp(f, 700, 48);
   const arcs: readonly [XY, XY, XY, XY, Ink][] = [
     [[438, 578], [438, 706], [486, 706], [520, 706], P.cyan],
@@ -270,7 +281,7 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
         u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1],
       ];
     });
-    tokenDot(g, pts, cycle(f, 120, i * 0.25), color, flowA * 0.92, 5);
+    tokenDot(g, pts, cycle(f, 120, i * 0.25), color, flowA * 0.92, 5.2, i === 0 || i === 2 ? 6 : 0);
   }
 }
 
@@ -349,16 +360,18 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
 
   // Requirement decomposition + Independent Alternative (bottom-left, lights at 756..966)
   const altIn = ramp(f, 890, 44);
-  matteBox(g, [186, 514, 296, 194], P.green, aLeft * spot(altIn, 0.34), {
+  gradBox(g, [186, 514, 296, 194], P.cyan, P.green, aLeft * spot(altIn, 0.34), {
+    dir: 'y',
     line: P.white,
-    st: 1.4,
-    fillAlpha: 0.2,
+    st: 1.35,
+    fillAlpha: 0.22,
     main: true,
   });
-  matteBox(g, [186, 514, 296, 42], P.green, aLeft * spot(altIn, 0.34), {
+  gradBox(g, [186, 514, 296, 42], P.cyan, P.green, aLeft * spot(altIn, 0.34), {
+    dir: 'x',
     line: P.white,
     st: 1.25,
-    fillAlpha: 0.88,
+    fillAlpha: 0.92,
     main: false,
   });
   ink(g, 'Independent Alt', 334, 536, 22, aLeft * spot(altIn, 0.34), P.bg, 'center', 'anchor', 700);
@@ -372,7 +385,7 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
     const ty = 514 + i * 68;
     const tOn = ramp(f, 1350 + i * 32, 26);
     const ta = aLeft * spot(clamp(trapsIn * tOn), 0.26);
-    matteBox(g, [516, ty, 314, 56], P.coral, ta, {line: P.white, st: 1.3, fillAlpha: 0.24, main: i === 2});
+    gradBox(g, [516, ty, 314, 56], P.coral, P.orange, ta, {dir: 'x', line: P.white, st: 1.3, fillAlpha: 0.26, main: i === 2});
     mono(g, trapLabels[i], 673, ty + 29, 20, ta, P.coral, 'center', 700);
   }
 
@@ -410,8 +423,9 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
 
     // Subtle Manim hairline beneath each equation row
     g.line([1008, ry + 54, 1756, ry + 54], P.axis, 1.2, aRight * 0.48, false, i === 0 || i === 3);
-    // Clean index marker on left
-    g.dot(1028, ry, 6.5, tagColor, aRight * clamp(0.42 + 0.58 * ramp(f, writeStart, 24)), i === 0 || i === 3);
+    // Clean index marker on left (restrained glow=6 ONLY on currently active invariant row)
+    const dotA = aRight * clamp(0.42 + 0.58 * ramp(f, writeStart, 24));
+    g.dot(1028, ry, 6.5, tagColor, dotA, i === 0 || i === 3, rowSpot > 0.2 ? 6 * rowSpot * dotA : 0);
 
     // Crisp Manim equation (starts write at 0, completes in 44f, never stalled!)
     const w = ramp(f, writeStart, 44);
@@ -464,17 +478,18 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
   ink(g, 'Blind Reviewer', 908, 154, 26, aRev, P.purple, 'center', 'anchor', 700);
   ink(g, 'No Traps, Alts, or Notes', 908, 188, 20, aRev * clamp(0.35 + 0.65 * ramp(f, 714, 30)), P.gloss, 'center', 'gloss');
 
-  // Living minimalist vector magnifying glass sweeping smoothly over the inspection strip
+  // Living minimalist vector magnifying glass with subtle jewel lens tint sweeping over the inspection strip
   const sweep = Math.sin(cycle(f, 220) * Math.PI * 2);
   const lensX = 908 + sweep * 130;
   const lensY = 336;
   const lensR = 64;
   g.poly(arc(lensX, lensY, lensR, 0, 2 * Math.PI, 40).slice(0, -1), {
     fill: P.purple,
+    fill2: P.magenta,
     line: P.white,
     st: 2.2,
     a: aRev,
-    fillAlpha: 0.14,
+    fillAlpha: 0.18,
     main: true,
   });
   // Angled lens handle
@@ -504,14 +519,15 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
     ink(g, lbl, tx, ty + 30, 20, dotA, P.white, 'center', 'anchor');
   }
 
-  // 3 Open U-shaped matte grading buckets below (correct / FN / FP)
-  const buckets: readonly [string, Ink, number, number][] = [
-    ['correct', P.green, 1638, 3],
-    ['FN', P.gold, 1662, 2],
-    ['FP', P.coral, 1728, 2],
+  // 3 Open U-shaped jewel grading buckets below (correct / FN / FP)
+  const buckets: readonly [string, Ink, Ink, number, number][] = [
+    ['correct', P.cyan, P.green, 1638, 3],
+    ['FN', P.gold, P.orange, 1662, 2],
+    ['FP', P.coral, P.orange, 1728, 2],
   ];
   for (let i = 0; i < 3; i++) {
-    const [lbl, color, beat, count] = buckets[i];
+    const [lbl, c1, c2, beat, count] = buckets[i];
+    const color = i === 0 ? P.green : c1;
     const bx = 636 + i * 204;
     const by = 582;
     const bw = 136;
@@ -531,12 +547,12 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
       ba,
       true,
     );
-    // Stacked matte trial tokens inside each bucket
+    // Stacked jewel trial tokens inside each bucket
     for (let k = 0; k < count; k++) {
       const kOn = clamp((on - k * 0.22) / 0.45);
       const ky = by + bh - 22 - k * 24 - (1 - kOn) * 32;
       if (kOn > 0.01) {
-        matteBox(g, [bx + 18, ky, bw - 36, 18], color, ba * kOn, {line: P.white, st: 1, fillAlpha: 0.88, main: false});
+        gradBox(g, [bx + 18, ky, bw - 36, 18], c1, c2, ba * kOn, {dir: 'x', line: P.white, st: 1, fillAlpha: 0.9, main: false});
       }
     }
     mono(g, lbl, bx + bw / 2, by + bh + 30, 22, ba, color, 'center', 700);
@@ -549,14 +565,15 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
   const nodeX = 1322;
   const nodeY = 472;
   g.line([1242, nodeY, nodeX - 16, nodeY], P.white, 1.8, intro * 0.7, true);
-  g.dot(nodeX, nodeY, 12, P.lightCyan, aCtrl, true);
+  // Single restrained focal router hub dot (glow=6)
+  g.dot(nodeX, nodeY, 12, P.lightCyan, aCtrl, true, 6 * aCtrl);
   g.dot(nodeX, nodeY, 5, P.bg, aCtrl);
 
-  const branches: readonly [string, string, Ink, number, number][] = [
-    ['clean', '直出发布', P.green, 272, 1938],
-    ['usable', '留档兜底', P.blue, 404, 1962],
-    ['disputed', '重开返修', P.orange, 536, 2028],
-    ['unsolvable', '剔除出池', P.coral, 668, 2154],
+  const branches: readonly [string, string, Ink, Ink, number, number][] = [
+    ['clean', '直出发布', P.cyan, P.green, 272, 1938],
+    ['usable', '留档兜底', P.blue, P.lightCyan, 404, 1962],
+    ['disputed', '重开返修', P.gold, P.orange, 536, 2028],
+    ['unsolvable', '剔除出池', P.coral, P.orange, 668, 2154],
   ];
 
   // Gliding 1.5px gold Manim SurroundingRectangle down the 4 Controller state branches
@@ -571,12 +588,13 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
   }
 
   for (let i = 0; i < 4; i++) {
-    const [lbl, zh, color, by, beat] = branches[i];
+    const [lbl, zh, c1, c2, by, beat] = branches[i];
+    const color = i === 0 ? P.green : i === 2 ? P.orange : c1;
     const on = ramp(f, beat, 26);
     const ba = aCtrl * spot(on, 0.36);
-    const [p0, c1, c2, p1] = hCtl([nodeX + 12, nodeY], [1500, by]);
-    g.bezier(p0, c1, c2, p1, color, {st: 2.2, a: ba, t: clamp(0.45 + 0.55 * on), arrow: true, main: i === 0 || i === 3});
-    matteBox(g, [1512, by - 32, 246, 64], color, ba, {line: P.white, st: 1.4, fillAlpha: 0.22, main: i === 0 || i === 3});
+    const [p0, c1p, c2p, p1] = hCtl([nodeX + 12, nodeY], [1500, by]);
+    g.bezier(p0, c1p, c2p, p1, color, {st: 2.2, a: ba, t: clamp(0.45 + 0.55 * on), arrow: true, main: i === 0 || i === 3});
+    gradBox(g, [1512, by - 32, 246, 64], c1, c2, ba, {dir: 'x', line: P.white, st: 1.35, fillAlpha: 0.26, main: i === 0 || i === 3});
     mono(g, lbl, 1635, by - 8, 22, ba, color, 'center', 700);
     ink(g, zh, 1635, by + 20, 18, ba * 0.88, P.gloss, 'center', 'source');
   }
@@ -606,18 +624,19 @@ export function msynthTo28ExpertsBridge(g: Stage, b: Clock) {
 
   ink(g, 'Broad Pool', 246, inBroadY - 26, 22, intakeA, P.cyan, 'center', 'anchor', 700);
   g.line([164, inBroadY, millX - 24, inBroadY + 46], P.cyan, 2.2, intakeA * 0.85, true, true);
-  tokenDot(g, [[164, inBroadY], [millX - 24, inBroadY + 46]], cycle(f, 100), P.cyan, intakeA, 5.5);
+  // 2 hero intake pulses with restrained focal glow=6
+  tokenDot(g, [[164, inBroadY], [millX - 24, inBroadY + 46]], cycle(f, 100), P.cyan, intakeA, 5.5, 6);
 
   ink(g, 'Targeted', 246, inTargY + 34, 22, intakeA, P.gold, 'center', 'anchor', 700);
   g.line([164, inTargY, millX - 24, inTargY - 46], P.gold, 2.2, intakeA * 0.85, true, true);
-  tokenDot(g, [[164, inTargY], [millX - 24, inTargY - 46]], cycle(f, 100, 0.5), P.gold, intakeA, 5.5);
+  tokenDot(g, [[164, inTargY], [millX - 24, inTargY - 46]], cycle(f, 100, 0.5), P.gold, intakeA, 5.5, 6);
 
-  // Compact Mill vertical gate
-  matteBox(g, [millX - 18, 364, 36, 152], P.purple, intakeA, {line: P.white, st: 1.4, fillAlpha: 0.84, main: true});
+  // Compact Mill vertical gate (purple -> magenta jewel gradient)
+  gradBox(g, [millX - 18, 364, 36, 152], P.purple, P.magenta, intakeA, {dir: 'y', line: P.white, st: 1.35, fillAlpha: 0.9, main: true});
   ink(g, 'Mill', millX, 340, 21, intakeA, P.purple, 'center', 'anchor', 700);
   g.line([millX + 20, 440, resX0 - 12, 440], P.white, 2, intakeA * 0.8, true);
 
-  // ── Center Open Matte Reservoir: Clean Verified Harbor Blocks Stacking Upward
+  // ── Center Open Reservoir: Clean Verified Harbor Jewel Blocks Stacking Upward
   const resY1 = resY0 + resH;
   // Open U-shaped reservoir walls with a center bottom sieve gap for dropping unsolvables!
   g.path([[resX0, resY0], [resX0, resY1], [resX0 + 92, resY1]], P.white, 2.2, intro * 0.9, true);
@@ -626,9 +645,14 @@ export function msynthTo28ExpertsBridge(g: Stage, b: Clock) {
 
   ink(g, 'Verified Harbor Pool', resX0 + resW / 2, resY0 - 30, 23, intro, P.white, 'center', 'anchor', 700);
 
-  // Clean verified matte blocks stacking smoothly upward (5 rows x 4 cols = 20 crisp blocks)
+  // Clean verified jewel blocks stacking smoothly upward (5 rows x 4 cols = 20 luminous gradient blocks)
   const stackGrow = clamp(0.32 + 0.68 * ramp(f, 320, 380));
-  const blockColors: Ink[] = [P.green, P.cyan, P.blue, P.gold];
+  const blockPairs: readonly [Ink, Ink][] = [
+    [P.cyan, P.green],
+    [P.blue, P.lightCyan],
+    [P.gold, P.orange],
+    [P.purple, P.magenta],
+  ];
   const bCols = 4;
   const bRows = 5;
   const bw = (resW - 36) / bCols;
@@ -640,10 +664,12 @@ export function msynthTo28ExpertsBridge(g: Stage, b: Clock) {
       if (appear <= 0.01) continue;
       const bx = resX0 + 18 + c * bw + 3;
       const by = resY1 - 16 - (r + 1) * (bh + 6) - (1 - appear) * 28;
-      matteBox(g, [bx, by, bw - 6, bh], blockColors[(r + c) % blockColors.length], intro * appear * 0.92, {
+      const [c1, c2] = blockPairs[(r + c) % blockPairs.length];
+      gradBox(g, [bx, by, bw - 6, bh], c1, c2, intro * appear * 0.92, {
+        dir: 'x',
         line: P.white,
-        st: 1.1,
-        fillAlpha: 0.84,
+        st: 1.15,
+        fillAlpha: 0.88,
         main: r === 0 && c === 0,
       });
     }

@@ -1,4 +1,5 @@
-// Pure 3Blue1Brown matte vector kit. Every coordinate is a 1080p pixel; every motion is a float ease.
+// Refined 3Blue1Brown Cinema vector kit. Every coordinate is a 1080p pixel; every motion is a float ease.
+import type {Cam3D, Vec3} from '../../cinema3d';
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -6,6 +7,40 @@ export {Clock, Stage, clamp, ease, mix, P, measureTex};
 export type {Bounds, Point};
 export type XY = Point;
 export type Ink = string;
+
+/** Project a 3D point via Cam3D into a 2D pixel coordinate. */
+export const proj = (cam: Cam3D, p: Vec3): XY => {
+  const q = cam.project(p);
+  return [q.x, q.y];
+};
+
+/** Luminous adjacent-hue companion for smooth jewel-like gradients (100% 16+1 palette). */
+export function pairHue(fill: Ink): Ink {
+  switch (fill) {
+    case P.blue:
+      return P.lightCyan;
+    case P.cyan:
+      return P.lightCyan;
+    case P.lightCyan:
+      return P.cyan;
+    case P.green:
+      return P.cyan;
+    case P.gold:
+      return P.orange;
+    case P.orange:
+      return P.gold;
+    case P.coral:
+      return P.orange;
+    case P.purple:
+      return P.magenta;
+    case P.magenta:
+      return P.pink;
+    case P.white:
+      return P.gloss;
+    default:
+      return P.bg;
+  }
+}
 
 /** Smooth 0 -> 1 ease starting at frame `start` over `length` frames. */
 export const ramp = (f: number, start: number, length = 30) => ease((f - start) / Math.max(1, length));
@@ -94,32 +129,61 @@ export function tex(
 export const texW = (latex: string, size: number) => measureTex(latex, size).width;
 export const col = (c: Ink, s: string) => `\\textcolor{${c}}{${s}}`;
 
-/** Pure 3B1B matte solid rectangle with crisp 1px-1.5px border (no gradient sheen). */
-export function matteBox(
+/** Refined 3B1B jewel gradient box with crisp 1px-1.4px highlight border (strictly glow=0 on rect). */
+export function gradBox(
   g: Stage,
   [x, y, w, h]: Bounds,
   fill: Ink,
+  fill2: Ink = pairHue(fill),
   a = 1,
   {
+    dir = 'x' as 'x' | 'y',
     line = P.white as Ink,
     st = 1.25,
-    fillAlpha = 0.84,
+    fillAlpha = 0.86,
     main = true,
   } = {},
 ) {
   if (a <= 0.002 || w <= 0 || h <= 0) return;
-  g.poly(
-    [
-      [x, y],
-      [x + w, y],
-      [x + w, y + h],
-      [x, y + h],
-    ],
-    {fill, line, st, a: clamp(a), fillAlpha: clamp(fillAlpha), main},
-  );
+  const alpha = clamp(a);
+  const fa = clamp(fillAlpha);
+  if (dir === 'y') {
+    g.poly(
+      [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h],
+        [x, y + h],
+      ],
+      {fill, fill2, line: st > 0 ? line : undefined, st, a: alpha, fillAlpha: fa, main},
+    );
+  } else if (fa >= 0.94) {
+    g.gradRect([x, y, w, h], fill, fill2, {dir: 'x', line: st > 0 ? line : ('' as Ink), st, a: alpha, glow: 0, main});
+  } else {
+    g.gradRect([x, y, w, h], fill, fill2, {dir: 'x', line: '' as Ink, st: 0, a: clamp(alpha * fa), glow: 0, main: st <= 0 && main});
+    if (st > 0) g.rect([x, y, w, h], line, st, alpha, main);
+  }
 }
 
-/** Smooth dual-layer alpha cross-fade between two matte fill colors (zero hard-cut color flips). */
+/** Refined 3B1B box defaulting to luminous adjacent-hue jewel gradient (strictly glow=0 on rect). */
+export function matteBox(
+  g: Stage,
+  box: Bounds,
+  fill: Ink,
+  a = 1,
+  {
+    fill2 = pairHue(fill) as Ink,
+    dir = 'x' as 'x' | 'y',
+    line = P.white as Ink,
+    st = 1.25,
+    fillAlpha = 0.86,
+    main = true,
+  } = {},
+) {
+  gradBox(g, box, fill, fill2, a, {dir, line, st, fillAlpha, main});
+}
+
+/** Smooth dual-layer alpha cross-fade between two gradient fill pairs (zero hard-cut color flips). */
 export function fadeMatteBox(
   g: Stage,
   box: Bounds,
@@ -127,12 +191,20 @@ export function fadeMatteBox(
   c1: Ink,
   t: number,
   a = 1,
-  {line = P.white as Ink, st = 1.25, fillAlpha = 0.84, main = true} = {},
+  {
+    c0b = pairHue(c0) as Ink,
+    c1b = pairHue(c1) as Ink,
+    dir = 'x' as 'x' | 'y',
+    line = P.white as Ink,
+    st = 1.25,
+    fillAlpha = 0.86,
+    main = true,
+  } = {},
 ) {
   const u = clamp(t);
   if (a <= 0.002) return;
-  if (1 - u > 0.004) matteBox(g, box, c0, a * (1 - u), {line, st, fillAlpha, main});
-  if (u > 0.004) matteBox(g, box, c1, a * u, {line, st, fillAlpha, main});
+  if (1 - u > 0.004) gradBox(g, box, c0, c0b, a * (1 - u), {dir, line, st, fillAlpha, main});
+  if (u > 0.004) gradBox(g, box, c1, c1b, a * u, {dir, line, st, fillAlpha, main});
 }
 
 /** Thin Manim SurroundingRectangle (no fill, crisp 1.5px stroke). */
@@ -215,17 +287,26 @@ export function sPath(p0: XY, p1: XY, n = 28): XY[] {
   return Array.from({length: n + 1}, (_, i) => bez(a, c1, c2, d, i / n));
 }
 
-/** Crisp matte travelling dot along a polyline (zero bloom). */
-export function tokenDot(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.5) {
+/** Crisp travelling dot along a polyline; optional restrained focal glow (5..7) ONLY for hero pulses. */
+export function tokenDot(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.5, glow = 0) {
   if (a <= 0.002 || u <= 0 || u >= 1) return;
   const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
   if (env <= 0.002) return;
   const [x, y] = along(path, u);
-  g.dot(x, y, r, color, env);
+  const gRad = glow > 0 ? Math.min(7, glow) * env : 0;
+  g.dot(x, y, r, color, env, false, gRad);
   g.dot(x, y, r * 0.42, P.white, env);
 }
 
-/** Tiny 3B1B probability pie gauge (crisp circle + matte wedge). */
+/** Restrained hero focal dot (strictly glow 5..7 on dot only). */
+export function focalDot(g: Stage, x: number, y: number, r: number, color: Ink, a = 1, glow = 6, main = false) {
+  if (a <= 0.002) return;
+  const alpha = clamp(a);
+  g.dot(x, y, r, color, alpha, main, Math.min(7, Math.max(0, glow)) * alpha);
+  g.dot(x, y, r * 0.44, P.white, alpha);
+}
+
+/** Tiny 3B1B probability pie gauge (crisp circle + jewel wedge). */
 export function pieGauge(g: Stage, cx: number, cy: number, r: number, frac: number, color: Ink, a = 1) {
   if (a <= 0.002) return;
   const ring = arc(cx, cy, r, 0, 2 * Math.PI, 36);
@@ -233,11 +314,11 @@ export function pieGauge(g: Stage, cx: number, cy: number, r: number, frac: numb
   const f = clamp(frac);
   if (f > 0.005) {
     const wedge: XY[] = [[cx, cy], ...arc(cx, cy, r - 0.8, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * f, 28)];
-    g.poly(wedge, {fill: color, line: P.white, st: 0.8, a: clamp(a), fillAlpha: 0.88, main: false});
+    g.poly(wedge, {fill: color, fill2: pairHue(color), line: P.white, st: 0.8, a: clamp(a), fillAlpha: 0.88, main: false});
   }
 }
 
-/** Crisp minimalist mechanical gear with spokes and hub (zero bloom, smooth rotation). */
+/** Crisp minimalist mechanical gear with adjacent-hue jewel fill, spokes, and inner bevel hub. */
 export function matteGear(
   g: Stage,
   cx: number,
@@ -248,7 +329,7 @@ export function matteGear(
   angle: number,
   color: Ink,
   a = 1,
-  {fillAlpha = 0.22, spokes = 6, main = true} = {},
+  {fill2 = pairHue(color) as Ink, fillAlpha = 0.28, spokes = 6, main = true} = {},
 ) {
   if (a <= 0.002) return;
   const pts: XY[] = [];
@@ -261,7 +342,9 @@ export function matteGear(
     pts.push([cx + rOuter * Math.cos(q + step * 0.5), cy + rOuter * Math.sin(q + step * 0.5)]);
     pts.push([cx + rRoot * Math.cos(q + step * 0.66), cy + rRoot * Math.sin(q + step * 0.66)]);
   }
-  g.poly(pts, {fill: color, line: color, st: 1.8, a: clamp(a), fillAlpha: clamp(fillAlpha), main});
+  g.poly(pts, {fill: color, fill2, line: color, st: 1.8, a: clamp(a), fillAlpha: clamp(fillAlpha), main});
+  // Crisp inner pitch ring highlight for metallic jewel depth
+  g.path(arc(cx, cy, rRoot - 3, 0, 2 * Math.PI, 48), P.white, 1.0, 0.34 * clamp(a));
   // Annular spokes connect central label hub to toothed rim (visibly rotate without crossing hub text)
   const rSpoke0 = rInner + 2;
   const rSpoke1 = Math.max(rSpoke0 + 4, rRoot - 2);
@@ -271,7 +354,7 @@ export function matteGear(
       [cx + rSpoke0 * Math.cos(q), cy + rSpoke0 * Math.sin(q), cx + rSpoke1 * Math.cos(q), cy + rSpoke1 * Math.sin(q)],
       color,
       1.6,
-      0.62 * clamp(a),
+      0.66 * clamp(a),
     );
   }
   g.poly(arc(cx, cy, rInner, 0, 2 * Math.PI, 40).slice(0, -1), {
@@ -279,7 +362,7 @@ export function matteGear(
     line: color,
     st: 1.5,
     a: clamp(a),
-    fillAlpha: 0.86,
+    fillAlpha: 0.88,
     main: false,
   });
 }

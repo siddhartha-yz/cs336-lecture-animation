@@ -1,6 +1,6 @@
 // Scenes 1-2: Code as Unified Physical Interface & Physically Grounded Artifacts (Fig 29-31).
-// Pure 3Blue1Brown aesthetic: razor-sharp matte geometry floating directly on #000000, zero glow, zero boxes.
-import {drawCurve3D, drawSurface3D, makeCam3D, type Vec3} from '../../cinema3d';
+// Refined 3Blue1Brown Cinema: luminous adjacent-hue gradients & rich 3D depth on #000000, zero glow on rects/text.
+import {drawCurve3D, drawGrid3D, drawSurface3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
   Stage,
@@ -12,11 +12,12 @@ import {
   clamp,
   col,
   cycle,
+  gradBar,
   hairline,
   hash,
+  heroPulse,
   ink,
   lin,
-  matteBar,
   mix,
   ramp,
   spotlight,
@@ -114,7 +115,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
       for (let c = 0; c < 4; c++) {
         const px = cx + 14 + c * 14;
         const py = cy - 18 + r * 14;
-        if ((r + c) % 2 === 0) matteBar(g, [px, py, 9, 9], P.cyan, a * 0.9, {st: 0.9, main: false});
+        if ((r + c) % 2 === 0) gradBar(g, [px, py, 9, 9], P.blue, P.lightCyan, a * 0.9, {dir: 'x', st: 0.95, main: false});
         else g.rect([px, py, 9, 9], P.axis, 1, a * 0.55);
       }
     }
@@ -151,7 +152,22 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
     scale: 680,
   });
 
-  // Clean 3D matte octahedron representing shared physical state vector
+  // Subtle 3D perspective stage floor beneath state octahedron
+  drawGrid3D(g, cam, {
+    xRange: [-1.3, 1.3],
+    yRange: [-1.3, 1.3],
+    z: -1.04,
+    stepX: 0.65,
+    stepY: 0.65,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: coreA * 0.16,
+    borderAlpha: coreA * 0.21,
+    st: 1.0,
+    main: false,
+  });
+
+  // Enriched 3D octahedron representing shared physical state vector with dual-tone jewel facets
   const verts: Vec3[] = [
     [0, 0, 0.92],
     [0.86, 0, 0],
@@ -185,20 +201,26 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
 
   for (const fc of sortedFaces) {
     g.poly(fc.pts, {
-      fill: fc.top ? P.cyan : P.blue,
+      fill: fc.top ? P.lightCyan : P.blue,
+      fill2: fc.top ? P.blue : P.purple,
       line: P.white,
       st: 1.3,
-      a: coreA * 0.72,
-      fillAlpha: 0.24,
+      a: coreA * 0.84,
+      fillAlpha: fc.top ? 0.44 : 0.32,
       main: true,
     });
   }
-  // Clean equatorial orbit ring around state core
+  // Clean equatorial orbit ring around state core + 1 restrained focal hero pulse dot
   const ring3d: Vec3[] = Array.from({length: 41}, (_, i) => {
     const q = (i / 40) * 2 * Math.PI;
     return [1.22 * Math.cos(q), 1.22 * Math.sin(q), 0] as Vec3;
   });
-  drawCurve3D(g, cam, ring3d, P.gold, {st: 1.8, a: coreA * 0.85, main: true});
+  drawCurve3D(g, cam, ring3d, P.gold, {st: 1.8, a: coreA * 0.88, main: true});
+  const orbQ = cycle(f, 180) * 2 * Math.PI;
+  const orbPt = cam.project([1.22 * Math.cos(orbQ), 1.22 * Math.sin(orbQ), 0]);
+  if (orbPt.visible) {
+    heroPulse(g, orbPt.x, orbPt.y, 5.2, P.gold, coreA * 0.95, 6);
+  }
 
   // Live numerical solver trace floating directly below the 3D state core
   const waveY = 665;
@@ -210,6 +232,10 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
   });
   hairline(g, coreX - 140, waveY, coreX + 140, waveY, coreA * 0.35);
   g.path(wavePts, P.gold, 2.2, coreA * mix(0.4, 1, pSim), true);
+  const wU = cycle(f, 150, 0.25);
+  const wX = coreX - 135 + wU * 270;
+  const wY = waveY + Math.sin(wU * Math.PI * 4 - f * 0.06) * 20 * Math.sin(wU * Math.PI);
+  heroPulse(g, wX, wY, 4.8, P.gold, coreA * mix(0.35, 1, pSim), 5.5);
   ink(g, 'Numerical Solvers', coreX, 718, 20, a0 * mix(0.35, 1, pSolv), P.gold);
   tex(g, '\\mathbf{x}(t),\\;\\mathbf{v}(t),\\;\\mathbf{F}(t)', coreX, 756, 24, {
     a: a0 * mix(0.28, 0.92, pSim),
@@ -284,17 +310,24 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
     ink(g, 'Interactive Game Engines', cx, cy + 56, 20, a, P.white);
   }
 
-  // Output 3: Synchronized Video Renderers — crisp matte timeline frames + waveform
+  // Output 3: Synchronized Video Renderers — luminous gradient timeline frames + waveform
   {
     const a = a0 * rightSpot * outSpots[2];
     const cx = 1585;
     const cy = refYs[2];
     for (let k = 0; k < 4; k++) {
-      matteBar(g, [cx - 56 + k * 29, cy - 18, 24, 24], k === 2 ? P.gold : P.orange, a * 0.85, {
-        st: 1.1,
-        fillAlpha: k === 2 ? 0.85 : 0.42,
-        main: k === 0 || k === 3,
-      });
+      gradBar(
+        g,
+        [cx - 56 + k * 29, cy - 18, 24, 24],
+        k === 2 ? P.gold : P.orange,
+        k === 2 ? P.orange : P.coral,
+        a * (k === 2 ? 0.9 : 0.56),
+        {
+          dir: 'y',
+          st: 1.15,
+          main: k === 0 || k === 3,
+        },
+      );
     }
     const synPts: XY[] = Array.from({length: 24}, (_, i) => {
       const u = i / 23;
@@ -384,11 +417,12 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
         [cx + rIn * Math.cos(q1), cy + rIn * Math.sin(q1)],
       ];
       g.poly(pts, {
-        fill: isKey ? P.gold : P.blue,
+        fill: isKey ? P.gold : P.lightCyan,
+        fill2: isKey ? P.orange : P.blue,
         line: P.white,
-        st: isKey ? 1.5 : 1.1,
-        a: a * (isKey ? 1 : 0.78),
-        fillAlpha: isKey ? mix(0.55, 0.9, keyGlow) : 0.55,
+        st: isKey ? 1.4 : 1.15,
+        a: a * (isKey ? 1 : 0.84),
+        fillAlpha: isKey ? mix(0.62, 0.94, keyGlow) : 0.68,
         main: true,
       });
     }
@@ -427,9 +461,9 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
         const bx = x0 + c * cw + 3;
         const by = y0 + r * ch + 3;
         if (punched) {
-          matteBar(g, [bx, by, cw - 6, ch - 6], P.cyan, a * 0.88, {
-            st: 1,
-            fillAlpha: clamp(0.66 + wave),
+          gradBar(g, [bx, by, cw - 6, ch - 6], P.blue, P.lightCyan, a * clamp(0.68 + wave), {
+            dir: 'x',
+            st: 1.0,
             main: r === 0 || r === rows - 1,
           });
         } else {
@@ -457,7 +491,31 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
       cy,
       scale: 660,
     });
-    const drawBox = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, fill: string) => {
+    // Subtle 3D deck grid beneath the two ISO containers
+    drawGrid3D(g, cam, {
+      xRange: [-1.75, 1.85],
+      yRange: [-0.75, 0.65],
+      z: -0.26,
+      stepX: 0.6,
+      stepY: 0.46,
+      color: P.blue,
+      borderColor: P.lightCyan,
+      a: a * 0.16,
+      borderAlpha: a * 0.21,
+      st: 0.9,
+      main: false,
+    });
+    const drawBox = (
+      x0: number,
+      x1: number,
+      y0: number,
+      y1: number,
+      z0: number,
+      z1: number,
+      topFill: string,
+      sideFill: string,
+      deepFill: string,
+    ) => {
       const p: Vec3[] = [
         [x0, y0, z0],
         [x1, y0, z0],
@@ -469,12 +527,12 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
         [x0, y1, z1],
       ];
       const s = p.map((v) => cam.project(v));
-      const quads: [number, number, number, number, number][] = [
-        [4, 5, 6, 7, 0.88], // top
-        [0, 1, 5, 4, 0.65], // front
-        [1, 2, 6, 5, 0.48], // right
+      const quads: [number, number, number, number, string, string, number][] = [
+        [4, 5, 6, 7, topFill, sideFill, 0.92], // top
+        [0, 1, 5, 4, sideFill, deepFill, 0.74], // front
+        [1, 2, 6, 5, sideFill, deepFill, 0.56], // right
       ];
-      for (const [i, j, k, l, fa] of quads) {
+      for (const [i, j, k, l, f1, f2, fa] of quads) {
         g.poly(
           [
             [s[i].x, s[i].y],
@@ -482,13 +540,13 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
             [s[k].x, s[k].y],
             [s[l].x, s[l].y],
           ],
-          {fill, line: P.white, st: 1.2, a, fillAlpha: fa, main: true},
+          {fill: f1, fill2: f2, line: P.white, st: 1.25, a, fillAlpha: fa, main: true},
         );
       }
     };
-    // Exact 1:2 length proportion: 20ft (6.058m) + 40ft (12.192m)
-    drawBox(-1.45, -0.35, -0.35, 0.25, -0.25, 0.35, P.blue);
-    drawBox(-0.15, 1.65, -0.35, 0.25, -0.25, 0.35, P.orange);
+    // Exact 1:2 length proportion: 20ft (6.058m) + 40ft (12.192m) with dual-tone jewel facets
+    drawBox(-1.45, -0.35, -0.35, 0.25, -0.25, 0.35, P.lightCyan, P.blue, P.purple);
+    drawBox(-0.15, 1.65, -0.35, 0.25, -0.25, 0.35, P.gold, P.orange, P.coral);
     ink(g, '6.058 m & 12.192 m ISO', cx, cy + 103, 21, a, P.orange, 'center', 'number', 700);
     ink(g, 'Grey Tide 标准集装箱', cx, cy + 135, 20, a * 0.85, P.gloss);
   }
@@ -514,19 +572,33 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     drawSurface3D(g, cam, ridgeFn, [-1.2, 1.2], [-1.0, 1.0], {
       nu: 12,
       nv: 10,
-      color: P.cyan,
+      color: P.green,
+      color2: P.cyan,
       wireColor: P.lightCyan,
       wireSt: 0.85,
-      a: a * 0.72,
-      shadeStrength: 0.45,
+      a: a * 0.8,
+      shadeStrength: 0.48,
       main: true,
     });
+    // 3D Vallée Blanche golden LiDAR ridge verification curve + 1 focal scanning pulse dot
+    const ridgeLine: Vec3[] = Array.from({length: 20}, (_, i) => {
+      const u = mix(-1.05, 1.05, i / 19);
+      const v = 0.22 * Math.sin(u * 2.1);
+      return [u, v, ridgeFn(u, v) + 0.045] as Vec3;
+    });
+    drawCurve3D(g, cam, ridgeLine, P.gold, {st: 2.2, a: a * 0.92, main: false});
+    const scanU = mix(-1.05, 1.05, cycle(f, 160));
+    const scanV = 0.22 * Math.sin(scanU * 2.1);
+    const scanPr = cam.project([scanU, scanV, ridgeFn(scanU, scanV) + 0.055]);
+    if (scanPr.visible) {
+      heroPulse(g, scanPr.x, scanPr.y, 4.8, P.gold, a, 6);
+    }
     // Crisp IGN 4 m LiDAR verification points floating on the terrain
     for (let i = 0; i < 16; i++) {
       const u = mix(-1.05, 1.05, hash(i, 3));
       const v = mix(-0.85, 0.85, hash(i, 7));
       const pr = cam.project([u, v, ridgeFn(u, v) + 0.04]);
-      if (pr.visible) g.dot(pr.x, pr.y, 2.8, P.gold, a * 0.95);
+      if (pr.visible) g.dot(pr.x, pr.y, 2.6, P.gold, a * 0.92);
     }
     ink(g, '0.30 m median (2,002 pts)', cx, cy + 128, 21, a, P.cyan, 'center', 'number', 700);
     ink(g, '勃朗峰 LiDAR (max 14.1 m)', cx, cy + 160, 20, a * 0.85, P.gloss);
@@ -541,16 +613,24 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     const h = 128;
     const x0 = cx - w / 2;
     const y0 = cy - h / 2;
-    const palette7 = [P.blue, P.cyan, P.green, P.gold, P.orange, P.magenta, P.purple];
+    const palette7: [string, string][] = [
+      [P.lightCyan, P.blue],
+      [P.cyan, P.blue],
+      [P.green, P.blue],
+      [P.gold, P.orange],
+      [P.orange, P.coral],
+      [P.magenta, P.purple],
+      [P.purple, P.blue],
+    ];
     const segW = w / 7;
-    // 7 distinct matte style slices directly on pure black
+    // 7 distinct luminous adjacent-hue gradient style slices directly on pure black
     for (let i = 0; i < 7; i++) {
       const bx = x0 + i * segW;
       const skyH = h * (0.45 + 0.35 * hash(i, 11));
-      matteBar(g, [bx + 2, y0 + (h - skyH), segW - 4, skyH], palette7[i], a * 0.82, {
+      gradBar(g, [bx + 2, y0 + (h - skyH), segW - 4, skyH], palette7[i][0], palette7[i][1], a * 0.88, {
+        dir: 'y',
         line: P.white,
-        st: 1.1,
-        fillAlpha: 0.78,
+        st: 1.15,
         main: i === 0 || i === 6,
       });
     }
@@ -559,7 +639,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     const lock29 = ramp(f, 2214, 30) * (1 - ramp(f, 2440, 30));
     const wipeX = x0 + w * mix(wipeFrac, 29.83 / 75, lock29);
     g.line([wipeX, y0 - 16, wipeX, y0 + h + 14], P.gold, 2.4, a);
-    g.dot(wipeX, y0 - 16, 4.5, P.gold, a);
+    heroPulse(g, wipeX, y0 - 16, 4.8, P.gold, a, 6);
     ink(g, '29.83 s', wipeX, y0 - 30, 20, a, P.gold, 'center', 'number', 700);
     ink(g, 'Code2Video: 75 s, 7 styles', cx, cy + 128, 21, a, P.gold, 'center', 'number', 700);
     ink(g, 'Marina Bay Canvas→CSS 3D', cx, cy + 160, 20, a * 0.85, P.gloss);

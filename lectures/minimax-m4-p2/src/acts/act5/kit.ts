@@ -1,5 +1,5 @@
-// Act 5 · Pure 3Blue1Brown (Compression is Intelligence, 2026) matte vector kit.
-// Strict visual laws: glow = 0 ALWAYS, zero slide headers, zero glass cards, 55-75% velvet #000000 black.
+// Act 5 · Refined 3Blue1Brown Cinema kit (jewel adjacent-hue gradients, 3D depth, restrained focal dot glow).
+// Visual invariants: glow = 0 on all rect/text, zero glass material, zero slide headers, deep #000000 canvas.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -96,7 +96,7 @@ export function cite(g: Stage, label: string, x: number, y: number, a: number, a
   g.text(label, x, y, 18, 'source', {a: clamp(a * 0.42), color: P.gloss, align, font: 'math'});
 }
 
-// ── Matte 3B1B Data Primitives (ZERO glow, ZERO gradient sheen) ─────────────
+// ── Jewel-Like Smooth Adjacent-Hue Gradient Primitives (ZERO rect glow, ZERO glass) ──
 export function rectPts([x, y, w, h]: Bounds): XY[] {
   return [
     [x, y],
@@ -106,31 +106,94 @@ export function rectPts([x, y, w, h]: Bounds): XY[] {
   ];
 }
 
-/** Crisp flat matte rectangle (data bar, KV block, matrix cell, token tile, node). */
+/** Canonical smooth adjacent-hue gradient pair for any PALETTE accent. */
+export function gradPair(c: Ink): readonly [Ink, Ink] {
+  switch (c) {
+    case P.cyan:
+      return [P.blue, P.lightCyan];
+    case P.blue:
+      return [P.blue, P.lightCyan];
+    case P.lightCyan:
+      return [P.cyan, P.lightCyan];
+    case P.green:
+      return [P.cyan, P.green];
+    case P.gold:
+      return [P.gold, P.orange];
+    case P.orange:
+      return [P.coral, P.orange];
+    case P.coral:
+      return [P.coral, P.orange];
+    case P.purple:
+      return [P.purple, P.magenta];
+    case P.magenta:
+      return [P.purple, P.magenta];
+    default:
+      return [c, c];
+  }
+}
+
+/** Luminous smooth adjacent-hue gradient rectangle (data bar, KV block, matrix cell, token tile, node). */
 export function matteRect(
   g: Stage,
   box: Bounds,
   fill: Ink | undefined,
   a: number,
   {
-    fillA = 0.84,
-    line = P.white as Ink | undefined,
-    st = 1.25,
+    fill2,
+    dir = 'y',
+    fillA = 0.90,
+    line = P.white,
+    st = 1.2,
     main = true,
+  }: {
+    fill2?: Ink;
+    dir?: 'x' | 'y';
+    fillA?: number;
+    line?: Ink | undefined;
+    st?: number;
+    main?: boolean;
   } = {},
 ) {
   if (a <= 0.002 || box[2] <= 0 || box[3] <= 0) return;
-  g.poly(rectPts(box), {
-    fill,
-    fillAlpha: clamp(fillA),
-    line,
-    st: line ? st : 0,
-    a: clamp(a),
-    main,
-  });
+  if (!fill) {
+    if (line && st > 0) g.rect(box, line, st, clamp(a), main);
+    return;
+  }
+  if (fill === P.bg && !fill2) {
+    g.poly(rectPts(box), {
+      fill: P.bg,
+      fillAlpha: clamp(fillA),
+      line,
+      st: line ? st : 0,
+      a: clamp(a),
+      main,
+    });
+    return;
+  }
+  const [c1, c2] = fill2 ? [fill, fill2] : gradPair(fill);
+  if (line !== undefined && fillA >= 0.72) {
+    g.gradRect(box, c1, c2, {
+      dir,
+      line,
+      st,
+      a: clamp(a * fillA),
+      glow: 0,
+      main,
+    });
+  } else {
+    g.poly(rectPts(box), {
+      fill: c1,
+      fill2: c2,
+      fillAlpha: clamp(fillA),
+      line,
+      st: line ? st : 0,
+      a: clamp(a),
+      main,
+    });
+  }
 }
 
-/** Smooth dual-layer cross-fading matte rectangle (zero threshold ternaries -> zero hard cuts). */
+/** Smooth dual-layer cross-fading gradient rectangle (dominant-first pairing -> zero hard cuts). */
 export function matteMorph(
   g: Stage,
   box: Bounds,
@@ -138,11 +201,38 @@ export function matteMorph(
   c1: Ink,
   t: number,
   a: number,
-  {fillA = 0.84, line = P.white as Ink, st = 1.25, main = true} = {},
+  {
+    fill2_0,
+    fill2_1,
+    dir = 'y',
+    fillA = 0.90,
+    line = P.white,
+    st = 1.2,
+    main = true,
+  }: {
+    fill2_0?: Ink;
+    fill2_1?: Ink;
+    dir?: 'x' | 'y';
+    fillA?: number;
+    line?: Ink;
+    st?: number;
+    main?: boolean;
+  } = {},
 ) {
   const u = clamp(t);
-  if (a * (1 - u) > 0.004) matteRect(g, box, c0, a * (1 - u), {fillA, line, st, main});
-  if (a * u > 0.004) matteRect(g, box, c1, a * u, {fillA, line, st, main});
+  const draw0 = () => {
+    if (a * (1 - u) > 0.004) matteRect(g, box, c0, a * (1 - u), {fill2: fill2_0, dir, fillA, line, st, main});
+  };
+  const draw1 = () => {
+    if (a * u > 0.004) matteRect(g, box, c1, a * u, {fill2: fill2_1, dir, fillA, line, st, main});
+  };
+  if (u <= 0.5) {
+    draw0();
+    draw1();
+  } else {
+    draw1();
+    draw0();
+  }
 }
 
 /** Thin 1.5px Manim SurroundingRectangle spotlighting one key cell, group, or term (fill: none). */
@@ -190,7 +280,8 @@ export function pieGauge(
   if (f > 0.005) {
     const segs = Math.max(4, Math.ceil(36 * f));
     const wedge: XY[] = [[cx, cy], ...arc(cx, cy, r - 0.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, segs)];
-    g.poly(wedge, {fill, fillAlpha: fillA, a: clamp(a), main: false});
+    const [c1, c2] = gradPair(fill);
+    g.poly(wedge, {fill: c1, fill2: c2, fillAlpha: fillA, a: clamp(a), main: false});
   }
 }
 
@@ -279,17 +370,17 @@ export function vPath(p0: XY, p1: XY, n = 28): XY[] {
   return bezPts(p0, [p0[0], ym], [p1[0], ym], p1, n);
 }
 
-/** Crisp matte travelling data dot (zero glow, zero blurred halo). */
-export function mattePulse(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.2) {
+/** Crisp travelling data dot; optional restrained focal glow (5..7) reserved for 1-2 hero dots/scene. */
+export function mattePulse(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.2, glow = 0) {
   if (a <= 0.002 || u <= 0 || u >= 1) return;
   const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
   if (env <= 0.002) return;
   const [x, y] = along(path, u);
-  g.dot(x, y, r, color, clamp(env));
+  g.dot(x, y, r, color, clamp(env), false, glow > 0 ? Math.min(7, glow) : 0);
   g.dot(x, y, r * 0.36, P.white, clamp(env));
 }
 
-/** Looping stream of crisp matte dots along a curve. */
+/** Looping stream of crisp data dots along a curve. */
 export function matteStream(
   g: Stage,
   f: number,
@@ -300,12 +391,13 @@ export function matteStream(
   color: Ink,
   a: number,
   r = 5.0,
+  glow = 0,
 ) {
   if (f < start || a <= 0.002) return;
   const env = clamp((f - start) / 24) * a;
   for (let k = 0; k < count; k++) {
     const age = f - start - (k * period) / count;
     if (age < 0) continue;
-    mattePulse(g, path, cycle(age, period), color, env, r);
+    mattePulse(g, path, cycle(age, period), color, env, r, glow);
   }
 }

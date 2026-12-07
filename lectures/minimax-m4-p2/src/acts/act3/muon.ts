@@ -1,20 +1,18 @@
-// MOPD Scenes 4-6: Muon β=0.95 Overshoot Question (Fig 18), Gradient Decomp (Eq 35), Nesterov (Eq 36).
-// Pure 3Blue1Brown aesthetic: razor-sharp matte curves & vectors directly on #000000, glow=0, zero cards/headers.
+// MOPD Scenes 4-6: Muon β=0.95 Overshoot Question (Fig 18), 3D Gradient Decomp (Eq 35), 3D Double-Well Nesterov (Eq 36).
+// Refined 3Blue1Brown Cinema: signature 3D mathematical stages + adjacent-hue gradients on #000000, zero rect/text glow, zero cards/headers.
+import {drawAxes3D, drawCurve3D, drawGrid3D, drawSurface3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
   P,
   Stage,
   XY,
-  along,
-  arc,
   axisL,
   cite,
   clamp,
   col,
   dimTo,
-  ease,
+  gradBox,
   ink,
-  matteBox,
   matteDot,
   mix,
   mono,
@@ -61,9 +59,12 @@ export function muonOvershootQuestion(g: Stage, b: Clock) {
   const sftPts = plotCurve(leftBox, u => 0.14 + 0.74 * Math.exp(-3.1 * u) + 0.015 * Math.sin(u * 11) * Math.exp(-2 * u), 72);
   const sftDrawn = trace(sftPts, sftCurveT);
   if (sftDrawn.length >= 2) {
+    const sftBaseY = leftBox[1] + leftBox[3];
+    const sftFill: XY[] = [...sftDrawn, [sftDrawn[sftDrawn.length - 1][0], sftBaseY], [sftDrawn[0][0], sftBaseY]];
+    g.poly(sftFill, {fill: P.lightCyan, fill2: P.blue, st: 0, a: intro * sftIn * leftDim, fillAlpha: 0.13, main: false});
     g.path(sftDrawn, P.cyan, 3.2, intro * sftIn * leftDim, true);
     const tip = sftDrawn[sftDrawn.length - 1];
-    matteDot(g, tip[0], tip[1], 5.5, P.cyan, intro * sftIn * leftDim, {ring: P.white, ringSt: 1.2});
+    matteDot(g, tip[0], tip[1], 5.8, P.cyan, intro * sftIn * leftDim, {ring: P.white, ringSt: 1.2, glow: 5, core: true});
   }
   // Cleanly centered between y=462 and y=561 gridlines, well above curve (y~574).
   ink(g, 'Smooth & Stable', 670, 514, 22, intro * ramp(f, 700, 44) * leftDim, P.cyan, 'center', 'gloss');
@@ -94,9 +95,12 @@ export function muonOvershootQuestion(g: Stage, b: Clock) {
   );
   const mopdDrawn = trace(mopdPts, mopdCurveT);
   if (mopdDrawn.length >= 2) {
+    const mopdBaseY = rightBox[1] + rightBox[3];
+    const mopdFill: XY[] = [...mopdDrawn, [mopdDrawn[mopdDrawn.length - 1][0], mopdBaseY], [mopdDrawn[0][0], mopdBaseY]];
+    g.poly(mopdFill, {fill: P.coral, fill2: P.orange, st: 0, a: intro * mopdIn, fillAlpha: 0.14, main: false});
     g.path(mopdDrawn, P.coral, 3.4, intro * mopdIn, true);
     const tip = mopdDrawn[mopdDrawn.length - 1];
-    matteDot(g, tip[0], tip[1], 6, P.coral, intro * mopdIn, {ring: P.white, ringSt: 1.3});
+    matteDot(g, tip[0], tip[1], 6.2, P.coral, intro * mopdIn, {ring: P.white, ringSt: 1.3, glow: 5, core: true});
   }
 
   // Flat -0.060 trap dashed hairline, coordinate drop-line, crisp 1.5px gold SurroundingRectangle & readout.
@@ -142,61 +146,136 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
   g.tex(`g_s = ${col(P.cyan, '\\mu_s^{\\mathrm{signal}}')} + ${col(P.coral, '\\mu_s^{\\mathrm{bias}}')} + ${col(P.gloss, '\\xi_s')}`, 960, 108, 38, 'formula', {a: intro, write: eqW});
   ink(g, '信号 + 系统偏置 + 各向同性噪声', 960, 158, 21, intro * ramp(f, 180, 42) * 0.72, P.gloss, 'center', 'gloss');
 
-  // ── Left: Matte Vector Field + Unit Circle (Newton-Schulz σ_i → 1).
+  // ── Left: Signature 3D Newton–Schulz Singular-Value Chamber (cleanly framed, zero label line-hits).
   const cx = 505;
-  const cy = 514;
-  const R = 178;
+  const cy = 486;
+  const cam = makeCam3D({
+    yaw: -0.60 + 0.055 * Math.sin(f / 220),
+    pitch: 0.34,
+    dist: 5.3,
+    cx,
+    cy,
+    scale: 520,
+  });
 
-  // Quiet orthogonal axes & dashed unit circle.
-  g.line([cx - R - 26, cy, cx + R + 26, cy], P.axis, 1.1, intro * leftDim * 0.34, false, true);
-  g.line([cx, cy - R - 26, cx, cy + R + 26], P.axis, 1.1, intro * leftDim * 0.34, false, true);
-  g.path(arc(cx, cy, R, 0, Math.PI * 2, 72), P.gold, 1.6, intro * leftDim * mix(0.24, 0.75, nsIn), true, true);
-  g.tex(`\\sigma_i \\to ${col(P.gold, '1')}`, cx + R + 16, cy - R + 26, 25, 'formula', {
+  drawGrid3D(g, cam, {
+    xRange: [-1.34, 1.34],
+    yRange: [-1.34, 1.34],
+    z: -1.14,
+    stepX: 0.67,
+    stepY: 0.67,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: intro * leftDim * 0.22,
+    borderAlpha: intro * leftDim * 0.44,
+    st: 1.1,
+    main: true,
+  });
+  drawAxes3D(g, cam, {
+    xRange: [-1.18, 1.18],
+    yRange: [-1.18, 1.18],
+    zRange: [-1.02, 1.16],
+    origin: [0, 0, 0],
+    ticks: 4,
+    color: P.axis,
+    a: intro * leftDim * 0.56,
+    st: 1.5,
+    main: true,
+  });
+
+  // Translucent 3D Unit Singular-Value Shell (σ_i → 1) + dashed golden equatorial ring.
+  if (nsIn > 0.005) {
+    drawSurface3D(
+      g,
+      cam,
+      (u, v) => [Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v)] as Vec3,
+      [0, 2 * Math.PI],
+      [-Math.PI * 0.42, Math.PI * 0.42],
+      {
+        nu: 18,
+        nv: 10,
+        color: P.blue,
+        color2: P.lightCyan,
+        wireColor: P.lightCyan,
+        wireSt: 0.52,
+        a: intro * nsIn * leftDim * 0.17,
+        shadeStrength: 0.52,
+        main: true,
+      },
+    );
+    const eqRing: Vec3[] = Array.from({length: 49}, (_, k) => {
+      const a = (k / 48) * 2 * Math.PI;
+      return [Math.cos(a), Math.sin(a), 0];
+    });
+    drawCurve3D(g, cam, eqRing, P.gold, {st: 1.8, a: intro * nsIn * leftDim * 0.72, dashed: true, main: true});
+  }
+
+  // Labels placed cleanly OUTSIDE the 3D grid/axis footprint (zero line-hits!).
+  g.tex(`\\sigma_i \\to ${col(P.gold, '1')}`, 742, 286, 25, 'formula', {
     a: intro * nsIn * leftDim,
     write: sigW,
     align: 'left',
   });
-  ink(g, 'Newton–Schulz', cx + R + 16, cy - R + 58, 20, intro * nsIn * leftDim * 0.72, P.gloss, 'left', 'gloss');
+  ink(g, 'Newton–Schulz', 742, 318, 20, intro * nsIn * leftDim * 0.74, P.gloss, 'left', 'gloss');
 
-  // Cloud of isotropic noise vectors ξ_s spaced cleanly away from signal & bias label corridors.
-  const noiseScale = mix(0.74, 0.14, suppressT);
-  const noiseAngles = [0.44, 1.08, 1.78, 2.66, 3.38, 4.56, 5.18];
-  for (let i = 0; i < noiseAngles.length; i++) {
-    const q = noiseAngles[i] + 0.06 * Math.sin(f * 0.025 + i);
-    const len = R * noiseScale * (0.78 + 0.22 * Math.sin(i * 1.9));
-    const nx = cx + len * Math.cos(q);
-    const ny = cy + len * Math.sin(q);
-    g.line([cx, cy, nx, ny], P.gloss, 1.5, intro * leftDim * mix(0.75, 0.24, suppressT), true);
+  const origin2 = cam.project([0, 0, 0]);
+
+  // 3D isotropic noise cloud ξ_s: shrinks sharply under β=0.95 heavy EMA smoothing.
+  const noiseRad = mix(0.84, 0.20, suppressT);
+  for (let i = 0; i < 12; i++) {
+    const phi = (i / 12) * 2 * Math.PI + f * 0.003;
+    const elev = Math.sin(i * 2.3) * 0.62;
+    const tip = cam.project([
+      noiseRad * Math.cos(elev) * Math.cos(phi),
+      noiseRad * Math.cos(elev) * Math.sin(phi),
+      noiseRad * Math.sin(elev),
+    ]);
+    g.line([origin2.x, origin2.y, tip.x, tip.y], P.gloss, 1.4, intro * leftDim * mix(0.68, 0.24, suppressT), false);
+    matteDot(g, tip.x, tip.y, 3.2, P.gloss, intro * leftDim * mix(0.76, 0.30, suppressT));
   }
-  g.tex(col(P.gloss, '\\xi_s'), cx - 122, cy + 128, 24, 'formula', {
-    a: intro * leftDim * mix(0.92, 0.35, suppressT),
+  g.tex(col(P.gloss, '\\xi_s'), 278, 624, 24, 'formula', {
+    a: intro * leftDim * mix(0.92, 0.38, suppressT),
+    align: 'right',
   });
 
-  // Clean task signal vector μ_signal (cyan, steady upward-left).
-  const sigAngle = -Math.PI * 0.72;
-  const sigLen = R * 0.84;
-  g.line([cx, cy, cx + sigLen * Math.cos(sigAngle), cy + sigLen * Math.sin(sigAngle)], P.cyan, 3.2, intro * leftDim, true, true);
-  g.tex(col(P.cyan, '\\mu_s^{\\mathrm{signal}}'), cx - 124, cy - 134, 24, 'formula', {a: intro * leftDim, align: 'right'});
+  // 3D task signal vector μ_s^signal (cyan, upper-left).
+  const sigTip = cam.project([-0.82, 0.24, 0.56]);
+  g.line([origin2.x, origin2.y, sigTip.x, sigTip.y], P.cyan, 3.2, intro * leftDim, true, true);
+  matteDot(g, sigTip.x, sigTip.y, 4.8, P.cyan, intro * leftDim, {ring: P.white, ringSt: 1.1});
+  g.tex(col(P.cyan, '\\mu_s^{\\mathrm{signal}}'), 312, 324, 24, 'formula', {a: intro * leftDim, align: 'right'});
 
-  // Weak systematic bias vector μ_bias (coral) — exposed as noise shrinks, then stretched to unit length 1!
-  const biasAngle = -0.26;
-  const biasLen = R * mix(0.24, 1.0, ampT);
-  const bx = cx + biasLen * Math.cos(biasAngle);
-  const by = cy + biasLen * Math.sin(biasAngle);
-  if (ampT > 0.08) {
-    // Crisp dashed projection drop-line to horizontal axis (strictly clear of label to the right).
-    g.line([bx, by + 7, bx, cy], P.coral, 1.3, intro * ampT * leftDim * 0.52, false, false, true);
+  // 3D weak systematic bias vector μ_s^bias (coral) — exposed as noise shrinks, stretched to unit shell σ ≈ 1!
+  const biasLen = mix(0.28, 1.02, ampT);
+  const biasTip = cam.project([0.92 * biasLen, -0.22 * biasLen, 0.28 * biasLen]);
+  g.line([origin2.x, origin2.y, biasTip.x, biasTip.y], P.coral, mix(2.6, 4.2, ampT), intro * leftDim, true, true);
+  matteDot(g, biasTip.x, biasTip.y, mix(4.5, 7.0, ampT), P.coral, intro * leftDim, {
+    ring: P.white,
+    ringSt: 1.3,
+    glow: 6 * ampT,
+    core: ampT > 0.3,
+  });
+  g.tex(col(P.coral, '\\mu_s^{\\mathrm{bias}}'), 742, 456, 24, 'formula', {a: intro * leftDim, align: 'left'});
+
+  // 3D correlated random-walk drift spiral emerging as bias amplifies.
+  const driftT = ramp(f, 1080, 120);
+  if (driftT > 0.005) {
+    const driftPts: Vec3[] = Array.from({length: 32}, (_, k) => {
+      const u = (k / 31) * driftT;
+      return [
+        0.38 + 0.72 * u,
+        -0.18 + 0.16 * Math.sin(u * 9),
+        0.14 + 0.22 * Math.cos(u * 7) * u,
+      ];
+    });
+    drawCurve3D(g, cam, driftPts, P.orange, {st: 2.6, a: intro * driftT * leftDim * 0.85});
   }
-  g.line([cx, cy, bx, by], P.coral, mix(2.6, 4.0, ampT), intro * leftDim, true, true);
-  matteDot(g, bx, by, mix(4, 6.2, ampT), P.coral, intro * leftDim, {ring: P.white, ringSt: 1.2});
-  g.tex(col(P.coral, '\\mu_s^{\\mathrm{bias}}'), bx + 18, by - 22, 24, 'formula', {a: intro * leftDim, align: 'left'});
 
-  // Label below left unit circle explaining the regime.
+  // Label cleanly below the 3D chamber explaining the regime.
   ink(
     g,
     'β = 0.95 suppresses noise → bias amplified to 1',
     cx,
-    744,
+    746,
     21,
     intro * ramp(f, 880, 44) * leftDim,
     P.coral,
@@ -238,17 +317,18 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
     mono(g, '0.466×', end80[0] + 12, end80[1], 20, intro * rightDim * ramp(f, 1500, 32), P.gold, 'left', 700);
   }
 
-  // Bottom right: ultra-clean proportional comparison bars (0.466× Predicted vs 0.464× Measured across 64 layers).
+  // Bottom right: luminous adjacent-hue comparison bars (0.466× Predicted vs 0.464× Measured across 64 layers).
   const compA = intro * ramp(f, 1460, 48);
   if (compA > 0.005) {
     const bx0 = 1040;
     const maxW = 540;
     // Predicted bar (0.466×)
     ink(g, 'Predicted', bx0, 650, 21, compA * 0.85, P.gloss, 'left', 'gloss');
-    matteBox(g, [bx0 + 132, 634, maxW * 0.466 * ramp(f, 1480, 48), 30], P.gold, compA, {
+    gradBox(g, [bx0 + 132, 634, maxW * 0.466 * ramp(f, 1480, 48), 30], P.gold, P.orange, compA, {
+      dir: 'x',
       line: P.white,
-      st: 1.2,
-      fillAlpha: 0.86,
+      st: 1.25,
+      fillAlpha: 0.90,
       main: true,
     });
     mono(g, '0.466×', bx0 + 148 + maxW * 0.466, 650, 24, compA, P.gold, 'left', 700);
@@ -256,10 +336,11 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
     // Measured bar (0.464× across 64 router layers)
     const mA = intro * measT;
     ink(g, '64 Layers', bx0, 706, 21, mA * 0.9, P.white, 'left', 'anchor', 700);
-    matteBox(g, [bx0 + 132, 690, maxW * 0.464 * measT, 30], P.green, mA, {
+    gradBox(g, [bx0 + 132, 690, maxW * 0.464 * measT, 30], P.blue, P.green, mA, {
+      dir: 'x',
       line: P.white,
-      st: 1.2,
-      fillAlpha: 0.86,
+      st: 1.25,
+      fillAlpha: 0.90,
       main: true,
     });
     mono(g, '0.464×', bx0 + 148 + maxW * 0.464, 706, 24, mA, P.green, 'left', 700);
@@ -276,78 +357,141 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
 
   // Beats synced to Cloud STT (all tex writes avoid stableFrames 1089 & 1990).
   const valleyIn = ramp(f, 24, 48);
-  const roll95 = ramp(f, 140, 340); // coral ball overshoots ridge into -0.060 trap
+  const roll95 = ramp(f, 140, 340); // coral ball overshoots 3D ridge into -0.060 trap
+  const weakT = ramp(f, 480, 60);
   const eq36W = ramp(f, 726, 46); // done at 772 << 1089
   const eq36A = intro * ramp(f, 726, 36);
   const barsIn = ramp(f, 1060, 56);
   const hi80 = ramp(f, 1140, 46);
-  const roll80 = ramp(f, 1580, 260); // gold ball settles cleanly in -0.048 valley
+  const roll80 = ramp(f, 1580, 260); // gold ball settles cleanly in -0.048 healthy valley
   const hi50 = ramp(f, 1996, 48);
 
-  const leftDim = dimTo(1 - 0.48 * hi80 + 0.48 * ramp(f, 1560, 42) - 0.35 * hi50, 0.46);
+  const leftDim = dimTo(1 - 0.44 * hi80 + 0.44 * ramp(f, 1560, 42) - 0.32 * hi50, 0.48);
   const rightDim = dimTo(barsIn, 0.28);
 
   // Centered hero Eq 36 floating cleanly on pure black.
   g.tex(`u_s = ${col(P.gold, '(1 - \\beta^2)')}\\,${col(P.cyan, 'g_s')} + ${col(P.purple, '\\beta^2')}\\,m_{s-1}`, 960, 112, 38, 'formula', {a: eq36A, write: eq36W});
-  // Thin gold Manim SurroundingRectangle spotlighting (1 - β²) when lookahead leverage is discussed.
+  // Pixel-perfect gold Manim SurroundingRectangle spotlighting (1 - β²) when lookahead leverage is discussed.
   const boxA = intro * ramp(f, 940, 36) * (1 - 0.55 * hi50);
   if (boxA > 0.005) {
     surround(g, [822, 74, 148, 72], P.gold, boxA * 0.85, {st: 1.6});
   }
   ink(g, 'Nesterov Lookahead · 当步梯度杠杆', 960, 168, 21, eq36A * 0.72, P.gloss, 'center', 'gloss');
 
-  // ── Left: Clean matte double-well potential valley directly on pure black.
-  const vBox = [160, 286, 760, 396] as const;
-  // Potential profile V(u): left good basin (-0.048) at u = 0.34, central ridge at u = 0.54, right trap (-0.060) at u = 0.79.
-  const potY = (u: number) => {
-    const goodWell = -0.34 * Math.exp(-(((u - 0.34) / 0.14) ** 2));
-    const ridge = 0.24 * Math.exp(-(((u - 0.55) / 0.10) ** 2));
-    const badWell = -0.44 * Math.exp(-(((u - 0.80) / 0.13) ** 2));
-    const walls = 0.46 * Math.pow(Math.max(0, 0.18 - u) * 5.2, 2) + 0.38 * Math.pow(Math.max(0, u - 0.90) * 7.0, 2);
-    return clamp(0.56 + goodWell + ridge + badWell + walls);
-  };
-  const valleyPts = plotCurve(vBox, potY, 96);
+  // ── Left: Signature 3D Muon Double-Well Loss Landscape / Overshoot Basin (cinema3d.ts).
+  const cam = makeCam3D({
+    yaw: -0.54 + 0.035 * Math.sin(f / 260),
+    pitch: 0.44,
+    dist: 5.4,
+    cx: 530,
+    cy: 466,
+    scale: 590,
+  });
 
-  // Subtle matte fill under the valley contour + razor-sharp white ridge curve.
-  const fillPts: XY[] = [
-    ...valleyPts,
-    [vBox[0] + vBox[2], vBox[1] + vBox[3]],
-    [vBox[0], vBox[1] + vBox[3]],
-  ];
-  g.poly(fillPts, {fill: P.axis, fillAlpha: 0.14, st: 0, a: intro * valleyIn * leftDim, main: true});
-  g.path(valleyPts, P.white, 2.4, intro * valleyIn * leftDim * 0.88, true);
+  // Double-well potential: healthy basin at u = -0.95 (-0.048), central ridge at u = 0, degraded trap at u = +1.05 (-0.060).
+  const potZ = (u: number, v: number) =>
+    0.58 * Math.exp(-Math.pow(u / 0.52, 2)) -
+    0.42 * Math.exp(-Math.pow((u + 0.95) / 0.58, 2)) -
+    0.52 * Math.exp(-Math.pow((u - 1.05) / 0.62, 2)) +
+    0.26 * v * v;
 
-  // Basin labels floating cleanly below the two wells + crisp dashed coordinate projection hairlines.
-  const goodPt = along(valleyPts, 0.34);
-  const trapPt = along(valleyPts, 0.80);
-  const vBottom = vBox[1] + vBox[3];
-  g.line([goodPt[0], goodPt[1] + 6, goodPt[0], vBottom], P.green, 1.3, intro * valleyIn * leftDim * 0.52, false, false, true);
-  g.line([trapPt[0], trapPt[1] + 6, trapPt[0], vBottom], P.coral, 1.3, intro * valleyIn * leftDim * 0.52, false, false, true);
-  mono(g, '-0.048', goodPt[0], 714, 24, intro * valleyIn * leftDim, P.green, 'center', 700);
-  ink(g, 'Healthy Basin', goodPt[0], 746, 20, intro * valleyIn * leftDim * 0.78, P.green, 'center', 'gloss');
-  mono(g, '-0.060', trapPt[0], 714, 24, intro * valleyIn * leftDim, P.coral, 'center', 700);
-  ink(g, 'OOD Trap', trapPt[0], 746, 20, intro * valleyIn * leftDim * 0.78, P.coral, 'center', 'gloss');
+  drawGrid3D(g, cam, {
+    xRange: [-1.62, 1.62],
+    yRange: [-1.14, 1.14],
+    z: -0.82,
+    stepX: 0.81,
+    stepY: 0.57,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: intro * valleyIn * leftDim * 0.22,
+    borderAlpha: intro * valleyIn * leftDim * 0.44,
+    st: 1.1,
+    main: true,
+  });
+  drawSurface3D(g, cam, potZ, [-1.56, 1.56], [-1.02, 1.02], {
+    nu: 22,
+    nv: 13,
+    color: P.blue,
+    color2: P.purple,
+    wireColor: P.lightCyan,
+    wireSt: 0.55,
+    a: intro * valleyIn * leftDim * 0.36,
+    shadeStrength: 0.52,
+    main: true,
+  });
 
-  // Coral β = 0.95 ball: rolls down left slope, overshoots ridge, trapped in right basin!
-  const u95 = mix(0.11, 0.80, ease(roll95)) + 0.025 * Math.sin(roll95 * 14) * (1 - roll95);
-  const p95 = along(valleyPts, clamp(u95));
-  // Faint dotted trail behind coral ball.
-  const trail95 = trace(valleyPts.slice(Math.floor(0.11 * 96)), clamp((u95 - 0.11) / 0.89));
-  if (trail95.length >= 2) {
-    g.path(trail95, P.coral, 2.0, intro * valleyIn * leftDim * 0.55, false, true);
+  // 3D Coral β = 0.95 trajectory overshooting over the central ridge into the degraded right basin.
+  const badPts3: Vec3[] = Array.from({length: 48}, (_, k) => {
+    const t = k / 47;
+    const u = mix(-1.26, 1.06, t) + 0.08 * Math.sin(t * 7);
+    const v = 0.32 * Math.sin(t * Math.PI * 1.35) * (1 - 0.5 * t);
+    return [u, v, potZ(u, v) + 0.07];
+  });
+  const badProj: XY[] = badPts3.map(p => {
+    const pr = cam.project(p);
+    return [pr.x, pr.y];
+  });
+  const badShown = trace(badProj, roll95);
+  if (badShown.length >= 2) {
+    g.path(badShown, P.coral, 3.2, intro * valleyIn * leftDim * 0.92, true);
+    const tip = badShown[badShown.length - 1];
+    // Hero rolling ball #1: restrained focal accent glow (glow=6) + crisp white specular core.
+    matteDot(g, tip[0], tip[1], 10.5, P.coral, intro * valleyIn * leftDim, {
+      ring: P.white,
+      ringSt: 1.5,
+      glow: 6,
+      core: true,
+      main: true,
+    });
   }
-  matteDot(g, p95[0], p95[1] - 10, 10, P.coral, intro * valleyIn * leftDim, {ring: P.white, ringSt: 1.5, main: true});
-  g.tex(col(P.coral, '\\beta=0.95'), p95[0], p95[1] - 34, 22, 'formula', {a: intro * valleyIn * leftDim});
 
-  // Gold β = 0.80 ball: starts on left slope, brakes smoothly and settles cleanly at -0.048!
+  // Weak restoring arrow inside degraded right basin (unable to climb ridge back).
+  if (weakT > 0.005) {
+    const pA = cam.project([1.05, 0.0, potZ(1.05, 0.0) + 0.14]);
+    const pB = cam.project([0.74, -0.05, potZ(0.74, -0.05) + 0.24]);
+    g.line([pA.x, pA.y, pB.x, pB.y], P.orange, 2.2, intro * weakT * leftDim * 0.85, true, false, true);
+  }
+
+  // 3D Gold β = 0.80 damped trajectory staying cleanly inside the healthy left valley.
+  const goldIn = ramp(f, 1570, 26);
   if (roll80 > 0.005) {
-    const u80 = mix(0.11, 0.34, ease(roll80)) + 0.022 * Math.sin(roll80 * 11) * (1 - roll80);
-    const p80 = along(valleyPts, clamp(u80));
-    matteDot(g, p80[0], p80[1] - 10, 10.5, P.gold, intro * ramp(f, 1570, 26), {ring: P.white, ringSt: 1.6, main: true});
-    g.tex(col(P.gold, '\\beta=0.80'), p80[0], p80[1] - 36, 22, 'formula', {a: intro * ramp(f, 1570, 26)});
+    const goodPts3: Vec3[] = Array.from({length: 36}, (_, k) => {
+      const t = k / 35;
+      const u = mix(-1.38, -0.92, t) + 0.06 * Math.sin(t * 9) * (1 - t);
+      const v = -0.34 * (1 - t);
+      return [u, v, potZ(u, v) + 0.08];
+    });
+    const goodProj: XY[] = goodPts3.map(p => {
+      const pr = cam.project(p);
+      return [pr.x, pr.y];
+    });
+    const goodShown = trace(goodProj, roll80);
+    if (goodShown.length >= 2) {
+      g.path(goodShown, P.gold, 3.4, intro * goldIn, true);
+      const tip = goodShown[goodShown.length - 1];
+      // Hero rolling ball #2: restrained focal accent glow (glow=6) + crisp white specular core.
+      matteDot(g, tip[0], tip[1], 10.5, P.gold, intro * goldIn, {
+        ring: P.white,
+        ringSt: 1.6,
+        glow: 6,
+        core: true,
+        main: true,
+      });
+    }
   }
 
-  // ── Right: Clean proportional matte bars (1 - β² fresh weight & variance energy).
+  // Clean 3D landscape callouts strictly OUTSIDE grid/surface lines (zero line hits!).
+  g.tex(col(P.gold, '\\beta=0.80'), 296, 250, 22, 'formula', {a: intro * goldIn});
+  ink(g, 'Overshoot Ridge', 530, 224, 20, intro * valleyIn * leftDim * 0.72, P.gloss, 'center', 'gloss');
+  g.tex(col(P.coral, '\\beta=0.95'), 764, 250, 22, 'formula', {a: intro * valleyIn * leftDim});
+
+  // Basin labels floating cleanly BELOW the 3D grid (y = 724 & 756).
+  mono(g, '-0.048', 352, 724, 24, intro * valleyIn * leftDim, P.green, 'center', 700);
+  ink(g, 'Healthy Basin', 352, 756, 20, intro * valleyIn * leftDim * 0.80, P.green, 'center', 'gloss');
+  mono(g, '-0.060', 718, 724, 24, intro * valleyIn * leftDim, P.coral, 'center', 700);
+  ink(g, 'OOD Trap', 718, 756, 20, intro * valleyIn * leftDim * 0.80, P.coral, 'center', 'gloss');
+
+  // ── Right: Luminous smooth adjacent-hue gradient bars (1 - β² fresh weight & variance energy).
   const rx = 1070;
   const barW = 500;
   ink(g, 'Fresh Gradient Leverage', rx, 286, 25, intro * rightDim, P.white, 'left', 'anchor', 700);
@@ -362,6 +506,7 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
       wtTxt: '9.8%',
       vaTxt: '19% var',
       color: P.coral,
+      color2: P.orange,
       active: 1 - 0.72 * hi80,
       note: 'Trapped −0.060',
     },
@@ -373,6 +518,7 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
       wtTxt: '36%',
       vaTxt: '74% var',
       color: P.gold,
+      color2: P.orange,
       active: hi80 * (1 - 0.52 * hi50),
       note: 'Lifts to −0.048',
     },
@@ -384,6 +530,7 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
       wtTxt: '75%',
       vaTxt: '96.4% var',
       color: P.purple,
+      color2: P.magenta,
       active: hi50,
       note: 'No extra lift',
     },
@@ -403,7 +550,7 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
     g.tex(col(row.color, row.beta), rx, row.y + 8, 24, 'formula', {a, align: 'left'});
     ink(g, row.note, rx + 126, row.y + 8, 20, a * 0.85, row.color, 'left', 'gloss');
 
-    // Two thin stacked matte bars: top = linear weight, bottom = variance energy (clean 1px white strokes).
+    // Two sleek stacked jewel-gradient bars: top = linear weight, bottom = variance energy (strictly glow=0).
     const bx = rx;
     const by1 = row.y + 30;
     const by2 = row.y + 56;
@@ -411,10 +558,10 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
     g.line([bx, by1 + 10, bx + barW, by1 + 10], P.axis, 1, a * 0.30);
     g.line([bx, by2 + 10, bx + barW, by2 + 10], P.axis, 1, a * 0.30);
 
-    matteBox(g, [bx, by1, barW * row.wt, 20], P.cyan, a, {line: P.white, st: 1.1, fillAlpha: 0.84, main: true});
+    gradBox(g, [bx, by1, barW * row.wt, 20], P.blue, P.lightCyan, a, {dir: 'x', line: P.white, st: 1.15, fillAlpha: 0.90, main: true});
     mono(g, row.wtTxt, bx + barW + 18, by1 + 10, 20, a, P.cyan, 'left', 700);
 
-    matteBox(g, [bx, by2, barW * row.va, 20], row.color, a, {line: P.white, st: 1.1, fillAlpha: 0.84, main: true});
+    gradBox(g, [bx, by2, barW * row.va, 20], row.color, row.color2, a, {dir: 'x', line: P.white, st: 1.15, fillAlpha: 0.90, main: true});
     mono(g, row.vaTxt, bx + barW + 18, by2 + 10, 20, a, row.color, 'left', 700);
   }
 }

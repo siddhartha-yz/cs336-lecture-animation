@@ -1,9 +1,10 @@
 // Act 5 · Scenes 1–3: Tree-MSA Prefix Sharing (Fig 25a), Main-Path-First Packing (Fig 25b), Rollout-Driven EPLB (Fig 26).
-// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes.
+// Refined 3Blue1Brown Cinema: smooth adjacent-hue gradients, crisp borders, restrained focal hero dot glow (glow=0 on rect/text).
 import {
   Clock,
   P,
   Stage,
+  bezPts,
   cite,
   clamp,
   col,
@@ -24,7 +25,6 @@ import {
   spotWin,
   surroundRect,
   tex,
-  trace,
   type Ink,
   type XY,
 } from './kit';
@@ -147,6 +147,16 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
       const pts = hPath(p0, p1, 20);
       g.path(pts, colEdge, 2.0, edgeA * 0.85, false);
     }
+    // Single restrained focal hero pulse tracing the main shared trunk P0 -> P1 -> P2 -> A1 -> A2 -> A3
+    const trunkRoute: XY[] = [
+      [T.P0[0] + treeW * 0.5, T.P0[1] + treeH * 0.5],
+      [T.P1[0] + treeW * 0.5, T.P1[1] + treeH * 0.5],
+      [T.P2[0] + treeW * 0.5, T.P2[1] + treeH * 0.5],
+      [T.A1[0] + treeW * 0.5, T.A1[1] + treeH * 0.5],
+      [T.A2[0] + treeW * 0.5, T.A2[1] + treeH * 0.5],
+      [T.A3[0] + treeW * 0.5, T.A3[1] + treeH * 0.5],
+    ];
+    matteStream(g, f, 1840, trunkRoute, 130, 1, P.cyan, edgeA * 0.95, 5.4, 6);
   }
 
   // Define all 21 flat blocks (13 unique targets? Wait: let's keep 12 unique blocks: P0,P1,P2, A1..A2, B1..B2, C1..C3, D1..D2 = 12!)
@@ -231,15 +241,24 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
     const x = mix(fx, tx, mergeT);
     const y = mix(fy, ty, mergeT);
 
-    // When dupHi is active, redundant duplicate blocks cross-fade smoothly to coral
+    // When dupHi is active, redundant duplicate blocks cross-fade smoothly to coral -> orange
     const coralMix = it.isDup ? dupHi : 0;
     const dim = dupHi > 0.01 && !it.isSharedPrefix ? dimTo(1 - dupHi, 0.24) : 1;
     const finalA = itemA * dim;
+    const c2 = it.color === P.green ? P.green : undefined;
+    const c1 = it.color === P.green ? P.blue : it.color;
 
     if (coralMix > 0.005) {
-      matteMorph(g, [x, y, curW, curH], it.color, P.coral, coralMix, finalA, {fillA: 0.82, st: 1.05, main: true});
+      matteMorph(g, [x, y, curW, curH], c1, P.coral, coralMix, finalA, {
+        fill2_0: c2,
+        fill2_1: P.orange,
+        dir: 'x',
+        fillA: 0.90,
+        st: 1.15,
+        main: true,
+      });
     } else {
-      matteRect(g, [x, y, curW, curH], it.color, finalA, {fillA: 0.82, st: 1.05, main: true});
+      matteRect(g, [x, y, curW, curH], c1, finalA, {fill2: c2, dir: 'x', fillA: 0.90, st: 1.15, main: true});
     }
     mono(g, it.id, x + curW / 2, y + curH / 2, 22, finalA, P.bg);
   }
@@ -307,10 +326,14 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
         const cw = cell - 4;
         const allowed = ancSet.includes(c);
         if (allowed) {
-          matteRect(g, [cx, cy, cw, cw], nodeColors[r], a * maskA * rowAlpha, {
-            fillA: 0.84,
+          const rowC1 = nodeColors[r] === P.green ? P.blue : nodeColors[r];
+          const rowC2 = nodeColors[r] === P.green ? P.green : undefined;
+          matteRect(g, [cx, cy, cw, cw], rowC1, a * maskA * rowAlpha, {
+            fill2: rowC2,
+            dir: 'y',
+            fillA: 0.90,
             line: P.white,
-            st: 0.9,
+            st: 1.0,
             main: false,
           });
         } else {
@@ -413,10 +436,19 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
     if (sa <= 0.004) return;
     const x = rx0 + seg.u0 * unitW + 2 + mix(slideFromX, 0, enterT);
     const w = seg.len * unitW - 4;
+    const c1 = seg.color === P.green ? P.blue : seg.color;
+    const c2 = seg.color === P.green ? P.green : undefined;
     if (seg.dup && dupT > 0.005) {
-      matteMorph(g, [x, ry, w, rowH], seg.color, P.coral, dupT, sa, {fillA: 0.84, st: 1.3, main: true});
+      matteMorph(g, [x, ry, w, rowH], c1, P.coral, dupT, sa, {
+        fill2_0: c2,
+        fill2_1: P.orange,
+        dir: 'x',
+        fillA: 0.90,
+        st: 1.25,
+        main: true,
+      });
     } else {
-      matteRect(g, [x, ry, w, rowH], seg.color, sa, {fillA: 0.84, st: 1.3, main: true});
+      matteRect(g, [x, ry, w, rowH], c1, sa, {fill2: c2, dir: 'x', fillA: 0.90, st: 1.25, main: true});
     }
     mono(g, seg.label, x + w / 2, ry + rowH / 2, 21, sa, P.bg);
     if (seg.dup && dupT > 0.005) {
@@ -466,10 +498,25 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
   for (const [seg, t] of mpfRow1) drawPackSeg(seg, botY1, t, 1, 0, -110);
   for (const [seg, t] of mpfRow2) drawPackSeg(seg, botY2, t, 1, 0, -90);
 
-  // Subtle green bracket highlighting the longest intact trunk on Row 1
+  // Subtle gold bracket + single restrained focal pulse gliding along the intact trunk on Row 1
   const trunkBraceA = a * span(f, 1440, 1510);
   if (trunkBraceA > 0.004) {
     surroundRect(g, [rx0 - 2, botY1 - 4, 7 * unitW + 4, rowH + 8], P.gold, trunkBraceA * 0.85, {st: 1.6});
+    matteStream(
+      g,
+      f,
+      1480,
+      [
+        [rx0, botY1 - 4],
+        [rx0 + 7 * unitW, botY1 - 4],
+      ],
+      110,
+      1,
+      P.gold,
+      trunkBraceA * 0.95,
+      5.2,
+      6,
+    );
   }
 
   // Zero-duplication readout on right of bottom track
@@ -609,15 +656,38 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
     const by = gyBot - bh;
 
     const baseCol = isHot ? P.coral : i < 8 ? P.blue : P.lightCyan;
-    const midCol = isHot ? P.cyan : baseCol;
+    const baseCol2 = isHot ? P.orange : i < 8 ? P.lightCyan : P.cyan;
+    const midCol = isHot ? P.blue : baseCol;
+    const midCol2 = isHot ? P.lightCyan : baseCol2;
+    const finalCol = i < 8 ? P.blue : P.cyan;
 
-    // Smooth two-phase color transition: baseCol -> midCol (on dupT) -> P.green (on statT)
+    // Smooth two-phase adjacent-hue gradient transition: base -> mid (on dupT) -> teal-emerald (on statT)
     if (statT > 0.005) {
-      matteMorph(g, [cx, by, barW, bh], midCol, P.green, statT, a * chartIn, {fillA: 0.84, st: 1.2, main: true});
+      matteMorph(g, [cx, by, barW, bh], midCol, finalCol, statT, a * chartIn, {
+        fill2_0: midCol2,
+        fill2_1: P.green,
+        dir: 'y',
+        fillA: 0.90,
+        st: 1.2,
+        main: true,
+      });
     } else if (dupT > 0.005 && isHot) {
-      matteMorph(g, [cx, by, barW, bh], baseCol, midCol, dupT, a * chartIn, {fillA: 0.84, st: 1.2, main: true});
+      matteMorph(g, [cx, by, barW, bh], baseCol, midCol, dupT, a * chartIn, {
+        fill2_0: baseCol2,
+        fill2_1: midCol2,
+        dir: 'y',
+        fillA: 0.90,
+        st: 1.2,
+        main: true,
+      });
     } else {
-      matteRect(g, [cx, by, barW, bh], baseCol, a * chartIn, {fillA: 0.84, st: 1.2, main: true});
+      matteRect(g, [cx, by, barW, bh], baseCol, a * chartIn, {
+        fill2: baseCol2,
+        dir: 'y',
+        fillA: 0.90,
+        st: 1.2,
+        main: true,
+      });
     }
 
     // During Temp-Buffer Duplication, draw crisp dashed temp-buffer replica outline above split hot bar
@@ -640,6 +710,8 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
     const pA: XY = [slotX(2) + barW / 2, gyTop + 18];
     const pB: XY = [slotX(10) + barW / 2, gyTop + 18];
     g.bezier(pA, [pA[0], gyTop - 58], [pB[0], gyTop - 58], pB, P.gold, {st: 2.2, a: swapArcA, arrow: true});
+    const arcPts = bezPts(pA, [pA[0], gyTop - 58], [pB[0], gyTop - 58], pB, 28);
+    matteStream(g, f, 770, arcPts, 76, 1, P.gold, swapArcA, 5.6, 6);
     ink(g, 'W + Optimizer States', (pA[0] + pB[0]) / 2, gyTop - 54, 21, swapArcA, P.gold, 'center', 'anchor', 700);
   }
 
@@ -682,15 +754,21 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
     if (gt <= 0.004) return;
     const gy = 305 + idx * 135;
     const bw = (val / 20) * maxBarW * gt;
-    matteRect(g, [bx0 + 2, gy, bw, 46], colG, a * gt, {fillA: 0.86, line: P.white, st: 1.25, main: true});
+    matteRect(g, [bx0 + 2, gy, bw, 46], colG, a * gt, {
+      dir: 'x',
+      fillA: 0.92,
+      line: P.white,
+      st: 1.25,
+      main: true,
+    });
     ink(g, numStr, bx0 + bw + 18, gy + 22, 34, a * gt, colG, 'left', 'number', 700);
     ink(g, en, bx0 + 6, gy - 22, 22, a * gt, P.white, 'left', 'anchor', 700);
     ink(g, zh, bx0 + 206, gy - 22, 20, a * gt, P.gloss, 'left', 'gloss');
   });
 
-  // Subtle matte data pulse from histogram into gain axis once gains unlock
+  // Subtle focal data pulse from histogram into gain axis once gains unlock
   if (f >= 1740) {
-    matteStream(g, f, 1740, hPath([gx1 + 12, meanY], [bx0 - 12, meanY], 20), 85, 2, P.green, a * ramp(f, 1740, 30) * 0.85, 4.8);
+    matteStream(g, f, 1740, hPath([gx1 + 12, meanY], [bx0 - 12, meanY], 20), 85, 2, P.green, a * ramp(f, 1740, 30) * 0.9, 5.2, 6);
   }
 
   cite(g, 'Fig 26', 1800, 862, a * ramp(f, 180, 40));
