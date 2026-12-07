@@ -1,23 +1,22 @@
-// Deterministic mathematical data & geometry specifications for CS229-L01 Act 1.
+// Deterministic mathematical data & geometry specifications for CS229-L01 Act 1 (True 3B1B v4 Pure-English Canvas).
 // Zero LLM-invented experimental statistics; all dates/names anchored to CS229 L01 transcript & sources.md.
 import type {Vec3} from '../../cinema3d';
 
 export type IndustryBranch = {
   readonly id: string;
   readonly cue: string;
-  readonly en: string;
-  readonly zh: string;
+  readonly label: string;
   readonly y: number;
   readonly accent: 'cyan' | 'green' | 'lightCyan' | 'gold' | 'purple' | 'blue';
 };
 
 export const INDUSTRY_BRANCHES: readonly IndustryBranch[] = [
-  {id: 'tech', cue: 'tech', en: 'Tech', zh: '科技公司', y: 174, accent: 'cyan'},
-  {id: 'med', cue: 'med', en: 'Healthcare', zh: '医疗健康', y: 282, accent: 'green'},
-  {id: 'auto', cue: 'auto', en: 'Autonomous', zh: '自动驾驶', y: 390, accent: 'lightCyan'},
-  {id: 'mfg', cue: 'mfg', en: 'Manufacturing', zh: '制造业', y: 498, accent: 'gold'},
-  {id: 'logi', cue: 'logi', en: 'Logistics', zh: '物流业', y: 606, accent: 'blue'},
-  {id: 'hist', cue: 'histLaw', en: 'History & Law', zh: '历史与法律', y: 714, accent: 'purple'},
+  {id: 'tech', cue: 'tech', label: 'Tech', y: 174, accent: 'cyan'},
+  {id: 'med', cue: 'med', label: 'Healthcare', y: 282, accent: 'green'},
+  {id: 'auto', cue: 'auto', label: 'Autonomous', y: 390, accent: 'lightCyan'},
+  {id: 'mfg', cue: 'mfg', label: 'Manufacturing', y: 498, accent: 'gold'},
+  {id: 'logi', cue: 'logi', label: 'Logistics', y: 606, accent: 'blue'},
+  {id: 'hist', cue: 'histLaw', label: 'History & Law', y: 714, accent: 'purple'},
 ];
 
 // Smooth exponential adoption curves for s02 (t in [0, 12] representing -12m -> -6m -> Now)
@@ -85,14 +84,18 @@ export function checkersValueSurface(u: number, v: number): number {
 }
 
 // Optimal self-play policy trajectory climbing from mid-board up the winning emerald ridge
-export function checkersPolicyPath(steps = 48, lift = 1): Vec3[] {
+export function checkersPolicyPoint(t: number, lift = 1): Vec3 {
+  const u = -0.62 + 1.24 * t + 0.22 * Math.sin(t * Math.PI * 1.4);
+  const v = -0.42 + 0.88 * t - 0.16 * Math.sin(t * Math.PI * 2.0);
+  const z = 0.05 + lift * (checkersValueSurface(u, v) + 0.05);
+  return [u, v, z];
+}
+
+export function checkersPolicyPath(progress = 1, steps = 48, lift = 1): Vec3[] {
+  const p = Math.max(0.02, Math.min(1, progress));
   const pts: Vec3[] = [];
   for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const u = -0.62 + 1.24 * t + 0.22 * Math.sin(t * Math.PI * 1.4);
-    const v = -0.42 + 0.88 * t - 0.16 * Math.sin(t * Math.PI * 2.0);
-    const z = 0.05 + lift * (checkersValueSurface(u, v) + 0.05);
-    pts.push([u, v, z]);
+    pts.push(checkersPolicyPoint((i / steps) * p, lift));
   }
   return pts;
 }
@@ -119,16 +122,15 @@ export const GO_STONES: readonly (readonly [r: number, c: number, side: 'dark' |
 // s08 · Five CS229 Core Modules radiating from the (E, T, P) hub
 // ---------------------------------------------------------------------------
 export type CourseModule = {
-  readonly en: string;
-  readonly zh: string;
+  readonly label: string;
   readonly y: number;
   readonly active?: boolean;
 };
 
 export const CS229_MODULES: readonly CourseModule[] = [
-  {en: 'Supervised Learning', zh: '监督学习', y: 175, active: true},
-  {en: 'Learning Theory', zh: '学习理论', y: 310},
-  {en: 'Unsupervised Learning', zh: '无监督学习', y: 445},
-  {en: 'Reinforcement Learning', zh: '强化学习', y: 580},
-  {en: 'Deep Learning & Advice', zh: '深度学习与实践建议', y: 715},
+  {label: 'Supervised Learning', y: 175, active: true},
+  {label: 'Learning Theory', y: 310},
+  {label: 'Unsupervised Learning', y: 445},
+  {label: 'Reinforcement Learning', y: 580},
+  {label: 'Deep Learning & Advice', y: 715},
 ];

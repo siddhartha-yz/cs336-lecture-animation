@@ -1,7 +1,9 @@
-// Stanford CS229 L01 · Act 1 (What is Machine Learning?) — Refined 3B1B Cinema v3.
-// 8 scenes: AI = New Electricity, AI ⊃ ML ⊃ DL & Growth, Three Math Pillars, Meaningful Superpowers,
-// Arthur Samuel 1959 3D Checkers Value Surface, Narrow Tasks to Go, Tom Mitchell (E,T,P) Paper Card,
-// Checkers via (E,T,P) & Five CS229 Core Modules.
+// Stanford CS229 L01 · Act 1 (What is Machine Learning?) — TRUE 3Blue1Brown v4 Pure-English Gold Standard.
+// Principles:
+//   1) ZERO Chinese characters on canvas: pure mathematical notation + ultra-sparse 1-3 word English labels.
+//   2) ZERO jitter: 100% locked 2D camera (zero breatheCam), zero idle sine wobble on text/axes/rings/reticles.
+//   3) TRUE 3B1B ultra-minimal typography: ZERO PPT headers, ZERO bottom banners, ZERO bilingualAnchor calls.
+//   4) Museum-grade 300gsm archival cotton-paper + watercolor wash + fountain-pen ink plate on s07!
 import {
   drawAxes3D,
   drawCurve3D,
@@ -12,21 +14,22 @@ import {
   type Vec3,
 } from '../../cinema3d';
 import {
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
+  cueFrame,
   drawAxes2D,
   drawCurve2D,
   drawGlowDot,
   drawRing,
+  offAt,
   on,
-  onAt,
   phaseSwap,
   safeText,
   windowAt,
 } from '../../kit';
+import {PAPER_INK} from '../../paper-texture';
 import {Clock, Stage, clamp, ease, mix, type Point} from '../../stage';
+import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
 import {
   CHECKERS_PIECES,
@@ -44,7 +47,7 @@ import {
 type Draw = (g: Stage, b: Clock) => void;
 
 // ---------------------------------------------------------------------------
-// Local Cinema v3 Geometric Helpers (100% PALETTE compliant, zero glass cards)
+// Local Cinema v4 Geometric Helpers (100% PALETTE / PAPER_INK compliant)
 // ---------------------------------------------------------------------------
 
 function drawEllipse(
@@ -172,7 +175,7 @@ function drawIndustryGlyph(
     for (const yB of ys1) drawGlowDot(g, xs[1], yB, 3.6, P.lightCyan, {a, glow: 6});
     for (const yC of ys2) drawGlowDot(g, xs[2], yC, 3.6, P.gold, {a, glow: 6});
   } else if (id === 'med') {
-    // Live pulsing green ECG waveform
+    // Live scrolling green ECG waveform
     const pts: Point[] = [];
     const phase = (frame * 0.012) % 1;
     for (let i = 0; i <= 32; i++) {
@@ -184,7 +187,7 @@ function drawIndustryGlyph(
     g.path(pts, color, 2.4, a, false, false, 8);
     drawGlowDot(g, pts[pts.length - 1][0], pts[pts.length - 1][1], 3.4, P.white, {a, glow: 8});
   } else if (id === 'auto') {
-    // Sleek perspective lane curves + golden lidar sweep arc
+    // Sleek perspective lane curves + golden lidar arc
     g.bezier([cx - 24, cy + 20], [cx - 10, cy + 2], [cx - 6, cy - 10], [cx - 3, cy - 20], color, {
       st: 2.2,
       a,
@@ -195,7 +198,7 @@ function drawIndustryGlyph(
       a,
       glow: 6,
     });
-    const sweep = 0.65 + 0.35 * Math.sin(frame * 0.06);
+    const sweep = 0.65 + 0.35 * Math.sin(frame * 0.05);
     drawArcPath(g, cx, cy + 16, 26, -Math.PI * 0.78, -Math.PI * 0.22, P.gold, {
       st: 2.0,
       a: a * sweep,
@@ -204,7 +207,7 @@ function drawIndustryGlyph(
     drawGlowDot(g, cx, cy + 14, 4.2, P.gold, {a, glow: 8});
   } else if (id === 'mfg') {
     // Rotating vector precision gear
-    drawGear(g, cx, cy, 22, 16, 8, frame * 0.018, color, a, 8);
+    drawGear(g, cx, cy, 22, 16, 8, frame * 0.016, color, a, 8);
   } else if (id === 'logi') {
     // Connected routing graph with traveling gold packet dot
     const nodes: Point[] = [
@@ -224,13 +227,13 @@ function drawIndustryGlyph(
       g.line([nodes[i][0], nodes[i][1], nodes[j][0], nodes[j][1]], color, 1.6, a * 0.65);
     }
     for (const [nx, ny] of nodes) drawGlowDot(g, nx, ny, 3.8, color, {a, glow: 6});
-    const p = (frame * 0.018) % 1;
+    const p = (frame * 0.016) % 1;
     const px = mix(nodes[0][0], nodes[1][0], p);
     const py = mix(nodes[0][1], nodes[1][1], p);
     drawGlowDot(g, px, py, 3.6, P.gold, {a, glow: 8});
   } else {
-    // History & Law: twin harmonic corpus curve + crisp balance scale beam
-    const tilt = Math.sin(frame * 0.03) * 0.14;
+    // History & Law: balanced scale beam
+    const tilt = Math.sin(frame * 0.024) * 0.12;
     const dx = Math.cos(tilt) * 24;
     const dy = Math.sin(tilt) * 24;
     g.line([cx, cy - 18, cx, cy + 18], color, 2.0, a * 0.85);
@@ -266,8 +269,7 @@ function drawMiniCheckersEmblem(
     }
   }
   g.rect([x0, y0, size, size], P.cyan, 2.0, a * 0.9, true, false, glow);
-  // Subtle smoothly gliding checkers discs
-  const hop = 0.5 + 0.5 * Math.sin(frame * 0.045);
+  const hop = 0.5 + 0.5 * Math.sin(frame * 0.04);
   const discR = step * 0.30;
   drawGlowDot(g, x0 + 1.5 * step, y0 + 0.5 * step, discR, P.white, {a, glow: 6, coreRatio: 0});
   drawGlowDot(g, x0 + 3.5 * step, y0 + 0.5 * step, discR, P.white, {a, glow: 6, coreRatio: 0});
@@ -284,18 +286,16 @@ function drawMiniCheckersEmblem(
 }
 
 // ===========================================================================
-// s01 · ai_new_electricity (1666f)
+// s01 · ai_new_electricity (2935f)
 // ===========================================================================
 function aiNewElectricity(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.55);
   const tCs = on(b, 'cs229', 40);
   const tElec = on(b, 'elecQuote', 44);
   const t100 = on(b, 'hundredYr', 52);
-  const tToday = on(b, 'today', 60);
-  const tMl = on(b, 'mlAi', 42);
+  const tToday = on(b, 'today', 64);
+  const tMl = on(b, 'mlAi', 44);
 
-  // Core transformation node coordinates (center-left balanced with 6 right-hand branches)
   const coreX = 815;
   const coreY = 444;
   const leftStartX = 112;
@@ -316,11 +316,12 @@ function aiNewElectricity(g: Stage, b: Clock) {
       glow: 6,
       main: true,
     });
-    safeText(g, '100 yr · 电力变革', 465, 305, 22, 'anchor', {
+    safeText(g, '100 yr', 465, 305, 24, 'number', {
       color: P.gold,
-      a: t100 * 0.92,
+      a: t100 * 0.94,
+      weight: 700,
     });
-    safeText(g, '1920s', 228, 412, 20, 'number', {color: P.gloss, a: t100 * 0.78});
+    safeText(g, '1920s', 194, 386, 20, 'number', {color: P.gloss, a: t100 * 0.8});
   }
 
   // Twin graceful golden harmonic current filaments entering the transformer core
@@ -332,18 +333,17 @@ function aiNewElectricity(g: Stage, b: Clock) {
     const sx = mix(leftStartX, xEnd, u);
     const env = Math.sin(u * Math.PI);
     const amp = 46 * env * mix(1, 0.72, tToday);
-    const sy = coreY + Math.sin(u * Math.PI * 5.2 - b.frame * 0.11) * amp;
+    const sy = coreY + Math.sin(u * Math.PI * 5.2 - b.frame * 0.1) * amp;
     wavePts.push([sx, sy]);
   }
   g.path(wavePts, P.gold, 3.6, intro * mix(0.95, 0.78, tToday), true, false, 14);
 
-  // Secondary warm orange harmonic counter-wave
   const wavePts2: Point[] = [];
   for (let i = 0; i <= waveSteps; i++) {
     const u = i / waveSteps;
     const sx = mix(leftStartX, xEnd, u);
     const env = Math.sin(u * Math.PI);
-    const sy = coreY + Math.sin(u * Math.PI * 5.2 - b.frame * 0.11 + Math.PI * 0.85) * 28 * env;
+    const sy = coreY + Math.sin(u * Math.PI * 5.2 - b.frame * 0.1 + Math.PI * 0.85) * 28 * env;
     wavePts2.push([sx, sy]);
   }
   g.path(wavePts2, P.orange, 2.0, intro * 0.58, false, false, 8);
@@ -357,39 +357,39 @@ function aiNewElectricity(g: Stage, b: Clock) {
     main: true,
   });
   for (let k = 0; k < 5; k++) {
-    const u = ((b.frame * 0.011 + k / 5) % 1) * trunkProgress;
+    const u = ((b.frame * 0.01 + k / 5) % 1) * trunkProgress;
     const sx = mix(leftStartX, coreX - 48, u);
-    const sy = coreY + Math.sin(u * Math.PI * 5.2 - b.frame * 0.11) * 44 * Math.sin(u * Math.PI);
+    const sy = coreY + Math.sin(u * Math.PI * 5.2 - b.frame * 0.1) * 44 * Math.sin(u * Math.PI);
     drawGlowDot(g, sx, sy, 4.8, P.gold, {a: intro * Math.sin(u * Math.PI) * 0.95, glow: 12});
   }
 
-  // --- Center Core Transformer Node (smooth gold -> cyan induction crossfade) ---
-  const pulse = 1 + 0.07 * Math.sin(b.frame * 0.07);
+  // --- Center Core Transformer Node (smooth gold -> cyan induction crossfade, zero idle jitter) ---
+  const coreBloom = mix(0.92, 1.0, Math.max(intro, tToday));
   if (goldPhase > 0.01) {
-    drawRing(g, coreX, coreY, 48 * pulse, P.gold, {st: 2.8, a: intro * goldPhase * 0.9, glow: 14, main: true});
-    drawRing(g, coreX, coreY, 72 * pulse, P.orange, {st: 1.6, a: intro * goldPhase * 0.45, glow: 8});
+    drawRing(g, coreX, coreY, 48 * coreBloom, P.gold, {st: 2.8, a: intro * goldPhase * 0.92, glow: 14, main: true});
+    drawRing(g, coreX, coreY, 72 * coreBloom, P.orange, {st: 1.6, a: intro * goldPhase * 0.45, glow: 8});
     drawGlowDot(g, coreX, coreY, 15, P.gold, {a: intro * goldPhase, glow: 16, main: true});
   }
   if (cyanPhase > 0.01) {
-    drawRing(g, coreX, coreY, 48 * pulse, P.cyan, {st: 3.0, a: intro * cyanPhase * 0.95, glow: 16, main: true});
-    drawRing(g, coreX, coreY, 74 * pulse, P.lightCyan, {st: 1.6, a: intro * cyanPhase * 0.5, glow: 10});
+    drawRing(g, coreX, coreY, 48 * coreBloom, P.cyan, {st: 3.0, a: intro * cyanPhase * 0.96, glow: 16, main: true});
+    drawRing(g, coreX, coreY, 74 * coreBloom, P.lightCyan, {st: 1.6, a: intro * cyanPhase * 0.5, glow: 10});
     drawGlowDot(g, coreX, coreY, 15, P.cyan, {a: intro * cyanPhase, glow: 16, main: true});
   }
 
-  // Understated floating CS229 & ML identity above core (NO PPT header bar!)
+  // Sparse pure-English entity identity above core (ZERO PPT header bar, ZERO Chinese)
   if (tCs > 0.005) {
-    const csA = tCs * mix(1, 0.72, tMl);
-    g.text('CS229', coreX, coreY - 122, 34, 'anchor', {
+    const csA = tCs * mix(1, 0.78, tMl);
+    g.text('CS229', coreX, coreY - 122, 36, 'anchor', {
       color: P.lightCyan,
       a: csA,
       weight: 700,
     });
   }
   if (tMl > 0.005) {
-    bilingualAnchor(g, 'Machine Learning', '机器学习', coreX, 152, tMl * 0.94, {
-      size: 24,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    safeText(g, 'Machine Learning', coreX, 260, 25, 'anchor', {
+      color: P.cyan,
+      a: tMl * 0.95,
+      weight: 700,
     });
   }
 
@@ -403,7 +403,7 @@ function aiNewElectricity(g: Stage, b: Clock) {
     purple: P.purple,
   };
   const glyphX = 1455;
-  const labelX = 1522;
+  const labelX = 1526;
 
   INDUSTRY_BRANCHES.forEach((br, idx) => {
     const col = accentMap[br.accent];
@@ -418,9 +418,8 @@ function aiNewElectricity(g: Stage, b: Clock) {
     const c2: Point = [glyphX - 240, br.y];
     const p1: Point = [glyphX - 54, br.y];
 
-    // Dual-layer smooth crossfade: 100-yr golden electrical grid arcs -> modern cyan/green AI arcs!
     const elecBranchA = elecFan * goldPhase * 0.58;
-    const aiBranchA = Math.max(aiFan * 0.52, spot) * cyanPhase;
+    const aiBranchA = Math.max(aiFan * 0.48, spot) * cyanPhase;
     if (elecBranchA > 0.005) {
       g.bezier(p0, c1, c2, p1, P.gold, {
         st: 2.2,
@@ -432,7 +431,7 @@ function aiNewElectricity(g: Stage, b: Clock) {
     }
     if (aiBranchA > 0.005) {
       g.bezier(p0, c1, c2, p1, col, {
-        st: mix(2.2, 3.3, spot),
+        st: mix(2.2, 3.4, spot),
         a: aiBranchA * 0.94,
         t: Math.max(elecFan, aiFan, spot),
         glow: mix(6, 14, spot),
@@ -440,10 +439,9 @@ function aiNewElectricity(g: Stage, b: Clock) {
       });
     }
 
-    // Traveling light pulse along each active conduit (gold in 1920s phase -> white/cyan in AI phase)
     const pulseA = Math.max(elecBranchA, aiBranchA);
     if (pulseA > 0.15) {
-      const tp = ((b.frame * 0.013 + idx * 0.17) % 1) * branchT;
+      const tp = ((b.frame * 0.012 + idx * 0.17) % 1) * branchT;
       const u = 1 - tp;
       const px = u ** 3 * p0[0] + 3 * u ** 2 * tp * c1[0] + 3 * u * tp ** 2 * c2[0] + tp ** 3 * p1[0];
       const py = u ** 3 * p0[1] + 3 * u ** 2 * tp * c1[1] + 3 * u * tp ** 2 * c2[1] + tp ** 3 * p1[1];
@@ -455,7 +453,6 @@ function aiNewElectricity(g: Stage, b: Clock) {
       }
     }
 
-    // Bespoke minimalist geometric symbol (ZERO boxes, smooth dual-layer color crossfade!)
     if (elecBranchA > 0.01) {
       drawIndustryGlyph(g, br.id, glyphX, br.y, b.frame + idx * 23, P.gold, elecBranchA * 0.68);
     }
@@ -463,38 +460,31 @@ function aiNewElectricity(g: Stage, b: Clock) {
       drawIndustryGlyph(g, br.id, glyphX, br.y, b.frame + idx * 23, col, aiBranchA);
     }
 
-    // Crisp right-aligned bilingual industry label with guaranteed right safety margin
-    const lblA = Math.max(aiFan * 0.55, spot) * cyanPhase;
+    // Crisp single 1-2 word English label centered next to glyph
+    const lblA = Math.max(aiFan * 0.52, spot) * cyanPhase;
     if (lblA > 0.005) {
-      safeText(g, br.en, labelX, br.y - 12, 22, 'anchor', {
-        color: P.white,
+      safeText(g, br.label, labelX, br.y, 24, 'anchor', {
+        color: spot > 0.5 ? P.white : col,
         a: lblA * mix(0.68, 0.98, spot),
         align: 'left',
         maxX: 1868,
         weight: spot > 0.5 ? 700 : 400,
       });
-      safeText(g, br.zh, labelX, br.y + 16, 20, 'gloss', {
-        color: col,
-        a: lblA * mix(0.6, 0.94, spot),
-        align: 'left',
-        maxX: 1868,
-      });
     }
   });
 
-  // Lower-left floating anchor (clean balance under electrical trunk, strictly y <= 795)
+  // Clean floating gold focal phrase below the AC trunk (pure English, y = 746 << 890)
   if (tElec > 0.005) {
-    bilingualAnchor(g, 'AI = New Electricity', '人工智能是新时代电力', 465, 768, tElec, {
-      size: 27,
-      enColor: P.gold,
-      zhColor: P.white,
+    safeText(g, 'New Electricity', 465, 746, 30, 'anchor', {
+      color: P.gold,
+      a: tElec * 0.96,
       weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s02 · why_now_and_math_scope (1876f)
+// s02 · why_now_and_math_scope (2629f)
 // ===========================================================================
 const GROWTH_AX = createAxes2D({
   x0: 128,
@@ -506,7 +496,6 @@ const GROWTH_AX = createAxes2D({
 });
 
 function whyNowAndMathScope(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
   const tToday = on(b, 'today', 48);
   const tSix = on(b, 'sixMo', 42);
@@ -520,10 +509,9 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
   const wScope = on(b, 'ringDL', 48);
   const t229a = on(b, 'cs229a', 40);
   const t230 = on(b, 'cs230', 40);
-  const t229 = on(b, 'cs229Core', 52);
+  const t229 = on(b, 'cs229Core', 54);
 
-  // Subtle spotlight dimming of left chart once right Venn diagram takes focus
-  const leftDim = mix(1, 0.62, tAI * 0.75);
+  const leftDim = mix(1, 0.6, tAI * 0.78);
 
   // --- Left Zone: Dual-Stream Exponential Adoption Chart (-12m -> -6m -> Now) ---
   drawAxes2D(g, GROWTH_AX, {
@@ -534,12 +522,12 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
     gridAlpha: 0.14,
     main: true,
   });
-  safeText(g, 'Active ML Projects · 机器学习项目热潮', (GROWTH_AX.x0 + GROWTH_AX.x1) * 0.5, 168, 22, 'anchor', {
+  safeText(g, 'Adoption', GROWTH_AX.x0 + 18, GROWTH_AX.y1 - 32, 22, 'gloss', {
     color: P.lightCyan,
-    a: intro * leftDim * 0.92,
+    a: intro * leftDim * 0.9,
+    align: 'left',
   });
 
-  // Translucent area-under-curve gradient fill for Data & Algo streams
   const drawArea = (fn: (x: number) => number, tProg: number, c1: string, c2: string, alpha: number) => {
     if (tProg <= 0.02 || alpha <= 0.005) return;
     const pts: Point[] = [[GROWTH_AX.px(0), GROWTH_AX.y0]];
@@ -553,7 +541,7 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
     g.poly(pts, {fill: c1, fill2: c2, a: alpha, fillAlpha: 0.16, main: false});
   };
 
-  const dataProg = Math.max(tToday * 0.45, tData);
+  const dataProg = Math.max(intro * 0.25, tToday * 0.55, tData);
   drawArea(dataGrowthCurve, dataProg, P.cyan, P.blue, intro * leftDim);
   drawCurve2D(g, GROWTH_AX, dataGrowthCurve, {
     color: P.cyan,
@@ -575,10 +563,10 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
   });
 
   // Milestone comparison dots at -12m, -6m, Now
-  const marks: readonly [number, number, string][] = [
-    [0, tOne, '-12m'],
-    [6, tSix, '-6m'],
-    [12, tToday, 'Now'],
+  const marks: readonly [number, number][] = [
+    [0, tOne],
+    [6, tSix],
+    [12, tToday],
   ];
   for (const [tx, ta] of marks) {
     if (ta <= 0.01) continue;
@@ -588,28 +576,27 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
     drawGlowDot(g, sx, sy, 6.5, P.lightCyan, {a: ta * leftDim, glow: 10});
   }
 
-  // Clean curve labels inside left stage
+  // Ultra-sparse 1-word curve labels
   if (tData > 0.35) {
-    safeText(g, 'Data Scale · 海量数据', 525, 365, 20, 'gloss', {
+    safeText(g, 'Data', 525, 365, 22, 'anchor', {
       color: P.cyan,
       a: ease((tData - 0.35) / 0.5) * leftDim,
       align: 'right',
     });
   }
   if (tAlgo > 0.35) {
-    safeText(g, 'Algorithms · 算法工具', 775, 232, 20, 'gloss', {
+    safeText(g, 'Tools', 775, 232, 22, 'anchor', {
       color: P.gold,
       a: ease((tAlgo - 0.35) / 0.5) * leftDim,
       align: 'right',
     });
   }
 
-  // Historical 20-year internet wave echo below x-axis (y = 796 <= 868)
+  // Clean historical analogy marker below x-axis (y = 794 << 890)
   if (tNet20 > 0.005) {
-    bilingualAnchor(g, '20 yr · Internet Wave Analogy', '堪比 20 年前互联网浪潮', 472, 796, tNet20 * leftDim, {
-      size: 21,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, '20 yr · Internet Wave', 472, 794, 22, 'number', {
+      color: P.gold,
+      a: tNet20 * leftDim * 0.92,
     });
   }
 
@@ -617,19 +604,18 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
   const cx = 1385;
   const cy = 456;
 
-  // Unified single-call g.tex above the concentric ellipses (ZERO split calls!)
   if (wScope > 0.005) {
     g.tex(
       `\\textcolor{${P.blue}}{\\mathrm{AI}} \\;\\supset\\; \\textcolor{${P.cyan}}{\\mathrm{ML}} \\;\\supset\\; \\textcolor{${P.green}}{\\mathrm{DL}}`,
       cx,
       126,
-      44,
+      46,
       'formula',
       {a: clamp(wScope * 1.6), write: wScope, glow: 10},
     );
   }
 
-  // Outer Ellipse: Artificial Intelligence (AI)
+  // Outer Ellipse: Artificial Intelligence
   if (tAI > 0.005) {
     const sAI = mix(0.84, 1, tAI);
     drawEllipse(g, cx, cy, 378 * sAI, 248 * sAI, {
@@ -641,13 +627,13 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
       glow: 10,
       main: true,
     });
-    safeText(g, 'Artificial Intelligence · 人工智能', cx, cy - 196, 22, 'anchor', {
+    safeText(g, 'Artificial Intelligence', cx, cy - 196, 23, 'anchor', {
       color: P.lightCyan,
-      a: tAI * 0.94,
+      a: tAI * 0.95,
     });
   }
 
-  // Middle Ellipse: Machine Learning (ML)
+  // Middle Ellipse: Machine Learning
   if (tML > 0.005) {
     const sML = mix(0.82, 1, tML);
     drawEllipse(g, cx, cy + 20, 266 * sML, 174 * sML, {
@@ -659,14 +645,14 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
       glow: 12,
       main: true,
     });
-    safeText(g, 'Machine Learning · 机器学习', cx, cy - 102, 22, 'anchor', {
+    safeText(g, 'Machine Learning', cx, cy - 102, 24, 'anchor', {
       color: P.cyan,
       a: tML,
       weight: 700,
     });
   }
 
-  // Inner Ellipse: Deep Learning (DL)
+  // Inner Ellipse: Deep Learning
   if (tDL > 0.005) {
     const sDL = mix(0.80, 1, tDL);
     drawEllipse(g, cx + 22, cy + 54, 146 * sDL, 92 * sDL, {
@@ -678,11 +664,14 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
       glow: 12,
       main: true,
     });
-    safeText(g, 'Deep Learning', cx + 22, cy + 40, 22, 'anchor', {color: P.green, a: tDL, weight: 700});
-    safeText(g, '深度学习', cx + 22, cy + 72, 20, 'gloss', {color: P.white, a: tDL * 0.9});
+    safeText(g, 'Deep Learning', cx + 22, cy + 54, 24, 'anchor', {
+      color: P.green,
+      a: tDL,
+      weight: 700,
+    });
   }
 
-  // CS229a pointer (applied ML side, lower-left of ML ring)
+  // CS229a pointer (Applied ML)
   if (t229a > 0.005) {
     const ax = 1045;
     const ay = 724;
@@ -694,10 +683,10 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
       dashed: true,
     });
     safeText(g, 'CS229a', ax, ay, 24, 'anchor', {color: P.lightCyan, a: t229a, weight: 700});
-    safeText(g, '偏工程应用', ax, ay + 28, 20, 'gloss', {color: P.gloss, a: t229a * 0.88});
+    safeText(g, 'Applied', ax, ay + 28, 20, 'gloss', {color: P.gloss, a: t229a * 0.86});
   }
 
-  // CS230 pointer (Deep Learning inner ring, lower-right)
+  // CS230 pointer (Deep Learning)
   if (t230 > 0.005) {
     const bx = 1720;
     const by = 724;
@@ -709,16 +698,15 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
       dashed: true,
     });
     safeText(g, 'CS230', bx, by, 24, 'anchor', {color: P.green, a: t230, weight: 700});
-    safeText(g, '专注深度学习', bx, by + 28, 20, 'gloss', {color: P.gloss, a: t230 * 0.88});
+    safeText(g, 'Deep Learning', bx, by + 28, 20, 'gloss', {color: P.gloss, a: t230 * 0.86});
   }
 
-  // CS229 Golden Target Reticle locking onto the full Machine Learning mathematical core!
+  // CS229 Golden Target Reticle locking cleanly onto ML core (crisp one-way settle, 0 idle jitter!)
   if (t229 > 0.005) {
     const retRx = 278;
     const retRy = 186;
     const retCy = cy + 20;
-    const rot = Math.sin((b.frame - 1422) * 0.025) * 0.08;
-    // Four glowing golden corner reticle arcs around the ML ellipse
+    const rot = mix(-0.18, 0, t229);
     for (let q = 0; q < 4; q++) {
       const a0 = q * Math.PI * 0.5 + 0.18 + rot;
       const a1 = a0 + 0.34;
@@ -729,47 +717,44 @@ function whyNowAndMathScope(g: Stage, b: Clock) {
       }
       g.path(pts, P.gold, 4.0, t229 * 0.96, true, false, 14);
     }
-    // Crosshair ticks
     g.line([cx - retRx - 16, retCy, cx - retRx + 8, retCy], P.gold, 2.6, t229, false, false, false, 10);
     g.line([cx + retRx - 8, retCy, cx + retRx + 16, retCy], P.gold, 2.6, t229, false, false, false, 10);
 
-    bilingualAnchor(g, 'CS229 · Mathematical Core', '数学推导核心', cx, 796, t229, {
-      size: 25,
-      enColor: P.gold,
-      zhColor: P.white,
+    safeText(g, 'CS229 · Mathematical Core', cx, 794, 25, 'anchor', {
+      color: P.gold,
+      a: t229,
       weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s03 · three_math_pillars (1618f)
+// s03 · three_math_pillars (3482f)
 // ===========================================================================
 function threeMathPillars(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
-  const tCs = on(b, 'csBase', 44);
+  const tPillars = on(b, 'pillars', 48);
+  const tCs = on(b, 'csBase', 48);
   const wBigO = on(b, 'bigO', 48);
-  const tBst = on(b, 'bst', 38);
-  const tProb = on(b, 'probBase', 44);
-  const wExp = on(b, 'expVar', 48);
-  const tLa = on(b, 'laBase', 44);
-  const tMat = on(b, 'matVec', 64);
-  const wEig = on(b, 'eigen', 48);
-  const tEco = on(b, 'eco', 48);
-  const tMatl = on(b, 'matlab', 36);
-  const tPy = on(b, 'python', 44);
+  const tBst = on(b, 'bst', 40);
+  const tProb = on(b, 'probBase', 48);
+  const wExp = on(b, 'expVar', 52);
+  const tVar = on(b, 'focus', 48);
+  const tLa = on(b, 'laBase', 48);
+  const tMat = on(b, 'matVec', 68);
+  const wEig = on(b, 'eigen', 52);
+  const tEco = on(b, 'eco', 52);
+  const tMatl = on(b, 'matlab', 40);
+  const tPy = on(b, 'python', 56);
 
-  // Subtle convergence hub linking all three pillars downward to CS229 engine
   const hubX = 960;
   const hubY = 678;
 
   // --- Pillar 1 (Left · cx=355): CS Fundamentals (Glowing BST + O(n log n) curve) ---
-  const p1A = Math.max(intro * 0.35, tCs);
+  const p1A = Math.max(intro * 0.25, tPillars * 0.42, tCs);
   const c1x = 355;
   const c1y = 260;
   if (p1A > 0.005) {
-    // Glowing 7-node Binary Search Tree
     const nodes: Point[] = [
       [c1x, c1y - 72],
       [c1x - 86, c1y + 8],
@@ -790,8 +775,7 @@ function threeMathPillars(g: Stage, b: Clock) {
     for (const [u, v] of edges) {
       g.line([nodes[u][0], nodes[u][1], nodes[v][0], nodes[v][1]], P.blue, 2.4, p1A * 0.78, false, true, false, 6);
     }
-    // Smooth traversal glow pulse gliding down root -> right -> left leaf
-    const trav = (b.frame * 0.015) % 1;
+    const trav = (b.frame * 0.014) % 1;
     const leg = trav < 0.5 ? trav * 2 : (trav - 0.5) * 2;
     const fromN = trav < 0.5 ? nodes[0] : nodes[2];
     const toN = trav < 0.5 ? nodes[2] : nodes[5];
@@ -806,7 +790,7 @@ function threeMathPillars(g: Stage, b: Clock) {
       drawGlowDot(g, nx, ny, 4.2, P.lightCyan, {a: p1A * 0.9, glow: 6});
     });
 
-    // Subtle miniature complexity growth curves beside/below tree (y=390..465)
+    // Complexity growth curves
     const cx0 = c1x - 120;
     const cx1 = c1x + 120;
     const cy0 = 468;
@@ -824,35 +808,35 @@ function threeMathPillars(g: Stage, b: Clock) {
     g.path(nlogPts, P.cyan, 3.0, p1A * 0.95, false, false, 10);
 
     if (wBigO > 0.005) {
-      g.tex(`\\textcolor{${P.cyan}}{\\mathcal{O}(n \\log n)}`, c1x, 526, 36, 'formula', {
+      g.tex(`\\textcolor{${P.cyan}}{\\mathcal{O}(n \\log n)}`, c1x, 526, 38, 'formula', {
         a: clamp(wBigO * 1.6),
         write: wBigO,
         glow: 8,
       });
     }
-    bilingualAnchor(g, 'CS Fundamentals', '计算机基础', c1x, 586, p1A * 0.94, {
-      size: 22,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    safeText(g, 'CS Fundamentals', c1x, 586, 23, 'anchor', {
+      color: P.cyan,
+      a: p1A * 0.95,
+      weight: 700,
     });
   }
 
-  // --- Pillar 2 (Center-Top · cx=960): Probability & Statistics (Gaussian Bell Curve) ---
-  const p2A = Math.max(intro * 0.28, tProb);
+  // --- Pillar 2 (Center-Top · cx=960): Probability (Gaussian Bell Curve, smooth one-way spread) ---
+  const p2A = Math.max(intro * 0.2, tPillars * 0.38, tProb);
   const c2x = 960;
   const gBaseY = 408;
   const gSpanX = 215;
   const gHeight = 195;
   if (p2A > 0.005) {
-    // Baseline & translucent gradient bell fill
     g.line([c2x - gSpanX - 18, gBaseY, c2x + gSpanX + 18, gBaseY], P.axis, 2.0, p2A * 0.8, true, true);
-    const sigmaBreath = 1 + 0.06 * Math.sin(b.frame * 0.035);
+    // Clean deterministic variance spread (no endless jitter wobble)
+    const sigmaVal = mix(0.84, 1.06, tVar);
     const bellPts: Point[] = [];
     const fillPts: Point[] = [[c2x - gSpanX, gBaseY]];
-    for (let i = 0; i <= 60; i++) {
-      const u = mix(-3.1, 3.1, i / 60);
+    for (let i = 0; i <= 64; i++) {
+      const u = mix(-3.1, 3.1, i / 64);
       const sx = c2x + (u / 3.1) * gSpanX;
-      const sy = gBaseY - gaussianPdf(u, 0, sigmaBreath) * gHeight;
+      const sy = gBaseY - gaussianPdf(u, 0, sigmaVal) * gHeight;
       bellPts.push([sx, sy]);
       fillPts.push([sx, sy]);
     }
@@ -862,10 +846,10 @@ function threeMathPillars(g: Stage, b: Clock) {
 
     // Mean vertical dashed line & Variance +/- sigma double-headed arrow
     g.line([c2x, gBaseY, c2x, gBaseY - gHeight - 14], P.white, 1.8, p2A * 0.72, false, false, true);
-    const sigPx = (sigmaBreath / 3.1) * gSpanX;
+    const sigPx = (sigmaVal / 3.1) * gSpanX;
     const varY = gBaseY - gHeight * 0.606;
-    g.line([c2x - sigPx, varY, c2x + sigPx, varY], P.orange, 2.6, p2A * 0.92, true, false, false, 8);
-    g.line([c2x + sigPx, varY, c2x - sigPx, varY], P.orange, 2.6, p2A * 0.92, true, false, false, 8);
+    g.line([c2x - sigPx, varY, c2x + sigPx, varY], P.orange, 2.6, p2A * mix(0.6, 0.96, tVar), true, false, false, 8);
+    g.line([c2x + sigPx, varY, c2x - sigPx, varY], P.orange, 2.6, p2A * mix(0.6, 0.96, tVar), true, false, false, 8);
     drawGlowDot(g, c2x, gBaseY - gHeight, 5.2, P.gold, {a: p2A, glow: 10});
 
     if (wExp > 0.005) {
@@ -873,25 +857,27 @@ function threeMathPillars(g: Stage, b: Clock) {
         `\\textcolor{${P.gold}}{\\mathbb{E}[X]},\\;\\textcolor{${P.orange}}{\\mathrm{Var}(X)}`,
         c2x,
         472,
-        36,
+        38,
         'formula',
         {a: clamp(wExp * 1.6), write: wExp, glow: 8},
       );
     }
-    bilingualAnchor(g, 'Probability', '概率统计', c2x, 532, p2A * 0.94, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Probability', c2x, 532, 23, 'anchor', {
+      color: P.gold,
+      a: p2A * 0.95,
+      weight: 700,
     });
   }
 
   // --- Pillar 3 (Right · cx=1565): Linear Algebra (3D Basis Transform & Eigenvector) ---
-  const p3A = Math.max(intro * 0.28, tLa);
+  const p3A = Math.max(intro * 0.2, tPillars * 0.38, tLa);
   const c3x = 1565;
   const c3y = 335;
   if (p3A > 0.005) {
+    const laStart = cueFrame(b, 'laBase');
+    const orbitT = ease(clamp((b.frame - laStart) / 620));
     const cam = makeCam3D({
-      yaw: -0.62 + Math.sin(b.frame * 0.015) * 0.16,
+      yaw: mix(-0.76, -0.44, orbitT),
       pitch: 0.42,
       dist: 4.8,
       cx: c3x,
@@ -899,7 +885,6 @@ function threeMathPillars(g: Stage, b: Clock) {
       scale: 520,
       target: [0, 0, 0.25],
     });
-    // Base grid & 3D axes
     drawGrid3D(g, cam, {
       xRange: [-1.1, 1.1],
       yRange: [-1.1, 1.1],
@@ -923,8 +908,8 @@ function threeMathPillars(g: Stage, b: Clock) {
       main: true,
     });
 
-    // Smoothly animating linear transformation of basis vectors (e1, e2) vs invariant eigenvector v!
-    const shear = tMat * (0.42 + 0.16 * Math.sin((b.frame - 954) * 0.04));
+    // Smooth one-way linear transformation of basis vectors (e1, e2) vs invariant eigenvector v
+    const shear = tMat * 0.54;
     const orig = cam.project([0, 0, 0]);
     const e1 = cam.project([1.05 + 0.22 * shear, 0.35 * shear, 0.18 * shear]);
     const e2 = cam.project([-0.32 * shear, 1.05 + 0.18 * shear, 0.28 * shear]);
@@ -938,7 +923,6 @@ function threeMathPillars(g: Stage, b: Clock) {
     if (orig.visible && e2.visible) {
       g.line([orig.x, orig.y, e2.x, e2.y], P.purple, 3.0, p3A * 0.9, true, true, false, 8);
     }
-    // Invariant eigenvector ray (dashed guide + luminous gold stretched vector Av = lambda v!)
     if (orig.visible && eigTip.visible) {
       g.line([orig.x, orig.y, eigTip.x, eigTip.y], P.gold, 4.0, p3A, true, true, false, 14);
       if (eigBase.visible) {
@@ -952,20 +936,20 @@ function threeMathPillars(g: Stage, b: Clock) {
         `\\textcolor{${P.green}}{A}\\textcolor{${P.lightCyan}}{v} = \\textcolor{${P.gold}}{\\lambda}\\textcolor{${P.lightCyan}}{v}`,
         c3x,
         526,
-        36,
+        38,
         'formula',
         {a: clamp(wEig * 1.6), write: wEig, glow: 10},
       );
     }
-    bilingualAnchor(g, 'Linear Algebra', '线性代数', c3x, 586, p3A * 0.94, {
-      size: 22,
-      enColor: P.green,
-      zhColor: P.gloss,
+    safeText(g, 'Linear Algebra', c3x, 586, 23, 'anchor', {
+      color: P.green,
+      a: p3A * 0.95,
+      weight: 700,
     });
   }
 
   // --- Converging Pillar Conduits -> Central CS229 Core Node ---
-  const convA = Math.max(tCs * 0.4, tProb * 0.6, tLa * 0.9);
+  const convA = Math.max(tCs * 0.45, tProb * 0.65, tLa * 0.9);
   if (convA > 0.01) {
     g.bezier([c1x, 616], [c1x + 80, 678], [hubX - 180, hubY], [hubX - 42, hubY], P.cyan, {
       st: 2.2,
@@ -995,7 +979,7 @@ function threeMathPillars(g: Stage, b: Clock) {
     const xL = 560;
     const xR = 1360;
     const matA = Math.max(tEco * 0.72, tMatl) * mix(1, 0.52, tPy);
-    const pyA = Math.max(tEco * 0.45, tPy);
+    const pyA = Math.max(tEco * 0.42, tPy);
 
     safeText(g, 'MATLAB / Octave', xL, ry, 25, 'anchor', {
       color: P.gloss,
@@ -1003,10 +987,9 @@ function threeMathPillars(g: Stage, b: Clock) {
       align: 'right',
     });
 
-    // Sleek glowing transition bar & arrow sweeping cleanly from MATLAB/Octave -> Python · NumPy
     const barX0 = xL + 42;
     const barW = xR - xL - 84;
-    const flowT = Math.max(tEco * 0.45, onAt(b, 1482, 92));
+    const flowT = clamp(0.28 * tEco + 0.24 * tMatl + 0.48 * tPy);
     g.gradRect([barX0, ry - 4, barW * flowT, 8], P.axis, P.cyan, {
       dir: 'x',
       line: P.lightCyan,
@@ -1027,26 +1010,24 @@ function threeMathPillars(g: Stage, b: Clock) {
 }
 
 // ===========================================================================
-// s04 · meaningful_superpowers (1910f)
+// s04 · meaningful_superpowers (2737f)
 // ===========================================================================
 function meaningfulSuperpowers(g: Stage, b: Clock) {
-  const push = ease(b.frame / 420) * 0.014;
-  breatheCam(g, b, {scale: 1 + push, ampScale: 0.004, ampY: 1.6});
   const intro = b.intro(0.5);
   const tHype = on(b, 'hype', 46);
   const tMean = on(b, 'meaning', 56);
-  const tEth = on(b, 'ethics', 46);
+  const tEth = on(b, 'ethics', 48);
   const tHeal = on(b, 'health', 58);
   const tTut = on(b, 'tutor', 58);
   const tCalm = on(b, 'calm', 70);
   const tDef = on(b, 'defPrep', 56);
 
-  // Subtle ambient noise particles early (media hype) that smoothly fade as principled core emerges
+  // Subtle ambient noise particles early (media hype) that smoothly dissolve as principled core emerges
   const noiseFade = intro * (1 - tMean * 0.85) * (1 - tCalm);
   if (noiseFade > 0.01) {
     for (let k = 0; k < 24; k++) {
-      const ang = k * 2.39996 + b.frame * 0.006;
-      const rad = 160 + (k % 6) * 95 + Math.sin(b.frame * 0.03 + k) * 18;
+      const ang = k * 2.39996 + b.frame * 0.005;
+      const rad = 160 + (k % 6) * 95 + Math.sin(b.frame * 0.025 + k) * 16;
       const sx = 960 + Math.cos(ang) * rad * 1.45;
       const sy = 445 + Math.sin(ang) * rad * 0.62;
       if (sy > 855 || sy < 70) continue;
@@ -1054,24 +1035,23 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
     }
   }
 
-  // Softening factor during quiet convergence to scientific definition
   const soft = mix(1, 0.24, tCalm);
 
-  // --- Center Top: Radiant Cyan-Gold Principled Core Ring ---
+  // --- Center Top: Radiant Cyan-Gold Principled Core Ring (rock-solid, 0 idle jitter) ---
   const coreX = 960;
   const coreY = 236;
-  const pulse = 1 + 0.05 * Math.sin(b.frame * 0.055);
+  const coreScale = mix(0.88, 1.0, Math.max(tMean, tEth));
   const coreA = intro * mix(0.55, 1, tMean) * mix(1, 0.55, tCalm);
-  drawRing(g, coreX, coreY, 56 * pulse, P.cyan, {st: 3.0, a: coreA, glow: 14, main: true});
-  drawRing(g, coreX, coreY, 78 * pulse, P.gold, {st: 2.0, a: coreA * mix(0.4, 0.9, tEth), glow: 12, main: true});
+  drawRing(g, coreX, coreY, 56 * coreScale, P.cyan, {st: 3.0, a: coreA, glow: 14, main: true});
+  drawRing(g, coreX, coreY, 78 * coreScale, P.gold, {st: 2.0, a: coreA * mix(0.4, 0.9, tEth), glow: 12, main: true});
   drawGlowDot(g, coreX, coreY, 13, P.gold, {a: coreA, glow: 16});
 
   if (tEth > 0.005 || tMean > 0.25) {
     const ethA = Math.max(ease((tMean - 0.25) / 0.5) * 0.72, tEth) * soft;
-    bilingualAnchor(g, 'Principled Impact', '伦理与原则', coreX, 118, ethA, {
-      size: 25,
-      enColor: P.gold,
-      zhColor: P.white,
+    safeText(g, 'Principled Impact', coreX, 118, 26, 'anchor', {
+      color: P.gold,
+      a: ethA,
+      weight: 700,
     });
   }
 
@@ -1079,7 +1059,6 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
   const leftStream = Math.max(tMean * 0.45, tHeal);
   if (leftStream > 0.01) {
     const la = leftStream * soft;
-    // Exact zoomRibbon signature: [xLeft, xRight, y] -> [XLeft, XRight, y1]
     g.zoomRibbon([coreX - 48, coreX - 10, coreY + 54], [250, 610, 442], P.green, {
       fill2: P.cyan,
       line: P.green,
@@ -1091,14 +1070,13 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
       main: true,
     });
 
-    // Live scrolling green ECG cardiac monitor waveform (ZERO glass card!)
     const ecgX0 = 195;
     const ecgX1 = 680;
     const ecgY = 556;
     g.line([ecgX0, ecgY, ecgX1, ecgY], P.axis, 1.4, la * 0.45, false, true, true);
     const ecgPts: Point[] = [];
     const ecgSteps = 84;
-    const phase = (b.frame * 0.0085) % 1;
+    const phase = (b.frame * 0.008) % 1;
     for (let i = 0; i <= ecgSteps; i++) {
       const u = i / ecgSteps;
       const sx = mix(ecgX0, ecgX1, u);
@@ -1106,14 +1084,16 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
       ecgPts.push([sx, sy]);
     }
     g.path(ecgPts, P.green, 3.4, la, true, false, 14);
-    const leadIdx = Math.floor(((b.frame * 0.012) % 1) * ecgSteps);
-    const leadPt = ecgPts[Math.min(ecgSteps, Math.max(0, leadIdx))];
-    drawGlowDot(g, leadPt[0], leadPt[1], 6.0, P.white, {a: la, glow: 12});
+    // Pure floating-point traveling lead dot (zero Math.floor snap!)
+    const leadU = (b.frame * 0.011) % 1;
+    const leadX = mix(ecgX0, ecgX1, leadU);
+    const leadY = ecgY - ecgWave(leadU * 2.0 - phase) * 92;
+    drawGlowDot(g, leadX, leadY, 6.0, P.white, {a: la, glow: 12});
 
-    bilingualAnchor(g, 'Healthcare', '改善医疗体系', 438, 668, la * 0.95, {
-      size: 23,
-      enColor: P.green,
-      zhColor: P.gloss,
+    safeText(g, 'Healthcare', 438, 668, 25, 'anchor', {
+      color: P.green,
+      a: la * 0.96,
+      weight: 700,
     });
   }
 
@@ -1132,7 +1112,6 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
       main: true,
     });
 
-    // Organic glowing knowledge tree blooming upward from root (1490, 622)
     const tx = 1490;
     const root: Point = [tx, 622];
     const lvl1: Point[] = [
@@ -1168,14 +1147,14 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
     for (const p of lvl1) drawGlowDot(g, p[0], p[1], 6.4 * g1, P.gold, {a: ra, glow: 10});
     drawGlowDot(g, root[0], root[1], 8.0, P.white, {a: ra, glow: 12, main: true});
 
-    bilingualAnchor(g, 'Personalized Tutor', '个性化辅导', tx, 668, ra * 0.95, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Personalized Tutor', tx, 668, 25, 'anchor', {
+      color: P.gold,
+      a: ra * 0.96,
+      weight: 700,
     });
   }
 
-  // --- Quiet Convergence into Clean Scientific Definition Horizon Ruler (y = 768) ---
+  // --- Quiet Convergence into Clean Scientific Definition Horizon Ruler (y = 762) ---
   if (tCalm > 0.01) {
     const convY = 762;
     const span = 410 * tCalm;
@@ -1191,7 +1170,6 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
       t: tCalm,
       glow: 8,
     });
-    // Crisp glowing white calibration ruler bar
     g.line([960 - span, convY, 960 + span, convY], P.white, 2.4, tCalm * 0.92, false, true, false, 10);
     for (let k = -4; k <= 4; k++) {
       const tx = 960 + (k / 4) * span;
@@ -1199,10 +1177,9 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
       g.line([tx, convY - th, tx, convY + th], P.white, 1.8, tCalm * 0.75);
     }
     if (tDef > 0.005) {
-      bilingualAnchor(g, 'Scientific Definition', '机器学习的科学定义', 960, 818, tDef, {
-        size: 26,
-        enColor: P.white,
-        zhColor: P.gold,
+      safeText(g, 'Scientific Definition', 960, 818, 28, 'anchor', {
+        color: P.gold,
+        a: tDef,
         weight: 700,
       });
     }
@@ -1210,20 +1187,21 @@ function meaningfulSuperpowers(g: Stage, b: Clock) {
 }
 
 // ===========================================================================
-// s05 · arthur_samuel_checkers (1838f) — ACT 1 3D CINEMA v3 SHOWPIECE!
+// s05 · arthur_samuel_checkers (2756f) — ACT 1 3D CINEMA v4 SHOWPIECE!
 // ===========================================================================
 function arthurSamuelCheckers(g: Stage, b: Clock) {
   const intro = b.intro(0.5);
   const tSam = on(b, 'samuel', 42);
-  const tExp = on(b, 'explicit', 44);
   const tChk = on(b, 'checkers', 52);
+  const tExp = on(b, 'explicit', 44);
   const tSelf = on(b, 'selfPlay', 78);
   const tWin = on(b, 'winVal', 72);
   const tLose = on(b, 'loseVal', 48);
   const tSurp = on(b, 'surpass', 64);
 
-  // Smooth orbital 3D camera gliding around the Checkers board & floating value surface!
-  const yaw = -0.66 + (b.frame / 1838) * 0.46;
+  // Smooth ease-out orbital 3D camera settling gracefully before final stableFrame=2680!
+  const yawT = ease(clamp(b.frame / 2520));
+  const yaw = mix(-0.70, -0.22, yawT);
   const pitch = mix(0.48, 0.36, tSelf);
   const cam = makeCam3D({
     yaw,
@@ -1241,7 +1219,6 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
   const half = 1.56;
   const tileStep = (half * 2) / 8;
 
-  // Painter-sort the 64 board tiles back-to-front so perspective looks crisp
   type TileQuad = {pts: Point[]; depth: number; dark: boolean};
   const tiles: TileQuad[] = [];
   for (let r = 0; r < 8; r++) {
@@ -1280,7 +1257,6 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
     });
   }
 
-  // Crisp glowing outer board border + 3D evaluation Z-axis
   drawGrid3D(g, cam, {
     xRange: [-half, half],
     yRange: [-half, half],
@@ -1309,7 +1285,7 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
   }
 
   // --- 2. 12 Luminous 3D Checkers Pieces with Smooth Floating-Point Self-Play Arcs ---
-  const playSpeed = mix(0.014, 0.048, tSelf);
+  const playSpeed = mix(0.014, 0.042, tSelf);
   const hopWave = 0.5 - 0.5 * Math.cos(b.frame * playSpeed);
   const pieceDepths = CHECKERS_PIECES.map((pc, idx) => {
     let u = -half + (pc.col + 0.5) * tileStep;
@@ -1345,10 +1321,9 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
   }
 
   // --- 3. Translucent 3D Self-Play Value Surface V(s) hovering above the Checkers Board ---
-  const surfLift = Math.max(tSelf * 0.45, tWin);
+  const surfLift = Math.max(tSelf * 0.52, tWin);
   if (surfLift > 0.02) {
     const surfaces: Surface3DSpec[] = [
-      // Emerald winning ridges (upper topography V >= 0.70)
       {
         fn: (u, v): Vec3 => [u, v, 0.24 + surfLift * checkersValueSurface(u, v)],
         uRange: [-1.42, 1.42],
@@ -1372,7 +1347,6 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
           main: true,
         },
       },
-      // Coral losing valleys (lower basin V < 0.72, highlighted on loseVal!)
       {
         fn: (u, v): Vec3 => [u, v, 0.24 + surfLift * checkersValueSurface(u, v)],
         uRange: [-1.42, 1.42],
@@ -1399,10 +1373,8 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
     ];
     drawSurfaces3D(g, cam, surfaces);
 
-    // Golden Optimal Self-Play Policy Ridge Curve ascending to the emerald victory peak!
-    const fullPath = checkersPolicyPath(44, surfLift);
-    const drawnCount = Math.max(2, Math.floor(fullPath.length * ease(surfLift)));
-    const activePath = fullPath.slice(0, drawnCount);
+    // Pure floating-point optimal self-play policy ridge curve (zero discrete vertex snapping!)
+    const activePath = checkersPolicyPath(ease(surfLift), 48, surfLift);
     drawCurve3D(g, cam, activePath, P.gold, {st: 3.6, a: surfLift * 0.96, glow: 14, main: true});
     const tip3 = activePath[activePath.length - 1];
     const tip2 = cam.project(tip3);
@@ -1410,19 +1382,18 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
       drawGlowDot(g, tip2.x, tip2.y, 7.2, P.gold, {a: surfLift, glow: 14});
     }
 
-    // Crisp 3D surface callouts (zero overlap, clamped safely)
     const peak2 = cam.project([0.56, 0.42, 0.24 + surfLift * checkersValueSurface(0.56, 0.42) + 0.16]);
     if (peak2.visible && peak2.y > 72 && peak2.y < 840) {
-      safeText(g, '高胜率脊线 · Win Peak', peak2.x + 18, peak2.y - 16, 20, 'gloss', {
+      safeText(g, 'Win Peak', peak2.x + 18, peak2.y - 16, 22, 'anchor', {
         color: P.green,
-        a: tWin * 0.95,
+        a: tWin * 0.96,
         align: 'left',
+        weight: 700,
       });
     }
     const valley2 = cam.project([-0.68, -0.48, 0.24 + surfLift * checkersValueSurface(-0.68, -0.48) - 0.04]);
     if (tLose > 0.1 && valley2.visible && valley2.y > 72 && valley2.y < 840) {
-      // Crisp coral leader from valley basin out into clean left velvet margin (zero axis overlap!)
-      const lblX = 278;
+      const lblX = 258;
       const lblY = 588;
       g.bezier([valley2.x - 10, valley2.y + 4], [valley2.x - 70, valley2.y + 24], [lblX + 44, lblY], [lblX + 10, lblY], P.coral, {
         st: 1.8,
@@ -1430,15 +1401,15 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
         dashed: true,
       });
       drawGlowDot(g, valley2.x, valley2.y, 4.4, P.coral, {a: tLose * 0.9, glow: 8});
-      safeText(g, '败势谷底 · Defeat', lblX, lblY, 20, 'gloss', {
+      safeText(g, 'Defeat Valley', lblX, lblY, 22, 'anchor', {
         color: P.coral,
-        a: tLose * 0.94,
+        a: tLose * 0.95,
         align: 'right',
         minX: 52,
       });
     }
 
-    g.tex(`\\textcolor{${P.green}}{V}(\\textcolor{${P.cyan}}{s}) \\in [0, 1]`, 285, 134, 34, 'formula', {
+    g.tex(`\\textcolor{${P.green}}{V}(\\textcolor{${P.cyan}}{s}) \\in [0, 1]`, 285, 134, 36, 'formula', {
       a: tWin,
       glow: 8,
     });
@@ -1449,54 +1420,50 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
   const rxCenter = 1530;
 
   if (tSam > 0.005) {
-    safeText(g, '1959', rxCenter, 138, 46, 'number', {
+    safeText(g, '1959', rxCenter, 146, 48, 'number', {
       color: P.gold,
       a: tSam,
       weight: 700,
     });
-    bilingualAnchor(g, 'Arthur Samuel', '亚瑟·塞缪尔', rxCenter, 198, tSam * 0.94, {
-      size: 24,
-      enColor: P.white,
-      zhColor: P.gloss,
+    safeText(g, 'Arthur Samuel', rxCenter, 206, 26, 'anchor', {
+      color: P.white,
+      a: tSam * 0.95,
+      weight: 700,
     });
   }
 
   if (tExp > 0.005) {
-    safeText(g, 'Without Explicit Programming', rxCenter, 268, 22, 'anchor', {
+    safeText(g, 'No Explicit Rules', rxCenter, 274, 24, 'anchor', {
       color: P.lightCyan,
-      a: tExp * 0.92,
-    });
-    safeText(g, '非显式编程 · 自主学习', rxCenter, 300, 21, 'gloss', {
-      color: P.gloss,
-      a: tExp * 0.88,
+      a: tExp * 0.94,
     });
   }
 
-  // Self-Play Games Counter (continuous smooth climb: 0 -> 10,000+ games)
+  // Self-Play Games Counter bound dynamically to selfPlay cue
   if (tSelf > 0.01) {
-    const games = Math.round(10000 * ease(Math.min(1, (b.frame - 1284) / 460)));
-    safeText(g, `Self-Play: ${games.toLocaleString('en-US')} Games`, rxCenter, 368, 24, 'number', {
+    const selfStart = cueFrame(b, 'selfPlay');
+    const games = Math.round(10000 * ease(clamp((b.frame - selfStart) / 560)));
+    safeText(g, `Self-Play: ${games.toLocaleString('en-US')} Games`, rxCenter, 368, 25, 'number', {
       color: P.cyan,
       a: tSelf * 0.96,
       weight: 700,
     });
   }
 
-  // Horizontal Skill Level Comparison Bars (Checkers Program surpassing Arthur Samuel!)
+  // Horizontal Skill Level Comparison Bars
   const barX = rx0 + 25;
   const barMaxW = 540;
   const samuelW = 355;
-  const benchX = barX + samuelW; // x = 1615
-  const bar1Y = 468;
-  const bar2Y = 580;
-  const barH = 36;
-  const meterA = Math.max(tChk * 0.72, tSelf);
+  const benchX = barX + samuelW;
+  const bar1Y = 474;
+  const bar2Y = 588;
+  const barH = 38;
+  const meterA = Math.max(tChk * 0.68, tSelf);
 
   if (meterA > 0.01) {
-    // Creator baseline bar: Arthur Samuel
-    safeText(g, 'Arthur Samuel · 作者本人', barX, bar1Y - 24, 21, 'gloss', {
+    safeText(g, 'Arthur Samuel', barX, bar1Y - 24, 22, 'gloss', {
       color: P.gloss,
-      a: meterA * 0.92,
+      a: meterA * 0.94,
       align: 'left',
     });
     g.gradRect([barX, bar1Y, samuelW * ease(meterA), barH], P.axis, P.gloss, {
@@ -1507,14 +1474,13 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
       main: true,
     });
 
-    // Vertical golden benchmark threshold line at Arthur Samuel's skill level
-    g.line([benchX, bar1Y - 10, benchX, bar2Y + barH + 22], P.gold, 2.2, meterA * 0.88, false, true, true, 8 * tSurp);
+    g.line([benchX, bar1Y - 10, benchX, bar2Y + barH + 14], P.gold, 2.2, meterA * 0.88, false, true, true, 8 * tSurp);
 
-    // Checkers Program bar: smoothly grows past Arthur Samuel's line!
-    safeText(g, 'Checkers Program · 跳棋程序', barX, bar2Y - 24, 21, 'anchor', {
+    safeText(g, 'Checkers Program', barX, bar2Y - 24, 22, 'anchor', {
       color: P.cyan,
       a: meterA * 0.96,
       align: 'left',
+      weight: 700,
     });
     const progW = mix(52, mix(332, barMaxW * 0.94, tSurp), tSelf);
     const [aCyanBar, aGoldBar] = crossfade(tSurp);
@@ -1541,7 +1507,7 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
 
     if (tSurp > 0.25) {
       const sa = ease((tSurp - 0.25) / 0.5);
-      safeText(g, '超越作者 · Surpassed', barX + progW, bar2Y + barH + 36, 22, 'anchor', {
+      safeText(g, 'Surpassed Creator', barX + progW, bar2Y + barH + 48, 23, 'anchor', {
         color: P.gold,
         a: sa,
         align: 'right',
@@ -1550,17 +1516,10 @@ function arthurSamuelCheckers(g: Stage, b: Clock) {
       });
     }
   }
-
-  // Bottom-right understated anchor (strictly y <= 786)
-  bilingualAnchor(g, 'Self-Play', '自我对弈 · 价值评估', rxCenter, 782, Math.max(intro * 0.6, tSelf), {
-    size: 23,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
 }
 
 // ===========================================================================
-// s06 · narrow_tasks_to_go (1733f)
+// s06 · narrow_tasks_to_go (2526f)
 // ===========================================================================
 const TIMELINE_AX = createAxes2D({
   x0: 175,
@@ -1572,7 +1531,6 @@ const TIMELINE_AX = createAxes2D({
 });
 
 function narrowTasksToGo(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.6});
   const intro = b.intro(0.5);
   const tToday = on(b, 'today', 52);
   const tBeyond = on(b, 'beyondHuman', 50);
@@ -1588,15 +1546,16 @@ function narrowTasksToGo(g: Stage, b: Clock) {
   const spineEnd = mix(TIMELINE_AX.x0 + 180, TIMELINE_AX.x1, spineT);
   g.line([TIMELINE_AX.x0, TIMELINE_AX.y0, spineEnd, TIMELINE_AX.y0], P.cyan, 3.0, intro * 0.9, true, true, false, 10);
 
-  // Dashed golden Human Level benchmark across canvas (y = 335, label cleanly below right with zero Go overlap!)
+  // Dashed golden Human Level benchmark across canvas
   const humanY = TIMELINE_AX.py(54);
   if (tToday > 0.05 || intro > 0.1) {
     const hA = Math.max(intro * 0.45, tBeyond);
     g.line([TIMELINE_AX.x0, humanY, TIMELINE_AX.x1, humanY], P.gold, 2.2, hA * 0.85, false, true, true, 8 * tBeyond);
-    safeText(g, 'Human Level · 人类水准', TIMELINE_AX.x1, humanY + 28, 21, 'anchor', {
+    safeText(g, 'Human Level', TIMELINE_AX.x1, humanY + 28, 22, 'anchor', {
       color: P.gold,
       a: hA * 0.95,
       align: 'right',
+      weight: 700,
     });
   }
 
@@ -1620,14 +1579,14 @@ function narrowTasksToGo(g: Stage, b: Clock) {
   const [m1Cyan, m1Gold] = crossfade(tMile);
   if (m1Cyan > 0.01) drawGlowDot(g, m1X, TIMELINE_AX.y0, 7.5, P.cyan, {a: intro * m1Cyan, glow: m1Glow});
   if (m1Gold > 0.01) drawGlowDot(g, m1X, TIMELINE_AX.y0, 7.5, P.gold, {a: intro * m1Gold, glow: m1Glow});
-  safeText(g, '1959 · Checkers', m1X, TIMELINE_AX.y0 + 34, 23, 'number', {
+  safeText(g, '1959 · Checkers', m1X, TIMELINE_AX.y0 + 34, 24, 'number', {
     color: P.lightCyan,
     a: intro * 0.95,
     weight: 700,
   });
   if (tMile > 0.05) {
     drawRing(g, m1X, 232, 86, P.gold, {st: 2.6, a: tMile * 0.9, glow: 14});
-    safeText(g, '历史里程碑 · First Milestone', m1X, 118, 21, 'anchor', {color: P.gold, a: tMile * 0.95});
+    safeText(g, 'Origin Milestone', m1X, 118, 22, 'anchor', {color: P.gold, a: tMile * 0.95, weight: 700});
   }
 
   // --- Milestone 2 (Center · x = 960): Speech Recognition Spectrogram Envelope ---
@@ -1644,7 +1603,7 @@ function narrowTasksToGo(g: Stage, b: Clock) {
       const u = i / (barsN - 1);
       const env = Math.sin(u * Math.PI);
       const amp =
-        (16 + 48 * Math.abs(Math.sin(u * 8.2 + b.frame * 0.065)) * Math.abs(Math.cos(u * 4.5 - b.frame * 0.04))) *
+        (16 + 48 * Math.abs(Math.sin(u * 8.2 + b.frame * 0.06)) * Math.abs(Math.cos(u * 4.5 - b.frame * 0.036))) *
         env;
       const bx = m2X - specW * 0.5 + i * bStep;
       g.gradRect([bx + 1.5, specY - amp, bStep - 3, amp * 2], P.lightCyan, P.cyan, {
@@ -1662,9 +1621,10 @@ function narrowTasksToGo(g: Stage, b: Clock) {
     g.path(envBot, P.lightCyan, 2.0, spA * 0.9, false, false, 8);
     g.line([m2X, 304, m2X, TIMELINE_AX.y0], P.lightCyan, 1.8, spA * 0.65, false, false, true);
     drawGlowDot(g, m2X, TIMELINE_AX.y0, 7.5, P.lightCyan, {a: spA, glow: 10});
-    safeText(g, 'Speech Recognition · 语音识别', m2X, TIMELINE_AX.y0 + 34, 22, 'anchor', {
+    safeText(g, 'Speech Recognition', m2X, TIMELINE_AX.y0 + 34, 23, 'anchor', {
       color: P.lightCyan,
       a: spA * 0.95,
+      weight: 700,
     });
   }
 
@@ -1675,7 +1635,7 @@ function narrowTasksToGo(g: Stage, b: Clock) {
     const gSize = 148;
     const gx0 = m3X - gSize * 0.5;
     const gy0 = 148;
-    const lines = 8; // 9x9 grid intersections representing 19x19 star-point region
+    const lines = 8;
     const step = gSize / lines;
     for (let i = 0; i <= lines; i++) {
       const p = i * step;
@@ -1684,7 +1644,6 @@ function narrowTasksToGo(g: Stage, b: Clock) {
     }
     g.rect([gx0, gy0, gSize, gSize], P.gold, 2.0, goA * 0.88, true, false, 8);
 
-    // Go stones + expanding golden ripple at center star point (4, 4)
     for (const [r, c, side] of GO_STONES) {
       const sx = gx0 + c * step;
       const sy = gy0 + r * step;
@@ -1695,7 +1654,7 @@ function narrowTasksToGo(g: Stage, b: Clock) {
         drawRing(g, sx, sy, 7.2, P.cyan, {st: 2.2, a: goA * 0.95, glow: 8});
       }
     }
-    const rippleP = (b.frame * 0.018) % 1;
+    const rippleP = (b.frame * 0.016) % 1;
     drawRing(g, gx0 + 4 * step, gy0 + 4 * step, 8 + rippleP * 44, P.gold, {
       st: 2.0,
       a: goA * (1 - rippleP) * 0.85,
@@ -1704,19 +1663,19 @@ function narrowTasksToGo(g: Stage, b: Clock) {
 
     g.line([m3X, gy0 + gSize + 10, m3X, TIMELINE_AX.y0], P.gold, 1.8, goA * 0.65, false, false, true);
     drawGlowDot(g, m3X, TIMELINE_AX.y0, 7.5, P.gold, {a: goA, glow: 12});
-    safeText(g, 'Go (19×19) · 围棋', m3X, TIMELINE_AX.y0 + 34, 22, 'anchor', {
+    safeText(g, 'Go (19×19)', m3X, TIMELINE_AX.y0 + 34, 24, 'anchor', {
       color: P.gold,
       a: goA * 0.96,
       weight: 700,
     });
   }
 
-  // --- Bottom Full-Width Compute & Self-Play Intensity Jewel Bar (y = 656..684) ---
+  // --- Bottom Full-Width Compute & Self-Play Intensity Jewel Bar ---
   const barA = Math.max(intro * 0.42, tNarrow * 0.65, tComp);
   if (barA > 0.01) {
     const bx = 240;
     const bw = 1440;
-    const by = 660;
+    const by = 684;
     const bh = 24;
     const fillProg = clamp(0.14 + 0.14 * tToday + 0.38 * tComp + 0.34 * tSelf);
 
@@ -1729,248 +1688,321 @@ function narrowTasksToGo(g: Stage, b: Clock) {
       glow: 12 * Math.max(tComp, tSelf),
       main: true,
     });
-    bilingualAnchor(g, 'Compute & Self-Play', '庞大算力 × 自我对弈', 960, 624, barA * 0.95, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Compute & Self-Play', 960, 646, 24, 'anchor', {
+      color: P.gold,
+      a: barA * 0.95,
+      weight: 700,
     });
   }
-
-  // Bottom anchor (strictly y <= 786 << 890)
-  bilingualAnchor(g, 'Narrow Tasks', '边界明确的窄任务突破', 960, 782, Math.max(intro * 0.6, tNarrow), {
-    size: 25,
-    enColor: P.white,
-    zhColor: P.lightCyan,
-  });
 }
 
 // ===========================================================================
-// s07 · tom_mitchell_etp (1986f) — WARM PAPER CARD #1 (#F2F1EC)
-// Crisp high-contrast scholarly ink (P.bg, P.axis, P.blue, P.green, P.orange)
+// s07 · tom_mitchell_etp (2409f) — 300gsm ARCHIVAL COTTON PAPER + WATERCOLOR + INK PLATE #1!
 // ===========================================================================
 function tomMitchellEtp(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.2});
   const intro = b.intro(0.55);
   const tSam = on(b, 'samuelRef', 42);
   const tMit = on(b, 'mitchell', 44);
   const tWP = on(b, 'wellPosed', 44);
-  const tT = on(b, 'taskT', 40);
-  const tP = on(b, 'perfP', 40);
-  const tE = on(b, 'expE', 40);
-  const wImp = on(b, 'improve', 48);
-  const tRhy = windowAt(b, 1440, 1610, 26, 26);
+  const tE = on(b, 'expE', 42);
+  const tT = on(b, 'taskT', 42);
+  const tP = on(b, 'perfP', 42);
+  const wImp = on(b, 'improve', 52);
+  const tImp = on(b, 'improve', 44);
+  const rhymeStart = cueFrame(b, 'rhyme');
+  const tRhy = windowAt(b, rhymeStart, rhymeStart + 210, 24, 28);
   const tTrE = on(b, 'triadE', 34);
   const tTrT = on(b, 'triadT', 34);
   const tTrP = on(b, 'triadP', 34);
-  const tRul = on(b, 'goldRuler', 42);
+  const tRul = on(b, 'goldRuler', 48);
 
-  // Warm archival paper sheet (#F2F1EC with 1px #C8C6BE edge, bottom y = 848 << 890)
-  const px = 148;
+  // Tactile 300gsm cotton sheet physical settle over first 48f, then 100% locked identity (0 jitter!)
+  const settle = ease(clamp(b.frame / 48));
+  if (settle < 0.9999) {
+    g.camera(mix(1.015, 1.0, settle), 0, mix(-8, 0, settle), [960, 457]);
+  }
+
+  // 300gsm Arches archival cotton rag sheet (84.2% wide, 83.4% high, ends at y=828 << 890)
+  const px = 152;
   const py = 86;
-  const pw = 1624;
-  const ph = 762;
-  g.paper([px, py, pw, ph], intro);
+  const pw = 1616;
+  const ph = 742;
+  g.paper([px, py, pw, ph], intro, 22901);
 
-  const ink = P.bg; // #000000 razor-sharp ink on warm paper
-  const muted = P.axis; // #666666 carbon gray for secondary text & rules
-  const colE = P.blue; // #29ABCA crisp scholarly teal-blue
-  const colT = P.green; // #2EC492 crisp emerald
-  const colP = P.orange; // #F25C3B rich vermilion (high contrast on #F2F1EC!)
+  const ink = PAPER_INK.carbon;
+  const sepia = PAPER_INK.sepia;
+  const ruleInk = PAPER_INK.faintRule;
+  const colE = PAPER_INK.prussian;
+  const colT = PAPER_INK.emerald;
+  const colP = PAPER_INK.ochre;
 
-  // Delicate archival header & footer hairlines inside the paper margin
-  g.line([px + 72, py + 42, px + pw - 72, py + 42], muted, 1.2, intro * 0.38);
+  // --- Refined Scholarly Masthead + Hand-Ruled Double Booktabs Rule ---
+  const headA = Math.max(intro * 0.72, tMit * 0.85, tWP);
+  safeText(g, 'Well-Posed Learning Problem', 960, 138, 30, 'anchor', {
+    color: ink,
+    a: headA,
+    weight: 700,
+  });
+  g.booktabsRule(248, 1672, 174, ruleInk, {
+    a: intro * 0.84,
+    t: ease(clamp(b.frame / 48)),
+    double: true,
+    seed: 101,
+  });
 
-  // --- Upper Section: Samuel (1959) Epigraph -> Mitchell (1997) Well-Posed Definition ---
-  const samDim = mix(1, 0.48, tMit);
-  if (tSam > 0.005 || intro > 0.1) {
-    const sa = Math.max(intro * 0.85, tSam) * samDim;
-    safeText(
-      g,
-      '"Field of study that gives computers the ability to learn without being explicitly programmed."',
-      960,
-      166,
-      23,
-      'sample',
-      {color: ink, a: sa},
-    );
-    safeText(g, '— Arthur Samuel, 1959', px + pw - 86, 202, 19, 'source', {
-      color: muted,
-      a: sa * 0.9,
-      align: 'right',
+  // --- Hero Band (y = 252): Strictly mutually exclusive Samuel Epigraph -> Mitchell Master Theorem ---
+  const impStart = cueFrame(b, 'improve');
+  const samOut = offAt(b, impStart - 34, 28); // reaches exact 0 at impStart - 6!
+  const samHeroA = Math.max(intro * 0.82, tSam) * samOut;
+  if (samHeroA > 0.005) {
+    g.watercolor([545, 222, 830, 58], PAPER_INK.goldWash, {
+      a: samHeroA * 0.42,
+      t: Math.max(intro * 0.7, tSam),
+      style: 'wash',
+      seed: 107,
+      pooling: 0.75,
+    });
+    safeText(g, '"Learn without being explicitly programmed."', 960, 246, 28, 'sample', {
+      color: ink,
+      a: samHeroA * 0.96,
+    });
+    safeText(g, '— Arthur Samuel, 1959', 960, 288, 20, 'source', {
+      color: sepia,
+      a: samHeroA * 0.88,
     });
   }
 
-  g.line([px + 72, 232, px + pw - 72, 232], muted, 1.2, intro * 0.35);
+  // Hero Fountain-Pen Master Formalism + Organic Watercolor Highlighter Washes
+  const heroTex = `\\textcolor{${colE}}{E} \\;\\uparrow \\;\\Longrightarrow\\; \\textcolor{${colP}}{P}(\\textcolor{${colT}}{T}) \\;\\uparrow`;
+  const heroSize = 54;
+  const heroY = 252;
+  const heroM = measureTex(heroTex, heroSize);
+  const heroLeft = 960 - heroM.width * 0.5;
+  const wLhs = measureTex(`E \\;\\uparrow`, heroSize).width;
+  const wRhs = measureTex(`P(T) \\;\\uparrow`, heroSize).width;
 
-  // Tom Mitchell Well-Posed Learning Problem title & crisp quote
-  if (tMit > 0.005) {
-    const titleA = Math.max(tMit * 0.85, tWP);
-    bilingualAnchor(g, 'Well-Posed Learning Problem', '良定学习问题', 960, 276, titleA, {
-      size: 29,
-      enColor: ink,
-      zhColor: muted,
+  if (tImp > 0.005 && wImp > 0.55) {
+    const washProg = ease((wImp - 0.55) / 0.45);
+    g.watercolor([heroLeft - 14, heroY - 34, wLhs + 28, 68], PAPER_INK.prussianWash, {
+      a: 0.72,
+      t: washProg,
+      style: 'wash',
+      seed: 113,
+      pooling: 0.88,
+    });
+    g.watercolor([960 + heroM.width * 0.5 - wRhs - 14, heroY - 34, wRhs + 28, 68], PAPER_INK.ochreWash, {
+      a: 0.76,
+      t: washProg,
+      style: 'wash',
+      seed: 127,
+      pooling: 0.9,
+    });
+  }
+  if (wImp > 0.005) {
+    g.tex(heroTex, 960, heroY, heroSize, 'formula', {
+      color: ink,
+      a: clamp(wImp * 2.2),
+      write: wImp,
+      ink: 'fountain',
+    });
+  }
+
+  // Subtle single booktabs rule separating master theorem from twin archival plates
+  g.booktabsRule(248, 1672, 330, ruleInk, {
+    a: intro * 0.58,
+    t: ease(clamp((b.frame - 20) / 52)),
+    double: false,
+    seed: 131,
+  });
+
+  // --- Lower-Left Plate (x: 215..925, y: 350..790): Hand-Inked Triangular (E, T, P) Feedback Loop ---
+  const tNode: Point = [575, 444];
+  const eNode: Point = [385, 670];
+  const pNode: Point = [765, 670];
+  const nodeR = 46;
+
+  const actE = Math.max(tWP * 0.35, tE, tTrE);
+  const actT = Math.max(tWP * 0.35, tT, tTrT);
+  const actP = Math.max(tWP * 0.35, tP, tTrP);
+
+  // Hand-drafted clockwise fountain-pen arrows sweep cleanly as E, T, P & improve are spoken
+  if (tE > 0.005) {
+    // E -> T (Prussian fountain-pen curve)
+    g.inkBezier(
+      [eNode[0] + 18, eNode[1] - 52],
+      [428, 520],
+      [482, 472],
+      [tNode[0] - 50, tNode[1] + 16],
+      colE,
+      {st: 2.8, a: tE * 0.92, t: tE, arrow: true, seed: 137, wobble: 0.9, wetTip: true},
+    );
+  }
+  if (tT > 0.005) {
+    // T -> P (Botanical emerald fountain-pen curve)
+    g.inkBezier(
+      [tNode[0] + 50, tNode[1] + 16],
+      [668, 472],
+      [722, 520],
+      [pNode[0] - 18, pNode[1] - 52],
+      colT,
+      {st: 2.8, a: tT * 0.92, t: tT, arrow: true, seed: 139, wobble: 0.9, wetTip: true},
+    );
+  }
+  const retArrowT = Math.max(tP * 0.0, wImp);
+  if (retArrowT > 0.005) {
+    // P -> E (Burnt ochre return curve)
+    g.inkBezier(
+      [pNode[0] - 56, pNode[1] + 12],
+      [635, 720],
+      [515, 720],
+      [eNode[0] + 56, eNode[1] + 12],
+      colP,
+      {st: 2.8, a: retArrowT * 0.92, t: retArrowT, arrow: true, seed: 149, wobble: 0.9, wetTip: true},
+    );
+  }
+
+  // Playful vermilion dotted rhyme resonance arc inside triangle when Andrew jokes about "E, T, P" rhyming!
+  if (tRhy > 0.01) {
+    g.inkBezier([458, 636], [516, 540], [634, 540], [692, 636], PAPER_INK.vermilion, {
+      st: 2.1,
+      a: tRhy * 0.85,
+      t: tRhy,
+      dashed: true,
+      seed: 151,
+      wobble: 0.7,
+      wetTip: false,
+    });
+    safeText(g, 'E · T · P', 575, 594, 22, 'anchor', {
+      color: PAPER_INK.vermilion,
+      a: tRhy * 0.92,
       weight: 700,
     });
   }
 
-  if (tWP > 0.05) {
-    const qA = ease((tWP - 0.05) / 0.55);
-    safeText(
-      g,
-      '"A computer program is said to learn from experience E with respect to task T and performance P,',
-      960,
-      328,
-      22,
-      'sample',
-      {color: ink, a: qA * 0.94},
-    );
-    safeText(
-      g,
-      'if its performance at tasks in T, as measured by P, improves with experience E."',
-      960,
-      362,
-      22,
-      'sample',
-      {color: ink, a: qA * 0.94},
-    );
-    // Subtle playful rhyme arc when Andrew Ng jokes about "E, T, P" rhyming
-    if (tRhy > 0.01) {
-      g.bezier([855, 384], [910, 404], [1005, 404], [1060, 384], colP, {
-        st: 2.0,
-        a: tRhy * 0.78,
-        dashed: true,
-      });
-    }
-  }
-
-  // --- Lower-Left: Crisp Triangular (E, T, P) Feedback Loop on Warm Paper ---
-  const tNode: Point = [605, 472];
-  const eNode: Point = [415, 696];
-  const pNode: Point = [795, 696];
-  const nodeR = 44;
-
-  // Individual triad highlights (initial intro -> final triad recap pulse)
-  const boostE = Math.max(tE, tTrE);
-  const boostT = Math.max(tT, tTrT);
-  const boostP = Math.max(tP, tTrP);
-
-  // Clockwise curved feedback arrows connecting E -> T -> P -> E
-  const loopA = Math.max(tT * 0.45, tP * 0.65, tE);
-  if (loopA > 0.01) {
-    // E -> T (left-up)
-    g.bezier([eNode[0] + 12, eNode[1] - 50], [452, 545], [510, 495], [tNode[0] - 48, tNode[1] + 16], colE, {
-      st: 3.0,
-      a: loopA * 0.9,
-      t: tE,
-      arrow: true,
-      main: true,
-    });
-    // T -> P (right-down)
-    g.bezier([tNode[0] + 48, tNode[1] + 16], [700, 495], [758, 545], [pNode[0] - 12, pNode[1] - 50], colT, {
-      st: 3.0,
-      a: loopA * 0.9,
-      t: tP,
-      arrow: true,
-      main: true,
-    });
-    // P -> E (bottom return)
-    g.bezier([pNode[0] - 54, pNode[1] + 14], [665, 742], [545, 742], [eNode[0] + 54, eNode[1] + 14], colP, {
-      st: 3.0,
-      a: loopA * 0.9,
-      t: wImp,
-      arrow: true,
-      main: true,
-    });
-  }
-
-  const paintPaperNode = (pt: Point, letter: string, subEn: string, subZh: string, accent: string, act: number, labelSide: 'top' | 'left' | 'right') => {
+  const paintArchivalNode = (
+    pt: Point,
+    letter: string,
+    label: string,
+    inkCol: string,
+    washCol: string,
+    act: number,
+    seed: number,
+    labelPos: 'topRight' | 'bottom',
+  ) => {
     if (act <= 0.005) return;
-    drawEllipse(g, pt[0], pt[1], nodeR, nodeR, {
-      fill: accent,
-      line: accent,
-      st: 3.2,
-      a: act,
-      fillAlpha: 0.14,
-      main: true,
+    g.watercolor([pt[0] - 32, pt[1] - 30, 64, 60], washCol, {
+      a: act * 0.52,
+      t: 1,
+      style: 'wash',
+      seed,
+      pooling: 0.7,
     });
-    // Crisp dark ink ring accent for scholarly contrast
-    drawRing(g, pt[0], pt[1], nodeR + 5, ink, {st: 1.0, a: act * 0.25});
-    g.tex(`\\textcolor{${ink}}{${letter}}`, pt[0], pt[1], 38, 'formula', {a: act});
-    if (labelSide === 'top') {
-      safeText(g, `${subEn} · ${subZh}`, pt[0] - 66, pt[1] - 2, 21, 'anchor', {
+    drawRing(g, pt[0], pt[1], nodeR, inkCol, {st: 2.8, a: act * 0.96, glow: 0});
+    drawRing(g, pt[0], pt[1], nodeR + 5, ruleInk, {st: 1.0, a: act * 0.34, glow: 0});
+    g.tex(`\\textcolor{${inkCol}}{${letter}}`, pt[0], pt[1], 38, 'formula', {
+      a: act,
+      ink: 'fountain',
+    });
+    if (labelPos === 'topRight') {
+      safeText(g, label, pt[0] + 72, pt[1] - 2, 23, 'anchor', {
         color: ink,
         a: act * 0.92,
-        align: 'right',
-      });
-    } else if (labelSide === 'left') {
-      safeText(g, `${subEn} · ${subZh}`, pt[0], pt[1] + 72, 21, 'anchor', {
-        color: ink,
-        a: act * 0.92,
+        align: 'left',
       });
     } else {
-      safeText(g, `${subEn} · ${subZh}`, pt[0], pt[1] + 72, 21, 'anchor', {
+      safeText(g, label, pt[0], pt[1] + 72, 23, 'anchor', {
         color: ink,
         a: act * 0.92,
       });
     }
   };
 
-  paintPaperNode(tNode, 'T', 'Task', '任务', colT, Math.max(tWP * 0.35, boostT), 'top');
-  paintPaperNode(eNode, 'E', 'Experience', '经验', colE, Math.max(tWP * 0.35, boostE), 'left');
-  paintPaperNode(pNode, 'P', 'Performance', '性能', colP, Math.max(tWP * 0.35, boostP), 'right');
+  paintArchivalNode(tNode, 'T', 'Task', colT, PAPER_INK.emeraldWash, actT, 157, 'topRight');
+  paintArchivalNode(eNode, 'E', 'Experience', colE, PAPER_INK.prussianWash, actE, 163, 'bottom');
+  paintArchivalNode(pNode, 'P', 'Performance', colP, PAPER_INK.ochreWash, actP, 167, 'bottom');
 
-  // --- Lower-Right: Unified Single-Call LaTeX Formalization & Scholarly Key ---
-  const rx = 1320;
-  // Vertical subtle divider separating diagram & formalization
-  g.line([968, 428, 968, 760], muted, 1.1, Math.max(tWP * 0.35, wImp * 0.45));
+  // Subtle vertical hand-ruled margin separating left diagram & right scholarly key
+  g.inkLine([952, 362, 952, 780], ruleInk, {
+    st: 1.2,
+    a: intro * 0.55,
+    t: ease(clamp((b.frame - 36) / 60)),
+    wobble: 0.45,
+    wetTip: false,
+    seed: 173,
+  });
 
-  if (wImp > 0.005) {
-    g.tex(
-      `\\textcolor{${colE}}{E} \\uparrow \\;\\Longrightarrow\\; \\textcolor{${colP}}{P}(\\textcolor{${colT}}{T}) \\uparrow`,
-      rx,
-      504,
-      46,
-      'formula',
-      {color: ink, a: clamp(wImp * 1.6), write: wImp},
-    );
-  }
-
-  // Three clean scholarly rows below the formula (high contrast ink on #F2F1EC)
-  const keyRows: readonly [string, string, string, number, number][] = [
-    ['E', 'Experience · 经验积累', colE, 600, Math.max(tE, tTrE)],
-    ['T', 'Task · 目标任务', colT, 654, Math.max(tT, tTrT)],
-    ['P', 'Performance · 性能指标', colP, 708, Math.max(tP, tTrP)],
+  // --- Lower-Right Plate (x: 1015..1680, y: 365..780): Archival Triad Key + Yardstick Ribbon ---
+  const keyRows: readonly [string, string, string, string, number, number, number][] = [
+    ['E', 'Experience', colE, PAPER_INK.prussianWash, 424, Math.max(tE, tTrE), 179],
+    ['T', 'Task', colT, PAPER_INK.emeraldWash, 520, Math.max(tT, tTrT), 181],
+    ['P', 'Performance', colP, PAPER_INK.ochreWash, 616, Math.max(tP, tTrP), 191],
   ];
-  for (const [ltr, desc, col, ry, ra] of keyRows) {
+  for (const [ltr, desc, col, wash, ry, ra, seed] of keyRows) {
     if (ra <= 0.005) continue;
-    drawGlowDot(g, 1085, ry, 7, col, {a: ra, glow: 0, coreRatio: 0});
-    g.tex(`\\textcolor{${col}}{${ltr}}`, 1126, ry, 28, 'formula', {a: ra});
-    safeText(g, desc, 1168, ry, 23, 'anchor', {
-      color: ink,
+    g.watercolor([1022, ry - 26, 7.5, 52], col, {
       a: ra * 0.94,
+      t: ra,
+      style: 'bar',
+      seed,
+      pooling: 0.88,
+    });
+    g.watercolor([1036, ry - 28, 608, 56], wash, {
+      a: ra * 0.46,
+      t: ra,
+      style: 'wash',
+      seed: seed + 3,
+      pooling: 0.55,
+    });
+    g.tex(`\\textcolor{${col}}{${ltr}}`, 1084, ry, 34, 'formula', {
+      a: ra,
+      ink: 'fountain',
+    });
+    safeText(g, desc, 1142, ry, 26, 'anchor', {
+      color: ink,
+      a: ra * 0.96,
       align: 'left',
-      maxX: px + pw - 60,
+      weight: 700,
     });
   }
 
-  // Final subtle underline glow accent when "golden benchmark / 黄金标尺" is spoken
+  // Bottom-right scholarly yardstick ribbon (sweeps cleanly 0 -> 1 on goldRuler!)
   if (tRul > 0.01) {
-    g.line([1072, 746, 1555, 746], colP, 2.4, tRul * 0.82);
+    g.watercolor([1022, 706, 7.5, 54], PAPER_INK.iris, {
+      a: tRul * 0.94,
+      t: tRul,
+      style: 'bar',
+      seed: 193,
+      pooling: 0.9,
+    });
+    g.watercolor([1036, 704, 608, 58], PAPER_INK.goldWash, {
+      a: tRul * 0.62,
+      t: tRul,
+      style: 'wash',
+      seed: 197,
+      pooling: 0.65,
+    });
+    g.tex(
+      `\\Delta P(T) > 0 \\quad\\text{with}\\quad E`,
+      1340,
+      733,
+      30,
+      'formula',
+      {color: ink, a: tRul, ink: 'fountain'},
+    );
   }
 
-  // Archival attribution at bottom-right of warm paper card (y = 816 <= 848)
-  safeText(g, 'Samuel 1959 · Mitchell 1997', px + pw - 54, py + ph - 32, 19, 'source', {
-    color: muted,
+  // Archival attribution at bottom-right of 300gsm cotton sheet (y = 804 <= 828)
+  safeText(g, 'Samuel 1959 · Mitchell 1997', px + pw - 54, py + ph - 24, 19, 'source', {
+    color: sepia,
     a: intro * 0.88,
     align: 'right',
   });
 }
 
 // ===========================================================================
-// s08 · checkers_through_etp (1982f)
+// s08 · checkers_through_etp (2623f)
 // ===========================================================================
 function checkersThroughEtp(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.6});
   const intro = b.intro(0.5);
   const tMapE = on(b, 'mapE', 50);
   const tMapT = on(b, 'mapT', 50);
@@ -1981,7 +2013,6 @@ function checkersThroughEtp(g: Stage, b: Clock) {
   const tStar = on(b, 'fiveStar', 56);
   const tSup = on(b, 'supervised', 48);
 
-  // Strict mutually exclusive phaseSwap between Phase 1 (Checkers mapping) & Phase 2 (5 CS229 Starburst)
   const [phase1A, phase2A] = phaseSwap(tFive);
 
   // --- Left Persistent Hub: Luminous (E, T, P) Triangle gliding smoothly into Starburst Center ---
@@ -1989,12 +2020,10 @@ function checkersThroughEtp(g: Stage, b: Clock) {
   const hubCy = 445;
   const triScale = mix(1.0, 0.86, tFive);
 
-  // Arrange E (top-left), T (mid-right), P (bottom-left) so all 3 rightward mapping streams flow with ZERO crossings!
   const ptE: Point = [hubCx - 110 * triScale, hubCy - 152 * triScale];
   const ptT: Point = [hubCx + 110 * triScale, hubCy];
   const ptP: Point = [hubCx - 110 * triScale, hubCy + 152 * triScale];
 
-  // Clockwise E -> T -> P -> E feedback triangle filaments
   g.bezier([ptE[0] + 40, ptE[1] + 18], [hubCx + 10, hubCy - 96], [hubCx + 68, hubCy - 62], [ptT[0] - 32, ptT[1] - 34], P.cyan, {
     st: 2.4,
     a: intro * 0.72,
@@ -2052,24 +2081,27 @@ function checkersThroughEtp(g: Stage, b: Clock) {
         glow: 10,
         main: true,
       });
-      // Live counter & trajectory sparks
       const count = Math.round(mix(1200, 50000, tGrow));
       safeText(g, `${count.toLocaleString('en-US')}+ Games`, 1255, row1Y - 22, 34, 'number', {
         color: P.cyan,
         a: eA,
         weight: 700,
       });
-      // Animated trajectory pulse stream underneath counter
       const wavePts: Point[] = [];
       for (let i = 0; i <= 32; i++) {
         const u = i / 32;
         const sx = mix(1090, 1420, u);
-        const sy = row1Y + 26 + Math.sin(u * Math.PI * 4 - b.frame * 0.1) * 10;
+        const sy = row1Y + 26 + Math.sin(u * Math.PI * 4 - b.frame * 0.09) * 10;
         wavePts.push([sx, sy]);
       }
       g.path(wavePts, P.lightCyan, 2.2, eA * 0.85, false, false, 8);
-      safeText(g, 'Self-Play Games', 1485, row1Y - 12, 23, 'anchor', {color: P.white, a: eA, align: 'left', maxX: 1865});
-      safeText(g, '连续数天自我对弈棋局', 1485, row1Y + 20, 21, 'gloss', {color: P.gloss, a: eA * 0.9, align: 'left', maxX: 1865});
+      safeText(g, 'Self-Play Games', 1485, row1Y, 25, 'anchor', {
+        color: P.white,
+        a: eA,
+        align: 'left',
+        maxX: 1865,
+        weight: 700,
+      });
     }
 
     // 2. T -> Playing Checkers Stylized Luminous Board
@@ -2084,8 +2116,13 @@ function checkersThroughEtp(g: Stage, b: Clock) {
         main: true,
       });
       drawMiniCheckersEmblem(g, 1255, row2Y, 122, tA, 10, b.frame);
-      safeText(g, 'Playing Checkers', 1485, row2Y - 12, 23, 'anchor', {color: P.white, a: tA, align: 'left', maxX: 1865});
-      safeText(g, '下西洋跳棋任务本身', 1485, row2Y + 20, 21, 'gloss', {color: P.gloss, a: tA * 0.9, align: 'left', maxX: 1865});
+      safeText(g, 'Playing Checkers', 1485, row2Y, 25, 'anchor', {
+        color: P.white,
+        a: tA,
+        align: 'left',
+        maxX: 1865,
+        weight: 700,
+      });
     }
 
     // 3. P -> Smoothly Climbing Win Probability Circular Dial (48% -> 89%)
@@ -2103,7 +2140,6 @@ function checkersThroughEtp(g: Stage, b: Clock) {
       const dialCy = row3Y;
       const dialR = 62;
       const winPct = mix(0.48, 0.89, tGrow);
-      // Background track ring & luminous climbing progress arc
       drawRing(g, dialCx, dialCy, dialR, P.axis, {st: 6.0, a: pA * 0.42, main: true});
       drawArcPath(g, dialCx, dialCy, dialR, -Math.PI * 0.5, -Math.PI * 0.5 + winPct * Math.PI * 2, P.gold, {
         st: 7.0,
@@ -2116,15 +2152,19 @@ function checkersThroughEtp(g: Stage, b: Clock) {
         a: pA,
         weight: 700,
       });
-      safeText(g, 'Win Probability', 1485, row3Y - 12, 23, 'anchor', {color: P.white, a: pA, align: 'left', maxX: 1865});
-      safeText(g, '面对新对手的获胜概率', 1485, row3Y + 20, 21, 'gloss', {color: P.gloss, a: pA * 0.9, align: 'left', maxX: 1865});
+      safeText(g, 'Win Probability', 1485, row3Y, 25, 'anchor', {
+        color: P.white,
+        a: pA,
+        align: 'left',
+        maxX: 1865,
+        weight: 700,
+      });
     }
 
     if (tWP > 0.05) {
-      bilingualAnchor(g, 'Win Probability P', '经验 E 增加 → 胜率 P 稳步提升', 1430, 804, mA * tWP, {
-        size: 22,
-        enColor: P.gold,
-        zhColor: P.green,
+      g.tex(`\\textcolor{${P.cyan}}{E} \\uparrow \\;\\Longrightarrow\\; \\textcolor{${P.gold}}{P} \\uparrow`, 1430, 804, 34, 'formula', {
+        a: mA * tWP,
+        glow: 8,
       });
     }
   }
@@ -2141,7 +2181,7 @@ function checkersThroughEtp(g: Stage, b: Clock) {
       const isFirst = Boolean(mod.active);
       const beamAlpha = isFirst
         ? phase2A * mix(0.85, 1.0, tSup)
-        : phase2A * mix(0.45, 0.22, tSup);
+        : phase2A * mix(0.52, 0.38, tSup);
       const col = isFirst ? P.cyan : P.gloss;
 
       g.bezier([startX, hubCy], [startX + 210, hubCy], [endX - 230, mod.y], [endX, mod.y], col, {
@@ -2159,23 +2199,16 @@ function checkersThroughEtp(g: Stage, b: Clock) {
         main: true,
       });
 
-      // Subtle glowing vector underline accent beneath the blazing active Supervised Learning beam
       if (isFirst) {
-        g.line([labelX, mod.y + 40, labelX + 350 * stagger, mod.y + 40], P.cyan, 2.2, beamAlpha * stagger * 0.72, false, true, false, 10);
+        g.line([labelX, mod.y + 30, labelX + 350 * stagger, mod.y + 30], P.cyan, 2.4, beamAlpha * stagger * 0.78, false, true, false, 10);
       }
 
-      safeText(g, mod.en, labelX, mod.y - 12, isFirst ? 28 : 23, 'anchor', {
+      safeText(g, mod.label, labelX, mod.y, isFirst ? 30 : 24, 'anchor', {
         color: isFirst ? P.white : P.gloss,
         a: beamAlpha * stagger,
         align: 'left',
         maxX: 1865,
         weight: isFirst ? 700 : 400,
-      });
-      safeText(g, mod.zh, labelX, mod.y + 20, isFirst ? 22 : 20, 'gloss', {
-        color: isFirst ? P.cyan : P.gloss,
-        a: beamAlpha * stagger * 0.92,
-        align: 'left',
-        maxX: 1865,
       });
     });
 
