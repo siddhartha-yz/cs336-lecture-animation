@@ -63,7 +63,7 @@
 
 1. **双语课程音色配置（按课程锁定）**：
    - **英文原声课程（默认，如 CS336 / MiniMax-M4）**：`audio_language: "en"`，`gemini-3.8-flash-tts` + `Orus`（145–170 wpm）。
-   - **中文授课课程（如 Stanford CS229 20 讲）**：`audio_language: "zh"`，锁定定制教授音色 **`C_young_faculty`**（`gemini-3.8-flash-tts`，Voice ID `voice_0w0cahydn4s5`，目标语速 ~300–341 字/分钟、自然停顿 ~12%，使用规范化 `speechMetadata.style`；详参 `docs/cs229-roadmap.md`）。
+   - **中文授课课程（如 Stanford CS229 全系列 `cs229-l01..l20`）**：`audio_language: "zh"`，锁定 **Vertex AI (`backend: "vertex"`, `location: "global"`) · `gemini-3.8-flash-tts` · `Algieba` (`gemini:Algieba`)**（目标语速 ~300–350 字/分钟，配合规范化 `speechMetadata.style`；详参 `docs/cs229-roadmap.md`）。
 2. **中文口播连字符排雷红线（Mandarin TTS Text Hygiene）**：
    - 中文 `tts` 文本中**严禁在技术术语内残留 ASCII 连字符 `-`**，防止 Gemini TTS 误读为 `"杠"`：
      - `UTF-8` → `UTF 8` 或 `UTF八`

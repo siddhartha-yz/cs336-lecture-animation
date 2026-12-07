@@ -20,6 +20,16 @@ FPS = 60
 SAMPLES_PER_FRAME = RATE_HZ // FPS  # 800 samples/frame @ 48kHz
 BYTES_PER_FRAME = SAMPLES_PER_FRAME * 2  # 1600 bytes/frame (16-bit mono PCM)
 MULTI_ACT_STARTER = ROOT / "production" / "cs336-lecture-animation" / "assets" / "multi-act-starter"
+TRUE3B1B_TEMPLATE_DIR = ROOT / "pipeline" / "templates" / "true3b1b"
+TRUE3B1B_SRC_FILES = (
+    "paper-texture.ts",
+    "draw.ts",
+    "stage.ts",
+    "tex.ts",
+    "hard-cuts.ts",
+    "kit.ts",
+    "cinema3d.ts",
+)
 DEFAULT_TEMPLATE = MULTI_ACT_STARTER
 
 SEALED_HALF_LECTURE_RE = re.compile(r"^l\d+-(?:upper|lower)$")
@@ -731,10 +741,26 @@ def patch_render_40m_master_mjs(raw: str) -> str:
     return patched
 
 
+def resolve_true3b1b_template(root: Path = ROOT) -> Path | None:
+    main_root = _main_repo_root()
+    for cand in (
+        root / "pipeline" / "templates" / "true3b1b",
+        TRUE3B1B_TEMPLATE_DIR,
+        main_root / "pipeline" / "templates" / "true3b1b",
+    ):
+        if cand.is_dir():
+            return cand
+    return None
+
+
 def _patch_lint_visuals_mjs(raw: str, lecture_id: str) -> str:
     lec_up = lecture_id.upper()
     patched = raw.replace("L08", lec_up).replace("l08", lecture_id)
     patched = patched.replace("!/^src\\/acts\\/act[1-7]\\//.test(n)", "!/^src\\/acts\\/act\\d+\\//.test(n)")
+    patched = patched.replace(
+        "&&n!==FILE&&",
+        "&&n!==FILE&&n!=='src/paper-texture.ts'&&",
+    )
     old_cli = (
         "if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){\n"
         "  checkPalette();\n"
@@ -816,6 +842,20 @@ def _copy_and_parameterize_template(
         if src_d.is_dir():
             shutil.copytree(src_d, target_dir / folder, dirs_exist_ok=True)
 
+    # Install canonical True 3B1B v4 engine (4x hinting-free text sprites, 300gsm archival cotton paper,
+    # locked 2D camera kit, Cinema 3D, MathJax LaTeX Write, and PAPER_INK-aware frame verifier).
+    v4_dir = resolve_true3b1b_template(ROOT)
+    if v4_dir is not None:
+        (target_dir / "src").mkdir(parents=True, exist_ok=True)
+        for fname in TRUE3B1B_SRC_FILES:
+            src_v4 = v4_dir / fname
+            if src_v4.is_file():
+                shutil.copy2(src_v4, target_dir / "src" / fname)
+        chk_v4 = v4_dir / "check-act-frames.ts"
+        if chk_v4.is_file():
+            (target_dir / "scripts").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(chk_v4, target_dir / "scripts" / "check-act-frames.ts")
+
     text_targets = [
         target_dir / "src" / "Film.tsx",
         target_dir / "src" / "story.ts",
@@ -870,6 +910,20 @@ def _copy_and_parameterize_template(
                 "env.CS336_RENDER_NORMAL_PRIORITY==='1'",
                 "env.ANIM_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='1'",
             )
+            if "__skiaCreateCanvas" not in patched:
+                if "globalThis.Path2D=canvasPkg.Path2D;" in patched:
+                    patched = patched.replace(
+                        "globalThis.Path2D=canvasPkg.Path2D;",
+                        "globalThis.Path2D=canvasPkg.Path2D;\n  globalThis.__skiaCreateCanvas=createCanvas;",
+                        1,
+                    )
+                elif "const {createCanvas" in patched:
+                    patched = re.sub(
+                        r"(const \{createCanvas[^\n]*\n)",
+                        r"\1  globalThis.__skiaCreateCanvas=createCanvas;\n",
+                        patched,
+                        count=1,
+                    )
         elif p.name == "lint-visuals.mjs":
             patched = _patch_lint_visuals_mjs(raw, lec)
         p.write_text(patched, encoding="utf-8")

@@ -617,14 +617,10 @@ def extract_glossary(intake_dir: Path, explicit_glossary: Path | None = None) ->
         except Exception:
             pass
 
-    # Extract explicit "Term (中文)" or "Term: 中文" pairs from sources.md
-    sources_p = intake_dir / "sources.md"
-    if sources_p.is_file():
-        src_txt = sources_p.read_text(encoding="utf-8", errors="ignore")
-        for m in re.finditer(r"\b([A-Z][A-Za-z0-9\-/]{1,24})\s*[（(]([\u4e00-\u9fffA-Za-z0-9\s\-]{2,18})[）)]", src_txt):
-            term, zh = m.group(1).strip(), m.group(2).strip()
-            if re.search(r"[\u4e00-\u9fff]", zh) and len(glossary) < 80:
-                glossary.setdefault(term, zh)
+    # NOTE: Do NOT scrape free-form "Term (中文备注)" parentheticals from sources.md into the
+    # translation glossary — author descriptors like "CS229（最重数学推导）" or "Normal（最大队列）"
+    # are notes, not translations, and cause systematic ZH subtitle mistranslations.
+    # Only trust explicit glossary JSON, brief.json["glossary"], and identity-preserved acronyms below.
 
     # Extract frequently used acronyms/proper terms from narration.json
     nar_p = intake_dir / "narration.json"

@@ -29,7 +29,25 @@ CANONICAL_PALETTE = {
 ALLOWED_EXTRA_SWATCHES = {
     "#C8C6BE",  # PAPER_EDGE (1px border for #F2F1EC paper plate)
 }
+# Archival fountain-pen & watercolor swatches locked in src/paper-texture.ts (True 3B1B v4)
+PAPER_INK_SWATCHES = {
+    "carbon": "#1E1B17",
+    "sepia": "#5B5246",
+    "faintRule": "#8C7F6B",
+    "prussian": "#165E83",
+    "vermilion": "#B03A2E",
+    "ochre": "#B3571E",
+    "emerald": "#1F6E56",
+    "iris": "#5E3E8C",
+    "prussianWash": "#4CA6C8",
+    "ochreWash": "#E5944E",
+    "vermilionWash": "#DD6E66",
+    "emeraldWash": "#48A889",
+    "irisWash": "#8E6FC7",
+    "goldWash": "#E2BA50",
+}
 ALLOWED_HEX = {v.upper() for v in CANONICAL_PALETTE.values()} | ALLOWED_EXTRA_SWATCHES
+ALLOWED_PAPER_INK_HEX = {v.upper() for v in PAPER_INK_SWATCHES.values()}
 
 FORBIDDEN_BG_HEX = {
     "#09090B", "#0F172A", "#111827", "#18181B", "#1E293B",
@@ -107,17 +125,44 @@ def check_source_file(path):
     return errors
 
 
+def check_paper_texture_file(paper_path):
+    """Validate locked archival PAPER_INK swatches in src/paper-texture.ts (True 3B1B v4)."""
+    errors = []
+    if not paper_path.is_file():
+        return errors
+    raw = strip_comments_preserve_lines(paper_path.read_text(encoding="utf-8"))
+    block_m = re.search(r"\bPAPER_INK\s*=\s*Object\.freeze\s*\(\s*\{(.*?)\}\s*(?:as\s+const)?\s*\)", raw, flags=re.S)
+    if not block_m:
+        return [f"{paper_path}: 缺少 Object.freeze 锁定的 PAPER_INK 档案墨水色板定义"]
+    raw_entries = dict(PALETTE_ENTRY_RE.findall(block_m.group(1)))
+    for key, expected in PAPER_INK_SWATCHES.items():
+        actual_raw = raw_entries.get(key)
+        actual = actual_raw.upper() if actual_raw else None
+        if actual != expected:
+            errors.append(f"{paper_path}: PAPER_INK.{key} 须严格为 {expected}（当前 {actual_raw!r}）")
+    for key, actual_raw in raw_entries.items():
+        if key not in PAPER_INK_SWATCHES:
+            errors.append(f"{paper_path}: PAPER_INK 出现未授权色板项 {key}: {actual_raw}")
+    return errors
+
+
 def check_lecture_dir(lecture_dir):
     src_dir = lecture_dir / "src"
     if not src_dir.is_dir():
         return []
     legacy = lecture_dir.name in LEGACY_EXEMPT_LECTURES
     palette_path = src_dir / "theme" / "palette.ts"
+    paper_path = src_dir / "paper-texture.ts"
     errors = check_palette_file(palette_path, legacy=legacy)
+    if paper_path.is_file():
+        errors.extend(check_paper_texture_file(paper_path))
     for path in sorted(src_dir.rglob("*")):
         if not path.is_file() or path.suffix not in SCAN_EXTS:
             continue
-        if path.resolve() == palette_path.resolve():
+        resolved = path.resolve()
+        if resolved == palette_path.resolve():
+            continue
+        if paper_path.is_file() and resolved == paper_path.resolve():
             continue
         errors.extend(check_source_file(path))
     return errors
