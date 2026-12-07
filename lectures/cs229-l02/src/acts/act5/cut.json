@@ -1,0 +1,257 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l02-40m-act5",
+  "scenes": [
+    {
+      "id": "l02_41_one_step_jump_preview",
+      "kind": "body",
+      "title": "l02 41 one step jump preview",
+      "apparatus": "lanes",
+      "frames": 1801,
+      "stableFrames": [
+        850,
+        1531
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1801
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "性",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_42_gradient_vector_definition",
+      "kind": "body",
+      "title": "l02 42 gradient vector definition",
+      "apparatus": "lanes",
+      "frames": 2140,
+      "stableFrames": [
+        982,
+        1819
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2140
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "它",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_43_matrix_derivative_definition",
+      "kind": "body",
+      "title": "l02 43 matrix derivative definition",
+      "apparatus": "lanes",
+      "frames": 1732,
+      "stableFrames": [
+        814,
+        1472
+      ],
+      "cues": {
+        "focus": 774,
+        "speechEnd": 1732
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "与",
+          "wordFrame": 774,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_44_matrix_derivative_worked_examples",
+      "kind": "body",
+      "title": "l02 44 matrix derivative worked examples",
+      "apparatus": "lanes",
+      "frames": 2366,
+      "stableFrames": [
+        1102,
+        2011
+      ],
+      "cues": {
+        "focus": 1062,
+        "speechEnd": 2366
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "二",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_45_trace_operator_definition",
+      "kind": "body",
+      "title": "l02 45 trace operator definition",
+      "apparatus": "lanes",
+      "frames": 2026,
+      "stableFrames": [
+        946,
+        1722
+      ],
+      "cues": {
+        "focus": 906,
+        "speechEnd": 2026
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "无",
+          "wordFrame": 906,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_46_trace_transpose_invariance",
+      "kind": "body",
+      "title": "l02 46 trace transpose invariance",
+      "apparatus": "lanes",
+      "frames": 1713,
+      "stableFrames": [
+        808,
+        1456
+      ],
+      "cues": {
+        "focus": 768,
+        "speechEnd": 1713
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "作",
+          "wordFrame": 768,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_47_trace_cyclic_permutation",
+      "kind": "body",
+      "title": "l02 47 trace cyclic permutation",
+      "apparatus": "lanes",
+      "frames": 1990,
+      "stableFrames": [
+        940,
+        1692
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 1990
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "个",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_48_grad_trace_ab",
+      "kind": "body",
+      "title": "l02 48 grad trace ab",
+      "apparatus": "lanes",
+      "frames": 1913,
+      "stableFrames": [
+        904,
+        1626
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1913
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "于",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_49_grad_transpose_rule",
+      "kind": "body",
+      "title": "l02 49 grad transpose rule",
+      "apparatus": "lanes",
+      "frames": 1745,
+      "stableFrames": [
+        820,
+        1483
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1745
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "f",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_50_grad_trace_quadratic",
+      "kind": "body",
+      "title": "l02 50 grad trace quadratic",
+      "apparatus": "lanes",
+      "frames": 1988,
+      "stableFrames": [
+        940,
+        1690
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 1988
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "c",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

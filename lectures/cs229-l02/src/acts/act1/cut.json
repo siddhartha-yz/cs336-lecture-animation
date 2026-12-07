@@ -1,0 +1,257 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l02-40m-act1",
+  "scenes": [
+    {
+      "id": "l02_01_course_milestone",
+      "kind": "body",
+      "title": "l02 01 course milestone",
+      "apparatus": "lanes",
+      "frames": 1326,
+      "stableFrames": [
+        628,
+        1127
+      ],
+      "cues": {
+        "focus": 588,
+        "speechEnd": 1326
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "依",
+          "wordFrame": 588,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_02_alvinn_to_regression",
+      "kind": "body",
+      "title": "l02 02 alvinn to regression",
+      "apparatus": "lanes",
+      "frames": 1327,
+      "stableFrames": [
+        640,
+        1128
+      ],
+      "cues": {
+        "focus": 600,
+        "speechEnd": 1327
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "要",
+          "wordFrame": 600,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_03_portland_dataset",
+      "kind": "body",
+      "title": "l02 03 portland dataset",
+      "apparatus": "lanes",
+      "frames": 1803,
+      "stableFrames": [
+        850,
+        1533
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1803
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "及",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_04_supervised_workflow",
+      "kind": "body",
+      "title": "l02 04 supervised workflow",
+      "apparatus": "lanes",
+      "frames": 1705,
+      "stableFrames": [
+        802,
+        1449
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1705
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "记",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_05_affine_linear_line",
+      "kind": "body",
+      "title": "l02 05 affine linear line",
+      "apparatus": "lanes",
+      "frames": 1922,
+      "stableFrames": [
+        910,
+        1634
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1922
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_06_multi_feature_plane",
+      "kind": "body",
+      "title": "l02 06 multi feature plane",
+      "apparatus": "lanes",
+      "frames": 2109,
+      "stableFrames": [
+        988,
+        1793
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2109
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "了",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_07_dummy_feature_inner_product",
+      "kind": "body",
+      "title": "l02 07 dummy feature inner product",
+      "apparatus": "lanes",
+      "frames": 2036,
+      "stableFrames": [
+        958,
+        1731
+      ],
+      "cues": {
+        "focus": 918,
+        "speechEnd": 2036
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "原",
+          "wordFrame": 918,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_08_notation_atlas",
+      "kind": "body",
+      "title": "l02 08 notation atlas",
+      "apparatus": "lanes",
+      "frames": 2353,
+      "stableFrames": [
+        1096,
+        2000
+      ],
+      "cues": {
+        "focus": 1056,
+        "speechEnd": 2353
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_09_parameter_vector_space",
+      "kind": "body",
+      "title": "l02 09 parameter vector space",
+      "apparatus": "lanes",
+      "frames": 1792,
+      "stableFrames": [
+        845,
+        1523
+      ],
+      "cues": {
+        "focus": 805,
+        "speechEnd": 1792
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "那",
+          "wordFrame": 805,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_10_fit_closeness_setup",
+      "kind": "body",
+      "title": "l02 10 fit closeness setup",
+      "apparatus": "lanes",
+      "frames": 1524,
+      "stableFrames": [
+        730,
+        1295
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1524
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "学",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

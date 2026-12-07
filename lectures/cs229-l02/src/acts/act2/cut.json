@@ -1,0 +1,258 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l02-40m-act2",
+  "scenes": [
+    {
+      "id": "l02_11_residual_squares",
+      "kind": "body",
+      "title": "l02 11 residual squares",
+      "apparatus": "lanes",
+      "frames": 1669,
+      "stableFrames": [
+        790,
+        1419
+      ],
+      "cues": {
+        "focus": 750,
+        "speechEnd": 1669
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "残",
+          "wordFrame": 750,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_12_half_factor_cost_function",
+      "kind": "body",
+      "title": "l02 12 half factor cost function",
+      "apparatus": "lanes",
+      "frames": 1734,
+      "stableFrames": [
+        817,
+        1474
+      ],
+      "cues": {
+        "focus": 777,
+        "speechEnd": 1734
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "丝",
+          "wordFrame": 777,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_13_dual_space_bowl_link",
+      "kind": "body",
+      "title": "l02 13 dual space bowl link",
+      "apparatus": "lanes",
+      "frames": 1813,
+      "stableFrames": [
+        856,
+        1541
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1813
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "两",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_14_gradient_descent_intuition",
+      "kind": "body",
+      "title": "l02 14 gradient descent intuition",
+      "apparatus": "lanes",
+      "frames": 1789,
+      "stableFrames": [
+        850,
+        1521
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1789
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "别",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_15_local_vs_global_minima",
+      "kind": "body",
+      "title": "l02 15 local vs global minima",
+      "apparatus": "lanes",
+      "frames": 1958,
+      "stableFrames": [
+        922,
+        1664
+      ],
+      "cues": {
+        "focus": 882,
+        "speechEnd": 1958
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "几",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_16_assignment_vs_equality",
+      "kind": "body",
+      "title": "l02 16 assignment vs equality",
+      "apparatus": "lanes",
+      "frames": 1917,
+      "stableFrames": [
+        906,
+        1629
+      ],
+      "cues": {
+        "focus": 866,
+        "speechEnd": 1917
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "j",
+          "wordFrame": 866,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_17_why_subtract_gradient_question",
+      "kind": "question",
+      "title": "l02 17 why subtract gradient question",
+      "apparatus": "lanes",
+      "frames": 1470,
+      "stableFrames": [
+        700,
+        1250
+      ],
+      "cues": {
+        "focus": 660,
+        "speechEnd": 1470
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 660,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l02_18_sign_check_parabola_reveal",
+      "kind": "body",
+      "title": "l02 18 sign check parabola reveal",
+      "apparatus": "lanes",
+      "frames": 1934,
+      "stableFrames": [
+        910,
+        1644
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1934
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_19_learning_rate_alpha_role",
+      "kind": "body",
+      "title": "l02 19 learning rate alpha role",
+      "apparatus": "lanes",
+      "frames": 1722,
+      "stableFrames": [
+        820,
+        1464
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1722
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "把",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_20_simultaneous_update_rule",
+      "kind": "body",
+      "title": "l02 20 simultaneous update rule",
+      "apparatus": "lanes",
+      "frames": 1428,
+      "stableFrames": [
+        694,
+        1214
+      ],
+      "cues": {
+        "focus": 654,
+        "speechEnd": 1428
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "能",
+          "wordFrame": 654,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

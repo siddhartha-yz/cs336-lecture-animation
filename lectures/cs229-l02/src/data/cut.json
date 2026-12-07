@@ -1,0 +1,1459 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "l02_01_course_milestone",
+      "kind": "body",
+      "title": "l02 01 course milestone",
+      "apparatus": "lanes",
+      "frames": 1326,
+      "stableFrames": [
+        628,
+        1127
+      ],
+      "cues": {
+        "focus": 588,
+        "speechEnd": 1326
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "依",
+          "wordFrame": 588,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_02_alvinn_to_regression",
+      "kind": "body",
+      "title": "l02 02 alvinn to regression",
+      "apparatus": "lanes",
+      "frames": 1327,
+      "stableFrames": [
+        640,
+        1128
+      ],
+      "cues": {
+        "focus": 600,
+        "speechEnd": 1327
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "要",
+          "wordFrame": 600,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_03_portland_dataset",
+      "kind": "body",
+      "title": "l02 03 portland dataset",
+      "apparatus": "lanes",
+      "frames": 1803,
+      "stableFrames": [
+        850,
+        1533
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1803
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "及",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_04_supervised_workflow",
+      "kind": "body",
+      "title": "l02 04 supervised workflow",
+      "apparatus": "lanes",
+      "frames": 1705,
+      "stableFrames": [
+        802,
+        1449
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1705
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "记",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_05_affine_linear_line",
+      "kind": "body",
+      "title": "l02 05 affine linear line",
+      "apparatus": "lanes",
+      "frames": 1922,
+      "stableFrames": [
+        910,
+        1634
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1922
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_06_multi_feature_plane",
+      "kind": "body",
+      "title": "l02 06 multi feature plane",
+      "apparatus": "lanes",
+      "frames": 2109,
+      "stableFrames": [
+        988,
+        1793
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2109
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "了",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_07_dummy_feature_inner_product",
+      "kind": "body",
+      "title": "l02 07 dummy feature inner product",
+      "apparatus": "lanes",
+      "frames": 2036,
+      "stableFrames": [
+        958,
+        1731
+      ],
+      "cues": {
+        "focus": 918,
+        "speechEnd": 2036
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "原",
+          "wordFrame": 918,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_08_notation_atlas",
+      "kind": "body",
+      "title": "l02 08 notation atlas",
+      "apparatus": "lanes",
+      "frames": 2353,
+      "stableFrames": [
+        1096,
+        2000
+      ],
+      "cues": {
+        "focus": 1056,
+        "speechEnd": 2353
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_09_parameter_vector_space",
+      "kind": "body",
+      "title": "l02 09 parameter vector space",
+      "apparatus": "lanes",
+      "frames": 1792,
+      "stableFrames": [
+        845,
+        1523
+      ],
+      "cues": {
+        "focus": 805,
+        "speechEnd": 1792
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "那",
+          "wordFrame": 805,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_10_fit_closeness_setup",
+      "kind": "body",
+      "title": "l02 10 fit closeness setup",
+      "apparatus": "lanes",
+      "frames": 1524,
+      "stableFrames": [
+        730,
+        1295
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1524
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "学",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_11_residual_squares",
+      "kind": "body",
+      "title": "l02 11 residual squares",
+      "apparatus": "lanes",
+      "frames": 1669,
+      "stableFrames": [
+        790,
+        1419
+      ],
+      "cues": {
+        "focus": 750,
+        "speechEnd": 1669
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "残",
+          "wordFrame": 750,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_12_half_factor_cost_function",
+      "kind": "body",
+      "title": "l02 12 half factor cost function",
+      "apparatus": "lanes",
+      "frames": 1734,
+      "stableFrames": [
+        817,
+        1474
+      ],
+      "cues": {
+        "focus": 777,
+        "speechEnd": 1734
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "丝",
+          "wordFrame": 777,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_13_dual_space_bowl_link",
+      "kind": "body",
+      "title": "l02 13 dual space bowl link",
+      "apparatus": "lanes",
+      "frames": 1813,
+      "stableFrames": [
+        856,
+        1541
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1813
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "两",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_14_gradient_descent_intuition",
+      "kind": "body",
+      "title": "l02 14 gradient descent intuition",
+      "apparatus": "lanes",
+      "frames": 1789,
+      "stableFrames": [
+        850,
+        1521
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1789
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "别",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_15_local_vs_global_minima",
+      "kind": "body",
+      "title": "l02 15 local vs global minima",
+      "apparatus": "lanes",
+      "frames": 1958,
+      "stableFrames": [
+        922,
+        1664
+      ],
+      "cues": {
+        "focus": 882,
+        "speechEnd": 1958
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "几",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_16_assignment_vs_equality",
+      "kind": "body",
+      "title": "l02 16 assignment vs equality",
+      "apparatus": "lanes",
+      "frames": 1917,
+      "stableFrames": [
+        906,
+        1629
+      ],
+      "cues": {
+        "focus": 866,
+        "speechEnd": 1917
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "j",
+          "wordFrame": 866,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_17_why_subtract_gradient_question",
+      "kind": "question",
+      "title": "l02 17 why subtract gradient question",
+      "apparatus": "lanes",
+      "frames": 1470,
+      "stableFrames": [
+        700,
+        1250
+      ],
+      "cues": {
+        "focus": 660,
+        "speechEnd": 1470
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 660,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l02_18_sign_check_parabola_reveal",
+      "kind": "body",
+      "title": "l02 18 sign check parabola reveal",
+      "apparatus": "lanes",
+      "frames": 1934,
+      "stableFrames": [
+        910,
+        1644
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1934
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_19_learning_rate_alpha_role",
+      "kind": "body",
+      "title": "l02 19 learning rate alpha role",
+      "apparatus": "lanes",
+      "frames": 1722,
+      "stableFrames": [
+        820,
+        1464
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1722
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "把",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_20_simultaneous_update_rule",
+      "kind": "body",
+      "title": "l02 20 simultaneous update rule",
+      "apparatus": "lanes",
+      "frames": 1428,
+      "stableFrames": [
+        694,
+        1214
+      ],
+      "cues": {
+        "focus": 654,
+        "speechEnd": 1428
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "能",
+          "wordFrame": 654,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_21_single_example_derivative_start",
+      "kind": "body",
+      "title": "l02 21 single example derivative start",
+      "apparatus": "lanes",
+      "frames": 1656,
+      "stableFrames": [
+        790,
+        1408
+      ],
+      "cues": {
+        "focus": 750,
+        "speechEnd": 1656
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 750,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_22_chain_rule_isolate_xj",
+      "kind": "body",
+      "title": "l02 22 chain rule isolate xj",
+      "apparatus": "lanes",
+      "frames": 2072,
+      "stableFrames": [
+        970,
+        1761
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2072
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "项",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_23_lms_widrow_hoff_rule",
+      "kind": "body",
+      "title": "l02 23 lms widrow hoff rule",
+      "apparatus": "lanes",
+      "frames": 1953,
+      "stableFrames": [
+        916,
+        1660
+      ],
+      "cues": {
+        "focus": 876,
+        "speechEnd": 1953
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "号",
+          "wordFrame": 876,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_24_sum_over_m_examples",
+      "kind": "body",
+      "title": "l02 24 sum over m examples",
+      "apparatus": "lanes",
+      "frames": 1961,
+      "stableFrames": [
+        922,
+        1667
+      ],
+      "cues": {
+        "focus": 882,
+        "speechEnd": 1961
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "到",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_25_convex_bowl_to_contours",
+      "kind": "body",
+      "title": "l02 25 convex bowl to contours",
+      "apparatus": "lanes",
+      "frames": 1584,
+      "stableFrames": [
+        748,
+        1346
+      ],
+      "cues": {
+        "focus": 708,
+        "speechEnd": 1584
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "截",
+          "wordFrame": 708,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_26_orthogonal_steepest_descent",
+      "kind": "body",
+      "title": "l02 26 orthogonal steepest descent",
+      "apparatus": "lanes",
+      "frames": 1588,
+      "stableFrames": [
+        754,
+        1350
+      ],
+      "cues": {
+        "focus": 714,
+        "speechEnd": 1588
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "的",
+          "wordFrame": 714,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_27_portland_49_iterations",
+      "kind": "body",
+      "title": "l02 27 portland 49 iterations",
+      "apparatus": "lanes",
+      "frames": 1857,
+      "stableFrames": [
+        904,
+        1578
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1857
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_28_two_feature_fitted_plane",
+      "kind": "body",
+      "title": "l02 28 two feature fitted plane",
+      "apparatus": "lanes",
+      "frames": 1866,
+      "stableFrames": [
+        856,
+        1586
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1866
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "负",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_29_alpha_overshoot_divergence",
+      "kind": "body",
+      "title": "l02 29 alpha overshoot divergence",
+      "apparatus": "lanes",
+      "frames": 1739,
+      "stableFrames": [
+        815,
+        1478
+      ],
+      "cues": {
+        "focus": 775,
+        "speechEnd": 1739
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "缓",
+          "wordFrame": 775,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_30_why_batch_name",
+      "kind": "body",
+      "title": "l02 30 why batch name",
+      "apparatus": "lanes",
+      "frames": 1552,
+      "stableFrames": [
+        736,
+        1319
+      ],
+      "cues": {
+        "focus": 696,
+        "speechEnd": 1552
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "把",
+          "wordFrame": 696,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_31_hundred_million_bottleneck",
+      "kind": "body",
+      "title": "l02 31 hundred million bottleneck",
+      "apparatus": "lanes",
+      "frames": 1776,
+      "stableFrames": [
+        844,
+        1510
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1776
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "TB",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_32_sgd_single_example_loop",
+      "kind": "body",
+      "title": "l02 32 sgd single example loop",
+      "apparatus": "lanes",
+      "frames": 1647,
+      "stableFrames": [
+        778,
+        1400
+      ],
+      "cues": {
+        "focus": 738,
+        "speechEnd": 1647
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "里",
+          "wordFrame": 738,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_33_bgd_vs_sgd_contour_race",
+      "kind": "body",
+      "title": "l02 33 bgd vs sgd contour race",
+      "apparatus": "lanes",
+      "frames": 1616,
+      "stableFrames": [
+        768,
+        1374
+      ],
+      "cues": {
+        "focus": 728,
+        "speechEnd": 1616
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "直",
+          "wordFrame": 728,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_34_sgd_oscillation_question",
+      "kind": "question",
+      "title": "l02 34 sgd oscillation question",
+      "apparatus": "lanes",
+      "frames": 1505,
+      "stableFrames": [
+        718,
+        1279
+      ],
+      "cues": {
+        "focus": 678,
+        "speechEnd": 1505
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 678,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l02_35_individual_gradients_nonzero_reveal",
+      "kind": "body",
+      "title": "l02 35 individual gradients nonzero reveal",
+      "apparatus": "lanes",
+      "frames": 2052,
+      "stableFrames": [
+        970,
+        1744
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2052
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "为",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_36_near_minimum_good_enough",
+      "kind": "body",
+      "title": "l02 36 near minimum good enough",
+      "apparatus": "lanes",
+      "frames": 1437,
+      "stableFrames": [
+        682,
+        1221
+      ],
+      "cues": {
+        "focus": 642,
+        "speechEnd": 1437
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "是",
+          "wordFrame": 642,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_37_decaying_learning_rate",
+      "kind": "body",
+      "title": "l02 37 decaying learning rate",
+      "apparatus": "lanes",
+      "frames": 1475,
+      "stableFrames": [
+        700,
+        1254
+      ],
+      "cues": {
+        "focus": 660,
+        "speechEnd": 1475
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "趋",
+          "wordFrame": 660,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_38_minibatch_and_switching_qa",
+      "kind": "body",
+      "title": "l02 38 minibatch and switching qa",
+      "apparatus": "lanes",
+      "frames": 1977,
+      "stableFrames": [
+        928,
+        1680
+      ],
+      "cues": {
+        "focus": 888,
+        "speechEnd": 1977
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "甚",
+          "wordFrame": 888,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_39_monitoring_convergence",
+      "kind": "body",
+      "title": "l02 39 monitoring convergence",
+      "apparatus": "lanes",
+      "frames": 1535,
+      "stableFrames": [
+        730,
+        1305
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1535
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "着",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_40_when_bgd_when_sgd",
+      "kind": "body",
+      "title": "l02 40 when bgd when sgd",
+      "apparatus": "lanes",
+      "frames": 1857,
+      "stableFrames": [
+        874,
+        1578
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1857
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "大",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_41_one_step_jump_preview",
+      "kind": "body",
+      "title": "l02 41 one step jump preview",
+      "apparatus": "lanes",
+      "frames": 1801,
+      "stableFrames": [
+        850,
+        1531
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1801
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "性",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_42_gradient_vector_definition",
+      "kind": "body",
+      "title": "l02 42 gradient vector definition",
+      "apparatus": "lanes",
+      "frames": 2140,
+      "stableFrames": [
+        982,
+        1819
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2140
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "它",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_43_matrix_derivative_definition",
+      "kind": "body",
+      "title": "l02 43 matrix derivative definition",
+      "apparatus": "lanes",
+      "frames": 1732,
+      "stableFrames": [
+        814,
+        1472
+      ],
+      "cues": {
+        "focus": 774,
+        "speechEnd": 1732
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "与",
+          "wordFrame": 774,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_44_matrix_derivative_worked_examples",
+      "kind": "body",
+      "title": "l02 44 matrix derivative worked examples",
+      "apparatus": "lanes",
+      "frames": 2366,
+      "stableFrames": [
+        1102,
+        2011
+      ],
+      "cues": {
+        "focus": 1062,
+        "speechEnd": 2366
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "二",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_45_trace_operator_definition",
+      "kind": "body",
+      "title": "l02 45 trace operator definition",
+      "apparatus": "lanes",
+      "frames": 2026,
+      "stableFrames": [
+        946,
+        1722
+      ],
+      "cues": {
+        "focus": 906,
+        "speechEnd": 2026
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "无",
+          "wordFrame": 906,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_46_trace_transpose_invariance",
+      "kind": "body",
+      "title": "l02 46 trace transpose invariance",
+      "apparatus": "lanes",
+      "frames": 1713,
+      "stableFrames": [
+        808,
+        1456
+      ],
+      "cues": {
+        "focus": 768,
+        "speechEnd": 1713
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "作",
+          "wordFrame": 768,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_47_trace_cyclic_permutation",
+      "kind": "body",
+      "title": "l02 47 trace cyclic permutation",
+      "apparatus": "lanes",
+      "frames": 1990,
+      "stableFrames": [
+        940,
+        1692
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 1990
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "个",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_48_grad_trace_ab",
+      "kind": "body",
+      "title": "l02 48 grad trace ab",
+      "apparatus": "lanes",
+      "frames": 1913,
+      "stableFrames": [
+        904,
+        1626
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1913
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "于",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_49_grad_transpose_rule",
+      "kind": "body",
+      "title": "l02 49 grad transpose rule",
+      "apparatus": "lanes",
+      "frames": 1745,
+      "stableFrames": [
+        820,
+        1483
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1745
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "f",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_50_grad_trace_quadratic",
+      "kind": "body",
+      "title": "l02 50 grad trace quadratic",
+      "apparatus": "lanes",
+      "frames": 1988,
+      "stableFrames": [
+        940,
+        1690
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 1988
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "c",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_51_design_matrix_and_y",
+      "kind": "body",
+      "title": "l02 51 design matrix and y",
+      "apparatus": "lanes",
+      "frames": 1656,
+      "stableFrames": [
+        778,
+        1408
+      ],
+      "cues": {
+        "focus": 738,
+        "speechEnd": 1656
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "它",
+          "wordFrame": 738,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_52_vectorized_residuals_cost",
+      "kind": "body",
+      "title": "l02 52 vectorized residuals cost",
+      "apparatus": "lanes",
+      "frames": 2090,
+      "stableFrames": [
+        982,
+        1776
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2090
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "矩",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_53_expand_quadratic_four_terms",
+      "kind": "body",
+      "title": "l02 53 expand quadratic four terms",
+      "apparatus": "lanes",
+      "frames": 2125,
+      "stableFrames": [
+        976,
+        1806
+      ],
+      "cues": {
+        "focus": 936,
+        "speechEnd": 2125
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "开",
+          "wordFrame": 936,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_54_four_line_trace_derivative",
+      "kind": "body",
+      "title": "l02 54 four line trace derivative",
+      "apparatus": "lanes",
+      "frames": 2492,
+      "stableFrames": [
+        1162,
+        2118
+      ],
+      "cues": {
+        "focus": 1122,
+        "speechEnd": 2492
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "然",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_55_normal_equations_closed_form",
+      "kind": "body",
+      "title": "l02 55 normal equations closed form",
+      "apparatus": "lanes",
+      "frames": 1849,
+      "stableFrames": [
+        868,
+        1572
+      ],
+      "cues": {
+        "focus": 828,
+        "speechEnd": 1849
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "左",
+          "wordFrame": 828,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_56_column_space_projection_3d",
+      "kind": "body",
+      "title": "l02 56 column space projection 3d",
+      "apparatus": "lanes",
+      "frames": 2525,
+      "stableFrames": [
+        1174,
+        2146
+      ],
+      "cues": {
+        "focus": 1134,
+        "speechEnd": 2525
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "在",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_57_singular_xtx_question",
+      "kind": "question",
+      "title": "l02 57 singular xtx question",
+      "apparatus": "lanes",
+      "frames": 1629,
+      "stableFrames": [
+        766,
+        1385
+      ],
+      "cues": {
+        "focus": 726,
+        "speechEnd": 1629
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "X",
+          "wordFrame": 726,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l02_58_redundancy_and_pinv_reveal",
+      "kind": "body",
+      "title": "l02 58 redundancy and pinv reveal",
+      "apparatus": "lanes",
+      "frames": 2193,
+      "stableFrames": [
+        1024,
+        1864
+      ],
+      "cues": {
+        "focus": 984,
+        "speechEnd": 2193
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "数",
+          "wordFrame": 984,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_59_gd_vs_normal_tradeoff",
+      "kind": "body",
+      "title": "l02 59 gd vs normal tradeoff",
+      "apparatus": "lanes",
+      "frames": 1943,
+      "stableFrames": [
+        910,
+        1652
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1943
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "特",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_60_lecture_synthesis_closing",
+      "kind": "body",
+      "title": "l02 60 lecture synthesis closing",
+      "apparatus": "lanes",
+      "frames": 2426,
+      "stableFrames": [
+        1132,
+        2062
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2426
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "最",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}
