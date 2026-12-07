@@ -62,7 +62,7 @@ export function recovery(g:Stage, b:Clock) {
       check(g, BX0+w/2, y+BH/2, 16, P.bg, al*shrinkT);
     }
   });
-  ink(g, 'Cold-Start Latency → Compressed', BX0+BMAX/2, BY0+5*BGAP-22, 20, aL*wrmA, P.gold);
+  ink(g, 'Cold Start Compressed', BX0+BMAX/2, BY0+5*BGAP-22, 20, aL*wrmA, P.gold);
 
   // ── RIGHT SIDE: Pinned /dev/shm Async Checkpoint Funnel (x = 1020..1765) ─
   tex(g, vTrel, 1085, 182, 30, {a:aR});
@@ -74,7 +74,7 @@ export function recovery(g:Stage, b:Clock) {
   ink(g, 'Train', TX0+(pauseX-TX0)/2, TY+TH/2, 21, aR, P.bg, 'center', 'anchor', 700);
   gradBlock(g, [pauseX, TY, pauseW, TH], P.gold, P.orange, aR*Math.max(.4, pauA), {fillAlpha:.95});
   gradBlock(g, [pauseX+pauseW+4, TY, TX0+TW-(pauseX+pauseW+4), TH], P.blue, P.green, aR, {fillAlpha:.92});
-  ink(g, 'Training Resumes Immediately', pauseX+pauseW+4+(TX0+TW-(pauseX+pauseW+4))/2, TY+TH/2, 21, aR, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Training Resumes', pauseX+pauseW+4+(TX0+TW-(pauseX+pauseW+4))/2, TY+TH/2, 21, aR, P.bg, 'center', 'anchor', 700);
   if (pauA > .01) {
     ink(g, 'Tiny Copy Pause', pauseX+pauseW/2, TY-22, 20, aR*pauA, P.gold);
   }
@@ -104,11 +104,11 @@ export function recovery(g:Stage, b:Clock) {
   }
 
   if (ipcA > .01) {
-    ink(g, 'No Cross-Process GPU IPC', 1390, 742, 20, aR*ipcA, P.coral);
-    g.line([1242, 742, 1538, 742], P.coral, 1.5, aR*ipcA*.75);
+    ink(g, 'No GPU IPC', 1390, 742, 20, aR*ipcA, P.coral);
+    g.line([1318, 742, 1462, 742], P.coral, 1.5, aR*ipcA*.75);
   }
   if (losA > .01) {
-    ink(g, '更高频存盘 / 极少回退损失', 1390, 784, 21, aR*losA, P.green, 'center', 'anchor', 700);
+    ink(g, 'Minimal Rollback Loss', 1390, 784, 21, aR*losA, P.green, 'center', 'anchor', 700);
   }
 }
 
@@ -138,33 +138,32 @@ export function bridge(g:Stage, b:Clock) {
     const eq1 = `\\text{Cluster Training Stack}\\;\\Longrightarrow\\;${col(P.green, '\\text{High MFU}')}\\;+\\;${col(P.cyan, '\\text{High ETTR}')}`;
     tex(g, eq1, 960, 90, 38, {a:p1, write:on(b, 'vit', 44)});
 
-    const pillars:readonly [string, GradPair, string, number][] = [
-      ['Decoupled ViT + Combined-1F1B', G.blueGreen, '解耦调度', vitA],
-      ['Copy-Engine UltraEP', G.goldOrange, '异步副本', ultA],
-      ['3-Tier ViT + MagiSparse KL', G.blueCyan, '均衡与预取', Math.max(balA, magA)],
-      ['MGraph + /dev/shm Recovery', G.purpleMag, '容错与快启', grpA],
+    const pillars:readonly [string, GradPair, number][] = [
+      ['Decoupled ViT + Combined-1F1B', G.blueGreen, vitA],
+      ['Copy-Engine UltraEP', G.goldOrange, ultA],
+      ['3-Tier ViT + MagiSparse KL', G.blueCyan, Math.max(balA, magA)],
+      ['MGraph + /dev/shm Recovery', G.purpleMag, grpA],
     ];
     const PX = 210, PW = 720, PH = 72, PGAP = 104, PY0 = 248;
-    pillars.forEach(([title, [c1, c2], zh, pa], i) => {
+    pillars.forEach(([title, [c1, c2], pa], i) => {
       const y = PY0 + i*PGAP;
       const al = p1*Math.max(.35, pa);
       const w = mix(PW*.65, PW, Math.max(.2, pa));
       gradBlock(g, [PX, y, w, PH], c1, c2, al, {fillAlpha:.92});
-      ink(g, title, PX+28, y+PH/2, 23, al, P.bg, 'left', 'anchor', 700);
-      ink(g, zh, PX+w-24, y+PH/2, 20, al*.90, P.bg, 'right', 'anchor', 700);
+      ink(g, title, PX+w/2, y+PH/2, 23, al, P.bg, 'center', 'anchor', 700);
     });
 
     const gA = p1*Math.max(.35, mfuA);
     const mfuVal = mix(.42, .86, mfuA);
     pieGauge(g, 1215, 445, 112, mfuVal, P.green, gA, {fill2:P.cyan});
     ink(g, 'High MFU', 1215, 445, 25, gA, P.bg, 'center', 'anchor', 700);
-    ink(g, '算力利用率', 1215, 594, 21, gA*.88, P.green);
+    ink(g, 'Compute Utilization', 1215, 594, 21, gA*.88, P.green);
 
     const eA = p1*Math.max(.35, ettrA);
     const ettrVal = mix(.55, .95, ettrA);
     pieGauge(g, 1565, 445, 112, ettrVal, P.cyan, eA, {fill2:P.lightCyan});
     ink(g, 'High ETTR', 1565, 445, 25, eA, P.bg, 'center', 'anchor', 700);
-    ink(g, '有效训练工时', 1565, 594, 21, eA*.88, P.cyan);
+    ink(g, 'Effective Time Ratio', 1565, 594, 21, eA*.88, P.cyan);
   }
 
   // ── PHASE 2 (pivot@834 .. end, includes stableFrames[1]=1938; strict 14f dark breath!):
@@ -209,13 +208,13 @@ export function bridge(g:Stage, b:Clock) {
     }
 
     const branches:readonly [string, string, string, GradPair, number, number, string][] = [
-      ['Domestic Supernode Kernels', '国产超节点算子', P.gold, G.goldOrange, 420, domA, 'domestic'],
-      ['MFlashKV (SSD Offload)', 'SSD 卸载与高速缓存', P.cyan, G.blueCyan, 960, flsA, 'flash'],
-      ['AFD (Attn–FFN Disagg)', '注意力与前馈解耦', P.green, G.blueGreen, 1500, afdA, 'afd'],
+      ['Supernode Kernels', 'Domestic Interconnect', P.gold, G.goldOrange, 420, domA, 'domestic'],
+      ['MFlashKV', 'SSD KV Offload', P.cyan, G.blueCyan, 960, flsA, 'flash'],
+      ['AFD Disaggregation', 'Attn–FFN Split', P.green, G.blueGreen, 1500, afdA, 'afd'],
     ];
     const BY2 = 555, BW2 = 460, BH2 = 112;
     const srcX = infX + infW/2, srcY = BY + BH + 6;
-    for (const [title, zh, accent, [c1, c2], cxPos, ba, cue] of branches) {
+    for (const [title, sub, accent, [c1, c2], cxPos, ba, cue] of branches) {
       if (ba <= .005) continue;
       const p0:XY = [srcX, srcY], c1p:XY = [srcX, (srcY+BY2)/2], c2p:XY = [cxPos, (srcY+BY2)/2], p1p:XY = [cxPos, BY2-6];
       g.bezier(p0, c1p, c2p, p1p, accent, {st:2.2, a:p2In*ba, t:ba, arrow:true});
@@ -225,13 +224,13 @@ export function bridge(g:Stage, b:Clock) {
       cell(g, [cxPos-BW2/2, BY2, BW2, BH2], p2In*ba, {line:accent, st:1.5});
       gradBlock(g, [cxPos-BW2/2, BY2, BW2, 12], c1, c2, p2In*ba, {line:accent, st:0, fillAlpha:.94});
       ink(g, title, cxPos, BY2+48, 23, p2In*ba, P.white, 'center', 'anchor', 700);
-      ink(g, zh, cxPos, BY2+84, 20, p2In*ba*.88, accent);
+      ink(g, sub, cxPos, BY2+84, 20, p2In*ba*.88, accent);
     }
 
     rail(g, 200, 1720, 742, p2In*.55, P.axis);
     if (domA > .01) {
       braceH(g, 190, 1730, 748, 1, P.gloss, p2In*domA*.65);
-      ink(g, 'Section 3.3: Extreme Inference Framework', 960, 790, 22, p2In*domA*.9, P.gloss);
+      ink(g, 'Extreme Inference Stack', 960, 790, 22, p2In*domA*.9, P.gloss);
     }
   }
 }

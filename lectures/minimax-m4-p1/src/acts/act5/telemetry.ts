@@ -35,7 +35,7 @@ export function lostTime(g:Stage, b:Clock) {
 
   // ── Hero Top Equation (Eq 18) — strictly separated 12f title -> Eq swap! ──
   if (eqOut > .005) {
-    ink(g, '大规模集群日常故障', 960, 102, 36, intro*eqOut, P.white);
+    ink(g, 'Cluster Failures', 960, 102, 36, intro*eqOut, P.white);
   }
   if (eqIn > .005) {
     const eqFull = `${vTlost}\\;=\\;${vTdet}\\;+\\;${vTdiag}\\;+\\;${vTrest}\\;+\\;${vTrel}`;
@@ -95,7 +95,7 @@ export function lostTime(g:Stage, b:Clock) {
   pieGauge(g, 1520, 345, 104, ettrFrac, P.green, pieA, {fill2:P.cyan, bgFill:P.coral, bgFill2:P.orange, bgAlpha:.86});
   ink(g, 'ETTR', 1520, 331, 28, pieA, P.bg, 'center', 'anchor', 700);
   ink(g, `${Math.round(ettrFrac*100)}%`, 1520, 365, 24, pieA, P.bg, 'center', 'number', 700);
-  ink(g, 'Effective Training Time Ratio', 1520, 480, 20, pieA*.88, P.gloss);
+  ink(g, 'Effective Time Ratio', 1520, 480, 20, pieA*.88, P.gloss);
 
   // ── Lower Hero Apparatus: 4-Segment Proportional T_lost Bar (y = 575..661) ─
   const BX0 = 190, TOTAL_W = 1540, BY = 575, BH = 86;
@@ -110,16 +110,16 @@ export function lostTime(g:Stage, b:Clock) {
       gradBlock(g, [recX, BY, recW, BH], P.blue, P.green, cmpA*.32, {line:P.green, st:1.2, fillAlpha:.85});
     }
     g.line([BX0+TOTAL_W-10, BY+BH/2, BX0+barW+16, BY+BH/2], P.green, 2.2, cmpA, true);
-    ink(g, 'Compress All 4 Terms', (BX0+barW+BX0+TOTAL_W)/2, BY-24, 21, cmpA, P.green);
+    ink(g, 'Compress All 4', (BX0+barW+BX0+TOTAL_W)/2, BY-24, 21, cmpA, P.green);
   }
 
   // Spotlight per term as narrated, then all 4 full ink on ettr/compress (luminous adjacent-hue gradients)
   const allFull = Math.max(ettrA, cmpA);
   const segs:readonly [number, number, GradPair, string, string, number, number][] = [
-    [BX0, wDet, G.coralOrange, '发现', vTdet, detA, Math.max(detA*(1-diaA*.76), allFull)],
-    [BX0+wDet, wDia, [P.orange, P.gold], '定位', vTdiag, diaA, Math.max(diaA*(1-resA*.76), allFull)],
-    [BX0+wDet+wDia, wRes, G.goldOrange, '重启', vTrest, resA, Math.max(resA*(1-relA*.76), allFull)],
-    [BX0+wDet+wDia+wRes, wRel, G.blueCyan, '重载', vTrel, relA, Math.max(relA*(1-ettrA*.4), allFull)],
+    [BX0, wDet, G.coralOrange, 'Detect', vTdet, detA, Math.max(detA*(1-diaA*.76), allFull)],
+    [BX0+wDet, wDia, [P.orange, P.gold], 'Diagnose', vTdiag, diaA, Math.max(diaA*(1-resA*.76), allFull)],
+    [BX0+wDet+wDia, wRes, G.goldOrange, 'Restart', vTrest, resA, Math.max(resA*(1-relA*.76), allFull)],
+    [BX0+wDet+wDia+wRes, wRel, G.blueCyan, 'Reload', vTrel, relA, Math.max(relA*(1-ettrA*.4), allFull)],
   ];
   for (const [sx, sw, [c1, c2], lbl, texSym, enterA, spot] of segs) {
     if (enterA <= .005) continue;
@@ -177,9 +177,8 @@ export function telemetry(g:Stage, b:Clock) {
   // ── BOTTOM STRATUM (y = 620..785): Hardware Layer ────────────────────────
   const Y_HW = 635;
   gradBlock(g, [X0, Y_HW, 12, 126], P.blue, P.lightCyan, aHw, {dir:'y', line:P.lightCyan, st:0, fillAlpha:.94});
-  ink(g, 'Hardware Layer', X0+28, Y_HW+28, 26, aHw, P.blue, 'left', 'anchor', 700);
-  ink(g, '硬件巡检 / 网络诊断 / 节点监控', X0+28, Y_HW+62, 20, aHw*.85, P.gloss, 'left');
-  ink(g, 'GPU / Link / Node', X0+28, Y_HW+98, 20, aHw*.72, P.lightCyan, 'left');
+  ink(g, 'Hardware Layer', X0+28, Y_HW+42, 26, aHw, P.blue, 'left', 'anchor', 700);
+  ink(g, 'GPU · Link · Node', X0+28, Y_HW+84, 21, aHw*.82, P.lightCyan, 'left');
 
   const HX = 650, HW_STEP = 128;
   const hwBaseY = Y_HW + 122;
@@ -203,8 +202,8 @@ export function telemetry(g:Stage, b:Clock) {
   // ── MIDDLE STRATUM (y = 420..585): Middleware Layer + Flight Recorder ────
   const Y_MID = 434;
   gradBlock(g, [X0, Y_MID, 12, 134], P.cyan, P.lightCyan, aMid, {dir:'y', line:P.lightCyan, st:0, fillAlpha:.94});
-  ink(g, 'Middleware Layer', X0+28, Y_MID+28, 26, aMid, P.lightCyan, 'left', 'anchor', 700);
-  ink(g, '通信探针 / 核调试 / 飞行记录仪', X0+28, Y_MID+62, 20, aMid*.85, P.gloss, 'left');
+  ink(g, 'Middleware Layer', X0+28, Y_MID+46, 26, aMid, P.lightCyan, 'left', 'anchor', 700);
+  ink(g, 'Probes · Kernels · Trace', X0+28, Y_MID+88, 21, aMid*.82, P.gloss, 'left');
 
   const probes:readonly [string, number, boolean][] = [
     ['Collective / EP', 650, false],
@@ -237,9 +236,8 @@ export function telemetry(g:Stage, b:Clock) {
   // ── TOP STRATUM (y = 215..380): Application Layer & Fine-Grained Profiling
   const Y_APP = 228;
   gradBlock(g, [X0, Y_APP, 12, 134], P.blue, P.green, aApp, {dir:'y', line:P.green, st:0, fillAlpha:.94});
-  ink(g, 'Application Layer', X0+28, Y_APP+28, 26, aApp, P.green, 'left', 'anchor', 700);
-  ink(g, '结构化日志 / 逐卡算子剖析', X0+28, Y_APP+62, 20, aApp*.85, P.gloss, 'left');
-  ink(g, 'Structured Logs + GPU Events', X0+28, Y_APP+98, 20, aApp*.75*Math.max(.4, logA), P.green, 'left');
+  ink(g, 'Application Layer', X0+28, Y_APP+46, 26, aApp, P.green, 'left', 'anchor', 700);
+  ink(g, 'Logs · GPU Events', X0+28, Y_APP+88, 21, aApp*.82*Math.max(.4, logA), P.green, 'left');
 
   const AX0 = 650, AX1 = 1690;
   for (let r = 0; r < 4; r++) {
@@ -309,7 +307,7 @@ export function replay(g:Stage, b:Clock) {
   }
   ink(g, 'LLM', ax, ay-12, 24, agA, P.white, 'center', 'anchor', 700);
   ink(g, 'Agent', ax, ay+16, 22, agA, P.purple, 'center', 'anchor', 700);
-  ink(g, '诊断技能库', ax, ay+108, 21, agA*.85, P.gloss);
+  ink(g, 'Diagnostic Skills', ax, ay+108, 21, agA*.85, P.gloss);
 
   const inputs = ['HW', 'MW', 'App'];
   inputs.forEach((lbl, i) => {
@@ -334,7 +332,7 @@ export function replay(g:Stage, b:Clock) {
     ink(g, `R${r}`, GX0-54, ry, 21, intro*.85, P.gloss, 'right', 'number');
   }
   if (tplA > .01) {
-    ink(g, 'Shared Execution Graph Template', GX0+2*DX, 180, 21, tplA*.85, P.lightCyan);
+    ink(g, 'Shared Graph Template', GX0+2*DX, 180, 21, tplA*.85, P.lightCyan);
   }
 
   const edges:readonly [number, number, number, number][] = [
