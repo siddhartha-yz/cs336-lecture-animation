@@ -61,11 +61,9 @@ export const powerWall: Scene = (g, b) => {
 
   // Top floating concept -> centered mathematical identity (zero header bar, zero pill)
   const preTitleA = intro * off(b, 'isolated', 28);
-  ink(g, 'Power-Aware Kernel & Pipeline Optimization', 960, 80, 32, preTitleA, P.white, 'center');
-  ink(g, '功耗感知核函数与流水线优化', 960, 122, 23, preTitleA * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Power-Aware Optimization', 960, 92, 34, preTitleA, P.white, 'center');
 
-  tex(g, `T_{\\text{total}} \\neq \\sum_{k} T_{k}^{\\text{isolated}}`, 960, 88, 38, {a: pIso, write: pIso, color: P.white});
-  ink(g, '持续预填充撞上功耗墙，算子延迟不再简单相加', 960, 138, 22, pIso * 0.85, P.gloss, 'center', 'gloss');
+  tex(g, `T_{\\text{total}} \\neq \\sum_{k} T_{k}^{\\text{isolated}}`, 960, 96, 40, {a: pIso, write: pIso, color: P.white});
 
   // ── Left-Center Oscilloscope (Upper: Chip Clock f_clk, Lower: Power Bars) ──
   const x0 = 165;
@@ -80,8 +78,7 @@ export const powerWall: Scene = (g, b) => {
   g.line([x0, cyTop, x0, cyBot], P.white, 1.5, intro * 0.85, false, true);
   g.line([x0, cyBot, x1, cyBot], P.white, 1.5, intro * 0.85, false, true);
 
-  tex(g, vf, x0 - 38, 240, 28, {a: intro, color: P.gold, align: 'right'});
-  ink(g, '时钟频率', x0 - 38, 276, 20, intro * 0.78, P.gloss, 'right', 'gloss');
+  tex(g, vf, x0 - 38, 252, 30, {a: intro, color: P.gold, align: 'right'});
   ink(g, 'Layer 1', x0 + 8, cyBot + 24, 20, intro * 0.8, P.gloss, 'left', 'number');
   ink(g, 'Layer 68', x1, cyBot + 24, 20, intro * 0.8, P.gloss, 'right', 'number');
 
@@ -142,7 +139,7 @@ export const powerWall: Scene = (g, b) => {
   // Layer 1 callout marker for QKV immediate throttling (cleanly above y=428 gridline & below y=368)
   if (pLayer > 0.01) {
     g.dot(qkvPts[0][0] + 6, qkvPts[0][1], 6, OPS.qkv, pLayer);
-    ink(g, 'Layer 1 即压频', x0 + 22, 384, 20, pLayer * 0.92, OPS.qkv, 'left', 'gloss');
+    ink(g, 'Throttled at L1', x0 + 22, 384, 20, pLayer * 0.92, OPS.qkv, 'left', 'gloss');
   }
 
   // Lower plot: Power vs Power Wall (matte solid operator bars)
@@ -152,14 +149,13 @@ export const powerWall: Scene = (g, b) => {
   gridH(g, x0, x1, [560, 640, 705], intro * 0.85, 0.24);
   g.line([x0, pyTop, x0, pyBot], P.white, 1.5, intro * 0.85, false, true);
   g.line([x0, pyBot, x1, pyBot], P.white, 1.5, intro * 0.85, false, true);
-  ink(g, 'Power', x0 - 38, 560, 22, intro * 0.88, P.white, 'right');
-  ink(g, '瞬时功耗', x0 - 38, 592, 20, intro * 0.72, P.gloss, 'right', 'gloss');
+  ink(g, 'Power', x0 - 38, 574, 22, intro * 0.88, P.white, 'right');
 
   // Power Wall dashed coral horizon
   const wallX1 = mix(x0, x1, pWall);
   if (pWall > 0.01) {
     g.line([x0, yWall, wallX1, yWall], P.coral, 2.2, pWall * 0.92, false, true, true);
-    ink(g, 'Power Wall · 功耗墙', x1 - 4, yWall - 18, 21, pWall * 0.95, P.coral, 'right');
+    ink(g, 'Power Wall', x1 - 4, yWall - 18, 21, pWall * 0.95, P.coral, 'right');
   }
 
   // Interleaved matte bars: QKV/O spikes above Power Wall; downstream MSA2 & MoE bars widen as clock sags
@@ -215,8 +211,7 @@ export const powerWall: Scene = (g, b) => {
     const angF = -Math.PI / 2 + cycle(f, 46) * Math.PI * 2;
     g.dot(loopCx + fastR * Math.cos(angF), fastCy + fastR * Math.sin(angF), 6, P.coral, fastA, false, 5);
     g.dot(loopCx + fastR * Math.cos(angF), fastCy + fastR * Math.sin(angF), 2.5, P.white, fastA);
-    ink(g, 'Fast Loop', loopCx, fastCy - 12, 22, fastA, P.coral);
-    ink(g, '瞬时保护', loopCx, fastCy + 16, 20, fastA * 0.9, P.white, 'center', 'gloss');
+    ink(g, 'Fast Loop', loopCx, fastCy + 1, 22, fastA, P.coral);
     ink(g, 'Cap Spikes', loopCx, fastCy - fastR - 22, 20, pSpikes * 0.88, P.gloss, 'center', 'gloss');
   }
 
@@ -229,7 +224,7 @@ export const powerWall: Scene = (g, b) => {
     g.path(arc(loopCx, slowCy, slowR, sweepAng - 0.95, sweepAng, 28), P.gold, 4.5, slowA * (0.45 + 0.55 * pWin));
     g.dot(loopCx + slowR * Math.cos(sweepAng), slowCy + slowR * Math.sin(sweepAng), 6, P.gold, slowA, false, 5);
     ink(g, 'Slow Loop', loopCx, slowCy - 12, 22, slowA, P.gold);
-    ink(g, '多窗累积调频', loopCx, slowCy + 16, 20, slowA * 0.9, P.white, 'center', 'gloss');
+    ink(g, 'Multi-Window', loopCx, slowCy + 16, 20, slowA * 0.88, P.gloss, 'center', 'gloss');
   }
 
   // Shared Chip Frequency State node + clean feedback curve to oscilloscope
@@ -241,11 +236,10 @@ export const powerWall: Scene = (g, b) => {
 
     g.path(arc(loopCx, nodeCy, 36, 0, Math.PI * 2, 48), P.gold, 2.2, sharedA, true);
     tex(g, vf, loopCx, nodeCy + 2, 27, {a: sharedA, color: P.gold});
-    ink(g, 'Shared Chip State', loopCx, nodeCy + 56, 20, sharedA * 0.92, P.white);
-    ink(g, '共享时钟状态', loopCx, nodeCy + 82, 20, sharedA * 0.78, P.gloss, 'center', 'gloss');
+    ink(g, 'Shared Clock State', loopCx, nodeCy + 58, 21, sharedA * 0.92, P.white);
 
-    // Sweeping feedback curve back into oscilloscope clock line
-    const fbPts = bezPts([loopCx - 42, nodeCy], [1335, nodeCy], [1310, 340], [x1 + 8, 340], 36);
+    // Sweeping feedback curve back into oscilloscope clock line (routed cleanly above MSA2/MoE/QKV labels)
+    const fbPts = bezPts([loopCx - 42, nodeCy], [1375, nodeCy], [1365, 282], [x1 + 8, 282], 36);
     const fbPart = trace(fbPts, pShared);
     if (fbPart.length >= 2) {
       g.path(fbPart, P.gold, 2.0, sharedA * 0.82, false, true);
@@ -270,12 +264,11 @@ export const ablation: Scene = (g, b) => {
 
   // Top floating concept -> centered mathematical identity
   const preA = intro * off(b, 'externality', 28);
-  ink(g, 'Duration-Matched Power Ablation', 960, 80, 32, preA, P.white);
-  ink(g, '等时低功耗占位消融实验', 960, 122, 23, preA * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Power Ablation', 960, 92, 34, preA, P.white);
 
   const extEq = `T_{\\text{eff}} = T_{\\text{op}} + \\Delta T_{\\text{downstream}}(${vf})`;
-  tex(g, extEq, 960, 88, 36, {a: pExt, write: pExt, color: P.white});
-  ink(g, '跨算子功耗外部性', 960, 138, 22, pExt * 0.88, P.gold, 'center', 'gloss');
+  tex(g, extEq, 960, 88, 38, {a: pExt, write: pExt, color: P.white});
+  ink(g, 'Power Externality', 960, 138, 22, pExt * 0.88, P.gold, 'center', 'gloss');
 
   // Shared timeline coordinates
   const x0 = 320;
@@ -299,8 +292,8 @@ export const ablation: Scene = (g, b) => {
   const trackA = clamp(0.45 * intro + 0.55 * pBase);
   const dimA = dimTo(1 - 0.55 * pUnch * (1 - 0.45 * pExt), 0.34);
 
-  ink(g, 'Baseline', x0 - 28, yA + 28, 26, trackA * dimA, P.white, 'right');
-  ink(g, '高功耗投影', x0 - 28, yA + 62, 20, trackA * dimA * 0.8, P.coral, 'right', 'gloss');
+  ink(g, 'Baseline', x0 - 28, yA + 30, 26, trackA * dimA, P.white, 'right');
+  ink(g, 'High Power', x0 - 28, yA + 62, 20, trackA * dimA * 0.8, P.coral, 'right', 'gloss');
 
   // Clock trace above Track A (dips sharply on QKV/O and stays low)
   const clkABase = 232;
@@ -333,8 +326,8 @@ export const ablation: Scene = (g, b) => {
   const yB = 555;
   const trackB = clamp(pMatch * 0.65 + pSwap * 0.35);
   if (trackB > 0.01) {
-    ink(g, 'Placeholder', x0 - 28, yB + 28, 26, trackB, P.white, 'right');
-    ink(g, '等时低功耗占位', x0 - 28, yB + 62, 20, trackB * 0.85, P.lightCyan, 'right', 'gloss');
+    ink(g, 'Placeholder', x0 - 28, yB + 30, 26, trackB, P.white, 'right');
+    ink(g, 'Low Power', x0 - 28, yB + 62, 20, trackB * 0.85, P.lightCyan, 'right', 'gloss');
 
     // Clock trace above Track B: rises to high frequency when placeholder stays below power wall!
     const clkBHigh = 486;
@@ -406,7 +399,7 @@ export const ablation: Scene = (g, b) => {
       }
       surround(g, [x1 + 26, yB + 6, 210, 76], P.gold, pGain, 1.6);
       ink(g, '~10% Faster', x1 + 131, yB + 34, 27, pGain, P.gold, 'center', 'number', 700);
-      ink(g, '原样算子提速', x1 + 131, yB + 64, 20, pGain * 0.9, P.white, 'center', 'gloss');
+      ink(g, 'Unchanged Ops', x1 + 131, yB + 64, 20, pGain * 0.9, P.white, 'center', 'gloss');
     }
 
     // Threshold note under first placeholder
@@ -417,15 +410,7 @@ export const ablation: Scene = (g, b) => {
 
   // Bottom empirical takeaway (floating cleanly on pure black, zero card)
   if (pSkip > 0.02) {
-    ink(
-      g,
-      '收益甚至超过直接跳过投影',
-      960,
-      772,
-      24,
-      pSkip * 0.92,
-      P.white,
-    );
+    ink(g, 'Beats Skipping QKV', 960, 772, 24, pSkip * 0.92, P.gold);
   }
 };
 
@@ -447,16 +432,15 @@ export const fork: Scene = (g, b) => {
   const lowerFocus = dimTo(clamp(pAccept * 0.95 + pWhich * 0.2), 0.26);
 
   // Top centered question floating cleanly on pure black (y = 78..126)
-  ink(g, 'Dodging the Power Wall vs Accepting Throttling', 960, 78, 32, clamp(0.45 * intro + 0.55 * pWhich), P.white);
-  ink(g, '主动限核保频 vs 顺应降频减耗：哪条路线端到端更快？', 960, 122, 23, clamp(0.35 * intro + 0.65 * pWhich), P.gold, 'center', 'question');
+  ink(g, 'Cap Compute vs Accept Throttling', 960, 78, 32, clamp(0.45 * intro + 0.55 * pWhich), P.white);
+  ink(g, 'Which runs faster end-to-end?', 960, 122, 24, clamp(0.35 * intro + 0.65 * pWhich), P.gold, 'center', 'question');
 
   // Left origin: Power Wall node (x: 165..390, y: 390..510)
   const ox = 275;
   const oy = 450;
   g.line([175, oy - 38, 375, oy - 38], P.coral, 2.0, intro * 0.85, false, true, true);
-  ink(g, 'Power Wall', ox, oy - 60, 24, intro, P.coral);
-  ink(g, '功耗墙触发', ox, oy - 12, 20, intro * 0.85, P.gloss, 'center', 'gloss');
-  ink(g, '−10% Downstream', ox, oy + 26, 22, pLoss * 0.95, P.gold, 'center', 'number');
+  ink(g, 'Power Wall', ox, oy - 58, 25, intro, P.coral);
+  ink(g, '−10% Downstream', ox, oy + 6, 22, pLoss * 0.95, P.gold, 'center', 'number');
 
   // Two sweeping matte Bézier fork rails (strictly y <= 715 so (960, 843) countdown zone is 100% clear!)
   const upperPts = bezPts([385, oy - 12], [510, oy - 12], [520, 295], [645, 295], 32);
@@ -467,8 +451,7 @@ export const fork: Scene = (g, b) => {
 
   // ── Upper Strategy: Hard Cap / Pipeline Serialization (y: 205..385) ────
   const uA = clamp(0.22 * intro + 0.78 * pCap) * upperFocus;
-  ink(g, 'A. Cap Compute Units / Serialize', 670, 218, 25, uA, P.coral, 'left');
-  ink(g, '主动闲置算力单元或串行化，保住最高睿频', 670, 250, 20, uA * 0.85, P.gloss, 'left', 'gloss');
+  ink(g, 'A. Cap CUs / Serialize', 670, 244, 25, uA, P.coral, 'left');
 
   // 8 Compute Unit luminous tiles: 4 active coral->orange, 4 gated off with crisp X marks
   for (let i = 0; i < 8; i++) {
@@ -485,14 +468,14 @@ export const fork: Scene = (g, b) => {
       cross(g, tx + 22, ty + 23, 22, P.coral, uA * pCap * 0.9, 2.0);
     }
   }
-  ink(g, 'Idle Bubbles · 空闲气泡', 886, 354, 20, uA * pSerial * 0.88, P.coral, 'center', 'gloss');
+  ink(g, 'Idle Bubbles', 886, 354, 20, uA * pSerial * 0.88, P.coral, 'center', 'gloss');
 
   // Peak boost indicator bar on upper branch
   const boostX = 1140;
   g.line([boostX, 345, boostX + 260, 345], P.axis, 1.2, uA * 0.6);
   lume(g, [boostX + 20, 276, 84, 69], P.gold, P.orange, uA * pBoost, {dir: 'y', line: P.gold, st: 1.15, fillAlpha: 0.88});
   ink(g, 'Peak Boost', boostX + 125, 298, 21, uA * pBoost, P.gold, 'left');
-  ink(g, '高频但缺核', boostX + 125, 328, 20, uA * pBoost * 0.85, P.gloss, 'left', 'gloss');
+  ink(g, 'Fewer CUs', boostX + 125, 328, 20, uA * pBoost * 0.85, P.gloss, 'left', 'gloss');
 
   // Outcome mystery box A (thin 1.5px dashed gold SurroundingRectangle)
   surround(g, [1495, 248, 165, 108], P.gold, uA * clamp(0.35 + 0.65 * pWhich), 1.6, true, true);
@@ -501,9 +484,8 @@ export const fork: Scene = (g, b) => {
 
   // ── Lower Strategy: Accept Throttling + Cut E_op (y: 495..675) ──────────
   const lA = clamp(0.22 * intro + 0.78 * pAccept) * lowerFocus;
-  ink(g, 'B. Accept Throttling + Cut', 670, 508, 25, lA, P.green, 'left');
-  tex(g, vE, 1002, 508, 26, {a: lA, color: P.green, align: 'left'});
-  ink(g, '顺应硬件自动降频，从算子内部压降单次运算能耗', 670, 540, 20, lA * 0.85, P.gloss, 'left', 'gloss');
+  ink(g, 'B. Accept Throttling + Cut', 670, 534, 25, lA, P.green, 'left');
+  tex(g, vE, 1002, 534, 26, {a: lA, color: P.green, align: 'left'});
 
   // All 8 Compute Unit tiles stay 100% active in luminous blue->green!
   for (let i = 0; i < 8; i++) {
@@ -511,15 +493,15 @@ export const fork: Scene = (g, b) => {
     const ty = 572;
     lume(g, [tx, ty, 44, 46], P.green, P.blue, lA, {dir: 'y', line: P.green, st: 1.15, fillAlpha: 0.88});
   }
-  ink(g, 'All CUs Active · 全算力满载', 886, 644, 20, lA * 0.9, P.green, 'center', 'gloss');
+  ink(g, 'All CUs Active', 886, 644, 20, lA * 0.9, P.green, 'center', 'gloss');
 
   // Shrinking E_op energy bar on lower branch
   const eBarH = mix(69, 44, pEnergy);
   g.line([boostX, 635, boostX + 260, 635], P.axis, 1.2, lA * 0.6);
   lume(g, [boostX + 20, 635 - eBarH, 84, eBarH], P.green, P.blue, lA, {dir: 'y', line: P.green, st: 1.15, fillAlpha: 0.88});
-  tex(g, vE, boostX + 125, 588, 24, {a: lA * pEnergy, color: P.green, align: 'left'});
-  ink(g, '降能耗 ↓', boostX + 178, 588, 21, lA * pEnergy * 0.92, P.green, 'left');
-  ink(g, '顺应降频', boostX + 125, 620, 20, lA * pAccept * 0.85, P.gloss, 'left', 'gloss');
+  tex(g, vE, boostX + 125, 592, 24, {a: lA * pEnergy, color: P.green, align: 'left'});
+  ink(g, 'Lower ↓', boostX + 178, 592, 21, lA * pEnergy * 0.92, P.green, 'left');
+  ink(g, 'Lower Clock', boostX + 125, 622, 20, lA * pAccept * 0.85, P.gloss, 'left', 'gloss');
 
   // Outcome mystery box B
   surround(g, [1495, 538, 165, 108], P.gold, lA * clamp(0.35 + 0.65 * pWhich), 1.6, true, true);
@@ -606,9 +588,9 @@ export const energy: Scene = (g, b) => {
     g.path(eTr, P.green, 3.2, pEop, true);
   }
 
-  // Curve labels
-  tex(g, `${vf}^{${vK}}`, ax1 - 36, ayTop + 26, 26, {a: pExp, color: P.orange, align: 'right'});
-  tex(g, `${vf}^{${vK}-1}`, ax1 - 32, ayTop + 125, 26, {a: pEop, color: P.green, align: 'right'});
+  // Curve labels (cleanly right of ax1 in open black gutter, zero curve overlap)
+  tex(g, `${vf}^{${vK}}`, ax1 + 12, ayTop + 18, 25, {a: pExp, color: P.orange, align: 'left'});
+  tex(g, `${vf}^{${vK}-1}`, ax1 + 12, ayTop + 68, 25, {a: pEop, color: P.green, align: 'left'});
 
   // Sliding throttle operating point along E_op curve on pAcc (restrained focal glow = 6 on hero E_op bead)
   if (pAcc > 0.01) {
@@ -621,8 +603,7 @@ export const energy: Scene = (g, b) => {
     g.dot(xPt, yP, 6.5, P.orange, pAcc);
     g.dot(xPt, yE, 6.8, P.green, pAcc, false, 6);
     g.dot(xPt, yE, 2.6, P.white, pAcc);
-    ink(g, 'Throttling Cuts Energy Cleanly', ax0 + 26, ayTop + 42, 21, pAcc * 0.95, P.green, 'left');
-    ink(g, '硬件自动降频天然省电', ax0 + 26, ayTop + 72, 20, pAcc * 0.82, P.gloss, 'left', 'gloss');
+    ink(g, 'Throttling Saves Energy', ax0 + 26, ayTop + 46, 21, pAcc * 0.95, P.green, 'left');
   }
 
   // ── Right Apparatus: Hard Cap Regression vs Energy-Centric ~6% Win (x: 960..1765) ──
@@ -639,7 +620,7 @@ export const energy: Scene = (g, b) => {
     const regW = mix(180, 445, pReg);
     lume(g, [rx0, uy + 76, regW, 42], P.coral, P.orange, pCap, {dir: 'x', line: P.coral, st: 1.2, fillAlpha: 0.88});
     ink(g, '+60% to +150% Slower', rx0 + regW + 18, uy + 97, 25, pReg, P.coral, 'left', 'number', 700);
-    ink(g, '严格负优化', rx0, uy + 142, 20, pReg * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, 'Net Regression', rx0, uy + 142, 20, pReg * 0.88, P.gloss, 'left', 'gloss');
   }
 
   // Lower Winning Mechanism: Energy-Centric O-Proj Tuning -> ~6% Prefill Latency Cut
@@ -695,7 +676,7 @@ export const energy: Scene = (g, b) => {
       });
       ink(g, '−6%', rx0 + baseW + 18, barBaseY + 74, 30, pLat, P.gold, 'left', 'number', 700);
       braceH(g, sx, rx0 + baseW, barBaseY + 106, 1, P.gold, pHalf, 12);
-      ink(g, '>50% from Downstream MSA2 / MoE', rx0 + baseW - saveW * 0.5, barBaseY + 142, 20, pHalf * 0.95, P.gold, 'center');
+      ink(g, '>50% Downstream', rx0 + baseW - saveW * 0.5, barBaseY + 142, 20, pHalf * 0.95, P.gold, 'center');
     }
   }
 
@@ -719,7 +700,7 @@ export const energy: Scene = (g, b) => {
       });
       mono(g, seq[i][0], abX + i * 38 + 15, abY + 1, 20, pAbba, P.white);
     }
-    ink(g, 'ABBA 交替端到端测频验证', abX + 168, abY + 1, 20, pAbba * 0.9, P.gloss, 'left', 'gloss');
+    ink(g, 'ABBA Validated', abX + 168, abY + 1, 20, pAbba * 0.9, P.gloss, 'left', 'gloss');
   }
   // Keep right bound cleanly used for visual balance
   if (intro > 0.01) g.line([rx0, 442, rx1, 442], P.axis, 1, intro * 0.28);
