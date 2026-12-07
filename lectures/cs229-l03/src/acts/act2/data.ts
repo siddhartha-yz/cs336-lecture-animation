@@ -81,10 +81,10 @@ export function cltMorphPdf(z: number, stage: number): number {
 }
 
 export const CLT_FACTORS: readonly {readonly label: string; readonly cue: string}[] = [
-  {label: '卖家心情', cue: 'mood'},
-  {label: '学区口碑', cue: 'school'},
-  {label: '交通通勤', cue: 'traffic'},
-  {label: '当日天气', cue: 'weather'},
+  {label: 'Mood', cue: 'mood'},
+  {label: 'District', cue: 'school'},
+  {label: 'Weather', cue: 'weather'},
+  {label: 'Transit', cue: 'traffic'},
 ];
 
 // ---------------------------------------------------------------------------
