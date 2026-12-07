@@ -1,5 +1,6 @@
 // Stanford CS229 Lecture 5 · Act 1 (Scenes 01–10): Discriminative vs Generative & Bayes' Rule.
-// 100% VISUAL_CONSTITUTION_v3 compliant Refined 3B1B Cinema v3.
+// True 3Blue1Brown v4 Pure-English Standard: 0 CJK, 0-jitter locked camera, 0 PPT clutter,
+// museum-grade 300gsm archival cotton-paper Plate #1 on Scene 05.
 import {
   drawAxes3D,
   drawCurve3D,
@@ -11,8 +12,6 @@ import {
 } from '../../cinema3d';
 import {texWithGloss} from '../../instruments';
 import {
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
   drawAxes2D,
@@ -25,6 +24,7 @@ import {
   phaseSwap,
   safeText,
 } from '../../kit';
+import {PAPER_INK} from '../../paper-texture';
 import {Clock, Stage, clamp, ease, mix, type Point} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -54,23 +54,21 @@ type Draw = (g: Stage, b: Clock) => void;
 // Scene 01: Generative Learning Algorithms Opening (Discriminative vs Generative)
 // ============================================================================
 function s01GenerativeOpening(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0, periodSec: 16});
-
   const intro = b.intro(0.6);
   const tDisc = on(b, 'discrim', 48);
   const tBucket = on(b, 'bucket', 44);
   const tFocus = on(b, 'focus', 48);
   const tGen = on(b, 'gen', 52);
-  const tGda = on(b, 'gda', 42);
-  const tNb = on(b, 'nb', 42);
+  const tGda = on(b, 'gda', 48);
   const tBal = on(b, 'balance', 48);
+  const tNb = on(b, 'nb', 36);
 
   // Subtle ambient dimming when spotlighting GDA or Naive Bayes
-  const gdaPulse = tGda * (1 - 0.35 * tNb * (1 - tBal));
+  const gdaPulse = tGda * (1 - 0.28 * tNb * (1 - tBal));
   const nbPulse = tNb;
 
   // --- Center golden watershed meridian ---
-  const splitH = mix(0, 320, tFocus);
+  const splitH = mix(0, 326, tFocus);
   const merA = intro * mix(0.35, 0.92, tFocus);
   g.line([960, 445 - Math.max(40, splitH), 960, 445 + Math.max(40, splitH)], P.gold, 2.2, merA, false, true, false, 10 * tFocus);
   drawGlowDot(g, 960, 445, mix(5, 8.5, tFocus), P.gold, {a: intro, glow: 14, main: true});
@@ -78,27 +76,27 @@ function s01GenerativeOpening(g: Stage, b: Clock): void {
   // Twin luminous bezier filaments radiating left (Discriminative) & right (Generative)
   if (tDisc > 0) {
     g.bezier([960, 445], [875, 445], [835, 434], [768, 434], P.green, {
-      st: 2.4, a: tDisc * 0.72, t: tDisc, glow: 8, main: false,
+      st: 2.4, a: tDisc * 0.75, t: tDisc, glow: 8, main: false,
     });
   }
   if (tGen > 0) {
     g.bezier([960, 445], [1055, 445], [1105, 298], [1168, 298], P.cyan, {
-      st: 2.4, a: tGen * 0.85, t: tGen, glow: 10, main: false,
+      st: 2.4, a: tGen * 0.88, t: tGen, glow: 10, main: false,
     });
     g.bezier([960, 445], [1055, 445], [1120, 590], [1208, 590], P.gold, {
-      st: 2.4, a: tGen * 0.85, t: tGen, glow: 10, main: false,
+      st: 2.4, a: tGen * 0.88, t: tGen, glow: 10, main: false,
     });
   }
 
-  // --- LEFT STAGE: Discriminative Family (Linear, Logistic, Perceptron/GLM) ---
+  // --- LEFT STAGE: Discriminative Family (Linear, Logistic, Perceptron / GLM) ---
   const leftDim = mix(1, 0.62, tGen * (1 - tBal));
   const leftA = tDisc * leftDim;
   if (leftA > 0.005) {
-    bilingualAnchor(g, 'Discriminative', '判别式', 450, 108, leftA, {
-      size: 28, enColor: P.green, zhColor: P.gloss,
+    safeText(g, 'Discriminative', 450, 106, 30, 'anchor', {
+      color: P.green, a: leftA, weight: 700,
     });
 
-    // Miniature 1: Linear Regression (y = 170..310)
+    // Miniature 1: Linear Regression (y = 175..302)
     const axLin = createAxes2D({x0: 210, y0: 300, x1: 590, y1: 185, xRange: [0, 1], yRange: [0, 1]});
     drawAxes2D(g, axLin, {a: leftA * 0.75, gridAlpha: 0, main: true});
     for (const [mx, my] of MINI_LIN_PTS) {
@@ -109,7 +107,7 @@ function s01GenerativeOpening(g: Stage, b: Clock): void {
     });
     safeText(g, 'Linear', 630, 244, 22, 'anchor', {color: P.gloss, a: leftA * 0.9, align: 'left'});
 
-    // Miniature 2: Logistic Regression Sigmoid (y = 360..495)
+    // Miniature 2: Logistic Regression Sigmoid (y = 365..495)
     const axLog = createAxes2D({x0: 210, y0: 492, x1: 590, y1: 372, xRange: [-5, 5], yRange: [0, 1]});
     drawAxes2D(g, axLog, {a: leftA * 0.75, gridAlpha: 0, main: true});
     g.line([axLog.x0, axLog.py(0.5), axLog.x1, axLog.py(0.5)], P.axis, 1.2, leftA * 0.55, false, false, true);
@@ -118,7 +116,7 @@ function s01GenerativeOpening(g: Stage, b: Clock): void {
     });
     safeText(g, 'Logistic', 630, 434, 22, 'anchor', {color: P.green, a: leftA, align: 'left'});
 
-    // Miniature 3: Perceptron / GLM Boundary (y = 550..685)
+    // Miniature 3: Perceptron / GLM Boundary (y = 555..685)
     const axPerc = createAxes2D({x0: 210, y0: 684, x1: 590, y1: 560, xRange: [0, 1], yRange: [0, 1]});
     drawAxes2D(g, axPerc, {a: leftA * 0.75, gridAlpha: 0, main: true});
     for (const [px, py] of MINI_PERC_POS) {
@@ -128,26 +126,27 @@ function s01GenerativeOpening(g: Stage, b: Clock): void {
       drawRing(g, axPerc.px(nx), axPerc.py(ny), 6.0, P.coral, {st: 2.4, a: leftA, glow: 5});
     }
     g.line([axPerc.px(0.18), axPerc.py(0.88), axPerc.px(0.84), axPerc.py(0.14)], P.gold, 2.8, leftA, false, true, false, 8);
-    safeText(g, 'Perceptron · GLM', 630, 622, 22, 'anchor', {color: P.gloss, a: leftA * 0.9, align: 'left'});
+    safeText(g, 'Perceptron / GLM', 630, 622, 22, 'anchor', {color: P.gloss, a: leftA * 0.9, align: 'left'});
 
     // Unified discriminative bracket & p(y|x)
     if (tBucket > 0) {
       drawBracket(g, 168, 178, 692, 'left', {color: P.green, st: 2.4, a: tBucket * leftDim * 0.85, hook: 18, glow: 6, main: false});
-      g.tex(`\\textcolor{${P.green}}{p(y \\mid x)}`, 450, 756, 38, 'formula', {
+      g.tex(`\\textcolor{${P.green}}{p(y \\mid x)}`, 450, 762, 38, 'formula', {
         color: P.white, a: leftA, write: tBucket, glow: 8,
       });
     }
   }
 
-  // --- RIGHT STAGE: Generative World (3D Twin Gaussian GDA + Email Token Matrix Naive Bayes) ---
+  // --- RIGHT STAGE: Generative World (3D Twin Gaussian GDA + Email Token Vector Naive Bayes) ---
   if (tGen > 0) {
-    bilingualAnchor(g, 'Generative', '生成式', 1470, 108, tGen, {
-      size: 28, enColor: P.cyan, zhColor: P.gloss,
+    safeText(g, 'Generative', 1470, 106, 30, 'anchor', {
+      color: P.cyan, a: tGen, weight: 700,
     });
 
     // Upper-Right: Miniature 3D Twin-Peak Gaussian Surface (GDA)
+    // Smooth one-shot cue-driven camera settle (zero idle oscillation)
     const gdaA = tGen * mix(0.72, 1.0, gdaPulse);
-    const orbitYaw = -0.66 + 0.16 * Math.sin(b.frame / 210);
+    const orbitYaw = mix(-0.76, -0.56, tGda);
     const cam = makeCam3D({
       yaw: orbitYaw,
       pitch: 0.48,
@@ -183,17 +182,17 @@ function s01GenerativeOpening(g: Stage, b: Clock): void {
         },
       },
     ]);
-    texWithGloss(g, 'GDA · 高斯判别分析', `x \\mid y \\sim \\mathcal{N}(\\mu_y,\\Sigma)`, 1470, 476, 23, {
-      texSize: 24, glossColor: P.cyan, texColor: P.lightCyan, a: gdaA, gap: 16,
+    texWithGloss(g, 'GDA', `x \\mid y \\sim \\mathcal{N}(\\mu_y,\\,\\Sigma)`, 1470, 476, 24, {
+      texSize: 25, glossColor: P.cyan, texColor: P.lightCyan, a: gdaA, gap: 18, weight: 700,
     });
 
     // Lower-Right: Miniature Email Word-Token Matrix (Naive Bayes)
-    const nbA = tGen * mix(0.68, 1.0, nbPulse);
+    const nbA = tGen * mix(0.66, 1.0, nbPulse);
     const cellX0 = 1236;
     const cellW = 86;
     const cellGap = 10;
-    const cellY = 562;
-    const cellH = 56;
+    const cellY = 544;
+    const cellH = 54;
     for (let i = 0; i < EMAIL_TOKENS.length; i++) {
       const tok = EMAIL_TOKENS[i];
       const cx = cellX0 + i * (cellW + cellGap);
@@ -210,28 +209,27 @@ function s01GenerativeOpening(g: Stage, b: Clock): void {
           color: P.gloss, a: nbA * 0.85,
         });
       }
-      g.text(tok.word, cx + cellW * 0.5, cellY + cellH + 24, 20, 'sample', {
+      g.text(tok.word, cx + cellW * 0.5, cellY + cellH + 22, 20, 'sample', {
         color: tok.bit === 1 ? P.gold : P.gloss, a: nbA * 0.92, font: 'mono',
       });
     }
-    texWithGloss(g, 'Naive Bayes · 朴素贝叶斯', `p(x \\mid y) = \\prod_j p(x_j \\mid y)`, 1470, 686, 23, {
-      texSize: 23, glossColor: P.gold, texColor: P.lightCyan, a: nbA, gap: 14,
+    texWithGloss(g, 'Naive Bayes', `p(x \\mid y) = \\prod_j p(x_j \\mid y)`, 1470, 676, 23, {
+      texSize: 22, glossColor: P.gold, texColor: P.lightCyan, a: nbA, gap: 18, weight: 700,
     });
 
     // Generative core signature
-    g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}`, 1470, 756, 38, 'formula', {
+    g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}`, 1470, 762, 38, 'formula', {
       color: P.white, a: tGen, write: tGen, glow: 8,
     });
   }
 
-  // --- Bottom Golden Balance Beam linking both paradigms ---
+  // --- Bottom Golden Balance Beam linking both paradigms (locked steady once extended) ---
   if (tBal > 0) {
-    const tilt = 6 * Math.sin(b.frame / 48) * tBal;
     const lx = mix(960, 450, tBal);
     const rx = mix(960, 1470, tBal);
-    g.line([lx, 824 - tilt, rx, 824 + tilt], P.gold, 2.4, tBal * 0.85, false, true, false, 10);
-    g.poly([[960, 824], [946, 850], [974, 850]], {
-      fill: P.gold, line: P.gold, st: 1.5, a: tBal * 0.9, fillAlpha: 0.75, glow: 8, main: true,
+    g.line([lx, 822, rx, 822], P.gold, 2.4, tBal * 0.88, false, true, false, 10);
+    g.poly([[960, 822], [946, 848], [974, 848]], {
+      fill: P.gold, line: P.gold, st: 1.5, a: tBal * 0.92, fillAlpha: 0.78, glow: 8, main: true,
     });
   }
 }
@@ -240,14 +238,12 @@ function s01GenerativeOpening(g: Stage, b: Clock): void {
 // Scene 02: Discriminative Boundary Search (Malignant vs Benign Tumors)
 // ============================================================================
 function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tMal = on(b, 'malignant', 42);
   const tBen = on(b, 'benign', 42);
   const tFocus = on(b, 'focus', 44);
   const tInit = on(b, 'initLine', 42);
-  const tGd = on(b, 'gdStart', 198); // smooth continuous multi-step gradient descent 1266..1464
+  const tGd = on(b, 'gdStart', 210); // smooth multi-step gradient descent, locks at tGd = 1
   const tConv = on(b, 'converged', 48);
 
   // Main 2D clinical plane
@@ -263,18 +259,16 @@ function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Axis labels (strictly within y <= 868)
-  bilingualAnchor(g, 'Tumor Size', '肿瘤大小', (ax.x0 + ax.x1) * 0.5, 820, intro * 0.95, {
-    size: 24, enColor: P.white, zhColor: P.gloss,
+  // Minimal pure-English axis labels (strictly within y <= 868)
+  safeText(g, 'Tumor Size', (ax.x0 + ax.x1) * 0.5, 820, 24, 'anchor', {
+    color: P.gloss, a: intro * 0.95,
   });
-  safeText(g, 'Cell Adhesion · 细胞粘附度', ax.x0 + 18, 108, 23, 'anchor', {
+  safeText(g, 'Cell Adhesion', ax.x0 + 18, 108, 24, 'anchor', {
     color: P.gloss, a: intro * 0.95, align: 'left',
   });
 
   // Compute live decision boundary: w1 * x + w2 * y + c = 0
-  // Initial skewed line (tGd = 0): passes through (5.0, 4.1) with slope +0.32 (cuts through both clouds!)
-  // Final converged line (tGd = 1): passes through (4.95, 4.15) with slope -0.88 (cleanly separates!)
-  // Add gentle decaying GD oscillation for authentic gradient-step feel (100% smooth floating point)
+  // Damped GD pulse vanishes identically at tGd === 1 (0 shimmer when settled)
   const osc = Math.sin(tGd * Math.PI * 3.5) * 0.08 * (1 - tGd) * tGd;
   const slope = mix(0.36, -0.88, tGd) + osc;
   const pivotX = mix(4.65, 4.98, tGd);
@@ -283,7 +277,6 @@ function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
 
   // Subtle translucent half-space wash fading in smoothly on convergence
   if (tConv > 0) {
-    // Upper-right (Malignant y=1) polygon clipped to plot box
     const xTop = pivotX + (8 - pivotY) / slope;
     const xBot = pivotX + (0 - pivotY) / slope;
     const txC = Math.max(0, Math.min(10, xTop));
@@ -316,7 +309,6 @@ function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
       const sx = ax.px(px);
       const sy = ax.py(py);
       drawCross(g, sx, sy, 10.5, P.cyan, {st: 3.4, a: pa, glow: 10, main: true});
-      // Soft warning halo if currently on wrong side of skewed line (smoothly fades with margin!)
       if (tInit > 0) {
         const margin = py - lineY(px);
         const wrong = clamp((-margin) / 0.8);
@@ -362,14 +354,13 @@ function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
         g.path(pts, P.green, 4.0, tInit * aGreen, true, false, 16);
       }
 
-      // Gradient descent normal force arrows pulsing along the boundary during GD
+      // Gradient descent normal force arrows pulsing along boundary during active GD only
       const gdActive = Math.sin(clamp(tGd) * Math.PI);
       if (gdActive > 0.02) {
         const mid = pts[Math.floor(pts.length * 0.5)];
         const ddx = pts[pts.length - 1][0] - pts[0][0];
         const ddy = pts[pts.length - 1][1] - pts[0][1];
         const len = Math.hypot(ddx, ddy) || 1;
-        // Normal pointing clockwise (rotating skewed positive slope toward negative slope)
         const nx = -ddy / len;
         const ny = ddx / len;
         const q1 = pts[Math.floor(pts.length * 0.25)];
@@ -382,33 +373,31 @@ function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
     }
   }
 
-  // --- RIGHT COLUMN: Borderless Semantic Legend & Discriminative Equation ---
+  // --- RIGHT COLUMN: Frameless Semantic Legend & Discriminative Equation ---
   const rx = 1555;
-  // Legend row 1: Malignant
   if (tMal > 0) {
-    drawCross(g, 1345, 224, 9.5, P.cyan, {st: 3.2, a: tMal, glow: 8, main: true});
-    texWithGloss(g, '恶性肿瘤 · Malignant', `y = 1`, 1378, 224, 24, {
-      texSize: 25, align: 'left', glossColor: P.cyan, texColor: P.white, a: tMal, gap: 14,
+    drawCross(g, 1365, 224, 9.5, P.cyan, {st: 3.2, a: tMal, glow: 8, main: true});
+    texWithGloss(g, 'Malignant', `(y = 1)`, 1398, 224, 25, {
+      texSize: 26, align: 'left', glossColor: P.cyan, texColor: P.white, a: tMal, gap: 14, weight: 700,
     });
   }
-  // Legend row 2: Benign
   if (tBen > 0) {
-    drawRing(g, 1345, 294, 9.5, P.coral, {st: 3.0, a: tBen, glow: 8, main: true});
-    texWithGloss(g, '良性肿瘤 · Benign', `y = 0`, 1378, 294, 24, {
-      texSize: 25, align: 'left', glossColor: P.coral, texColor: P.white, a: tBen, gap: 14,
+    drawRing(g, 1365, 296, 9.5, P.coral, {st: 3.0, a: tBen, glow: 8, main: true});
+    texWithGloss(g, 'Benign', `(y = 0)`, 1398, 296, 25, {
+      texSize: 26, align: 'left', glossColor: P.coral, texColor: P.white, a: tBen, gap: 14, weight: 700,
     });
   }
 
   // Discriminative Goal Formula
   if (tFocus > 0) {
-    g.line([1320, 366, 1790, 366], P.axis, 1.2, tFocus * 0.45);
-    bilingualAnchor(g, 'Decision Boundary', '决策边界', rx, 422, tFocus, {
-      size: 25, enColor: P.gold, zhColor: P.gloss,
+    g.line([1335, 368, 1775, 368], P.axis, 1.2, tFocus * 0.45);
+    safeText(g, 'Decision Boundary', rx, 422, 26, 'anchor', {
+      color: P.gold, a: tFocus, weight: 700,
     });
-    g.tex(`\\textcolor{${P.gold}}{\\theta^T x} = 0`, rx, 502, 46, 'formula', {
+    g.tex(`\\textcolor{${P.gold}}{\\theta^T x} = 0`, rx, 504, 48, 'formula', {
       color: P.white, a: tFocus, write: tFocus, glow: 10,
     });
-    g.tex(`\\textcolor{${P.green}}{h_\\theta(x)} = g(\\theta^T x) = 0.5`, rx, 585, 33, 'formula', {
+    g.tex(`\\textcolor{${P.green}}{h_\\theta(x)} = g(\\theta^T x) = 0.5`, rx, 588, 34, 'formula', {
       color: P.gloss, a: tFocus * 0.92, write: tFocus,
     });
   }
@@ -417,13 +406,13 @@ function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
   if (tInit > 0) {
     const [aSearch, aDone] = phaseSwap(tConv);
     if (aSearch > 0.01) {
-      g.tex(`\\theta \\leftarrow \\theta + \\alpha\\,(y - h_\\theta(x))\\,x`, rx, 700, 27, 'formula', {
+      g.tex(`\\theta \\leftarrow \\theta + \\alpha\\,(y - h_\\theta(x))\\,x`, rx, 702, 28, 'formula', {
         color: P.gold, a: tInit * aSearch * 0.92,
       });
     }
     if (aDone > 0.01) {
-      bilingualAnchor(g, 'Direct Separation', '直接寻找分界线', rx, 700, aDone, {
-        size: 24, enColor: P.green, zhColor: P.gloss,
+      safeText(g, 'Linear Separator', rx, 702, 25, 'anchor', {
+        color: P.green, a: aDone, weight: 700,
       });
     }
   }
@@ -433,8 +422,6 @@ function s02DiscriminativeBoundarySearch(g: Stage, b: Clock): void {
 // Scene 03: Generative Two Analogies (Elephants vs Dogs + Clinical Tumors)
 // ============================================================================
 function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tDissolve = on(b, 'dissolveLine', 54);
   const tEleph = on(b, 'elephants', 52);
@@ -444,13 +431,12 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
   const tTest = on(b, 'testPoint', 44);
   const tMatch = on(b, 'match', 48);
 
-  // Subtle vertical stage divider separating Textbook Analogy (left) & Classroom Plane (right)
+  // Subtle vertical stage divider separating Textbook Analogy (left) & Clinical Plane (right)
   g.line([815, 110, 815, 810], P.axis, 1.2, intro * 0.28);
 
   // =========================================================================
   // LEFT STAGE: Textbook Analogy — Elephants (y=1) & Dogs (y=0) (Ma & Ng p.35)
   // =========================================================================
-  // --- Top-Left: Elephant Class Model (P.cyan) ---
   if (tEleph > 0) {
     const elCx = 250;
     const elCy = 268;
@@ -459,7 +445,6 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
     g.path(el.ear, P.lightCyan, 2.2, tEleph * 0.9, false, false, 4);
     g.dot(el.eye[0], el.eye[1], 3.8, P.white, tEleph, false, 4);
 
-    // Elephant feature cloud & concentric generative contour rings
     const distCx = 585;
     const distCy = 268;
     for (const [k, rScale] of [[2.2, 1.0], [1.5, 0.68], [0.85, 0.38]] as const) {
@@ -473,15 +458,14 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
       drawCross(g, distCx + sx * 130, distCy + sy * 82, 5.8, P.cyan, {st: 2.2, a: tEleph * 0.9, glow: 4});
     }
 
-    bilingualAnchor(g, 'Elephants', '大象模型', 250, 396, tEleph, {
-      size: 24, enColor: P.cyan, zhColor: P.gloss,
+    safeText(g, 'Elephants', 250, 396, 25, 'anchor', {
+      color: P.cyan, a: tEleph, weight: 700,
     });
-    g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y = 1)}`, 585, 396, 32, 'formula', {
+    g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y = 1)}`, 585, 396, 33, 'formula', {
       color: P.white, a: tEleph, write: tEleph, glow: 8,
     });
   }
 
-  // --- Bottom-Left: Dog Class Model (P.coral) ---
   if (tDog > 0) {
     const dgCx = 250;
     const dgCy = 620;
@@ -490,7 +474,6 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
     g.path(dg.ear, P.pink, 2.2, tDog * 0.9, false, false, 4);
     g.dot(dg.eye[0], dg.eye[1], 3.8, P.white, tDog, false, 4);
 
-    // Dog feature cloud & concentric generative contour rings
     const distCx = 585;
     const distCy = 620;
     for (const [k, rScale] of [[2.2, 1.0], [1.5, 0.68], [0.85, 0.38]] as const) {
@@ -504,10 +487,10 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
       drawRing(g, distCx + sx * 126, distCy + sy * 80, 5.6, P.coral, {st: 2.2, a: tDog * 0.9, glow: 4});
     }
 
-    bilingualAnchor(g, 'Dogs', '狗模型', 250, 748, tDog, {
-      size: 24, enColor: P.coral, zhColor: P.gloss,
+    safeText(g, 'Dogs', 250, 748, 25, 'anchor', {
+      color: P.coral, a: tDog, weight: 700,
     });
-    g.tex(`\\textcolor{${P.coral}}{p(x \\mid y = 0)}`, 585, 748, 32, 'formula', {
+    g.tex(`\\textcolor{${P.coral}}{p(x \\mid y = 0)}`, 585, 748, 33, 'formula', {
       color: P.white, a: tDog, write: tDog, glow: 8,
     });
   }
@@ -526,11 +509,11 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
     gridAlpha: 0.12,
     main: true,
   });
-  bilingualAnchor(g, 'Tumor Size', '肿瘤大小', (ax.x0 + ax.x1) * 0.5, 822, intro * 0.92, {
-    size: 23, enColor: P.white, zhColor: P.gloss,
+  safeText(g, 'Tumor Size', (ax.x0 + ax.x1) * 0.5, 822, 23, 'anchor', {
+    color: P.gloss, a: intro * 0.92,
   });
-  safeText(g, 'Model Each Class · 逐类建模', ax.x0 + 16, 106, 23, 'anchor', {
-    color: P.gold, a: intro * 0.95, align: 'left',
+  safeText(g, 'Class Models', ax.x0 + 16, 106, 24, 'anchor', {
+    color: P.gold, a: intro * 0.95, align: 'left', weight: 700,
   });
 
   // Ghost of old discriminative separator dissolving smoothly away
@@ -592,17 +575,18 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
     const dropY = mix(ty - 64, ty, tTest);
 
     if (tMatch > 0) {
-      // Bright winning beam to Malignant model
       g.bezier([tx, ty], [mix(tx, malCx, 0.45), ty - 38], [mix(tx, malCx, 0.65), malCy + 22], [malCx, malCy], P.cyan, {
         st: 3.4, a: tMatch, t: tMatch, arrow: true, glow: 14, main: false,
       });
-      // Dimmer losing beam to Benign model
       g.bezier([tx, ty], [mix(tx, benCx, 0.4), ty + 46], [mix(tx, benCx, 0.65), benCy - 20], [benCx, benCy], P.coral, {
         st: 2.2, a: tMatch * 0.45, t: tMatch, arrow: true, dashed: true, main: false,
       });
       // Match readout cleanly placed in upper-left open pocket of clinical plot
       g.tex(`\\textcolor{${P.cyan}}{p(x_{\\text{new}} \\mid y=1)} \\;>\\; \\textcolor{${P.coral}}{p(x_{\\text{new}} \\mid y=0)}`, 1192, 200, 26, 'formula', {
         color: P.white, a: tMatch, glow: 6,
+      });
+      safeText(g, 'Closest Match', 1192, 248, 22, 'anchor', {
+        color: P.gold, a: tMatch * 0.92,
       });
     }
 
@@ -618,8 +602,6 @@ function s03GenerativeTwoAnalogies(g: Stage, b: Clock): void {
 // Scene 04: Formalizing p(x|y) and Class Prior p(y)
 // ============================================================================
 function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tDisc = on(b, 'discrim', 48);
   const tMap = on(b, 'directMap', 48);
@@ -627,20 +609,20 @@ function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
   const tCond = on(b, 'condDist', 48);
   const tPrior = on(b, 'prior', 48);
 
-  // Subtle central vertical paradigm-shift line
+  // Subtle central vertical paradigm-shift meridian
   g.line([920, 118, 920, 816], P.gold, 1.8, intro * mix(0.25, 0.72, tSplit), false, true, false, 8 * tSplit);
 
   // --- LEFT SIDE: Discriminative Formalization ---
   const leftDim = mix(1.0, 0.56, tCond);
   if (tDisc > 0) {
-    bilingualAnchor(g, 'Discriminative', '判别式学习', 480, 126, tDisc * leftDim, {
-      size: 28, enColor: P.green, zhColor: P.gloss,
+    safeText(g, 'Discriminative', 480, 126, 30, 'anchor', {
+      color: P.green, a: tDisc * leftDim, weight: 700,
     });
-    g.tex(`\\textcolor{${P.green}}{p(y \\mid x)}`, 480, 262, 60, 'formula', {
+    g.tex(`\\textcolor{${P.green}}{p(y \\mid x)}`, 480, 264, 62, 'formula', {
       color: P.white, a: tDisc * leftDim, write: tDisc, glow: 12 * leftDim,
     });
-    safeText(g, 'Direct Conditional Probability · 直接学习条件概率', 480, 344, 22, 'gloss', {
-      color: P.gloss, a: tDisc * leftDim * 0.9,
+    safeText(g, 'Logistic Regression', 480, 348, 22, 'gloss', {
+      color: P.gloss, a: tDisc * leftDim * 0.88,
     });
   }
 
@@ -649,7 +631,6 @@ function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
     const mapA = tMap * leftDim;
     g.line([190, 412, 770, 412], P.axis, 1.0, mapA * 0.35);
 
-    // Input feature space ellipse on left
     const inPts = ellipsePoints(260, 560, 96, 108, 0);
     g.poly(inPts, {fill: P.blue, line: P.cyan, st: 2.2, a: mapA * 0.88, fillAlpha: 0.10, main: true});
     g.tex(`\\mathcal{X}`, 260, 496, 30, 'formula', {color: P.cyan, a: mapA});
@@ -657,7 +638,6 @@ function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
       drawGlowDot(g, 260 + dx, 562 + dy, 5.2, P.cyan, {a: mapA, glow: 5});
     }
 
-    // Output label nodes on right
     const y1Pos: Point = [700, 505];
     const y0Pos: Point = [700, 620];
     drawRing(g, y1Pos[0], y1Pos[1], 32, P.cyan, {st: 2.4, a: mapA, glow: 6, main: true});
@@ -665,7 +645,6 @@ function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
     drawRing(g, y0Pos[0], y0Pos[1], 32, P.coral, {st: 2.4, a: mapA, glow: 6, main: true});
     g.tex(`0`, y0Pos[0], y0Pos[1], 30, 'formula', {color: P.coral, a: mapA});
 
-    // Direct mapping bezier arrows
     g.bezier([364, 535], [470, 505], [560, 505], [650, 505], P.green, {
       st: 3.0, a: mapA, t: tMap, arrow: true, glow: 10, main: true,
     });
@@ -676,28 +655,27 @@ function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
     g.tex(`h:\\; \\textcolor{${P.cyan}}{x} \\;\\longmapsto\\; \\textcolor{${P.green}}{y} \\in \\{0, 1\\}`, 480, 738, 34, 'formula', {
       color: P.white, a: mapA, write: tMap,
     });
-    safeText(g, 'Perceptron · SVM · 直接映射函数', 480, 800, 22, 'gloss', {
+    safeText(g, 'Perceptron / SVM', 480, 800, 22, 'gloss', {
       color: P.gloss, a: mapA * 0.88,
     });
   }
 
   // --- RIGHT SIDE: Generative Formalization (Two Core Pieces) ---
   if (tSplit > 0) {
-    bilingualAnchor(g, 'Generative', '生成式学习', 1400, 126, tSplit, {
-      size: 28, enColor: P.cyan, zhColor: P.gloss,
+    safeText(g, 'Generative', 1400, 126, 30, 'anchor', {
+      color: P.cyan, a: tSplit, weight: 700,
     });
   }
 
   // Piece 1: Class-Conditional Distribution p(x | y)
   if (tCond > 0) {
-    g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y)}`, 1155, 276, 54, 'formula', {
+    g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y)}`, 1155, 276, 56, 'formula', {
       color: P.white, a: tCond, write: tCond, glow: 12,
     });
-    bilingualAnchor(g, 'Class-Conditional', '类条件分布', 1155, 362, tCond, {
-      size: 23, enColor: P.lightCyan, zhColor: P.gloss,
+    safeText(g, 'Class-Conditional', 1155, 362, 23, 'anchor', {
+      color: P.lightCyan, a: tCond,
     });
 
-    // Twin 1D bell curves showing p(x | y=0) and p(x | y=1)
     const axC = createAxes2D({x0: 1385, y0: 404, x1: 1815, y1: 210, xRange: [-4, 4], yRange: [0, 1.15]});
     drawAxes2D(g, axC, {a: tCond * 0.82, gridAlpha: 0, main: true});
     drawCurve2D(g, axC, x => 0.92 * gauss1D(x, -1.25, 0.95), {
@@ -715,14 +693,13 @@ function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
   if (tPrior > 0) {
     g.line([1000, 480, 1815, 480], P.axis, 1.0, tPrior * 0.35);
 
-    g.tex(`\\textcolor{${P.gold}}{p(y)}`, 1155, 608, 54, 'formula', {
+    g.tex(`\\textcolor{${P.gold}}{p(y)}`, 1155, 608, 56, 'formula', {
       color: P.white, a: tPrior, write: tPrior, glow: 12,
     });
-    bilingualAnchor(g, 'Class Prior', '类先验概率', 1155, 694, tPrior, {
-      size: 23, enColor: P.gold, zhColor: P.gloss,
+    safeText(g, 'Class Prior', 1155, 694, 23, 'anchor', {
+      color: P.gold, a: tPrior,
     });
 
-    // Split prior proportion bar (pre-exam base rate)
     const barX = 1390;
     const barY = 588;
     const barW = 420;
@@ -741,14 +718,14 @@ function s04FormalizingPxyAndPrior(g: Stage, b: Clock): void {
     g.tex(`\\textcolor{${P.coral}}{p(y=0)}`, barX + w1 + 6 + (w0 - 6) * 0.5, barY - 26, 22, 'formula', {
       color: P.coral, a: tPrior,
     });
-    safeText(g, 'Pre-Exam Base Rate · 未体检前的基础概率', barX + barW * 0.5, 694, 21, 'gloss', {
-      color: P.gloss, a: tPrior * 0.92,
+    safeText(g, 'Baseline Odds', barX + barW * 0.5, 694, 22, 'gloss', {
+      color: P.gloss, a: tPrior * 0.9,
     });
   }
 }
 
 // ============================================================================
-// Scene 05: Bayes' Rule Framework — Scholarly Warm Paper Card #1 (#F2F1EC)
+// Scene 05: Bayes' Rule Framework — 300gsm Archival Cotton-Paper Plate #1
 // ============================================================================
 function s05BayesRuleFramework(g: Stage, b: Clock): void {
   const intro = b.intro(0.5);
@@ -758,102 +735,143 @@ function s05BayesRuleFramework(g: Stage, b: Clock): void {
   const tTotal = on(b, 'totalProb', 54);
   const tBlocks = on(b, 'blocks', 48);
 
-  const paperA = Math.max(intro * 0.4, tPaper);
-  // Scholarly warm paper sheet (84% width, 84.3% height, ends at y=838, well above y=890)
-  const px = 154;
-  const py = 88;
-  const pw = 1612;
-  const ph = 750;
-  g.paper([px, py, pw, ph], paperA);
+  const paperA = Math.max(intro * 0.45, tPaper);
+  if (paperA <= 0.002) return;
 
-  // Centered scholarly heading inside paper (high-contrast dark ink on #F2F1EC)
-  bilingualAnchor(g, "Bayes' Rule", '贝叶斯定理 · 后验推断', 960, 142, paperA, {
-    size: 27, enColor: P.bg, zhColor: P.axis, weight: 700,
+  // 300gsm archival cotton-paper spread (84.2% width, 84.5% height of ART_BOTTOM, y <= 838)
+  const px = 152;
+  const py = 86;
+  const pw = 1616;
+  const ph = 752;
+  g.paper([px, py, pw, ph], paperA, 501);
+
+  // Archival plate masthead + booktabs double hairline
+  g.text("Bayes' Rule", px + 88, py + 52, 30, 'anchor', {
+    color: PAPER_INK.carbon, a: paperA, align: 'left', weight: 700,
   });
-  g.line([256, 176, 1664, 176], P.axis, 1.2, paperA * 0.42, false, true);
+  g.text('Posterior Inference', px + pw - 88, py + 54, 21, 'gloss', {
+    color: PAPER_INK.sepia, a: paperA * 0.9, align: 'right',
+  });
+  g.booktabsRule(px + 84, px + pw - 84, py + 84, PAPER_INK.faintRule, {
+    a: paperA * 0.92, t: paperA, double: true, seed: 502, main: false,
+  });
 
-  // --- Equation 1: Posterior Bayes' Rule (crisp black ink #000000 on warm paper) ---
-  const eq1Tex = `p(y=1 \\mid x) \\;=\\; \\dfrac{p(x \\mid y=1)\\;\\;p(y=1)}{p(x)}`;
+  // --- Equation 1: Posterior Bayes' Rule (fountain-pen archival ink on cotton rag) ---
+  const eq1Tex = `\\textcolor{${PAPER_INK.emerald}}{p(y=1 \\mid x)} \\;=\\; \\dfrac{\\textcolor{${PAPER_INK.prussian}}{p(x \\mid y=1)}\\quad\\textcolor{${PAPER_INK.ochre}}{p(y=1)}}{\\textcolor{${PAPER_INK.iris}}{p(x)}}`;
   const eq1Size = 52;
-  const eq1Y = 296;
-  if (tBayes > 0) {
-    g.tex(eq1Tex, 960, eq1Y, eq1Size, 'formula', {
-      color: P.bg, a: tBayes, write: tBayes,
-    });
-  }
-
-  // Exact measured building-block frames on Equation 1 numerator terms (zero character grazing)
+  const eq1Y = 304;
   const eq1M = measureTex(eq1Tex, eq1Size);
   const eq1Right = 960 + eq1M.width * 0.5;
-  const wNumTotal = measureTex(`p(x \\mid y=1)\\;\\;p(y=1)`, eq1Size).width;
+  const wNumTotal = measureTex(`p(x \\mid y=1)\\quad p(y=1)`, eq1Size).width;
   const wNumCond = measureTex(`p(x \\mid y=1)`, eq1Size).width;
   const wNumPrior = measureTex(`p(y=1)`, eq1Size).width;
   const numLeft = eq1Right - wNumTotal - 8;
-  const frameA = Math.max(tFocus * 0.55, tBlocks);
-  if (frameA > 0.01 && tBayes >= 0.99) {
-    // Blue thin frame around p(x|y=1) in numerator
-    g.rect([numLeft - 8, eq1Y - 82, wNumCond + 16, 74], P.blue, 2.4, frameA, false);
-    // Orange thin frame around p(y=1) in numerator (high contrast on #F2F1EC!)
-    g.rect([numLeft + wNumTotal - wNumPrior - 8, eq1Y - 82, wNumPrior + 16, 74], P.orange, 2.4, frameA, false);
+
+  // Luminous translucent watercolor washes behind learned numerator components (clean cotton-rag gap between washes)
+  const washA = Math.max(tFocus * 0.55, tBlocks * 0.85);
+  if (washA > 0.01 && tBayes >= 0.95) {
+    g.watercolor([numLeft - 10, eq1Y - 76, wNumCond + 18, 64], PAPER_INK.prussianWash, {
+      a: washA * 0.42, t: Math.max(tFocus, tBlocks), style: 'wash', seed: 503, pooling: 1.0,
+    });
+    g.watercolor([numLeft + wNumTotal - wNumPrior - 8, eq1Y - 76, wNumPrior + 18, 64], PAPER_INK.ochreWash, {
+      a: washA * 0.44, t: Math.max(tFocus, tBlocks), style: 'wash', seed: 504, pooling: 1.0,
+    });
+  }
+
+  if (tBayes > 0) {
+    g.tex(eq1Tex, 960, eq1Y, eq1Size, 'formula', {
+      color: PAPER_INK.carbon, a: tBayes, write: tBayes, ink: 'fountain',
+    });
   }
 
   // --- Equation 2: Total Probability Expansion of p(x) ---
-  const eq2Tex = `p(x) \\;=\\; p(x \\mid y=1)\\;p(y=1) \\;+\\; p(x \\mid y=0)\\;p(y=0)`;
+  const eq2Tex = `\\textcolor{${PAPER_INK.iris}}{p(x)} \\;=\\; \\textcolor{${PAPER_INK.prussian}}{p(x \\mid y=1)}\\;\\;\\textcolor{${PAPER_INK.ochre}}{p(y=1)} \\;+\\; \\textcolor{${PAPER_INK.prussian}}{p(x \\mid y=0)}\\;\\;\\textcolor{${PAPER_INK.ochre}}{p(y=0)}`;
   const eq2Size = 40;
   const eq2Y = 532;
   const eq2M = measureTex(eq2Tex, eq2Size);
   const left2 = 960 - eq2M.width * 0.5;
 
-  // Connector arrow from denominator p(x) cleanly to left p(x) of Equation 2
+  // Hand-drawn fountain-pen ink bezier linking denominator p(x) down to Total Probability
   if (tTotal > 0) {
     const denomX = numLeft + wNumTotal * 0.5;
     const targetPxX = left2 + measureTex(`p(x)`, eq2Size).width * 0.5;
-    g.bezier([denomX, eq1Y + 74], [denomX, eq1Y + 118], [targetPxX, 438], [targetPxX, eq2Y - 46], P.purple, {
-      st: 2.2, a: tTotal * 0.88, t: tTotal, arrow: true, dashed: true,
+    g.inkBezier(
+      [denomX, eq1Y + 74],
+      [denomX, eq1Y + 122],
+      [targetPxX, 434],
+      [targetPxX, eq2Y - 46],
+      PAPER_INK.iris,
+      {st: 2.3, a: tTotal * 0.9, t: tTotal, arrow: true, dashed: true, seed: 505, wobble: 0.75},
+    );
+    g.text('Total Probability', 1320, 434, 22, 'anchor', {
+      color: PAPER_INK.sepia, a: tTotal * 0.92,
     });
-    safeText(g, 'Total Probability · 全概率展开', 1320, 436, 22, 'anchor', {
-      color: P.axis, a: tTotal * 0.92,
+  }
+
+  // Watercolor underlines under the 4 learned terms in Equation 2
+  if (tBlocks > 0) {
+    const uY = eq2Y + 30;
+    const xEndC1 = left2 + measureTex(`p(x) \\;=\\; p(x \\mid y=1)`, eq2Size).width;
+    const wC1 = measureTex(`p(x \\mid y=1)`, eq2Size).width;
+    const xEndP1 = left2 + measureTex(`p(x) \\;=\\; p(x \\mid y=1)\\;\\;p(y=1)`, eq2Size).width;
+    const wP1 = measureTex(`p(y=1)`, eq2Size).width;
+    const xEndC0 = left2 + measureTex(`p(x) \\;=\\; p(x \\mid y=1)\\;\\;p(y=1) \\;+\\; p(x \\mid y=0)`, eq2Size).width;
+    const wC0 = measureTex(`p(x \\mid y=0)`, eq2Size).width;
+    const xEndP0 = left2 + eq2M.width;
+    const wP0 = measureTex(`p(y=0)`, eq2Size).width;
+
+    g.watercolor([xEndC1 - wC1 - 2, uY, wC1 + 4, 12], PAPER_INK.prussianWash, {
+      a: tBlocks * 0.65, t: tBlocks, style: 'underline', seed: 506,
+    });
+    g.watercolor([xEndP1 - wP1 - 2, uY, wP1 + 4, 12], PAPER_INK.ochreWash, {
+      a: tBlocks * 0.68, t: tBlocks, style: 'underline', seed: 507,
+    });
+    g.watercolor([xEndC0 - wC0 - 2, uY, wC0 + 4, 12], PAPER_INK.prussianWash, {
+      a: tBlocks * 0.65, t: tBlocks, style: 'underline', seed: 508,
+    });
+    g.watercolor([xEndP0 - wP0 - 2, uY, wP0 + 4, 12], PAPER_INK.ochreWash, {
+      a: tBlocks * 0.68, t: tBlocks, style: 'underline', seed: 509,
     });
   }
 
   if (tTotal > 0) {
     g.tex(eq2Tex, 960, eq2Y, eq2Size, 'formula', {
-      color: P.bg, a: tTotal, write: tTotal,
+      color: PAPER_INK.carbon, a: tTotal, write: tTotal, ink: 'fountain',
     });
   }
 
-  // Pixel-exact underlines under the 4 building blocks in Equation 2 using cumulative measureTex spans
+  // Bottom archival legend strip (booktabs rule + soft watercolor washes + ink accent bars)
   if (tBlocks > 0) {
-    const uY = eq2Y + 42;
-    const xEndC1 = left2 + measureTex(`p(x) \\;=\\; p(x \\mid y=1)`, eq2Size).width;
-    const wC1 = measureTex(`p(x \\mid y=1)`, eq2Size).width;
-    const xEndP1 = left2 + measureTex(`p(x) \\;=\\; p(x \\mid y=1)\\;p(y=1)`, eq2Size).width;
-    const wP1 = measureTex(`p(y=1)`, eq2Size).width;
-    const xEndC0 = left2 + measureTex(`p(x) \\;=\\; p(x \\mid y=1)\\;p(y=1) \\;+\\; p(x \\mid y=0)`, eq2Size).width;
-    const wC0 = measureTex(`p(x \\mid y=0)`, eq2Size).width;
-    const xEndP0 = left2 + eq2M.width;
-    const wP0 = measureTex(`p(y=0)`, eq2Size).width;
-
-    g.line([xEndC1 - wC1, uY, xEndC1, uY], P.blue, 3.2, tBlocks, false, false);
-    g.line([xEndP1 - wP1, uY, xEndP1, uY], P.orange, 3.2, tBlocks, false, false);
-    g.line([xEndC0 - wC0, uY, xEndC0, uY], P.blue, 3.2, tBlocks, false, false);
-    g.line([xEndP0 - wP0, uY, xEndP0, uY], P.orange, 3.2, tBlocks, false, false);
-
-    // Bottom scholarly building-blocks legend (sharp 0px-radius boxes, black ink)
-    g.rect([306, 636, 580, 90], P.blue, 2.2, tBlocks, true);
-    texWithGloss(g, '已学得类条件分布', `p(x \\mid y)`, 596, 681, 25, {
-      texSize: 29, glossColor: P.bg, texColor: P.bg, a: tBlocks, gap: 18,
+    g.booktabsRule(px + 84, px + pw - 84, 616, PAPER_INK.faintRule, {
+      a: tBlocks * 0.72, t: tBlocks, double: false, seed: 510,
     });
 
-    g.rect([1034, 636, 580, 90], P.orange, 2.2, tBlocks, true);
-    texWithGloss(g, '已学得类先验概率', `p(y)`, 1324, 681, 25, {
-      texSize: 29, glossColor: P.bg, texColor: P.bg, a: tBlocks, gap: 18,
+    // Left learned block: Class-Conditional p(x | y)
+    g.watercolor([324, 650, 540, 76], PAPER_INK.prussianWash, {
+      a: tBlocks * 0.30, t: tBlocks, style: 'wash', seed: 511, pooling: 0.9,
+    });
+    g.inkLine([326, 654, 326, 722], PAPER_INK.prussian, {
+      st: 3.6, a: tBlocks * 0.95, t: tBlocks, seed: 512, wobble: 0.45,
+    });
+    texWithGloss(g, 'Class-Conditional', `p(x \\mid y)`, 600, 688, 25, {
+      texSize: 30, glossColor: PAPER_INK.carbon, texColor: PAPER_INK.prussian, a: tBlocks, gap: 22, weight: 700,
+    });
+
+    // Right learned block: Class Prior p(y)
+    g.watercolor([1056, 650, 540, 76], PAPER_INK.ochreWash, {
+      a: tBlocks * 0.32, t: tBlocks, style: 'wash', seed: 513, pooling: 0.9,
+    });
+    g.inkLine([1058, 654, 1058, 722], PAPER_INK.ochre, {
+      st: 3.6, a: tBlocks * 0.95, t: tBlocks, seed: 514, wobble: 0.45,
+    });
+    texWithGloss(g, 'Class Prior', `p(y)`, 1332, 688, 25, {
+      texSize: 30, glossColor: PAPER_INK.carbon, texColor: PAPER_INK.ochre, a: tBlocks, gap: 22, weight: 700,
     });
   }
 
-  // Bottom-right scholarly source citation
-  g.text('Ma & Ng, CS229 Notes Ch. 4, pp. 35–36', px + pw - 42, py + ph - 30, 20, 'source', {
-    color: P.axis, a: paperA * 0.92, align: 'right',
+  // Bottom-right archival signature
+  g.text('Ma & Ng, CS229 Notes Ch. 4, pp. 35–36', px + pw - 52, py + ph - 32, 20, 'source', {
+    color: PAPER_INK.sepia, a: paperA * 0.92, align: 'right',
   });
 }
 
@@ -861,8 +879,6 @@ function s05BayesRuleFramework(g: Stage, b: Clock): void {
 // Scene 06: Joint vs Conditional Likelihood (Training Objective Split)
 // ============================================================================
 function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tCondLbl = on(b, 'condLabel', 42);
   const tCondEq = on(b, 'condFormula', 52);
@@ -879,10 +895,10 @@ function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
   g.gradRect([136, 128, 7, 256], P.green, P.blue, {
     dir: 'y', line: P.green, st: 0.5, a: upA, glow: 8 * topDim, main: true,
   });
-  bilingualAnchor(g, 'Conditional Likelihood', '条件似然 · 判别式目标', 176, 152, upA, {
-    size: 26, enColor: P.green, zhColor: P.gloss, align: 'left',
+  safeText(g, 'Conditional Likelihood', 176, 152, 28, 'anchor', {
+    color: P.green, a: upA, align: 'left', weight: 700,
   });
-  safeText(g, 'Logistic · Linear · GLM', 1776, 152, 22, 'anchor', {
+  safeText(g, 'Logistic / Linear / GLM', 1776, 152, 22, 'anchor', {
     color: P.gloss, a: upA * 0.85, align: 'right',
   });
 
@@ -894,7 +910,7 @@ function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
     );
   }
 
-  // Right miniature directed arrow diagram for conditional p(y|x): x is given -> predict y
+  // Right miniature directed graph for conditional p(y|x)
   const miniUpA = tCondEq * topDim;
   if (miniUpA > 0.01) {
     drawRing(g, 1445, 286, 34, P.axis, {st: 2.2, a: miniUpA * 0.9, main: true});
@@ -902,7 +918,7 @@ function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
     g.line([1490, 286, 1618, 286], P.green, 3.0, miniUpA, true, true, false, 8);
     drawRing(g, 1665, 286, 34, P.green, {st: 2.8, a: miniUpA, glow: 8, main: true});
     g.tex(`y^{(i)}`, 1665, 286, 26, 'formula', {color: P.green, a: miniUpA});
-    safeText(g, 'Given x, model y only', 1555, 356, 20, 'gloss', {color: P.gloss, a: miniUpA * 0.85});
+    safeText(g, 'Predict y', 1555, 356, 21, 'gloss', {color: P.gloss, a: miniUpA * 0.85});
   }
 
   // Center luminous separator
@@ -914,15 +930,14 @@ function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
     g.gradRect([136, 468, 7, 346], P.purple, P.cyan, {
       dir: 'y', line: P.purple, st: 0.5, a: tGenLbl, glow: 10, main: true,
     });
-    bilingualAnchor(g, 'Joint Likelihood', '联合似然 · 生成式目标', 176, 494, tGenLbl, {
-      size: 26, enColor: P.purple, zhColor: P.gloss, align: 'left',
+    safeText(g, 'Joint Likelihood', 176, 494, 28, 'anchor', {
+      color: P.purple, a: tGenLbl, align: 'left', weight: 700,
     });
-    safeText(g, 'GDA · Naive Bayes', 1776, 494, 22, 'anchor', {
+    safeText(g, 'GDA / Naive Bayes', 1776, 494, 22, 'anchor', {
       color: P.cyan, a: tGenLbl * 0.92, align: 'right',
     });
   }
 
-  // Row 1: Joint likelihood product p(x^(i), y^(i))
   if (tJointEq > 0) {
     g.tex(
       `\\max\\;\\prod_{i=1}^{m}\\;\\textcolor{${P.purple}}{p\\!\\left(x^{(i)},\\,y^{(i)}\\right)}`,
@@ -931,21 +946,19 @@ function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
     );
   }
 
-  // Row 2: Product Rule Factorization = \prod p(x^(i)|y^(i)) p(y^(i))
   if (tProd > 0) {
     g.tex(
       `=\\;\\prod_{i=1}^{m}\\;\\textcolor{${P.cyan}}{p\\!\\left(x^{(i)} \\mid y^{(i)}\\right)}\\,\\textcolor{${P.gold}}{p\\!\\left(y^{(i)}\\right)}`,
       750, 744, 44, 'formula',
       {color: P.white, a: tProd, write: tProd, glow: 10},
     );
-    // Graceful golden bezier curve annotating the Product Rule expansion
     g.bezier([418, 622], [358, 646], [358, 718], [418, 738], P.gold, {
       st: 2.2, a: tProd * 0.85, t: tProd, arrow: true, glow: 6,
     });
-    safeText(g, '乘法法则', 292, 682, 22, 'anchor', {color: P.gold, a: tProd * 0.92});
+    safeText(g, 'Product Rule', 284, 682, 22, 'anchor', {color: P.gold, a: tProd * 0.92});
   }
 
-  // Right miniature generative graph diagram: y generates x -> models BOTH (x, y)
+  // Right miniature generative graph: y generates x -> joint (x, y)
   if (tJointEq > 0) {
     const gyY = 588;
     const gxY = 736;
@@ -956,10 +969,9 @@ function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
     drawRing(g, gxX, gxY, 34, P.cyan, {st: 2.8, a: tJointEq, glow: 10, main: true});
     g.tex(`x^{(i)}`, gxX, gxY, 26, 'formula', {color: P.cyan, a: tJointEq});
 
-    // Subtle generative bracket linking both nodes
     drawBracket(g, 1620, gyY - 26, gxY + 26, 'right', {color: P.purple, st: 2.2, a: tJointEq * 0.85, hook: 14});
-    safeText(g, 'Joint (x, y)', 1712, (gyY + gxY) * 0.5 - 14, 22, 'anchor', {color: P.purple, a: tJointEq});
-    safeText(g, '联合生成过程', 1712, (gyY + gxY) * 0.5 + 18, 21, 'gloss', {color: P.gloss, a: tJointEq * 0.9});
+    safeText(g, 'Joint', 1712, (gyY + gxY) * 0.5 - 16, 22, 'anchor', {color: P.purple, a: tJointEq, weight: 700});
+    g.tex(`(x,\\,y)`, 1712, (gyY + gxY) * 0.5 + 18, 23, 'formula', {color: P.gloss, a: tJointEq * 0.92});
   }
 }
 
@@ -967,18 +979,15 @@ function s06JointVsConditionalLikelihood(g: Stage, b: Clock): void {
 // Scene 07: min vs argmin Notation on f(z) = (z - 5)^2
 // ============================================================================
 function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tPara = on(b, 'parabola', 54);
-  const tSweep = on(b, 'sweep', 220); // smooth roll from z=1.2 -> z=8.6 -> settles at z=5
+  const tSweep = on(b, 'sweep', 220); // rolls smoothly and settles to exact z = 5
   const tMin = on(b, 'minVal', 44);
   const tMinEq = on(b, 'focus', 48);
   const tArgmin = on(b, 'argminVal', 44);
   const tArgminEq = on(b, 'argminFormula', 48);
   const tArgmax = on(b, 'argmaxNote', 48);
 
-  // Left 2D Plot: yRange [-4, 24] so y=0 sits clearly above bottom axis for crisp dashed projections!
   const ax = createAxes2D({
     x0: 155, y0: 745, x1: 965, y1: 145,
     xRange: [0, 10], yRange: [-4, 24],
@@ -991,12 +1000,10 @@ function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Explicit subtle y = 0 zero-reference line
   g.line([ax.x0, ax.py(0), ax.x1, ax.py(0)], P.axis, 1.2, intro * 0.45, false, false, true);
   g.tex(`z`, ax.x1 + 36, ax.y0, 26, 'formula', {color: P.white, a: intro});
   g.tex(`f(z)`, ax.x0, ax.y1 - 36, 26, 'formula', {color: P.gold, a: intro});
 
-  // Golden parabola f(z) = (z - 5)^2
   const fz = (z: number) => (z - 5) * (z - 5);
   if (tPara > 0) {
     drawCurve2D(g, ax, fz, {
@@ -1007,9 +1014,8 @@ function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
     });
   }
 
-  // Rolling probe bead smoothly sweeping across parabola and settling at vertex (5, 0)
+  // Rolling probe bead smoothly sweeping across parabola and locking at exact vertex (5, 0)
   if (tSweep > 0) {
-    // Damped cosine oscillation around z=5 settling smoothly to exact 5.0
     const zCur = 5 + 3.6 * Math.cos(tSweep * Math.PI * 1.5) * Math.pow(1 - tSweep, 1.8);
     const yCur = fz(zCur);
     drawGlowDot(g, ax.px(zCur), ax.py(yCur), 9.0, P.gold, {a: tSweep, glow: 14, main: true});
@@ -1024,7 +1030,7 @@ function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
     g.line([vx, vy, hEndX, vy], P.green, 3.0, tMin, false, true, true, 10);
     drawGlowDot(g, ax.x0, vy, 7.5, P.green, {a: tMin, glow: 12});
     drawRing(g, vx, vy, 15, P.green, {st: 2.6, a: tMin * mix(1, 0.4, tArgmin), glow: 10});
-    safeText(g, 'height = 0', ax.px(2.4), vy - 26, 22, 'anchor', {color: P.green, a: tMin});
+    safeText(g, 'min = 0', ax.px(2.4), vy - 26, 23, 'anchor', {color: P.green, a: tMin, weight: 700});
   }
 
   // Vertical cyan dashed projection to z-axis (argmin = 5)
@@ -1033,15 +1039,15 @@ function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
     g.line([vx, vy, vx, vEndY], P.cyan, 3.0, tArgmin, true, true, true, 10);
     drawGlowDot(g, vx, ax.y0, 7.5, P.cyan, {a: tArgmin, glow: 12});
     drawRing(g, vx, vy, 15, P.cyan, {st: 2.6, a: tArgmin, glow: 10});
-    safeText(g, 'z = 5', vx + 54, mix(vy, ax.y0, 0.5), 22, 'anchor', {color: P.cyan, a: tArgmin});
+    safeText(g, 'argmin = 5', vx + 82, mix(vy, ax.y0, 0.5), 23, 'anchor', {color: P.cyan, a: tArgmin, weight: 700});
   }
 
   // --- RIGHT STAGE: Clean Symbolic Comparison ---
   const rx = 1445;
 
   if (tMinEq > 0) {
-    bilingualAnchor(g, 'Minimum Value', '极值高度', rx, 206, tMinEq, {
-      size: 25, enColor: P.green, zhColor: P.gloss,
+    safeText(g, 'Minimum Value', rx, 206, 26, 'anchor', {
+      color: P.green, a: tMinEq, weight: 700,
     });
     g.tex(`\\min_{z}\\;(z - 5)^2 \\;=\\; \\textcolor{${P.green}}{0}`, rx, 286, 46, 'formula', {
       color: P.white, a: tMinEq, write: tMinEq, glow: 10,
@@ -1050,8 +1056,8 @@ function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
   }
 
   if (tArgminEq > 0) {
-    bilingualAnchor(g, 'Minimizer Location', '极值位置', rx, 424, tArgminEq, {
-      size: 25, enColor: P.cyan, zhColor: P.gloss,
+    safeText(g, 'Minimizer', rx, 424, 26, 'anchor', {
+      color: P.cyan, a: tArgminEq, weight: 700,
     });
     g.tex(`\\arg\\min_{z}\\;(z - 5)^2 \\;=\\; \\textcolor{${P.cyan}}{5}`, rx, 504, 46, 'formula', {
       color: P.white, a: tArgminEq, write: tArgminEq, glow: 10,
@@ -1060,8 +1066,8 @@ function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
   }
 
   if (tArgmax > 0) {
-    bilingualAnchor(g, 'Class Decision', '取最大概率的类别标签', rx, 654, tArgmax, {
-      size: 24, enColor: P.gold, zhColor: P.gloss,
+    safeText(g, 'argmax over y', rx, 654, 26, 'anchor', {
+      color: P.gold, a: tArgmax, weight: 700,
     });
     g.tex(`\\arg\\max_{y}\\;p(y \\mid x) \\;\\in\\; \\textcolor{${P.gold}}{\\{0,\\,1\\}}`, rx, 738, 42, 'formula', {
       color: P.white, a: tArgmax, write: tArgmax, glow: 10,
@@ -1073,8 +1079,6 @@ function s07ArgminArgmaxNotation(g: Stage, b: Clock): void {
 // Scene 08: Dropping Denominator p(x) in argmax Prediction
 // ============================================================================
 function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tEq1 = on(b, 'eq1', 44);
   const tEq2Swap = on(b, 'eq2', 48);
@@ -1089,14 +1093,12 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
   const [a2Out, a3In] = phaseSwap(tDropSwap);
 
   const eqY = 178;
-  // Phase 1: argmax_y p(y|x)
   const ph1A = tEq1 * a1Out;
   if (ph1A > 0.01) {
     g.tex(`\\arg\\max_{y}\\;\\textcolor{${P.green}}{p(y \\mid x)}`, 960, eqY, 50, 'formula', {
       color: P.white, a: ph1A, write: tEq1, glow: 10,
     });
   }
-  // Phase 2: argmax_y p(y|x) = argmax_y [p(x|y)p(y) / p(x)]
   const ph2A = a2In * a2Out;
   if (ph2A > 0.01) {
     g.tex(
@@ -1105,7 +1107,6 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
       {color: P.white, a: ph2A, glow: 8},
     );
   }
-  // Phase 3: Full 3-term equivalence dropping p(x)
   if (a3In > 0.01) {
     g.tex(
       `\\arg\\max_{y}\\;\\textcolor{${P.green}}{p(y \\mid x)} \\;=\\; \\arg\\max_{y}\\;\\dfrac{\\textcolor{${P.cyan}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}}{\\textcolor{${P.purple}}{p(x)}} \\;=\\; \\arg\\max_{y}\\;\\textcolor{${P.cyan}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}`,
@@ -1117,18 +1118,17 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
   // Callout under p(x): Positive constant independent of y
   if (tFocus > 0) {
     const pxNoteA = tFocus * mix(1.0, 0.72, a3In);
-    bilingualAnchor(g, 'Positive Constant p(x) > 0', '与 y 无关的正缩放常数', 960, 296, pxNoteA, {
-      size: 23, enColor: P.purple, zhColor: P.gloss,
+    texWithGloss(g, 'Constant', `p(x) > 0`, 960, 296, 24, {
+      texSize: 26, glossColor: P.gloss, texColor: P.purple, a: pxNoteA, gap: 14, weight: 700,
     });
   }
 
   // --- LOWER VISUAL PROOF: Proportional Scaling Preserves Winner Order ---
   const baseY = 766;
-  const maxBarH = 370; // represents 1.00 (top ceiling y = 396 -> height 41.6%)
+  const maxBarH = 370;
   const ceilY = baseY - maxBarH;
   const barW = 136;
 
-  // Baseline & 1.00 reference ceiling for both bar groups
   const stageBarA = Math.max(intro * 0.25, tBars);
   // Left group: Unnormalized Joint Numerator p(x|y)p(y)
   const lx1 = 290;
@@ -1150,7 +1150,6 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
       dir: 'y', line: P.white, st: 1.6, a: tBars * 0.85, glow: 6, main: true,
     });
 
-    // Value labels above bars & class labels below baseline
     g.text('0.28', lx1 + barW * 0.5, baseY - hPos1 - 24, 26, 'number', {color: P.cyan, a: tBars, weight: 700});
     g.text('0.12', lx0 + barW * 0.5, baseY - hNeg1 - 24, 26, 'number', {color: P.coral, a: tBars});
     g.tex(`y = 1`, lx1 + barW * 0.5, baseY + 34, 26, 'formula', {color: P.cyan, a: tBars});
@@ -1158,7 +1157,6 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
     g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}`, 468, 356, 30, 'formula', {
       color: P.white, a: tBars,
     });
-    // Winner crown dot over y=1
     drawGlowDot(g, lx1 + barW * 0.5, baseY - hPos1 - 56, 6.5, P.gold, {a: tBars, glow: 12});
   }
 
@@ -1170,8 +1168,8 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
     g.tex(`\\div\\;\\textcolor{${P.purple}}{p(x) = 0.40}`, 960, 520, 28, 'formula', {
       color: P.purple, a: tScale, glow: 8,
     });
-    bilingualAnchor(g, 'Order Preserved', '大小次序不变', 960, 640, tScale, {
-      size: 22, enColor: P.gold, zhColor: P.gloss,
+    safeText(g, 'Order Invariant', 960, 640, 23, 'anchor', {
+      color: P.gold, a: tScale, weight: 700,
     });
   }
 
@@ -1210,11 +1208,11 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
 
   // Calibration note when exact probabilities are needed
   if (tCalib > 0) {
-    texWithGloss(g, '校准概率须归一化', `0.70 + 0.30 = 1.00`, 1452, 844, 22, {
+    texWithGloss(g, 'Normalize for Probs', `0.70 + 0.30 = 1.00`, 1452, 844, 22, {
       texSize: 23, glossColor: P.gloss, texColor: P.green, a: tCalib, gap: 14,
     });
-    safeText(g, '仅判类可省分母', 468, 844, 22, 'anchor', {
-      color: P.gold, a: tCalib * 0.92,
+    safeText(g, 'Argmax Only', 468, 844, 22, 'anchor', {
+      color: P.gold, a: tCalib * 0.92, weight: 700,
     });
   }
 }
@@ -1223,14 +1221,13 @@ function s08DroppingDenominatorPx(g: Stage, b: Clock): void {
 // Scene 09: Continuous (GDA) vs Discrete (Naive Bayes) Roadmap
 // ============================================================================
 function s09ContinuousVsDiscreteRoadmap(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tRoot = on(b, 'root', 44);
   const tSplit = on(b, 'split', 52);
   const tCont = on(b, 'focus', 48);
+  const tSliders = on(b, 'focus', 90); // smooth one-shot analog glide, locks steady at 1
   const tDisc = on(b, 'discrete', 48);
-  const tNb = on(b, 'nb', 42);
+  const tNb = on(b, 'nb', 28);
 
   // --- TOP UNIFIED BAYES HUB ---
   const hubA = Math.max(intro * 0.6, tRoot);
@@ -1251,29 +1248,27 @@ function s09ContinuousVsDiscreteRoadmap(g: Stage, b: Clock): void {
   // --- LEFT BRANCH: Continuous Features -> GDA ---
   const leftA = Math.max(tSplit * 0.55, tCont);
   if (leftA > 0.01) {
-    bilingualAnchor(g, 'Continuous Features', '连续实值特征', 490, 344, leftA, {
-      size: 27, enColor: P.cyan, zhColor: P.gloss,
+    safeText(g, 'Continuous', 490, 342, 28, 'anchor', {
+      color: P.cyan, a: leftA, weight: 700,
     });
     g.tex(`x \\in \\textcolor{${P.cyan}}{\\mathbb{R}^n}`, 490, 408, 38, 'formula', {
       color: P.white, a: leftA, glow: 8,
     });
 
-    // Analog continuous measurement sliders (smooth floating-point glide, zero snap)
-    const glide1 = 0.56 + 0.16 * Math.sin(b.frame / 72);
-    const glide2 = 0.64 + 0.14 * Math.cos(b.frame / 64);
+    // Analog continuous measurement sliders (smooth one-shot cue glide, 0 shimmer when settled)
+    const glide1 = mix(0.24, 0.72, tSliders);
+    const glide2 = mix(0.20, 0.64, tSliders);
     const slX0 = 156;
     const slX1 = 446;
 
-    // Slider 1: Tumor Size
-    safeText(g, 'Tumor Size · 肿瘤大小', slX0, 492, 21, 'anchor', {color: P.gloss, a: leftA, align: 'left'});
+    safeText(g, 'Tumor Size', slX0, 492, 22, 'anchor', {color: P.gloss, a: leftA, align: 'left'});
     g.line([slX0, 526, slX1, 526], P.axis, 3.0, leftA * 0.85, false, true);
     const p1 = mix(slX0, slX1, glide1);
     g.line([slX0, 526, p1, 526], P.cyan, 4.0, leftA, false, false, false, 8);
     drawGlowDot(g, p1, 526, 8.5, P.cyan, {a: leftA, glow: 12});
     g.text((glide1 * 8.4).toFixed(1), slX1 + 26, 526, 22, 'number', {color: P.cyan, a: leftA, align: 'left'});
 
-    // Slider 2: Cell Adhesion
-    safeText(g, 'Cell Adhesion · 细胞粘附度', slX0, 592, 21, 'anchor', {color: P.gloss, a: leftA, align: 'left'});
+    safeText(g, 'Cell Adhesion', slX0, 592, 22, 'anchor', {color: P.gloss, a: leftA, align: 'left'});
     g.line([slX0, 626, slX1, 626], P.axis, 3.0, leftA * 0.85, false, true);
     const p2 = mix(slX0, slX1, glide2);
     g.line([slX0, 626, p2, 626], P.lightCyan, 4.0, leftA, false, false, false, 8);
@@ -1292,9 +1287,8 @@ function s09ContinuousVsDiscreteRoadmap(g: Stage, b: Clock): void {
     }
     drawGlowDot(g, gx, gy, 5.5, P.white, {a: leftA, glow: 8});
 
-    // Bottom GDA destination
-    bilingualAnchor(g, 'GDA', '高斯判别分析', 490, 744, tCont, {
-      size: 32, enColor: P.cyan, zhColor: P.white, weight: 700,
+    safeText(g, 'GDA', 490, 744, 34, 'anchor', {
+      color: P.cyan, a: tCont, weight: 700,
     });
     g.tex(`x \\mid y \\sim \\mathcal{N}(\\mu_y,\\,\\Sigma)`, 490, 812, 30, 'formula', {
       color: P.lightCyan, a: tCont, write: tCont,
@@ -1304,14 +1298,13 @@ function s09ContinuousVsDiscreteRoadmap(g: Stage, b: Clock): void {
   // --- RIGHT BRANCH: Discrete Features -> Naive Bayes ---
   const rightA = Math.max(tSplit * 0.45, tDisc);
   if (rightA > 0.01) {
-    bilingualAnchor(g, 'Discrete Features', '离散词元特征', 1430, 344, rightA, {
-      size: 27, enColor: P.gold, zhColor: P.gloss,
+    safeText(g, 'Discrete Text', 1430, 342, 28, 'anchor', {
+      color: P.gold, a: rightA, weight: 700,
     });
     g.tex(`x \\in \\textcolor{${P.gold}}{\\{0,\\,1\\}^n}`, 1430, 408, 38, 'formula', {
       color: P.white, a: rightA, glow: 8,
     });
 
-    // Discrete email token toggle row (real words)
     const tx0 = 1130;
     const tw = 108;
     const tGap = 14;
@@ -1334,16 +1327,14 @@ function s09ContinuousVsDiscreteRoadmap(g: Stage, b: Clock): void {
       });
     }
 
-    // Three real NLP domains from the lecture
-    const domains = ['Spam · 垃圾邮件', 'Twitter · 情感分析', 'E-Commerce · 商品归类'];
+    const domains = ['Email Spam', 'Twitter', 'Listings'];
     for (let i = 0; i < domains.length; i++) {
-      const dx = 1190 + i * 240;
-      safeText(g, domains[i], dx, 636, 20, 'gloss', {color: P.gloss, a: tDisc * 0.92});
+      const dx = 1210 + i * 220;
+      safeText(g, domains[i], dx, 636, 21, 'gloss', {color: P.gloss, a: tDisc * 0.92});
     }
 
-    // Bottom Naive Bayes destination
-    bilingualAnchor(g, 'Naive Bayes', '朴素贝叶斯', 1430, 744, Math.max(tDisc * 0.6, tNb), {
-      size: 32, enColor: P.gold, zhColor: P.white, weight: 700,
+    safeText(g, 'Naive Bayes', 1430, 744, 34, 'anchor', {
+      color: P.gold, a: Math.max(tDisc * 0.6, tNb), weight: 700,
     });
     g.tex(`p(x \\mid y) = \\prod_{j=1}^{n} p(x_j \\mid y)`, 1430, 812, 30, 'formula', {
       color: P.gold, a: tNb, write: tNb,
@@ -1355,27 +1346,25 @@ function s09ContinuousVsDiscreteRoadmap(g: Stage, b: Clock): void {
 // Scene 10: Dropping Intercept x_0 = 1 & Multivariate Gaussian 3D Preview
 // ============================================================================
 function s10DroppingInterceptX0(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 16});
-
   const intro = b.intro(0.5);
   const tOld = on(b, 'oldVec', 44);
   const tFocus = on(b, 'focus', 42);
   const tDrop = on(b, 'dropX0', 54);
   const tGauss = on(b, 'gaussian3d', 60);
-  const tEq = on(b, 'gdaEq', 48);
+  const tTurn = on(b, 'gaussian3d', 96); // smooth one-shot 3D reveal turn, locks steady at 1
+  const tEq = on(b, 'gdaEq', 44);
 
   // --- LEFT STAGE: Feature Vector Contraction (Drop x_0 = 1) ---
   const vecA = Math.max(intro * 0.65, tOld);
-  // Subtle anchor above vector
   const [aOldLbl, aNewLbl] = phaseSwap(tDrop);
   if (aOldLbl > 0.01) {
-    bilingualAnchor(g, 'Augmented Vector', '增广特征向量', 415, 134, vecA * aOldLbl, {
-      size: 26, enColor: P.gloss, zhColor: P.gloss,
+    safeText(g, 'Augmented Vector', 415, 134, 26, 'anchor', {
+      color: P.gloss, a: vecA * aOldLbl, weight: 700,
     });
   }
   if (aNewLbl > 0.01) {
-    bilingualAnchor(g, 'Drop Intercept', '省略截距项', 415, 134, aNewLbl, {
-      size: 26, enColor: P.cyan, zhColor: P.gloss,
+    texWithGloss(g, 'Drop', `x_0 = 1`, 415, 134, 26, {
+      texSize: 28, glossColor: P.cyan, texColor: P.coral, a: aNewLbl, gap: 12, weight: 700,
     });
   }
 
@@ -1385,7 +1374,6 @@ function s10DroppingInterceptX0(g: Stage, b: Clock): void {
   drawBracket(g, 300, yTop, yBot, 'left', {color: P.white, st: 3.0, a: vecA, hook: 22, glow: 6, main: true});
   drawBracket(g, 530, yTop, yBot, 'right', {color: P.white, st: 3.0, a: vecA, hook: 22, glow: 6, main: true});
 
-  // Left-side `x =` smoothly tracks vertical midpoint of brackets
   const yMid = (yTop + yBot) * 0.5;
   g.tex(`\\textcolor{${P.cyan}}{x} =`, 246, yMid, 44, 'formula', {
     color: P.white, a: vecA, align: 'right',
@@ -1404,13 +1392,13 @@ function s10DroppingInterceptX0(g: Stage, b: Clock): void {
     g.tex(`x_0 = 1`, 415, floatY, 36, 'formula', {color: P.gloss, a: x0A * aWhite});
     g.tex(`x_0 = 1`, 415, floatY, 36, 'formula', {color: P.coral, a: x0A * aCoral, glow: 8});
     if (tFocus > 0.05) {
-      safeText(g, 'Intercept · 截距分量', 562, floatY, 21, 'anchor', {
-        color: P.coral, a: tFocus * (1 - tDrop) * 0.92, align: 'left',
+      safeText(g, 'Intercept', 562, floatY, 22, 'anchor', {
+        color: P.coral, a: tFocus * (1 - tDrop) * 0.92, align: 'left', weight: 700,
       });
     }
   }
 
-  // Remaining feature components x_1, x_2, ..., x_n (always crisp inside brackets)
+  // Remaining feature components x_1, x_2, ..., x_n
   g.tex(`x_1`, 415, 362, 38, 'formula', {color: P.cyan, a: vecA});
   g.tex(`x_2`, 415, 446, 38, 'formula', {color: P.cyan, a: vecA});
   g.tex(`\\vdots`, 415, 532, 38, 'formula', {color: P.gloss, a: vecA});
@@ -1435,9 +1423,9 @@ function s10DroppingInterceptX0(g: Stage, b: Clock): void {
     });
   }
 
-  // --- RIGHT STAGE: 3D Multivariate Gaussian Preview (cinema3d.ts) ---
+  // --- RIGHT STAGE: 3D Multivariate Gaussian Preview (cinema3d.ts, zero idle jitter) ---
   if (tGauss > 0) {
-    const yaw = -0.60 + 0.18 * Math.sin(b.frame / 220);
+    const yaw = mix(-0.78, -0.54, tTurn);
     const cam = makeCam3D({
       yaw,
       pitch: 0.46,
@@ -1448,7 +1436,6 @@ function s10DroppingInterceptX0(g: Stage, b: Clock): void {
       target: [0, 0, 0.48],
     });
 
-    // Base coordinate grid & 3D axes
     drawGrid3D(g, cam, {
       xRange: [-2.15, 2.15], yRange: [-2.15, 2.15], z: 0,
       stepX: 0.716, stepY: 0.716, color: P.blue, borderColor: P.cyan,
@@ -1459,7 +1446,6 @@ function s10DroppingInterceptX0(g: Stage, b: Clock): void {
       origin: [-2.15, -2.15, 0], ticks: 4, color: P.gloss, a: tGauss * 0.68, st: 1.8, main: true,
     });
 
-    // Translucent painter-sorted 3D Gaussian bell surface rising cleanly from z=0
     const peakH = 1.88 * tGauss;
     const bellFn = (u: number, v: number) => peakH * gauss2D(u, v, 0, 0, 0.88, 0.78, 0.32);
     drawSurface3D(
@@ -1481,7 +1467,7 @@ function s10DroppingInterceptX0(g: Stage, b: Clock): void {
       },
     );
 
-    // Glowing golden iso-density contour rings wrapping directly around the 3D Gaussian surface!
+    // Glowing golden iso-density contour rings wrapping directly around the 3D Gaussian surface
     for (const [r, alpha] of [[0.82, 0.94], [1.45, 0.70]] as const) {
       const ring3: Vec3[] = [];
       for (let i = 0; i <= 64; i++) {
@@ -1493,15 +1479,13 @@ function s10DroppingInterceptX0(g: Stage, b: Clock): void {
       drawCurve3D(g, cam, ring3, P.gold, {st: 2.4, a: tGauss * alpha, glow: 8});
     }
 
-    // Glowing peak dot at (0, 0, peakH)
     const peakPr = cam.project([0, 0, peakH]);
     if (peakPr.visible) {
       drawGlowDot(g, peakPr.x, peakPr.y, 7.0, P.gold, {a: tGauss, glow: 14});
     }
 
-    // Bottom bilingual anchor cleanly below the 3D stage with generous breathing room
-    bilingualAnchor(g, 'Multivariate Gaussian', '多元高斯分布', 1368, 838, tGauss, {
-      size: 25, enColor: P.cyan, zhColor: P.gloss,
+    safeText(g, 'Gaussian Density', 1368, 838, 25, 'anchor', {
+      color: P.cyan, a: tGauss, weight: 700,
     });
   }
 
