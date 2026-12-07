@@ -17,21 +17,46 @@
       "id": "l02_51_design_matrix_and_y",
       "kind": "body",
       "title": "l02 51 design matrix and y",
-      "apparatus": "lanes",
+      "apparatus": "matrix-pack",
       "frames": 1656,
       "stableFrames": [
-        778,
-        1408
+        820,
+        1490
       ],
       "cues": {
-        "focus": 738,
+        "pack": 90,
+        "rows": 390,
+        "stack": 516,
+        "focus": 726,
+        "designName": 864,
+        "col0": 984,
+        "vecY": 1176,
+        "condense": 1440,
         "speechEnd": 1656
       },
       "beats": [
         {
+          "cue": "rows",
+          "word": "转",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
-          "word": "它",
-          "wordFrame": 738,
+          "word": "X",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "col0",
+          "word": "0",
+          "wordFrame": 984,
+          "kind": "number"
+        },
+        {
+          "cue": "vecY",
+          "word": "m",
+          "wordFrame": 1176,
           "kind": "highlight"
         }
       ],
@@ -41,21 +66,52 @@
       "id": "l02_52_vectorized_residuals_cost",
       "kind": "body",
       "title": "l02 52 vectorized residuals cost",
-      "apparatus": "lanes",
+      "apparatus": "matrix-vec-cost",
       "frames": 2090,
       "stableFrames": [
-        982,
-        1776
+        1520,
+        1980
       ],
       "cues": {
+        "xTheta": 84,
+        "rowDot": 456,
+        "predI": 768,
         "focus": 942,
+        "subY": 1224,
+        "resid": 1440,
+        "ztz": 1652,
+        "costEq": 1848,
         "speechEnd": 2090
       },
       "beats": [
         {
+          "cue": "xTheta",
+          "word": "X",
+          "wordFrame": 84,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowDot",
+          "word": "i",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "矩",
           "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subY",
+          "word": "减",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ztz",
+          "word": "z",
+          "wordFrame": 1652,
           "kind": "highlight"
         }
       ],
@@ -65,21 +121,48 @@
       "id": "l02_53_expand_quadratic_four_terms",
       "kind": "body",
       "title": "l02 53 expand quadratic four terms",
-      "apparatus": "lanes",
+      "apparatus": "quadratic-foil",
       "frames": 2125,
       "stableFrames": [
-        976,
-        1806
+        1050,
+        2010
       ],
       "cues": {
+        "gradGoal": 123,
+        "revRule": 288,
+        "transpose": 474,
         "focus": 936,
+        "term1": 1068,
+        "term2": 1272,
+        "term3": 1446,
+        "term4": 1602,
+        "vanish4": 1770,
+        "equalMid": 1908,
         "speechEnd": 2125
       },
       "beats": [
         {
+          "cue": "transpose",
+          "word": "拆",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "开",
           "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vanish4",
+          "word": "不",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equalMid",
+          "word": "中",
+          "wordFrame": 1908,
           "kind": "highlight"
         }
       ],
@@ -89,21 +172,55 @@
       "id": "l02_54_four_line_trace_derivative",
       "kind": "body",
       "title": "l02 54 four line trace derivative",
-      "apparatus": "lanes",
+      "apparatus": "paper-derivation",
       "frames": 2492,
       "stableFrames": [
-        1162,
-        2118
+        1340,
+        2410
       ],
+      "paper": {
+        "source": "Ma & Ng, CS229 Notes §1.2.2",
+        "ref": "Normal Equations Matrix Derivation"
+      },
       "cues": {
+        "line1": 330,
+        "cycQuad": 498,
         "focus": 1122,
+        "linTerm": 1440,
+        "trAB": 1686,
+        "cancel2": 2118,
+        "finalGrad": 2298,
         "speechEnd": 2492
       },
       "beats": [
         {
+          "cue": "line1",
+          "word": "套",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cycQuad",
+          "word": "循",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "然",
           "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trAB",
+          "word": "用",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finalGrad",
+          "word": "凝",
+          "wordFrame": 2298,
           "kind": "highlight"
         }
       ],
@@ -113,21 +230,45 @@
       "id": "l02_55_normal_equations_closed_form",
       "kind": "body",
       "title": "l02 55 normal equations closed form",
-      "apparatus": "lanes",
+      "apparatus": "normal-bowl-3d",
       "frames": 1849,
       "stableFrames": [
-        868,
-        1572
+        920,
+        1755
       ],
       "cues": {
+        "setZero": 114,
+        "normEq": 276,
+        "invertible": 660,
         "focus": 828,
+        "closedForm": 1056,
+        "noIter": 1320,
+        "oneLeap": 1656,
         "speechEnd": 1849
       },
       "beats": [
         {
+          "cue": "normEq",
+          "word": "正",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "左",
           "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closedForm",
+          "word": "theta",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneLeap",
+          "word": "一",
+          "wordFrame": 1656,
           "kind": "highlight"
         }
       ],
@@ -137,21 +278,55 @@
       "id": "l02_56_column_space_projection_3d",
       "kind": "body",
       "title": "l02 56 column space projection 3d",
-      "apparatus": "lanes",
+      "apparatus": "colspace-3d",
       "frames": 2525,
       "stableFrames": [
-        1174,
-        2146
+        1220,
+        2260
       ],
       "cues": {
+        "whyNormal": 120,
+        "view3d": 330,
+        "colSpace": 570,
+        "colLabel": 924,
+        "vecY": 1056,
         "focus": 1134,
+        "rewriteEq": 1332,
+        "residE": 1602,
+        "perpMark": 1926,
+        "projOpt": 2148,
+        "normalMeaning": 2376,
         "speechEnd": 2525
       },
       "beats": [
         {
+          "cue": "colSpace",
+          "word": "X",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "在",
           "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewriteEq",
+          "word": "改",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residE",
+          "word": "残",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalMeaning",
+          "word": "Normal",
+          "wordFrame": 2376,
           "kind": "highlight"
         }
       ],
@@ -161,21 +336,44 @@
       "id": "l02_57_singular_xtx_question",
       "kind": "question",
       "title": "l02 57 singular xtx question",
-      "apparatus": "lanes",
+      "apparatus": "singular-question",
       "frames": 1629,
       "stableFrames": [
-        766,
-        1385
+        820,
+        1510
       ],
       "cues": {
+        "inspectInv": 222,
+        "formula": 408,
         "focus": 726,
+        "twoCases": 948,
+        "singular": 1182,
+        "bowlSuspense": 1362,
         "speechEnd": 1629
       },
       "beats": [
         {
+          "cue": "formula",
+          "word": "出",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "X",
           "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "singular",
+          "word": "成",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bowlSuspense",
+          "word": "在",
+          "wordFrame": 1362,
           "kind": "highlight"
         }
       ],
@@ -186,21 +384,53 @@
       "id": "l02_58_redundancy_and_pinv_reveal",
       "kind": "body",
       "title": "l02 58 redundancy and pinv reveal",
-      "apparatus": "lanes",
+      "apparatus": "singular-trough-3d",
       "frames": 2193,
       "stableFrames": [
-        1024,
-        1864
+        1060,
+        1980
       ],
       "cues": {
+        "cause1": 264,
+        "units": 474,
+        "cause2": 732,
         "focus": 984,
+        "bowlStart": 1086,
+        "flatten": 1290,
+        "infLine": 1506,
+        "pinvNote": 1812,
+        "dropFeat": 2034,
         "speechEnd": 2193
       },
       "beats": [
         {
+          "cue": "cause1",
+          "word": "一",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cause2",
+          "word": "二",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "数",
           "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flatten",
+          "word": "冗",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infLine",
+          "word": "槽",
+          "wordFrame": 1506,
           "kind": "highlight"
         }
       ],
@@ -210,21 +440,52 @@
       "id": "l02_59_gd_vs_normal_tradeoff",
       "kind": "body",
       "title": "l02 59 gd vs normal tradeoff",
-      "apparatus": "lanes",
+      "apparatus": "tradeoff-bench",
       "frames": 1943,
       "stableFrames": [
-        910,
-        1652
+        950,
+        1800
       ],
       "cues": {
+        "bench": 144,
+        "normPros": 312,
+        "cubicCost": 696,
         "focus": 870,
+        "linearOnly": 1002,
+        "gdRows": 1170,
+        "gdScale": 1404,
+        "deepFuture": 1692,
         "speechEnd": 1943
       },
       "beats": [
         {
+          "cue": "normPros",
+          "word": "规",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubicCost",
+          "word": "n",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "特",
           "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gdRows",
+          "word": "批",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepFuture",
+          "word": "走",
+          "wordFrame": 1692,
           "kind": "highlight"
         }
       ],
@@ -234,21 +495,53 @@
       "id": "l02_60_lecture_synthesis_closing",
       "kind": "body",
       "title": "l02 60 lecture synthesis closing",
-      "apparatus": "lanes",
+      "apparatus": "synthesis-closing",
       "frames": 2426,
       "stableFrames": [
-        1132,
-        2062
+        1560,
+        2310
       ],
       "cues": {
+        "panel1": 198,
+        "panel2": 564,
+        "gdPaths": 942,
         "focus": 1092,
+        "panel3": 1176,
+        "panel4": 1428,
+        "alphaTip": 1650,
+        "dissolveFinal": 1884,
+        "gaussianBell": 2154,
         "speechEnd": 2426
       },
       "beats": [
         {
+          "cue": "panel1",
+          "word": "波",
+          "wordFrame": 198,
+          "kind": "highlight"
+        },
+        {
+          "cue": "panel2",
+          "word": "平",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "最",
           "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "panel4",
+          "word": "列",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaussianBell",
+          "word": "背",
+          "wordFrame": 2154,
           "kind": "highlight"
         }
       ],
