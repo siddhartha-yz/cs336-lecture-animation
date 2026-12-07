@@ -18,6 +18,7 @@ import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
 import difflib
+import inspect
 import io
 import json
 import math
@@ -36,8 +37,10 @@ from gemini_tts import (
     DEFAULT_BACKEND,
     DEFAULT_VERTEX_LOCATION,
     VertexTokenProvider,
+    _discover_main_repo_root,
     build_auth_headers,
     build_generate_content_url,
+    detect_text_lang,
     parse_retry_delay,
     resolve_vertex_location,
     resolve_vertex_project,
@@ -48,29 +51,71 @@ DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_VERTEX_GEMINI_MODEL = "gemini-3-flash-preview"
 STT_RECOGNIZE_URL = "https://speech.googleapis.com/v1/speech:recognize"
 DEFAULT_STT_MODEL = "latest_long"
+DEFAULT_STT_LANG_EN = "en-US"
+DEFAULT_STT_LANG_ZH = "cmn-Hans-CN"
 EN_CLAUSE_SPLIT_RE = re.compile(r"(?<=[.!?;:,\u2014])\s+")
 ZH_CLAUSE_SPLIT_RE = re.compile(r"(?<=[。！？；，：、])(?!\s)")
+HAN_RE = re.compile(r"[\u4e00-\u9fff]")
 WORD_RE = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
 STT_WORD_RE = re.compile(r"[A-Za-z0-9]+(?:[.'’-][A-Za-z0-9]+)*")
 STT_WORD_WITH_PUNCT_RE = re.compile(r"([A-Za-z0-9]+(?:[.'’-][A-Za-z0-9]+)*)([.,!?;:\u2014]*)")
+ZH_TOKEN_RE = re.compile(r"[\u4e00-\u9fff]|[A-Za-z0-9]+(?:[.'’-][A-Za-z0-9]+)*")
+ZH_TOKEN_WITH_PUNCT_RE = re.compile(
+    r"([\u4e00-\u9fff]|[A-Za-z0-9]+(?:[.'’-][A-Za-z0-9]+)*)([，。！？；：、,.!?;:\u2014]*)"
+)
+
+
+def resolve_audio_language(brief: dict | None = None, sample_text: str = "") -> str:
+    """Resolve canonical audio language ('zh' or 'en') from brief.json or sample text."""
+    if isinstance(brief, dict):
+        raw = str(brief.get("audio_language") or "").strip().lower()
+        if raw.startswith(("zh", "cmn")):
+            return "zh"
+        if raw.startswith("en"):
+            return "en"
+    if sample_text and str(sample_text).strip():
+        return detect_text_lang(str(sample_text))
+    return "en"
+
+
+def resolve_stt_language_code(
+    brief: dict | None = None,
+    sample_text: str = "",
+    *,
+    explicit_lang: str | None = None,
+) -> str:
+    """Resolve Cloud Speech-to-Text BCP-47 languageCode ('cmn-Hans-CN' for Mandarin, 'en-US' for English)."""
+    if explicit_lang and str(explicit_lang).strip():
+        raw = str(explicit_lang).strip()
+        low = raw.lower()
+        if low in ("zh", "zh-cn", "cmn", "cmn-hans-cn"):
+            return DEFAULT_STT_LANG_ZH
+        if low in ("en", "en-us"):
+            return DEFAULT_STT_LANG_EN
+        return raw
+    return DEFAULT_STT_LANG_ZH if resolve_audio_language(brief, sample_text) == "zh" else DEFAULT_STT_LANG_EN
 
 
 def load_dotenv_var(name: str, root: Path = ROOT) -> str:
     val = os.environ.get(name, "").strip()
     if val:
         return val
-    env_file = root / ".env"
-    if not env_file.is_file():
-        return ""
-    for raw in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
+    candidates = [root / ".env"]
+    main_r = _discover_main_repo_root(root)
+    if (main_r / ".env") not in candidates:
+        candidates.append(main_r / ".env")
+    for env_file in candidates:
+        if not env_file.is_file():
             continue
-        k, v = line.split("=", 1)
-        if k.strip() == name:
-            v = v.strip().strip('"').strip("'")
-            if v:
-                return v
+        for raw in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k.strip() == name:
+                v = v.strip().strip('"').strip("'")
+                if v:
+                    return v
     return ""
 
 
@@ -86,13 +131,16 @@ def load_manifest(lecture_id: str, root: Path = ROOT) -> tuple[dict, Path]:
 
 
 def _syllable_weight(word: str) -> float:
-    w = re.sub(r"[^a-zA-Z0-9]", "", word).lower()
+    han_cnt = len(HAN_RE.findall(word or ""))
+    w = re.sub(r"[^a-zA-Z0-9]", "", word or "").lower()
+    if han_cnt and not w:
+        return float(han_cnt)
     if not w:
         return 1.0
     if w.isdigit():
-        return max(1.5, 1.1 * len(w))
+        return float(han_cnt) + max(1.5, 1.1 * len(w))
     vowels = re.findall(r"[aeiouy]+", w)
-    return float(max(1, len(vowels))) + 0.15 * len(w)
+    return float(han_cnt) + float(max(1, len(vowels))) + 0.15 * len(w)
 
 
 _ZH_UNBREAKABLE_WORDS = tuple(sorted({
@@ -294,8 +342,12 @@ def align_cue_energy(
                 hi = mid
         return max(0, min(frames - 1, lo))
 
-    # 1. Word-level anchors
-    raw_words = WORD_RE.findall(tts_text or "")
+    # 1. Word/character-level anchors
+    is_zh_tts = detect_text_lang(tts_text or "") == "zh"
+    if is_zh_tts:
+        raw_words = [w for w, _ in tokenize_tts_words_with_punct(tts_text or "", lang="zh")]
+    else:
+        raw_words = WORD_RE.findall(tts_text or "")
     w_weights = [_syllable_weight(w) for w in raw_words]
     w_sum = sum(w_weights) or 1.0
     words_out = []
@@ -305,11 +357,20 @@ def align_cue_energy(
         words_out.append({"word": w, "frame": fr})
         acc += wt
 
-    # 2. English clause spans
-    raw_clauses = [c.strip() for c in EN_CLAUSE_SPLIT_RE.split((tts_text or "").strip()) if c.strip()]
+    # 2. Clause spans
+    if is_zh_tts:
+        raw_clauses = [c.strip() for c in ZH_CLAUSE_SPLIT_RE.split((tts_text or "").strip()) if c.strip()]
+    else:
+        raw_clauses = [c.strip() for c in EN_CLAUSE_SPLIT_RE.split((tts_text or "").strip()) if c.strip()]
     if not raw_clauses:
         raw_clauses = [(tts_text or "").strip()]
-    c_weights = [max(2.0, sum(_syllable_weight(w) for w in WORD_RE.findall(c)) + 1.5) for c in raw_clauses]
+    c_weights = [
+        max(
+            2.0,
+            sum(_syllable_weight(w) for w in (ZH_TOKEN_RE.findall(c) if is_zh_tts else WORD_RE.findall(c))) + 1.5,
+        )
+        for c in raw_clauses
+    ]
     c_sum = sum(c_weights) or 1.0
     clauses_out = []
     c_acc = 0.0
@@ -726,10 +787,21 @@ _UNIT_SUFFIX_MAP = {
 }
 
 
-def tokenize_tts_words_with_punct(tts_text: str) -> list[tuple[str, str]]:
-    """Extract (word, trailing_punct) pairs preserving decimals/hyphens like 0.13, 2.74T, open-weight."""
+_DIGIT_TO_ZH = {
+    "0": "零", "1": "一", "2": "二", "3": "三", "4": "四",
+    "5": "五", "6": "六", "7": "七", "8": "八", "9": "九", "10": "十",
+}
+_ZH_TO_DIGIT = {v: k for k, v in _DIGIT_TO_ZH.items()}
+_ZH_TO_DIGIT["两"] = "2"
+
+
+def tokenize_tts_words_with_punct(tts_text: str, *, lang: str | None = None) -> list[tuple[str, str]]:
+    """Extract (unit, trailing_punct) pairs for English words or Mandarin characters + embedded English/numeric terms."""
+    text = tts_text or ""
+    eff_lang = lang or detect_text_lang(text)
+    rx = ZH_TOKEN_WITH_PUNCT_RE if eff_lang == "zh" else STT_WORD_WITH_PUNCT_RE
     out: list[tuple[str, str]] = []
-    for m in STT_WORD_WITH_PUNCT_RE.finditer(tts_text or ""):
+    for m in rx.finditer(text):
         word = m.group(1)
         punct = m.group(2) or ""
         out.append((word, punct))
@@ -737,7 +809,45 @@ def tokenize_tts_words_with_punct(tts_text: str) -> list[tuple[str, str]]:
 
 
 def _norm_stt_token(tok: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", (tok or "").lower())
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", (tok or "").lower())
+
+
+def _join_zh_token_pairs(pairs: list[tuple[str, str]]) -> str:
+    """Reconstruct natural Chinese text from (han_or_en, punct) pairs with spacing only between adjacent ASCII tokens."""
+    out: list[str] = []
+    prev_ascii = False
+    for word, punct in pairs:
+        cur_ascii = bool(word and word[0].isascii() and word[0].isalnum())
+        if out and prev_ascii and cur_ascii:
+            out.append(" ")
+        out.append(word + punct)
+        prev_ascii = bool(not punct and word and word[-1].isascii() and word[-1].isalnum())
+    return "".join(out).strip()
+
+
+def _expand_stt_words_for_zh(stt_words: list[dict]) -> list[dict]:
+    """Expand multi-character Chinese STT tokens into per-character / per-English-token entries with proportional timestamps."""
+    expanded: list[dict] = []
+    for item in stt_words:
+        raw = str(item.get("word") or "").strip()
+        if not raw:
+            continue
+        t0 = float(item.get("start_s", 0.0))
+        t1 = max(t0, float(item.get("end_s", t0)))
+        parts = ZH_TOKEN_RE.findall(raw)
+        if len(parts) <= 1:
+            expanded.append({"word": parts[0] if parts else raw, "start_s": t0, "end_s": t1})
+            continue
+        weights = [1.0 if HAN_RE.fullmatch(p) else max(1.5, _syllable_weight(p)) for p in parts]
+        w_sum = sum(weights) or 1.0
+        span = t1 - t0
+        acc = 0.0
+        for p, wt in zip(parts, weights):
+            s0 = t0 + span * (acc / w_sum)
+            acc += wt
+            s1 = t0 + span * (acc / w_sum)
+            expanded.append({"word": p, "start_s": round(s0, 4), "end_s": round(max(s0, s1), 4)})
+    return expanded
 
 
 def _expand_spoken_forms(tok: str) -> list[list[str]]:
@@ -995,7 +1105,7 @@ def call_gcp_stt_recognize(
         if not alts:
             continue
         for w in alts[0].get("words") or []:
-            tok = str(w.get("word") or "").strip()
+            tok = str(w.get("word") or "").replace("\u2581", "").strip()
             if not tok:
                 continue
             t0 = _parse_gcp_duration_s(w.get("startTime"))
@@ -1090,6 +1200,14 @@ def transcribe_wav_gcp_stt(
 
     def _call(pcm: bytes, sr_hz: int) -> list[dict]:
         if stt_call_fn is not None:
+            try:
+                sig = inspect.signature(stt_call_fn)
+                if "language_code" in sig.parameters or any(
+                    p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+                ):
+                    return stt_call_fn(pcm, sr_hz, phrases=phrases, language_code=language_code)
+            except (TypeError, ValueError):
+                pass
             return stt_call_fn(pcm, sr_hz, phrases=phrases)
         return call_gcp_stt_recognize(
             pcm,
@@ -1233,7 +1351,13 @@ def _word_pair_score(t_norm: str, s_norm: str) -> float:
         return 3.0
     if _DIGIT_TO_WORD.get(t_norm) == s_norm or _WORD_TO_DIGIT.get(t_norm) == s_norm:
         return 2.8
+    if _DIGIT_TO_ZH.get(t_norm) == s_norm or _ZH_TO_DIGIT.get(t_norm) == s_norm:
+        return 2.8
+    if (t_norm == "2" and s_norm == "两") or (t_norm == "两" and s_norm == "2"):
+        return 2.8
     lt, ls = len(t_norm), len(s_norm)
+    if lt == 1 and ls == 1 and HAN_RE.fullmatch(t_norm) and HAN_RE.fullmatch(s_norm):
+        return -1.2
     if lt >= 3 and ls >= 3 and (t_norm in s_norm or s_norm in t_norm):
         return 2.0
     # Fast reject before SequenceMatcher for whole-act DP speed
@@ -1323,6 +1447,9 @@ def align_stt_words_to_tts(
             else:
                 b = mid
         return max(lo, min(hi, a))
+
+    if stt_words and any(HAN_RE.search(w or "") for w in tts_words):
+        stt_words = _expand_stt_words_for_zh(stt_words)
 
     m = len(stt_words)
     anchors: list[tuple[float, float] | None] = [None] * n
@@ -1822,6 +1949,42 @@ def build_sub_windows_from_word_map(
     return sub_windows, onset_f
 
 
+def map_zh_chunks_to_zh_tokens(
+    tts_words_with_punct: list[tuple[str, str]],
+    zh_chunks: list[str],
+) -> list[tuple[int, int]]:
+    """Map Chinese display chunks directly onto Mandarin token indices (deterministic, zero LLM calls)."""
+    n = len(tts_words_with_punct)
+    m = len(zh_chunks)
+    if m == 0:
+        return []
+    if n <= 1:
+        return [(0, 0)] * m
+    if m == 1:
+        return [(0, n - 1)]
+
+    spans: list[tuple[int, int]] = []
+    cursor = 0
+    for idx, chunk in enumerate(zh_chunks):
+        chunk_toks = [w for w, _ in tokenize_tts_words_with_punct(chunk, lang="zh")]
+        cnt = len(chunk_toks)
+        if idx == m - 1:
+            start_i = min(cursor, n - 1)
+            spans.append((start_i, n - 1))
+            cursor = n
+        elif cnt <= 0:
+            pos = min(cursor, n - 1)
+            spans.append((pos, pos))
+        else:
+            start_i = min(cursor, n - 1)
+            rem_chunks = m - 1 - idx
+            max_end = max(start_i, n - 1 - rem_chunks) if (n - start_i) > rem_chunks else n - 1
+            end_i = min(max_end, start_i + cnt - 1)
+            spans.append((start_i, end_i))
+            cursor = min(n - 1, end_i + 1)
+    return spans
+
+
 def align_cue_stt(
     cue_id: str,
     tts_text: str,
@@ -1837,17 +2000,33 @@ def align_cue_stt(
     model: str | None = None,
     token_provider=None,
     custom_zh_chunks: list[str] | None = None,
+    language_code: str | None = None,
+    audio_language: str | None = None,
     stt_call_fn=None,
     text_call_fn=None,
 ) -> dict:
-    """3-stage decoupled STT forced aligner: Cloud STT word clock + pure-text EN->ZH map + WAV pause snap."""
+    """3-stage decoupled STT forced aligner: Cloud STT word clock + EN->ZH or direct ZH mapping + WAV pause snap."""
     frames = max(1, int(frames))
     env = extract_speech_envelope(wav_path, fps=fps)
-    tts_pairs = tokenize_tts_words_with_punct(tts_text or "")
+    eff_audio_lang = (
+        "zh"
+        if str(audio_language or "").strip().lower().startswith(("zh", "cmn"))
+        else (
+            "en"
+            if str(audio_language or "").strip().lower().startswith("en")
+            else detect_text_lang(tts_text or "")
+        )
+    )
+    eff_stt_lang = resolve_stt_language_code(
+        {"audio_language": eff_audio_lang},
+        tts_text or "",
+        explicit_lang=language_code,
+    )
+    tts_pairs = tokenize_tts_words_with_punct(tts_text or "", lang=eff_audio_lang)
     tts_words = [w for w, _ in tts_pairs]
     phrases = _extract_speech_context_phrases(tts_text or "")
 
-    # Stage 1: Real acoustic word-level clock via Cloud Speech-to-Text with automatic tail continuation
+    # Stage 1: Real acoustic word/char-level clock via Cloud Speech-to-Text with automatic tail continuation
     stt_words = transcribe_wav_gcp_stt(
         wav_path,
         phrases=phrases,
@@ -1855,6 +2034,7 @@ def align_cue_stt(
         token_provider=token_provider,
         env=env,
         fps=fps,
+        language_code=eff_stt_lang,
         stt_call_fn=stt_call_fn,
     )
     if not stt_words and any(v >= 0.045 for v in env):
@@ -1862,15 +2042,21 @@ def align_cue_stt(
 
     aligned_words = align_stt_words_to_tts(tts_words, stt_words, frames, env=env, fps=fps)
 
-    # Build English clause spans directly from aligned words
+    # Build clause spans directly from aligned words/characters
     clauses_out: list[dict] = []
     if tts_pairs:
+        break_chars = "。！？；，：、.!?;:,\u2014" if eff_audio_lang == "zh" else ".!?;:,\u2014"
         c_start = 0
         c_idx = 0
         for wi, (_, punct) in enumerate(tts_pairs):
-            is_break = any(ch in punct for ch in ".!?;:,\u2014") or wi == len(tts_pairs) - 1
+            is_break = any(ch in punct for ch in break_chars) or wi == len(tts_pairs) - 1
             if is_break:
-                cl_text = " ".join(f"{tts_pairs[k][0]}{tts_pairs[k][1]}" for k in range(c_start, wi + 1))
+                seg_pairs = tts_pairs[c_start : wi + 1]
+                cl_text = (
+                    _join_zh_token_pairs(seg_pairs)
+                    if eff_audio_lang == "zh"
+                    else " ".join(f"{w}{p}" for w, p in seg_pairs)
+                )
                 f0 = aligned_words[c_start]["frame"]
                 f1 = frames if wi == len(tts_pairs) - 1 else max(f0 + 1, aligned_words[wi]["end_frame"])
                 clauses_out.append({"index": c_idx, "text": cl_text, "start_frame": f0, "end_frame": f1})
@@ -1887,19 +2073,23 @@ def align_cue_stt(
     else:
         zh_chunks = _split_zh_sub_chunks(sub_text or "")
 
-    # Stage 2: Pure-text EN->ZH semantic word-interval mapping (zero audio stopwatch hallucination)
-    word_spans, _ = map_zh_chunks_to_en_words(
-        tts_text or "",
-        tts_pairs,
-        zh_chunks,
-        api_key=api_key,
-        model=model,
-        backend=backend,
-        project=project,
-        location=location,
-        token_provider=token_provider,
-        text_call_fn=text_call_fn,
-    )
+    # Stage 2: For Mandarin audio, map Chinese chunks directly onto Mandarin tokens (0 LLM calls);
+    # for English audio, run pure-text EN->ZH semantic word-interval mapping.
+    if eff_audio_lang == "zh":
+        word_spans = map_zh_chunks_to_zh_tokens(tts_pairs, zh_chunks)
+    else:
+        word_spans, _ = map_zh_chunks_to_en_words(
+            tts_text or "",
+            tts_pairs,
+            zh_chunks,
+            api_key=api_key,
+            model=model,
+            backend=backend,
+            project=project,
+            location=location,
+            token_provider=token_provider,
+            text_call_fn=text_call_fn,
+        )
 
     # Stage 3: Silence-valley snapping & strict packaging
     sub_windows, onset_f = build_sub_windows_from_word_map(
@@ -1947,14 +2137,20 @@ def build_word_timings(
     voice_dir_override: Path | None = None,
     workers: int = 6,
     custom_zh_chunks_by_id: dict[str, list[str]] | None = None,
+    language_code: str | None = None,
     stt_call_fn=None,
     text_call_fn=None,
 ) -> dict:
     lec = lecture_id.lower()
     intake_dir = Path(intake_override).resolve() if intake_override is not None else (root / "intake" / lec)
+    brief_path = intake_dir / "brief.json"
+    brief = json.loads(brief_path.read_text(encoding="utf-8")) if brief_path.is_file() else {}
     nar_path = intake_dir / "narration.json"
     narration = json.loads(nar_path.read_text(encoding="utf-8"))
     nar_by_id = {c["id"]: c for c in narration}
+    sample_tts = " ".join(str(c.get("tts") or "") for c in narration[:3])
+    audio_lang = resolve_audio_language(brief, sample_tts)
+    stt_lang_code = resolve_stt_language_code(brief, sample_tts, explicit_lang=language_code)
     if manifest_override is not None:
         manifest_path = Path(manifest_override).resolve()
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -2053,6 +2249,8 @@ def build_word_timings(
                     model=effective_model,
                     token_provider=token_provider,
                     custom_zh_chunks=custom_chunks,
+                    language_code=stt_lang_code,
+                    audio_language=audio_lang,
                     stt_call_fn=stt_call_fn,
                     text_call_fn=text_call_fn,
                 )
@@ -2139,6 +2337,7 @@ def build_word_timings(
     out_doc = {
         "lecture": lec,
         "fps": fps,
+        "audio_language": audio_lang,
         "aligner": aligner_label,
         "source_manifest": src_rel,
         "total_cues": len(cues_out),
@@ -2147,7 +2346,8 @@ def build_word_timings(
     }
     if effective_mode == "stt" and stt_hits > 0:
         out_doc["stt_model"] = DEFAULT_STT_MODEL
-        if has_gemini_auth:
+        out_doc["stt_language_code"] = stt_lang_code
+        if has_gemini_auth and audio_lang != "zh":
             out_doc["model"] = effective_model
     elif effective_mode == "gemini" and gemini_hits > 0:
         out_doc["model"] = effective_model
@@ -2156,7 +2356,7 @@ def build_word_timings(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("lecture", help="讲次 ID（如 l01、l02、l03）")
+    p.add_argument("lecture", help="讲次 ID（如 l01、l02、l03、cs229-l01）")
     p.add_argument("--mode", choices=("auto", "stt", "gemini", "energy", "proportional"), default="auto")
     p.add_argument(
         "--model",
@@ -2166,6 +2366,7 @@ def main():
     p.add_argument("--backend", choices=("aistudio", "vertex"), default=DEFAULT_BACKEND, help="Gemini API 后端：aistudio 或 vertex")
     p.add_argument("--project", default=None, help="Vertex AI / Cloud STT GCP Project ID")
     p.add_argument("--location", default=DEFAULT_VERTEX_LOCATION, help=f"Vertex AI 区域（默认 {DEFAULT_VERTEX_LOCATION}）")
+    p.add_argument("--language-code", default=None, help="可选：显式指定 Cloud STT 语言码（默认按 brief.audio_language 自动选择 cmn-Hans-CN 或 en-US）")
     p.add_argument("--intake", type=Path, default=None, help="可选：覆盖 intake/<id> 目录（如独立 worktree 内重写后的 narration.json）")
     p.add_argument("--manifest", type=Path, default=None, help="可选：覆盖 voice-manifest.json 路径（如隔离样片目录）")
     p.add_argument("--voice-dir", type=Path, default=None, help="可选：覆盖 WAV 根目录（默认与 --manifest 同级）")
@@ -2187,6 +2388,7 @@ def main():
         manifest_override=a.manifest,
         voice_dir_override=a.voice_dir,
         workers=a.workers,
+        language_code=a.language_code,
     )
     default_intake = a.intake.resolve() if a.intake is not None else (active_root / "intake" / a.lecture.lower())
     out_path = a.out or (default_intake / "word-timings.json")

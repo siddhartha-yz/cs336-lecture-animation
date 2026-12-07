@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import sys
 
+import gemini_tts
+
 ROOT = Path(__file__).resolve().parents[1]
 STARTER_DIR = ROOT / "production/cs336-lecture-animation/assets/remotion-starter"
 
@@ -533,21 +535,73 @@ def check_narration_completeness(
         return [], []
     brief = json.loads(brief_path.read_text(encoding="utf-8")) if brief_path.is_file() else {}
     eff_gold = _should_auto_strict_gold(intake_dir) if strict_gold is None else bool(strict_gold)
+    audio_lang = str(brief.get("audio_language") or "").strip().lower()
+    tts_engine = str(brief.get("tts_engine") or "").strip().lower()
+    is_zh_gemini = audio_lang.startswith(("zh", "cmn")) and tts_engine == "gemini"
 
     errors: list[str] = []
     warnings: list[str] = []
-    if eff_gold and (not brief or brief.get("status") == "ready" or strict_gold is True):
-        errors.extend(check_question_mark_lock(intake_dir))
+    if (eff_gold or is_zh_gemini) and (not brief or brief.get("status") == "ready" or strict_gold is True):
+        errors.extend(check_question_mark_lock(intake_dir, legacy=(False if is_zh_gemini else None)))
 
     if brief.get("status") != "ready":
-        return errors, warnings
-    if brief.get("audio_language") != "en" or brief.get("subtitle_language") != "zh":
         return errors, warnings
 
     nar = json.loads(nar_path.read_text(encoding="utf-8"))
     is_external = (str(brief.get("subtitle_mode") or "").strip().lower() == "external") or (
         isinstance(nar, list) and len(nar) > 0 and all(not str(c.get("sub") or "").strip() for c in nar if isinstance(c, dict))
     )
+
+    if audio_lang.startswith(("zh", "cmn")):
+        total_zh_units = 0
+        for cue in nar:
+            sid = cue.get("id", "<unknown>")
+            tts = str(cue.get("tts", "")).strip()
+            sub = str(cue.get("sub", "")).strip()
+            if not tts:
+                errors.append(f"{nar_path} ({sid}): 中文口播 tts 不能为空")
+                continue
+            if not is_external and not sub:
+                errors.append(f"{nar_path} ({sid}): 非外挂字幕模式下 sub 不能为空")
+            units = gemini_tts.count_zh_speech_units(tts)
+            total_zh_units += units
+            if units < 6:
+                warnings.append(f"{nar_path} ({sid}): 中文 tts 过短（仅 {units} 等价字），请确认是否误截断")
+            elif units > 420:
+                warnings.append(f"{nar_path} ({sid}): 中文 tts 单镜偏长（{units} 等价字，约 {units / gemini_tts.ZH_CPM_TARGET * 60:.0f}s），建议拆分以控节奏")
+            hyphens = gemini_tts.find_zh_tts_hyphens(tts)
+            if hyphens:
+                warnings.append(
+                    f"[ZH-HYPHEN] {nar_path} ({sid}): 中文 tts 含 ASCII 连字符 {hyphens}（定制音色易误读为「杠」，建议改为空格或中文表达）"
+                )
+
+        # If voice-manifest.json is synced, verify actual Mandarin speaking pace against 240-390 cpm bounds
+        vm_path = intake_dir / "voice-manifest.json"
+        if vm_path.is_file():
+            try:
+                vm = json.loads(vm_path.read_text(encoding="utf-8"))
+                vm_by_id = {c["id"]: c for c in vm.get("cues", []) if isinstance(c, dict) and "id" in c}
+                for cue in nar:
+                    sid = cue.get("id", "")
+                    row = vm_by_id.get(sid)
+                    if not row:
+                        continue
+                    sec = float(row.get("seconds") or (float(row.get("frames") or 0) / float(vm.get("fps") or 60)))
+                    units = gemini_tts.count_zh_speech_units(cue.get("tts", ""))
+                    if sec >= 4.0 and units >= 25:
+                        cpm = units / (sec / 60.0)
+                        if cpm < gemini_tts.ZH_CPM_BOUNDS[0] or cpm > gemini_tts.ZH_CPM_BOUNDS[1]:
+                            warnings.append(
+                                f"[ZH-PACE] {nar_path} ({sid}): 中文实录语速 {cpm:.1f} 字/分 ({units} 字 / {sec:.2f}s) "
+                                f"偏离 {int(gemini_tts.ZH_CPM_BOUNDS[0])}–{int(gemini_tts.ZH_CPM_BOUNDS[1])} 字/分区间"
+                            )
+            except Exception:
+                pass
+        return errors, warnings
+
+    if brief.get("audio_language") != "en" or brief.get("subtitle_language") != "zh":
+        return errors, warnings
+
     for cue in nar:
         sid = cue.get("id", "<unknown>")
         tts = str(cue.get("tts", "")).strip()

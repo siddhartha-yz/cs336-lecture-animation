@@ -196,7 +196,7 @@ def slice_act_brief(
         win_compact = " | ".join(f"[{w[0]}..{w[1]}] {w[2]}" for w in sub_wins if len(w) >= 3)
         lines += [
             f"### s{i:02d} `{sid}` (kind={sc['kind']}, frames={sc['frames']}, holdFrames={sc.get('holdFrames', 0)}, black_tail={sc.get('black_tail', 0)}, speech_start={wt_cue.get('speech_start_frame', 0)})",
-            f"- **sub (逐字严格一致)**: {n['sub']}",
+            f"- **sub (逐字严格一致)**: {n.get('sub', '')}",
             f"- **tts**: {n['tts']}",
             f"- **words (word@frame)**: {words_compact or '(none)'}",
         ]

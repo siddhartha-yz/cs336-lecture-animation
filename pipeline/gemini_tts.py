@@ -4,6 +4,7 @@ import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
+import inspect
 import io
 import json
 import os
@@ -21,17 +22,28 @@ import wave
 DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
 MODEL_V38 = "gemini-3.8-flash-tts"
 DEFAULT_VOICE = "Orus"
+DEFAULT_ZH_V38_VOICE = "voice_0w0cahydn4s5"
 DEFAULT_FPS = 60
 DEFAULT_SAMPLE_RATE = 24000
 DEFAULT_BACKEND = "aistudio"
 DEFAULT_VERTEX_LOCATION = "global"
 DEFAULT_TARGET_VOICE_LUFS = -17.0
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+ZH_CPM_BOUNDS = (240.0, 390.0)
+ZH_CPM_TARGET = 320.0
+CUSTOM_VOICE_RE = re.compile(r"^voice_[a-z0-9]{6,}$", re.I)
+ZH_HYPHEN_RE = re.compile(r"[A-Za-z0-9\u4e00-\u9fff]+-[A-Za-z0-9\u4e00-\u9fff]+")
 
 BASE_STYLE_ZH = (
     "请用低沉、厚重、干练沉稳的高校教授讲课口吻朗读。语速保持自然流畅的正常人类讲课节奏（约每分钟两百五到两百七十字），"
     "干脆利落、绝不拖腔或放慢念字，句间停顿简洁紧凑，只在核心提问后略微留白。"
     "吐字清晰扎实，绝不轻浮、不浮夸，也避免机械播音腔。中英文技术术语平顺融合，UTF-8 统一读作 U-T-F-八。"
+)
+BASE_STYLE_ZH_V38 = (
+    "Speak at a brisk, natural, fluent Mandarin speaking rate like a real Chinese university CS professor "
+    "talking live in a lecture (~300 Chinese characters per minute, brisk and fluid). "
+    "Keep sentences flowing continuously with crisp articulation and only brief, minimal breath pauses at periods. "
+    "Do NOT slow down, do NOT draw out syllables, no dramatic pauses, no broadcast-announcer tone, no filler particles."
 )
 BASE_STYLE_EN = (
     "Speak as a calm, grounded Stanford computer science professor lecturing at the whiteboard "
@@ -179,14 +191,16 @@ def resolve_base_style(
     model: str | None = None,
     explicit_style: str | None = None,
 ) -> str:
-    """Resolve narration director style: explicit --style > brief.speaker_persona > cs336 original > subject-adaptive scholar."""
+    """Resolve narration director style: explicit --style > brief.tts_style > brief.speaker_persona > subject-adaptive scholar."""
     if explicit_style and str(explicit_style).strip():
         return str(explicit_style).strip()
     v38 = is_v38_tts_model(model)
+    if brief and str(brief.get("tts_style") or "").strip():
+        return str(brief["tts_style"]).strip()
     if not brief:
         if lang == "en":
             return BASE_STYLE_EN_V38 if v38 else BASE_STYLE_EN
-        return BASE_STYLE_ZH
+        return BASE_STYLE_ZH_V38 if v38 else BASE_STYLE_ZH
 
     persona = str(brief.get("speaker_persona") or "").strip()
     if persona:
@@ -211,6 +225,15 @@ def resolve_base_style(
                 "clean diction on technical terms and numbers, brief natural pauses at core questions, "
                 "and zero radio-announcer or marketing hype."
             )
+        if v38:
+            if re.match(r"^(?:speak|read|deliver)\b", persona, re.I) and len(persona) >= 48:
+                return persona
+            return (
+                f"Speak at a brisk, natural, fluent Mandarin speaking rate as {persona.rstrip('.')} "
+                "talking live in a lecture (~300 Chinese characters per minute, brisk and fluid). "
+                "Keep sentences flowing continuously with crisp articulation and only brief, minimal breath pauses at periods. "
+                "Do NOT slow down, do NOT draw out syllables, no dramatic pauses, no broadcast-announcer tone, no filler particles."
+            )
         return (
             f"请以{persona}的口吻朗读。语速保持自然流畅的讲课节奏（约每分钟两百五到两百七十字），"
             "吐字清晰扎实，句间停顿干净利落，只在核心提问后略微留白，严禁浮夸营销腔与机械播音腔。"
@@ -220,13 +243,13 @@ def resolve_base_style(
     if course == "cs336" and not brief.get("subject"):
         if lang == "en":
             return BASE_STYLE_EN_V38 if v38 else BASE_STYLE_EN
-        return BASE_STYLE_ZH
+        return BASE_STYLE_ZH_V38 if v38 else BASE_STYLE_ZH
 
     subj = normalize_subject(brief.get("subject"), course=course)
     if course == "cs336" and subj == "computer_science":
         if lang == "en":
             return BASE_STYLE_EN_V38 if v38 else BASE_STYLE_EN
-        return BASE_STYLE_ZH
+        return BASE_STYLE_ZH_V38 if v38 else BASE_STYLE_ZH
 
     if lang == "en":
         role_en = SUBJECT_ROLES_EN[subj]
@@ -243,6 +266,17 @@ def resolve_base_style(
             "and zero radio-announcer or marketing hype."
         )
 
+    if v38:
+        if subj == "computer_science":
+            return BASE_STYLE_ZH_V38
+        role_en = SUBJECT_ROLES_EN[subj]
+        return (
+            f"Speak at a brisk, natural, fluent Mandarin speaking rate like {role_en} talking live in a lecture "
+            "(~300 Chinese characters per minute, brisk and fluid). "
+            "Keep sentences flowing continuously with crisp articulation and only brief, minimal breath pauses at periods. "
+            "Do NOT slow down, do NOT draw out syllables, no dramatic pauses, no broadcast-announcer tone, no filler particles."
+        )
+
     role_zh = SUBJECT_ROLES_ZH[subj]
     return (
         f"请用{role_zh}的讲课口吻朗读。语速保持自然流畅的人类课堂节奏（约每分钟两百五到两百七十字），"
@@ -254,6 +288,41 @@ def detect_text_lang(text: str) -> str:
     zh = len(re.findall(r"[\u4e00-\u9fff]", text))
     en = len(re.findall(r"[A-Za-z]+", text))
     return "en" if en > zh * 2 else "zh"
+
+
+def is_custom_voice_id(voice: str | None) -> bool:
+    clean = strip_voice_prefix(str(voice or "").strip())
+    return bool(CUSTOM_VOICE_RE.fullmatch(clean))
+
+
+def count_zh_speech_units(text: str) -> int:
+    """Count Mandarin speaking-rate character equivalents (Han chars + 2 units per Latin/numeric technical token)."""
+    raw = str(text or "")
+    han = len(re.findall(r"[\u4e00-\u9fff]", raw))
+    en_toks = len(re.findall(r"[A-Za-z0-9]+", raw))
+    return han + 2 * en_toks
+
+
+def measure_zh_cpm(text: str, duration_s: float) -> float:
+    units = count_zh_speech_units(text)
+    if units <= 0:
+        return 0.0
+    return units / max(0.01, float(duration_s) / 60.0)
+
+
+def find_zh_tts_hyphens(text: str) -> list[str]:
+    """Flag ASCII hyphens inside Mandarin TTS text (e.g. UTF-8, k-means, mini-batch, L2-norm) so TTS never reads '杠'."""
+    raw = str(text or "")
+    if not re.search(r"[\u4e00-\u9fff]", raw):
+        return []
+    seen: set[str] = set()
+    hits: list[str] = []
+    for m in ZH_HYPHEN_RE.finditer(raw):
+        tok = m.group(0)
+        if tok not in seen:
+            seen.add(tok)
+            hits.append(tok)
+    return hits
 
 
 def load_dotenv(env_path):
@@ -274,6 +343,38 @@ def load_dotenv(env_path):
             val = re.split(r"\s+#", val, maxsplit=1)[0].strip()
         if key and val and key not in os.environ:
             os.environ[key] = val
+
+
+def _discover_main_repo_root(start: Path) -> Path:
+    cur = start.resolve()
+    git_marker = cur / ".git"
+    if git_marker.is_file():
+        txt = git_marker.read_text(encoding="utf-8", errors="ignore").strip()
+        if txt.lower().startswith("gitdir:"):
+            gdir = Path(txt.split(":", 1)[1].strip())
+            if not gdir.is_absolute():
+                gdir = (cur / gdir).resolve()
+            if gdir.parent.name == "worktrees" and gdir.parent.parent.name == ".git":
+                return gdir.parent.parent.parent.resolve()
+    parts = cur.parts
+    if "local" in parts and "worktrees" in parts:
+        idx = parts.index("local")
+        if idx > 0:
+            return Path(*parts[:idx]).resolve()
+    return cur
+
+
+def load_repo_dotenv(extra_root: Path | None = None) -> None:
+    """Load .env from explicit root, current package root, and main repo root (supports git worktrees)."""
+    roots: list[Path] = []
+    for cand in (extra_root, Path(__file__).resolve().parents[1], _discover_main_repo_root(Path(__file__).resolve().parents[1])):
+        if cand is None:
+            continue
+        r = Path(cand).resolve()
+        if r not in roots:
+            roots.append(r)
+    for r in roots:
+        load_dotenv(r / ".env")
 
 
 def resolve_vertex_project(explicit_project=None, gcloud_bin="gcloud"):
@@ -467,14 +568,112 @@ def normalize_audio_file(
     return measure_integrated_lufs(audio_path, ffmpeg=ffmpeg) if target_lufs is not None else measured
 
 
-def build_request_payload(prompt_text, voice_name):
+def uses_speech_metadata(
+    model: str | None,
+    *,
+    backend: str = DEFAULT_BACKEND,
+    voice_name: str | None = None,
+    style_metadata: str | None = None,
+    brief: dict | None = None,
+    lang: str | None = None,
+) -> bool:
+    """Decide whether to route style via part.speechMetadata.style (verbatim transcript) instead of inline director prefix."""
+    if style_metadata and str(style_metadata).strip():
+        return True
+    if not is_v38_tts_model(model):
+        return False
+    if brief and str(brief.get("tts_style") or "").strip():
+        return True
+    if backend == "aistudio" and (is_custom_voice_id(voice_name) or lang == "zh"):
+        return True
+    return False
+
+
+def resolve_tts_settings(
+    brief: dict | None = None,
+    *,
+    voice: str | None = None,
+    model: str | None = None,
+    backend: str | None = None,
+    style: str | None = None,
+    style_metadata: str | None = None,
+    default_model: str = DEFAULT_MODEL,
+    default_backend: str = DEFAULT_BACKEND,
+    sample_text: str = "",
+) -> dict:
+    """Resolve voice, model, backend, audio_language, and optional speechMetadata.style from CLI flags + brief.json."""
+    b = brief if isinstance(brief, dict) else {}
+    raw_lang = str(b.get("audio_language") or "").strip().lower()
+    if raw_lang.startswith(("zh", "cmn")):
+        audio_lang = "zh"
+    elif raw_lang.startswith("en"):
+        audio_lang = "en"
+    elif sample_text:
+        audio_lang = detect_text_lang(sample_text)
+    else:
+        audio_lang = "en"
+
+    raw_voice = voice or b.get("voice") or (DEFAULT_ZH_V38_VOICE if audio_lang == "zh" and is_v38_tts_model(model or b.get("tts_model")) else DEFAULT_VOICE)
+    voice_name = strip_voice_prefix(str(raw_voice).strip())
+
+    resolved_model = (
+        str(model).strip()
+        if (model and str(model).strip())
+        else (
+            str(b.get("tts_model")).strip()
+            if str(b.get("tts_model") or "").strip()
+            else (MODEL_V38 if is_custom_voice_id(voice_name) else default_model)
+        )
+    )
+
+    if backend and str(backend).strip():
+        resolved_backend = str(backend).strip().lower()
+    elif str(b.get("tts_backend") or "").strip():
+        resolved_backend = str(b["tts_backend"]).strip().lower()
+    elif is_custom_voice_id(voice_name):
+        # Custom voice_* IDs are persisted under the AI Studio / Gemini API Key account.
+        resolved_backend = "aistudio"
+    else:
+        resolved_backend = default_backend
+
+    explicit_sm = str(style_metadata).strip() if (style_metadata and str(style_metadata).strip()) else None
+    brief_sm = str(b.get("tts_style")).strip() if str(b.get("tts_style") or "").strip() else None
+    use_sm = uses_speech_metadata(
+        resolved_model,
+        backend=resolved_backend,
+        voice_name=voice_name,
+        style_metadata=explicit_sm or brief_sm,
+        brief=b,
+        lang=audio_lang,
+    )
+    resolved_style_metadata = None
+    if use_sm:
+        resolved_style_metadata = (
+            explicit_sm
+            or brief_sm
+            or resolve_base_style(b, lang=audio_lang, model=resolved_model, explicit_style=style)
+        )
+
+    return {
+        "voice": voice_name,
+        "model": resolved_model,
+        "backend": resolved_backend,
+        "audio_language": audio_lang,
+        "style": style,
+        "style_metadata": resolved_style_metadata,
+        "use_speech_metadata": bool(resolved_style_metadata),
+    }
+
+
+def build_request_payload(prompt_text, voice_name, *, style_metadata=None):
+    part = {"text": prompt_text}
+    if style_metadata and str(style_metadata).strip():
+        part["speechMetadata"] = {"style": str(style_metadata).strip()}
     return {
         "contents": [
             {
                 "role": "user",
-                "parts": [
-                    {"text": prompt_text},
-                ],
+                "parts": [part],
             }
         ],
         "generationConfig": {
@@ -539,9 +738,12 @@ def call_gemini_tts(
     project=None,
     location=DEFAULT_VERTEX_LOCATION,
     token_provider=None,
+    style_metadata=None,
 ):
     url = build_generate_content_url(model, backend=backend, project=project, location=location)
-    payload = json.dumps(build_request_payload(prompt_text, voice_name)).encode("utf-8")
+    payload = json.dumps(
+        build_request_payload(prompt_text, voice_name, style_metadata=style_metadata)
+    ).encode("utf-8")
     last_err = None
     force_refresh = False
     for attempt in range(1, retries + 1):
@@ -585,8 +787,11 @@ def call_gemini_tts(
                 raise RuntimeError(f"Gemini TTS 调用失败（已重试 {retries} 次）：{last_err} {detail}") from last_err
 
 
-def cache_key(model, voice_name, prompt_text):
-    return hashlib.sha256(f"{model}\n{voice_name}\n{prompt_text}".encode("utf-8")).hexdigest()[:16]
+def cache_key(model, voice_name, prompt_text, style_metadata=None):
+    parts = [str(model), str(voice_name), str(prompt_text)]
+    if style_metadata and str(style_metadata).strip():
+        parts.append(f"styleMetadata={str(style_metadata).strip()}")
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:16]
 
 
 def load_cues(intake_dir, only=None):
@@ -660,6 +865,19 @@ def concat_preview(wav_paths, out_mp3, gap_seconds=0.35, ffmpeg="ffmpeg"):
         )
 
 
+def _call_tts_fn(call_fn, api_key, model, voice_name, prompt, style_metadata=None):
+    if style_metadata:
+        try:
+            sig = inspect.signature(call_fn)
+            if "style_metadata" in sig.parameters or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+            ):
+                return call_fn(api_key, model, voice_name, prompt, style_metadata=style_metadata)
+        except (TypeError, ValueError):
+            pass
+    return call_fn(api_key, model, voice_name, prompt)
+
+
 def synthesize_cues(
     cues,
     out_dir,
@@ -675,6 +893,8 @@ def synthesize_cues(
     target_lufs=None,
     output_rate=None,
     brief=None,
+    style_metadata=None,
+    backend=DEFAULT_BACKEND,
 ):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / manifest_name
@@ -691,6 +911,21 @@ def synthesize_cues(
         cid = cue["id"]
         if cid not in existing_order:
             existing_order.append(cid)
+
+    sample_text = " ".join(str(c.get("tts") or "") for c in cues[:3])
+    resolved_cfg = resolve_tts_settings(
+        brief,
+        voice=voice_name,
+        model=model,
+        backend=backend,
+        style=style,
+        style_metadata=style_metadata,
+        default_model=model,
+        default_backend=backend,
+        sample_text=sample_text,
+    )
+    eff_style_metadata = resolved_cfg["style_metadata"]
+    audio_lang = resolved_cfg["audio_language"]
 
     lock = threading.Lock()
 
@@ -713,11 +948,14 @@ def synthesize_cues(
             "engine": "gemini-native-tts",
             "model": model,
             "voice": voice_name,
+            "audio_language": audio_lang,
             "fps": fps,
             "total_seconds": round(sum(r["seconds"] for r in items), 4),
             "total_frames": sum(r["frames"] for r in items),
             "cues": items,
         }
+        if eff_style_metadata:
+            manifest["style_metadata"] = eff_style_metadata
         tmp = manifest_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         tmp.replace(manifest_path)
@@ -727,11 +965,24 @@ def synthesize_cues(
         cid = cue["id"]
         tts_text = cue["tts"]
         emotion = cue.get("emotion", "E3")
-        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style, model=model, brief=brief)
+        cue_lang = "zh" if (audio_lang == "zh" or detect_text_lang(tts_text) == "zh") else "en"
+        if cue_lang == "zh":
+            hyphens = find_zh_tts_hyphens(tts_text)
+            if hyphens:
+                print(
+                    f"[ZH-HYPHEN WARN] {cid}: 中文 tts 含 ASCII 连字符 {hyphens}（定制音色可能读作「杠」，建议改为空格或中文表达）",
+                    file=sys.stderr,
+                    flush=True,
+                )
+        if eff_style_metadata:
+            # Gemini 3.8 Flash TTS with speechMetadata.style expects verbatim transcript (zero inline director text).
+            prompt = tts_text
+        else:
+            prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style, model=model, brief=brief)
         key_extra = ""
         if target_lufs is not None or output_rate is not None:
             key_extra = f"\nlufs={target_lufs}\nsr={output_rate}"
-        digest = cache_key(model, voice_name, prompt + key_extra)
+        digest = cache_key(model, voice_name, prompt + key_extra, style_metadata=eff_style_metadata)
         wav_path = out_dir / "cues" / f"{cid}.wav"
         with lock:
             prev = existing.get(cid)
@@ -740,19 +991,37 @@ def synthesize_cues(
             reused = True
         else:
             word_cnt = len(re.findall(r"[A-Za-z0-9'-]+", tts_text))
-            check_wpm = is_v38_tts_model(model) and detect_text_lang(tts_text) == "en" and word_cnt >= 15
-            max_takes = 3 if check_wpm else 1
+            zh_units = count_zh_speech_units(tts_text) if cue_lang == "zh" else 0
+            check_en_wpm = is_v38_tts_model(model) and cue_lang == "en" and word_cnt >= 15
+            check_zh_cpm = is_v38_tts_model(model) and cue_lang == "zh" and zh_units >= 25
+            max_takes = 3 if (check_en_wpm or check_zh_cpm) else 1
             best_take = None
             for take in range(1, max_takes + 1):
-                pcm, rate = call_fn(api_key, model, voice_name, prompt)
+                pcm, rate = _call_tts_fn(call_fn, api_key, model, voice_name, prompt, style_metadata=eff_style_metadata)
                 dur_s = (len(pcm) / 2.0) / float(rate)
-                wpm = word_cnt / max(0.01, dur_s / 60.0) if check_wpm else 160.0
-                score = abs(wpm - 160.0)
-                if best_take is None or score < best_take[0]:
-                    best_take = (score, pcm, rate, wpm)
-                if not check_wpm or (122.0 <= wpm <= 205.0):
+                if check_en_wpm:
+                    wpm = word_cnt / max(0.01, dur_s / 60.0)
+                    score = abs(wpm - 160.0)
+                    if best_take is None or score < best_take[0]:
+                        best_take = (score, pcm, rate, wpm)
+                    if 122.0 <= wpm <= 205.0:
+                        break
+                    print(f"[wpm-retry {take}/{max_takes}] {cid}: {wpm:.1f} WPM ({dur_s:.2f}s) 偏离 122–205 WPM，重试...", flush=True)
+                elif check_zh_cpm:
+                    cpm = zh_units / max(0.01, dur_s / 60.0)
+                    score = abs(cpm - ZH_CPM_TARGET)
+                    if best_take is None or score < best_take[0]:
+                        best_take = (score, pcm, rate, cpm)
+                    if ZH_CPM_BOUNDS[0] <= cpm <= ZH_CPM_BOUNDS[1]:
+                        break
+                    print(
+                        f"[cpm-retry {take}/{max_takes}] {cid}: {cpm:.1f} 字/分 ({dur_s:.2f}s) 偏离 "
+                        f"{int(ZH_CPM_BOUNDS[0])}–{int(ZH_CPM_BOUNDS[1])} 字/分，重试...",
+                        flush=True,
+                    )
+                else:
+                    best_take = (0.0, pcm, rate, 0.0)
                     break
-                print(f"[wpm-retry {take}/{max_takes}] {cid}: {wpm:.1f} WPM ({dur_s:.2f}s) 偏离 122–205 WPM，重试...", flush=True)
             _, pcm, rate, _ = best_take
             seconds = write_pcm_wav(pcm, wav_path, sample_rate=rate)
             if target_lufs is not None or (output_rate is not None and int(output_rate) != int(rate)):
@@ -778,6 +1047,8 @@ def synthesize_cues(
             "cache_key": digest,
             "reused": reused,
         })
+        if cue_lang == "zh":
+            rec["zh_cpm"] = round(measure_zh_cpm(tts_text, seconds), 1)
         with lock:
             existing[cid] = rec
             if cid not in existing_order:
@@ -785,7 +1056,8 @@ def synthesize_cues(
             # Checkpoint manifest incrementally while preserving deterministic cue order.
             write_manifest(ordered_items())
             tag = "reuse" if reused else "synth"
-            print(f"[{tag}] {cid}: {seconds:.2f}s ({frames}f @ {fps}fps)", flush=True)
+            pace_s = f" | {rec['zh_cpm']} cpm" if "zh_cpm" in rec else ""
+            print(f"[{tag}] {cid}: {seconds:.2f}s ({frames}f @ {fps}fps{pace_s})", flush=True)
 
     pool_size = max(1, min(int(workers or 1), len(cues) or 1))
     if pool_size == 1:
@@ -806,16 +1078,17 @@ def main():
     src.add_argument("--intake", type=Path, help="intake/<id> 目录")
     src.add_argument("--text", help="单段测试文本（快速试听音色）")
     p.add_argument("--out", required=True, type=Path, help="本地输出目录（如 local/voice/l01）")
-    p.add_argument("--model", default=DEFAULT_MODEL, help=f"Gemini TTS 模型（默认 {DEFAULT_MODEL}）")
-    p.add_argument("--voice", help="Gemini 音色名（默认 Orus；可选 Charon / Kore / Puck / Zephyr）")
+    p.add_argument("--model", default=None, help=f"Gemini TTS 模型（缺省读取 brief.tts_model，定制音色默认 {MODEL_V38}，否则 {DEFAULT_MODEL}）")
+    p.add_argument("--voice", default=None, help="Gemini 音色名或自定义 voice_* ID（如 Orus / voice_0w0cahydn4s5）")
     p.add_argument("--style", default=None, help="自然语言朗读导演指令（默认按中/英文本自动匹配）")
+    p.add_argument("--style-metadata", default=None, help="Gemini 3.8 TTS 结构化 speechMetadata.style（优先于 --style，正文按字面直读不混入导演词）")
     p.add_argument("--only", nargs="+", help="仅合成指定意群 id（自动合并更新既有清单，不清空其他意群）")
     p.add_argument("--fps", type=int, default=DEFAULT_FPS)
     p.add_argument("--concat-preview", action="store_true", help="使用 ffmpeg 拼合为单个 preview.mp3 试听")
     p.add_argument("--single-shot", action="store_true", help="仅用于短样试听：把选中意群合并为单次请求输出至 single-shot-manifest.json")
     p.add_argument("--gap-seconds", type=float, default=0.35, help="拼合试听时的句间停顿秒数")
     p.add_argument("--workers", type=int, default=4, help="并发调用 Gemini TTS API 的线程数（默认 4，设 1 退回串行）")
-    p.add_argument("--backend", choices=("aistudio", "vertex"), default=DEFAULT_BACKEND, help="API 后端：aistudio（默认，GEMINI_API_KEY）或 vertex（Vertex AI / GCP 账单）")
+    p.add_argument("--backend", choices=("aistudio", "vertex"), default=None, help="API 后端：aistudio（GEMINI_API_KEY，自定义 voice_* 默认）或 vertex（Vertex AI / GCP 账单）")
     p.add_argument("--project", default=None, help="Vertex AI 使用的 GCP Project ID（缺省读取 VERTEX_PROJECT / GCP_PROJECT / gcloud config）")
     p.add_argument("--location", default=None, help=f"Vertex AI 区域（默认 {DEFAULT_VERTEX_LOCATION}，也支持 us-central1 等）")
     p.add_argument("--target-lufs", type=float, default=None, help="可选：将每条 WAV 透明线性响度归一至指定 LUFS（推荐 -17.0 对齐 L08）")
@@ -834,48 +1107,70 @@ def main():
         if a.first_n is not None:
             cues = cues[: max(1, int(a.first_n))]
             all_cue_ids = [c["id"] for c in cues]
-        voice_name = strip_voice_prefix(a.voice or brief.get("voice", DEFAULT_VOICE))
         fps = brief.get("fps", a.fps)
         if a.single_shot and len(cues) > 1:
-            merged_sub = "\n\n".join(c["sub"] for c in cues)
+            merged_sub = "\n\n".join(str(c.get("sub") or "") for c in cues)
             merged_tts = "\n\n".join(c["tts"] for c in cues)
             cues = [{"id": "pilot_full", "sub": merged_sub, "tts": merged_tts, "emotion": "E3"}]
             all_cue_ids = None
             manifest_name = "single-shot-manifest.json"
     else:
         cues = [{"id": "sample", "sub": a.text, "tts": a.text, "emotion": "E3"}]
-        voice_name = strip_voice_prefix(a.voice or DEFAULT_VOICE)
         fps = a.fps
         manifest_name = "sample-manifest.json" if (a.out / "voice-manifest.json").is_file() else "voice-manifest.json"
 
-    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    sample_text = cues[0]["tts"] if cues else ""
+    cfg = resolve_tts_settings(
+        brief,
+        voice=a.voice,
+        model=a.model,
+        backend=a.backend,
+        style=a.style,
+        style_metadata=a.style_metadata,
+        default_model=DEFAULT_MODEL,
+        default_backend=DEFAULT_BACKEND,
+        sample_text=sample_text,
+    )
+    voice_name = cfg["voice"]
+    eff_model = cfg["model"]
+    eff_backend = cfg["backend"]
+    eff_style_metadata = cfg["style_metadata"]
+
+    load_repo_dotenv(a.intake.resolve().parents[1] if a.intake else None)
     vertex_project = None
     vertex_location = resolve_vertex_location(a.location)
-    if a.backend == "vertex":
+    if eff_backend == "vertex":
         vertex_project = resolve_vertex_project(a.project)
 
     if a.plan:
-        extra = f" project={vertex_project} location={vertex_location}" if a.backend == "vertex" else ""
-        sample_lang = detect_text_lang(cues[0]["tts"]) if cues else "en"
-        resolved_style = resolve_base_style(brief, lang=sample_lang, model=a.model, explicit_style=a.style)
-        print(f"backend={a.backend}{extra} model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
+        extra = f" project={vertex_project} location={vertex_location}" if eff_backend == "vertex" else ""
+        sample_lang = cfg["audio_language"]
+        resolved_style = eff_style_metadata or resolve_base_style(brief, lang=sample_lang, model=eff_model, explicit_style=a.style)
+        mode_tag = "speechMetadata.style" if eff_style_metadata else "inline-director"
+        print(
+            f"backend={eff_backend}{extra} model={eff_model} voice={voice_name} "
+            f"lang={sample_lang} style_mode={mode_tag} fps={fps} cues={len(cues)}"
+        )
         print(f"style={resolved_style}")
         for c in cues:
-            print(f"- {c['id']} ({c.get('emotion', 'E3')}): {c['tts'][:60]}")
+            hy = find_zh_tts_hyphens(c["tts"]) if sample_lang == "zh" else []
+            hy_tag = f" [ZH-HYPHEN: {hy}]" if hy else ""
+            print(f"- {c['id']} ({c.get('emotion', 'E3')}): {c['tts'][:60]}{hy_tag}")
         return
 
-    if a.backend == "vertex":
+    if eff_backend == "vertex":
         vertex_api_key = os.environ.get("VERTEX_API_KEY", "").strip() or None
         token_provider = None if vertex_api_key else VertexTokenProvider()
         api_key = vertex_api_key
 
-        def _vertex_call(k, mdl, v, prm):
+        def _vertex_call(k, mdl, v, prm, *, style_metadata=None):
             return call_gemini_tts(
                 k, mdl, v, prm,
                 backend="vertex",
                 project=vertex_project,
                 location=vertex_location,
                 token_provider=token_provider,
+                style_metadata=style_metadata,
             )
 
         call_fn = _vertex_call
@@ -888,7 +1183,7 @@ def main():
     manifest = synthesize_cues(
         cues,
         a.out,
-        a.model,
+        eff_model,
         voice_name,
         fps,
         a.style,
@@ -900,6 +1195,8 @@ def main():
         target_lufs=a.target_lufs,
         output_rate=a.output_rate,
         brief=brief,
+        style_metadata=eff_style_metadata,
+        backend=eff_backend,
     )
     print(
         f"完成 {len(manifest['cues'])} 条意群，共 {manifest['total_seconds']:.2f}s "

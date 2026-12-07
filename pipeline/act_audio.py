@@ -27,6 +27,7 @@ RATE_HZ = 48000
 FPS = 60
 SAMPLES_PER_FRAME = RATE_HZ // FPS  # 800 samples/frame @ 48kHz
 FADE_SAMPLES = int(RATE_HZ * 0.005)  # 5ms anti-click edge fade
+DEFAULT_MAX_MID_SILENCE_S = 1.40  # Catch Gemini 3.8 Flash TTS mid-cue codec collapse/static dropouts (>=1.40s)
 WORD_RE = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
 HAN_RE = re.compile(r"[\u4e00-\u9fff]")
 TOKEN_CLEAN_RE = re.compile(r"[^a-z0-9]+")
@@ -344,6 +345,7 @@ def split_act_wav_acoustic(
     thresh_db: float = -36.0,
     min_valley_s: float = 0.14,
     min_cue_s: float = 0.8,
+    audio_language: str | None = None,
 ) -> tuple[list[dict], list[str]]:
     """Split a continuous act WAV into frame-exact per-cue WAVs and rebuild acts/act<k>.wav."""
     samples, sr = read_mono_wav_samples(act_wav_path)
@@ -379,6 +381,12 @@ def split_act_wav_acoustic(
     acts_dir.mkdir(parents=True, exist_ok=True)
     fade_len = max(1, int(round(sr * 0.005)))
 
+    sample_tts = " ".join(str(c.get("tts") or "") for c in act_cues[:3])
+    eff_lang = cloud_align.resolve_audio_language(
+        {"audio_language": audio_language} if audio_language else None,
+        sample_tts,
+    )
+
     records: list[dict] = []
     rebuilt_pcm: list[int] = []
     for i, cue in enumerate(act_cues):
@@ -389,10 +397,11 @@ def split_act_wav_acoustic(
         rebuilt_pcm.extend(seg)
         frames = len(seg) // samples_per_frame
         sec = frames / float(FPS)
-        wcnt = count_words(cue.get("tts", ""))
+        tts_txt = str(cue.get("tts") or "")
+        wcnt = count_words(tts_txt)
         wpm = round(wcnt / max(0.01, sec / 60.0), 1) if wcnt else 0.0
         v_after = chosen_valleys[i] if i < len(chosen_valleys) else None
-        records.append({
+        rec = {
             "id": cue["id"],
             "act": act_no,
             "kind": cue.get("kind", "prose"),
@@ -402,7 +411,18 @@ def split_act_wav_acoustic(
             "words": wcnt,
             "wpm": wpm,
             "cut_valley_dur_s": v_after["dur"] if v_after else None,
-        })
+        }
+        if eff_lang == "zh":
+            zh_units = gemini_tts.count_zh_speech_units(tts_txt)
+            cpm = round(gemini_tts.measure_zh_cpm(tts_txt, sec), 1)
+            rec["zh_chars"] = zh_units
+            rec["zh_cpm"] = cpm
+            if sec >= 4.0 and zh_units >= 25 and not (gemini_tts.ZH_CPM_BOUNDS[0] <= cpm <= gemini_tts.ZH_CPM_BOUNDS[1]):
+                warnings.append(
+                    f"[ZH-PACE] Act {act_no} {cue['id']}: 中文语速 {cpm:.1f} 字/分 ({zh_units} 字 / {sec:.2f}s) "
+                    f"偏离 {int(gemini_tts.ZH_CPM_BOUNDS[0])}–{int(gemini_tts.ZH_CPM_BOUNDS[1])} 字/分"
+                )
+        records.append(rec)
 
     write_mono_wav_samples(rebuilt_pcm, acts_dir / f"act{act_no}.wav", sr=sr)
     return records, warnings
@@ -420,6 +440,8 @@ def split_act_wav_stt(
     thresh_db: float = -36.0,
     min_valley_s: float = 0.14,
     min_cue_s: float = 0.8,
+    audio_language: str | None = None,
+    language_code: str | None = None,
 ) -> tuple[list[dict], list[str]]:
     """Split a continuous whole-act WAV using Cloud STT word-level forced alignment + silence valley snapping."""
     samples, sr = read_mono_wav_samples(act_wav_path)
@@ -438,6 +460,7 @@ def split_act_wav_stt(
         return split_act_wav_acoustic(
             act_wav_path, act_cues, out_dir, act_no=act_no,
             thresh_db=thresh_db, min_valley_s=min_valley_s, min_cue_s=min_cue_s,
+            audio_language=audio_language,
         )
 
     eff_project = project
@@ -448,14 +471,25 @@ def split_act_wav_stt(
         if eff_tp is None:
             eff_tp = gemini_tts.VertexTokenProvider()
 
-    # Build concatenated act word sequence with per-cue word index bounds
+    sample_tts = " ".join(str(c.get("tts") or "") for c in act_cues[:3])
+    eff_lang = cloud_align.resolve_audio_language(
+        {"audio_language": audio_language} if audio_language else None,
+        sample_tts,
+    )
+    stt_lang = cloud_align.resolve_stt_language_code(
+        {"audio_language": eff_lang},
+        sample_tts,
+        explicit_lang=language_code,
+    )
+
+    # Build concatenated act word/char sequence with per-cue index bounds
     all_words: list[str] = []
     cue_word_bounds: list[tuple[int, int]] = []
     merged_tts_parts: list[str] = []
     for cue in act_cues:
         tts = str(cue.get("tts") or "")
         merged_tts_parts.append(tts)
-        toks = [w for w, _ in cloud_align.tokenize_tts_words_with_punct(tts)]
+        toks = [w for w, _ in cloud_align.tokenize_tts_words_with_punct(tts, lang=eff_lang)]
         start_w = len(all_words)
         if not toks:
             toks = ["word"]
@@ -471,6 +505,7 @@ def split_act_wav_stt(
         token_provider=eff_tp,
         env=env,
         fps=FPS,
+        language_code=stt_lang,
         stt_call_fn=stt_call_fn,
     )
     if not stt_words:
@@ -540,10 +575,11 @@ def split_act_wav_stt(
         rebuilt_pcm.extend(seg)
         frames = len(seg) // samples_per_frame
         sec = frames / float(FPS)
-        wcnt = count_words(cue.get("tts", ""))
+        tts_txt = str(cue.get("tts") or "")
+        wcnt = count_words(tts_txt)
         wpm = round(wcnt / max(0.01, sec / 60.0), 1) if wcnt else 0.0
         v_after = chosen_valleys[i] if i < len(chosen_valleys) else None
-        records.append({
+        rec = {
             "id": cue["id"],
             "act": act_no,
             "kind": cue.get("kind", "prose"),
@@ -554,7 +590,18 @@ def split_act_wav_stt(
             "wpm": wpm,
             "cut_valley_dur_s": v_after["dur"] if v_after else None,
             "splitter": "stt:gcp",
-        })
+        }
+        if eff_lang == "zh":
+            zh_units = gemini_tts.count_zh_speech_units(tts_txt)
+            cpm = round(gemini_tts.measure_zh_cpm(tts_txt, sec), 1)
+            rec["zh_chars"] = zh_units
+            rec["zh_cpm"] = cpm
+            if sec >= 4.0 and zh_units >= 25 and not (gemini_tts.ZH_CPM_BOUNDS[0] <= cpm <= gemini_tts.ZH_CPM_BOUNDS[1]):
+                warnings.append(
+                    f"[ZH-PACE] Act {act_no} {cue['id']}: 中文语速 {cpm:.1f} 字/分 ({zh_units} 字 / {sec:.2f}s) "
+                    f"偏离 {int(gemini_tts.ZH_CPM_BOUNDS[0])}–{int(gemini_tts.ZH_CPM_BOUNDS[1])} 字/分"
+                )
+        records.append(rec)
 
     write_mono_wav_samples(rebuilt_pcm, acts_dir / f"act{act_no}.wav", sr=sr)
     return records, warnings
@@ -609,16 +656,21 @@ def _stt_transcribe_cue_edges(
     token_provider=None,
     stt_call_fn=None,
     edge_win_s: float = 11.0,
+    language_code: str = "en-US",
 ) -> tuple[list[dict], list[dict]]:
     """Return (head_words, tail_words) for a single cue WAV via Cloud STT."""
+    is_zh = str(language_code or "").lower().startswith(("zh", "cmn"))
     if dur_s <= edge_win_s * 1.8:
         words = cloud_align.transcribe_wav_gcp_stt(
             wav_path,
             phrases=phrases,
             project=project,
             token_provider=token_provider,
+            language_code=language_code,
             stt_call_fn=stt_call_fn,
         )
+        if is_zh:
+            words = cloud_align._expand_stt_words_for_zh(words)
         return words, words
     head_words = cloud_align.transcribe_wav_gcp_stt(
         wav_path,
@@ -627,6 +679,7 @@ def _stt_transcribe_cue_edges(
         token_provider=token_provider,
         start_s=0.0,
         end_s=min(dur_s, edge_win_s),
+        language_code=language_code,
         stt_call_fn=stt_call_fn,
     )
     tail_words = cloud_align.transcribe_wav_gcp_stt(
@@ -636,9 +689,56 @@ def _stt_transcribe_cue_edges(
         token_provider=token_provider,
         start_s=max(0.0, dur_s - edge_win_s),
         end_s=dur_s,
+        language_code=language_code,
         stt_call_fn=stt_call_fn,
     )
+    if is_zh:
+        head_words = cloud_align._expand_stt_words_for_zh(head_words)
+        tail_words = cloud_align._expand_stt_words_for_zh(tail_words)
     return head_words, tail_words
+
+
+def detect_mid_cue_silence(
+    samples: list[int],
+    sr: int = RATE_HZ,
+    *,
+    edge_margin_s: float = 0.60,
+    thresh_db: float = -38.0,
+    win_ms: float = 50.0,
+) -> tuple[float, float]:
+    """Detect abnormal interior silence/dropout spans inside a dry cue WAV (Gemini TTS codec-collapse fingerprint)."""
+    win = max(1, int(round(sr * win_ms / 1000.0)))
+    n = len(samples)
+    start_sample = int(round(edge_margin_s * sr))
+    end_sample = n - start_sample
+    if end_sample - start_sample < win * 2:
+        return 0.0, 0.0
+    max_run = 0
+    max_end_idx = 0
+    cur_run = 0
+    step_w = win
+    n_wins = (end_sample - start_sample) // step_w
+    for idx in range(n_wins):
+        s0 = start_sample + idx * step_w
+        s1 = s0 + step_w
+        acc = 0.0
+        cnt = 0
+        for pos in range(s0, s1, 8):
+            v = samples[pos]
+            acc += v * v
+            cnt += 1
+        rms = math.sqrt(acc / max(1, cnt)) / 32768.0
+        db = 20.0 * math.log10(max(rms, 1e-7))
+        if db < thresh_db:
+            cur_run += 1
+            if cur_run > max_run:
+                max_run = cur_run
+                max_end_idx = idx + 1
+        else:
+            cur_run = 0
+    dur_s = round(max_run * (win_ms / 1000.0), 3)
+    at_s = round(edge_margin_s + max(0, max_end_idx - max_run) * (win_ms / 1000.0), 2) if max_run > 0 else 0.0
+    return dur_s, at_s
 
 
 def verify_act_boundaries(
@@ -650,6 +750,7 @@ def verify_act_boundaries(
     acts: list[int] | None = None,
     min_boundary_s: float = 0.10,
     min_question_trail_s: float = 0.10,
+    max_mid_silence_s: float = DEFAULT_MAX_MID_SILENCE_S,
     thresh_db: float = -35.0,
     verify_stt: bool = False,
     project: str | None = None,
@@ -666,6 +767,9 @@ def verify_act_boundaries(
     narration = json.loads((idir / "narration.json").read_text(encoding="utf-8"))
     manifest = json.loads((vdir / "voice-manifest.json").read_text(encoding="utf-8"))
     vm_by_id = {c["id"]: c for c in manifest.get("cues", [])}
+    sample_tts = " ".join(str(c.get("tts") or "") for c in narration[:3])
+    audio_lang = cloud_align.resolve_audio_language(brief, sample_tts)
+    stt_lang = cloud_align.resolve_stt_language_code(brief, sample_tts)
 
     act_counts = scaffold_40m.resolve_act_scene_counts(brief, len(narration))
     total_acts = len(act_counts)
@@ -706,11 +810,41 @@ def verify_act_boundaries(
                 continue
             samples, sr = read_mono_wav_samples(wav_p)
             m = measure_cue_edge_silence(samples, sr=sr, thresh_db=thresh_db)
+            mid_sil_s, mid_sil_at_s = detect_mid_cue_silence(samples, sr=sr)
             m["id"] = cid
             m["kind"] = cue.get("kind", "prose")
             m["frames"] = int(vm_row["frames"])
             m["wav_path"] = wav_p
             m["tts"] = str(cue.get("tts") or "")
+            m["max_mid_silence_s"] = mid_sil_s
+            m["max_mid_silence_at_s"] = mid_sil_at_s
+            if max_mid_silence_s > 0:
+                if mid_sil_s >= max_mid_silence_s:
+                    errors.append(
+                        f"[TTS-GLITCH-SILENCE] Act {act_no} {cid} (@+{mid_sil_at_s:.2f}s): "
+                        f"分镜内部出现 {mid_sil_s:.2f}s 异常静音/掉音断层（>={max_mid_silence_s:.2f}s），"
+                        f"高度疑似 Gemini TTS 声码器崩坏/电流吞字，请实耳核验并重录该镜"
+                    )
+                elif mid_sil_s >= 1.20:
+                    warnings.append(
+                        f"[TTS-MID-PAUSE] Act {act_no} {cid} (@+{mid_sil_at_s:.2f}s): "
+                        f"分镜内部出现 {mid_sil_s:.2f}s 偏长停顿，建议抽听确认非 TTS 杂音"
+                    )
+            if audio_lang == "zh":
+                hy = gemini_tts.find_zh_tts_hyphens(m["tts"])
+                if hy:
+                    warnings.append(
+                        f"[ZH-HYPHEN] Act {act_no} {cid}: 中文 tts 含 ASCII 连字符 {hy}（易被定制音色读作「杠」）"
+                    )
+                zh_units = gemini_tts.count_zh_speech_units(m["tts"])
+                if m["duration_s"] >= 4.0 and zh_units >= 25:
+                    cpm = gemini_tts.measure_zh_cpm(m["tts"], m["duration_s"])
+                    m["zh_cpm"] = round(cpm, 1)
+                    if not (gemini_tts.ZH_CPM_BOUNDS[0] <= cpm <= gemini_tts.ZH_CPM_BOUNDS[1]):
+                        warnings.append(
+                            f"[ZH-PACE] Act {act_no} {cid}: 中文语速 {cpm:.1f} 字/分 ({zh_units} 字 / {m['duration_s']:.2f}s) "
+                            f"偏离 {int(gemini_tts.ZH_CPM_BOUNDS[0])}–{int(gemini_tts.ZH_CPM_BOUNDS[1])} 字/分"
+                        )
             metrics.append(m)
 
         cum_s = 0.0
@@ -814,6 +948,7 @@ def verify_act_boundaries(
                     project=eff_project,
                     token_provider=eff_tp,
                     stt_call_fn=stt_call_fn,
+                    language_code=stt_lang,
                 )
                 return idx_m, hw, tw
 
@@ -833,31 +968,39 @@ def verify_act_boundaries(
                 acc_t += m_item["duration_s"]
 
             norm_lists = [
-                [cloud_align._norm_stt_token(w) for w, _ in cloud_align.tokenize_tts_words_with_punct(m_item["tts"]) if cloud_align._norm_stt_token(w)]
+                [
+                    cloud_align._norm_stt_token(w)
+                    for w, _ in cloud_align.tokenize_tts_words_with_punct(m_item["tts"], lang=audio_lang)
+                    if cloud_align._norm_stt_token(w)
+                ]
                 for m_item in metrics
             ]
+            edge_k = 8 if audio_lang == "zh" else 5
+            own_k = 16 if audio_lang == "zh" else 10
+            neighbor_k = 28 if audio_lang == "zh" else 18
             act_stt_rows: list[dict] = []
             flagged_boundaries: set[int] = set()
 
             for i, cur in enumerate(metrics):
                 hw, tw = edges_by_idx[i]
-                head_5 = hw[:5]
-                tail_5 = tw[-5:] if tw else []
-                own_head = norm_lists[i][:10]
-                own_tail = norm_lists[i][-10:]
+                head_5 = hw[:edge_k]
+                tail_5 = tw[-edge_k:] if tw else []
+                own_head = norm_lists[i][:own_k]
+                own_tail = norm_lists[i][-own_k:]
                 own_h_hits, own_h_ratio = _edge_match_stats(head_5, own_head)
                 own_t_hits, own_t_ratio = _edge_match_stats(tail_5, own_tail)
+                join_sep = "" if audio_lang == "zh" else " "
                 row_diag: dict = {
                     "id": cur["id"],
-                    "head_spoken": " ".join(w["word"] for w in head_5),
-                    "tail_spoken": " ".join(w["word"] for w in tail_5),
+                    "head_spoken": join_sep.join(w["word"] for w in head_5),
+                    "tail_spoken": join_sep.join(w["word"] for w in tail_5),
                     "own_head_ratio": round(own_h_ratio, 3),
                     "own_tail_ratio": round(own_t_ratio, 3),
                 }
 
                 # Check head against previous cue's tail (catches prev tail stolen into cur head, e.g. #03 -> #04 6s bug)
                 if i > 0 and head_5:
-                    prev_tail = norm_lists[i - 1][-18:]
+                    prev_tail = norm_lists[i - 1][-neighbor_k:]
                     prev_hits, prev_ratio = _edge_match_stats(head_5, prev_tail)
                     row_diag["prev_tail_overlap"] = round(prev_ratio, 3)
                     if (prev_hits >= 2 and own_h_hits == 0) or (
@@ -871,8 +1014,11 @@ def verify_act_boundaries(
                                 phrases=cloud_align._extract_speech_context_phrases(cur["tts"], max_phrases=80),
                                 project=eff_project,
                                 token_provider=eff_tp,
+                                language_code=stt_lang,
                                 stt_call_fn=stt_call_fn,
                             )
+                            if audio_lang == "zh":
+                                full_w = cloud_align._expand_stt_words_for_zh(full_w)
                             delta_s = _find_target_phrase_start_s(full_w, own_head)
                         raw_new_cut = cue_starts_s[i] + (delta_s if delta_s is not None else 0.0)
                         snapped_cut = raw_new_cut
@@ -897,7 +1043,7 @@ def verify_act_boundaries(
 
                 # Check tail against next cue's head (catches next head stolen into cur tail)
                 if i + 1 < len(metrics) and tail_5:
-                    next_head = norm_lists[i + 1][:18]
+                    next_head = norm_lists[i + 1][:neighbor_k]
                     next_hits, next_ratio = _edge_match_stats(tail_5, next_head)
                     row_diag["next_head_overlap"] = round(next_ratio, 3)
                     if (next_hits >= 2 and own_t_hits == 0) or (
@@ -1058,16 +1204,19 @@ def synth_whole_act_continuous(
     intake_dir: Path,
     voice_dir: Path,
     raw_dir: Path,
-    voice: str = "Orus",
-    model: str = gemini_tts.MODEL_V38,
-    backend: str = "vertex",
+    voice: str | None = None,
+    model: str | None = None,
+    backend: str | None = None,
+    style_metadata: str | None = None,
     project: str | None = None,
     location: str = "global",
     force: bool = False,
     use_stt: bool = False,
+    tts_call_fn=None,
+    stt_call_fn=None,
 ) -> tuple[list[dict], list[str]]:
     """Synthesize a continuous whole-act take via Gemini TTS and split cleanly along silence valleys or STT word boundaries."""
-    gemini_tts.load_dotenv(ROOT / ".env")
+    gemini_tts.load_repo_dotenv(intake_dir.resolve().parents[1] if len(intake_dir.resolve().parents) >= 2 else ROOT)
     brief = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
     narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
     act_counts = scaffold_40m.resolve_act_scene_counts(brief, len(narration))
@@ -1077,16 +1226,44 @@ def synth_whole_act_continuous(
     raw_dir.mkdir(parents=True, exist_ok=True)
     raw_wav = raw_dir / f"act{act_no}_continuous.wav"
     merged_text = "\n\n".join(c["tts"].strip() for c in act_cues)
-    prompt = gemini_tts.build_director_prompt(merged_text, model=model, brief=brief)
+    cfg = gemini_tts.resolve_tts_settings(
+        brief,
+        voice=voice,
+        model=model,
+        backend=backend,
+        style_metadata=style_metadata,
+        default_model=gemini_tts.MODEL_V38,
+        default_backend="vertex",
+        sample_text=merged_text,
+    )
+    eff_voice = cfg["voice"]
+    eff_model = cfg["model"]
+    eff_backend = cfg["backend"]
+    eff_lang = cfg["audio_language"]
+    eff_sm = cfg["style_metadata"]
+
+    pre_warnings: list[str] = []
+    if eff_lang == "zh":
+        for cue in act_cues:
+            hy = gemini_tts.find_zh_tts_hyphens(cue.get("tts", ""))
+            if hy:
+                pre_warnings.append(
+                    f"[ZH-HYPHEN] Act {act_no} {cue['id']}: 中文 tts 含 ASCII 连字符 {hy}（定制音色易误读为「杠」，建议改为空格或中文表达）"
+                )
+
+    prompt = merged_text if eff_sm else gemini_tts.build_director_prompt(merged_text, model=eff_model, brief=brief)
 
     if force or not raw_wav.is_file() or raw_wav.stat().st_size == 0:
-        if backend == "vertex":
+        if tts_call_fn is not None:
+            pcm, sr = tts_call_fn(eff_model, eff_voice, prompt, style_metadata=eff_sm, backend=eff_backend)
+        elif eff_backend == "vertex":
             proj = gemini_tts.resolve_vertex_project(project)
             tp = gemini_tts.VertexTokenProvider()
             pcm, sr = gemini_tts.call_gemini_tts(
-                None, model, gemini_tts.strip_voice_prefix(voice), prompt,
+                None, eff_model, eff_voice, prompt,
                 timeout=360, retries=4, backend="vertex",
                 project=proj, location=location, token_provider=tp,
+                style_metadata=eff_sm,
             )
         else:
             import os
@@ -1094,8 +1271,9 @@ def synth_whole_act_continuous(
             if not api_key:
                 raise RuntimeError("AI Studio 模式需要设置 GEMINI_API_KEY")
             pcm, sr = gemini_tts.call_gemini_tts(
-                api_key, model, gemini_tts.strip_voice_prefix(voice), prompt,
+                api_key, eff_model, eff_voice, prompt,
                 timeout=360, retries=4, backend="aistudio",
+                style_metadata=eff_sm,
             )
         gemini_tts.write_pcm_wav(pcm, raw_wav, sample_rate=sr)
         gemini_tts.normalize_audio_file(
@@ -1106,9 +1284,34 @@ def synth_whole_act_continuous(
             codec_args=["-c:a", "pcm_s16le"],
         )
 
+    if eff_lang == "zh" and raw_wav.is_file():
+        act_dur = gemini_tts.wav_duration(raw_wav)
+        act_cpm = gemini_tts.measure_zh_cpm(merged_text, act_dur)
+        if act_dur >= 6.0 and not (gemini_tts.ZH_CPM_BOUNDS[0] <= act_cpm <= gemini_tts.ZH_CPM_BOUNDS[1]):
+            pre_warnings.append(
+                f"[ZH-PACE] Act {act_no} 整幕平均语速 {act_cpm:.1f} 字/分 ({act_dur:.2f}s) "
+                f"偏离 {int(gemini_tts.ZH_CPM_BOUNDS[0])}–{int(gemini_tts.ZH_CPM_BOUNDS[1])} 字/分"
+            )
+
     if use_stt:
-        return split_act_wav_stt(raw_wav, act_cues, voice_dir, act_no=act_no, project=project)
-    return split_act_wav_acoustic(raw_wav, act_cues, voice_dir, act_no=act_no)
+        recs, warns = split_act_wav_stt(
+            raw_wav,
+            act_cues,
+            voice_dir,
+            act_no=act_no,
+            project=project,
+            audio_language=eff_lang,
+            stt_call_fn=stt_call_fn,
+        )
+    else:
+        recs, warns = split_act_wav_acoustic(
+            raw_wav,
+            act_cues,
+            voice_dir,
+            act_no=act_no,
+            audio_language=eff_lang,
+        )
+    return recs, pre_warnings + warns
 
 
 def _update_voice_manifest(
@@ -1119,6 +1322,8 @@ def _update_voice_manifest(
     slug: str,
     model: str = gemini_tts.MODEL_V38,
     voice: str = "Orus",
+    audio_language: str | None = None,
+    style_metadata: str | None = None,
 ) -> Path:
     manifest_path = voice_dir / "voice-manifest.json"
     cue_by_id: dict[str, dict] = {}
@@ -1149,6 +1354,10 @@ def _update_voice_manifest(
         "total_frames": sum(int(c["frames"]) for c in ordered),
         "cues": ordered,
     }
+    if audio_language:
+        manifest["audio_language"] = audio_language
+    if style_metadata:
+        manifest["style_metadata"] = style_metadata
     tmp = manifest_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(manifest_path)
@@ -1167,6 +1376,7 @@ def main(argv: list[str] | None = None) -> int:
     sp_ver.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅检查指定幕号")
     sp_ver.add_argument("--min-boundary-s", type=float, default=0.10, help="常规镜间最小合计静音秒数（默认 0.10s）")
     sp_ver.add_argument("--min-question-trail-s", type=float, default=0.10, help="提问镜句尾进入 3s 思考窗前最小静音秒数（默认 0.10s）")
+    sp_ver.add_argument("--max-mid-silence-s", type=float, default=DEFAULT_MAX_MID_SILENCE_S, help="镜内异常静音/TTS 声码器崩坏拦截阈值秒数（默认 1.40s，设 0 关闭）")
     sp_ver.add_argument("--verify-stt", action="store_true", help="启用 Cloud STT 核验每镜首 5 词与尾 5 词是否属于本镜，拦截跨镜错切")
     sp_ver.add_argument("--project", default=None, help="GCP Project ID（配合 --verify-stt）")
     sp_ver.add_argument("--json", action="store_true", help="输出完整 JSON 诊断报告")
@@ -1193,9 +1403,10 @@ def main(argv: list[str] | None = None) -> int:
     sp_syn = sub.add_parser("synth-acts", help="整幕连录 Gemini TTS + 静音谷/STT 切分 + #449 边界自检")
     sp_syn.add_argument("lecture", help="讲次 slug")
     sp_syn.add_argument("--acts", type=int, nargs="+", default=None, help="指定分幕列表（默认全幕）")
-    sp_syn.add_argument("--voice", default="Orus")
-    sp_syn.add_argument("--model", default=gemini_tts.MODEL_V38)
-    sp_syn.add_argument("--backend", choices=("vertex", "aistudio"), default="vertex")
+    sp_syn.add_argument("--voice", default=None, help="音色名或自定义 voice_* ID（缺省读取 brief.json）")
+    sp_syn.add_argument("--model", default=None, help="TTS 模型（缺省读取 brief.tts_model 或 gemini-3.8-flash-tts）")
+    sp_syn.add_argument("--backend", choices=("vertex", "aistudio"), default=None, help="API 后端（缺省读取 brief.tts_backend；voice_* 自动选 aistudio）")
+    sp_syn.add_argument("--style-metadata", default=None, help="可选：显式指定 Gemini 3.8 speechMetadata.style（缺省读取 brief.tts_style）")
     sp_syn.add_argument("--project", default=None)
     sp_syn.add_argument("--location", default="global")
     sp_syn.add_argument("--use-stt", action="store_true", help="使用 Cloud STT 词级精准切分并自动跑 STT 边界核验")
@@ -1219,6 +1430,7 @@ def main(argv: list[str] | None = None) -> int:
             acts=a.acts,
             min_boundary_s=a.min_boundary_s,
             min_question_trail_s=a.min_question_trail_s,
+            max_mid_silence_s=a.max_mid_silence_s,
             verify_stt=a.verify_stt,
             project=a.project,
         )
@@ -1240,11 +1452,22 @@ def main(argv: list[str] | None = None) -> int:
         narration = json.loads((idir / "narration.json").read_text(encoding="utf-8"))
         act_counts = scaffold_40m.resolve_act_scene_counts(brief, len(narration))
         s0, s1 = scaffold_40m.act_slice_bounds(act_counts, a.act)
+        eff_lang = cloud_align.resolve_audio_language(brief, " ".join(str(c.get("tts") or "") for c in narration[s0:s1][:3]))
         if a.use_stt:
-            recs, warns = split_act_wav_stt(a.wav, narration[s0:s1], vdir, act_no=a.act, project=a.project)
+            recs, warns = split_act_wav_stt(
+                a.wav, narration[s0:s1], vdir, act_no=a.act, project=a.project, audio_language=eff_lang
+            )
         else:
-            recs, warns = split_act_wav_acoustic(a.wav, narration[s0:s1], vdir, act_no=a.act)
-        mp = _update_voice_manifest(vdir, narration, recs, slug=slug)
+            recs, warns = split_act_wav_acoustic(
+                a.wav, narration[s0:s1], vdir, act_no=a.act, audio_language=eff_lang
+            )
+        mp = _update_voice_manifest(
+            vdir, narration, recs, slug=slug,
+            model=str(brief.get("tts_model") or gemini_tts.MODEL_V38),
+            voice=gemini_tts.strip_voice_prefix(str(brief.get("voice") or "Orus")),
+            audio_language=eff_lang,
+            style_metadata=brief.get("tts_style"),
+        )
         for w in warns:
             print(f"[WARN] {w}", file=sys.stderr)
         rep = verify_act_boundaries(
@@ -1269,6 +1492,17 @@ def main(argv: list[str] | None = None) -> int:
         act_counts = scaffold_40m.resolve_act_scene_counts(brief, len(narration))
         target_acts = list(a.acts) if a.acts else list(range(1, len(act_counts) + 1))
         raw_dir = repo_root / "local" / "tmp" / f"{slug}-raw-acts"
+        sample_tts = " ".join(str(c.get("tts") or "") for c in narration[:3])
+        resolved_tts = gemini_tts.resolve_tts_settings(
+            brief,
+            voice=a.voice,
+            model=a.model,
+            backend=a.backend,
+            style_metadata=a.style_metadata,
+            default_model=gemini_tts.MODEL_V38,
+            default_backend="vertex",
+            sample_text=sample_tts,
+        )
         all_recs: list[dict] = []
         for act_no in target_acts:
             recs, warns = synth_whole_act_continuous(
@@ -1280,6 +1514,7 @@ def main(argv: list[str] | None = None) -> int:
                 voice=a.voice,
                 model=a.model,
                 backend=a.backend,
+                style_metadata=a.style_metadata,
                 project=a.project,
                 location=a.location,
                 force=a.force,
@@ -1288,7 +1523,16 @@ def main(argv: list[str] | None = None) -> int:
             for w in warns:
                 print(f"[WARN] {w}", file=sys.stderr)
             all_recs.extend(recs)
-            _update_voice_manifest(vdir, narration, all_recs, slug=slug, model=a.model, voice=a.voice)
+            _update_voice_manifest(
+                vdir,
+                narration,
+                all_recs,
+                slug=slug,
+                model=resolved_tts["model"],
+                voice=resolved_tts["voice"],
+                audio_language=resolved_tts["audio_language"],
+                style_metadata=resolved_tts["style_metadata"],
+            )
         rep = verify_act_boundaries(
             slug, voice_dir=vdir, intake_dir=idir, root=repo_root, acts=target_acts,
             verify_stt=a.use_stt, project=a.project,
