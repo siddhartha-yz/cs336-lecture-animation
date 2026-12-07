@@ -1,0 +1,257 @@
+{
+  "title": "Reinforcement Learning II & Reasoning in LLMs: PPO, Long Chain-of-Thought & RLVR",
+  "lecture": 18,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l18-40m-act1",
+  "scenes": [
+    {
+      "id": "s01_quarter_finale_roadmap",
+      "kind": "body",
+      "title": "s01 quarter finale roadmap",
+      "apparatus": "lanes",
+      "frames": 2905,
+      "stableFrames": [
+        1330,
+        2469
+      ],
+      "cues": {
+        "focus": 1290,
+        "speechEnd": 2905
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "reward-to-go",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s02_expected_return_objective",
+      "kind": "body",
+      "title": "s02 expected return objective",
+      "apparatus": "lanes",
+      "frames": 2403,
+      "stableFrames": [
+        1120,
+        2043
+      ],
+      "cues": {
+        "focus": 1080,
+        "speechEnd": 2403
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "s",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s03_expectation_gradient_trap",
+      "kind": "body",
+      "title": "s03 expectation gradient trap",
+      "apparatus": "lanes",
+      "frames": 2575,
+      "stableFrames": [
+        1204,
+        2189
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2575
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "has",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s04_reinforce_log_derivative",
+      "kind": "body",
+      "title": "s04 reinforce log derivative",
+      "apparatus": "lanes",
+      "frames": 2481,
+      "stableFrames": [
+        1162,
+        2109
+      ],
+      "cues": {
+        "focus": 1122,
+        "speechEnd": 2481
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "sub",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s05_weighted_likelihood_intuition",
+      "kind": "body",
+      "title": "s05 weighted likelihood intuition",
+      "apparatus": "lanes",
+      "frames": 2372,
+      "stableFrames": [
+        1132,
+        2016
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2372
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "by",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s06_zero_expected_score_lemma",
+      "kind": "body",
+      "title": "s06 zero expected score lemma",
+      "apparatus": "lanes",
+      "frames": 2484,
+      "stableFrames": [
+        1144,
+        2111
+      ],
+      "cues": {
+        "focus": 1104,
+        "speechEnd": 2484
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "always",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s07_causality_proof_plate",
+      "kind": "body",
+      "title": "s07 causality proof plate",
+      "apparatus": "lanes",
+      "frames": 2456,
+      "stableFrames": [
+        1150,
+        2088
+      ],
+      "cues": {
+        "focus": 1110,
+        "speechEnd": 2456
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "over",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s08_tower_property_clarification",
+      "kind": "body",
+      "title": "s08 tower property clarification",
+      "apparatus": "lanes",
+      "frames": 2419,
+      "stableFrames": [
+        1132,
+        2056
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2419
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "and",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s09_reward_to_go_intuition",
+      "kind": "body",
+      "title": "s09 reward to go intuition",
+      "apparatus": "lanes",
+      "frames": 2539,
+      "stableFrames": [
+        1168,
+        2158
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2539
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "onward",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s10_baseline_invariance_setup",
+      "kind": "body",
+      "title": "s10 baseline invariance setup",
+      "apparatus": "lanes",
+      "frames": 2415,
+      "stableFrames": [
+        1102,
+        2053
+      ],
+      "cues": {
+        "focus": 1062,
+        "speechEnd": 2415
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Conditioned",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
