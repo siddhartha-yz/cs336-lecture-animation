@@ -1,0 +1,628 @@
+{
+  "title": "感知机、指数族分布与广义线性模型：从统一框架到 Softmax 多分类",
+  "lecture": 4,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l04-40m-act2",
+  "scenes": [
+    {
+      "id": "l04_11_exp_family_master_form",
+      "kind": "body",
+      "title": "l04 11 exp family master form",
+      "apparatus": "master-pdf-pmf",
+      "frames": 3117,
+      "stableFrames": [
+        1980,
+        2980
+      ],
+      "cues": {
+        "family": 366,
+        "pdf": 1092,
+        "pmf": 1314,
+        "master": 1506,
+        "focus": 1848,
+        "whyY": 2298,
+        "target": 2820,
+        "speechEnd": 3117
+      },
+      "beats": [
+        {
+          "cue": "family",
+          "word": "class",
+          "wordFrame": 366,
+          "kind": "enter"
+        },
+        {
+          "cue": "pdf",
+          "word": "density",
+          "wordFrame": 1092,
+          "kind": "enter"
+        },
+        {
+          "cue": "pmf",
+          "word": "mass",
+          "wordFrame": 1314,
+          "kind": "enter"
+        },
+        {
+          "cue": "master",
+          "word": "p",
+          "wordFrame": 1506,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "exponential",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whyY",
+          "word": "variable",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "output",
+          "wordFrame": 2820,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_12_four_building_blocks",
+      "kind": "body",
+      "title": "l04 12 four building blocks",
+      "apparatus": "prism-3d",
+      "frames": 2786,
+      "stableFrames": [
+        1560,
+        2660
+      ],
+      "cues": {
+        "split": 246,
+        "eta": 402,
+        "ty": 792,
+        "focus": 1254,
+        "tyEq": 1410,
+        "by": 1956,
+        "aeta": 2334,
+        "speechEnd": 2786
+      },
+      "beats": [
+        {
+          "cue": "split",
+          "word": "four",
+          "wordFrame": 246,
+          "kind": "enter"
+        },
+        {
+          "cue": "eta",
+          "word": "eta",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ty",
+          "word": "T",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "example",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tyEq",
+          "word": "T",
+          "wordFrame": 1410,
+          "kind": "reveal"
+        },
+        {
+          "cue": "by",
+          "word": "b",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aeta",
+          "word": "a",
+          "wordFrame": 2334,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_13_log_partition_normalizer",
+      "kind": "body",
+      "title": "l04 13 log partition normalizer",
+      "apparatus": "normalizer-curve",
+      "frames": 2396,
+      "stableFrames": [
+        1180,
+        2320
+      ],
+      "cues": {
+        "pullDown": 264,
+        "frac": 606,
+        "focus": 1092,
+        "areaOne": 1350,
+        "partition": 1644,
+        "logZ": 2232,
+        "speechEnd": 2396
+      },
+      "beats": [
+        {
+          "cue": "pullDown",
+          "word": "minus",
+          "wordFrame": 264,
+          "kind": "transform"
+        },
+        {
+          "cue": "frac",
+          "word": "b",
+          "wordFrame": 606,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "valid",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "areaOne",
+          "word": "1",
+          "wordFrame": 1350,
+          "kind": "transform"
+        },
+        {
+          "cue": "partition",
+          "word": "normalizing",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logZ",
+          "word": "natural",
+          "wordFrame": 2232,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_14_shape_matching_and_families",
+      "kind": "body",
+      "title": "l04 14 shape matching and families",
+      "apparatus": "dimension-family",
+      "frames": 2475,
+      "stableFrames": [
+        1510,
+        2360
+      ],
+      "cues": {
+        "scalar": 474,
+        "vector": 672,
+        "inner": 1200,
+        "focus": 1416,
+        "fixedTab": 1626,
+        "slideEta": 1926,
+        "recipe": 2130,
+        "speechEnd": 2475
+      },
+      "beats": [
+        {
+          "cue": "scalar",
+          "word": "both",
+          "wordFrame": 474,
+          "kind": "enter"
+        },
+        {
+          "cue": "vector",
+          "word": "softmax",
+          "wordFrame": 672,
+          "kind": "transform"
+        },
+        {
+          "cue": "inner",
+          "word": "inner",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "b",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixedTab",
+          "word": "Fixing",
+          "wordFrame": 1626,
+          "kind": "enter"
+        },
+        {
+          "cue": "slideEta",
+          "word": "sweeping",
+          "wordFrame": 1926,
+          "kind": "transform"
+        },
+        {
+          "cue": "recipe",
+          "word": "prove",
+          "wordFrame": 2130,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_15_bernoulli_if_else_pmf",
+      "kind": "body",
+      "title": "l04 15 bernoulli if else pmf",
+      "apparatus": "bernoulli-bars",
+      "frames": 2325,
+      "stableFrames": [
+        1440,
+        2220
+      ],
+      "cues": {
+        "bern": 186,
+        "phi": 516,
+        "focus": 762,
+        "compact": 1212,
+        "ifelse": 1752,
+        "y1": 1884,
+        "y0": 2106,
+        "speechEnd": 2325
+      },
+      "beats": [
+        {
+          "cue": "bern",
+          "word": "Bernoulli",
+          "wordFrame": 186,
+          "kind": "enter"
+        },
+        {
+          "cue": "phi",
+          "word": "phi",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compact",
+          "word": "p",
+          "wordFrame": 1212,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ifelse",
+          "word": "if-else",
+          "wordFrame": 1752,
+          "kind": "enter"
+        },
+        {
+          "cue": "y1",
+          "word": "y",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "y0",
+          "word": "y",
+          "wordFrame": 2106,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_16_bernoulli_exp_log_massage",
+      "kind": "body",
+      "title": "l04 16 bernoulli exp log massage",
+      "apparatus": "algebra-ladder",
+      "frames": 2539,
+      "stableFrames": [
+        1550,
+        2320
+      ],
+      "cues": {
+        "expLog": 720,
+        "focus": 1008,
+        "split": 1332,
+        "group": 1974,
+        "speechEnd": 2539
+      },
+      "beats": [
+        {
+          "cue": "expLog",
+          "word": "wrapping",
+          "wordFrame": 720,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "exp",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "split",
+          "wordFrame": 1332,
+          "kind": "reveal"
+        },
+        {
+          "cue": "group",
+          "word": "Collecting",
+          "wordFrame": 1974,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_17_bernoulli_pattern_match",
+      "kind": "body",
+      "title": "l04 17 bernoulli pattern match",
+      "apparatus": "pattern-match",
+      "frames": 2688,
+      "stableFrames": [
+        1520,
+        2520
+      ],
+      "cues": {
+        "align": 264,
+        "matchB": 948,
+        "focus": 1128,
+        "matchT": 1380,
+        "matchEta": 1716,
+        "matchA": 2328,
+        "speechEnd": 2688
+      },
+      "beats": [
+        {
+          "cue": "align",
+          "word": "b",
+          "wordFrame": 264,
+          "kind": "enter"
+        },
+        {
+          "cue": "matchB",
+          "word": "base",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Multiplying",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matchT",
+          "word": "sufficient",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matchEta",
+          "word": "natural",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matchA",
+          "word": "matches",
+          "wordFrame": 2328,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_18_sigmoid_emerges_from_bernoulli",
+      "kind": "body",
+      "title": "l04 18 sigmoid emerges from bernoulli",
+      "apparatus": "sigmoid-reveal",
+      "frames": 2477,
+      "stableFrames": [
+        1300,
+        2415
+      ],
+      "cues": {
+        "start": 384,
+        "expStep": 1086,
+        "focus": 1134,
+        "solve": 1692,
+        "curve": 1986,
+        "sigmoid": 2166,
+        "fingerprint": 2352,
+        "speechEnd": 2477
+      },
+      "beats": [
+        {
+          "cue": "start",
+          "word": "Bernoulli",
+          "wordFrame": 384,
+          "kind": "enter"
+        },
+        {
+          "cue": "expStep",
+          "word": "Exponentiate",
+          "wordFrame": 1086,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "both",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solve",
+          "word": "Out",
+          "wordFrame": 1692,
+          "kind": "reveal"
+        },
+        {
+          "cue": "curve",
+          "word": "Look",
+          "wordFrame": 1986,
+          "kind": "transform"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fingerprint",
+          "word": "Bernoulli",
+          "wordFrame": 2352,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_19_bernoulli_log_partition",
+      "kind": "body",
+      "title": "l04 19 bernoulli log partition",
+      "apparatus": "softplus-3d",
+      "frames": 2493,
+      "stableFrames": [
+        1180,
+        2430
+      ],
+      "cues": {
+        "rule": 282,
+        "subPhi": 858,
+        "focus": 1128,
+        "simplify": 1602,
+        "softplus": 2220,
+        "verified": 2364,
+        "speechEnd": 2493
+      },
+      "beats": [
+        {
+          "cue": "rule",
+          "word": "a",
+          "wordFrame": 282,
+          "kind": "enter"
+        },
+        {
+          "cue": "subPhi",
+          "word": "Substitute",
+          "wordFrame": 858,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "e",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simplify",
+          "word": "simplifies",
+          "wordFrame": 1602,
+          "kind": "reveal"
+        },
+        {
+          "cue": "softplus",
+          "word": "yielding",
+          "wordFrame": 2220,
+          "kind": "reveal"
+        },
+        {
+          "cue": "verified",
+          "word": "1",
+          "wordFrame": 2364,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_20_canonical_vs_natural_bridge",
+      "kind": "body",
+      "title": "l04 20 canonical vs natural bridge",
+      "apparatus": "translation-ribbon",
+      "frames": 2358,
+      "stableFrames": [
+        1480,
+        2280
+      ],
+      "cues": {
+        "pipeline": 126,
+        "canon": 540,
+        "focus": 1074,
+        "twoWay": 1320,
+        "pureA": 1842,
+        "gaussian": 2154,
+        "speechEnd": 2358
+      },
+      "beats": [
+        {
+          "cue": "pipeline",
+          "word": "pipeline",
+          "wordFrame": 126,
+          "kind": "enter"
+        },
+        {
+          "cue": "canon",
+          "word": "parameters",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "massaging",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twoWay",
+          "word": "link",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pureA",
+          "word": "a",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaussian",
+          "word": "exact",
+          "wordFrame": 2154,
+          "kind": "transform"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

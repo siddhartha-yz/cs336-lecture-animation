@@ -1,22 +1,24 @@
-name: "Review Fix（Gemini 审片返工单）"
-description: "记录 Gemini 多模态审片发现的具体时间码阻塞问题，派给 Codex CLI 定点修复"
-title: "[Fix] L01 - "
-labels: ["stage:changes-requested", "owner:codex", "type:episode"]
+name: "Review Fix（v6 One-Pass Gold 审片返工单）"
+description: "记录多模态像素/实耳/字幕审片发现的具体时间码阻塞问题，派发原生多 Agent / Swarm 定点修复"
+title: "[Fix] cs229-l01 - "
+labels: ["stage:changes-requested", "type:episode"]
 body:
   - type: input
     id: target_ref
     attributes:
-      label: "关联 PR / 版号与本地审片母片路径"
-      placeholder: "PR #17 / local/renders/l01/l01-40m-act1.mp4"
+      label: "关联 OPEN PR / 所属 worktree 与本地审片母片路径"
+      placeholder: "PR #210 / local/worktrees/feat__cs229-l02-40m-scaffold / local/renders/cs229-l02/cs229-l02-40m-full-bgm.mp4"
     validations:
       required: true
   - type: textarea
     id: blocking_items
     attributes:
-      label: "必须修复项（Blocking）"
-      description: "按「时间码/帧号 → 实际看到或听到的现象 → 期望修改」分列，区分画面 / 声音 / 事实"
+      label: "必须修复项（Blocking · 按精确时间码与帧号分列）"
+      description: "按「时间码/帧号 → 分类（画面/声音/字幕/事实）→ 实际看到或听到的现象 → 期望修改」分列"
       placeholder: |
-        1. [画面] 00:42 (#2520) 左侧公式与底部字幕发生重叠 → 调高公式容器底部边距至少 48px。
+        1. [画面] 05:12 (#18720) 右侧柱状图标签距右边界仅 12px → 依 L15 教训按真实渲染宽度收紧布局，留足 >=40px 边距。
+        2. [声音] 11:40 Act 3 cue_28 存在 1.5s [TTS-GLITCH-SILENCE] → 重录该镜并重跑 verify-boundaries --verify-stt 与实耳复听。
+        3. [字幕] 23:41 存在外挂中文字幕断档 → 用 subtitles.py build --backend vertex --workers 3 重译补全并核验 0 断档。
     validations:
       required: true
   - type: textarea
@@ -26,3 +28,12 @@ body:
       placeholder: "如有可顺手优化但不阻塞合入的小点写在这里"
     validations:
       required: false
+  - type: checkboxes
+    id: reverify
+    attributes:
+      label: "返工复核清单（关闭前确认）"
+      options:
+        - label: "全量确定性门禁（check_palette / check_guardrails --strict-gold / typecheck / check:frames / verify-boundaries --verify-stt）已复跑 0 errors"
+          required: true
+        - label: "已完成零 Swap 增量重渲、外挂字幕软封装、1080p PNG 对比复看与实耳复听，Drive 已原地 update 且 PR 保持 OPEN"
+          required: true

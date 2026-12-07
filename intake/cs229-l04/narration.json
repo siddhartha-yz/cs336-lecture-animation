@@ -1,0 +1,542 @@
+[
+  {
+    "id": "l04_01_lecture_roadmap",
+    "sub": "",
+    "tts": "Welcome back to Stanford CS229, Lecture 4. Over the past two lectures, we built least squares linear regression and logistic regression, seeing how Gaussian noise leads to ordinary least squares while a Bernoulli model underlies binary classification. Today, we will weave three connected threads together. First, we take a brief look at the classic perceptron learning algorithm, mostly for its historical significance and crisp geometric intuition. Second, the centerpiece of this lecture is the exponential family of probability distributions and generalized linear models, uniting our earlier models inside a single mathematical framework. Finally, we extend this machinery to multi-class classification through softmax regression and cross-entropy loss.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24010
+  },
+  {
+    "id": "l04_02_sigmoid_to_step",
+    "sub": "",
+    "tts": "Let us begin with the perceptron algorithm. Recall that logistic regression uses the smooth sigmoid function, g of z equals 1 over 1 plus e to the minus z, which squeezes the entire real line from minus infinity to plus infinity between 0 and 1 to represent a probability. At z equals 0, g of z equals 0.5, tending toward 0 as z goes to minus infinity and toward 1 as z goes to plus infinity. The perceptron modifies logistic regression to force exact 0 or 1 outputs using a hard threshold step function, where g of z equals 1 if z is at least 0, and 0 if z is negative.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24020
+  },
+  {
+    "id": "l04_03_perceptron_update_rule",
+    "sub": "",
+    "tts": "You can view that step function as the hard version of the sigmoid. Applying it to our linear score gives the perceptron hypothesis h theta of x equals g of theta transpose x, which outputs 1 whenever theta transpose x is at least 0 and 0 whenever it is negative. Compare that with logistic regression, where h theta of x equals 1 over 1 plus e to the minus theta transpose x. Remarkably, the perceptron updates theta j to theta j plus alpha times y i minus h theta of x i, times x i j. On the surface it looks identical to linear and logistic regression, though h theta of x means something completely different.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24030
+  },
+  {
+    "id": "l04_04_three_error_cases",
+    "sub": "",
+    "tts": "To see what the perceptron does at every step, inspect the scalar difference inside the parentheses, y i minus h theta of x i. Because the ground truth y i is 0 or 1, and our hard prediction h theta of x i is also strictly 0 or 1, this difference takes only three values. If the algorithm already classified the example right, the difference is 0 and theta stays fixed. If the true label y i is 1 yet the model predicted 0, the difference is plus 1, so we add alpha times x i to theta. If y i is 0 yet it predicted 1, we subtract alpha times x i.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 24040
+  },
+  {
+    "id": "l04_05_hyperplane_and_normal",
+    "sub": "",
+    "tts": "Now move that algebra into geometry, where the perceptron springs to life. Picture an input space containing two classes, boxes for class 1 and circles for class 0. At any moment, our learned parameter vector theta defines a linear decision boundary, the line or hyperplane where theta transpose x equals 0. Every point on one side satisfies theta transpose x greater than 0, predicted as class 1, while every point on the opposite side satisfies theta transpose x less than 0, predicted as class 0. Because every vector along the boundary has zero inner product with theta, theta itself stands strictly perpendicular, or normal, to the boundary, pointing straight into the positive half-space.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24050
+  },
+  {
+    "id": "l04_06_vector_addition_rotation",
+    "sub": "",
+    "tts": "Suppose the perceptron learns online, one example at a time, and a new box x arrives with true label 1, falling below the current boundary and getting misclassified as 0. Since y i minus h theta of x i equals plus 1, the algorithm performs vector addition, adding a small step alpha times x to the old normal vector theta to obtain theta prime. Geometrically, adding a component of x pulls theta closer toward x, shrinking the angle between them so their dot product swings from negative to positive. Because the separating hyperplane stays normal to theta prime, the boundary pivots right across x, sweeping the misclassified box cleanly into the positive class.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24060
+  },
+  {
+    "id": "l04_07_perceptron_nonseparable_question",
+    "sub": "",
+    "tts": "The dot-product intuition here is remarkably direct. Whenever y equals 1, we want theta aligned with x so their angle stays under 90 degrees and their dot product is positive. Whenever y equals 0, we want them pointing away so their dot product is negative. Adding or subtracting alpha times x is the simplest way to nudge one vector toward or away from another, and on linearly separable data the boundary settles down cleanly. Now pause and think for a moment. If boxes and circles sit on alternating diagonals like XOR, where no single straight line can separate them, will this online perceptron rule stop updating on its own?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 24070
+  },
+  {
+    "id": "l04_08_minsky_xor_and_annealing",
+    "sub": "",
+    "tts": "The answer is no, it will never converge on its own. Back in the 1950s and 1960s, researchers famously argued that the perceptron was a rough model for how individual neurons in the brain work. Then Marvin Minsky published a landmark paper showing its sharp limitation. For an alternating pattern like XOR, no separating straight line exists at all, so no matter how long you train, the perceptron can never classify every example right and will oscillate forever. As noted in lecture, when data are not linearly separable, stopping is purely a design choice, and a common tactic is to anneal, or steadily decrease, the learning rate alpha at every step until theta barely moves.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24080
+  },
+  {
+    "id": "l04_09_why_not_in_practice",
+    "sub": "",
+    "tts": "That directly addresses a question raised in class about why the perceptron is rarely used in modern practice. Beyond the linear-separability barrier, although the perceptron gives a crisp geometric feel for a rotating hyperplane and looks cosmetically identical to logistic and linear regression, it is a fundamentally different kind of algorithm. In particular, it is difficult to give its hard zero-or-one outputs a meaningful probabilistic interpretation, or to derive the perceptron as maximum likelihood estimation. Logistic regression acts as the smooth, probabilistic counterpart of the perceptron. Still, we study it for its historical roots, its homework insights, and its value as a clean starting point when we analyze learning theory later.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24090
+  },
+  {
+    "id": "l04_10_mystery_of_shared_updates",
+    "sub": "",
+    "tts": "Before moving on from the perceptron, linger on the remarkable pattern sitting right in front of us. Linear regression, logistic regression, and the perceptron all share the exact same update skeleton, theta j plus alpha times y i minus h theta of x i, times x i j. Earlier, we traced linear regression back to Gaussian noise and logistic regression to Bernoulli labels, yet we pulled the sigmoid function almost out of thin air just because it squashes real numbers between zero and one. Two completely different distributions yielded the same tidy gradient form, while the sigmoid's true origin stayed hidden. To uncover the unified theory behind all of this, let us enter the exponential family.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24100
+  },
+  {
+    "id": "l04_11_exp_family_master_form",
+    "sub": "",
+    "tts": "An exponential family is not a single distribution, but a broad, mathematically elegant class of probability distributions, following the classic presentation of Michael Jordan and McCullagh and Nelder. We say a class belongs to the exponential family if its probability density function for continuous data, or probability mass function for discrete data, can be written as p of y parameterized by eta equals b of y times the exponential of eta transpose T of y minus a of eta. Notice we deliberately write the data variable as y rather than x. That is because shortly, in generalized linear models, exponential families will model the supervised output y, while input features x join the stage afterward.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24110
+  },
+  {
+    "id": "l04_12_four_building_blocks",
+    "sub": "",
+    "tts": "At first sight that formula looks intimidating, so let us break it into four distinct building blocks. First, eta is the natural parameter, which selects a specific distribution within the family. Second, T of y is the sufficient statistic, a term from classical statistics, though you need zero extra background because for every example today, and nearly everywhere in this class, T of y is simply y itself. Crucially, T of y must depend purely on y, never on eta. Third, b of y is the base measure, also depending solely on y with no eta. Fourth, a of eta is the log partition function, depending strictly on eta and constants, with zero y inside.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24120
+  },
+  {
+    "id": "l04_13_log_partition_normalizer",
+    "sub": "",
+    "tts": "To see why a of eta is called the log partition function, pull minus a of eta out of the exponent and move it to the denominator. Our master form becomes b of y times the exponential of eta transpose T of y, divided by the exponential of positive a of eta. For this to define a valid probability distribution, integrating or summing over all y must equal 1. Consequently, the denominator e to the a of eta serves as the normalizing constant scaling the curve so total probability equals 1. In statistics and physics, that normalizing constant is the partition function, and taking its natural logarithm yields a of eta.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24130
+  },
+  {
+    "id": "l04_14_shape_matching_and_families",
+    "sub": "",
+    "tts": "Let us also verify the dimensions and see how one template generates whole families, answering a key classroom question. In most basic examples, both y and eta are scalars, though in settings like softmax or an unknown-variance Gaussian, eta becomes a vector. Whenever eta is a vector, T of y must match its exact dimension so the inner product eta transpose T of y remains a scalar, while b of y and a of eta are always scalars. Fixing a specific trio of functions T, a, and b defines one complete family, and sweeping eta moves across every member inside it. To prove a distribution belongs here, you write its usual density, massage the algebra, and pattern match.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24140
+  },
+  {
+    "id": "l04_15_bernoulli_if_else_pmf",
+    "sub": "",
+    "tts": "Let us test that recipe on our first classic example, the Bernoulli distribution for binary outcomes where y is 0 or 1. Its familiar parameter phi is the probability of the event occurring, so p of y equals 1 is phi and p of y equals 0 is 1 minus phi. We pack both branches into one compact probability mass function, p of y parameterized by phi equals phi to the y times 1 minus phi to the 1 minus y. In lecture, we call this trick a programmatic if-else in mathematics. When y is 1, the second factor becomes 1 leaving phi, and when y is 0, the first becomes 1 leaving 1 minus phi.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24150
+  },
+  {
+    "id": "l04_16_bernoulli_exp_log_massage",
+    "sub": "",
+    "tts": "Our goal is to massage phi to the y times 1 minus phi to the 1 minus y into the exponential family template. Whenever a distribution appears as a product of powers, the go-to maneuver is wrapping the whole expression inside an exponential and a natural logarithm. Since exp and log cancel identically, the value stays unchanged, while products inside the log split into sums and exponents drop out front. That gives the exponential of y log phi plus 1 minus y times log of 1 minus phi. Collecting the terms multiplying y yields the exponential of log of phi over 1 minus phi, times y, plus log of 1 minus phi.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24160
+  },
+  {
+    "id": "l04_17_bernoulli_pattern_match",
+    "sub": "",
+    "tts": "Stack our rewritten Bernoulli formula above the exponential family template, b of y times the exponential of eta transpose T of y minus a of eta, and pattern match every slot. No extra function of y sits outside the exponential, so the base measure b of y is simply 1. Multiplying the parameter inside the exponent is y itself, verifying that the sufficient statistic T of y equals y. That coefficient multiplying y is our natural parameter, eta equals log of phi over 1 minus phi, the classic log-odds ratio. Finally, the trailing plus log of 1 minus phi matches minus a of eta, giving a of eta equals minus log of 1 minus phi.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24170
+  },
+  {
+    "id": "l04_18_sigmoid_emerges_from_bernoulli",
+    "sub": "",
+    "tts": "Watch what happens on the very next line of algebra. Pattern matching handed us the forward map from the familiar Bernoulli probability phi to the natural parameter eta, namely eta equals log of phi over 1 minus phi. Now invert that equation to solve for phi in terms of eta. Exponentiate both sides to get e to the eta equals phi over 1 minus phi, multiply across by 1 minus phi, gather the phi terms, and divide. Out pops phi equals 1 over 1 plus e to the minus eta. Look at that graceful S-shaped curve. It is the exact sigmoid from logistic regression, emerging straight out of Bernoulli by no accident.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24180
+  },
+  {
+    "id": "l04_19_bernoulli_log_partition",
+    "sub": "",
+    "tts": "One strict rule remains to finish the Bernoulli proof. The log partition function a of eta must depend purely on eta, with zero leftover phi. Pattern matching gave a of eta equals minus log of 1 minus phi. Substitute our inverted formula, phi equals 1 over 1 plus e to the minus eta, directly into that expression. Inside the logarithm, 1 minus 1 over 1 plus e to the minus eta simplifies to e to the minus eta over 1 plus e to the minus eta, or 1 over 1 plus e to the eta. Taking the negative logarithm cancels the reciprocal, yielding a of eta equals log of 1 plus e to the eta.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 24190
+  },
+  {
+    "id": "l04_20_canonical_vs_natural_bridge",
+    "sub": "",
+    "tts": "Pause to appreciate the reusable pipeline we just walked through, because it applies across every member of the exponential family. We always begin with the everyday parameters we know well, such as phi for Bernoulli or mu for Gaussian, which in lecture we call the canonical parameters. Next, we perform algebraic massaging to isolate the linear coupling with T of y and read off the link connecting the canonical parameter to the natural parameter eta. Then we invert that map from eta back to the canonical parameter and substitute it so a of eta depends solely on eta. With that blueprint firmly in hand, let us run the exact same check on our second cornerstone, the Gaussian.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24200
+  },
+  {
+    "id": "l04_21_gaussian_fixed_variance_setup",
+    "sub": "",
+    "tts": "A general Gaussian distribution has two parameters, its mean mu and its variance sigma squared. Remember from our previous lecture on linear regression, however, that when we derived ordinary least squares from Gaussian noise via maximum likelihood, sigma squared canceled out and had zero effect on our optimal weights theta or hypothesis h theta of x. Because we may choose any constant positive variance without changing the resulting linear regression model, we simplify our derivation by fixing sigma squared equal to 1. Starting from the familiar canonical parameter mu, this unit-variance Gaussian probability density is 1 over root 2 pi, times the exponential of minus one half times y minus mu squared.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24210
+  },
+  {
+    "id": "l04_22_gaussian_square_expansion",
+    "sub": "",
+    "tts": "Now massage this fixed-variance Gaussian density into the exponential family template. Since an outer exponential is already present, no exp-log trick is needed, just clean elementary algebra. Expand the square inside the exponent so minus one half times y minus mu squared becomes minus one half y squared, plus mu times y, minus one half mu squared. Next, use the basic rule that the exponential of a sum equals the product of exponentials to factor the pure y squared piece out beside 1 over root 2 pi. The Gaussian density splits cleanly into 1 over root 2 pi times e to the minus y squared over 2, times the exponential of mu y minus one half mu squared.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24220
+  },
+  {
+    "id": "l04_23_gaussian_pattern_match",
+    "sub": "",
+    "tts": "Align that factored Gaussian density with b of y times the exponential of eta transpose T of y minus a of eta, and every slot snaps into place. The leading factor 1 over root 2 pi times e to the minus y squared over 2 depends purely on y and constants, with zero eta, making it our base measure b of y. Inside the exponential, the sufficient statistic T of y is again just y. Multiplying y is mu, revealing that for a fixed-variance Gaussian, the natural parameter eta equals mu directly, an identity map needing no inversion. Finally, subtracting one half mu squared gives the quadratic log partition function a of eta equals one half eta squared.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24230
+  },
+  {
+    "id": "l04_24_bernoulli_gaussian_comparison",
+    "sub": "",
+    "tts": "Set our Bernoulli and fixed-variance Gaussian proofs side by side in one comparison table, and their shared architecture jumps off the page. Both wear the same master template with T of y equals y, differing only in b of y, the natural parameter map, and a of eta. Right here in lecture, a student asked what happens when the Gaussian variance sigma squared is unknown rather than fixed. It still belongs to the exponential family, except eta becomes a two-dimensional vector eta 1 and eta 2 mapping from both mu and sigma, or in the lecture notes' broader form, one introduces a dispersion parameter tau with c of tau equals sigma squared.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 24240
+  },
+  {
+    "id": "l04_25_exp_family_zoo_prism",
+    "sub": "",
+    "tts": "Zoom out from Bernoulli and Gaussian, and the exponential family acts like an optical prism organizing classical probability theory. Continuous real data use the Gaussian, binary zero-one outcomes use the Bernoulli, and non-negative integer counts such as hourly visitors use the Poisson distribution. Continuous positive real numbers, like an object's volume or the waiting time until a future event, use the Gamma or the exponential distribution. Watch out for one subtle naming trap flagged in class. The exponential distribution happens to be one member of the exponential family, yet the two are not the same thing. Completing the prism are Beta and Dirichlet for distributions over probabilities in Bayesian statistics, alongside the multinomial for multi-class outcomes.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24250
+  },
+  {
+    "id": "l04_26_mle_concavity_nll_convexity",
+    "sub": "",
+    "tts": "We went to all this work to cast familiar distributions into one exponential family template because it hands us extraordinary mathematical guarantees for free. The first property strikes straight at optimization. Whenever an exponential family is parameterized by its natural parameter eta, maximum likelihood estimation with respect to eta is guaranteed to be a concave optimization problem. Equivalently, flipping the sign of the log-likelihood defines the cost function called the negative log-likelihood, or NLL. Rather than maximizing log-likelihood, we minimize the negative log-likelihood, and that NLL objective is guaranteed to be convex in eta. Whichever exponential family member you choose, your optimizer never gets trapped in spurious local minima.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24260
+  },
+  {
+    "id": "l04_27_log_partition_moments_question",
+    "sub": "",
+    "tts": "Global convexity is already a tremendous gift, yet the exponential family conceals a second, equally magical shortcut inside the log partition function a of eta. In an ordinary probability course, finding a distribution's mean, the expected value of y, or its variance usually requires setting up and evaluating a messy infinite integral or sum over every possible value of y. Inside an exponential family, however, the entire normalization structure lives compressed inside a of eta. Pause and guess for a second. Can we skip integration altogether and read off both the exact mean and the exact variance directly from a of eta using a much easier calculus operation?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 24270
+  },
+  {
+    "id": "l04_28_derivatives_of_log_partition",
+    "sub": "",
+    "tts": "Yes, you simply differentiate instead of integrating, a far easier operation. The first derivative of a of eta with respect to eta equals the exact mean, E of y given eta. The second derivative equals the exact variance of y given eta, two classic identities you prove with hints on Problem Set 1. Verify both right now. For the unit-variance Gaussian, a of eta is one half eta squared, so one derivative gives eta, which is mu, and a second derivative gives 1, our fixed variance. For Bernoulli, a of eta is log of 1 plus e to the eta, whose first derivative is phi and second derivative is phi times 1 minus phi.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24280
+  },
+  {
+    "id": "l04_29_hessian_and_convexity_proof",
+    "sub": "",
+    "tts": "A sharp classroom question immediately pushes this calculus shortcut into higher dimensions, asking what happens when eta is a vector instead of a scalar, as in a multivariate Gaussian or multinomial distribution. The exact same rule scales cleanly. The first derivative becomes the gradient vector nabla eta of a of eta, equaling the expected value of the sufficient statistic T of y. The second derivative becomes the Hessian matrix of a of eta, equaling the covariance matrix of T of y. Since every covariance matrix is positive semi-definite, the Hessian is positive semi-definite everywhere, proving from first principles why a of eta and the negative log-likelihood are convex.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24290
+  },
+  {
+    "id": "l04_30_from_y_alone_to_inputs_x",
+    "sub": "",
+    "tts": "Take a quick glance across the blackboard and notice which familiar symbol has stayed completely off stage so far. Throughout our entire exploration of exponential families, we talked exclusively about the output random variable y and the natural parameter eta, never once writing down an input feature vector x. Everything transforms the instant we extend exponential families to include covariates, or input features x, by wiring a linear model straight into the natural parameter eta. Pairing whichever exponential family fits your output y with a linear model in x produces a remarkably versatile family of supervised learning algorithms known as Generalized Linear Models, or GLMs.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24300
+  },
+  {
+    "id": "l04_31_glm_store_visitors_motivation",
+    "sub": "",
+    "tts": "Picture the concrete scenario that opens Chapter 3 of the lecture notes. Suppose you want to predict y, the number of customers arriving at your store or page views hitting your website in any given hour, from features x like store promotions, recent advertising, weather, and day of the week. Because visitor counts are non-negative integers, you immediately recognize the Poisson distribution as the right probabilistic model for y. Yet knowing y is Poisson does not automatically hand you a hypothesis function h theta of x or a training rule for its weights. We need a principled, universal recipe that turns any exponential family distribution directly into a supervised learning algorithm.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24310
+  },
+  {
+    "id": "l04_32_three_glm_assumptions",
+    "sub": "",
+    "tts": "Generalized Linear Models provide that recipe through just three assumptions and design choices. First, given input x and parameters theta, the conditional distribution of y given x belongs to an exponential family with natural parameter eta. Second, at test time, given a new x, we predict the expected value of T of y given x. Since T of y equals y in nearly all examples, our hypothesis outputs h theta of x equals E of y given x and theta, matching linear and logistic regression because for binary y, 0 times p of 0 plus 1 times p of 1 is the mean. Third, as a design choice, we link eta linearly via eta equals theta transpose x.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24320
+  },
+  {
+    "id": "l04_33_three_parameter_spaces",
+    "sub": "",
+    "tts": "Seeing GLMs for the first time can feel confusing because the word parameter gets reused across three distinct layers. Let us separate those three spaces cleanly, just as sketched on the board. On the far left sit the model parameters theta in R n, where n depends solely on the dimension of your input features x. Crucially, theta is the only variable we optimize with gradient descent. Passing x through theta transpose x outputs the middle layer, the natural parameter eta, which is a function output rather than a directly learned variable. On the far right sit the canonical parameters, phi for Bernoulli, mu and sigma squared for Gaussian, and lambda for Poisson.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24330
+  },
+  {
+    "id": "l04_34_response_and_link_functions",
+    "sub": "",
+    "tts": "Let us attach official names to the two-way bridge linking the natural parameter eta in the middle to the distribution's mean mu on the right. The forward map g of eta equals E of T of y parameterized by eta is called the canonical response function. Thanks to our exponential family derivative theorem, g of eta is identically the gradient of the log partition function, nabla eta of a of eta. Going backward from mu to recover eta, the inverse map g inverse is called the canonical link function. One footnote from the lecture notes cautions that many statistics texts swap g and g inverse, whereas CS229 keeps g as the response function.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24340
+  },
+  {
+    "id": "l04_35_deriving_ols_from_glm",
+    "sub": "",
+    "tts": "Now fire up the GLM engine and watch ordinary least squares linear regression drop out in four clean equalities. Here the response variable y is a continuous real number, so by Assumption 1 we pick the Gaussian family with mean mu and fixed variance sigma squared to model y given x. By Assumption 2, our hypothesis h theta of x equals the conditional expectation E of y given x and theta. Since y given x is Gaussian with mean mu, that expectation is simply mu. From our earlier Gaussian exponential family proof, mu equals eta. Finally, Assumption 3 sets eta equal to theta transpose x, giving h theta of x equals theta transpose x, an identity response.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24350
+  },
+  {
+    "id": "l04_36_deriving_logistic_from_glm",
+    "sub": "",
+    "tts": "Keep the entire GLM engine untouched and swap only the distribution slot from Gaussian to Bernoulli for binary classification where y is 0 or 1. Run the exact same four equalities. By Assumption 2, h theta of x equals E of y given x and theta, which for Bernoulli is its probability phi. From our Bernoulli exponential family proof, inverting eta equals log of phi over 1 minus phi gave phi equals 1 over 1 plus e to the minus eta. Substituting Assumption 3, eta equals theta transpose x, delivers h theta of x equals 1 over 1 plus e to the minus theta transpose x. The sigmoid pops out naturally as the Bernoulli canonical response.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24360
+  },
+  {
+    "id": "l04_37_glm_training_universal_rule",
+    "sub": "",
+    "tts": "An equally striking payoff appears at training time. To train any GLM, we run maximum likelihood estimation, reparameterizing eta as theta transpose x and performing gradient ascent on the log probability of y i given x i with respect to theta. At first, you might expect to slog through fresh calculus every time you pick a new exponential family. Instead, we receive a remarkable incidental benefit. Regardless of which distribution you choose, Gaussian, Bernoulli, or Poisson, stochastic gradient ascent collapses to the exact same rule, theta j updated to theta j plus alpha times y i minus h theta of x i, times x i j. Just swap in h theta of x and start learning.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24370
+  },
+  {
+    "id": "l04_38_batch_gd_and_newton_qa",
+    "sub": "",
+    "tts": "Two practical classroom questions tie this theory straight to real engineering. The first asked about batch optimization and which optimizer practitioners actually run on GLMs. For batch gradient ascent, you simply sum that update across every training example. In practice, Newton's method is the most common optimizer for GLMs, provided the feature count stays below a few thousand, where second-order curvature makes convergence blazingly fast. The second question asked whether GLMs belong to classification or regression. That depends entirely on your task. Predicting house prices picks a Gaussian, binary labels pick a Bernoulli, and website visitor counts pick a Poisson. Your data type selects the distribution, and the GLM supplies the algorithm.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24380
+  },
+  {
+    "id": "l04_39_visualizing_glm_regression_3d",
+    "sub": "",
+    "tts": "To anchor these GLM assumptions vividly in intuition, visualize the generative story in three dimensions, starting with regression. Picture a one-dimensional input x along the horizontal axis, noting x can be multi-dimensional in general. Some true theta defines a linear slope theta transpose x, which sets eta, and for a Gaussian GLM, eta equals the mean mu. Above every location x along that line, imagine a unit-variance Gaussian bell curve standing vertically, centered right at mu equals theta transpose x. Our assumption says each observed label y was sampled from the bell curve at its x. Maximum likelihood works backward from those scattered points to recover the theta most likely to generate them.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24390
+  },
+  {
+    "id": "l04_40_visualizing_glm_classification_3d",
+    "sub": "",
+    "tts": "Now play that same generative movie for binary classification. Along the horizontal feature axis x, our linear model again produces eta equals theta transpose x. This time, instead of treating eta directly as a Gaussian mean, we push every eta through the sigmoid 1 over 1 plus e to the minus eta to obtain phi. Where eta crosses 0, the sigmoid sits at height 0.5, climbing smoothly toward 1 on the right and falling toward 0 on the left. Every location x therefore holds a local Bernoulli coin whose probability of landing 1 equals that sigmoid height, and our 0 and 1 labels are sampled from those coins. Logistic regression works backward to recover theta.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24400
+  },
+  {
+    "id": "l04_41_multiclass_problem_setup",
+    "sub": "",
+    "tts": "Now let us enter the final major theme of today's lecture, multi-class classification and softmax regression. Practical tasks often involve more than two categories. Rather than sorting emails merely into spam or not-spam, we might classify them into three groups, spam, personal mail, and work-related mail. Or picture our blackboard setup in a two-dimensional feature plane x 1 and x 2, populated by three shape clusters, circles, squares, and triangles. Given labeled training points, we want to learn a model that takes any new point in input space and predicts which of the k classes it belongs to. Three classes are easy to visualize, while the exact same framework scales to thousands.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24410
+  },
+  {
+    "id": "l04_42_one_hot_and_multinomial",
+    "sub": "",
+    "tts": "For a discrete response y taking any one of k mutually exclusive values from 1 through k, we use two complementary representations. On the label side, we encode each class as a k-dimensional one-hot vector of zeros and ones. Each entry corresponds to one class, triangle, circle, or square, filled with zeros except for a single 1 in the true class slot. On the probability side, a distribution over k discrete outcomes is a multinomial distribution, specified by k nonnegative probabilities phi 1 through phi k summing to 1. Our task is to design a parameterized model mapping an input x in R n to a valid probability vector obeying this constraint.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24420
+  },
+  {
+    "id": "l04_43_per_class_parameters_matrix",
+    "sub": "",
+    "tts": "Let us see how to parameterize a multi-class classifier cleanly across all k categories. In binary logistic regression, one parameter vector theta in R n sufficed to separate yes from no. Softmax regression generalizes logistic regression by assigning each class its own parameter vector theta c in R n. In our three-shape example, we keep one vector for triangles, one for circles, and one for squares, giving k vectors in general. Optionally, we stack those k columns side by side into an n by k parameter matrix. Whenever a new input x arrives, taking its dot product with each vector produces k linear scores, theta 1 transpose x through theta k transpose x.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24430
+  },
+  {
+    "id": "l04_44_class_halfplanes_voronoi",
+    "sub": "",
+    "tts": "Look at the crisp geometry these three parameter vectors carve across the x 1, x 2 plane. The triangle vector defines a line where theta triangle transpose x equals 0, giving positive scores on the triangle side and negative scores across the line. Likewise, the square vector draws its own line theta square transpose x equals 0, positive across the squares, while the circle vector draws a third boundary positive across the circles. For any test point x in the plane, whichever class achieves the highest dot product theta c transpose x wins the prediction. The pairwise lines where competing scores tie partition the entire plane into k glowing linear decision regions, like a Voronoi diagram.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24440
+  },
+  {
+    "id": "l04_45_two_issues_with_raw_logits",
+    "sub": "",
+    "tts": "Drop a test point x into the plane, say inside the square region, and compute its three linear scores t 1, t 2, and t 3, equal to theta c transpose x for each class. Here the square score theta square transpose x comes out positive, while triangle is negative and circle sits near zero. This raw real vector t is called the logits, and its space is called logit space. We might wish these scores served directly as class probabilities phi 1 through phi k, yet two clear obstacles intervene. First, dot products span minus infinity to plus infinity rather than 0 to 1. Second, their entries need not sum to 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24450
+  },
+  {
+    "id": "l04_46_exp_and_normalize_softmax",
+    "sub": "",
+    "tts": "The softmax function clears both obstacles in two crisp steps. First, we exponentiate every logit, replacing theta c transpose x with the exponential of theta c transpose x, making even negative scores strictly positive while widening the top score's lead. Second, we normalize by dividing each exponentiated score by the sum of all k exponentiated scores across triangle, square, and circle. Every resulting entry phi i now lies strictly between 0 and 1, and all k heights sum to 1. Notice a key shift from earlier models. Rather than outputting a single scalar, our hypothesis outputs a complete probability distribution p hat of y given x across all k classes on the probability simplex.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24460
+  },
+  {
+    "id": "l04_47_multinomial_as_exp_family",
+    "sub": "",
+    "tts": "That logits pipeline is the direct whiteboard path, while the classic CS229 notes also derive softmax as a GLM using the multinomial exponential family. Because k probabilities sum to 1, phi k equals 1 minus the sum of phi 1 through phi k minus 1. Define a k minus 1 dimensional indicator statistic T of y with entry i equal to 1 when y equals i and 0 otherwise, plus base measure b of y equals 1. Pattern matching gives natural parameters eta i equals log of phi i over phi k, with convention eta k equals 0, and log partition a of eta equals log of 1 plus the sum of e to the eta j.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24470
+  },
+  {
+    "id": "l04_48_softmax_overparam_question",
+    "sub": "",
+    "tts": "Hold those two derivations side by side and spot an intriguing mismatch in parameter count. Our symmetric whiteboard and Section 2.3 formulation introduces k full parameter vectors, theta 1 through theta k. By contrast, the multinomial GLM derivation needs only k minus 1 independent vectors, pinning the last vector theta k identically to zero. Look closely at the softmax fraction, with the exponential of theta i transpose x in the numerator and the sum of exponentials of theta j transpose x in the denominator. If we shift every single one of those k parameter vectors theta 1 through theta k by subtracting the exact same arbitrary vector c, will the predicted class probabilities change at all?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 24480
+  },
+  {
+    "id": "l04_49_shift_invariance_and_theta_k_zero",
+    "sub": "",
+    "tts": "They do not change at all. Replace every theta i with theta i minus c, and by exponent laws, every term in both numerator and denominator pulls out the identical positive factor e to the minus c transpose x. That common factor cancels top and bottom, leaving every probability phi i invariant. Shift invariance shows the symmetric k-vector model merely carries one redundant vector of freedom. Setting c equal to theta k zeros out the k-th vector with zero loss of expressiveness, recovering the k minus 1 GLM form. Setting k equals 2 with theta 2 zero reduces softmax directly to 1 over 1 plus e to the minus theta 1 transpose x, logistic regression.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24490
+  },
+  {
+    "id": "l04_50_dual_views_converge",
+    "sub": "",
+    "tts": "Both lines of reasoning have now converged onto one exact mathematical identity. As emphasized in lecture, whether you travel the formal GLM route through the multinomial exponential family with k minus 1 natural parameters, which can get a bit messy on a whiteboard, or you walk the direct non-GLM pipeline from per-class half-planes through logit space, exponentiation, and normalization onto the probability simplex, you arrive at the exact same equations and predictions. Better still, the direct pipeline hands us a super clean information-theoretic view of training. With the softmax hypothesis built, our final task is to score how well the predicted distribution matches the true label and derive the exact gradient for learning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24500
+  },
+  {
+    "id": "l04_51_true_vs_predicted_distribution",
+    "sub": "",
+    "tts": "Place two discrete probability distributions side by side over circle, triangle, and square, and view them simultaneously as two points on the probability simplex. The first is our predicted distribution p hat of y given x, spreading nonnegative probabilities across the three bars so their heights sum to 1. The second is the ground-truth distribution p of y. Suppose this training point is a triangle. Its one-hot label vector acts directly as a sharp probability distribution placing mass 1 over triangle and mass 0 on every other class. Our training goal is completely intuitive. We adjust theta to reshape p hat until it matches the true target distribution p.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24510
+  },
+  {
+    "id": "l04_52_cross_entropy_definition",
+    "sub": "",
+    "tts": "Technically, the standard objective for pulling a predicted distribution p hat toward a target p is to minimize the cross-entropy between p and p hat. Its formula is crisp and transparent. Sum over every class c in circle, triangle, and square the product p of c times the logarithm of p hat of c, and place a minus sign out front. Since every predicted probability p hat of c lies between 0 and 1, its logarithm is negative or zero, so the leading minus sign guarantees cross-entropy is always nonnegative. As p hat approaches p, the loss drops smoothly toward zero, while assigning tiny probability to the true class sends the penalty soaring.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24520
+  },
+  {
+    "id": "l04_53_one_hot_collapse_to_nll",
+    "sub": "",
+    "tts": "Now plug our one-hot ground-truth distribution p of y into that cross-entropy sum and watch it collapse immediately. Since p of c equals 1 solely for the true class, say triangle, and 0 for every other class, all k minus 1 wrong terms vanish. The entire sum boils down to one surviving term, minus log p hat of the true class y. Expanding p hat with softmax gives minus log of the exponential of theta y transpose x, divided by the sum over all j of the exponential of theta j transpose x. Comparing with Equation 2.12 in the notes, collapsed cross-entropy is literally the single-example negative log-likelihood, proving cross-entropy and maximum likelihood are identical.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24530
+  },
+  {
+    "id": "l04_54_dataset_nll_objective",
+    "sub": "",
+    "tts": "Following Equations 2.13 through 2.15 of the lecture notes, we can modularize that single-example expression as the cross-entropy loss mapping a logit vector t in R k and a true class label y to a nonnegative real number. Summing this loss across all m training examples gives the full training objective L of theta, the negative log-likelihood of the entire dataset. One terminology footnote from the notes is helpful here. Some authors call the function acting on probabilities phi cross-entropy loss and call this logits-taking form softmax-cross-entropy loss. Crucially, inheriting the exponential family's guarantee, this global objective L of theta is convex in all parameters theta, completely free of spurious local minima.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24540
+  },
+  {
+    "id": "l04_55_clean_logit_gradient",
+    "sub": "",
+    "tts": "Although cross-entropy nests a logarithm around a ratio of sums of exponentials, differentiating it with respect to the logits gives an astonishingly tidy answer. Differentiating the single-example loss with respect to the i-th logit t i, the numerator t y gives minus the indicator that y equals i, while the log-sum-exp denominator differentiates straight into the softmax probability phi i. Combining them yields Equation 2.16, partial loss over partial t i equals phi i minus the indicator that y equals i. In compact vectorized form, which returns for neural networks in Chapter 7, the gradient with respect to the full logit vector t is simply phi minus e y, where e y is the y-th basis vector.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24550
+  },
+  {
+    "id": "l04_56_chain_rule_theta_gradient",
+    "sub": "",
+    "tts": "Armed with that clean logit gradient, one step of the chain rule delivers the gradient for every class parameter vector theta i. Since each logit is the linear inner product t i equals theta i transpose x, the partial derivative of t i with respect to theta i is simply the input vector x itself. Multiplying those two derivatives yields Equation 2.18 for one example, the gradient with respect to theta i equals phi i minus the indicator that y equals i, multiplied by x. Summing over all m training examples gives Equation 2.19, the exact batch gradient with respect to theta i, ready for batch or stochastic gradient descent to minimize L of theta.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24560
+  },
+  {
+    "id": "l04_57_softmax_gd_in_action",
+    "sub": "",
+    "tts": "Watch this gradient descent rule act simultaneously in feature space and on the probability simplex. Suppose a triangle example enters while our model still assigns noticeable probability to squares and circles. For the true triangle class, phi triangle minus 1 is negative, so a gradient descent step adds a positive multiple of x to theta triangle, rotating its half-plane toward that point. For squares and circles, phi c minus 0 is positive, so gradient descent subtracts a multiple of x from theta square and theta circle, pushing their boundaries away. On the left, the glowing decision regions pivot around each cluster. On the right, the predicted dot glides to the triangle vertex as loss drops.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 24570
+  },
+  {
+    "id": "l04_58_universal_update_echo",
+    "sub": "",
+    "tts": "Pause and stack all four update laws from this lecture one beneath another, the perceptron, Gaussian least squares, Bernoulli logistic regression, and multinomial softmax regression. Pull the minus sign from gradient descent inside the parentheses of softmax, flipping phi i minus the indicator into the indicator minus phi i. Instantly, every single one of those four rules rings with the same mathematical echo. Each parameter vector moves in proportion to the true target minus the model's prediction, multiplied by x. That striking resemblance, which looked like a cosmetic coincidence at the start of class, is now revealed as deep structural unity flowing directly from exponential families and generalized linear models.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24580
+  },
+  {
+    "id": "l04_59_unified_glm_atlas",
+    "sub": "",
+    "tts": "Take one final panoramic look at the complete Generalized Linear Model architecture we built today. Faced with almost any supervised learning task, you begin by inspecting the nature of your output variable y. Continuous real values choose the Gaussian and give ordinary least squares. Binary zero-one labels choose the Bernoulli and give logistic regression. Non-negative counts choose the Poisson for visitor modeling. And k-way discrete categories choose the multinomial and give softmax regression. Across every branch, you link features linearly via eta equals theta transpose x, read off the canonical response function directly as nabla a of eta, enjoy globally convex negative log-likelihood optimization, and train with one unified gradient rule.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 24590
+  },
+  {
+    "id": "l04_60_discriminative_to_generative_bridge",
+    "sub": "",
+    "tts": "Looking back across linear regression, logistic regression, GLMs, and softmax, every algorithm we have studied shares one guiding philosophy. Each directly models the conditional probability p of y given x, or directly learns a decision boundary mapping input space X straight to labels. Methods in this paradigm are called discriminative learning algorithms. In the next lecture, we flip that viewpoint completely upside down. Rather than finding a line dividing two classes, such as elephants and dogs, we build a separate model of what each class looks like by learning p of x given y and class priors p of y, then apply Bayes' rule for the posterior, opening generative learning algorithms.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 24600
+  }
+]

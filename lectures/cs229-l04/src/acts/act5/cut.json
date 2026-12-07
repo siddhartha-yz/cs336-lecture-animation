@@ -1,0 +1,492 @@
+{
+  "title": "Perceptron, Exponential Family & Generalized Linear Models",
+  "lecture": 4,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l04-40m-act5",
+  "scenes": [
+    {
+      "id": "l04_41_multiclass_problem_setup",
+      "kind": "body",
+      "title": "l04 41 multiclass problem setup",
+      "apparatus": "plane",
+      "frames": 2904,
+      "stableFrames": [
+        2099,
+        2783
+      ],
+      "cues": {
+        "softmaxTitle": 360,
+        "emailEx": 1050,
+        "plane2d": 1494,
+        "circCloud": 1800,
+        "sqCloud": 1866,
+        "triCloud": 1944,
+        "scaleK": 2436,
+        "focus": 1494,
+        "speechEnd": 2904
+      },
+      "beats": [
+        {
+          "cue": "softmaxTitle",
+          "word": "softmax",
+          "wordFrame": 360,
+          "kind": "reveal"
+        },
+        {
+          "cue": "emailEx",
+          "word": "three",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plane2d",
+          "word": "two-dimensional",
+          "wordFrame": 1494,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scaleK",
+          "word": "k",
+          "wordFrame": 2436,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_42_one_hot_and_multinomial",
+      "kind": "body",
+      "title": "l04 42 one hot and multinomial",
+      "apparatus": "split",
+      "frames": 2729,
+      "stableFrames": [
+        1950,
+        2611
+      ],
+      "cues": {
+        "introY": 102,
+        "oneHot": 744,
+        "oneHotBits": 1062,
+        "threeVecs": 1122,
+        "multinomial": 1782,
+        "phiBars": 2028,
+        "sumOne": 2124,
+        "focus": 1224,
+        "speechEnd": 2729
+      },
+      "beats": [
+        {
+          "cue": "oneHot",
+          "word": "k-dimensional",
+          "wordFrame": 744,
+          "kind": "reveal"
+        },
+        {
+          "cue": "multinomial",
+          "word": "multinomial",
+          "wordFrame": 1782,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumOne",
+          "word": "summing",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_43_per_class_parameters_matrix",
+      "kind": "body",
+      "title": "l04 43 per class parameters matrix",
+      "apparatus": "matrix",
+      "frames": 2729,
+      "stableFrames": [
+        1680,
+        2611
+      ],
+      "cues": {
+        "binaryTheta": 384,
+        "binaryCut": 660,
+        "splitSoftmax": 978,
+        "perClass": 1128,
+        "matrixTheta": 1836,
+        "dotProducts": 2280,
+        "focus": 1218,
+        "speechEnd": 2729
+      },
+      "beats": [
+        {
+          "cue": "binaryTheta",
+          "word": "binary",
+          "wordFrame": 384,
+          "kind": "reveal"
+        },
+        {
+          "cue": "perClass",
+          "word": "vector",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrixTheta",
+          "word": "stack",
+          "wordFrame": 1836,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dotProducts",
+          "word": "dot",
+          "wordFrame": 2280,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_44_class_halfplanes_voronoi",
+      "kind": "body",
+      "title": "l04 44 class halfplanes voronoi",
+      "apparatus": "voronoi3d",
+      "frames": 2637,
+      "stableFrames": [
+        1520,
+        2540
+      ],
+      "cues": {
+        "tilt3d": 90,
+        "triPlane": 408,
+        "sqPlane": 1008,
+        "circPlane": 1386,
+        "testPoint": 1644,
+        "voronoiFill": 2094,
+        "focus": 1386,
+        "speechEnd": 2637
+      },
+      "beats": [
+        {
+          "cue": "triPlane",
+          "word": "vector",
+          "wordFrame": 408,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sqPlane",
+          "word": "square",
+          "wordFrame": 1008,
+          "kind": "reveal"
+        },
+        {
+          "cue": "circPlane",
+          "word": "circle",
+          "wordFrame": 1386,
+          "kind": "reveal"
+        },
+        {
+          "cue": "testPoint",
+          "word": "test",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "voronoiFill",
+          "word": "pairwise",
+          "wordFrame": 2094,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_45_two_issues_with_raw_logits",
+      "kind": "body",
+      "title": "l04 45 two issues with raw logits",
+      "apparatus": "bars",
+      "frames": 2436,
+      "stableFrames": [
+        1520,
+        2360
+      ],
+      "cues": {
+        "sendX": 78,
+        "logitsVal": 372,
+        "logitSpace": 1314,
+        "issue1": 1926,
+        "issue2": 2238,
+        "focus": 1314,
+        "speechEnd": 2436
+      },
+      "beats": [
+        {
+          "cue": "logitsVal",
+          "word": "scores",
+          "wordFrame": 372,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logitSpace",
+          "word": "logits",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "issue1",
+          "word": "First",
+          "wordFrame": 1926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "issue2",
+          "word": "Second",
+          "wordFrame": 2238,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_46_exp_and_normalize_softmax",
+      "kind": "body",
+      "title": "l04 46 exp and normalize softmax",
+      "apparatus": "simplex3d",
+      "frames": 2853,
+      "stableFrames": [
+        1010,
+        2760
+      ],
+      "cues": {
+        "intro": 48,
+        "stepExp": 312,
+        "posSpread": 852,
+        "stepNorm": 1122,
+        "probVec": 1668,
+        "simplex3d": 2418,
+        "focus": 1122,
+        "speechEnd": 2853
+      },
+      "beats": [
+        {
+          "cue": "stepExp",
+          "word": "exponentiate",
+          "wordFrame": 312,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stepNorm",
+          "word": "normalize",
+          "wordFrame": 1122,
+          "kind": "reveal"
+        },
+        {
+          "cue": "simplex3d",
+          "word": "probability",
+          "wordFrame": 2418,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_47_multinomial_as_exp_family",
+      "kind": "body",
+      "title": "l04 47 multinomial as exp family",
+      "apparatus": "derivation",
+      "frames": 2528,
+      "stableFrames": [
+        1730,
+        2419
+      ],
+      "cues": {
+        "glmTitle": 414,
+        "phiK": 792,
+        "suffStat": 1194,
+        "baseB": 1584,
+        "natEta": 1830,
+        "invertSoftmax": 2058,
+        "logPart": 2226,
+        "focus": 1194,
+        "speechEnd": 2528
+      },
+      "beats": [
+        {
+          "cue": "glmTitle",
+          "word": "softmax",
+          "wordFrame": 414,
+          "kind": "reveal"
+        },
+        {
+          "cue": "suffStat",
+          "word": "indicator",
+          "wordFrame": 1194,
+          "kind": "reveal"
+        },
+        {
+          "cue": "natEta",
+          "word": "parameters",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invertSoftmax",
+          "word": "with",
+          "wordFrame": 2058,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logPart",
+          "word": "log",
+          "wordFrame": 2226,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_48_softmax_overparam_question",
+      "kind": "question",
+      "title": "l04 48 softmax overparam question",
+      "apparatus": "question",
+      "frames": 2601,
+      "stableFrames": [
+        1350,
+        2520
+      ],
+      "cues": {
+        "compare": 78,
+        "symK": 390,
+        "glmK1": 894,
+        "inspectSoftmax": 1428,
+        "shiftC": 1974,
+        "questionAsk": 2388,
+        "focus": 1428,
+        "speechEnd": 2601
+      },
+      "beats": [
+        {
+          "cue": "symK",
+          "word": "symmetric",
+          "wordFrame": 390,
+          "kind": "reveal"
+        },
+        {
+          "cue": "glmK1",
+          "word": "multinomial",
+          "wordFrame": 894,
+          "kind": "reveal"
+        },
+        {
+          "cue": "shiftC",
+          "word": "shift",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l04_49_shift_invariance_and_theta_k_zero",
+      "kind": "body",
+      "title": "l04 49 shift invariance and theta k zero",
+      "apparatus": "paper",
+      "frames": 2666,
+      "stableFrames": [
+        1269,
+        2483
+      ],
+      "cues": {
+        "answerNo": 36,
+        "factorOut": 354,
+        "cancelOut": 930,
+        "pickCk": 1572,
+        "specialK2": 2082,
+        "focus": 1269,
+        "speechEnd": 2666
+      },
+      "beats": [
+        {
+          "cue": "factorOut",
+          "word": "by",
+          "wordFrame": 354,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cancelOut",
+          "word": "factor",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pickCk",
+          "word": "Setting",
+          "wordFrame": 1572,
+          "kind": "reveal"
+        },
+        {
+          "cue": "specialK2",
+          "word": "Setting",
+          "wordFrame": 2082,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_50_dual_views_converge",
+      "kind": "body",
+      "title": "l04 50 dual views converge",
+      "apparatus": "convergence",
+      "frames": 2505,
+      "stableFrames": [
+        1390,
+        2380
+      ],
+      "cues": {
+        "convergeIntro": 90,
+        "glmPath": 462,
+        "geomPath": 972,
+        "oneEquation": 1476,
+        "nextLoss": 2052,
+        "focus": 1476,
+        "speechEnd": 2505
+      },
+      "beats": [
+        {
+          "cue": "glmPath",
+          "word": "GLM",
+          "wordFrame": 462,
+          "kind": "reveal"
+        },
+        {
+          "cue": "geomPath",
+          "word": "pipeline",
+          "wordFrame": 972,
+          "kind": "reveal"
+        },
+        {
+          "cue": "oneEquation",
+          "word": "exact",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nextLoss",
+          "word": "built",
+          "wordFrame": 2052,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

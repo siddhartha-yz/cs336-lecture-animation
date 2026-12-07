@@ -1,0 +1,699 @@
+{
+  "title": "感知机、指数族分布与广义线性模型：从统一框架到 Softmax 多分类",
+  "lecture": 4,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l04-40m-act3",
+  "scenes": [
+    {
+      "id": "l04_21_gaussian_fixed_variance_setup",
+      "kind": "body",
+      "title": "l04 21 gaussian fixed variance setup",
+      "apparatus": "gaussian_variance_invariance",
+      "frames": 2634,
+      "stableFrames": [
+        1280,
+        2420
+      ],
+      "cues": {
+        "introVar": 294,
+        "mleInvariant": 870,
+        "focus": 1086,
+        "fixVar": 1716,
+        "unitVar": 1830,
+        "pdfWrite": 2130,
+        "speechEnd": 2634
+      },
+      "beats": [
+        {
+          "cue": "introVar",
+          "word": "variance",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mleInvariant",
+          "word": "sigma",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "weights",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixVar",
+          "word": "fixing",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unitVar",
+          "word": "1",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pdfWrite",
+          "word": "Gaussian",
+          "wordFrame": 2130,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_22_gaussian_square_expansion",
+      "kind": "body",
+      "title": "l04 22 gaussian square expansion",
+      "apparatus": "gaussian_square_algebra",
+      "frames": 2494,
+      "stableFrames": [
+        1320,
+        2380
+      ],
+      "cues": {
+        "expandEq": 678,
+        "termY2": 1026,
+        "termMuY": 1110,
+        "termMu2": 1194,
+        "focus": 1446,
+        "factorOut": 1644,
+        "splitResult": 1956,
+        "frontPart": 2022,
+        "backPart": 2268,
+        "speechEnd": 2494
+      },
+      "beats": [
+        {
+          "cue": "expandEq",
+          "word": "Expand",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termY2",
+          "word": "minus",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termMuY",
+          "word": "plus",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termMu2",
+          "word": "minus",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "exponential",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factorOut",
+          "word": "factor",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "splitResult",
+          "word": "splits",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontPart",
+          "word": "1",
+          "wordFrame": 2022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backPart",
+          "word": "the",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_23_gaussian_pattern_match",
+      "kind": "body",
+      "title": "l04 23 gaussian pattern match",
+      "apparatus": "gaussian_template_match",
+      "frames": 2604,
+      "stableFrames": [
+        1520,
+        2480
+      ],
+      "cues": {
+        "alignTop": 162,
+        "matchB": 630,
+        "focus": 1152,
+        "matchT": 1356,
+        "matchEta": 1824,
+        "matchA": 2160,
+        "parabola": 2346,
+        "speechEnd": 2604
+      },
+      "beats": [
+        {
+          "cue": "alignTop",
+          "word": "b",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matchB",
+          "word": "factor",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "base",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matchT",
+          "word": "sufficient",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matchEta",
+          "word": "natural",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matchA",
+          "word": "subtracting",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parabola",
+          "word": "log",
+          "wordFrame": 2346,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_24_bernoulli_gaussian_comparison",
+      "kind": "body",
+      "title": "l04 24 bernoulli gaussian comparison",
+      "apparatus": "scholarly_paper_table",
+      "frames": 2215,
+      "stableFrames": [
+        1080,
+        2110
+      ],
+      "cues": {
+        "rowT": 576,
+        "rowB": 738,
+        "rowEta": 816,
+        "rowA": 888,
+        "focus": 1038,
+        "unknownVar": 1146,
+        "vecEta": 1560,
+        "dispTau": 2004,
+        "speechEnd": 2215
+      },
+      "beats": [
+        {
+          "cue": "rowT",
+          "word": "T",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowB",
+          "word": "b",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowEta",
+          "word": "natural",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowA",
+          "word": "a",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "student",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unknownVar",
+          "word": "variance",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vecEta",
+          "word": "two-dimensional",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispTau",
+          "word": "dispersion",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_25_exp_family_zoo_prism",
+      "kind": "body",
+      "title": "l04 25 exp family zoo prism",
+      "apparatus": "optical_crystal_3d",
+      "frames": 2531,
+      "stableFrames": [
+        1480,
+        2475
+      ],
+      "cues": {
+        "gaussBeam": 546,
+        "bernBeam": 702,
+        "poisBeam": 954,
+        "gammaBeam": 1362,
+        "focus": 1566,
+        "notSame": 1674,
+        "betaBeam": 2106,
+        "multiBeam": 2388,
+        "speechEnd": 2531
+      },
+      "beats": [
+        {
+          "cue": "gaussBeam",
+          "word": "Gaussian",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bernBeam",
+          "word": "Bernoulli",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "poisBeam",
+          "word": "Poisson",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gammaBeam",
+          "word": "Gamma",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "naming",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notSame",
+          "word": "exponential",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "betaBeam",
+          "word": "Beta",
+          "wordFrame": 2106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiBeam",
+          "word": "the",
+          "wordFrame": 2388,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_26_mle_concavity_nll_convexity",
+      "kind": "body",
+      "title": "l04 26 mle concavity nll convexity",
+      "apparatus": "concave_convex_mirror",
+      "frames": 2758,
+      "stableFrames": [
+        1440,
+        2650
+      ],
+      "cues": {
+        "focus": 990,
+        "concavePeak": 1344,
+        "flipArc": 1494,
+        "nllBowl": 1734,
+        "convexLaw": 2316,
+        "globalOpt": 2556,
+        "speechEnd": 2758
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "parameter",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concavePeak",
+          "word": "concave",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flipArc",
+          "word": "flipping",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nllBowl",
+          "word": "negative",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convexLaw",
+          "word": "convex",
+          "wordFrame": 2316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "globalOpt",
+          "word": "optimizer",
+          "wordFrame": 2556,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_27_log_partition_moments_question",
+      "kind": "question",
+      "title": "l04 27 log partition moments question",
+      "apparatus": "cumulant_mystery_question",
+      "frames": 2439,
+      "stableFrames": [
+        1300,
+        2380
+      ],
+      "cues": {
+        "logPartIntro": 474,
+        "intPain": 768,
+        "infInt": 1146,
+        "focus": 1416,
+        "logPart": 1638,
+        "pauseAsk": 1758,
+        "operatorSlot": 2058,
+        "speechEnd": 2439
+      },
+      "beats": [
+        {
+          "cue": "logPartIntro",
+          "word": "log",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intPain",
+          "word": "distribution's",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infInt",
+          "word": "infinite",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "exponential",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logPart",
+          "word": "compressed",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pauseAsk",
+          "word": "Pause",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operatorSlot",
+          "word": "exact",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l04_28_derivatives_of_log_partition",
+      "kind": "body",
+      "title": "l04 28 derivatives of log partition",
+      "apparatus": "cumulant_derivatives",
+      "frames": 2416,
+      "stableFrames": [
+        1700,
+        2345
+      ],
+      "cues": {
+        "diffReveal": 84,
+        "firstDeriv": 312,
+        "secondDeriv": 660,
+        "focus": 1188,
+        "gD1": 1446,
+        "gD2": 1608,
+        "bernCheck": 1788,
+        "bD1": 2064,
+        "bD2": 2196,
+        "speechEnd": 2416
+      },
+      "beats": [
+        {
+          "cue": "diffReveal",
+          "word": "differentiate",
+          "wordFrame": 84,
+          "kind": "highlight"
+        },
+        {
+          "cue": "firstDeriv",
+          "word": "first",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secondDeriv",
+          "word": "second",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "unit-variance",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gD1",
+          "word": "one",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gD2",
+          "word": "second",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bernCheck",
+          "word": "Bernoulli",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bD1",
+          "word": "first",
+          "wordFrame": 2064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bD2",
+          "word": "second",
+          "wordFrame": 2196,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_29_hessian_and_convexity_proof",
+      "kind": "body",
+      "title": "l04 29 hessian and convexity proof",
+      "apparatus": "convex_bowl_3d",
+      "frames": 2529,
+      "stableFrames": [
+        1680,
+        2440
+      ],
+      "cues": {
+        "vecEta": 408,
+        "gradCue": 960,
+        "focus": 1266,
+        "hessCue": 1542,
+        "psdCue": 1938,
+        "qedCue": 2178,
+        "speechEnd": 2529
+      },
+      "beats": [
+        {
+          "cue": "vecEta",
+          "word": "eta",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradCue",
+          "word": "first",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "expected",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hessCue",
+          "word": "Hessian",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "psdCue",
+          "word": "positive",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qedCue",
+          "word": "proving",
+          "wordFrame": 2178,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_30_from_y_alone_to_inputs_x",
+      "kind": "body",
+      "title": "l04 30 from y alone to inputs x",
+      "apparatus": "glm_linear_coupler",
+      "frames": 2468,
+      "stableFrames": [
+        1660,
+        2390
+      ],
+      "cues": {
+        "yOnly": 660,
+        "xMissing": 990,
+        "focus": 1128,
+        "linModel": 1344,
+        "connectEta": 1554,
+        "superpower": 1758,
+        "glmReveal": 2298,
+        "speechEnd": 2468
+      },
+      "beats": [
+        {
+          "cue": "yOnly",
+          "word": "output",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "xMissing",
+          "word": "input",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "transforms",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linModel",
+          "word": "covariates",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "connectEta",
+          "word": "linear",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "superpower",
+          "word": "Pairing",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "glmReveal",
+          "word": "Generalized",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
