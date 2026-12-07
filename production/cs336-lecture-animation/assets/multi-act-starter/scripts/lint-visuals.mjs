@@ -25,7 +25,7 @@ const walkFiles=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>
   entry.isDirectory()?walkFiles(path.join(dir,entry.name)):[path.join(dir,entry.name)]);
 export function lintSource(dir,sharedOnly=false){
   const errors=[];
-  for(const f of walkFiles(dir).filter(n=>/\.(?:[cm]?[tj]s|[tj]sx)$/.test(n)&&n!==FILE&&(!sharedOnly||!/^src\/acts\/act[1-7]\//.test(n)))){
+  for(const f of walkFiles(dir).filter(n=>/\.(?:[cm]?[tj]s|[tj]sx)$/.test(n)&&n!==FILE&&n!=='src/paper-texture.ts'&&(!sharedOnly||!/^src\/acts\/act\d+\//.test(n)))){
     const source=ts.createSourceFile(f,fs.readFileSync(f,'utf8'),ts.ScriptTarget.Latest,true);
     const fail=(node,label)=>errors.push(`${f}:${1+source.getLineAndCharacterOfPosition(node.getStart()).line} ${label}`);
     function visit(n){

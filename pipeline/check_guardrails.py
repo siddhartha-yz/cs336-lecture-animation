@@ -82,6 +82,23 @@ TEX_WRITE_FLOOR_RE = re.compile(
     r")"
 )
 
+# True 3B1B v4 deterministic gates:
+# 1) [V4-BREATHE-JITTER]: zero idle camera oscillation (breatheCam ampScale/ampY > 0 or Math.sin/cos in g.camera)
+# 2) [V4-TEXT-CLUTTER]: zero bilingualAnchor bottom banners and zero >48-char prose sentences in non-paper g.text()
+# 3) [V4-NO-ON-SCREEN-CJK]: zero Han characters anywhere on canvas when brief.on_screen_terms == "en"
+V4_BREATHE_CALL_RE = re.compile(r"\bbreatheCam\s*\(")
+V4_CAMERA_CALL_RE = re.compile(r"\.\s*camera\s*\(")
+V4_AMP_PROP_RE = re.compile(r"\b(ampScale|ampY)\s*:\s*([^,}\n)]+)")
+V4_ZERO_LITERAL_RE = re.compile(r"^[+-]?(?:0+(?:\.0*)?|\.0+)$")
+V4_SINE_OSC_RE = re.compile(r"\bMath\.(?:sin|cos)\s*\(")
+V4_BILINGUAL_ANCHOR_RE = re.compile(r"\bbilingualAnchor\s*\(")
+V4_TEXT_CALL_RE = re.compile(r"(?:\b\w+\.text|\bsafeText)\s*\(")
+V4_PAPER_OR_CODE_CALL_RE = re.compile(
+    r"""font\s*:\s*['"]mono['"]|['"]source['"]|\bPAPER_INK\b|\bP\.bg\b|\bPALETTE\.bg\b"""
+)
+V4_MAX_NON_PAPER_TEXT_CHARS = 48
+HAN_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+
 
 def strip_comments_preserve_lines(text: str) -> str:
     text = re.sub(
@@ -303,6 +320,159 @@ def check_onscreen_tex_guard(
                     errors.append(
                         f"{path}:{lineno}: [TEX-RAW] 非 mono 画面文本禁止手写裸 ASCII 数学上下标「{hit.group(0)}」"
                         f"（原文：{val!r}；请改用 g.tex(...) 或 texWithGloss(...) 矢量排版）"
+                    )
+    return errors
+
+
+def _iter_scene_ts_files(lecture_dir: Path) -> list[Path]:
+    ts_files: list[Path] = []
+    for sr in (lecture_dir / "src" / "acts", lecture_dir / "src" / "scenes"):
+        if sr.is_dir():
+            ts_files.extend(sorted(p for p in sr.rglob("*") if p.suffix in {".ts", ".tsx"}))
+    return ts_files
+
+
+def _extract_balanced_call_args(text: str, open_paren_idx: int) -> str:
+    """Return substring inside matching (...) starting at open_paren_idx, respecting strings."""
+    n = len(text)
+    depth = 0
+    in_quote: str | None = None
+    escaped = False
+    for idx in range(open_paren_idx, n):
+        ch = text[idx]
+        if in_quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            continue
+        if ch in ("'", '"', "`"):
+            in_quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return text[open_paren_idx + 1 : idx]
+    return text[open_paren_idx + 1 :]
+
+
+def _is_en_only_canvas(intake_dir: Path | None) -> bool:
+    if intake_dir is None or not (intake_dir / "brief.json").is_file():
+        return False
+    try:
+        brief = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
+        return str(brief.get("on_screen_terms") or "").strip().lower() == "en"
+    except Exception:
+        return False
+
+
+def check_v4_breathe_jitter(
+    lecture_dir: Path,
+    intake_dir: Path | None = None,
+    *,
+    legacy: bool | None = None,
+) -> list[str]:
+    """True 3B1B v4 gate: [V4-BREATHE-JITTER] blocks idle camera sine oscillation & non-zero breatheCam ampScale/ampY."""
+    if legacy is True or (legacy is None and _is_cs336_tex_exempt(lecture_dir, intake_dir)):
+        return []
+    errors: list[str] = []
+    for path in _iter_scene_ts_files(lecture_dir):
+        cleaned = strip_comments_preserve_lines(path.read_text(encoding="utf-8"))
+        for m in V4_BREATHE_CALL_RE.finditer(cleaned):
+            lineno = cleaned.count("\n", 0, m.start()) + 1
+            args = _extract_balanced_call_args(cleaned, m.end() - 1)
+            for am in V4_AMP_PROP_RE.finditer(args):
+                prop, raw_val = am.group(1), am.group(2).strip()
+                if not V4_ZERO_LITERAL_RE.fullmatch(raw_val):
+                    errors.append(
+                        f"{path}:{lineno}: [V4-BREATHE-JITTER] breatheCam() 禁止启用闲置呼吸抖动 {prop}={raw_val}"
+                        "（True 3B1B v4 锁定 2D 相机须保持 ampScale=0, ampY=0，确保 60 帧静态零闪烁）"
+                    )
+        for m in V4_CAMERA_CALL_RE.finditer(cleaned):
+            lineno = cleaned.count("\n", 0, m.start()) + 1
+            args = _extract_balanced_call_args(cleaned, m.end() - 1)
+            if V4_SINE_OSC_RE.search(args):
+                errors.append(
+                    f"{path}:{lineno}: [V4-BREATHE-JITTER] g.camera() 禁止使用 Math.sin/Math.cos 闲置振荡"
+                    "（仅允许显式确定性推拉/平移运镜，禁止周期性微抖）"
+                )
+    return errors
+
+
+def check_v4_text_clutter(
+    lecture_dir: Path,
+    intake_dir: Path | None = None,
+    *,
+    legacy: bool | None = None,
+) -> tuple[list[str], list[str]]:
+    """True 3B1B v4 gate: [V4-TEXT-CLUTTER] blocks bilingualAnchor() banners & >48-char non-paper prose in g.text()."""
+    is_cs336_legacy = bool(legacy) if legacy is not None else _is_cs336_tex_exempt(lecture_dir, intake_dir)
+    errors: list[str] = []
+    warnings: list[str] = []
+    target_bucket = warnings if is_cs336_legacy else errors
+
+    for path in _iter_scene_ts_files(lecture_dir):
+        cleaned = strip_comments_preserve_lines(path.read_text(encoding="utf-8"))
+        for m in V4_BILINGUAL_ANCHOR_RE.finditer(cleaned):
+            lineno = cleaned.count("\n", 0, m.start()) + 1
+            target_bucket.append(
+                f"{path}:{lineno}: [V4-TEXT-CLUTTER] True 3B1B v4 禁止使用 bilingualAnchor() 底栏/双语横幅"
+                "（请改用纯几何动画、g.tex() 公式与极简 1–3 词英文标签）"
+            )
+        for m in V4_TEXT_CALL_RE.finditer(cleaned):
+            lineno = cleaned.count("\n", 0, m.start()) + 1
+            call_head = m.group(0)
+            args = _extract_balanced_call_args(cleaned, m.end() - 1)
+            if V4_PAPER_OR_CODE_CALL_RE.search(args):
+                continue
+            # safeText(g, '...', ...) has the text literal as the 2nd argument; g.text('...', ...) as the 1st.
+            scan_args = args
+            if call_head.lstrip().startswith("safeText"):
+                comma_idx = args.find(",")
+                if comma_idx < 0:
+                    continue
+                scan_args = args[comma_idx + 1 :]
+            m_lit = re.match(rf"\s*{_QUOTED_STR}", scan_args)
+            if not m_lit:
+                continue
+            val = m_lit.group(1) or m_lit.group(2) or m_lit.group(3) or ""
+            plain = re.sub(r"\$\{[^}]*\}", "", val).strip()
+            if len(plain) > V4_MAX_NON_PAPER_TEXT_CHARS:
+                target_bucket.append(
+                    f"{path}:{lineno}: [V4-TEXT-CLUTTER] 非纸卡 g.text() 文本过长（{len(plain)} chars > {V4_MAX_NON_PAPER_TEXT_CHARS}）："
+                    f"{plain[:56]!r}（True 3B1B v4 禁止画内长句解说，请精简为 1–3 词标签或放入口播/外挂字幕）"
+                )
+    return errors, warnings
+
+
+def check_v4_no_onscreen_cjk(
+    lecture_dir: Path,
+    intake_dir: Path | None = None,
+    *,
+    force: bool = False,
+) -> list[str]:
+    """True 3B1B v4 gate: [V4-NO-ON-SCREEN-CJK] blocks any Han character on canvas when brief.on_screen_terms == 'en'."""
+    if not force and not _is_en_only_canvas(intake_dir):
+        return []
+    errors: list[str] = []
+    for path in _iter_scene_ts_files(lecture_dir):
+        cleaned = strip_comments_preserve_lines(path.read_text(encoding="utf-8"))
+        for lineno, line in enumerate(cleaned.splitlines(), 1):
+            stripped = line.lstrip()
+            if stripped.startswith("import ") or stripped.startswith("export * from"):
+                continue
+            for m_lit in TS_STRING_LITERAL_RE.finditer(line):
+                val = m_lit.group(1) or m_lit.group(2) or m_lit.group(3) or ""
+                if not val:
+                    continue
+                plain = re.sub(r"\$\{[^}]*\}", " ", val)
+                if HAN_CHAR_RE.search(plain):
+                    errors.append(
+                        f"{path}:{lineno}: [V4-NO-ON-SCREEN-CJK] brief.on_screen_terms='en' 模式下画面严禁出现汉字"
+                        f"（原文：{val!r}；True 3B1B v4 画面保持纯数学符号与极简英文标签，中文仅放外挂字幕 .zh.srt / mov_text）"
                     )
     return errors
 
@@ -590,8 +760,13 @@ def check_lecture_dir(
     if eff_gold:
         errors.extend(check_onscreen_spelled_numbers(lecture_dir))
         errors.extend(check_onscreen_tex_guard(lecture_dir, intake_dir=intake_dir))
+        errors.extend(check_v4_breathe_jitter(lecture_dir, intake_dir=intake_dir))
+        clutter_errs, clutter_warns = check_v4_text_clutter(lecture_dir, intake_dir=intake_dir)
+        errors.extend(clutter_errs)
+        warnings.extend(clutter_warns)
         if intake_dir is not None and intake_dir.is_dir():
             errors.extend(check_question_mark_lock(intake_dir))
+    errors.extend(check_v4_no_onscreen_cjk(lecture_dir, intake_dir=intake_dir))
     cut_errs, cut_warns = check_cut_caption_coverage(
         lecture_dir,
         intake_dir=intake_dir,
