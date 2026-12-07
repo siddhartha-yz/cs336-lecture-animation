@@ -1,11 +1,11 @@
 // Stanford CS229 Lecture 5 · Act 5 (l05_41 .. l05_50): Naive Bayes & Text Classification.
-// Refined 3B1B Cinema v3: pure #000000 velvet stage, generous breathing space, unified color-coded g.tex,
-// zero PPT chrome, zero g.glass(), zero hard cuts, cinema3d.ts 3D stage #4 inauguration in Q#3 (#50).
+// True 3Blue1Brown v4 Pure-English Standard:
+// - Pure #000000 velvet stage, zero on-screen CJK, zero bilingualAnchor banners, zero prose clutter.
+// - Locked 0-jitter 2D camera (zero breatheCam / idle oscillation), finite cue-driven transitions (60f shimmer = 0).
+// - Unified color-coded g.tex formulas, smooth crossfades, cinema3d.ts 3D Stage #4 inauguration in Q#3 (#50).
 import {Clock, Stage, clamp, ease, mix, type Point} from '../../stage';
 import {PALETTE as P} from '../../theme/palette';
 import {
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
   drawAxes2D,
@@ -16,12 +16,11 @@ import {
   drawRing,
   off,
   on,
-  onAt,
   phaseSwap,
   safeText,
 } from '../../kit';
 import {drawGrid3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
-import {texWithGloss} from '../../instruments';
+import {texBounds} from '../../tex';
 import {
   HAM_CORPUS,
   HAM_SPARK,
@@ -35,8 +34,26 @@ import {
 type Draw = (g: Stage, b: Clock) => void;
 
 // ---------------------------------------------------------------------------
-// Local Cinema v3 geometric helpers (100% PALETTE compliant)
+// Local True 3B1B v4 geometric & typography helpers (100% PALETTE compliant)
 // ---------------------------------------------------------------------------
+
+/** Ultra-sparse 1-3 word pure-English entity label (True 3B1B v4). */
+function tag(
+  g: Stage,
+  text: string,
+  x: number,
+  y: number,
+  a: number,
+  color: string = P.gloss,
+  {
+    size = 23,
+    align = 'center' as 'left' | 'center' | 'right',
+    weight = 400 as 400 | 700,
+  } = {},
+): void {
+  if (a <= 0.005) return;
+  safeText(g, text, x, y, size, 'anchor', {color, a, align, weight});
+}
 
 /** Evaluate a point on a cubic Bezier curve at parameter u in [0, 1]. */
 function evalCubic(p0: Point, c1: Point, c2: Point, p1: Point, u: number): Point {
@@ -48,7 +65,7 @@ function evalCubic(p0: Point, c1: Point, c2: Point, p1: Point, u: number): Point
   ];
 }
 
-/** Smooth horizontal luminous funnel connecting left vertical span [y0..y1] at x0 to right span [Y0..Y1] at x1. */
+/** Smooth horizontal luminous funnel connecting left span [y0..y1] at x0 to right span [Y0..Y1] at x1. */
 function hFunnel(
   g: Stage,
   x0: number,
@@ -83,26 +100,24 @@ function hFunnel(
   g.bezier([x0, y1], [xm, y1], [xm, Y1], [x1, Y1], fill2 ?? color, {st: 2.2, a: a * 0.9, t: u, glow, main});
 }
 
-/** Flowing luminous photon pulse traveling smoothly along a cubic Bezier stream. */
-function drawFlowPhoton(
+/** Bounded single-pass luminous photon traveling once along a cubic Bezier stream (0 residual motion when u>=1). */
+function drawPulsePhoton(
   g: Stage,
   p0: Point,
   c1: Point,
   c2: Point,
   p1: Point,
-  phase: number,
+  u: number,
   color: string,
   a: number,
 ): void {
-  if (a <= 0) return;
-  const u = ((phase % 1) + 1) % 1;
-  const env = Math.sin(u * Math.PI);
-  if (env <= 0.02) return;
+  if (a <= 0 || u <= 0.01 || u >= 0.99) return;
+  const env = 4 * u * (1 - u);
   const [px, py] = evalCubic(p0, c1, c2, p1, u);
-  drawGlowDot(g, px, py, 5.2, color, {a: a * env, glow: 14, coreRatio: 0.45});
+  drawGlowDot(g, px, py, 5.4, color, {a: a * env, glow: 14, coreRatio: 0.45});
 }
 
-/** Draw a painter-sorted 3D rectangular pillar prism [cx±hx, cy±hy, 0..h] on a Cam3D stage. */
+/** Draw a painter-sorted 3D rectangular pillar prism [cx+/-hx, cy+/-hy, 0..h] on a Cam3D stage. */
 function drawPillar3D(
   g: Stage,
   cam: Cam3D,
@@ -123,12 +138,12 @@ function drawPillar3D(
   const b3: Vec3 = [cx - hx, cy + hy, 0];
 
   if (h <= 0.015) {
-    // Collapsed flat footprint on z=0 floor (used for unseen word 0-count warning).
+    // Collapsed flat footprint on z=0 floor (unseen word 0-count warning).
     const p = [b0, b1, b2, b3].map(v => cam.project(v));
     if (p.every(q => q.visible)) {
       g.poly(
         p.map(q => [q.x, q.y] as Point),
-        {fill: color, line: colorTop, st: 2.2, a, fillAlpha: 0.45, glow: 12, main},
+        {fill: color, line: colorTop, st: 2.2, a, fillAlpha: 0.48, glow: 12, main},
       );
     }
     return;
@@ -182,7 +197,6 @@ function drawPillar3D(
 // ---------------------------------------------------------------------------
 const draw41: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
 
   const tDisc = on(b, 'discrete', 40);
   const tSpam = on(b, 'spam', 38);
@@ -190,42 +204,48 @@ const draw41: Draw = (g, b) => {
   const tEbay = on(b, 'ebay', 38);
   const tFocus = on(b, 'focus', 36);
 
-  // Subtle top mathematical domain shift: continuous R^n -> discrete text tokens
+  // Bounded single-pass photons firing once on each stream reveal (settle cleanly to 0)
+  const phSpam = on(b, 'spam', 76, 10);
+  const phTw = on(b, 'twitter', 76, 10);
+  const phEbay = on(b, 'ebay', 76, 10);
+
+  // Clean top domain transition: continuous R^n -> discrete {0, 1}^n
   const [contA, discA] = phaseSwap(tDisc);
-  if (contA > 0) {
-    texWithGloss(g, '连续实数特征', `x \\in \\textcolor{${P.gloss}}{\\mathbb{R}^n}`, 960, 96, 28, {
+  if (contA > 0.01) {
+    g.tex(`x \\in \\textcolor{${P.gloss}}{\\mathbb{R}^n}`, 960, 92, 36, 'formula', {
       a: intro * contA * 0.92,
-      glossColor: P.gloss,
-      texSize: 32,
     });
+    tag(g, 'Continuous', 960, 138, intro * contA * 0.72, P.gloss, {size: 21});
   }
-  if (discA > 0) {
-    texWithGloss(g, '离散文本符号', `x \\in \\textcolor{${P.cyan}}{\\{0, 1\\}^n}`, 960, 96, 28, {
+  if (discA > 0.01) {
+    g.tex(`x \\in \\textcolor{${P.cyan}}{\\{0, 1\\}^n}`, 960, 92, 38, 'formula', {
       a: intro * discA,
-      glossColor: P.white,
-      texSize: 32,
+      glow: 8,
       write: on(b, 'discrete', 42, 14),
     });
+    tag(g, 'Discrete Text', 960, 138, intro * discA * 0.85, P.cyan, {size: 21});
   }
 
-  // Three authentic text classification streams (pure floating tokens + luminous hairlines, zero grey boxes)
+  // Three authentic text classification streams on pure velvet black
   type StreamRow = {
     y: number;
     reveal: number;
+    pulseU: number;
     accent: string;
     accent2: string;
     sender: string;
     tokens: readonly {txt: string; lit?: boolean}[];
-    targets: readonly {dy: number; en: string; zh: string; col: string; active: boolean}[];
+    targets: readonly {dy: number; label: string; col: string; active: boolean}[];
   };
 
   const rows: readonly StreamRow[] = [
     {
-      y: 258,
+      y: 280,
       reveal: mix(intro * 0.45, 1, tSpam) * intro,
+      pulseU: phSpam,
       accent: P.cyan,
       accent2: P.blue,
-      sender: 'Email · 电子邮箱',
+      sender: 'Spam Filter',
       tokens: [
         {txt: '"URGENT:'},
         {txt: 'Buy', lit: true},
@@ -233,54 +253,56 @@ const draw41: Draw = (g, b) => {
         {txt: 'price!"', lit: true},
       ],
       targets: [
-        {dy: -46, en: 'Spam', zh: '垃圾邮件', col: P.cyan, active: true},
-        {dy: 46, en: 'Non-Spam', zh: '正常邮件', col: P.coral, active: false},
+        {dy: -48, label: 'Spam', col: P.cyan, active: true},
+        {dy: 48, label: 'Non-Spam', col: P.coral, active: false},
       ],
     },
     {
-      y: 486,
+      y: 515,
       reveal: mix(0.24, 1, tTw) * intro,
+      pulseU: phTw,
       accent: P.green,
       accent2: P.cyan,
-      sender: 'Twitter · 推特短文',
+      sender: 'Twitter',
       tokens: [
         {txt: '"@stanford:'},
         {txt: 'Loved', lit: true},
-        {txt: 'today\'s CS229 lecture on Naive Bayes!"'},
+        {txt: "today's CS229 lecture on Naive Bayes!\""},
       ],
       targets: [
-        {dy: -44, en: 'Positive', zh: '积极情感', col: P.green, active: true},
-        {dy: 44, en: 'Negative', zh: '消极情感', col: P.coral, active: false},
+        {dy: -46, label: 'Positive', col: P.green, active: true},
+        {dy: 46, label: 'Negative', col: P.coral, active: false},
       ],
     },
     {
-      y: 710,
+      y: 745,
       reveal: mix(0.24, 1, tEbay) * intro,
+      pulseU: phEbay,
       accent: P.purple,
       accent2: P.pink,
-      sender: 'eBay · 商品描述',
+      sender: 'eBay',
       tokens: [
         {txt: '"Used'},
         {txt: 'Roomba', lit: true},
         {txt: 'robotic vacuum, works great, charger incl."'},
       ],
       targets: [
-        {dy: -56, en: 'Electronics', zh: '电子产品', col: P.purple, active: true},
-        {dy: 0, en: 'TV', zh: '电视', col: P.gloss, active: false},
-        {dy: 56, en: 'Clothing', zh: '服装', col: P.gloss, active: false},
+        {dy: -56, label: 'Electronics', col: P.purple, active: true},
+        {dy: 0, label: 'TV', col: P.gloss, active: false},
+        {dy: 56, label: 'Clothing', col: P.gloss, active: false},
       ],
     },
   ];
 
-  const streamStartX = 1020;
-  const streamEndX = 1390;
+  const streamStartX = 1070;
+  const streamEndX = 1480;
 
   for (let rIdx = 0; rIdx < rows.length; rIdx++) {
     const row = rows[rIdx];
     const ra = row.reveal;
     if (ra <= 0.005) continue;
 
-    // Luminous left vertical hairline anchoring raw text
+    // Luminous left vertical hairline anchoring floating text tokens
     g.gradRect([104, row.y - 44, 5, 88], row.accent, row.accent2, {
       dir: 'y',
       line: row.accent,
@@ -289,14 +311,13 @@ const draw41: Draw = (g, b) => {
       glow: 10,
       main: true,
     });
-    safeText(g, row.sender, 130, row.y - 26, 21, 'gloss', {
-      color: row.accent,
-      a: ra * 0.92,
+    tag(g, row.sender, 130, row.y - 26, ra * 0.94, row.accent, {
+      size: 22,
       align: 'left',
       weight: 700,
     });
 
-    // Crisp authentic raw tokens (accurate monospace advance at 24px: 14.6px/char)
+    // Crisp raw monospace tokens
     let curX = 130;
     const tokY = row.y + 18;
     for (const tok of row.tokens) {
@@ -315,10 +336,9 @@ const draw41: Draw = (g, b) => {
       curX += approxW + 14;
     }
 
-    // Subtle horizontal connector dot at right end of snippet
     drawGlowDot(g, streamStartX, row.y, 5.5, row.accent, {a: ra, glow: 10, main: true});
 
-    // Cubic Bezier light-filaments fanning out to class targets
+    // Cubic Bezier light-filaments fanning out to discrete class labels
     for (let tIdx = 0; tIdx < row.targets.length; tIdx++) {
       const tg = row.targets[tIdx];
       const ty = row.y + tg.dy;
@@ -327,44 +347,35 @@ const draw41: Draw = (g, b) => {
       const c2: Point = [mix(streamStartX, streamEndX, 0.55), ty];
       const p1: Point = [streamEndX - 10, ty];
 
-      const isLit = tg.active || (rIdx === 0 && tFocus > 0.1);
-      const wireA = ra * (tg.active ? 0.95 : mix(0.45, 0.72, rIdx === 0 ? tFocus : 0));
+      const extraFocus = rIdx === 0 && !tg.active ? tFocus : 0;
+      const wireA = ra * (tg.active ? 0.95 : mix(0.42, 0.82, extraFocus));
       g.bezier(p0, c1, c2, p1, tg.col, {
-        st: tg.active ? 3.2 : 1.8,
+        st: tg.active ? 3.2 : mix(1.8, 2.5, extraFocus),
         a: wireA,
         t: clamp(ra * 1.15),
         arrow: true,
-        glow: tg.active ? 10 : 0,
+        glow: tg.active ? 10 : 6 * extraFocus,
         main: true,
       });
 
-      if (tg.active && ra > 0.6) {
-        const ph = (b.frame / 110 + rIdx * 0.31) % 1;
-        drawFlowPhoton(g, p0, c1, c2, p1, ph, tg.col, ra * 0.95);
+      if (tg.active) {
+        drawPulsePhoton(g, p0, c1, c2, p1, row.pulseU, tg.col, ra * 0.95);
       }
 
-      drawGlowDot(g, streamEndX + 12, ty, tg.active ? 7.5 : 5, tg.col, {
-        a: ra * (isLit ? 1 : 0.65),
-        glow: tg.active ? 12 : 4,
+      drawGlowDot(g, streamEndX + 12, ty, tg.active ? 7.5 : 5.2, tg.col, {
+        a: ra * (tg.active ? 1 : mix(0.62, 0.95, extraFocus)),
+        glow: tg.active ? 12 : 8 * extraFocus,
         main: true,
       });
 
-      bilingualAnchor(g, tg.en, tg.zh, streamEndX + 34, ty, ra * (isLit ? 1 : 0.72), {
-        size: tg.active ? 25 : 22,
-        enColor: tg.active ? tg.col : P.gloss,
-        zhColor: tg.active ? P.white : P.gloss,
+      const labelA = ra * (tg.active ? 1 : mix(0.65, 0.95, extraFocus));
+      tag(g, tg.label, streamEndX + 36, ty, labelA, tg.active ? tg.col : P.gloss, {
+        size: tg.active ? 26 : 23,
         align: 'left',
         weight: tg.active ? 700 : 400,
       });
     }
   }
-
-  // Quiet bottom bilingual anchor
-  bilingualAnchor(g, 'First Foray into NLP', '自然语言处理 · 文本分类框架', 960, 836, intro * 0.92, {
-    size: 24,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
 };
 
 // ---------------------------------------------------------------------------
@@ -372,7 +383,6 @@ const draw41: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const draw42: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
 
   const tVecX = on(b, 'vecX', 38);
   const tDict = on(b, 'dictStart', 38);
@@ -384,15 +394,19 @@ const draw42: Draw = (g, b) => {
   const tCs229 = on(b, 'cs229', 36);
   const tStop = on(b, 'stopwords', 38);
 
-  // Top-left indicator definition
-  g.tex(`\\textcolor{${P.cyan}}{x_j} = \\mathbf{1}\\{\\text{word } j \\text{ appears in email}\\}`, 360, 102, 30, 'formula', {
-    a: intro * mix(0.25, 1, tFocus),
-    write: on(b, 'vecX', 42),
+  // Bounded single-pass photons on setOne (settle cleanly to 0 before stableFrames[0]=1520)
+  const phOneA = on(b, 'setOne', 72, 8);
+  const phOneB = on(b, 'setOne', 72, 22);
+
+  // Top-left indicator formula
+  g.tex(`\\textcolor{${P.cyan}}{x_j} = \\mathbf{1}\\{\\text{word } j \\text{ in email}\\}`, 360, 100, 32, 'formula', {
+    a: intro * tVecX * mix(0.62, 1, tFocus),
+    write: on(b, 'vecX', 44),
   });
 
-  // Left: Sleek miniature email sculpture (clean glowing left accent bar + crisp email copy, zero grey boxes)
+  // Left: Sleek miniature email sculpture (borderless vertical accent bar + crisp monospace copy)
   const emailX = 96;
-  const emailY = 196;
+  const emailY = 192;
   const emailW = 540;
   const emailH = 420;
   g.gradRect([emailX, emailY, 5, emailH], P.cyan, P.blue, {
@@ -419,34 +433,33 @@ const draw42: Draw = (g, b) => {
     weight: 700,
   });
 
-  // Email body tokens with luminous highlights on "a" and "buy", and coral strikethrough on stopwords "the", "of", "and"
   type EmailToken = {txt: string; x: number; y: number; kind?: 'a' | 'buy' | 'stop'};
   const bodyTokens: readonly EmailToken[] = [
-    {txt: 'Claim', x: 120, y: 326},
-    {txt: 'a', x: 215, y: 326, kind: 'a'},
-    {txt: 'special', x: 248, y: 326},
-    {txt: 'deal', x: 374, y: 326},
-    {txt: 'of', x: 452, y: 326, kind: 'stop'},
-    {txt: 'the', x: 496, y: 326, kind: 'stop'},
-    {txt: 'day:', x: 556, y: 326},
+    {txt: 'Claim', x: 120, y: 322},
+    {txt: 'a', x: 215, y: 322, kind: 'a'},
+    {txt: 'special', x: 248, y: 322},
+    {txt: 'deal', x: 374, y: 322},
+    {txt: 'of', x: 452, y: 322, kind: 'stop'},
+    {txt: 'the', x: 496, y: 322, kind: 'stop'},
+    {txt: 'day:', x: 556, y: 322},
 
-    {txt: 'Click', x: 120, y: 386},
-    {txt: 'and', x: 214, y: 386, kind: 'stop'},
-    {txt: 'buy', x: 280, y: 386, kind: 'buy'},
-    {txt: 'today', x: 348, y: 386},
-    {txt: 'for', x: 442, y: 386},
+    {txt: 'Click', x: 120, y: 382},
+    {txt: 'and', x: 214, y: 382, kind: 'stop'},
+    {txt: 'buy', x: 280, y: 382, kind: 'buy'},
+    {txt: 'today', x: 348, y: 382},
+    {txt: 'for', x: 442, y: 382},
 
-    {txt: 'instant', x: 120, y: 446},
-    {txt: '50%', x: 244, y: 446},
-    {txt: 'savings', x: 312, y: 446},
-    {txt: 'now!', x: 440, y: 446},
+    {txt: 'instant', x: 120, y: 442},
+    {txt: '50%', x: 244, y: 442},
+    {txt: 'savings', x: 312, y: 442},
+    {txt: 'now!', x: 440, y: 442},
 
-    {txt: 'See', x: 120, y: 506},
-    {txt: 'the', x: 184, y: 506, kind: 'stop'},
-    {txt: 'best', x: 244, y: 506},
-    {txt: 'offer', x: 324, y: 506},
-    {txt: 'of', x: 416, y: 506, kind: 'stop'},
-    {txt: 'all.', x: 460, y: 506},
+    {txt: 'See', x: 120, y: 502},
+    {txt: 'the', x: 184, y: 502, kind: 'stop'},
+    {txt: 'best', x: 244, y: 502},
+    {txt: 'offer', x: 324, y: 502},
+    {txt: 'of', x: 416, y: 502, kind: 'stop'},
+    {txt: 'all.', x: 460, y: 502},
   ];
 
   for (const tok of bodyTokens) {
@@ -506,28 +519,29 @@ const draw42: Draw = (g, b) => {
     }
   }
 
-  // Bottom-left corpus practice summary (Top 10,000 + CS229 - stopwords)
+  // Bottom-left ultra-sparse pure-English corpus callouts
   if (t10k > 0.01) {
     g.line([emailX + 20, 668, emailX + emailW, 668], P.gold, 1.8, intro * t10k * 0.65, false, false, false, 6);
-    bilingualAnchor(g, 'Top 10,000 Words', '语料高频词表', emailX + 24, 706, intro * t10k, {
-      size: 24,
-      enColor: P.gold,
-      zhColor: P.white,
+    tag(g, 'Top 10,000 Words', emailX + 24, 708, intro * t10k, P.gold, {
+      size: 25,
       align: 'left',
       weight: 700,
     });
     if (tCs229 > 0.01) {
-      safeText(g, '+ CS229 (专有词自动收录)', emailX + 24, 748, 22, 'anchor', {
+      safeText(g, '+ CS229', emailX + 24, 754, 24, 'sample', {
         color: P.green,
         a: intro * tCs229,
         align: 'left',
+        font: 'mono',
+        weight: 700,
       });
     }
     if (tStop > 0.01) {
-      safeText(g, '− the / of / and (剔除停用词)', emailX + 24, 788, 22, 'anchor', {
+      safeText(g, '− the, of, and', emailX + 24, 796, 24, 'sample', {
         color: P.coral,
         a: intro * tStop,
         align: 'left',
+        font: 'mono',
       });
     }
   }
@@ -536,8 +550,8 @@ const draw42: Draw = (g, b) => {
   const vecLeft = 1095;
   const vecRight = 1215;
   const vecTop = 166;
-  const vecBot = 768;
-  hFunnel(g, emailX + emailW + 16, 260, 560, vecLeft - 95, vecTop + 26, vecBot - 26, P.cyan, {
+  const vecBot = 784;
+  hFunnel(g, emailX + emailW + 16, 256, 556, vecLeft - 95, vecTop + 26, vecBot - 26, P.cyan, {
     fill2: P.purple,
     a: intro * tVecX,
     fillAlpha: 0.16,
@@ -547,12 +561,12 @@ const draw42: Draw = (g, b) => {
   });
 
   // Direct luminous word-to-slot Bezier rays for "a" -> row 0 and "buy" -> row 4
-  const rowY = (i: number) => mix(206, 728, i / (VOCAB_ROWS.length - 1));
+  // Routed cleanly through inter-line gaps so rays never strike through email body text.
+  const rowY = (i: number) => mix(208, 744, i / (VOCAB_ROWS.length - 1));
   if (tOne > 0.01) {
-    // Ray for "a" -> slot 0 (routes cleanly horizontally below Subject line, then rises into slot #1)
-    const pa0: Point = [234, 326];
+    const pa0: Point = [224, 300];
     const pa1: Point = [vecLeft - 14, rowY(0)];
-    g.bezier(pa0, [580, 326], [760, rowY(0)], pa1, P.cyan, {
+    g.bezier(pa0, [420, 294], [700, rowY(0)], pa1, P.cyan, {
       st: 2.8,
       a: intro * tOne * 0.9,
       t: tOne,
@@ -560,10 +574,9 @@ const draw42: Draw = (g, b) => {
       glow: 12,
       main: true,
     });
-    // Ray for "buy" -> slot 4
-    const pb0: Point = [334, 386];
+    const pb0: Point = [308, 404];
     const pb1: Point = [vecLeft - 14, rowY(4)];
-    g.bezier(pb0, [620, 410], [840, rowY(4)], pb1, P.cyan, {
+    g.bezier(pb0, [480, 418], [820, rowY(4)], pb1, P.cyan, {
       st: 2.8,
       a: intro * tOne * 0.9,
       t: tOne,
@@ -571,23 +584,19 @@ const draw42: Draw = (g, b) => {
       glow: 12,
       main: true,
     });
-    if (tOne > 0.7) {
-      const ph = (b.frame / 100) % 1;
-      drawFlowPhoton(g, pa0, [580, 326], [760, rowY(0)], pa1, ph, P.cyan, intro * tOne);
-      drawFlowPhoton(g, pb0, [620, 410], [840, rowY(4)], pb1, (ph + 0.5) % 1, P.cyan, intro * tOne);
-    }
+    drawPulsePhoton(g, pa0, [420, 294], [700, rowY(0)], pa1, phOneA, P.cyan, intro * tOne);
+    drawPulsePhoton(g, pb0, [480, 418], [820, rowY(4)], pb1, phOneB, P.cyan, intro * tOne);
   }
 
   // Right: Binary column vector x in {0, 1}^n with crisp mathematical brackets
-  const vecA = intro * mix(0.2, 1, tVecX);
-  g.tex(`\\textcolor{${P.cyan}}{x} \\in \\{0, 1\\}^{\\textcolor{${P.purple}}{n}}`, 1155, 114, 38, 'formula', {
-    a: vecA,
+  const vecA = intro * mix(0.22, 1, tVecX);
+  g.tex(`\\textcolor{${P.cyan}}{x} \\in \\{0, 1\\}^{\\textcolor{${P.purple}}{n}}`, 1155, 112, 38, 'formula', {
+    a: intro * tVecX,
     write: on(b, 'vecX', 42),
   });
   drawBracket(g, vecLeft, vecTop, vecBot, 'left', {color: P.white, st: 3, a: vecA, hook: 20, glow: 4, main: true});
   drawBracket(g, vecRight, vecTop, vecBot, 'right', {color: P.white, st: 3, a: vecA, hook: 20, glow: 4, main: true});
 
-  // Render every vocabulary entry row
   for (let i = 0; i < VOCAB_ROWS.length; i++) {
     const item = VOCAB_ROWS[i];
     const y = rowY(i);
@@ -625,7 +634,6 @@ const draw42: Draw = (g, b) => {
       g.text('0', 1155, y, 34, 'number', {color: P.gloss, a: bitA * 0.78});
     }
 
-    // Index + word label to the right of right bracket
     const idxX = vecRight + 32;
     const wordX = vecRight + 148;
     g.text(item.idx, idxX, y, 22, 'number', {
@@ -653,12 +661,6 @@ const draw42: Draw = (g, b) => {
       }
     }
   }
-
-  bilingualAnchor(g, 'Vocabulary Vector', '二值词典特征向量', 1420, 832, intro * tFocus, {
-    size: 24,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
 };
 
 // ---------------------------------------------------------------------------
@@ -666,7 +668,6 @@ const draw42: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const draw43: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
 
   const tMod = on(b, 'model', 36);
   const tDis = on(b, 'disaster', 42);
@@ -677,39 +678,58 @@ const draw43: Draw = (g, b) => {
   const tParams = on(b, 'params50k', 46);
   const tAtoms = on(b, 'atoms', 42);
 
-  // Top bit-flip doubling ribbon (1 bit -> 2, 10 bits -> 1,024, 100 bits -> 1.27e30)
-  const bitY = 112;
+  // Top binary slot ribbon: finite cue-driven crossfade settling into crisp binary pattern (0 shimmer!)
+  const bitY = 110;
   const bitStartX = 140;
-  const nBits = 12;
-  for (let i = 0; i < nBits; i++) {
+  const bitPattern: readonly (0 | 1)[] = [1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1];
+  for (let i = 0; i < bitPattern.length; i++) {
     const bx = bitStartX + i * 62;
-    const bitVal = Math.floor((b.frame / (18 + i * 3) + i * 1.7) % 2);
-    const active = bitVal === 1;
-    const ba = intro * mix(0.35, 1, tDis);
-    g.gradRect([bx, bitY - 22, 46, 44], active ? P.cyan : P.axis, active ? P.blue : P.axis, {
+    const isOne = bitPattern[i] === 1;
+    const slotT = on(b, 'disaster', 28, i * 10);
+    const [offA, onA] = crossfade(isOne ? slotT : 0);
+    const ba = intro * mix(0.4, 1, tDis);
+
+    // Base dormant tile
+    g.gradRect([bx, bitY - 22, 46, 44], P.axis, P.axis, {
       dir: 'y',
-      line: active ? P.cyan : P.axis,
-      st: 1.6,
-      a: ba * (active ? 0.32 : 0.14),
-      glow: active ? 8 : 0,
-      main: i === 0 || i === nBits - 1,
+      line: P.axis,
+      st: 1.4,
+      a: ba * offA * 0.18,
+      main: i === 0 || i === bitPattern.length - 1,
     });
-    g.text(active ? '1' : '0', bx + 23, bitY, 26, 'number', {
-      color: active ? P.cyan : P.gloss,
-      a: ba,
+    g.text('0', bx + 23, bitY, 26, 'number', {
+      color: P.gloss,
+      a: ba * offA,
       font: 'mono',
-      weight: active ? 700 : 400,
     });
+
+    // Illuminated active bit tile
+    if (onA > 0.01) {
+      g.gradRect([bx, bitY - 22, 46, 44], P.cyan, P.blue, {
+        dir: 'y',
+        line: P.cyan,
+        st: 1.8,
+        a: ba * onA * 0.34,
+        glow: 8,
+        main: i === 0 || i === bitPattern.length - 1,
+      });
+      g.text('1', bx + 23, bitY, 26, 'number', {
+        color: P.cyan,
+        a: ba * onA,
+        font: 'mono',
+        weight: 700,
+      });
+    }
     if (i < 5) {
       g.text('×2', bx + 54, bitY - 36, 20, 'number', {color: P.gold, a: intro * tDis * 0.85});
     }
   }
-  g.text('···', bitStartX + nBits * 62 + 12, bitY, 30, 'number', {color: P.gloss, a: intro * 0.85});
+  g.text('···', bitStartX + bitPattern.length * 62 + 12, bitY, 30, 'number', {color: P.gloss, a: intro * 0.85});
 
-  // Left: Log-scale exponential explosion plot (x = vocabulary size n, y = log10(states))
+  // Left: Log-scale exponential explosion plot (x = vocabulary size n, y = log10(2^n))
   const ax = createAxes2D({
     x0: 150,
-    y0: 745,
+    y0: 760,
     x1: 920,
     y1: 230,
     xRange: [0, 52000],
@@ -725,13 +745,11 @@ const draw43: Draw = (g, b) => {
     gridAlpha: 0.14,
     main: true,
   });
-  safeText(g, 'Vocabulary Size n · 词表规模', 535, 816, 22, 'gloss', {color: P.gloss, a: intro * 0.9});
+  tag(g, 'Vocabulary Size', 535, 830, intro * 0.88, P.gloss, {size: 22});
   g.tex(`\\log_{10}(2^n)`, 150, 198, 26, 'formula', {color: P.coral, a: intro * 0.95});
 
-  // Sweeping exponential growth line (log10(2^n) = 0.30103 * n) + fiery glow ribbon underneath
   const curveT = clamp(mix(0.06, 0.22, t10k) + 0.78 * t50k);
   const maxN = mix(2000, 50000, curveT);
-  // Translucent area under curve
   if (curveT > 0.02) {
     const areaPts: Point[] = [[ax.px(0), ax.py(0)]];
     for (let i = 0; i <= 32; i++) {
@@ -752,7 +770,6 @@ const draw43: Draw = (g, b) => {
     main: true,
   });
 
-  // Milestone markers: n = 10,000 and n = 50,000
   if (t10k > 0.05) {
     const mx = ax.px(10000);
     const my = ax.py(3010.3);
@@ -772,107 +789,86 @@ const draw43: Draw = (g, b) => {
     });
   }
 
-  // Tiny observable universe atoms line at bottom (10^80 -> log10 = 80, rendered as crisp glowing cyan hair near floor!)
+  // Observable universe atoms baseline near floor (10^80)
   if (tAtoms > 0.01) {
-    const atomY = ax.py(80) - 4; // visibly sits just above x-axis to highlight mind-blowing scale gap
+    const atomY = ax.py(80) - 4;
     g.line([ax.x0, atomY, ax.x1, atomY], P.cyan, 2.6, intro * tAtoms, false, false, true, 10);
-    g.tex(
-      `\\textcolor{${P.cyan}}{10^{80}}`,
-      ax.x1 - 8,
-      atomY - 26,
-      26,
-      'formula',
-      {a: intro * tAtoms, align: 'right'},
-    );
-    safeText(g, 'Observable Universe Atoms · 可观测宇宙原子数', ax.x1 - 96, atomY - 26, 21, 'gloss', {
-      color: P.lightCyan,
+    g.tex(`\\textcolor{${P.cyan}}{10^{80}}`, ax.x1 - 8, atomY - 26, 26, 'formula', {
       a: intro * tAtoms,
+      align: 'right',
+    });
+    tag(g, 'Universe Atoms', ax.x1 - 92, atomY - 26, intro * tAtoms, P.lightCyan, {
+      size: 21,
       align: 'right',
     });
   }
 
-  // Right Hero Stage: Generative goal -> PhaseSwap -> Monumental 2^{50,000} - 1 Explosion
+  // Right Hero Stage: Generative Goal -> PhaseSwap -> Exponential Wall
   const rx = 1435;
   const [goalA, boomA] = phaseSwap(tDis);
   if (goalA > 0.01) {
-    g.tex(
-      `\\textcolor{${P.cyan}}{p(x \\mid y)}, \\quad \\textcolor{${P.gold}}{p(y)}`,
-      rx,
-      430,
-      54,
-      'formula',
-      {a: intro * goalA * tMod, write: on(b, 'model', 40)},
-    );
-    bilingualAnchor(g, 'Generative Goal', '生成式建模目标', rx, 515, intro * goalA * tMod, {
-      size: 25,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y)}, \\quad \\textcolor{${P.gold}}{p(y)}`, rx, 440, 54, 'formula', {
+      a: intro * goalA * tMod,
+      write: on(b, 'model', 40),
     });
+    tag(g, 'Generative Model', rx, 518, intro * goalA * tMod, P.cyan, {size: 24});
   }
 
   if (boomA > 0.01) {
-    // Upper milestone: 10,000 words -> 2^{10,000} - 1
     if (tComb10k > 0.01) {
-      g.tex(
-        `n = 10,000 \\;\\Longrightarrow\\; \\textcolor{${P.orange}}{2^{10,000} - 1}`,
-        rx,
-        280,
-        36,
-        'formula',
-        {a: intro * boomA * tComb10k, write: on(b, 'comb10k', 42)},
-      );
+      g.tex(`n = 10,000 \\;\\Longrightarrow\\; \\textcolor{${P.orange}}{2^{10,000}}`, rx, 276, 36, 'formula', {
+        a: intro * boomA * tComb10k,
+        write: on(b, 'comb10k', 42),
+      });
     }
 
-    // Monumental textbook benchmark: 2^{50,000} - 1
-    const bigA = intro * boomA * mix(tComb50k * 0.55, 1, tParams);
-    if (bigA > 0.01) {
-      // Glowing coral accent bar framing the monumental number (borderless 3B1B style)
+    // Smooth phaseSwap from 2^{50,000} states (comb50k) -> 2^{50,000} - 1 parameters (params50k)
+    const frameA = intro * boomA * Math.max(tComb50k * 0.72, tParams);
+    if (frameA > 0.01) {
       g.gradRect([1085, 368, 700, 4], P.coral, P.orange, {
         dir: 'x',
         line: P.coral,
         st: 0,
-        a: bigA * 0.85,
+        a: frameA * 0.85,
         glow: 12,
         main: true,
       });
-      g.tex(
-        `\\textcolor{${P.coral}}{2^{50,000} - 1}`,
-        rx,
-        462,
-        74,
-        'formula',
-        {a: bigA, glow: 18, write: on(b, 'params50k', 46)},
-      );
       g.gradRect([1085, 550, 700, 4], P.orange, P.coral, {
         dir: 'x',
         line: P.coral,
         st: 0,
-        a: bigA * 0.85,
+        a: frameA * 0.85,
         glow: 12,
         main: true,
       });
-      bilingualAnchor(g, 'Intractable Joint Parameters', '完整多项分布参数量', rx, 596, bigA, {
-        size: 25,
-        enColor: P.coral,
-        zhColor: P.white,
-      });
     }
 
-    // Cosmic comparison readout
-    if (tAtoms > 0.01) {
-      g.tex(
-        `\\textcolor{${P.coral}}{2^{50,000} - 1} \\;\\gg\\; \\textcolor{${P.cyan}}{10^{80}}`,
-        rx,
-        706,
-        42,
-        'formula',
-        {a: intro * tAtoms, write: on(b, 'atoms', 40)},
-      );
-      bilingualAnchor(g, 'Combinatorial Explosion', '远超宇宙原子总数 · 无法直接训练', rx, 774, intro * tAtoms, {
-        size: 23,
-        enColor: P.gold,
-        zhColor: P.gloss,
+    const [statesA, paramsA] = phaseSwap(tParams);
+    if (tComb50k > 0.01 && statesA > 0.01) {
+      g.tex(`n = 50,000 \\;\\Longrightarrow\\; \\textcolor{${P.coral}}{2^{50,000}}`, rx, 462, 46, 'formula', {
+        a: intro * boomA * tComb50k * statesA,
+        glow: 12,
+        write: on(b, 'comb50k', 42),
       });
+      tag(g, 'Possible Vectors', rx, 594, intro * boomA * tComb50k * statesA, P.gloss, {size: 24});
+    }
+
+    if (paramsA > 0.01) {
+      const bigA = intro * boomA * paramsA;
+      g.tex(`\\textcolor{${P.coral}}{2^{50,000} - 1}`, rx, 462, 74, 'formula', {
+        a: bigA,
+        glow: 18,
+        write: on(b, 'params50k', 46),
+      });
+      tag(g, 'Full Multinomial', rx, 594, bigA, P.coral, {size: 24, weight: 700});
+    }
+
+    if (tAtoms > 0.01) {
+      g.tex(`\\textcolor{${P.coral}}{2^{50,000} - 1} \\;\\gg\\; \\textcolor{${P.cyan}}{10^{80}}`, rx, 708, 42, 'formula', {
+        a: intro * tAtoms,
+        write: on(b, 'atoms', 40),
+      });
+      tag(g, 'Intractable', rx, 774, intro * tAtoms, P.gold, {size: 24, weight: 700});
     }
   }
 };
@@ -882,7 +878,6 @@ const draw43: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const draw44: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tCond = on(b, 'condTitle', 36);
   const tChain = on(b, 'chainStart', 38);
@@ -892,23 +887,22 @@ const draw44: Draw = (g, b) => {
   const tSlash = on(b, 'slash', 42);
   const tCollapse = on(b, 'collapse', 46);
 
-  // Top gloss above Chain Rule
-  const exactGlossA = intro * tExact * mix(1, 0.45, tCollapse);
-  if (exactGlossA > 0.01) {
-    bilingualAnchor(g, 'Chain Rule (Exact)', '精确概率链式法则 · 无任何近似', 960, 88, exactGlossA, {
-      size: 23,
-      enColor: P.green,
-      zhColor: P.gloss,
-    });
-  } else if (tCond > 0.01 && tExact < 0.99) {
-    bilingualAnchor(g, 'Conditional Independence', '朴素贝叶斯 · 条件独立性假设', 960, 88, intro * tCond * (1 - tExact), {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+  // Clean phase-swapped top minimal tag (never overlaps!)
+  const [nbIntroA, exactPhaseA] = phaseSwap(tExact);
+  if (nbIntroA > 0.01 && tCond > 0.01) {
+    tag(g, 'NB Assumption', 960, 86, intro * tCond * nbIntroA, P.gold, {size: 23, weight: 700});
+  }
+  if (exactPhaseA > 0.01) {
+    const [exA, colA] = phaseSwap(tCollapse);
+    if (exA > 0.01) {
+      tag(g, 'Chain Rule (Exact)', 960, 86, intro * exactPhaseA * exA, P.green, {size: 23, weight: 700});
+    }
+    if (colA > 0.01) {
+      tag(g, 'Factorized Product', 960, 86, intro * exactPhaseA * colA, P.cyan, {size: 23, weight: 700});
+    }
   }
 
-  // Row 1 (y=172): Unified single-call Exact Chain Rule formula
+  // Row 1 (y=166): Unified single-call Exact Chain Rule formula
   const chainDim = mix(1, 0.48, tCollapse);
   const chainA = intro * tLhs * chainDim;
   if (chainA > 0.01) {
@@ -916,12 +910,12 @@ const draw44: Draw = (g, b) => {
     g.line([210, 206, 1710, 206], P.axis, 1.4, chainA * 0.45, false, true);
   }
 
-  // Crisp coral slash strokes aligned directly over the redundant extra conditioning variables x_1, (x_1,x_2), (x_1..x_{n-1})
+  // Coral slash strokes across redundant conditioning terms x_1, (x_1,x_2), (x_1..x_{n-1})
   if (tSlash > 0.01) {
     const slashSpans: readonly [number, number][] = [
-      [910, 948],
-      [1082, 1152],
-      [1318, 1468],
+      [908, 948],
+      [1080, 1152],
+      [1316, 1468],
     ];
     for (let i = 0; i < slashSpans.length; i++) {
       const [sx0, sx1] = slashSpans[i];
@@ -934,7 +928,7 @@ const draw44: Draw = (g, b) => {
     }
   }
 
-  // Vertical golden compression funnel (zoomRibbon) from Chain Rule down to Factorized Product
+  // Vertical golden compression funnel -> Factorized Product
   if (tCollapse > 0.01) {
     g.zoomRibbon([320, 1600, 212], [690, 1230, 276], P.gold, {
       fill2: P.cyan,
@@ -947,33 +941,32 @@ const draw44: Draw = (g, b) => {
       main: true,
     });
 
-    // Row 2 (y=342): Radiant Factorized Product (single-call unified g.tex, 176px below Row 1 -> zero overlap!)
     g.tex(`p(\\textcolor{${P.cyan}}{x_1}, \\dots, \\textcolor{${P.cyan}}{x_n} \\mid \\textcolor{${P.gold}}{y}) \\;\\approx\\; \\prod_{j=1}^{n} p(\\textcolor{${P.cyan}}{x_j} \\mid \\textcolor{${P.gold}}{y})`, 960, 344, 46, 'formula', {a: intro * tCollapse, glow: 12, write: on(b, 'collapse', 46)});
   }
 
-  // Bottom Stage (y=465..780): Probabilistic Graphical Model — Tangled Chain-Rule Web -> Pure Star Graph!
+  // Bottom Stage (y=486..775): PGM — Tangled Chain-Rule Web -> Pure Star Graph
   const hubX = 960;
-  const hubY = 486;
+  const hubY = 502;
   const nodeSpecs: readonly {x: number; y: number; latex: string; idx: number}[] = [
-    {x: 290, y: 716, latex: 'x_1', idx: 0},
-    {x: 615, y: 742, latex: 'x_2', idx: 1},
-    {x: 960, y: 754, latex: 'x_3', idx: 2},
-    {x: 1305, y: 742, latex: '\\dots', idx: 3},
-    {x: 1630, y: 716, latex: 'x_n', idx: 4},
+    {x: 290, y: 740, latex: 'x_1', idx: 0},
+    {x: 615, y: 766, latex: 'x_2', idx: 1},
+    {x: 960, y: 778, latex: 'x_3', idx: 2},
+    {x: 1305, y: 766, latex: '\\dots', idx: 3},
+    {x: 1630, y: 740, latex: 'x_n', idx: 4},
   ];
   const graphA = intro * mix(0.22, 1, tChain);
 
-  // Tangled coral word-to-word dependency arcs (fade away cleanly when `slash` severs them!)
+  // Tangled coral word-to-word dependency arcs (fade smoothly out on slash)
   const crossEdgeA = graphA * off(b, 'slash', 44);
   if (crossEdgeA > 0.01) {
     const pairs: readonly [number, number, number][] = [
-      [0, 1, 668],
-      [1, 2, 694],
-      [0, 2, 622],
-      [2, 3, 694],
-      [3, 4, 668],
-      [0, 4, 578],
-      [1, 4, 616],
+      [0, 1, 692],
+      [1, 2, 718],
+      [0, 2, 646],
+      [2, 3, 718],
+      [3, 4, 692],
+      [0, 4, 602],
+      [1, 4, 640],
     ];
     for (const [i, j, archY] of pairs) {
       const aNode = nodeSpecs[i];
@@ -1004,24 +997,35 @@ const draw44: Draw = (g, b) => {
     const ex = nd.x - ux * 38;
     const ey = nd.y - uy * 38;
     const beamBright = mix(0.65, 1, Math.max(tGivenY, tCollapse));
-    g.line([sx, sy, ex, ey], P.gold, mix(2.4, 3.6, tCollapse), graphA * beamBright, true, true, false, mix(4, 14, tCollapse));
+    g.line(
+      [sx, sy, ex, ey],
+      P.gold,
+      mix(2.4, 3.6, tCollapse),
+      graphA * beamBright,
+      true,
+      true,
+      false,
+      mix(4, 14, tCollapse),
+    );
 
-    if (tCollapse > 0.4) {
-      const ph = ((b.frame / 95) + i * 0.19) % 1;
-      const px = mix(sx, ex, ph);
-      const py = mix(sy, ey, ph);
-      drawGlowDot(g, px, py, 4.8, P.gold, {a: graphA * tCollapse * Math.sin(ph * Math.PI), glow: 12});
+    // Bounded single-pass golden pulse along star beam on collapse (settles to 0 before stableFrames[1]=2300)
+    const pulseU = on(b, 'collapse', 64, i * 6);
+    if (pulseU > 0.01 && pulseU < 0.99) {
+      const env = 4 * pulseU * (1 - pulseU);
+      drawGlowDot(g, mix(sx, ex, pulseU), mix(sy, ey, pulseU), 5.0, P.gold, {
+        a: graphA * env,
+        glow: 12,
+      });
     }
   }
 
-  // Hub node y (double glowing golden halo)
-  const hubPulse = 1 + 0.06 * Math.sin((b.frame / 60) * 2.6) * tGivenY;
-  drawRing(g, hubX, hubY, 38 * hubPulse, P.gold, {st: 3.4, a: graphA, glow: 16, main: true});
-  drawRing(g, hubX, hubY, 47 * hubPulse, P.gold, {st: 1.4, a: graphA * 0.35 * Math.max(tGivenY, tCollapse), glow: 8});
+  // Static settled hub node y (bounded bloom ring on givenY, zero idle oscillation)
+  const hubRingR = mix(38, 41, tGivenY);
+  drawRing(g, hubX, hubY, hubRingR, P.gold, {st: 3.4, a: graphA, glow: 16, main: true});
+  drawRing(g, hubX, hubY, 50, P.gold, {st: 1.4, a: graphA * 0.38 * Math.max(tGivenY, tCollapse), glow: 8});
   g.dot(hubX, hubY, 34, P.bg, graphA);
   g.tex(`\\textcolor{${P.gold}}{y}`, hubX, hubY, 36, 'formula', {a: graphA});
 
-  // Word leaf nodes x_1, x_2, x_3, ..., x_n
   for (const nd of nodeSpecs) {
     if (nd.latex === '\\dots') {
       g.tex('\\cdots', nd.x, nd.y, 34, 'formula', {color: P.gloss, a: graphA * 0.85});
@@ -1031,16 +1035,6 @@ const draw44: Draw = (g, b) => {
     g.dot(nd.x, nd.y, 28, P.bg, graphA);
     g.tex(`\\textcolor{${P.cyan}}{${nd.latex}}`, nd.x, nd.y, 29, 'formula', {a: graphA});
   }
-
-  bilingualAnchor(
-    g,
-    'Naive Bayes Factorized Graph',
-    '朴素贝叶斯星形分解图 · 词间条件独立',
-    960,
-    836,
-    intro * mix(0.2, 1, tCollapse),
-    {size: 24, enColor: P.gold, zhColor: P.gloss},
-  );
 };
 
 // ---------------------------------------------------------------------------
@@ -1048,20 +1042,21 @@ const draw44: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const draw45: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tCond = on(b, 'condIntro', 38);
   const tMarg = on(b, 'margIntro', 38);
   const tBuy = on(b, 'buyIdx', 36);
   const tPrice = on(b, 'priceIdx', 36);
   const tGiven = on(b, 'givenSpam', 38);
+  const tFocus = on(b, 'focus', 38);
+  const tMargEq = on(b, 'margEq', 38);
   const tStar = on(b, 'starGraph', 38);
   const tNoEdge = on(b, 'noEdge', 36);
   const tWorks = on(b, 'worksWell', 38);
 
   // Left Stage (x=100..875): CS228 Star PGM with y core & highlighted buy (#2087) / price (#39831)
   const hubX = 485;
-  const hubY = 232;
+  const hubY = 238;
   const starA = intro * mix(0.28, 1, Math.max(tBuy, tStar));
 
   const leaves: readonly {x: number; y: number; latex: string; word?: string; idx?: string; col: string; hi: number}[] = [
@@ -1072,7 +1067,6 @@ const draw45: Draw = (g, b) => {
     {x: 825, y: 584, latex: 'x_n', col: P.gloss, hi: 0},
   ];
 
-  // Arrows from star hub y down to leaf word nodes
   for (const lf of leaves) {
     if (lf.latex === '\\dots') continue;
     const dx = lf.x - hubX;
@@ -1095,7 +1089,7 @@ const draw45: Draw = (g, b) => {
     );
   }
 
-  // Blocked dashed coral edge between buy (#2087) and price (#39831) with crisp cross
+  // Blocked dashed coral edge between buy (#2087) and price (#39831)
   const blockA = intro * Math.max(tGiven * 0.55, tNoEdge);
   if (blockA > 0.01) {
     g.bezier([386, 616], [460, 668], [540, 668], [614, 616], P.coral, {
@@ -1105,20 +1099,19 @@ const draw45: Draw = (g, b) => {
       main: false,
     });
     drawCross(g, 500, 654, 15, P.coral, {st: 3.4, a: blockA, glow: 10});
-    safeText(g, 'No direct edge · 词间无连边', 500, 742, 21, 'gloss', {color: P.coral, a: blockA});
+    tag(g, 'No Word Edges', 500, 742, blockA, P.coral, {size: 21});
   }
 
-  // Star hub node y (illuminates as "observed y=1 Spam" at givenSpam)
+  // Star hub node y
   drawRing(g, hubX, hubY, 40, P.gold, {st: 3.6, a: starA, glow: mix(8, 18, tGiven), main: true});
   if (tGiven > 0.01) {
     drawRing(g, hubX, hubY, 52, P.gold, {st: 1.6, a: starA * tGiven * 0.45, glow: 10});
     g.tex(`\\textcolor{${P.gold}}{y = 1}`, hubX, hubY - 76, 30, 'formula', {a: intro * tGiven});
-    safeText(g, '已知垃圾邮件 · Observed Spam', hubX, hubY - 114, 21, 'gloss', {color: P.gold, a: intro * tGiven});
+    tag(g, 'Spam Observed', hubX, hubY - 114, intro * tGiven, P.gold, {size: 21});
   }
   g.dot(hubX, hubY, 36, P.bg, starA);
   g.tex(`\\textcolor{${P.gold}}{y}`, hubX, hubY, 38, 'formula', {a: starA});
 
-  // Leaf nodes
   for (const lf of leaves) {
     if (lf.latex === '\\dots') {
       g.tex('\\cdots', lf.x, lf.y, 32, 'formula', {color: P.axis, a: starA * 0.8});
@@ -1151,20 +1144,15 @@ const draw45: Draw = (g, b) => {
     }
   }
 
-  bilingualAnchor(g, 'Star Graphical Model', 'CS228 星形概率图', hubX, 808, intro * Math.max(tStar, 0.35), {
-    size: 23,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Star Graph', hubX, 810, intro * Math.max(tStar, 0.35), P.gold, {size: 23, weight: 700});
 
   // Subtle vertical divider
-  g.line([928, 120, 928, 795], P.axis, 1.4, intro * 0.38, false, false);
+  g.line([928, 120, 928, 800], P.axis, 1.4, intro * 0.38, false, false);
 
-  // Right Stage (x=970..1850): Two crisply separated comparison bands (NO glass cards)
-  // Upper Band: Conditional Independence (Green accent)
+  // Right Stage (x=982..1810): Two spacious mathematical comparison bands (ZERO prose sentences)
   const condA = intro * tCond;
   if (condA > 0.01) {
-    g.gradRect([982, 168, 5, 220], P.green, P.cyan, {
+    g.gradRect([982, 168, 5, 224], P.green, P.cyan, {
       dir: 'y',
       line: P.green,
       st: 0,
@@ -1172,33 +1160,31 @@ const draw45: Draw = (g, b) => {
       glow: 10,
       main: true,
     });
-    bilingualAnchor(g, 'Conditional Independence', '给定 y 下的条件独立', 1012, 198, condA, {
-      size: 26,
-      enColor: P.green,
-      zhColor: P.white,
-      align: 'left',
-      weight: 700,
-    });
+    tag(g, 'Conditional Indep', 1012, 196, condA, P.green, {size: 26, align: 'left', weight: 700});
     g.tex(
       `p(\\textcolor{${P.cyan}}{x_{2087}} \\mid \\textcolor{${P.gold}}{y}) = p(\\textcolor{${P.cyan}}{x_{2087}} \\mid \\textcolor{${P.gold}}{y}, \\textcolor{${P.lightCyan}}{x_{39831}})`,
       1012,
-      286,
+      284,
       36,
       'formula',
       {a: condA, align: 'left', write: on(b, 'condIntro', 44)},
     );
-    safeText(g, 'Given spam y=1, knowing "price" adds zero info about "buy" · 朴素贝叶斯假设', 1012, 356, 21, 'gloss', {
-      color: P.gloss,
-      a: condA * 0.9,
-      align: 'left',
-    });
-    g.line([982, 392, 1795, 392], P.green, 1.4, condA * 0.38, false, true);
+    if (tFocus > 0.01) {
+      g.tex(
+        `\\textcolor{${P.cyan}}{x_{2087}} \\;\\perp\\; \\textcolor{${P.lightCyan}}{x_{39831}} \\;\\mid\\; \\textcolor{${P.gold}}{y}`,
+        1012,
+        356,
+        30,
+        'formula',
+        {a: condA * tFocus, align: 'left', write: on(b, 'focus', 40)},
+      );
+    }
+    g.line([982, 396, 1795, 396], P.green, 1.4, condA * 0.38, false, true);
   }
 
-  // Lower Band: NOT Marginal Independence (Coral accent)
   const margA = intro * tMarg;
   if (margA > 0.01) {
-    g.gradRect([982, 462, 5, 220], P.coral, P.orange, {
+    g.gradRect([982, 466, 5, 224], P.coral, P.orange, {
       dir: 'y',
       line: P.coral,
       st: 0,
@@ -1206,36 +1192,30 @@ const draw45: Draw = (g, b) => {
       glow: 10,
       main: true,
     });
-    bilingualAnchor(g, 'Not Marginal Independence', '绝非无条件边际独立', 1012, 492, margA, {
-      size: 26,
-      enColor: P.coral,
-      zhColor: P.white,
-      align: 'left',
-      weight: 700,
-    });
+    tag(g, 'Not Marginal', 1012, 494, margA, P.coral, {size: 26, align: 'left', weight: 700});
     g.tex(
       `p(\\textcolor{${P.cyan}}{x_{2087}}) \\;\\textcolor{${P.coral}}{\\neq}\\; p(\\textcolor{${P.cyan}}{x_{2087}} \\mid \\textcolor{${P.lightCyan}}{x_{39831}})`,
       1012,
-      580,
+      582,
       38,
       'formula',
       {a: margA, align: 'left', write: on(b, 'margIntro', 44)},
     );
-    safeText(g, 'Without y, seeing "price" signals spam and raises odds of "buy" · 词间边际强相关', 1012, 650, 21, 'gloss', {
-      color: P.gloss,
-      a: margA * 0.9,
-      align: 'left',
-    });
-    g.line([982, 686, 1795, 686], P.coral, 1.4, margA * 0.38, false, true);
+    if (tMargEq > 0.01) {
+      g.tex(
+        `\\textcolor{${P.cyan}}{x_{2087}} \\;\\textcolor{${P.coral}}{\\not\\perp}\\; \\textcolor{${P.lightCyan}}{x_{39831}}`,
+        1012,
+        654,
+        30,
+        'formula',
+        {a: margA * tMargEq, align: 'left', write: on(b, 'margEq', 40)},
+      );
+    }
+    g.line([982, 694, 1795, 694], P.coral, 1.4, margA * 0.38, false, true);
   }
 
-  // Bottom insight on empirical effectiveness
   if (tWorks > 0.01) {
-    bilingualAnchor(g, 'Crude Assumption, Strong Baseline', '假设虽粗糙 · 海量任务依然出奇好用', 1410, 788, intro * tWorks, {
-      size: 24,
-      enColor: P.green,
-      zhColor: P.white,
-    });
+    tag(g, 'Effective in Practice', 1390, 788, intro * tWorks, P.green, {size: 25, weight: 700});
   }
 };
 
@@ -1244,7 +1224,6 @@ const draw45: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const draw46: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tThree = on(b, 'threeGroups', 36);
   const tSpam = on(b, 'phiSpam', 38);
@@ -1254,7 +1233,7 @@ const draw46: Draw = (g, b) => {
   const tLin = on(b, 'lin2n1', 42);
   const t100k = on(b, 'num100k', 40);
 
-  // Upper Stage (y=110..405): Three sculpted parameter columns (borderless glowing top accent bars)
+  // Upper Stage (y=108..405): Three sculpted parameter columns
   const cols: readonly {
     cx: number;
     a: number;
@@ -1262,8 +1241,7 @@ const draw46: Draw = (g, b) => {
     col2: string;
     latex: string;
     writeCue: string;
-    en: string;
-    zh: string;
+    label: string;
     countLabel: string;
     sparks?: readonly number[];
   }[] = [
@@ -1274,9 +1252,8 @@ const draw46: Draw = (g, b) => {
       col2: P.blue,
       latex: `\\textcolor{${P.cyan}}{\\phi_{j \\mid y=1}} = p(x_j = 1 \\mid y = 1)`,
       writeCue: 'phiSpam',
-      en: 'Spam Words',
-      zh: '垃圾词频',
-      countLabel: '50,000 params (n)',
+      label: 'Spam Words',
+      countLabel: '50,000 params',
       sparks: SPAM_SPARK,
     },
     {
@@ -1286,9 +1263,8 @@ const draw46: Draw = (g, b) => {
       col2: P.orange,
       latex: `\\textcolor{${P.coral}}{\\phi_{j \\mid y=0}} = p(x_j = 1 \\mid y = 0)`,
       writeCue: 'phiHam',
-      en: 'Non-Spam Words',
-      zh: '正常词频',
-      countLabel: '50,000 params (n)',
+      label: 'Non-Spam Words',
+      countLabel: '50,000 params',
       sparks: HAM_SPARK,
     },
     {
@@ -1298,9 +1274,8 @@ const draw46: Draw = (g, b) => {
       col2: P.yellow,
       latex: `\\textcolor{${P.gold}}{\\phi_y} = p(y = 1)`,
       writeCue: 'phiPrior',
-      en: 'Spam Prior',
-      zh: '垃圾先验',
-      countLabel: '1 param',
+      label: 'Spam Prior',
+      countLabel: '1 scalar',
     },
   ];
 
@@ -1316,7 +1291,6 @@ const draw46: Draw = (g, b) => {
     });
     g.tex(c.latex, c.cx, 178, 30, 'formula', {a: c.a, write: on(b, c.writeCue, 42)});
 
-    // Visual signature beneath each parameter group
     if (c.sparks) {
       const barBaseY = 310;
       const barMaxH = 74;
@@ -1335,7 +1309,6 @@ const draw46: Draw = (g, b) => {
       }
       g.line([startX - 8, barBaseY + 2, startX + c.sparks.length * 35, barBaseY + 2], P.axis, 1.4, c.a * 0.65);
     } else {
-      // Single scalar prior gauge
       const barY = 278;
       g.rect([c.cx - 140, barY - 12, 280, 24], P.axis, 1.6, c.a * 0.7, false);
       g.gradRect([c.cx - 138, barY - 10, 112, 20], P.gold, P.orange, {
@@ -1349,19 +1322,18 @@ const draw46: Draw = (g, b) => {
       safeText(g, '0.40', c.cx + 12, barY, 22, 'number', {color: P.gold, a: c.a, font: 'mono', weight: 700});
     }
 
-    bilingualAnchor(g, c.en, c.zh, c.cx, 354, c.a, {size: 23, enColor: c.col, zhColor: P.white});
+    tag(g, c.label, c.cx, 354, c.a, c.col, {size: 24, weight: 700});
     safeText(g, c.countLabel, c.cx, 392, 21, 'number', {color: P.gloss, a: c.a * 0.88, font: 'mono'});
   }
 
-  // Lower Stage (y=465..820): Dramatic Compression Bar Comparison + Vertical ZoomRibbon Funnel
+  // Lower Stage (y=495..790): Dramatic Compression Bar Comparison + Vertical ZoomRibbon Funnel
   const barX = 160;
   const fullW = 1600;
   const compactW = 280;
-  const topBarY = 505;
-  const botBarY = 678;
-  const barH = 68;
+  const topBarY = 515;
+  const botBarY = 696;
+  const barH = 72;
 
-  // Exponential bar (Coral)
   const expA = intro * mix(0.18, 1, tExp);
   const expW = mix(360, fullW, tExp);
   g.gradRect([barX, topBarY, expW, barH], P.coral, P.orange, {
@@ -1372,21 +1344,19 @@ const draw46: Draw = (g, b) => {
     glow: 14,
     main: true,
   });
-  safeText(g, 'Full Joint · 完整多项分布', barX + 24, topBarY + 34, 24, 'anchor', {
-    color: P.white,
-    a: expA,
+  tag(g, 'Full Multinomial', barX + 24, topBarY + 36, expA, P.white, {
+    size: 24,
     align: 'left',
     weight: 700,
   });
-  if (tExp > 0.1) {
-    g.tex(`\\textcolor{${P.white}}{2^{50,000} - 1}`, barX + expW - 28, topBarY + 34, 34, 'formula', {
+  if (tExp > 0.05) {
+    g.tex(`\\textcolor{${P.white}}{2^{50,000} - 1}`, barX + expW - 28, topBarY + 36, 36, 'formula', {
       a: expA * tExp,
       align: 'right',
       write: on(b, 'expDrop', 40),
     });
   }
 
-  // Luminous green compression funnel connecting full exponential span -> compact linear span
   if (tLin > 0.01) {
     g.zoomRibbon([barX, barX + fullW, topBarY + barH + 4], [barX, barX + compactW, botBarY - 4], P.green, {
       fill2: P.cyan,
@@ -1399,7 +1369,6 @@ const draw46: Draw = (g, b) => {
       main: true,
     });
 
-    // Compact emerald linear bar
     g.gradRect([barX, botBarY, compactW * tLin, barH], P.green, P.cyan, {
       dir: 'x',
       line: P.green,
@@ -1408,43 +1377,39 @@ const draw46: Draw = (g, b) => {
       glow: 16,
       main: true,
     });
-    safeText(g, 'Naive Bayes', barX + 24, botBarY + 34, 24, 'anchor', {
+    safeText(g, 'Naive Bayes', barX + 24, botBarY + 36, 24, 'anchor', {
       color: P.bg,
       a: intro * tLin,
       align: 'left',
       weight: 700,
     });
 
-    // Crisp linear count formula beside the compact green bar
-    g.tex(
-      `\\textcolor{${P.green}}{2n + 1}` + (t100k > 0.02 ? ` = \\textcolor{${P.gold}}{100,001}` : ''),
-      barX + compactW + 44,
-      botBarY + 34,
-      46,
-      'formula',
-      {a: intro * tLin, align: 'left', glow: 10, write: on(b, 'lin2n1', 42)},
-    );
-
+    // Clean separated g.tex terms (zero discontinuous string swap!)
+    const linX = barX + compactW + 44;
+    const linLatex = `\\textcolor{${P.green}}{2n + 1}`;
+    g.tex(linLatex, linX, botBarY + 36, 48, 'formula', {
+      a: intro * tLin,
+      align: 'left',
+      glow: 10,
+      write: on(b, 'lin2n1', 42),
+    });
     if (t100k > 0.01) {
-      bilingualAnchor(
-        g,
-        '50,000 Words → 100,001 Real Numbers',
-        '线性复杂度 · 轻松装入内存',
-        960,
-        812,
-        intro * t100k,
-        {size: 25, enColor: P.green, zhColor: P.white},
-      );
+      const [, , linRight] = texBounds(linLatex, linX, botBarY + 36, 48, 'left');
+      g.tex(`= \\textcolor{${P.gold}}{100,001}`, linRight + 22, botBarY + 36, 48, 'formula', {
+        a: intro * t100k,
+        align: 'left',
+        glow: 12,
+        write: on(b, 'num100k', 40),
+      });
     }
   }
 };
 
 // ---------------------------------------------------------------------------
-// Scene 47 · Joint MLE & Simple Counting Formulas (Showcase PNG #3)
+// Scene 47 · Joint MLE & Pure Counting Formulas (Showcase PNG #3)
 // ---------------------------------------------------------------------------
 const draw47: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tLik = on(b, 'jointLik', 38);
   const tCount = on(b, 'pureCount', 44);
@@ -1454,21 +1419,18 @@ const draw47: Draw = (g, b) => {
   const tBuy = on(b, 'buyScan', 46);
   const tHam = on(b, 'hamEq', 38);
 
-  // Left Stage (x=90..750): Miniature Luminous Training Email Corpus (Spam pile + Non-Spam pile)
+  // Left Stage (x=96..730): Miniature Luminous Training Email Corpus
   const leftX = 96;
   const spamTopY = 178;
-  const hamTopY = 508;
+  const hamTopY = 516;
 
-  // Spam pile header + 4x3 glowing email tiles (9/12 contain "buy")
-  bilingualAnchor(g, 'Spam (y = 1)', '垃圾邮件', leftX, spamTopY - 36, intro, {
-    size: 23,
-    enColor: P.cyan,
-    zhColor: P.white,
+  g.tex(`\\textcolor{${P.cyan}}{\\text{Spam } (y = 1)}`, leftX, spamTopY - 36, 26, 'formula', {
+    a: intro,
     align: 'left',
-    weight: 700,
   });
 
-  const scanProgress = ease((b.frame - 1680) / 140);
+  // Cue-locked laser scan sweeps during buyScan (1950..2090 -> settles long before stableFrames[1]=2450)
+  const scanProgress = on(b, 'buyScan', 140);
   const tileW = 148;
   const tileH = 62;
   const gapX = 14;
@@ -1492,7 +1454,13 @@ const draw47: Draw = (g, b) => {
       glow: em.hasBuy ? 8 * scanned : 0,
       main: i === 0 || i === SPAM_CORPUS.length - 1,
     });
-    g.rect([tx, ty, tileW, tileH], em.hasBuy ? P.cyan : P.axis, em.hasBuy ? 1.8 : 1.1, intro * lit, false);
+    g.rect(
+      [tx, ty, tileW, tileH],
+      em.hasBuy ? P.cyan : P.axis,
+      em.hasBuy ? 1.8 : 1.1,
+      intro * lit,
+      i === 0 || i === SPAM_CORPUS.length - 1,
+    );
     g.text(em.snippet, tx + tileW * 0.5, ty + tileH * 0.5, 20, 'sample', {
       color: em.hasBuy ? P.cyan : P.gloss,
       a: intro * (em.hasBuy ? mix(0.7, 1, scanned) : 0.55),
@@ -1501,11 +1469,19 @@ const draw47: Draw = (g, b) => {
     });
   }
 
-  // Smooth golden scanner laser sweeping across Spam pile during buyScan
-  if (tBuy > 0.01 && scanProgress < 0.99) {
+  if (scanProgress > 0.01 && scanProgress < 0.99) {
     const beamX = mix(leftX - 8, leftX + 4 * tileW + 3 * gapX + 8, scanProgress);
-    const beamEnv = Math.sin(scanProgress * Math.PI);
-    g.line([beamX, spamTopY - 12, beamX, spamTopY + 3 * tileH + 2 * gapY + 12], P.gold, 3.6, intro * beamEnv, false, false, false, 16);
+    const beamEnv = 4 * scanProgress * (1 - scanProgress);
+    g.line(
+      [beamX, spamTopY - 12, beamX, spamTopY + 3 * tileH + 2 * gapY + 12],
+      P.gold,
+      3.6,
+      intro * beamEnv,
+      false,
+      false,
+      false,
+      16,
+    );
   }
   if (tBuy > 0.05) {
     g.tex(`\\textcolor{${P.cyan}}{\\text{"buy"}: \\; 9 / 12 = 0.75}`, leftX + 634, spamTopY - 36, 25, 'formula', {
@@ -1514,13 +1490,9 @@ const draw47: Draw = (g, b) => {
     });
   }
 
-  // Non-Spam pile header + 6x3 glowing email tiles (2/18 contain "buy")
-  bilingualAnchor(g, 'Non-Spam (y = 0)', '正常邮件', leftX, hamTopY - 36, intro, {
-    size: 23,
-    enColor: P.coral,
-    zhColor: P.white,
+  g.tex(`\\textcolor{${P.coral}}{\\text{Non-Spam } (y = 0)}`, leftX, hamTopY - 36, 26, 'formula', {
+    a: intro,
     align: 'left',
-    weight: 700,
   });
   const hW = 96;
   const hH = 58;
@@ -1542,7 +1514,13 @@ const draw47: Draw = (g, b) => {
       glow: em.hasBuy ? 8 * tHam : 0,
       main: i === 0 || i === HAM_CORPUS.length - 1,
     });
-    g.rect([tx, ty, hW, hH], em.hasBuy ? P.coral : P.axis, em.hasBuy ? 1.8 : 1.1, intro * lit, false);
+    g.rect(
+      [tx, ty, hW, hH],
+      em.hasBuy ? P.coral : P.axis,
+      em.hasBuy ? 1.8 : 1.1,
+      intro * lit,
+      i === 0 || i === HAM_CORPUS.length - 1,
+    );
     g.text(em.snippet, tx + hW * 0.5, ty + hH * 0.5, 20, 'sample', {
       color: em.hasBuy ? P.coral : P.gloss,
       a: intro * (em.hasBuy ? 1 : 0.5),
@@ -1557,19 +1535,14 @@ const draw47: Draw = (g, b) => {
     });
   }
 
-  // Subtle vertical divider
   g.line([785, 120, 785, 795], P.axis, 1.4, intro * 0.35);
 
-  // Right Stage (x=820..1850): Phase 1 Joint Likelihood -> PhaseSwap -> Phase 2 Three Closed-Form Counting MLEs
+  // Right Stage (x=835..1820): Joint Likelihood -> PhaseSwap -> Pure Counting Closed-Form MLEs
   const rx = 1335;
   const [likA, mleA] = phaseSwap(tCount);
 
   if (likA > 0.01) {
-    bilingualAnchor(g, 'Joint Maximum Likelihood', '联合极大似然目标', rx, 290, intro * likA * tLik, {
-      size: 26,
-      enColor: P.purple,
-      zhColor: P.white,
-    });
+    tag(g, 'Joint MLE', rx, 290, intro * likA * tLik, P.purple, {size: 27, weight: 700});
     g.tex(
       `\\mathcal{L}(\\phi_y, \\phi_{j\\mid y=0}, \\phi_{j\\mid y=1}) = \\prod_{i=1}^{m} p(x^{(i)}, y^{(i)})`,
       rx,
@@ -1578,7 +1551,7 @@ const draw47: Draw = (g, b) => {
       'formula',
       {a: intro * likA * tLik, write: on(b, 'jointLik', 46)},
     );
-    g.tex(`\\nabla \\log \\mathcal{L} = 0`, rx, 510, 38, 'formula', {
+    g.tex(`\\nabla \\log \\mathcal{L} = 0`, rx, 514, 38, 'formula', {
       color: P.gold,
       a: intro * likA * tLik,
     });
@@ -1586,46 +1559,34 @@ const draw47: Draw = (g, b) => {
 
   if (mleA > 0.01) {
     // 1. Spam prior phi_y
-    const r1A = intro * mleA * mix(0.25, 1, tPrior);
-    g.gradRect([835, 148, 5, 134], P.gold, P.yellow, {dir: 'y', line: P.gold, st: 0, a: r1A, glow: 8, main: true});
-    bilingualAnchor(g, 'Spam Prior', '训练集垃圾邮件占比', 862, 168, r1A, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
-      align: 'left',
-    });
-    g.tex(`\\textcolor{${P.gold}}{\\phi_y} = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)} = 1\\}}{m}`, 1330, 230, 38, 'formula', {a: r1A, write: on(b, 'priorEq', 42)});
-    g.line([835, 294, 1785, 294], P.gold, 1.2, r1A * 0.34, false, true);
+    const r1A = intro * mleA * tPrior;
+    if (r1A > 0.01) {
+      g.gradRect([835, 148, 5, 134], P.gold, P.yellow, {dir: 'y', line: P.gold, st: 0, a: r1A, glow: 8, main: true});
+      tag(g, 'Spam Prior', 862, 168, r1A, P.gold, {size: 23, align: 'left', weight: 700});
+      g.tex(`\\textcolor{${P.gold}}{\\phi_y} = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)} = 1\\}}{m}`, 1330, 230, 38, 'formula', {
+        a: r1A,
+        write: on(b, 'priorEq', 42),
+      });
+      g.line([835, 294, 1785, 294], P.gold, 1.2, r1A * 0.34, false, true);
+    }
 
     // 2. Spam word conditional frequency phi_{j|y=1}
-    const r2A = intro * mleA * mix(0.2, 1, tDenom);
-    g.gradRect([835, 356, 5, 170], P.cyan, P.blue, {dir: 'y', line: P.cyan, st: 0, a: r2A, glow: 10, main: true});
-    bilingualAnchor(g, 'Spam Word Count Ratio', '逻辑与计数 · 垃圾邮件含词比例', 862, 378, r2A, {
-      size: 22,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-      align: 'left',
-    });
-    g.tex(`\\textcolor{${P.cyan}}{\\phi_{j \\mid y=1}} = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)} = 1 \\;\\textcolor{${P.gold}}{\\wedge}\\; y^{(i)} = 1\\}}{\\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)} = 1\\}}`, 1330, 462, 36, 'formula', {a: r2A, glow: tAnd > 0.5 ? 6 : 0, write: on(b, 'denomSpam', 42)});
-    g.line([835, 536, 1785, 536], P.cyan, 1.2, r2A * 0.34, false, true);
+    const r2A = intro * mleA * tDenom;
+    if (r2A > 0.01) {
+      g.gradRect([835, 356, 5, 170], P.cyan, P.blue, {dir: 'y', line: P.cyan, st: 0, a: r2A, glow: 10, main: true});
+      tag(g, 'Spam Ratio', 862, 378, r2A, P.cyan, {size: 23, align: 'left', weight: 700});
+      g.tex(`\\textcolor{${P.cyan}}{\\phi_{j \\mid y=1}} = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)} = 1 \\;\\textcolor{${P.gold}}{\\wedge}\\; y^{(i)} = 1\\}}{\\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)} = 1\\}}`, 1330, 462, 36, 'formula', {a: r2A, glow: tAnd > 0.5 ? 6 : 0, write: on(b, 'denomSpam', 42)});
+      g.line([835, 536, 1785, 536], P.cyan, 1.2, r2A * 0.34, false, true);
+    }
 
     // 3. Non-Spam word conditional frequency phi_{j|y=0}
-    const r3A = intro * mleA * mix(0.18, 1, tHam);
-    g.gradRect([835, 594, 5, 170], P.coral, P.orange, {dir: 'y', line: P.coral, st: 0, a: r3A, glow: 8, main: true});
-    bilingualAnchor(g, 'Non-Spam Word Count Ratio', '正常邮件含词比例', 862, 616, r3A, {
-      size: 22,
-      enColor: P.coral,
-      zhColor: P.gloss,
-      align: 'left',
-    });
-    g.tex(`\\textcolor{${P.coral}}{\\phi_{j \\mid y=0}} = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)} = 1 \\;\\textcolor{${P.gold}}{\\wedge}\\; y^{(i)} = 0\\}}{\\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)} = 0\\}}`, 1330, 700, 36, 'formula', {a: r3A, write: on(b, 'hamEq', 42)});
-    g.line([835, 774, 1785, 774], P.coral, 1.2, r3A * 0.34, false, true);
-
-    bilingualAnchor(g, 'Simple Counting MLE', '纯计数闭式解 · 零迭代', 960, 828, intro * mleA, {
-      size: 24,
-      enColor: P.green,
-      zhColor: P.gloss,
-    });
+    const r3A = intro * mleA * tHam;
+    if (r3A > 0.01) {
+      g.gradRect([835, 594, 5, 170], P.coral, P.orange, {dir: 'y', line: P.coral, st: 0, a: r3A, glow: 8, main: true});
+      tag(g, 'Non-Spam Ratio', 862, 616, r3A, P.coral, {size: 23, align: 'left', weight: 700});
+      g.tex(`\\textcolor{${P.coral}}{\\phi_{j \\mid y=0}} = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)} = 1 \\;\\textcolor{${P.gold}}{\\wedge}\\; y^{(i)} = 0\\}}{\\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)} = 0\\}}`, 1330, 700, 36, 'formula', {a: r3A, write: on(b, 'hamEq', 42)});
+      g.line([835, 774, 1785, 774], P.coral, 1.2, r3A * 0.34, false, true);
+    }
   }
 };
 
@@ -1634,7 +1595,6 @@ const draw47: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const draw48: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tBayes = on(b, 'bayesIn', 38);
   const tDenom = on(b, 'denom', 36);
@@ -1644,24 +1604,18 @@ const draw48: Draw = (g, b) => {
   const tMark = on(b, 'markSpam', 36);
   const tPlus = on(b, 'plusOne', 38);
 
-  // Upper Stage (y=75..335): Unified Bayes Posterior Prediction Fraction
-  bilingualAnchor(g, 'Posterior Product', '贝叶斯后验连乘预测', 960, 92, intro * mix(0.3, 1, tBayes), {
-    size: 24,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
+  // Upper Stage (y=80..340): Unified Bayes Posterior Prediction Fraction
+  tag(g, 'Posterior Product', 960, 88, intro * mix(0.3, 1, tBayes), P.green, {size: 25, weight: 700});
 
-  g.tex(`p(\\textcolor{${P.green}}{y=1} \\mid \\textcolor{${P.cyan}}{x}) = \\frac{\\left(\\prod_{j=1}^{n} p(\\textcolor{${P.cyan}}{x_j} \\mid \\textcolor{${P.cyan}}{y=1})\\right)\\textcolor{${P.gold}}{p(y=1)}}{\\left(\\prod_{j=1}^{n} p(\\textcolor{${P.cyan}}{x_j} \\mid \\textcolor{${P.cyan}}{y=1})\\right)\\textcolor{${P.gold}}{p(y=1)} + \\left(\\prod_{j=1}^{n} p(\\textcolor{${P.coral}}{x_j} \\mid \\textcolor{${P.coral}}{y=0})\\right)\\textcolor{${P.gold}}{p(y=0)}}`, 960, 224, 34, 'formula', {a: intro * mix(0.25, 1, tBayes), glow: 8 * tDecide, write: on(b, 'bayesIn', 52)});
+  g.tex(`p(\\textcolor{${P.green}}{y=1} \\mid \\textcolor{${P.cyan}}{x}) = \\frac{\\left(\\prod_{j=1}^{n} p(\\textcolor{${P.cyan}}{x_j} \\mid \\textcolor{${P.cyan}}{y=1})\\right)\\textcolor{${P.gold}}{p(y=1)}}{\\left(\\prod_{j=1}^{n} p(\\textcolor{${P.cyan}}{x_j} \\mid \\textcolor{${P.cyan}}{y=1})\\right)\\textcolor{${P.gold}}{p(y=1)} + \\left(\\prod_{j=1}^{n} p(\\textcolor{${P.coral}}{x_j} \\mid \\textcolor{${P.coral}}{y=0})\\right)\\textcolor{${P.gold}}{p(y=0)}}`, 960, 220, 34, 'formula', {a: intro * tBayes, glow: 8 * tDecide, write: on(b, 'bayesIn', 52)});
 
-  // Decision readout pill-free anchor below fraction
   if (tDenom > 0.05) {
-    g.line([360, 342, 1560, 342], P.axis, 1.4, intro * tDenom * 0.4, false, true);
+    g.line([360, 344, 1560, 344], P.axis, 1.4, intro * tDenom * 0.4, false, true);
   }
 
-  // Lower Stage (y=390..800): Left Incoming Email + Mark Spam -> Center +1 Online Counters -> Right Speed Compare
-  // 1. Left: Incoming Email & "Mark as Spam" action
+  // Lower Stage (y=425..780): Incoming Email -> Online +1 Counters -> LR vs NB Speed
   const leftX = 104;
-  const emailY = 442;
+  const emailY = 448;
   g.gradRect([leftX, emailY, 5, 250], P.cyan, P.coral, {
     dir: 'y',
     line: P.cyan,
@@ -1670,12 +1624,7 @@ const draw48: Draw = (g, b) => {
     glow: 10,
     main: true,
   });
-  safeText(g, 'New Email · 新邮件 x', leftX + 24, emailY + 22, 22, 'anchor', {
-    color: P.cyan,
-    a: intro,
-    align: 'left',
-    weight: 700,
-  });
+  tag(g, 'New Email', leftX + 24, emailY + 22, intro, P.cyan, {size: 23, align: 'left', weight: 700});
   safeText(g, '"Special offer: buy now!"', leftX + 24, emailY + 68, 25, 'sample', {
     color: P.white,
     a: intro * 0.92,
@@ -1683,7 +1632,7 @@ const draw48: Draw = (g, b) => {
     font: 'mono',
   });
 
-  // Posterior bar verdict on incoming email
+  // Posterior bar verdict
   const barY = emailY + 114;
   g.rect([leftX + 24, barY, 370, 22], P.axis, 1.4, intro * 0.65);
   g.gradRect([leftX + 26, barY + 2, 342 * mix(0.2, 1, tDecide), 18], P.green, P.cyan, {
@@ -1705,7 +1654,7 @@ const draw48: Draw = (g, b) => {
   // User clicks "Mark as Spam"
   const btnX = leftX + 24;
   const btnY = emailY + 196;
-  const btnW = 330;
+  const btnW = 310;
   const btnH = 50;
   const [idleBtn, hotBtn] = crossfade(tMark);
   g.rect([btnX, btnY, btnW, btnH], P.axis, 1.6, intro * idleBtn * 0.75, false);
@@ -1718,31 +1667,31 @@ const draw48: Draw = (g, b) => {
     main: true,
   });
   g.rect([btnX, btnY, btnW, btnH], P.gold, 2.2, intro * hotBtn, false);
-  safeText(g, 'Mark as Spam · 标为垃圾邮件', btnX + btnW * 0.5, btnY + 25, 22, 'anchor', {
-    color: P.white,
-    a: intro * mix(0.65, 1, tMark),
+  tag(g, 'Mark as Spam', btnX + btnW * 0.5, btnY + 25, intro * mix(0.68, 1, tMark), P.white, {
+    size: 23,
     weight: 700,
   });
   if (tMark > 0.02 && tMark < 0.98) {
     drawRing(g, btnX + btnW - 26, btnY + 25, mix(10, 34, tMark), P.gold, {
       st: 2.8,
-      a: intro * Math.sin(tMark * Math.PI),
+      a: intro * 4 * tMark * (1 - tMark),
       glow: 12,
     });
   }
 
-  // 2. Center: Glowing flow rays -> Instant +1 Online Counter Table (x=660..1120)
+  // Center: Glowing flow rays -> Instant +1 Online Counter Table (smooth crossfade on counter increment)
   const counters: readonly {label: string; base: number; y: number; col: string}[] = [
-    {label: 'count("buy", y=1)', base: 412, y: 472, col: P.cyan},
-    {label: 'count("offer", y=1)', base: 287, y: 562, col: P.lightCyan},
-    {label: 'count(y=1)', base: 500, y: 652, col: P.gold},
+    {label: 'count("buy", y=1)', base: 412, y: 478, col: P.cyan},
+    {label: 'count("offer", y=1)', base: 287, y: 568, col: P.lightCyan},
+    {label: 'count(y=1)', base: 500, y: 658, col: P.gold},
   ];
+  const [oldValA, newValA] = crossfade(tPlus);
 
   for (let i = 0; i < counters.length; i++) {
     const ct = counters[i];
     const p0: Point = [btnX + btnW + 10, btnY + 25];
     const p1: Point = [678, ct.y];
-    g.bezier(p0, [560, btnY + 25], [580, ct.y], p1, P.green, {
+    g.bezier(p0, [548, btnY + 25], [576, ct.y], p1, P.green, {
       st: 2.4,
       a: intro * mix(0.2, 0.95, tMark),
       t: mix(0.3, 1, tMark),
@@ -1750,10 +1699,8 @@ const draw48: Draw = (g, b) => {
       glow: 10 * tPlus,
       main: true,
     });
-    if (tMark > 0.3) {
-      const ph = ((b.frame / 75) + i * 0.28) % 1;
-      drawFlowPhoton(g, p0, [560, btnY + 25], [580, ct.y], p1, ph, P.green, intro * tMark);
-    }
+    const pulseU = on(b, 'markSpam', 72, i * 8);
+    drawPulsePhoton(g, p0, [548, btnY + 25], [576, ct.y], p1, pulseU, P.green, intro * tMark);
 
     safeText(g, ct.label, 694, ct.y, 22, 'sample', {
       color: ct.col,
@@ -1761,15 +1708,24 @@ const draw48: Draw = (g, b) => {
       align: 'left',
       font: 'mono',
     });
-    const shownVal = tPlus > 0.5 ? ct.base + 1 : ct.base;
-    safeText(g, String(shownVal), 1030, ct.y, 28, 'number', {
-      color: P.white,
-      a: intro,
-      align: 'right',
-      font: 'mono',
-      weight: 700,
-    });
-    // Rising glowing +1 badge
+    if (oldValA > 0.01) {
+      safeText(g, String(ct.base), 1030, ct.y, 28, 'number', {
+        color: P.white,
+        a: intro * oldValA,
+        align: 'right',
+        font: 'mono',
+        weight: 700,
+      });
+    }
+    if (newValA > 0.01) {
+      safeText(g, String(ct.base + 1), 1030, ct.y, 28, 'number', {
+        color: P.green,
+        a: intro * newValA,
+        align: 'right',
+        font: 'mono',
+        weight: 700,
+      });
+    }
     if (tPlus > 0.01) {
       const riseY = ct.y - mix(0, 14, tPlus);
       safeText(g, '+1', 1072, riseY, 26, 'number', {
@@ -1783,45 +1739,28 @@ const draw48: Draw = (g, b) => {
     g.line([694, ct.y + 28, 1110, ct.y + 28], P.axis, 1.2, intro * 0.4);
   }
 
-  // 3. Right: Logistic Regression vs Naive Bayes Speed & Simplicity Trade-off (x=1200..1810)
+  // Right: Logistic Regression vs Naive Bayes Speed Comparison
   const cmpX = 1200;
   const cmpW = 590;
   const cmpA = intro * mix(0.22, 1, tLr);
 
-  // Logistic Regression bar (iterative gradient descent)
-  safeText(g, 'Logistic Regression · 逻辑回归', cmpX, 456, 23, 'anchor', {
-    color: P.gloss,
-    a: cmpA,
-    align: 'left',
-    weight: 700,
-  });
-  g.gradRect([cmpX, 482, cmpW, 44], P.purple, P.coral, {
+  tag(g, 'Logistic Regression', cmpX, 462, cmpA, P.gloss, {size: 24, align: 'left', weight: 700});
+  g.gradRect([cmpX, 488, cmpW, 44], P.purple, P.coral, {
     dir: 'x',
     line: P.purple,
     st: 1.5,
     a: cmpA * 0.55,
     main: true,
   });
-  // Iteration ticks along LR bar
   for (let k = 1; k < 12; k++) {
     const tx = cmpX + (cmpW * k) / 12;
-    g.line([tx, 482, tx, 526], P.bg, 2.0, cmpA * 0.85);
+    g.line([tx, 488, tx, 532], P.bg, 2.0, cmpA * 0.85);
   }
-  safeText(g, 'Iterative GD · 迭代训练 · 准确率略胜一筹', cmpX, 550, 21, 'gloss', {
-    color: P.gloss,
-    a: cmpA * 0.92,
-    align: 'left',
-  });
+  tag(g, 'Iterative · Higher Accuracy', cmpX, 558, cmpA * 0.9, P.gloss, {size: 21, align: 'left'});
 
-  // Naive Bayes bar (zero iterations, millisecond online update)
   const nbA = intro * mix(0.22, 1, tSpeed);
-  safeText(g, 'Naive Bayes · 朴素贝叶斯', cmpX, 622, 23, 'anchor', {
-    color: P.green,
-    a: nbA,
-    align: 'left',
-    weight: 700,
-  });
-  g.gradRect([cmpX, 648, 92, 44], P.green, P.cyan, {
+  tag(g, 'Naive Bayes', cmpX, 628, nbA, P.green, {size: 24, align: 'left', weight: 700});
+  g.gradRect([cmpX, 654, 92, 44], P.green, P.cyan, {
     dir: 'x',
     line: P.green,
     st: 2.0,
@@ -1829,24 +1768,14 @@ const draw48: Draw = (g, b) => {
     glow: 14,
     main: true,
   });
-  safeText(g, '0 Iterations · < 1 ms Online Update', cmpX + 114, 670, 23, 'anchor', {
+  safeText(g, '0 Iterations · Online +1', cmpX + 114, 676, 23, 'anchor', {
     color: P.green,
     a: nbA,
     align: 'left',
     font: 'mono',
     weight: 700,
   });
-  safeText(g, '训练仅计数 · 预测仅连乘 · 毫秒在线更新', cmpX, 718, 21, 'gloss', {
-    color: P.white,
-    a: nbA * 0.92,
-    align: 'left',
-  });
-
-  bilingualAnchor(g, 'Non-Iterative Speed', '零迭代极速 · 实时在线刷新', 960, 828, intro * mix(0.3, 1, tSpeed), {
-    size: 24,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Count & Multiply', cmpX, 724, nbA * 0.92, P.white, {size: 21, align: 'left'});
 };
 
 // ---------------------------------------------------------------------------
@@ -1854,7 +1783,6 @@ const draw48: Draw = (g, b) => {
 // ---------------------------------------------------------------------------
 const draw49: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
 
   const tMulti = on(b, 'multival', 38);
   const tMultinom = on(b, 'multinom', 38);
@@ -1866,17 +1794,13 @@ const draw49: Draw = (g, b) => {
   const tB1600 = on(b, 'bin1600', 30);
   const t890 = on(b, 'sample890', 42);
   const tBin3 = on(b, 'bin3Hit', 38);
-  const tGda = on(b, 'beatGda', 36);
+  const tGda = on(b, 'beatGda', 34);
 
   // Top formula transition: Bernoulli {0,1} -> Multinomial {1,...,k_j}
-  g.tex(`\\textcolor{${P.cyan}}{x_j \\in \\{0, 1\\}} \\;\\longrightarrow\\; \\textcolor{${P.gold}}{x_j \\in \\{1, 2, \\dots, k_j\\}}`, 640, 102, 36, 'formula', {a: intro * mix(0.25, 1, tMulti), write: on(b, 'multival', 42)});
-  bilingualAnchor(g, 'Bernoulli → Multinomial', '伯努利 → 多项分布', 1420, 102, intro * tMultinom, {
-    size: 24,
-    enColor: P.gold,
-    zhColor: P.white,
-  });
+  g.tex(`\\textcolor{${P.cyan}}{x_j \\in \\{0, 1\\}} \\;\\longrightarrow\\; \\textcolor{${P.gold}}{x_j \\in \\{1, 2, \\dots, k_j\\}}`, 640, 102, 36, 'formula', {a: intro * tMulti, write: on(b, 'multival', 42)});
+  tag(g, 'Bernoulli → Multinomial', 1420, 102, intro * tMultinom, P.gold, {size: 25, weight: 700});
 
-  // Middle Stage (y=190..430): Continuous Living Area Axis (0..2000 sq. ft.) + Non-Gaussian Density + 4 Golden Slicers
+  // Middle Stage (y=190..435): Continuous Living Area Axis + Bimodal Non-Gaussian Density + 4 Golden Slicers
   const ax = createAxes2D({
     x0: 160,
     y0: 360,
@@ -1887,7 +1811,6 @@ const draw49: Draw = (g, b) => {
   });
   const areaA = intro * mix(0.28, 1, tArea);
 
-  // Subtle non-Gaussian bimodal skewed density curve motivating discretization over Gaussian GDA
   const skewedPdf = (sq: number) => {
     const g1 = 0.72 * Math.exp(-0.5 * ((sq - 560) / 210) ** 2);
     const g2 = 0.88 * Math.exp(-0.5 * ((sq - 1180) / 290) ** 2);
@@ -1901,15 +1824,9 @@ const draw49: Draw = (g, b) => {
     glow: 10,
     main: true,
   });
-  // Axis line
   g.line([ax.x0, ax.y0, ax.x1 + 22, ax.y0], P.white, 2.6, areaA, true, true);
-  safeText(g, 'Living Area (sq. ft.)', ax.x0, 248, 22, 'gloss', {
-    color: P.purple,
-    a: areaA * 0.9,
-    align: 'left',
-  });
+  tag(g, 'Living Area (sq. ft.)', ax.x0, 248, areaA * 0.9, P.purple, {size: 22, align: 'left'});
 
-  // Four golden vertical slicer blades at 400, 800, 1200, 1600 sq. ft.
   const cuts = [
     {val: 400, t: Math.max(tSlice * 0.35, tB400)},
     {val: 800, t: Math.max(tSlice * 0.35, tB800)},
@@ -1924,14 +1841,15 @@ const draw49: Draw = (g, b) => {
     g.text(String(cut.val), cx, 182, 21, 'number', {color: P.gold, a: intro * cut.t, font: 'mono'});
   }
 
-  // Five textbook bin ranges along axis
+  // Five textbook bin ranges along axis (smooth crossfade on Bin 3 highlight)
+  const [b3IdleA, b3HotA] = crossfade(tBin3);
   const binW = (ax.x1 - ax.x0) / 5;
   for (let i = 0; i < LIVING_AREA_BINS.length; i++) {
     const bin = LIVING_AREA_BINS[i];
     const bx0 = ax.x0 + i * binW;
     const bxMid = bx0 + binW * 0.5;
     const isBin3 = bin.bin === 3;
-    const binRev = i === 0 ? tB400 : i === 1 ? tB800 : i === 2 ? tB1200 : i === 3 ? tB1600 : tB1600;
+    const binRev = i === 0 ? tB400 : i === 1 ? tB800 : i === 2 ? tB1200 : tB1600;
     const ba = intro * mix(tSlice * 0.25, 1, binRev);
     if (ba <= 0.01) continue;
 
@@ -1945,20 +1863,23 @@ const draw49: Draw = (g, b) => {
         main: false,
       });
     }
-    safeText(g, bin.range, bxMid, 392, 22, 'number', {
-      color: isBin3 && tBin3 > 0.4 ? P.cyan : P.gloss,
-      a: ba,
-      font: 'mono',
-      weight: isBin3 && tBin3 > 0.4 ? 700 : 400,
-    });
-    safeText(g, `Bin ${bin.bin}`, bxMid, 426, 22, 'anchor', {
-      color: isBin3 && tBin3 > 0.4 ? P.gold : P.white,
-      a: ba * 0.92,
-      weight: isBin3 && tBin3 > 0.4 ? 700 : 400,
-    });
+
+    if (isBin3) {
+      if (b3IdleA > 0.01) {
+        safeText(g, bin.range, bxMid, 392, 22, 'number', {color: P.gloss, a: ba * b3IdleA, font: 'mono'});
+        tag(g, `Bin ${bin.bin}`, bxMid, 426, ba * 0.92 * b3IdleA, P.white, {size: 22});
+      }
+      if (b3HotA > 0.01) {
+        safeText(g, bin.range, bxMid, 392, 22, 'number', {color: P.cyan, a: ba * b3HotA, font: 'mono', weight: 700});
+        tag(g, `Bin ${bin.bin}`, bxMid, 426, ba * b3HotA, P.gold, {size: 22, weight: 700});
+      }
+    } else {
+      safeText(g, bin.range, bxMid, 392, 22, 'number', {color: P.gloss, a: ba, font: 'mono'});
+      tag(g, `Bin ${bin.bin}`, bxMid, 426, ba * 0.92, P.white, {size: 22});
+    }
   }
 
-  // 890 sq. ft. glowing cyan sample dropping precisely into Bin 3 (x = ax.px(890))
+  // 890 sq. ft. glowing cyan marker dropping into Bin 3
   if (t890 > 0.01) {
     const sx = ax.px(890);
     const sy = mix(226, ax.y0, t890);
@@ -1981,10 +1902,10 @@ const draw49: Draw = (g, b) => {
     }
   }
 
-  // Lower Stage (y=495..785): Smooth zoomRibbon from Bin 3 + 5-Bin Multinomial p(x_j | y) bar pairs
+  // Lower Stage (y=495..810): Smooth zoomRibbon from Bin 3 + 5-Bin Multinomial p(x_j | y) bar pairs
   const multA = intro * mix(0.18, 1, tB1600);
-  const baseY = 768;
-  const maxBarH = 225;
+  const baseY = 774;
+  const maxBarH = 228;
 
   if (tBin3 > 0.01) {
     const b3x0 = ax.x0 + 2 * binW + 18;
@@ -2028,38 +1949,41 @@ const draw49: Draw = (g, b) => {
       main: true,
     });
 
-    g.text(String(bin.bin), bxMid, baseY + 26, 23, 'number', {
-      color: isBin3 && tBin3 > 0.4 ? P.gold : P.gloss,
-      a: multA,
-      font: 'mono',
-      weight: isBin3 ? 700 : 400,
-    });
+    if (isBin3) {
+      if (b3IdleA > 0.01) {
+        g.text(String(bin.bin), bxMid, baseY + 28, 23, 'number', {color: P.gloss, a: multA * b3IdleA, font: 'mono'});
+      }
+      if (b3HotA > 0.01) {
+        g.text(String(bin.bin), bxMid, baseY + 28, 23, 'number', {
+          color: P.gold,
+          a: multA * b3HotA,
+          font: 'mono',
+          weight: 700,
+        });
+      }
+    } else {
+      g.text(String(bin.bin), bxMid, baseY + 28, 23, 'number', {color: P.gloss, a: multA, font: 'mono'});
+    }
   }
 
-  // Clean Multinomial legend at top-right of bar stage
-  g.tex(`p(x_j \\mid \\textcolor{${P.cyan}}{y=1}) \\quad \\text{vs.} \\quad p(x_j \\mid \\textcolor{${P.coral}}{y=0})`, 1745, 535, 26, 'formula', {a: multA, align: 'right'});
+  g.tex(`p(x_j \\mid \\textcolor{${P.cyan}}{y=1}) \\quad \\text{vs.} \\quad p(x_j \\mid \\textcolor{${P.coral}}{y=0})`, 1745, 535, 26, 'formula', {
+    a: multA,
+    align: 'right',
+  });
 
-  bilingualAnchor(
-    g,
-    tGda > 0.3 ? 'Often Outperforms Gaussian GDA' : 'Discretized Multinomial Naive Bayes',
-    tGda > 0.3 ? '非高斯分布下往往反超 GDA' : '五档分箱 · 多项朴素贝叶斯',
-    960,
-    834,
-    intro * multA,
-    {size: 24, enColor: P.green, zhColor: P.white},
-  );
+  if (tGda > 0.01) {
+    tag(g, 'Often Beats GDA', 1745, 582, intro * tGda, P.green, {size: 24, align: 'right', weight: 700});
+  }
 };
 
 // ---------------------------------------------------------------------------
 // Scene 50 · Q#3: Unseen Word "neurips" (#35,000) Crash Question (3D Stage #4!)
-// STRICT CLEARANCE: Everything stays at y <= 760 so (960, 831) is 100% spotless for 180f #FFD43B ring!
+// STRICT CLEARANCE: Everything stays at y <= 765 so (960, 843) r=34 is 100% spotless for 180f #FFD43B arc!
+// ZERO IDLE MOTION: Bounded 3D yaw settles at f=1226, guaranteeing 0 shimmer across stableFrames & 3.0s hold!
 // ---------------------------------------------------------------------------
 const draw50: Draw = (g, b) => {
   const intro = b.intro(0.45);
-  // Subtle gentle camera breath kept tight so y <= 760 stays well clear of (960, 831)
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.4, pivot: [960, 420]});
 
-  const tHazard = on(b, 'hazard', 36);
   const tProj = on(b, 'cs229Proj', 38);
   const tConf = on(b, 'neuripsConf', 38);
   const tFocus = on(b, 'focus', 38);
@@ -2069,27 +1993,27 @@ const draw50: Draw = (g, b) => {
   const tPhi0 = on(b, 'phi0Zero', 38);
   const tCrash = on(b, 'bayesCrash', 44);
 
-  // Top Stage (y=68..252): Suspended Bayes Product Equation & Zero-Count Culprits
-  const eqA = intro * mix(0.2, 1, Math.max(tHazard * 0.5, tCrash));
-  g.tex(`p(y=1 \\mid x) = \\frac{\\left(\\prod_{j=1}^{n} p(x_j \\mid y=1)\\right) p(y=1)}{\\left(\\prod_{j=1}^{n} p(x_j \\mid y=1)\\right) p(y=1) + \\left(\\prod_{j=1}^{n} p(x_j \\mid y=0)\\right) p(y=0)} = \\textcolor{${P.gold}}{?}`, 960, 128, 33, 'formula', {a: eqA, glow: 8 * tCrash, write: on(b, 'bayesCrash', 46)});
+  // Top Stage (y=70..250): Suspended Bayes Product Equation & Zero-Count Culprits
+  if (tCrash > 0.01) {
+    g.tex(`p(y=1 \\mid x) = \\frac{\\left(\\prod_{j=1}^{n} p(x_j \\mid y=1)\\right) p(y=1)}{\\left(\\prod_{j=1}^{n} p(x_j \\mid y=1)\\right) p(y=1) + \\left(\\prod_{j=1}^{n} p(x_j \\mid y=0)\\right) p(y=0)} = \\textcolor{${P.gold}}{?}`, 960, 128, 33, 'formula', {a: intro * tCrash, glow: 8 * tCrash, write: on(b, 'bayesCrash', 46)});
+  }
 
-  // Zero-count MLE culprits illuminating in coral directly below Bayes equation
   if (tPhi1 > 0.01) {
-    g.tex(`\\textcolor{${P.coral}}{\\phi_{35000 \\mid y=1} = 0}`, 740, 232, 34, 'formula', {
+    g.tex(`\\textcolor{${P.coral}}{\\phi_{35000 \\mid y=1} = 0}`, 740, 250, 34, 'formula', {
       a: intro * tPhi1,
       glow: 10,
       write: on(b, 'phi1Zero', 40),
     });
   }
   if (tPhi0 > 0.01) {
-    g.tex(`\\textcolor{${P.coral}}{\\phi_{35000 \\mid y=0} = 0}`, 1180, 232, 34, 'formula', {
+    g.tex(`\\textcolor{${P.coral}}{\\phi_{35000 \\mid y=0} = 0}`, 1180, 250, 34, 'formula', {
       a: intro * tPhi0,
       glow: 10,
       write: on(b, 'phi0Zero', 40),
     });
   }
 
-  // Left Stage (x=88..490, y=318..605): Incoming May NeurIPS Submission Confirmation Email
+  // Left Stage (x=96..490, y=328..580): Incoming May NeurIPS Submission Confirmation Email
   const mailA = intro * mix(0.24, 1, tProj);
   const mailX = 96;
   const mailY = 328;
@@ -2121,7 +2045,6 @@ const draw50: Draw = (g, b) => {
     font: 'mono',
   });
 
-  // Glowing "neurips" token inside incoming email
   const [nDim, nHot] = crossfade(tConf);
   g.text('"neurips" (NIPS)', mailX + 24, mailY + 162, 26, 'sample', {
     color: P.white,
@@ -2140,18 +2063,18 @@ const draw50: Draw = (g, b) => {
     g.line([mailX + 24, mailY + 182, mailX + 168, mailY + 182], P.coral, 2.8, mailA * tConf, false, false, false, 10);
   }
   if (t35k > 0.01) {
-    safeText(g, 'Word #35,000 · 未见新词', mailX + 24, mailY + 224, 22, 'anchor', {
-      color: P.coral,
-      a: intro * t35k,
+    tag(g, 'Word #35,000 · Unseen', mailX + 24, mailY + 224, intro * t35k, P.coral, {
+      size: 22,
       align: 'left',
       weight: 700,
     });
   }
 
-  // Center-Right Cinema3D Stage #4 (y strictly <= 750!): 3D Word Probability Pillar Array
-  const yaw = -0.34 + 0.045 * Math.sin((b.frame / 60) * 0.35);
+  // Center-Right Cinema3D Stage #4 (y strictly <= 760!): 3D Word Probability Pillar Array
+  // Bounded smooth perspective glide during focus (1086..1226) -> 100% locked motionless through hold!
+  const camOrbit = on(b, 'focus', 140);
   const cam: Cam3D = makeCam3D({
-    yaw,
+    yaw: mix(-0.46, -0.32, camOrbit),
     pitch: 0.42,
     dist: 8.6,
     cx: 1185,
@@ -2174,8 +2097,6 @@ const draw50: Draw = (g, b) => {
     main: true,
   });
 
-  // Painter-order 3D pillars: back row (y=1 Spam, cy=+0.52) first, then front row (y=0 Non-Spam, cy=-0.52)
-  // Order columns left-to-right (adjusted for yaw < 0 -> right columns are slightly farther, so draw right-to-left)
   const colXs = [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0];
   const pillarGrow = intro * mix(0.35, 1, Math.max(tFocus, 0.5));
   const order = [6, 5, 4, 3, 2, 1, 0];
@@ -2188,7 +2109,6 @@ const draw50: Draw = (g, b) => {
       const pw = PILLAR_WORDS[idx];
       const cx = colXs[idx];
       if (pw.unseen) {
-        // Dead-flat zero-count coral warning footprints on z=0 floor!
         const zeroA = intro * mix(0.28, 1, Math.max(t35k, tNever));
         drawPillar3D(g, cam, cx, rowSpec.cy, 0.32, 0.32, 0, P.coral, P.gold, zeroA, true);
       } else {
@@ -2199,7 +2119,6 @@ const draw50: Draw = (g, b) => {
     }
   }
 
-  // Row class labels anchored cleanly to right edge of 3D grid
   const lblSpam = cam.project([3.85, 0.55, 0.25]);
   const lblHam = cam.project([3.85, -0.55, 0.25]);
   if (lblSpam.visible) {
@@ -2215,7 +2134,7 @@ const draw50: Draw = (g, b) => {
     });
   }
 
-  // Word labels along front edge of 3D floor (strictly clamped y <= 756 so (960, 831) stays spotless!)
+  // Word labels along front edge of 3D floor (strictly clamped y <= 756, generous clearance above (960, 843))
   for (let i = 0; i < PILLAR_WORDS.length; i++) {
     const pw = PILLAR_WORDS[i];
     const pr = cam.project([colXs[i], -1.42, 0]);
@@ -2242,13 +2161,12 @@ const draw50: Draw = (g, b) => {
     }
   }
 
-  // Glowing coral vertical beacon & crisp "0" markers above the dead-flat #35,000 slot
+  // Glowing coral vertical beacon & crisp "0" markers above dead-flat #35,000 slot
   const slotSpam = cam.project([0, 0.55, 0.04]);
   const slotHam = cam.project([0, -0.55, 0.04]);
   const slotTop = cam.project([0, 0, 1.52]);
   if (slotSpam.visible && slotHam.visible && slotTop.visible) {
     if (t35k > 0.01) {
-      // Glowing Bezier beam curving cleanly from right of "(NIPS)" directly to slot #35,000
       const p0: Point = [mailX + 296, mailY + 162];
       const p1: Point = [slotHam.x - 20, slotHam.y - 4];
       g.bezier(p0, [650, 442], [880, 580], p1, P.coral, {
@@ -2261,8 +2179,16 @@ const draw50: Draw = (g, b) => {
       });
     }
     if (tNever > 0.01) {
-      // Dashed coral pointer starts cleanly above rear "0" so it never crosses either "0" label
-      g.line([slotSpam.x, slotSpam.y - 46, slotTop.x, slotTop.y + 16], P.coral, 2.2, intro * tNever * 0.85, false, false, true, 10);
+      g.line(
+        [slotSpam.x, slotSpam.y - 46, slotTop.x, slotTop.y + 16],
+        P.coral,
+        2.2,
+        intro * tNever * 0.85,
+        false,
+        false,
+        true,
+        10,
+      );
       g.text('0', slotSpam.x, slotSpam.y - 20, 32, 'number', {
         color: P.coral,
         a: intro * Math.max(tNever, tPhi1),
@@ -2275,16 +2201,12 @@ const draw50: Draw = (g, b) => {
         font: 'mono',
         weight: 700,
       });
-      safeText(g, '0 Seen in Training · 训练零计数', slotTop.x, slotTop.y - 6, 22, 'anchor', {
-        color: P.coral,
-        a: intro * tNever,
+      tag(g, '0 Seen in Training', slotTop.x, slotTop.y - 6, intro * tNever, P.coral, {
+        size: 22,
         weight: 700,
       });
     }
   }
-
-  // NOTE: y = 766..890 (including (960, 831) r=34) is kept 100% SPOTLESS pure black velvet
-  // so story.ts automatically paints the 180f / 3.0s #FFD43B countdown ring with zero collision!
 };
 
 const scenes: Record<string, Draw> = {

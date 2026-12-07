@@ -1,5 +1,5 @@
 // Domain data & mathematical constants for Stanford CS229 L05 · Act 5 (Naive Bayes & Text Classification).
-// Grounded 100% in intake/cs229-l05/sources.md and act5-brief.md (Ch. 4 §4.2, pp. 42–46).
+// Grounded 100% in intake/cs229-l05/sources.md and act5-brief.md (Ch. 4 §4.2, pp. 42-46). Pure English v4.
 import {PALETTE as P} from '../../theme/palette';
 
 export type VocabRow = {
@@ -10,7 +10,7 @@ export type VocabRow = {
   readonly highlight?: 'active' | 'cs229' | 'ellipsis';
 };
 
-/** Canonical CS229 L05 §4.2 vocabulary binary feature vector rows. */
+/** Canonical CS229 L05 §4.2 vocabulary binary feature vector rows (pure English). */
 export const VOCAB_ROWS: readonly VocabRow[] = [
   {idx: '#1', word: 'a', bit: 1, highlight: 'active'},
   {idx: '#2', word: 'aardvark', bit: 0},
@@ -18,9 +18,9 @@ export const VOCAB_ROWS: readonly VocabRow[] = [
   {idx: '', word: '...', bit: null, highlight: 'ellipsis'},
   {idx: '#2,087', word: 'buy', bit: 1, highlight: 'active'},
   {idx: '', word: '...', bit: null, highlight: 'ellipsis'},
-  {idx: '#4,312', word: 'CS229', bit: 0, tag: '+ 语料收录', highlight: 'cs229'},
+  {idx: '#4,312', word: 'CS229', bit: 0, tag: '+ corpus', highlight: 'cs229'},
   {idx: '', word: '...', bit: null, highlight: 'ellipsis'},
-  {idx: '#n', word: 'zymurgy', bit: 0, tag: '酿造发酵化学'},
+  {idx: '#n', word: 'zymurgy', bit: 0, tag: 'fermentation'},
 ] as const;
 
 export type CorpusEmail = {
