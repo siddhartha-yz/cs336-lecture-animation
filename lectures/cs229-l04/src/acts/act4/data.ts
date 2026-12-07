@@ -1,5 +1,5 @@
 // Deterministic mathematical data & analytical functions for CS229 L04 Act 4 (GLM).
-// Zero random calls, zero raw ASCII math strings, 100% reproducible 60fps geometry.
+// True 3B1B v4 pure-English standard: zero CJK, zero random calls, 100% reproducible 60fps geometry.
 import {clamp, mix} from '../../stage';
 import type {Point} from '../../stage';
 
@@ -15,19 +15,18 @@ export function poissonPMF(k: number, lambda: number): number {
   return (Math.exp(-lambda) * Math.pow(lambda, k)) / fact;
 }
 
-/** Scene 31: Real store/website feature rows (promo, ads, weather, weekday). */
+/** Scene 31: Minimalist geometric feature tokens (Promo, Ads, Weather, Day). */
 export type StoreFeature = {
-  readonly zh: string;
-  readonly en: string;
+  readonly label: string;
   readonly val: string;
   readonly fill: number; // 0..1 normalized visual bar length
 };
 
 export const STORE_FEATURES: readonly StoreFeature[] = [
-  {zh: '促销活动', en: 'Promo', val: '1.0', fill: 0.86},
-  {zh: '广告投放', en: 'Ads', val: '4.2k', fill: 0.72},
-  {zh: '天气温度', en: 'Temp', val: '22°C', fill: 0.64},
-  {zh: '星期几', en: 'Day', val: '6', fill: 0.78},
+  {label: 'Promo', val: '1.0', fill: 0.86},
+  {label: 'Ads', val: '4.2k', fill: 0.72},
+  {label: 'Weather', val: '22°C', fill: 0.64},
+  {label: 'Day', val: '6', fill: 0.78},
 ];
 
 export const POISSON_LAMBDA = 3.4;

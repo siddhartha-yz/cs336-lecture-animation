@@ -1,5 +1,7 @@
 // Stanford CS229 L04 · Act 4 (Generalized Linear Models: 3 Axioms, 3 Parameter Spaces, OLS/Logistic Derivation, Universal Rule & 3D Generative Stages)
-// 10 Refined 3B1B Cinema v3 scenes (l04_31..l04_40) — 100% VISUAL_CONSTITUTION_v3 compliant.
+// 10 True 3Blue1Brown v4 Pure-English scenes (l04_31..l04_40) — 100% VISUAL_CONSTITUTION_v4 compliant:
+// Zero CJK on canvas, zero PPT banners/bilingualAnchor, zero breatheCam/idle camera jitter,
+// smooth dual-layer color crossfades, single-call LaTeX g.tex, and rock-steady settled hero windows.
 import {
   drawAxes3D,
   drawCurve3D,
@@ -11,8 +13,6 @@ import {
 } from '../../cinema3d';
 import {texRow, texWithGloss} from '../../instruments';
 import {
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
   drawAxes2D,
@@ -22,6 +22,7 @@ import {
   drawProbe2D,
   drawRing,
   on,
+  onAt,
   phaseSwap,
   safeText,
 } from '../../kit';
@@ -55,7 +56,7 @@ import {
 type Draw = (g: Stage, b: Clock) => void;
 
 // ---------------------------------------------------------------------------
-// Shared Pure-Vector Cinema v3 Primitives (100% PALETTE compliant, zero glass)
+// Shared Pure-Vector Cinema v4 Primitives (100% PALETTE compliant, zero glass)
 // ---------------------------------------------------------------------------
 
 function cubicPt(p0: Point, c1: Point, c2: Point, p1: Point, t: number): Point {
@@ -166,7 +167,7 @@ function drawPolygonRing(
   g.path(pts, color, st, a, main, false, glow);
 }
 
-/** Horizontal curly-like mathematical bracket spanning [x0, x1] at y, opening up or down. */
+/** Horizontal mathematical bracket spanning [x0, x1] at y, opening up or down. */
 function drawHBracket(
   g: Stage,
   x0: number,
@@ -368,25 +369,29 @@ function drawTiltedEllipse(
   g.path(pts, color, st, a, main, dashed, glow);
 }
 
+/** Smooth bounded pulse envelope that flows during [startF, endF] and cleanly rests at 0 outside. */
+function pulseWindow(frame: number, startF: number, endF: number, fade = 36): number {
+  return ease((frame - startF) / fade) * (1 - ease((frame - (endF - fade)) / fade));
+}
+
 // ===========================================================================
-// Scene 31 (A4S01): Store Visitors Motivation -> Standardized GLM Factory
+// Scene 31 (A4S01): Store Visitors Motivation -> Standardized GLM Recipe
 // ===========================================================================
 function draw31StoreVisitors(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
-  const featT = on(b, 'features', 44);
   const predT = on(b, 'predict', 44);
+  const featT = on(b, 'features', 44);
   const focusT = on(b, 'focus', 44);
   const poissT = on(b, 'poisson', 48);
-  const gapT = on(b, 'gap', 40);
+  const gapT = on(b, 'gap', 42);
   const factT = on(b, 'factory', 48);
 
-  // Left: Feature vector x with mathematical brackets and real horizontal magnitude bars
-  const vecX0 = 128;
-  const vecX1 = 508;
+  // Left: Minimalist geometric feature vector x (Promo, Ads, Weather, Day)
+  const vecX0 = 136;
+  const vecX1 = 492;
   const vecY0 = 216;
   const vecY1 = 672;
-  const brA = intro * mix(0.35, 1.0, featT);
+  const brA = intro * mix(0.28, 1.0, featT);
   drawBracket(g, vecX0, vecY0, vecY1, 'left', {color: P.cyan, st: 2.8, a: brA, hook: 18, glow: 8, main: true});
   drawBracket(g, vecX1, vecY0, vecY1, 'right', {color: P.cyan, st: 2.8, a: brA, hook: 18, glow: 8, main: true});
 
@@ -398,17 +403,16 @@ function draw31StoreVisitors(g: Stage, b: Clock): void {
   ];
   const rowYs = [276, 386, 496, 606];
   STORE_FEATURES.forEach((feat, i) => {
-    const rowT = on(b, 'features', 36, i * 26);
+    const rowT = on(b, 'features', 36, i * 38);
     const a = intro * mix(0.18, 1.0, rowT);
     const ry = rowYs[i];
-    safeText(g, feat.zh, 156, ry - 14, 24, 'anchor', {color: P.white, a, align: 'left', weight: 700});
-    safeText(g, feat.en, 276, ry - 14, 21, 'gloss', {color: P.gloss, a: a * 0.9, align: 'left'});
-    safeText(g, feat.val, 480, ry - 14, 24, 'number', {color: barColors[i][0], a, align: 'right', weight: 700});
+    safeText(g, feat.label, 166, ry - 14, 26, 'anchor', {color: P.white, a, align: 'left', weight: 700});
+    safeText(g, feat.val, 464, ry - 14, 24, 'number', {color: barColors[i][0], a, align: 'right', weight: 700});
 
-    const barMaxW = 324;
-    const barW = Math.max(8, barMaxW * feat.fill * mix(0.25, 1.0, rowT));
-    g.line([156, ry + 26, 156 + barMaxW, ry + 26], P.axis, 1.4, a * 0.45, false, false);
-    g.gradRect([156, ry + 11, barW, 14], barColors[i][0], barColors[i][1], {
+    const barMaxW = 298;
+    const barW = Math.max(8, barMaxW * feat.fill * mix(0.22, 1.0, rowT));
+    g.line([166, ry + 26, 166 + barMaxW, ry + 26], P.axis, 1.4, a * 0.45, false, false);
+    g.gradRect([166, ry + 11, barW, 14], barColors[i][0], barColors[i][1], {
       dir: 'x',
       line: barColors[i][0],
       st: 1.2,
@@ -418,75 +422,79 @@ function draw31StoreVisitors(g: Stage, b: Clock): void {
     });
   });
 
-  g.tex(`\\textcolor{${P.cyan}}{x} \\in \\mathbb{R}^n`, 318, 728, 34, 'formula', {
+  g.tex(`\\textcolor{${P.cyan}}{x} \\in \\mathbb{R}^n`, 314, 728, 34, 'formula', {
     a: intro * mix(0.2, 1.0, featT),
     glow: 6,
   });
 
-  // Center: 4 glowing bezier channels converging into the central GLM assembly node
+  // Center: 4 glowing bezier channels converging into the central GLM node
   const hubX = 752;
   const hubY = 444;
-  const hubR = 72;
+  const hubR = 74;
 
   const [preFactA, postFactA] = crossfade(factT);
-  const conduitT = mix(0.18, 1.0, predT);
+  const conduitT = mix(0.16, 1.0, Math.max(predT * 0.5, featT));
+  const beadWin = pulseWindow(b.frame, 800, 2360, 48);
+
   rowYs.forEach((ry, i) => {
     const p0: Point = [vecX1 + 14, ry];
     const p1: Point = [hubX - hubR - 14, hubY + (i - 1.5) * 14];
     const c1: Point = [vecX1 + 98, ry];
     const c2: Point = [hubX - hubR - 92, hubY + (i - 1.5) * 28];
-    const a = intro * mix(0.14, 0.88, predT);
+    const a = intro * mix(0.14, 0.88, Math.max(predT * 0.5, featT));
     g.bezier(p0, c1, c2, p1, P.cyan, {st: 2.4, a: a * preFactA, t: conduitT, glow: 6, main: true});
     g.bezier(p0, c1, c2, p1, P.gold, {st: 2.6, a: a * postFactA, t: conduitT, glow: 10, main: true});
 
-    // Smooth traveling signal bead along each bezier channel
-    if (predT > 0.15) {
-      const phase = ((b.frame * 0.011 + i * 0.25) % 1);
+    // Smooth dual-layer crossfaded signal bead (zero ternary color flip; settles cleanly before 2360)
+    if (beadWin > 0.01) {
+      const phase = (b.frame * 0.011 + i * 0.25) % 1;
       const pt = cubicPt(p0, c1, c2, p1, phase);
-      drawGlowDot(g, pt[0], pt[1], 4.5, postFactA > 0.5 ? P.gold : P.lightCyan, {
-        a: intro * predT * Math.sin(phase * Math.PI) * 0.9,
-        glow: 10,
-      });
+      const ba = intro * beadWin * Math.sin(phase * Math.PI) * 0.9;
+      if (preFactA > 0.01) {
+        drawGlowDot(g, pt[0], pt[1], 4.5, P.lightCyan, {a: ba * preFactA, glow: 10});
+      }
+      if (postFactA > 0.01) {
+        drawGlowDot(g, pt[0], pt[1], 4.8, P.gold, {a: ba * postFactA, glow: 12});
+      }
     }
   });
 
-  // Hub transitions smoothly: cyan-axis ring -> coral gap warning -> radiant gold GLM factory gear
+  // Hub transitions smoothly: cyan ring -> coral gap ring -> radiant gold GLM gear (settles cleanly)
   const [gapOff, gapOn] = crossfade(gapT);
-  const hubBaseA = intro * mix(0.3, 1.0, predT);
+  const hubBaseA = intro * mix(0.28, 1.0, predT);
+  const gearSpin = ease((b.frame - 2166) / 210) * Math.PI * 0.72;
   drawRing(g, hubX, hubY, hubR, P.cyan, {st: 2.8, a: hubBaseA * gapOff * preFactA, glow: 10, main: true});
   drawRing(g, hubX, hubY, hubR, P.coral, {st: 3.0, a: hubBaseA * gapOn * preFactA, glow: 14, main: true});
   drawRing(g, hubX, hubY, hubR, P.gold, {st: 3.2, a: hubBaseA * postFactA, glow: 16, main: true});
-  drawGearRing(g, hubX, hubY, hubR + 8, hubR + 20, 12, b.frame * 0.014, P.gold, {
+  drawGearRing(g, hubX, hubY, hubR + 8, hubR + 20, 12, gearSpin, P.gold, {
     st: 2.0,
     a: hubBaseA * postFactA * 0.9,
     glow: 10,
     main: true,
   });
 
-  // Mutually exclusive hub interior labels (phaseSwap prevents overlap!)
+  // Mutually exclusive hub interior labels (phaseSwap guarantees zero overlap)
   const [hubOutA, hubInA] = phaseSwap(factT);
   const gapLblA = hubBaseA * hubOutA;
   if (gapLblA > 0.01) {
-    g.tex(`\\textcolor{${P.white}}{h_{\\theta}(x)}`, hubX, hubY - 14, 27, 'formula', {
-      a: gapLblA * (0.45 + 0.55 * gapOn),
-    });
-    safeText(g, '待组装', hubX, hubY + 26, 22, 'gloss', {
-      color: P.coral,
-      a: gapLblA * gapOn,
-      weight: 700,
+    g.tex(`\\textcolor{${P.white}}{h_{\\theta}(x)}`, hubX, hubY - 2, 30, 'formula', {
+      a: gapLblA * mix(0.45, 1.0, gapOn),
     });
   }
   if (hubBaseA * hubInA > 0.01) {
-    safeText(g, 'GLM', hubX, hubY - 10, 36, 'anchor', {
+    safeText(g, 'GLM', hubX, hubY, 38, 'anchor', {
       color: P.gold,
       a: hubBaseA * hubInA,
       weight: 700,
     });
-    safeText(g, '统一工厂', hubX, hubY + 28, 22, 'gloss', {
-      color: P.yellow,
-      a: hubBaseA * hubInA,
-    });
   }
+
+  // Ultra-sparse hub label below gear (only after factory cue)
+  safeText(g, 'GLM Recipe', hubX, 578, 23, 'anchor', {
+    color: P.gold,
+    a: intro * factT,
+    weight: 700,
+  });
 
   // Outgoing arrow from hub to Poisson histogram
   const outP0: Point = [hubX + hubR + 22, hubY];
@@ -494,7 +502,7 @@ function draw31StoreVisitors(g: Stage, b: Clock): void {
   g.line([outP0[0], outP0[1], mix(outP0[0], outP1[0], conduitT), outP1[1]], P.cyan, 2.8, hubBaseA * preFactA, true, true, false, 8);
   g.line([outP0[0], outP0[1], mix(outP0[0], outP1[0], conduitT), outP1[1]], P.green, 3.2, hubBaseA * postFactA, true, true, false, 12);
 
-  // Right: True 2D Poisson PMF histogram for hourly store visitor counts y in {0..9}
+  // Right: Crisp 2D Poisson PMF histogram for discrete hourly counts y in {0..9}
   const ax = createAxes2D({
     x0: 1055,
     y0: 684,
@@ -518,7 +526,7 @@ function draw31StoreVisitors(g: Stage, b: Clock): void {
   const envPts: Point[] = [];
   const barW = 46;
   POISSON_COUNTS.forEach(({k, p}, idx) => {
-    const bt = on(b, 'predict', 34, idx * 10);
+    const bt = on(b, 'predict', 34, idx * 12);
     const hPx = (ax.y0 - ax.py(p)) * mix(0.12, 1.0, bt);
     const sx = ax.px(k);
     const sy = ax.y0 - hPx;
@@ -565,34 +573,33 @@ function draw31StoreVisitors(g: Stage, b: Clock): void {
     });
   }
 
-  // Top-right unified formula above histogram
+  // Top-right unified Poisson formula above histogram
   g.tex(
     `\\textcolor{${P.cyan}}{y} \\in \\{0, 1, 2, \\dots\\}, \\qquad \\textcolor{${P.green}}{P(y;\\lambda) = \\frac{e^{-\\lambda}\\lambda^{y}}{y!}}`,
     1422,
-    148,
+    142,
     34,
     'formula',
     {a: intro * mix(0.15, 1.0, focusT), write: on(b, 'poisson', 48), glow: 6},
   );
 
-  // Understated bottom bilingual anchors (well above y=890 subtitle band)
-  bilingualAnchor(g, 'Visitor Counts', '每小时访客计数', 1422, 766, intro * predT, {
-    size: 23,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
+  // Ultra-sparse EN-only geometric axis labels (zero bottom banners!)
+  safeText(g, 'Poisson Model', 1645, 224, 23, 'anchor', {
+    color: P.green,
+    a: intro * poissT,
+    weight: 700,
   });
-  bilingualAnchor(g, 'Standardized GLM Factory', '标准化 GLM 组装工厂', 960, 824, intro * factT, {
-    size: 24,
-    enColor: P.gold,
-    zhColor: P.white,
+  safeText(g, 'Visitor Counts', 1422, 760, 23, 'anchor', {
+    color: P.lightCyan,
+    a: intro * predT,
+    weight: 700,
   });
 }
 
 // ===========================================================================
-// Scene 32 (A4S02): Three GLM Assumptions & Design Choice (Clean Axiom Spine)
+// Scene 32 (A4S02): Three GLM Assumptions & Design Choice (Borderless Spine)
 // ===========================================================================
 function draw32ThreeAssumptions(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
   const a1T = on(b, 'a1', 46);
   const a2T = on(b, 'a2', 46);
@@ -601,29 +608,24 @@ function draw32ThreeAssumptions(g: Stage, b: Clock): void {
   const desT = on(b, 'design', 44);
   const linT = on(b, 'etaLin', 44);
 
-  const spineX = 228;
-  const ys = [208, 438, 686];
+  const spineX = 248;
+  const ys = [206, 444, 686];
   const nodeR = 34;
 
-  // Slender luminous golden vertical spine threading cleanly ring-to-ring (zero overshoot)
-  const spineGrowth = mix(0.12, 1.0, ease((b.frame - 80) / 1180));
+  // Slender luminous golden vertical spine threading ring-to-ring (settles cleanly at a3)
   const spineStartY = ys[0] + nodeR + 2;
-  const spineEndY = mix(spineStartY + 18, ys[2] - nodeR - 2, Math.max(spineGrowth, a3T));
-  g.line([spineX, spineStartY, spineX, spineEndY], P.gold, 2.4, intro * 0.78, false, true, false, 8);
+  const spineGrowth = Math.max(0.12, Math.max(a2T * 0.5, a3T));
+  const spineEndY = mix(spineStartY + 18, ys[2] - nodeR - 2, spineGrowth);
+  g.line([spineX, spineStartY, spineX, spineEndY], P.gold, 2.4, intro * 0.82, false, true, false, 8);
 
-  // Subtle full-width horizontal horizon rules grounding each row (zero card boxes!)
-  const ruleA = [
-    intro * mix(0.2, 0.36, a1T),
-    intro * mix(0.14, 0.36, a2T),
-    intro * mix(0.14, 0.42, a3T),
-  ];
-  g.line([286, 318, 1756, 318], P.axis, 1.2, ruleA[0], false, true);
-  g.line([286, 566, 1756, 566], P.axis, 1.2, ruleA[1], false, true);
+  // Subtle horizontal breathing dividers (zero boxes/cards)
+  g.line([306, 318, 1736, 318], P.axis, 1.2, intro * mix(0.18, 0.34, a1T), false, true);
+  g.line([306, 566, 1736, 566], P.axis, 1.2, intro * mix(0.14, 0.34, a2T), false, true);
 
-  // Smooth spotlight: active row is 1.0, others gently stay clear (0.72 -> 1.0 at finale)
-  const allLift = on(b, 'etaLin', 48);
-  const dim1 = mix(1.0, mix(0.68, 1.0, allLift), a2T * 0.8);
-  const dim2 = mix(1.0, mix(0.72, 1.0, allLift), a3T * 0.7);
+  // Gentle focus dim while presenting each axiom, lifting all 3 to full luminance at finale
+  const allLift = linT;
+  const dim1 = mix(1.0, mix(0.66, 1.0, allLift), a2T * 0.8);
+  const dim2 = mix(1.0, mix(0.70, 1.0, allLift), a3T * 0.7);
 
   // --- Row 1: Assumption 1 — Exponential Family Conditional Distribution ---
   const r1A = intro * mix(0.22, 1.0, a1T) * dim1;
@@ -633,18 +635,18 @@ function draw32ThreeAssumptions(g: Stage, b: Clock): void {
 
   g.tex(
     `\\textcolor{${P.white}}{y \\mid x;\\,} \\textcolor{${P.gold}}{\\theta} \\;\\sim\\; \\operatorname{ExpFamily}\\!\\left(\\textcolor{${P.cyan}}{\\eta}\\right)`,
-    316,
+    336,
     ys[0],
-    44,
+    46,
     'formula',
     {a: r1A, align: 'left', write: on(b, 'a1', 48), glow: 6},
   );
-  drawMiniBell(g, 1418, ys[0] + 34, 156, 72, P.cyan, {a: r1A * a1T, glow: 10, main: true});
-  bilingualAnchor(g, 'Exp. Family', '指数族分布', 1756, ys[0], r1A * a1T, {
-    size: 23,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  drawMiniBell(g, 1424, ys[0] + 34, 158, 72, P.cyan, {a: r1A * a1T, glow: 10, main: true});
+  safeText(g, 'Exp Family', 1710, ys[0], 24, 'anchor', {
+    color: P.cyan,
+    a: r1A * a1T,
     align: 'right',
+    weight: 700,
   });
 
   // --- Row 2: Assumption 2 — Expected Sufficient Statistic Output ---
@@ -655,34 +657,34 @@ function draw32ThreeAssumptions(g: Stage, b: Clock): void {
 
   g.tex(
     `\\textcolor{${P.green}}{h_{\\theta}(x)} \\;=\\; \\mathbb{E}\\!\\left[\\,\\textcolor{${P.lightCyan}}{T(y)} \\mid x;\\,\\textcolor{${P.gold}}{\\theta}\\,\\right]`,
-    316,
-    ys[1] - 18,
-    44,
+    336,
+    ys[1] - 20,
+    46,
     'formula',
     {a: r2A, align: 'left', write: on(b, 'a2', 48), glow: 6},
   );
   g.tex(
     `\\textcolor{${P.gloss}}{T(y) = y \\quad\\Longrightarrow\\quad} \\textcolor{${P.green}}{h_{\\theta}(x) = \\mathbb{E}[y \\mid x;\\,\\theta]}`,
-    344,
+    364,
     ys[1] + 54,
-    30,
+    31,
     'formula',
     {a: intro * tyT * dim2, align: 'left', write: on(b, 'tyEqY', 44)},
   );
 
   // Miniature expectation crosshair marker on right
-  const exX = 1418;
+  const exX = 1424;
   const exY = ys[1] - 6;
   if (a2T > 0.05) {
     g.line([exX - 66, exY + 26, exX + 66, exY + 26], P.axis, 1.6, r2A * a2T * 0.7, false, true);
     g.line([exX, exY - 34, exX, exY + 26], P.green, 2.8, r2A * a2T, false, true, true, 8);
     drawGlowDot(g, exX, exY - 12, 8.5, P.green, {a: r2A * a2T, glow: 12, main: true});
   }
-  bilingualAnchor(g, 'Expected Output', '期望输出', 1756, ys[1] - 6, r2A * a2T, {
-    size: 23,
-    enColor: P.green,
-    zhColor: P.gloss,
+  safeText(g, 'Expected Value', 1710, ys[1] - 6, 24, 'anchor', {
+    color: P.green,
+    a: r2A * a2T,
     align: 'right',
+    weight: 700,
   });
 
   // --- Row 3: Assumption 3 — Linear Design Choice ---
@@ -694,16 +696,16 @@ function draw32ThreeAssumptions(g: Stage, b: Clock): void {
 
   g.tex(
     `\\textcolor{${P.cyan}}{\\eta} \\;=\\; \\textcolor{${P.gold}}{\\theta}^{\\top}\\textcolor{${P.lightCyan}}{x}`,
-    316,
+    336,
     ys[2],
-    48,
+    50,
     'formula',
     {a: r3A, align: 'left', write: on(b, 'a3', 48), glow: 8},
   );
 
-  // Amber glowing design-choice callout arc & miniature linear slope glyph
+  // Warm gold side callout arrow & Design Choice tag
   if (desT > 0.02) {
-    g.bezier([628, ys[2]], [705, ys[2] - 28], [765, ys[2] - 28], [842, ys[2]], P.orange, {
+    g.bezier([648, ys[2]], [722, ys[2] - 28], [780, ys[2] - 28], [856, ys[2]], P.orange, {
       st: 2.6,
       a: intro * desT * 0.9,
       t: desT,
@@ -711,10 +713,9 @@ function draw32ThreeAssumptions(g: Stage, b: Clock): void {
       glow: 10,
       main: true,
     });
-    bilingualAnchor(g, 'Design Choice', '设计选择', 868, ys[2], intro * desT, {
-      size: 26,
-      enColor: P.gold,
-      zhColor: P.orange,
+    safeText(g, 'Design Choice', 882, ys[2], 27, 'anchor', {
+      color: P.gold,
+      a: intro * desT,
       align: 'left',
       weight: 700,
     });
@@ -722,9 +723,9 @@ function draw32ThreeAssumptions(g: Stage, b: Clock): void {
 
   // Miniature glowing linear ramp plot on right of Row 3
   const linAx = createAxes2D({
-    x0: 1352,
+    x0: 1354,
     y0: ys[2] + 40,
-    x1: 1492,
+    x1: 1494,
     y1: ys[2] - 46,
     xRange: [-1, 1],
     yRange: [-1, 1],
@@ -740,27 +741,19 @@ function draw32ThreeAssumptions(g: Stage, b: Clock): void {
       glow: 12,
       main: true,
     });
-    bilingualAnchor(g, 'Linear Map', '线性连接', 1756, ys[2], r3A * linT, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Linear Map', 1710, ys[2], 24, 'anchor', {
+      color: P.gold,
+      a: r3A * linT,
       align: 'right',
+      weight: 700,
     });
   }
-
-  // Subtle bottom unified anchor
-  bilingualAnchor(g, 'Three GLM Construction Axioms', '广义线性模型三条核心公理', 960, 818, intro * a1T * 0.9, {
-    size: 22,
-    enColor: P.gloss,
-    zhColor: P.gloss,
-  });
 }
 
 // ===========================================================================
 // Scene 33 (A4S03): Three Parameter Spaces (theta -> eta -> mu/phi/lambda)
 // ===========================================================================
 function draw33ThreeParameterSpaces(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
   const spT = on(b, 'spaces', 42);
   const leftT = on(b, 'leftTheta', 46);
@@ -783,26 +776,24 @@ function draw33ThreeParameterSpaces(g: Stage, b: Clock): void {
   g.line([1215, 152, 1215, 178], P.axis, 1.5, railA * 0.85, false, true, true);
   g.line([1215, 248, 1215, 772], P.axis, 1.5, railA * 0.85, false, true, true);
 
-  // Top Model vs Distribution domain brackets (explicitly drawing the boundary!)
+  // Domain brackets cleanly dividing Linear Model vs Exponential Family
   drawHBracket(g, 148, 616, 134, 'up', P.gold, {a: intro * spT * 0.9, glow: 8, main: true});
-  bilingualAnchor(g, 'Linear Model', '线性模型空间', 382, 92, intro * spT, {
-    size: 24,
-    enColor: P.gold,
-    zhColor: P.white,
+  safeText(g, 'Linear Model', 382, 96, 25, 'anchor', {
+    color: P.gold,
+    a: intro * spT,
     weight: 700,
   });
 
   drawHBracket(g, 668, 1784, 134, 'up', P.cyan, {a: intro * spT * 0.9, glow: 8, main: true});
-  bilingualAnchor(g, 'Exponential Family Distribution', '指数族概率分布空间', 1226, 92, intro * spT, {
-    size: 24,
-    enColor: P.cyan,
-    zhColor: P.white,
+  safeText(g, 'Exponential Family', 1226, 96, 25, 'anchor', {
+    color: P.cyan,
+    a: intro * spT,
     weight: 700,
   });
 
-  // --- ZONE 1 (LEFT): Model Parameter theta (ONLY learned parameter, rotating golden gear) ---
+  // --- ZONE 1 (LEFT): Model Parameter theta (rotating optimization ring, settles cleanly before 2280) ---
   const z1A = intro * mix(0.28, 1.0, leftT);
-  const gearAngle = b.frame * 0.013;
+  const gearAngle = ease((b.frame - 702) / 1480) * Math.PI * 1.45;
   drawGearRing(g, xTheta, cy, 108, 126, 14, gearAngle, P.gold, {st: 2.6, a: z1A * 0.95, glow: 12, main: true});
   drawRing(g, xTheta, cy, 94, P.yellow, {st: 2.0, a: z1A * 0.65, glow: 8, main: true});
   drawRing(g, xTheta, cy, 108, P.gold, {st: 2.4, a: z1A, glow: 10});
@@ -814,19 +805,18 @@ function draw33ThreeParameterSpaces(g: Stage, b: Clock): void {
   g.tex(`\\textcolor{${P.gloss}}{\\in \\mathbb{R}^n}`, xTheta, cy + 52, 26, 'formula', {
     a: z1A * leftT,
   });
-  bilingualAnchor(g, 'Model Params', '模型参数', xTheta, 646, z1A, {
-    size: 24,
-    enColor: P.gold,
-    zhColor: P.white,
+  texWithGloss(g, 'Learned', `\\textcolor{${P.gold}}{\\theta}`, xTheta, 650, 26, {
+    texSize: 30,
+    glossColor: P.gold,
+    a: z1A,
     weight: 700,
   });
-  bilingualAnchor(g, 'Only Learned by GD', '唯一被梯度优化学习', xTheta, 694, z1A * leftT, {
-    size: 21,
-    enColor: P.yellow,
-    zhColor: P.gold,
+  safeText(g, 'Optimized by GD', xTheta, 696, 21, 'gloss', {
+    color: P.gloss,
+    a: z1A * leftT,
   });
 
-  // --- RIBBON 1: theta -> eta (horizontal luminous gold-to-cyan ribbon) ---
+  // --- CONDUIT 1: theta -> eta (horizontal luminous gold-to-cyan ribbon) ---
   const r1T = midT;
   const r1A = intro * mix(0.14, 0.95, r1T);
   drawHorizRibbon(g, xTheta + 132, cy - 42, cy + 42, xEta - 116, cy - 26, cy + 26, P.gold, P.cyan, {
@@ -838,10 +828,10 @@ function draw33ThreeParameterSpaces(g: Stage, b: Clock): void {
     glow: 8,
     main: true,
   });
-  // Arrowhead & animated light pulse along Ribbon 1
-  if (r1T > 0.2) {
+  const pulse1 = pulseWindow(b.frame, 1480, 2240, 44);
+  if (pulse1 > 0.01) {
     const px = mix(xTheta + 138, xEta - 122, (b.frame * 0.015) % 1);
-    drawGlowDot(g, px, cy, 5.5, P.yellow, {a: r1A * r1T * 0.9, glow: 12});
+    drawGlowDot(g, px, cy, 5.5, P.yellow, {a: r1A * pulse1 * 0.9, glow: 12});
   }
   g.tex(`\\textcolor{${P.gold}}{\\theta}^{\\top}\\textcolor{${P.lightCyan}}{x}`, 640, cy - 86, 38, 'formula', {
     a: intro * r1T,
@@ -849,7 +839,7 @@ function draw33ThreeParameterSpaces(g: Stage, b: Clock): void {
     glow: 8,
   });
 
-  // --- ZONE 2 (CENTER): Natural Parameter eta (octagon prism, computed output) ---
+  // --- ZONE 2 (CENTER): Natural Parameter eta (octagon prism, linear output) ---
   const z2A = intro * mix(0.22, 1.0, midT);
   drawPolygonRing(g, xEta, cy, 102, 8, Math.PI / 8, P.cyan, {st: 3.2, a: z2A, glow: 14, main: true});
   drawPolygonRing(g, xEta, cy, 86, 8, Math.PI / 8, P.lightCyan, {st: 1.6, a: z2A * 0.6, glow: 6});
@@ -857,39 +847,37 @@ function draw33ThreeParameterSpaces(g: Stage, b: Clock): void {
     a: z2A,
     glow: 10,
   });
-  bilingualAnchor(g, 'Natural Param', '自然参数', xEta, 646, z2A, {
-    size: 24,
-    enColor: P.cyan,
-    zhColor: P.white,
+  texWithGloss(g, 'Natural', `\\textcolor{${P.cyan}}{\\eta}`, xEta, 650, 26, {
+    texSize: 30,
+    glossColor: P.cyan,
+    a: z2A,
     weight: 700,
   });
-  bilingualAnchor(g, 'Computed Output', '函数输出 · 非直接学习', xEta, 694, z2A * notL, {
-    size: 21,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
+  safeText(g, 'Linear Output', xEta, 696, 21, 'gloss', {
+    color: P.lightCyan,
+    a: z2A * notL,
   });
 
-  // --- RIBBON 2 FAN: eta -> three canonical parameter orbs (phi, mu, lambda) ---
+  // --- CONDUIT 2 FAN: eta -> three canonical parameter orbs (phi, mu, lambda) ---
   const canonNodes: readonly {
     readonly y: number;
     readonly color: string;
     readonly latex: string;
     readonly en: string;
-    readonly zh: string;
     readonly cueT: number;
   }[] = [
-    {y: 286, color: P.green, latex: `\\textcolor{${P.green}}{\\phi}`, en: 'Bernoulli', zh: '伯努利', cueT: phiT},
-    {y: 466, color: P.cyan, latex: `\\textcolor{${P.cyan}}{\\mu}`, en: 'Gaussian', zh: '高斯', cueT: muT},
-    {y: 646, color: P.purple, latex: `\\textcolor{${P.purple}}{\\lambda}`, en: 'Poisson', zh: '泊松', cueT: lamT},
+    {y: 286, color: P.green, latex: `\\textcolor{${P.green}}{\\phi}`, en: 'Bernoulli', cueT: phiT},
+    {y: 466, color: P.cyan, latex: `\\textcolor{${P.cyan}}{\\mu}`, en: 'Gaussian', cueT: muT},
+    {y: 646, color: P.purple, latex: `\\textcolor{${P.purple}}{\\lambda}`, en: 'Poisson', cueT: lamT},
   ];
 
-  // g(eta) operator label cleanly floating above the fan at y=224
   g.tex(`\\textcolor{${P.green}}{g}(\\textcolor{${P.cyan}}{\\eta})`, 1215, 212, 36, 'formula', {
     a: intro * rightT,
     write: on(b, 'rightCanon', 42),
     glow: 8,
   });
 
+  const pulse2 = pulseWindow(b.frame, 1980, 2295, 36);
   canonNodes.forEach((nd, idx) => {
     const branchT = Math.max(rightT * 0.55, nd.cueT);
     const ba = intro * mix(0.14, 1.0, branchT);
@@ -907,39 +895,45 @@ function draw33ThreeParameterSpaces(g: Stage, b: Clock): void {
       glow: 6,
       main: true,
     });
-    if (branchT > 0.25) {
-      const u = ((b.frame * 0.013 + idx * 0.33) % 1);
+    if (pulse2 > 0.01) {
+      const u = (b.frame * 0.013 + idx * 0.33) % 1;
       const pt = cubicPt(p0, c1, c2, p1, u);
-      drawGlowDot(g, pt[0], pt[1], 4.8, nd.color, {a: ba * Math.sin(u * Math.PI) * 0.9, glow: 10});
+      drawGlowDot(g, pt[0], pt[1], 4.8, nd.color, {a: ba * pulse2 * Math.sin(u * Math.PI) * 0.9, glow: 10});
     }
 
-    // Glowing canonical parameter orb
     const orbR = 48;
     drawRing(g, xCanon, nd.y, orbR, nd.color, {st: 3.0, a: ba, glow: 14, main: true});
     g.dot(xCanon, nd.y, orbR - 3, nd.color, ba * 0.14);
     g.tex(nd.latex, xCanon, nd.y - 2, 46, 'formula', {a: ba, glow: 8});
 
-    // Crisp right-hand distribution anchor
-    bilingualAnchor(g, nd.en, nd.zh, xCanon + 76, nd.y, ba, {
-      size: 24,
-      enColor: nd.color,
-      zhColor: P.white,
+    safeText(g, nd.en, xCanon + 76, nd.y, 26, 'anchor', {
+      color: nd.color,
+      a: ba,
       align: 'left',
+      weight: 700,
     });
   });
 
-  bilingualAnchor(g, 'Canonical Params', '常规分布参数', 1546, 742, intro * rightT, {
-    size: 24,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
+  texWithGloss(
+    g,
+    'Canonical',
+    `(\\textcolor{${P.cyan}}{\\mu},\\,\\textcolor{${P.green}}{\\phi},\\,\\textcolor{${P.purple}}{\\lambda})`,
+    1546,
+    744,
+    25,
+    {
+      texSize: 28,
+      glossColor: P.green,
+      a: intro * rightT,
+      weight: 700,
+    },
+  );
 }
 
 // ===========================================================================
 // Scene 34 (A4S04): Canonical Response g(eta) & Canonical Link g^-1(mu)
 // ===========================================================================
 function draw34ResponseAndLink(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
   const brT = on(b, 'bridge', 42);
   const respT = on(b, 'response', 48);
@@ -956,20 +950,20 @@ function draw34ResponseAndLink(g: Stage, b: Clock): void {
   drawPolygonRing(g, leftX, cy, orbR, 8, Math.PI / 8, P.cyan, {st: 3.2, a: intro, glow: 14, main: true});
   drawPolygonRing(g, leftX, cy, orbR - 14, 8, Math.PI / 8, P.lightCyan, {st: 1.5, a: intro * 0.55});
   g.tex(`\\textcolor{${P.cyan}}{\\eta}`, leftX, cy - 4, 68, 'formula', {a: intro, glow: 10});
-  bilingualAnchor(g, 'Natural Param', '自然参数', leftX, cy + 142, intro * mix(0.4, 1, brT), {
-    size: 23,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  safeText(g, 'Natural', leftX, cy + 140, 24, 'anchor', {
+    color: P.cyan,
+    a: intro * mix(0.4, 1, brT),
+    weight: 700,
   });
 
   // Right Orb: Distribution Mean mu
   drawRing(g, rightX, cy, orbR, P.green, {st: 3.2, a: intro, glow: 14, main: true});
   drawRing(g, rightX, cy, orbR - 14, P.lightCyan, {st: 1.5, a: intro * 0.55});
   g.tex(`\\textcolor{${P.green}}{\\mu}`, rightX, cy - 4, 68, 'formula', {a: intro, glow: 10});
-  bilingualAnchor(g, 'Distribution Mean', '分布均值', rightX, cy + 142, intro * mix(0.4, 1, brT), {
-    size: 23,
-    enColor: P.green,
-    zhColor: P.gloss,
+  safeText(g, 'Mean', rightX, cy + 140, 24, 'anchor', {
+    color: P.green,
+    a: intro * mix(0.4, 1, brT),
+    weight: 700,
   });
 
   // --- UPPER FORWARD ARCH: Canonical Response Function g(eta) ---
@@ -988,25 +982,26 @@ function draw34ResponseAndLink(g: Stage, b: Clock): void {
     glow: 14,
     main: true,
   });
-  if (respT > 0.25) {
+  const upPulse = pulseWindow(b.frame, 570, 1460, 44);
+  if (upPulse > 0.01) {
     const ph = (b.frame * 0.011) % 1;
     const pt = cubicPt(upP0, upC1, upC2, upP1, ph);
-    drawGlowDot(g, pt[0], pt[1], 6.5, P.gold, {a: upA * Math.sin(ph * Math.PI), glow: 14});
+    drawGlowDot(g, pt[0], pt[1], 6.5, P.gold, {a: upA * upPulse * Math.sin(ph * Math.PI), glow: 14});
   }
 
-  // Upper apex formula (two clean non-overlapping rows: definition above arch, grad(a) inside arch)
+  // Upper apex formula + sparse EN label
   g.tex(
     `\\textcolor{${P.green}}{g}(\\textcolor{${P.cyan}}{\\eta}) \\;=\\; \\mathbb{E}\\!\\left[\\,T(y);\\,\\textcolor{${P.cyan}}{\\eta}\\,\\right]`,
     960,
-    94,
-    44,
+    98,
+    46,
     'formula',
     {a: intro * respT, write: on(b, 'response', 48), glow: 8},
   );
-  bilingualAnchor(g, 'Canonical Response', '规范响应函数', 960, 166, intro * respT, {
-    size: 24,
-    enColor: P.green,
-    zhColor: P.white,
+  texWithGloss(g, 'Response', `\\textcolor{${P.green}}{g(\\eta)}`, 960, 172, 24, {
+    texSize: 28,
+    glossColor: P.green,
+    a: intro * respT,
     weight: 700,
   });
 
@@ -1014,16 +1009,11 @@ function draw34ResponseAndLink(g: Stage, b: Clock): void {
   g.tex(
     `\\textcolor{${P.gold}}{g(\\eta) \\;=\\; \\nabla_{\\eta}\\, a(\\eta)}`,
     960,
-    314,
-    40,
+    330,
+    44,
     'formula',
     {a: intro * gradT, write: on(b, 'gradA', 46), glow: 10},
   );
-  bilingualAnchor(g, 'Log-Partition Gradient', '对数配分函数梯度', 960, 376, intro * gradT, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
 
   // --- LOWER REVERSE ARCH: Canonical Link Function g^-1(mu) ---
   const loP0: Point = [rightX - 86, cy + 68];
@@ -1033,7 +1023,6 @@ function draw34ResponseAndLink(g: Stage, b: Clock): void {
   const loT = Math.max(0.12 * brT, linkT);
   const loA = intro * mix(0.16, 1.0, linkT);
 
-  // Subtle dashed guide framing the two-way orbital symmetry before the reverse link illuminates
   g.bezier(loP0, loC1, loC2, loP1, P.axis, {
     st: 1.8,
     a: intro * mix(0.28, 0.0, linkT),
@@ -1049,38 +1038,39 @@ function draw34ResponseAndLink(g: Stage, b: Clock): void {
     glow: 14,
     main: true,
   });
-  if (linkT > 0.25) {
+  const loPulse = pulseWindow(b.frame, 1500, 2100, 44);
+  if (loPulse > 0.01) {
     const ph = (b.frame * 0.011 + 0.5) % 1;
     const pt = cubicPt(loP0, loC1, loC2, loP1, ph);
-    drawGlowDot(g, pt[0], pt[1], 6.5, P.purple, {a: loA * Math.sin(ph * Math.PI), glow: 14});
+    drawGlowDot(g, pt[0], pt[1], 6.5, P.purple, {a: loA * loPulse * Math.sin(ph * Math.PI), glow: 14});
   }
 
   g.tex(
     `\\textcolor{${P.purple}}{g^{-1}}(\\textcolor{${P.green}}{\\mu}) \\;=\\; \\textcolor{${P.cyan}}{\\eta}`,
     960,
     556,
-    42,
+    44,
     'formula',
     {a: intro * linkT, write: on(b, 'link', 48), glow: 8},
   );
-  bilingualAnchor(g, 'Canonical Link', '规范连接函数', 960, 718, intro * linkT, {
-    size: 24,
-    enColor: P.purple,
-    zhColor: P.white,
+  texWithGloss(g, 'Link', `\\textcolor{${P.purple}}{g^{-1}(\\mu)}`, 960, 718, 24, {
+    texSize: 28,
+    glossColor: P.purple,
+    a: intro * linkT,
     weight: 700,
   });
 
-  // --- Bottom CS229 Notation Footnote (via texRow for spotless MathJax g / g^-1) ---
+  // Minimalist CS229 convention footnote (pure English + MathJax g / g^-1)
   if (footT > 0.01) {
-    g.line([430, 782, 1490, 782], P.axis, 1.2, intro * footT * 0.45);
+    g.line([540, 782, 1380, 782], P.axis, 1.2, intro * footT * 0.42);
     texRow(
       g,
       [
-        {kind: 'text', value: 'CS229 记号约定：部分统计学教材互换', size: 21, color: P.gloss, role: 'source'},
+        {kind: 'text', value: 'CS229 convention:', size: 21, color: P.gloss, role: 'source'},
         {kind: 'tex', latex: `\\textcolor{${P.green}}{g}`, size: 24, role: 'formula'},
-        {kind: 'text', value: '与', size: 21, color: P.gloss, role: 'source'},
+        {kind: 'text', value: 'response,', size: 21, color: P.gloss, role: 'source'},
         {kind: 'tex', latex: `\\textcolor{${P.purple}}{g^{-1}}`, size: 24, role: 'formula'},
-        {kind: 'text', value: '，本课程统一保持上图定义', size: 21, color: P.gloss, role: 'source'},
+        {kind: 'text', value: 'link', size: 21, color: P.gloss, role: 'source'},
       ],
       960,
       826,
@@ -1094,7 +1084,6 @@ function draw34ResponseAndLink(g: Stage, b: Clock): void {
 // Scene 35 (A4S05): Deriving OLS Linear Regression Automatically from GLM
 // ===========================================================================
 function draw35DerivingOLS(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
   const gT = on(b, 'gaussian', 46);
   const s1T = on(b, 'step1', 46);
@@ -1103,13 +1092,12 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
   const s4T = on(b, 'step4', 46);
   const idT = on(b, 'identity', 46);
 
-  // --- LEFT ZONE: Vertical Gaussian GLM Track (using vertical g.zoomRibbon!) + Identity Plot ---
-  const trackX = 420;
+  // --- LEFT ZONE: Vertical Gaussian GLM Track + Identity Map Plot ---
+  const trackX = 412;
   const nY1 = 148;
   const nY2 = 278;
   const nY3 = 408;
 
-  // Vertical zoomRibbons linking theta -> eta -> mu (Gaussian cyan track)
   g.zoomRibbon([trackX - 24, trackX + 24, nY1 + 38], [trackX - 28, trackX + 28, nY2 - 38], P.gold, {
     fill2: P.cyan,
     line: P.cyan,
@@ -1131,29 +1119,28 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // 3 compact track orbs
   drawRing(g, trackX, nY1, 36, P.gold, {st: 2.8, a: intro, glow: 10, main: true});
   g.tex(`\\textcolor{${P.gold}}{\\theta}`, trackX, nY1 - 2, 34, 'formula', {a: intro});
-  safeText(g, '模型参数', trackX - 60, nY1, 21, 'gloss', {color: P.gloss, a: intro * 0.85, align: 'right'});
+  safeText(g, 'Model', trackX - 58, nY1, 21, 'gloss', {color: P.gloss, a: intro * 0.88, align: 'right'});
 
   drawPolygonRing(g, trackX, nY2, 36, 8, Math.PI / 8, P.cyan, {st: 2.8, a: intro * mix(0.4, 1, gT), glow: 10, main: true});
   g.tex(`\\textcolor{${P.cyan}}{\\eta}`, trackX, nY2 - 2, 34, 'formula', {a: intro * mix(0.4, 1, gT)});
-  safeText(g, '自然参数', trackX - 60, nY2, 21, 'gloss', {color: P.gloss, a: intro * gT * 0.85, align: 'right'});
+  safeText(g, 'Natural', trackX - 58, nY2, 21, 'gloss', {color: P.gloss, a: intro * gT * 0.88, align: 'right'});
 
   drawRing(g, trackX, nY3, 36, P.lightCyan, {st: 3.0, a: intro * mix(0.35, 1, gT), glow: 12, main: true});
   g.tex(`\\textcolor{${P.lightCyan}}{\\mu}`, trackX, nY3 - 2, 34, 'formula', {a: intro * mix(0.35, 1, gT)});
-  safeText(g, '高斯均值', trackX - 60, nY3, 21, 'gloss', {color: P.cyan, a: intro * gT * 0.95, align: 'right'});
+  safeText(g, 'Mean', trackX - 58, nY3, 21, 'gloss', {color: P.cyan, a: intro * gT * 0.95, align: 'right'});
 
   // Miniature Gaussian bell glyph to the right of mu orb
-  drawMiniBell(g, trackX + 148, nY3 + 22, 132, 62, P.cyan, {a: intro * gT, glow: 10, main: true});
-  g.tex(`\\mathcal{N}(\\mu, 1)`, trackX + 148, nY3 - 54, 24, 'formula', {color: P.lightCyan, a: intro * gT});
+  drawMiniBell(g, trackX + 150, nY3 + 22, 132, 62, P.cyan, {a: intro * gT, glow: 10, main: true});
+  g.tex(`\\mathcal{N}(\\mu, 1)`, trackX + 150, nY3 - 54, 24, 'formula', {color: P.lightCyan, a: intro * gT});
 
-  // Lower-left: Identity Response 2D Plot g(eta) = eta
+  // Lower-left: Identity Map 2D Plot g(eta) = eta
   const ax = createAxes2D({
     x0: 170,
-    y0: 760,
+    y0: 764,
     x1: 682,
-    y1: 528,
+    y1: 532,
     xRange: [-3, 3],
     yRange: [-3, 3],
   });
@@ -1178,8 +1165,10 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
     glow: 12,
     main: true,
   });
-  if (s3T > 0.35) {
-    const probeX = 1.65 * Math.sin(b.frame * 0.018);
+  // Purposeful probe sweep from -1.8 -> +1.8, settling cleanly before 2380
+  if (s3T > 0.25) {
+    const sweepT = onAt(b, 1835, 340);
+    const probeX = mix(-1.8, 1.8, sweepT);
     drawProbe2D(g, ax, probeX, probeX, {
       a: plotA * s3T,
       vProgress: 1,
@@ -1188,8 +1177,8 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
       glow: 10,
     });
   }
-  texWithGloss(g, '恒等响应', `\\textcolor{${P.cyan}}{g(\\eta) = \\eta}`, 426, 488, 24, {
-    texSize: 28,
+  texWithGloss(g, 'Identity Map', `\\textcolor{${P.cyan}}{g(\\eta) = \\eta}`, 426, 492, 23, {
+    texSize: 27,
     glossColor: P.gloss,
     a: intro * Math.max(s3T, idT),
   });
@@ -1197,11 +1186,10 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
   // Subtle vertical stage divider
   g.line([780, 128, 780, 796], P.axis, 1.4, intro * 0.38, false, true);
 
-  // --- RIGHT ZONE: 4-Step Unified Waterfall Derivation ---
-  bilingualAnchor(g, 'Gaussian GLM', '高斯广义线性模型', 1315, 118, intro * mix(0.35, 1, gT), {
-    size: 26,
-    enColor: P.cyan,
-    zhColor: P.white,
+  // --- RIGHT ZONE: 4-Step Aligned Waterfall Derivation ---
+  safeText(g, 'Gaussian GLM', 1315, 118, 28, 'anchor', {
+    color: P.cyan,
+    a: intro * mix(0.35, 1, gT),
     weight: 700,
   });
 
@@ -1222,7 +1210,7 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
     g.line([1335, rYs[0], tagX - 18, rYs[0]], P.green, 1.8, intro * s1T * 0.65, false, true, true);
     drawRing(g, tagX, rYs[0], 18, P.green, {st: 2.2, a: intro * s1T, glow: 8, main: true});
     safeText(g, '2', tagX, rYs[0], 20, 'number', {color: P.green, a: intro * s1T, weight: 700});
-    safeText(g, '期望输出假设', tagX + 32, rYs[0], 22, 'gloss', {color: P.gloss, a: intro * s1T, align: 'left'});
+    safeText(g, 'Axiom 2', tagX + 32, rYs[0], 22, 'gloss', {color: P.gloss, a: intro * s1T, align: 'left'});
   }
 
   // Row 2: = mu
@@ -1237,7 +1225,7 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
     );
     g.line([1135, rYs[1], tagX - 18, rYs[1]], P.lightCyan, 1.8, intro * s2T * 0.65, false, true, true);
     drawGlowDot(g, tagX, rYs[1], 7, P.lightCyan, {a: intro * s2T, glow: 10, main: true});
-    safeText(g, '高斯分布均值', tagX + 32, rYs[1], 22, 'gloss', {color: P.lightCyan, a: intro * s2T, align: 'left'});
+    safeText(g, 'Gaussian Mean', tagX + 32, rYs[1], 22, 'gloss', {color: P.lightCyan, a: intro * s2T, align: 'left'});
   }
 
   // Row 3: = eta
@@ -1253,7 +1241,7 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
     g.line([1135, rYs[2], tagX - 18, rYs[2]], P.cyan, 1.8, intro * s3T * 0.65, false, true, true);
     drawRing(g, tagX, rYs[2], 18, P.cyan, {st: 2.2, a: intro * s3T, glow: 8, main: true});
     safeText(g, '1', tagX, rYs[2], 20, 'number', {color: P.cyan, a: intro * s3T, weight: 700});
-    safeText(g, '高斯指数族匹配', tagX + 32, rYs[2], 22, 'gloss', {color: P.cyan, a: intro * s3T, align: 'left'});
+    safeText(g, 'Exp Family', tagX + 32, rYs[2], 22, 'gloss', {color: P.cyan, a: intro * s3T, align: 'left'});
   }
 
   // Row 4: = theta^T x
@@ -1269,10 +1257,10 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
     g.line([1195, rYs[3], tagX - 18, rYs[3]], P.gold, 1.8, intro * s4T * 0.7, false, true, true);
     drawRing(g, tagX, rYs[3], 18, P.gold, {st: 2.2, a: intro * s4T, glow: 10, main: true});
     safeText(g, '3', tagX, rYs[3], 20, 'number', {color: P.gold, a: intro * s4T, weight: 700});
-    safeText(g, '线性设计选择', tagX + 32, rYs[3], 22, 'gloss', {color: P.gold, a: intro * s4T, align: 'left'});
+    safeText(g, 'Design Choice', tagX + 32, rYs[3], 22, 'gloss', {color: P.gold, a: intro * s4T, align: 'left'});
   }
 
-  // Conclusion glow rule + OLS bilingual anchor (aligned symmetrically across right derivation stage)
+  // Conclusion glow rule + OLS formula & sparse label
   if (s4T > 0.35) {
     const conclA = intro * ease((s4T - 0.35) / 0.65);
     g.line([852, 680, 1730, 680], P.gold, 2.4, conclA * 0.85, false, true, false, 10);
@@ -1284,10 +1272,9 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
       'formula',
       {a: conclA, glow: 10},
     );
-    bilingualAnchor(g, 'Ordinary Least Squares', '普通最小二乘回归', 1315, 812, intro * idT, {
-      size: 25,
-      enColor: P.gold,
-      zhColor: P.white,
+    safeText(g, 'Least Squares', 1315, 804, 26, 'anchor', {
+      color: P.gold,
+      a: intro * idT,
       weight: 700,
     });
   }
@@ -1297,7 +1284,6 @@ function draw35DerivingOLS(g: Stage, b: Clock): void {
 // Scene 36 (A4S06): Deriving Logistic Regression Automatically from GLM
 // ===========================================================================
 function draw36DerivingLogistic(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
   const bernT = on(b, 'bernoulli', 44);
   const s1T = on(b, 'step1', 46);
@@ -1307,7 +1293,7 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
   const sigDone = on(b, 'sigmoidDone', 46);
 
   // --- LEFT ZONE: Isomorphic Vertical Bernoulli GLM Track + Live Sigmoid Plot ---
-  const trackX = 420;
+  const trackX = 412;
   const nY1 = 148;
   const nY2 = 278;
   const nY3 = 408;
@@ -1335,28 +1321,29 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
 
   drawRing(g, trackX, nY1, 36, P.gold, {st: 2.8, a: intro, glow: 10, main: true});
   g.tex(`\\textcolor{${P.gold}}{\\theta}`, trackX, nY1 - 2, 34, 'formula', {a: intro});
-  safeText(g, '模型参数', trackX - 60, nY1, 21, 'gloss', {color: P.gloss, a: intro * 0.85, align: 'right'});
+  safeText(g, 'Model', trackX - 58, nY1, 21, 'gloss', {color: P.gloss, a: intro * 0.88, align: 'right'});
 
   drawPolygonRing(g, trackX, nY2, 36, 8, Math.PI / 8, P.cyan, {st: 2.8, a: intro * mix(0.4, 1, bernT), glow: 10, main: true});
   g.tex(`\\textcolor{${P.cyan}}{\\eta}`, trackX, nY2 - 2, 34, 'formula', {a: intro * mix(0.4, 1, bernT)});
-  safeText(g, '自然参数', trackX - 60, nY2, 21, 'gloss', {color: P.gloss, a: intro * bernT * 0.85, align: 'right'});
+  safeText(g, 'Natural', trackX - 58, nY2, 21, 'gloss', {color: P.gloss, a: intro * bernT * 0.88, align: 'right'});
 
   drawRing(g, trackX, nY3, 36, P.green, {st: 3.0, a: intro * mix(0.35, 1, bernT), glow: 12, main: true});
   g.tex(`\\textcolor{${P.green}}{\\phi}`, trackX, nY3 - 2, 34, 'formula', {a: intro * mix(0.35, 1, bernT)});
-  safeText(g, '伯努利概率', trackX - 60, nY3, 21, 'gloss', {color: P.green, a: intro * bernT * 0.95, align: 'right'});
+  safeText(g, 'Prob', trackX - 58, nY3, 21, 'gloss', {color: P.green, a: intro * bernT * 0.95, align: 'right'});
 
-  // Miniature Bernoulli bars oscillating gently with live probe phi
-  const probeEta = 2.6 * Math.sin(b.frame * 0.017);
-  const livePhi = s3T > 0.3 ? sigmoid(probeEta) : 0.68;
-  drawMiniBernoulli(g, trackX + 148, nY3 + 22, 118, 66, livePhi, {a: intro * bernT, glow: 8, main: true});
-  g.tex(`\\operatorname{Bern}(\\phi)`, trackX + 148, nY3 - 54, 24, 'formula', {color: P.green, a: intro * bernT});
+  // Purposeful sigmoid probe sweep (-2.2 -> +1.6), synced cleanly with mini Bernoulli bars; settles by 1960
+  const probeSweep = onAt(b, 1520, 440);
+  const probeEta = mix(-2.2, 1.6, probeSweep);
+  const livePhi = mix(0.68, sigmoid(probeEta), onAt(b, 1500, 36));
+  drawMiniBernoulli(g, trackX + 150, nY3 + 22, 118, 66, livePhi, {a: intro * bernT, glow: 8, main: true});
+  g.tex(`\\operatorname{Bern}(\\phi)`, trackX + 150, nY3 - 54, 24, 'formula', {color: P.green, a: intro * bernT});
 
   // Lower-left: Live 2D Sigmoid Curve g(eta) = 1 / (1 + e^-eta)
   const ax = createAxes2D({
     x0: 170,
-    y0: 760,
+    y0: 764,
     x1: 682,
-    y1: 528,
+    y1: 532,
     xRange: [-5, 5],
     yRange: [0, 1.08],
   });
@@ -1373,7 +1360,7 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
   g.tex(`\\textcolor{${P.cyan}}{\\eta}`, ax.x1 + 34, ax.y0, 26, 'formula', {a: plotA});
   g.tex(`\\textcolor{${P.green}}{\\phi}`, ax.x0, ax.y1 - 28, 26, 'formula', {a: plotA});
 
-  // Asymptote lines y=1 and y=0.5
+  // Asymptote lines y=1 and x=0
   g.line([ax.x0, ax.py(1), ax.x1, ax.py(1)], P.axis, 1.3, plotA * 0.55, false, false, true);
   g.line([ax.px(0), ax.y0, ax.px(0), ax.py(1)], P.axis, 1.2, plotA * 0.45, false, false, true);
 
@@ -1385,7 +1372,6 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
     glow: 14,
     main: true,
   });
-  // Highlight (0, 0.5) anchor dot
   drawGlowDot(g, ax.px(0), ax.py(0.5), 6.0, P.gold, {a: plotA * s3T, glow: 12});
   if (s3T > 0.35) {
     drawProbe2D(g, ax, probeEta, sigmoid(probeEta), {
@@ -1396,8 +1382,8 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
       glow: 10,
     });
   }
-  texWithGloss(g, 'Sigmoid 响应', `\\textcolor{${P.green}}{\\sigma(\\eta)}`, 426, 488, 24, {
-    texSize: 28,
+  texWithGloss(g, 'Sigmoid Response', `\\textcolor{${P.green}}{\\sigma(\\eta)}`, 426, 492, 23, {
+    texSize: 27,
     glossColor: P.gloss,
     a: intro * Math.max(s3T, sigDone),
   });
@@ -1405,11 +1391,10 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
   // Subtle vertical divider
   g.line([780, 128, 780, 796], P.axis, 1.4, intro * 0.38, false, true);
 
-  // --- RIGHT ZONE: Identical 4-Step Waterfall Derivation (Generous Fraction Spacing!) ---
-  bilingualAnchor(g, 'Bernoulli GLM', '伯努利广义线性模型', 1315, 118, intro * mix(0.35, 1, bernT), {
-    size: 26,
-    enColor: P.green,
-    zhColor: P.white,
+  // --- RIGHT ZONE: Isomorphic 4-Step Waterfall Derivation ---
+  safeText(g, 'Bernoulli GLM', 1315, 118, 28, 'anchor', {
+    color: P.green,
+    a: intro * mix(0.35, 1, bernT),
     weight: 700,
   });
 
@@ -1430,7 +1415,7 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
     g.line([1335, rYs[0], tagX - 18, rYs[0]], P.green, 1.8, intro * s1T * 0.65, false, true, true);
     drawRing(g, tagX, rYs[0], 18, P.green, {st: 2.2, a: intro * s1T, glow: 8, main: true});
     safeText(g, '2', tagX, rYs[0], 20, 'number', {color: P.green, a: intro * s1T, weight: 700});
-    safeText(g, '期望输出假设', tagX + 32, rYs[0], 22, 'gloss', {color: P.gloss, a: intro * s1T, align: 'left'});
+    safeText(g, 'Axiom 2', tagX + 32, rYs[0], 22, 'gloss', {color: P.gloss, a: intro * s1T, align: 'left'});
   }
 
   // Row 2: = phi
@@ -1445,7 +1430,7 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
     );
     g.line([1135, rYs[1], tagX - 18, rYs[1]], P.green, 1.8, intro * s2T * 0.65, false, true, true);
     drawGlowDot(g, tagX, rYs[1], 7, P.green, {a: intro * s2T, glow: 10, main: true});
-    safeText(g, '伯努利概率参数', tagX + 32, rYs[1], 22, 'gloss', {color: P.green, a: intro * s2T, align: 'left'});
+    safeText(g, 'Bernoulli Mean', tagX + 32, rYs[1], 22, 'gloss', {color: P.green, a: intro * s2T, align: 'left'});
   }
 
   // Row 3: = 1 / (1 + e^-eta)
@@ -1461,7 +1446,7 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
     g.line([1260, rYs[2], tagX - 18, rYs[2]], P.purple, 1.8, intro * s3T * 0.7, false, true, true);
     drawRing(g, tagX, rYs[2], 18, P.purple, {st: 2.2, a: intro * s3T, glow: 8, main: true});
     safeText(g, '1', tagX, rYs[2], 20, 'number', {color: P.purple, a: intro * s3T, weight: 700});
-    safeText(g, '指数族反向映射', tagX + 32, rYs[2], 22, 'gloss', {color: P.purple, a: intro * s3T, align: 'left'});
+    safeText(g, 'Exp Family', tagX + 32, rYs[2], 22, 'gloss', {color: P.purple, a: intro * s3T, align: 'left'});
   }
 
   // Row 4: = 1 / (1 + e^(-theta^T x))
@@ -1477,26 +1462,24 @@ function draw36DerivingLogistic(g: Stage, b: Clock): void {
     g.line([1310, rYs[3], tagX - 18, rYs[3]], P.gold, 1.8, intro * s4T * 0.75, false, true, true);
     drawRing(g, tagX, rYs[3], 18, P.gold, {st: 2.2, a: intro * s4T, glow: 10, main: true});
     safeText(g, '3', tagX, rYs[3], 20, 'number', {color: P.gold, a: intro * s4T, weight: 700});
-    safeText(g, '线性设计选择', tagX + 32, rYs[3], 22, 'gloss', {color: P.gold, a: intro * s4T, align: 'left'});
+    safeText(g, 'Design Choice', tagX + 32, rYs[3], 22, 'gloss', {color: P.gold, a: intro * s4T, align: 'left'});
   }
 
   // Final radiant confirmation
   if (sigDone > 0.02) {
-    g.line([852, 728, 1730, 728], P.green, 2.2, intro * sigDone * 0.7, false, true, false, 8);
-    bilingualAnchor(g, 'Logistic Regression Emerges Naturally', '逻辑回归自然涌现', 1315, 782, intro * sigDone, {
-      size: 25,
-      enColor: P.green,
-      zhColor: P.white,
+    g.line([852, 732, 1730, 732], P.green, 2.2, intro * sigDone * 0.75, false, true, false, 8);
+    safeText(g, 'Logistic Regression', 1315, 790, 26, 'anchor', {
+      color: P.green,
+      a: intro * sigDone,
       weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// Scene 37 (A4S07): Universal GLM Gradient Update Rule (Cathedral Convergence)
+// Scene 37 (A4S07): Universal GLM Gradient Update Rule (Spectral Convergence)
 // ===========================================================================
 function draw37UniversalRule(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
   const mleT = on(b, 'mle', 48);
   const gradT = on(b, 'gradAscent', 44);
@@ -1508,19 +1491,19 @@ function draw37UniversalRule(g: Stage, b: Clock): void {
   g.tex(
     `\\max_{\\textcolor{${P.gold}}{\\theta}} \\;\\sum_{i=1}^{m} \\log p\\!\\left(y^{(i)} \\mid x^{(i)};\\,\\textcolor{${P.gold}}{\\theta}\\right)`,
     960,
-    92,
+    94,
     38,
     'formula',
     {a: intro * mix(0.25, 1.0, mleT), write: on(b, 'mle', 48), glow: 8},
   );
-  bilingualAnchor(g, 'Maximum Likelihood Training', '极大似然参数学习', 960, 174, intro * mleT, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
+  safeText(g, 'MLE Ascent', 960, 172, 23, 'anchor', {
+    color: P.gold,
+    a: intro * mleT,
+    weight: 700,
   });
-  g.line([580, 202, 1340, 202], P.axis, 1.4, intro * mleT * 0.42, false, true);
+  g.line([580, 200, 1340, 200], P.axis, 1.4, intro * mleT * 0.42, false, true);
 
-  // --- UPPER-MID: Three Distribution Terminals (Gaussian, Bernoulli, Poisson) ---
+  // --- UPPER-MID: Three Spectral Distribution Terminals ---
   const hubX = 960;
   const hubY = 474;
   const hubR = 58;
@@ -1529,63 +1512,39 @@ function draw37UniversalRule(g: Stage, b: Clock): void {
     readonly x: number;
     readonly color: string;
     readonly en: string;
-    readonly zh: string;
     readonly latex: string;
     readonly delay: number;
   }[] = [
-    {
-      x: 340,
-      color: P.cyan,
-      en: 'Gaussian',
-      zh: '高斯',
-      latex: `\\textcolor{${P.cyan}}{\\theta^{\\top}x}`,
-      delay: 0,
-    },
-    {
-      x: 960,
-      color: P.green,
-      en: 'Bernoulli',
-      zh: '伯努利',
-      latex: `\\textcolor{${P.green}}{\\sigma(\\theta^{\\top}x)}`,
-      delay: 28,
-    },
-    {
-      x: 1580,
-      color: P.purple,
-      en: 'Poisson',
-      zh: '泊松',
-      latex: `\\textcolor{${P.purple}}{e^{\\theta^{\\top}x}}`,
-      delay: 56,
-    },
+    {x: 340, color: P.cyan, en: 'Gaussian', latex: `\\textcolor{${P.cyan}}{\\theta^{\\top}x}`, delay: 0},
+    {x: 960, color: P.green, en: 'Bernoulli', latex: `\\textcolor{${P.green}}{\\sigma(\\theta^{\\top}x)}`, delay: 28},
+    {x: 1580, color: P.purple, en: 'Poisson', latex: `\\textcolor{${P.purple}}{e^{\\theta^{\\top}x}}`, delay: 56},
   ];
 
-  // Smooth cycling highlight index during swapH phase (pure continuous cosine weights, ZERO hard step!)
-  const cyclePhase = swapT > 0 ? (b.frame - 1940) * 0.045 : 0;
+  // Smooth bounded spectral sweep across cyan -> green -> purple during swapH, settling cleanly by 2375
+  const swapSweep = onAt(b, 2268, 108);
+  const cyclePhase = swapSweep * Math.PI * 2;
   const weights = streams.map((_, i) => {
-    const base = 1.0;
-    if (swapT <= 0.01) return base;
-    const wave = 0.5 + 0.5 * Math.cos(cyclePhase - i * ((Math.PI * 2) / 3));
-    return mix(base, 0.35 + 0.65 * wave, swapT);
+    const wave = 0.5 + 0.5 * Math.cos(cyclePhase - (i - 1) * ((Math.PI * 2) / 3));
+    return mix(1.0, 0.38 + 0.62 * wave, Math.sin(swapSweep * Math.PI));
   });
 
+  const dropWin = pulseWindow(b.frame, 1520, 2320, 44);
   streams.forEach((st, i) => {
     const stT = on(b, 'triStreams', 42, st.delay);
     const a = intro * mix(0.18, 1.0, stT) * weights[i];
-    const ny = 294;
+    const ny = 296;
     const nodeR = 46;
 
-    // Clean borderless distribution node: spacious glowing ring + bilingual label above + hypothesis inside
-    bilingualAnchor(g, st.en, st.zh, st.x, 228, a, {
-      size: 23,
-      enColor: st.color,
-      zhColor: P.white,
+    safeText(g, st.en, st.x, 228, 25, 'anchor', {
+      color: st.color,
+      a,
       weight: 700,
     });
     drawRing(g, st.x, ny, nodeR, st.color, {st: 2.8, a, glow: 12, main: true});
     g.dot(st.x, ny, nodeR - 4, st.color, a * 0.14);
     g.tex(st.latex, st.x, ny - 2, 22, 'formula', {a, glow: 6});
 
-    // Converging luminous bezier curves from each distribution into the Golden Gradient Operator
+    // Converging luminous bezier curves into the Golden Gradient Operator
     const p0: Point = [st.x, ny + nodeR + 4];
     const p1: Point = [hubX + (i - 1) * 32, hubY - hubR - 8];
     const c1: Point = [st.x, 396];
@@ -1599,20 +1558,20 @@ function draw37UniversalRule(g: Stage, b: Clock): void {
       main: true,
     });
 
-    // Traveling glowing light droplet gliding down into the gradient operator
-    if (stT > 0.2) {
-      const ph = ((b.frame * 0.013 + i * 0.33) % 1);
+    if (dropWin > 0.01 && stT > 0.2) {
+      const ph = (b.frame * 0.013 + i * 0.33) % 1;
       const pt = cubicPt(p0, c1, c2, p1, ph);
       drawGlowDot(g, pt[0], pt[1], 5.5, st.color, {
-        a: a * Math.sin(ph * Math.PI) * 0.95,
+        a: a * dropWin * Math.sin(ph * Math.PI) * 0.95,
         glow: 12,
       });
     }
   });
 
-  // --- CENTER: Golden Gradient Ascent Operator ---
+  // --- CENTER: Golden Gradient Ascent Operator (settles cleanly before 2360) ---
   const opA = intro * mix(0.22, 1.0, gradT);
-  drawGearRing(g, hubX, hubY, hubR, hubR + 12, 12, b.frame * 0.012, P.gold, {
+  const opSpin = ease((b.frame - 612) / 1450) * Math.PI * 1.4;
+  drawGearRing(g, hubX, hubY, hubR, hubR + 12, 12, opSpin, P.gold, {
     st: 2.2,
     a: opA * 0.9,
     glow: 12,
@@ -1639,7 +1598,6 @@ function draw37UniversalRule(g: Stage, b: Clock): void {
   });
 
   // --- HERO FULL-WIDTH UNIVERSAL GLM UPDATE RULE ---
-  // Crisp glowing underline bracket under h_theta(x^(i)) cycling smoothly cyan / green / purple on swapH
   const eqY = 694;
   if (uniT > 0.2) {
     const wSum = weights[0] + weights[1] + weights[2] || 1;
@@ -1663,28 +1621,30 @@ function draw37UniversalRule(g: Stage, b: Clock): void {
     {a: intro * uniT, write: on(b, 'universal', 48), glow: 10},
   );
 
-  // Subtle horizontal golden underline & bottom bilingual anchor
-  g.line([430, 772, 1490, 772], P.gold, 1.8, intro * uniT * 0.55, false, true, false, 8);
+  // Clean phase-exclusive sparse EN anchor (zero full-width banner)
+  g.line([540, 770, 1380, 770], P.gold, 1.8, intro * uniT * 0.52, false, true, false, 8);
   const [uOut, uIn] = phaseSwap(swapT);
-  bilingualAnchor(g, 'Universal GLM Update Rule', '统一梯度上升更新法则', 960, 822, intro * uniT * uOut, {
-    size: 24,
-    enColor: P.gold,
-    zhColor: P.white,
-    weight: 700,
-  });
-  bilingualAnchor(g, 'Swap Only the Hypothesis Function', '切换分布只需替换假设函数', 960, 822, intro * uniT * uIn, {
-    size: 24,
-    enColor: P.green,
-    zhColor: P.white,
-    weight: 700,
-  });
+  if (uOut > 0.01) {
+    safeText(g, 'Universal Update', 960, 816, 25, 'anchor', {
+      color: P.gold,
+      a: intro * uniT * uOut,
+      weight: 700,
+    });
+  }
+  if (uIn > 0.01) {
+    texWithGloss(g, 'Swap', `\\textcolor{${P.green}}{h_{\\theta}(x)}`, 960, 816, 25, {
+      texSize: 29,
+      glossColor: P.green,
+      a: intro * uniT * uIn,
+      weight: 700,
+    });
+  }
 }
 
 // ===========================================================================
 // Scene 38 (A4S08): Batch GA vs Newton's Method & Task -> Distribution Router
 // ===========================================================================
 function draw38BatchNewtonQA(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
   const batchT = on(b, 'batch', 64);
   const newtT = on(b, 'newton', 56);
@@ -1695,18 +1655,24 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
   const poissT = on(b, 'poisson', 42);
 
   // --- LEFT ZONE: Concave Log-Likelihood Contours (Batch GA vs Newton) ---
-  bilingualAnchor(g, 'First-Order vs. Newton', '一阶批量梯度 vs. 牛顿法', 515, 96, intro, {
-    size: 25,
-    enColor: P.gold,
-    zhColor: P.white,
+  safeText(g, "Newton's Method", 515, 96, 27, 'anchor', {
+    color: P.gold,
+    a: intro,
     weight: 700,
   });
 
   // Top batch gradient ascent equation
-  g.tex(`\\textcolor{${P.cyan}}{\\theta_{j} := \\theta_{j} + \\alpha \\sum_{i=1}^{m}\\big(y^{(i)} - h_{\\theta}(x^{(i)})\\big)x_{j}^{(i)}}`, 515, 162, 27, 'formula', {
-    a: intro * mix(0.25, 1.0, on(b, 'batch', 40)),
-    write: on(b, 'batch', 46),
-  });
+  g.tex(
+    `\\textcolor{${P.cyan}}{\\theta_{j} := \\theta_{j} + \\alpha \\sum_{i=1}^{m}\\big(y^{(i)} - h_{\\theta}(x^{(i)})\\big)x_{j}^{(i)}}`,
+    515,
+    162,
+    27,
+    'formula',
+    {
+      a: intro * mix(0.25, 1.0, on(b, 'batch', 40)),
+      write: on(b, 'batch', 46),
+    },
+  );
 
   // Elliptical log-likelihood contours centered at OPT_CENTER
   const radii: readonly [number, number][] = [
@@ -1742,7 +1708,7 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
     const tip = gaPts[gaPts.length - 1];
     drawGlowDot(g, tip[0], tip[1], 5.5, P.cyan, {a: intro * batchT, glow: 10});
   }
-  safeText(g, '批量梯度上升 (多步折线)', 228, 632, 21, 'gloss', {
+  safeText(g, 'Batch Gradient', 162, 636, 22, 'gloss', {
     color: P.cyan,
     a: intro * on(b, 'batch', 36),
     align: 'left',
@@ -1753,7 +1719,6 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
     const nwPts = prefixPath2D(NEWTON_TRAJ, newtT);
     if (nwPts.length >= 2) {
       g.path(nwPts, P.gold, 4.2, intro * 0.98, true, false, 14);
-      // Mark intermediate Newton jumps
       NEWTON_TRAJ.forEach((pt, idx) => {
         const threshold = idx / (NEWTON_TRAJ.length - 1);
         const da = ease((newtT - threshold + 0.08) / 0.16);
@@ -1771,10 +1736,9 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
     'formula',
     {a: intro * newtT, write: on(b, 'newton', 46), glow: 8},
   );
-  bilingualAnchor(g, 'Newton · d < Few Thousand', '牛顿法首选 · 维数低于几千', 515, 774, intro * dimT, {
-    size: 23,
-    enColor: P.gold,
-    zhColor: P.yellow,
+  safeText(g, 'd < Few Thousand', 515, 774, 24, 'anchor', {
+    color: P.gold,
+    a: intro * dimT,
     weight: 700,
   });
 
@@ -1783,53 +1747,44 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
 
   // --- RIGHT ZONE: Task Data Type -> Exponential Family Router ---
   const rBaseA = intro * mix(0.24, 1.0, qa2T);
-  bilingualAnchor(g, 'Task Picks Family', '数据类型决定指数族', 1422, 96, rBaseA, {
-    size: 25,
-    enColor: P.lightCyan,
-    zhColor: P.white,
+  safeText(g, 'Task Picks Family', 1422, 96, 27, 'anchor', {
+    color: P.lightCyan,
+    a: rBaseA,
     weight: 700,
   });
 
   const rows: readonly {
     readonly y: number;
     readonly color: string;
-    readonly taskZh: string;
     readonly taskEn: string;
     readonly domainTex: string;
-    readonly distZh: string;
     readonly distEn: string;
     readonly cueT: number;
     readonly kind: 'gauss' | 'bern' | 'poiss';
   }[] = [
     {
-      y: 266,
+      y: 268,
       color: P.cyan,
-      taskZh: '房价回归',
-      taskEn: 'Housing',
+      taskEn: 'Price',
       domainTex: `\\textcolor{${P.cyan}}{y \\in \\mathbb{R}}`,
-      distZh: '高斯分布',
       distEn: 'Gaussian',
       cueT: houseT,
       kind: 'gauss',
     },
     {
-      y: 468,
+      y: 472,
       color: P.green,
-      taskZh: '二分类',
       taskEn: 'Binary',
       domainTex: `\\textcolor{${P.green}}{y \\in \\{0, 1\\}}`,
-      distZh: '伯努利分布',
       distEn: 'Bernoulli',
       cueT: binT,
       kind: 'bern',
     },
     {
-      y: 670,
+      y: 676,
       color: P.purple,
-      taskZh: '访客计数',
       taskEn: 'Counts',
       domainTex: `\\textcolor{${P.purple}}{y \\in \\mathbb{Z}_{\\ge 0}}`,
-      distZh: '泊松分布',
       distEn: 'Poisson',
       cueT: poissT,
       kind: 'poiss',
@@ -1838,14 +1793,11 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
 
   rows.forEach(row => {
     const a = intro * mix(0.16, 1.0, Math.max(qa2T * 0.45, row.cueT));
-    // Left task text + exact domain LaTeX
-    safeText(g, row.taskZh, 1020, row.y - 24, 26, 'anchor', {color: P.white, a, align: 'left', weight: 700});
-    safeText(g, row.taskEn, 1142, row.y - 24, 21, 'gloss', {color: P.gloss, a: a * 0.9, align: 'left'});
-    g.tex(row.domainTex, 1020, row.y + 24, 28, 'formula', {a, align: 'left'});
+    safeText(g, row.taskEn, 1036, row.y - 22, 27, 'anchor', {color: P.white, a, align: 'left', weight: 700});
+    g.tex(row.domainTex, 1036, row.y + 24, 28, 'formula', {a, align: 'left'});
 
-    // Glowing horizontal flow arrow
     const arrT = Math.max(0.22, row.cueT);
-    g.bezier([1242, row.y], [1305, row.y], [1345, row.y], [1408, row.y], row.color, {
+    g.bezier([1226, row.y], [1295, row.y], [1340, row.y], [1406, row.y], row.color, {
       st: 3.4,
       a,
       t: arrT,
@@ -1854,7 +1806,6 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
       main: true,
     });
 
-    // Miniature distribution silhouette glyph
     const gx = 1506;
     if (row.kind === 'gauss') {
       drawMiniBell(g, gx, row.y + 34, 134, 68, row.color, {a, glow: 10, main: true});
@@ -1864,32 +1815,24 @@ function draw38BatchNewtonQA(g: Stage, b: Clock): void {
       drawMiniPoisson(g, gx, row.y + 34, 136, 68, row.color, {a, glow: 8, main: true});
     }
 
-    // Right distribution label
-    safeText(g, row.distEn, 1612, row.y - 16, 25, 'anchor', {color: row.color, a, align: 'left', weight: 700});
-    safeText(g, row.distZh, 1612, row.y + 22, 22, 'gloss', {color: P.white, a: a * 0.92, align: 'left'});
-  });
-
-  bilingualAnchor(g, 'Regression & Classification Unified', '回归与分类统一于 GLM', 1422, 774, intro * poissT, {
-    size: 23,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
+    safeText(g, row.distEn, 1618, row.y, 26, 'anchor', {color: row.color, a, align: 'left', weight: 700});
   });
 }
 
 // ===========================================================================
-// Scene 39 (A4S09): 3D Gaussian GLM Generative Ridge & MLE Reverse Fit (cinema3d.ts)
+// Scene 39 (A4S09): Flagship 3D Stage #3A · Gaussian Ridge & MLE Reverse Fit
 // ===========================================================================
 function draw39Gaussian3D(g: Stage, b: Clock): void {
   const intro = b.intro(0.5);
   const st3dT = on(b, 'stage3d', 46);
   const lineT = on(b, 'meanLine', 48);
   const ridgeT = on(b, 'ridge', 56);
-  const dropT = on(b, 'sampleDrop', 190);
+  const dropT = on(b, 'sampleDrop', 170);
   const revT = on(b, 'mleReverse', 54);
-  const revSearch = on(b, 'mleReverse', 180, 34);
+  const revSearch = on(b, 'mleReverse', 220, 30);
 
-  // Smooth 3D orbital camera (widescreen 16:9 framing; tilts slightly higher during MLE reverse-fit)
-  const orbitU = ease(b.frame / Math.max(1, b.row.frames));
+  // Smooth 3D orbital camera that eases cleanly into a locked hero frame before 2450
+  const orbitU = ease(b.frame / 2440);
   const yaw = mix(-0.46, -0.30, orbitU);
   const pitch = mix(0.38, 0.52, revT);
   const cam: Cam3D = makeCam3D({
@@ -1928,9 +1871,9 @@ function draw39Gaussian3D(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // 3D Projected Axis Labels (positioned in pure black negative space outside the translucent ridge)
+  // 3D Projected Axis Labels (positioned cleanly in velvet-black space outside the ridge)
   const pxTip = cam.project([3.02, -1.85, 0]);
-  const pyTip = cam.project([-3.12, 2.15, 0]);
+  const pyTip = cam.project([-3.18, 2.25, 0]);
   const pzTip = cam.project([-2.75, -1.85, 1.72]);
   if (pxTip.visible) {
     g.tex(`\\textcolor{${P.cyan}}{x}`, clampScreenX(pxTip.x), clampScreenY(pxTip.y), 30, 'formula', {a: gridA});
@@ -1939,11 +1882,13 @@ function draw39Gaussian3D(g: Stage, b: Clock): void {
     g.tex(`\\textcolor{${P.white}}{y}`, clampScreenX(pyTip.x), clampScreenY(pyTip.y), 30, 'formula', {a: gridA});
   }
   if (pzTip.visible) {
-    g.tex(`\\textcolor{${P.lightCyan}}{p(y\\mid x;\\theta)}`, clampScreenX(pzTip.x + 52), clampScreenY(pzTip.y), 25, 'formula', {a: gridA * ridgeT});
+    g.tex(`\\textcolor{${P.lightCyan}}{p(y\\mid x;\\theta)}`, clampScreenX(pzTip.x - 10), clampScreenY(pzTip.y - 26), 25, 'formula', {
+      a: gridA * ridgeT,
+      align: 'center',
+    });
   }
 
-  // Current candidate line slope/intercept: steady at true MLE during generative phase,
-  // then smoothly oscillates and locks onto true MLE during reverse-fit demonstration!
+  // Candidate line: steady at true MLE during generative phase, pivots smoothly & locks onto MLE
   const damp = Math.pow(1 - revSearch, 1.7) * Math.sin(revSearch * Math.PI * 2.5);
   const curSlope = GAUSS_TRUE_SLOPE - 0.34 * revT * damp;
   const curIntercept = GAUSS_TRUE_INTERCEPT + 0.34 * revT * damp;
@@ -1960,7 +1905,6 @@ function draw39Gaussian3D(g: Stage, b: Clock): void {
   drawCurve3D(g, cam, linePts, P.gold, {st: 4.2, a: intro * mix(0.2, 1.0, lineT), glow: 14, main: true});
 
   // 3D Translucent Gaussian Density Ridge rising along the mean line
-  // During reverse-fit, ridge gracefully dims while scatter stays bright, then softly glows back on lock!
   const ridgePresence = ridgeT * mix(1.0, mix(0.18, 0.42, ease((revSearch - 0.65) / 0.35)), revT);
   if (ridgePresence > 0.02) {
     drawSurface3D(
@@ -2026,11 +1970,9 @@ function draw39Gaussian3D(g: Stage, b: Clock): void {
       const pCur = cam.project([pt.x, pt.y, curZ]);
       const pBase = cam.project([pt.x, pt.y, 0.02]);
 
-      // Vertical drop trail during descent
       if (localT < 0.95 && pTop.visible && pCur.visible) {
         g.line([pTop.x, pTop.y, pCur.x, pCur.y], P.lightCyan, 1.6, intro * (1 - localT) * 0.75, false, false, true);
       }
-      // During MLE reverse-fit, show glowing residual stems between scatter point & candidate line
       if (revT > 0.1 && pBase.visible) {
         const yHat = gaussMeanY(pt.x, curSlope, curIntercept);
         const pHat = cam.project([pt.x, yHat, 0.02]);
@@ -2048,14 +1990,21 @@ function draw39Gaussian3D(g: Stage, b: Clock): void {
     });
   }
 
-  // Top floating unified equation with mutually exclusive phaseSwap at mleReverse
+  // Top floating unified equation with strictly mutually exclusive phaseSwap at mleReverse
   const [eqOut, eqIn] = phaseSwap(revT);
   if (eqOut > 0.01) {
-    g.tex(`\\textcolor{${P.white}}{y \\mid x;\\theta} \\;\\sim\\; \\mathcal{N}\\!\\big(\\,\\textcolor{${P.gold}}{\\mu = \\eta = \\theta^{\\top}x},\\;\\sigma^{2} = 1\\,\\big)`, 960, 96, 38, 'formula', {
-      a: intro * mix(0.25, 1.0, lineT) * eqOut,
-      write: on(b, 'meanLine', 46),
-      glow: 8,
-    });
+    g.tex(
+      `\\textcolor{${P.white}}{y \\mid x;\\theta} \\;\\sim\\; \\mathcal{N}\\!\\big(\\,\\textcolor{${P.gold}}{\\mu = \\eta = \\theta^{\\top}x},\\;\\sigma^{2} = 1\\,\\big)`,
+      960,
+      96,
+      38,
+      'formula',
+      {
+        a: intro * mix(0.25, 1.0, lineT) * eqOut,
+        write: on(b, 'meanLine', 46),
+        glow: 8,
+      },
+    );
   }
   if (eqIn > 0.01) {
     g.tex(
@@ -2068,23 +2017,25 @@ function draw39Gaussian3D(g: Stage, b: Clock): void {
     );
   }
 
-  // Clean bottom bilingual anchors (strictly mutually exclusive via phaseSwap)
-  bilingualAnchor(g, 'Unit-Variance Gaussian Ridge', '单位方差三维高斯密度脊', 960, 826, intro * ridgeT * eqOut, {
-    size: 24,
-    enColor: P.cyan,
-    zhColor: P.white,
-    weight: 700,
-  });
-  bilingualAnchor(g, 'MLE Reverse Fit from Scatter', '仅凭散点极大似然反推斜线', 960, 826, intro * eqIn, {
-    size: 24,
-    enColor: P.gold,
-    zhColor: P.white,
-    weight: 700,
-  });
+  // Ultra-sparse phase-exclusive EN-only label (zero banner)
+  if (eqOut > 0.01) {
+    safeText(g, 'Gaussian Ridge', 960, 826, 25, 'anchor', {
+      color: P.cyan,
+      a: intro * ridgeT * eqOut,
+      weight: 700,
+    });
+  }
+  if (eqIn > 0.01) {
+    safeText(g, 'MLE Reverse Fit', 960, 826, 25, 'anchor', {
+      color: P.gold,
+      a: intro * eqIn,
+      weight: 700,
+    });
+  }
 }
 
 // ===========================================================================
-// Scene 40 (A4S10): 3D Bernoulli GLM Sigmoid Probability Wall & Coin Sampling
+// Scene 40 (A4S10): Flagship 3D Stage #3B · Sigmoid Curtain & Local Bernoulli
 // ===========================================================================
 function draw40Bernoulli3D(g: Stage, b: Clock): void {
   const intro = b.intro(0.5);
@@ -2092,12 +2043,12 @@ function draw40Bernoulli3D(g: Stage, b: Clock): void {
   const wallT = on(b, 'sigmoidWall', 54);
   const halfT = on(b, 'halfPoint', 42);
   const coinT = on(b, 'coins', 52);
-  const sampT = on(b, 'sample01', 150);
-  const recT = on(b, 'mleRecover', 48);
-  const recSearch = on(b, 'mleRecover', 170, 28);
+  const sampT = on(b, 'sample01', 120);
+  const recT = on(b, 'mleRecover', 44);
+  const recSearch = on(b, 'mleRecover', 112, 24);
 
-  // Smooth cinematic 3D orbit (widescreen 16:9 framing)
-  const orbitU = ease(b.frame / Math.max(1, b.row.frames));
+  // Smooth cinematic 3D orbit that locks rock-steady at f = 2266..2344 (before act-end fade)
+  const orbitU = ease(b.frame / 2265);
   const yaw = mix(-0.44, -0.28, orbitU);
   const pitch = mix(0.36, 0.44, orbitU);
   const cam: Cam3D = makeCam3D({
@@ -2156,13 +2107,19 @@ function draw40Bernoulli3D(g: Stage, b: Clock): void {
     a: intro * 0.65,
     dashed: true,
   });
-  const py1Lbl = cam.project([3.32, BERN_TRACK_Y1, 0.04]);
-  const py0Lbl = cam.project([2.92, BERN_TRACK_Y0, 0.04]);
+  const py1Lbl = cam.project([3.12, BERN_TRACK_Y1 + 0.08, 0.04]);
+  const py0Lbl = cam.project([2.96, BERN_TRACK_Y0, 0.04]);
   if (py1Lbl.visible) {
-    g.tex(`\\textcolor{${P.green}}{y = 1}`, clampScreenX(py1Lbl.x + 12), clampScreenY(py1Lbl.y), 24, 'formula', {a: intro * 0.92});
+    g.tex(`\\textcolor{${P.green}}{y = 1}`, clampScreenX(py1Lbl.x + 36), clampScreenY(py1Lbl.y), 24, 'formula', {
+      a: intro * 0.92,
+      align: 'left',
+    });
   }
   if (py0Lbl.visible) {
-    g.tex(`\\textcolor{${P.coral}}{y = 0}`, clampScreenX(py0Lbl.x + 12), clampScreenY(py0Lbl.y), 24, 'formula', {a: intro * 0.92});
+    g.tex(`\\textcolor{${P.coral}}{y = 0}`, clampScreenX(py0Lbl.x + 14), clampScreenY(py0Lbl.y), 24, 'formula', {
+      a: intro * 0.92,
+      align: 'left',
+    });
   }
 
   // Central eta = theta^T x linear axis spine along y = 0
@@ -2173,7 +2130,7 @@ function draw40Bernoulli3D(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Candidate Sigmoid parameters (sweeps smoothly during MLE recovery, then locks to true MLE)
+  // Candidate Sigmoid parameters (sweeps smoothly during MLE recovery, then locks by 2278)
   const damp = Math.pow(1 - recSearch, 1.7) * Math.sin(recSearch * Math.PI * 2.5);
   const curCenter = BERN_TRUE_CENTER + 0.92 * recT * damp;
   const curSlope = BERN_TRUE_SLOPE * (1 - 0.35 * recT * Math.abs(damp));
@@ -2201,7 +2158,6 @@ function draw40Bernoulli3D(g: Stage, b: Clock): void {
       },
     );
 
-    // Radiant top Sigmoid ridge curve
     const sigPts: Vec3[] = [];
     for (let i = 0; i <= 50; i++) {
       const x = mix(-2.64, 2.64, i / 50);
@@ -2219,7 +2175,6 @@ function draw40Bernoulli3D(g: Stage, b: Clock): void {
       dashed: true,
       glow: 10,
     });
-    // Decision slice across base plane y in [-1.05, 1.05]
     drawCurve3D(g, cam, [[curCenter, -1.05, 0.02], [curCenter, 1.05, 0.02]], P.gold, {
       st: 2.6,
       a: intro * Math.max(halfT * 0.65, recT),
@@ -2243,7 +2198,7 @@ function draw40Bernoulli3D(g: Stage, b: Clock): void {
     }
   }
 
-  // Local Bernoulli Twin-Bars at 5 discrete stations: P(y=1)=phi (green) and P(y=0)=1-phi (coral)
+  // Local Bernoulli Twin-Bars at 5 discrete stations
   const barVis = coinT * mix(1.0, 0.35, recT);
   if (barVis > 0.02) {
     BERN_STATION_XS.forEach((sx, idx) => {
@@ -2305,19 +2260,32 @@ function draw40Bernoulli3D(g: Stage, b: Clock): void {
     );
   }
 
-  // Clean bottom bilingual anchors (strictly mutually exclusive via phaseSwap)
-  bilingualAnchor(g, 'Sigmoid Wall & Local Bernoulli Coins', 'Sigmoid 概率幕墙与局部伯努利硬币', 960, 826, intro * wallT * eqOut, {
-    size: 24,
-    enColor: P.green,
-    zhColor: P.white,
-    weight: 700,
-  });
-  bilingualAnchor(g, 'MLE Recovers Decision Boundary', '极大似然反推最优决策边界', 960, 826, intro * eqIn, {
-    size: 24,
-    enColor: P.gold,
-    zhColor: P.white,
-    weight: 700,
-  });
+  // Ultra-sparse phase-exclusive EN-only label (zero banner)
+  const [lblSig, lblBern] = phaseSwap(coinT);
+  if (eqOut > 0.01) {
+    if (lblSig > 0.01) {
+      safeText(g, 'Sigmoid Curtain', 960, 826, 25, 'anchor', {
+        color: P.green,
+        a: intro * wallT * eqOut * lblSig,
+        weight: 700,
+      });
+    }
+    if (lblBern > 0.01) {
+      safeText(g, 'Local Bernoulli', 960, 826, 25, 'anchor', {
+        color: P.lightCyan,
+        a: intro * eqOut * lblBern,
+        weight: 700,
+      });
+    }
+  }
+  if (eqIn > 0.01) {
+    texWithGloss(g, 'Recover', `\\textcolor{${P.gold}}{\\theta}`, 960, 826, 25, {
+      texSize: 29,
+      glossColor: P.gold,
+      a: intro * eqIn,
+      weight: 700,
+    });
+  }
 }
 
 function clampScreenX(x: number): number {
