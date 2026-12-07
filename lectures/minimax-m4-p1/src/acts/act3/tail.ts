@@ -18,7 +18,6 @@ const STAGES = [
 
 export function precision(g:Stage, b:Clock) {
   const f = b.frame, base = clamp(f/20);
-  g.camera(mix(1, 1.012, ramp(f, at(b, 'moe'), 1400)), 0, 0, [960, 450]);
 
   // Top unified 4-stage luminous timeline floating directly on pure black (zero slide header).
   const tlX = 160, tlW = 1600, tlY = 104, tlH = 34, cellW = tlW/4;
@@ -50,9 +49,8 @@ export function precision(g:Stage, b:Clock) {
 
   // ── Lane 1: Routed MoE Experts · 1D Block-Scaled FP4 → BF16 Bwd GEMM ──────
   const l1 = Math.max(.2*base, f1);
-  ink(g, 'Routed MoE Experts', 160, 250, 27, l1, P.white, 'left');
-  ink(g, '路由专家线性层', 160, 290, 21, l1, P.gloss, 'left');
-  tex(g, col(P.gold, '\\text{FP4}'), 160, 334, 26, {align:'left', a:on(b, 'fp4', 24)*l1, write:on(b, 'fp4', 36)});
+  ink(g, 'Routed MoE Experts', 160, 258, 27, l1, P.white, 'left');
+  tex(g, col(P.gold, '\\text{FP4}'), 160, 306, 26, {align:'left', a:on(b, 'fp4', 24)*l1, write:on(b, 'fp4', 36)});
 
   const b1d = on(b, 'block1d', 32), packed = on(b, 'pack', 52);
   const blockW = mix(344, 232, packed), blockX = 480;
@@ -80,14 +78,12 @@ export function precision(g:Stage, b:Clock) {
   packet(g, bwd1Path, cycle(f, 96, .2), P.lightCyan, l1*deq1, 5);
 
   tex(g, `${col(P.gold, '\\text{FP4}')} \\xrightarrow{\\text{dequant}} ${col(P.lightCyan, '\\text{BF16}')}\\;\\text{Bwd GEMM}`,
-    1262, 278, 26, {align:'left', a:l1*bwd1, write:on(b, 'bf16', 44)});
-  ink(g, '反量化操作数跑 BF16 反向矩阵乘', 1262, 336, 21, l1*deq1, P.gloss, 'left');
+    1262, 288, 26, {align:'left', a:l1*bwd1, write:on(b, 'bf16', 44)});
 
   // ── Lane 2: Attention & Shared Experts · FP8 + Unscaled FP8 E4M3 Replay P ─
   const l2 = Math.max(.18*base, f2);
-  ink(g, 'Attention & Shared', 160, 466, 27, l2, P.white, 'left');
-  ink(g, '注意力投影与共享专家', 160, 506, 21, l2, P.gloss, 'left');
-  tex(g, col(P.cyan, '\\text{FP8}'), 160, 550, 26, {align:'left', a:on(b, 'fp8', 24)*l2, write:on(b, 'fp8', 36)});
+  ink(g, 'Attention & Shared', 160, 474, 27, l2, P.white, 'left');
+  tex(g, col(P.cyan, '\\text{FP8}'), 160, 522, 26, {align:'left', a:on(b, 'fp8', 24)*l2, write:on(b, 'fp8', 36)});
 
   const fp8 = on(b, 'fp8', 30), sp = on(b, 'sparse', 30), e4 = on(b, 'e4m3', 32);
   gradIntervals(g, [480, 448, 310, 32], 6, l2*fp8, {
@@ -100,9 +96,9 @@ export function precision(g:Stage, b:Clock) {
     c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.green, base:.30, hi:.94,
     lit:i => e4*ramp(f, at(b, 'e4m3')+7*i, 24), main:true,
   });
-  ink(g, 'Unscaled FP8 E4M3 · 无块缩放稀疏注意', 660, 568, 21, l2*on(b, 'unscaled', 28), P.cyan);
+  ink(g, 'Unscaled FP8 E4M3', 660, 568, 21, l2*on(b, 'unscaled', 28), P.cyan);
 
-  const rep = on(b, 'replays', 36), prb = on(b, 'prob', 32);
+  const rep = on(b, 'replays', 36);
   const fwd2 = hPath([852, 512], [1232, 480]);
   g.bezier(...hCtl([852, 512], [1232, 480]), P.cyan, {st:2.4, a:.85*l2*e4, t:on(b, 'e4m3', 42), arrow:true});
   packet(g, fwd2, cycle(f, 84, .1), P.cyan, l2*e4, 5);
@@ -111,16 +107,14 @@ export function precision(g:Stage, b:Clock) {
   g.bezier(...hCtl([1232, 526], [852, 536]), P.lightCyan, {st:2.2, a:.88*l2*rep, t:on(b, 'fscale', 42), arrow:true, dashed:true});
   for (let k = 0; k < 2; k++) packet(g, rplPath, cycle(f, 92, k/2), P.lightCyan, l2*on(b, 'round', 28), 5);
 
-  tex(g, `\\text{Replay Scale + Round} \\to ${col(P.cyan, 'P')}`, 1262, 496, 26, {
+  tex(g, `\\text{Replay Scale + Round} \\to ${col(P.cyan, 'P')}`, 1262, 504, 26, {
     align:'left', a:l2*rep, write:on(b, 'replays', 48),
   });
-  ink(g, '反向重放缩放与舍入重构概率 P', 1262, 554, 21, l2*prb, P.gloss, 'left');
 
   // ── Lane 3: Indexer Q_I, K_I · Block-Scaled FP4 → BF16 Score → Top-K ─────
   const l3 = Math.max(.14*base, f3);
-  ink(g, 'Indexer Q & K', 160, 682, 27, l3, P.white, 'left');
-  ink(g, '索引器查询与键', 160, 722, 21, l3, P.gloss, 'left');
-  tex(g, col(P.purple, 'Q_{I}, K_{I}'), 160, 766, 26, {align:'left', a:on(b, 'keys', 24)*l3, write:on(b, 'keys', 36)});
+  ink(g, 'Indexer Q & K', 160, 690, 27, l3, P.white, 'left');
+  tex(g, col(P.purple, 'Q_{I}, K_{I}'), 160, 738, 26, {align:'left', a:on(b, 'keys', 24)*l3, write:on(b, 'keys', 36)});
 
   const qk = on(b, 'keys', 28), fp4q = on(b, 'fp4q', 32), sc = on(b, 'score', 32), sel = on(b, 'selection', 32);
   gradIntervals(g, [480, 688, 176, 40], 4, l3*qk, {
@@ -156,7 +150,7 @@ export function precision(g:Stage, b:Clock) {
     c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, base:.24, hi:.96,
     lit:i => topIdx.has(i) ? sel*ramp(f, at(b, 'selection')+8*i, 24) : 0, main:true,
   });
-  ink(g, 'Adapts to Quant Error · 选块适应量化误差', 1598, 760, 21, l3*on(b, 'qerr', 30), P.green);
+  ink(g, 'Adapts to Quant Error', 1598, 760, 21, l3*on(b, 'qerr', 30), P.green);
 
   ink(g, '§2.4.2', 1840, 856, 18, base*.4, P.gloss, 'right', 'source');
 }
@@ -189,7 +183,6 @@ export function dspark(g:Stage, b:Clock) {
   for (let i = 1; i < 8; i++) g.line([bbX+10, bbY+i*bbH/8, bbX+bbW-10, bbY+i*bbH/8], P.white, 1, .2*base*leftFocus);
   surround(g, [bbX-6, bbY-6, bbW+12, bbH+12], P.green, unp*leftFocus, {st:2, main:true});
   ink(g, 'M4 Backbone', bbX+bbW/2, bbY-26, 24, base*leftFocus, P.white);
-  ink(g, '主干模型', bbX+bbW/2, bbY+bbH+28, 21, base*leftFocus, P.gloss);
 
   // Forward hidden-state arrow (Backbone → Draft).
   const fwdLane = hPath([bbX+bbW+10, 358], [596, 358]);
@@ -205,12 +198,11 @@ export function dspark(g:Stage, b:Clock) {
   if (mtpShow > .005) {
     gradBox(g, [608, 384, 256, 92], P.blue, P.lightCyan, mtpShow, {dir:'y', line:P.white, st:1.4, main:true});
     ink(g, '1-Step MTP', 736, 430, 27, mtpShow, P.bg, 'center', 'anchor', 700);
-    ink(g, '单步多词元预测', 736, 506, 21, mtpShow, P.lightCyan);
     const jnt = on(b, 'jointly', 32)*early*leftFocus;
     const jLane = hPath([596, 506], [bbX+bbW+10, 506]);
     g.bezier(...hCtl([596, 506], [bbX+bbW+10, 506]), P.lightCyan, {st:2.4, a:.88*jnt, t:on(b, 'jointly', 40), arrow:true});
     for (let k = 0; k < 2; k++) packet(g, jLane, cycle(f, 84, k/2), P.lightCyan, jnt, 5);
-    ink(g, '联合训练加速收敛', 510, 772, 23, on(b, 'conv', 30)*early*leftFocus, P.lightCyan);
+    ink(g, 'Joint Convergence', 510, 772, 23, on(b, 'conv', 30)*early*leftFocus, P.lightCyan);
   }
 
   // Phase 2: 5-Layer Dense DSpark luminous cyan→green stack.
@@ -223,7 +215,6 @@ export function dspark(g:Stage, b:Clock) {
       gradBox(g, [608, y, 256, 46], P.cyan, P.green, a, {dir:'y', line:P.white, st:1.3, main:true});
       mono(g, `DSpark L${i+1}`, 736, y+23, 21, a, P.bg);
     }
-    ink(g, '5 层稠密草稿模型', 736, 616, 21, on(b, 'dspark', 28)*leftFocus, P.gloss);
   }
 
   // Mechanical coral Stop-Grad gate: gradients terminate cleanly at the double bar (∇_backbone = 0).
@@ -240,8 +231,8 @@ export function dspark(g:Stage, b:Clock) {
     tex(g, col(P.coral, '\\nabla_{\\text{backbone}} = 0'), 472, 578, 28, {
       a:valve, write:on(b, 'never', 44),
     });
-    ink(g, 'Stop-Grad · 梯度隔离', 472, 626, 21, valve, P.coral);
-    ink(g, '梯度解耦，主干表征零扰动', 510, 772, 23, unp*leftFocus, P.green);
+    ink(g, 'Stop-Grad', 472, 626, 21, valve, P.coral);
+    ink(g, 'Backbone Unperturbed', 510, 772, 23, unp*leftFocus, P.green);
   }
 
   // ── RIGHT: Unified 1D RoPE + YaRN (No Temp Scaling) + Constant 2,048 ─────
@@ -257,7 +248,7 @@ export function dspark(g:Stage, b:Clock) {
   // Razor-sharp matte YaRN stretching sine waves across Main & Index Branches.
   const stretch = on(b, 'extended', 96);
   const yarnA = on(b, 'yarn', 30)*rightFocus;
-  ink(g, 'YaRN Frequency Scaling · 频率重缩放', 1445, 220, 23, yarnA, P.purple);
+  ink(g, 'YaRN Frequency Scaling', 1445, 220, 23, yarnA, P.purple);
   const wX0 = 1130, wX1 = 1780;
   for (let br = 0; br < 2; br++) {
     const wy = 292+90*br;
@@ -294,7 +285,7 @@ export function dspark(g:Stage, b:Clock) {
   g.dot(flatEnd, flatY, 7.5, P.gold, n20, true, 6);
   g.dot(flatEnd, flatY, 2.8, P.white, n20);
   tex(g, `${col(P.gold, '2{,}048')}\\;\\text{Selected}`, 1320, 618, 34, {a:n20, write:on(b, 'n2048', 44)});
-  ink(g, '序列变长，选取数恒定', 1435, 724, 21, on(b, 'never2', 30)*rightFocus, P.gold);
+  ink(g, 'Constant Count', 1435, 724, 21, on(b, 'never2', 30)*rightFocus, P.gold);
 
   ink(g, '§2', 1840, 856, 18, base*.4, P.gloss, 'right', 'source');
 }
@@ -408,8 +399,7 @@ export function silicon(g:Stage, b:Clock) {
   gradBox(g, [bx, 250, msW, 32], P.orange, P.coral, ms, {dir:'x', line:P.white, st:1.25, main:true});
 
   const krn = on(b, 'kernel', 30)*preLetOut;
-  ink(g, 'Fewer Tokens ≠ Faster Kernel', bx, 336, 27, krn, P.coral, 'left', 'anchor', 700);
-  ink(g, '算得少不等于跑得快', bx, 376, 22, krn, P.gloss, 'left');
+  ink(g, 'Fewer Tokens ≠ Faster Kernel', bx, 348, 27, krn, P.coral, 'left', 'anchor', 700);
 
   // ── Wide Hardware Roofline Stage (spans x = 180..1760 so 128, 256, 16 NEVER cross the Y-axis!) ──
   const rfOn = on(b, 'let', 32), drv = on(b, 'derive', 64), rfTxt = on(b, 'roofline', 28);
@@ -427,7 +417,7 @@ export function silicon(g:Stage, b:Clock) {
     });
     g.path(trace(roofCurve, drv), P.green, 3.6, rfOn, true);
     g.line([rKnee, ryT, rKnee, ryB], P.axis, 1.2, .45*rfOn*drv, false, false, true);
-    ink(g, 'Hardware Roofline · 硬件 Roofline', (rKnee+rx1)/2, ryT-32, 23, Math.max(.55*on(b, 's31', 28), rfTxt), P.green);
+    ink(g, 'Hardware Roofline', (rKnee+rx1)/2, ryT-32, 23, Math.max(.55*on(b, 's31', 28), rfTxt), P.green);
   }
 
   // ── The 3 Clean Integers (128, 256, 16) Physically Morphing Onto the Rising Roofline Slope! ──

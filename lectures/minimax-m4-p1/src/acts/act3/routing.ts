@@ -103,17 +103,17 @@ export function textRouter(g:Stage, b:Clock) {
   const L = 140;
   const eqS = `${vS} = \\sigma(\\ell_{i,e})`;
   tex(g, eqS, L, 250, 38, {align:'left', a:on(b, 'sigmoid', 16), write:on(b, 'sigmoid', 42)});
-  ink(g, '无偏置亲和力', L+texW(eqS, 38)+24, 250, 21, on(b, 'aff', 26), P.gloss, 'left');
+  ink(g, 'Bias-Free Affinity', L+texW(eqS, 38)+24, 250, 21, on(b, 'aff', 26), P.gloss, 'left');
 
   const eqTop = `\\operatorname{TopK}_{e}\\!(${vS} + ${vBe},\\, k)`;
   tex(g, eqTop, L, 336, 36, {align:'left', a:on(b, 'topk', 16), write:on(b, 'topk', 44)});
-  ink(g, '加偏置选专家', L+texW(eqTop, 36)+24, 336, 21, on(b, 'adjusted', 26), P.gloss, 'left');
+  ink(g, 'Biased Selection', L+texW(eqTop, 36)+24, 336, 21, on(b, 'adjusted', 26), P.gloss, 'left');
 
   const eqGate = `${vGate} = \\frac{${vS}}{\\sum_{e' \\in \\mathcal{S}_{i}} ${col(P.cyan, 's_{i,e\'}')}}`;
   const aRn = on(b, 'renorm', 16), gt = on(b, 'gating', 28);
   tex(g, eqGate, L, 444, 36, {align:'left', a:aRn, write:on(b, 'renorm', 48)});
   surround(g, [L-14, 396, texW(eqGate, 36)+28, 96], P.gold, gt, {st:1.5});
-  ink(g, '无偏置归一化门控', L+texW(eqGate, 36)+28, 444, 21, on(b, 'bfree2', 26), P.gold, 'left');
+  ink(g, 'Bias-Free Gate', L+texW(eqGate, 36)+28, 444, 21, on(b, 'bfree2', 26), P.gold, 'left');
 
   // Right: 8 expert luminous gradient columns — spotlight dimming (inactive dimmed to 0.25), smooth crossfade labels.
   expertAxis(g, BASE7, exA, e => PICK.includes(e) ? 1 : 1-.7*pk, e => [P.gold, PICK.includes(e) ? pk : 0]);
@@ -142,21 +142,21 @@ export function textRouter(g:Stage, b:Clock) {
   const legY = 804;
   gradBox(g, [944, legY-8, 22, 16], P.blue, P.lightCyan, exA, {dir:'y', line:P.white, st:1, main:false});
   tex(g, vS, 976, legY, 24, {align:'left', a:exA});
-  ink(g, '亲和力', 976+texW(vS, 24)+18, legY, 21, exA, P.gloss, 'left');
+  ink(g, 'Affinity', 976+texW(vS, 24)+18, legY, 21, exA, P.gloss, 'left');
 
   const aPlus = on(b, 'plus', 26);
   gradBox(g, [1204, legY-8, 22, 16], P.gold, P.orange, aPlus, {dir:'y', line:P.white, st:1, main:false});
   tex(g, vBe, 1236, legY, 24, {align:'left', a:aPlus});
-  ink(g, '偏置', 1236+texW(vBe, 24)+18, legY, 21, aPlus, P.gloss, 'left');
+  ink(g, 'Bias', 1236+texW(vBe, 24)+18, legY, 21, aPlus, P.gloss, 'left');
 
   gradBox(g, [1456, legY-8, 22, 16], P.gold, P.orange, rn, {dir:'y', line:P.white, st:1, main:false});
   tex(g, vGate, 1488, legY, 24, {align:'left', a:rn});
-  ink(g, '无偏置门控', 1488+texW(vGate, 24)+18, legY, 21, rn, P.gold, 'left');
+  ink(g, 'Unbiased Gate', 1488+texW(vGate, 24)+18, legY, 21, rn, P.gold, 'left');
 
   // Bottom-left: Bounded Signed Imbalance Counter + minimalist 3B1B pieGauge for |Δb_e|.
   const bc = on(b, 'bounded', 34);
   if (bc > .005) {
-    ink(g, 'Bounded Signed Imbalance Counter · 有界符号计数器', L, 560, 22, bc, P.lightCyan, 'left');
+    ink(g, 'Bounded Imbalance Counter', L, 560, 22, bc, P.lightCyan, 'left');
     const GX = 408, GY = 660, UNIT = 52, LIM = 4;
     const xL = GX-LIM*UNIT, xR = GX+LIM*UNIT;
     g.line([xL-14, GY, xR+14, GY], P.axis, 1.5, bc);
@@ -210,7 +210,7 @@ export function textRouter(g:Stage, b:Clock) {
         g.line([x, 744-12*s, x, 744+12*s], P.gold, 2.2, a*now, true);
       }
     });
-    ink(g, '反转清零回弹', L, 804, 21, on(b, 'reversal', 28)*bc, P.coral, 'left');
+    ink(g, 'Reset on Reversal', L, 804, 21, on(b, 'reversal', 28)*bc, P.coral, 'left');
   }
 
   ink(g, 'Eq 9', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
@@ -229,7 +229,7 @@ export function hotspot(g:Stage, b:Clock) {
 
   // Top mixed token ribbon floating directly on pure black.
   ink(g, 'Mixed Sequence', 148, 74, 21, intro, P.gloss, 'left');
-  ink(g, '视觉词元高度同质', 1774, 74, 21, alike, P.cyan, 'right');
+  ink(g, 'Homogeneous Visual Tokens', 1774, 74, 21, alike, P.cyan, 'right');
   tokenRibbon(g, 104, 40, intro, mix(1, .28, vis), f);
 
   // Left-upper: compact Token-Choice Router gradient block + luminous S-ribbon from visual tokens.
@@ -277,7 +277,7 @@ export function hotspot(g:Stage, b:Clock) {
       }
     }
   }
-  ink(g, 'Severe Expert Hotspots · 严重热点', 1350, 212, 26, on(b, 'severe', 28)*off(b, 'strictly', 32), P.coral);
+  ink(g, 'Expert Hotspots', 1350, 212, 26, on(b, 'severe', 28)*off(b, 'strictly', 32), P.coral);
 
   // Corrupted text bias state b_e (triggered strictly on `corrupt`).
   const tcA = on(b, 'tc', 30), cr = on(b, 'corrupt', 36);
@@ -293,7 +293,7 @@ export function hotspot(g:Stage, b:Clock) {
     g.bezier(...hCtl(p0, p1), P.coral, {st:2.2, a:cr, t:cr, arrow:true, dashed:true});
     const cp = hPath(p0, p1, 22);
     for (let j = 0; j < 2; j++) packet(g, cp, cycle(f, 72, j/2), P.coral, cr*off(b, 'strictly', 36), 5);
-    ink(g, '视觉热点逆向污染', RX, BY+54, 21, cr, P.coral, 'left');
+    ink(g, 'Bias Corrupted', RX, BY+54, 21, cr, P.coral, 'left');
   }
 
   // Left-lower: Naive Sequence-Wide Expert Choice → Causal Leakage (strictly x <= 770, zero collision with timer).
@@ -317,14 +317,13 @@ export function hotspot(g:Stage, b:Clock) {
       g.path(trace(pts, leak), P.coral, 2.2, leak, false, true);
     }
     cross(g, SX+7*SP+SW/2, SY-38, 14, P.coral, vio, vio);
-    ink(g, 'Causal Leakage · 因果泄漏', 456, 718, 23, on(b, 'causality', 28), P.coral);
+    ink(g, 'Causal Leakage', 456, 718, 23, on(b, 'causality', 28), P.coral);
   }
 
   // Question prompt: giant matte gold ? above experts, prompt cleanly right of x = 1120 (timer at (960, 831) wide open!).
   if (qA > .005) {
     ink(g, '?', 1350, 206, 80, qA, P.gold, 'center', 'question');
-    ink(g, 'Bound Load + Zero Leakage → ?', 1134, 690, 29, qA, P.gold, 'left', 'question');
-    ink(g, '无泄漏如何硬性封顶视觉负载？', 1134, 742, 23, on(b, 'guarantee', 28), P.white, 'left');
+    ink(g, 'Bound Load + Zero Leakage?', 1134, 706, 29, qA, P.gold, 'left', 'question');
   }
 
   ink(g, 'Fig 3', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
@@ -373,7 +372,7 @@ export function blockChoice(g:Stage, b:Clock) {
   // Left: 8×8 jewel-gradient Expert-Choice board for B_1 (rows = experts, columns = tokens in B_1).
   const bxW = texW(col(P.green, 'B_{1}'), 24);
   tex(g, col(P.green, 'B_{1}'), CX, CY-28, 24, {align:'left', a:bd});
-  ink(g, '块内专家反向选词元', CX+bxW+22, CY-28, 21, bd, P.white, 'left');
+  ink(g, 'Block Expert Choice', CX+bxW+22, CY-28, 21, bd, P.white, 'left');
 
   for (let e = 0; e < E; e++) {
     mono(g, 'E'+(e+1), CX-22, CY+e*CC+CC/2, 20, bd, P.gloss, 'right');
@@ -400,16 +399,16 @@ export function blockChoice(g:Stage, b:Clock) {
   // Bottom-left: Per-token EC gate normalization + zero-leakage confirmation.
   const eqEC = `${col(P.gold, 'g^{\\text{EC}}_{i,e}')} = \\frac{${vS}}{\\sum_{e' \\ni i} ${col(P.cyan, 's_{i,e\'}')}}`;
   tex(g, eqEC, CX, 756, 30, {align:'left', a:on(b, 'normalize', 16), write:on(b, 'normalize', 44)});
-  ink(g, '跨选中专家归一化', CX+texW(eqEC, 30)+20, 756, 21, on(b, 'selecting', 26), P.gloss, 'left');
+  ink(g, 'Renorm Selected', CX+texW(eqEC, 30)+20, 756, 21, on(b, 'selecting', 26), P.gloss, 'left');
 
   const lkA = on(b, 'leakage', 28);
   check(g, CX+10, 826, 20, P.green, lkA);
-  ink(g, 'Zero Causal Leakage · 零跨块因果泄漏', CX+36, 826, 22, lkA, P.green, 'left');
+  ink(g, 'Zero Causal Leakage', CX+36, 826, 22, lkA, P.green, 'left');
 
   // Right-upper: Floating Eq 10 directly on pure black (zero frame).
   const eq10 = `${vCB} = \\min\\!\\left(\\left\\lceil \\frac{k\\,|${vBlk}|}{E} \\right\\rceil,\\; |${vBlk}|\\right)`;
   tex(g, eq10, 888, 226, 40, {align:'left', a:on(b, 'cb', 16), write:on(b, 'cb', 52)});
-  ink(g, '视觉负载数学封顶', 888, 304, 22, on(b, 'ceiling', 28), P.gloss, 'left');
+  ink(g, 'Hard Visual Cap', 888, 304, 22, on(b, 'ceiling', 28), P.gloss, 'left');
 
   // Right-middle: Exact 8 expert bars smoothly flattening & crossfading into jewel cyan → green gradients!
   expertAxis(g, BASE9, intro, () => 1, () => [P.green, flat]);
@@ -444,11 +443,10 @@ export function blockChoice(g:Stage, b:Clock) {
       cross(g, WX-30, WY, 12, P.coral, pert, pert);
       ink(g, 'Visual', 1002, WY-28, 21, visBlk, P.cyan);
     }
-    ink(g, 'Text-Only →', WX+28, 724, 23, wall, P.white, 'left');
-    tex(g, `${vBe}\\;\\&\\;\\mathcal{L}_{\\text{aux}}`, WX+194, 724, 27, {
+    ink(g, 'Text-Only →', WX+28, WY, 23, wall, P.white, 'left');
+    tex(g, `${vBe}\\;\\&\\;\\mathcal{L}_{\\text{aux}}`, WX+194, WY, 27, {
       align:'left', a:on(b, 'be', 16), write:on(b, 'be', 36),
     });
-    ink(g, '仅文本更新偏置与辅助损失', WX+28, 770, 21, on(b, 'aux', 26), P.gloss, 'left');
   }
 
   ink(g, 'Eq 10, Fig 3', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');

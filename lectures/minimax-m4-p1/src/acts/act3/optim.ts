@@ -40,7 +40,7 @@ export function muon(g:Stage, b:Clock) {
     g.dot(last[0], last[1], 6, P.gold, on(b, 'spike', 24), true, 6);
     g.dot(last[0], last[1], 2.4, P.white, on(b, 'spike', 24));
   }
-  ink(g, '0 Loss Spikes · 0 次损失尖峰', LX1, 216, 24, on(b, 'spike', 30), P.gold, 'right', 'number');
+  ink(g, '0 Loss Spikes', LX1, 216, 24, on(b, 'spike', 30), P.gold, 'right', 'number');
 
   // B · Mid-left: 2D Backbone Weight Matrix under Muon + Per-Head QK-Norm.
   const mu = on(b, 'updates', 34);
@@ -50,7 +50,7 @@ export function muon(g:Stage, b:Clock) {
     gradBox(g, [gx+c*28, gy+r*28, 25, 25], P.gold, P.orange, a, {dir:'y', line:P.white, st:.9, main:true});
   }
   tex(g, `${vMuon}\\;\\cdot\\;m\\times n`, gx+gw+28, gy+30, 30, {align:'left', a:mu, write:on(b, 'twod', 36)});
-  ink(g, '主干二维权重正交更新', gx+gw+28, gy+72, 21, on(b, 'twod', 28), P.gloss, 'left');
+  ink(g, '2D Backbone Weights', gx+gw+28, gy+72, 21, on(b, 'twod', 28), P.gloss, 'left');
   ink(g, 'Per-Head QK-Norm', gx+gw+28, gy+110, 21, on(b, 'qk', 28), P.cyan, 'left');
 
   // C · Bottom-left: AdamW exceptions (luminous blue→lightCyan structural blocks, dark crisp ink).
@@ -73,7 +73,7 @@ export function muon(g:Stage, b:Clock) {
   const rejoin = ramp(f, at(b, 'orth')+44, 72);
   const allLit = on(b, 'orth', 30);
   const anyCut = on(b, 'qkv', 24);
-  ink(g, 'Semantic Matrix Boundaries · 语义矩阵边界', RX+RW/2, 162, 25, sem, P.white);
+  ink(g, 'Semantic Matrix Boundaries', RX+RW/2, 162, 25, sem, P.white);
 
   SPLIT_ROWS.forEach((row, r) => {
     const y = 236+138*r;
@@ -105,7 +105,7 @@ export function muon(g:Stage, b:Clock) {
     }
   });
 
-  ink(g, '逐块正交再拼回', RX+RW/2, 774, 22, on(b, 'eachblock', 30), P.gold);
+  ink(g, 'Orthogonalize per Block', RX+RW/2, 774, 22, on(b, 'eachblock', 30), P.gold);
   ink(g, '§2.3', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }
 
@@ -210,8 +210,8 @@ export function schulz(g:Stage, b:Clock) {
         });
       }
     });
-    ink(g, 'Early Layers 浅层偏低', 360, 510, 22, on(b, 'early', 28)*phaseA, P.coral);
-    ink(g, 'Late Layers 深层偏低', 1590, 510, 22, on(b, 'layers', 28)*phaseA, P.coral);
+    ink(g, 'Early Layers', 360, 510, 22, on(b, 'early', 28)*phaseA, P.coral);
+    ink(g, 'Late Layers', 1590, 510, 22, on(b, 'layers', 28)*phaseA, P.coral);
 
     // Pre-fix diagnosis in lower stage.
     const pol = on(b, 'polar', 28)*phaseA;
@@ -222,7 +222,7 @@ export function schulz(g:Stage, b:Clock) {
     tex(g, `\\text{Tiny Normalized } ${vSigma} \\not\\to 1`, 864, 636, 34, {
       align:'left', a:on(b, 'tiny', 16)*phaseA, write:on(b, 'tiny', 40), color:P.coral,
     });
-    ink(g, '极小归一化奇异值拉不起来', 864, 692, 23, on(b, 'never', 26)*phaseA, P.gloss, 'left');
+    ink(g, 'Stalls Below 1', 864, 692, 23, on(b, 'never', 26)*phaseA, P.gloss, 'left');
   }
 
   // ── Phase B (upper stage, custom → fig): LIVE 10-ITERATION SINGULAR VALUE MARCH ──
@@ -354,8 +354,8 @@ export function schulz(g:Stage, b:Clock) {
 
     // Strict fade-out-before-fade-in so the axis title and final conclusion NEVER collide!
     const svOut = off(b, 'acc', 18), doneA = on(b, 'acc', 24);
-    ink(g, 'Input Singular Value · 输入奇异值', 960, 542, 21, ax*svOut, P.gloss);
-    ink(g, 'All Muon Layers Restore 0.2 RMS · 全层恢复 0.2 更新尺度', 960, 542, 24, ax*doneA, P.gold, 'center', 'number');
+    ink(g, 'Input Singular Value', 960, 542, 21, ax*svOut, P.gloss);
+    ink(g, 'All Layers Restore 0.2 RMS', 960, 542, 24, ax*doneA, P.gold, 'center', 'number');
   }
 
   // ── Lower Stage (custom → end): Table 3 Published Coefficients & 10-Bar a_k Profile ──
