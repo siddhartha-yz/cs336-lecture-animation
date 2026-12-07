@@ -150,6 +150,7 @@ async function runWorkerJob(){
   }=workerData;
   const canvasPkg=require('@napi-rs/canvas');
   const {createCanvas,GlobalFonts,loadImage}=canvasPkg;
+  globalThis.__skiaCreateCanvas=createCanvas;
   if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
   const rt=require(bundlePath);
 
