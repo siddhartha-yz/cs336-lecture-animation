@@ -1,4 +1,5 @@
-// Act 2 (l05_11..l05_20): Multivariate Gaussian N(mu, Sigma) — Refined 3B1B Cinema v3.
+// Act 2 (l05_11..l05_20): Multivariate Gaussian N(mu, Sigma) — True 3Blue1Brown v4 Pure-English Standard.
+// Zero on-screen CJK, zero bilingualAnchor banners, zero idle breatheCam/sin jitter, 60-frame static shimmer = 0.
 import {
   drawAxes3D,
   drawCurve3D,
@@ -9,9 +10,6 @@ import {
   type Vec3,
 } from '../../cinema3d';
 import {
-  bilingualAnchor,
-  breatheCam,
-  crossfade,
   drawBracket,
   drawGlowDot,
   drawRing,
@@ -35,24 +33,37 @@ import {
 
 type Draw = (g: Stage, b: Clock) => void;
 
+/** Ultra-sparse 1–3 word pure-English entity label (True 3B1B v4). */
+function tag(
+  g: Stage,
+  text: string,
+  x: number,
+  y: number,
+  a: number,
+  color: string = P.gloss,
+  {size = 23, align = 'center' as 'left' | 'center' | 'right', weight = 400 as 400 | 700} = {},
+) {
+  if (a <= 0.005) return;
+  g.text(text, x, y, size, 'anchor', {color, a, align, weight});
+}
+
 // ---------------------------------------------------------------------------
-// s01 (#11): l05_11_multivariate_gaussian_def (1831f)
+// s01 (#11): l05_11_multivariate_gaussian_def (2856f)
 // 1D Gaussian bell sweeps 360 deg into a 3D Multivariate Gaussian hill + N(mu, Sigma)
 // ---------------------------------------------------------------------------
 function s11MultivariateGaussianDef(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
-  const sweepT = on(b, 'sweep', 220); // 564..784 -> done well before stableFrame 880
-  const notationW = on(b, 'notation', 54); // 960..1014
-  const muW = on(b, 'mu', 48); // 1392..1440
-  const sigmaW = on(b, 'sigma', 48); // 1548..1596
-  const psdW = on(b, 'psd', 48); // 1734..1782 -> done before stableFrame 1795
+  const sweepT = on(b, 'sweep', 220); // 864..1084 -> settled long before stableFrame 1373
+  const orbitT = on(b, 'notation', 150); // 1812..1962 -> finite smooth 3D orbit
+  const notationW = on(b, 'notation', 54); // 1812..1866
+  const muW = on(b, 'mu', 48); // 2298..2346
+  const sigmaW = on(b, 'sigma', 48); // 2544..2592
+  const psdW = on(b, 'psd', 48); // 2700..2748 -> settled before stableFrame 2800
 
-  // Smooth camera transition from 1D profile elevation into 3D perspective stage
-  const drift = (b.frame / 1831) * 0.42;
+  // Smooth bounded camera transition from 1D profile elevation into 3D perspective stage (0 idle drift)
   const cam = makeCam3D({
-    yaw: mix(-0.08, -0.58, ease(sweepT)) - drift * ease(sweepT),
-    pitch: mix(0.06, 0.44, ease(sweepT)),
+    yaw: mix(-0.08, -0.58, sweepT) - 0.34 * orbitT,
+    pitch: mix(0.06, 0.44, sweepT),
     dist: 10.6,
     cx: 555,
     cy: 470,
@@ -92,7 +103,7 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
   });
 
   // Sweeping 360-degree surface of revolution (polar coordinates r, theta)
-  const thetaSpan = Math.PI * 2 * ease(sweepT);
+  const thetaSpan = Math.PI * 2 * sweepT;
   if (thetaSpan > 0.04) {
     const zHeight = (r: number) => 2.15 * Math.exp(-0.5 * r * r);
     drawSurface3D(
@@ -130,29 +141,34 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
         const ang = (i / segs) * thetaSpan;
         ringPts.push([rRing * Math.cos(ang), rRing * Math.sin(ang), 0.015]);
       }
-      drawCurve3D(g, cam, ringPts, col, {st, a: ga * intro * clamp(sweepT * 2), glow: col === P.gold ? 8 : 0});
+      drawCurve3D(g, cam, ringPts, col, {
+        st,
+        a: ga * intro * clamp(sweepT * 2),
+        glow: col === P.gold ? 8 : 0,
+      });
     }
   }
 
-  // Hero 1D cyan bell profile (rotates at the leading edge of the sweep!)
+  // Hero 1D cyan bell profile (rotates at the leading edge of the sweep)
   const profileAngle = thetaSpan;
   const bellPts: Vec3[] = [];
-  const basePts: Vec3[] = [];
   for (let i = 0; i <= 64; i++) {
     const s = mix(-2.75, 2.75, i / 64);
     const z = 2.15 * Math.exp(-0.5 * s * s);
     bellPts.push([s * Math.cos(profileAngle), s * Math.sin(profileAngle), z + 0.02]);
-    basePts.push([s * Math.cos(profileAngle), s * Math.sin(profileAngle), 0.01]);
   }
   drawCurve3D(g, cam, bellPts, P.cyan, {st: 3.4, a: 0.96 * intro, glow: 12, main: true});
   if (sweepT < 0.98) {
-    // Also keep the original static 1D bell profile along z1 axis as reference during sweep
     const refPts: Vec3[] = [];
     for (let i = 0; i <= 64; i++) {
       const s = mix(-2.75, 2.75, i / 64);
       refPts.push([s, 0, 2.15 * Math.exp(-0.5 * s * s) + 0.02]);
     }
-    drawCurve3D(g, cam, refPts, P.lightCyan, {st: 2.2, a: 0.45 * intro * (1 - sweepT * 0.5), dashed: true});
+    drawCurve3D(g, cam, refPts, P.lightCyan, {
+      st: 2.2,
+      a: 0.45 * intro * (1 - sweepT * 0.5),
+      dashed: true,
+    });
   }
 
   // Glowing summit beacon
@@ -167,37 +183,28 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
   const pPz = cam.project([0, 0, 2.66]);
   if (pZ1.visible) g.tex('z_1', pZ1.x, pZ1.y, 26, 'formula', {color: P.gloss, a: 0.9 * intro});
   if (pZ2.visible && sweepT > 0.25) {
-    g.tex('z_2', pZ2.x, pZ2.y, 26, 'formula', {color: P.gloss, a: 0.9 * intro * ease((sweepT - 0.25) / 0.5)});
+    g.tex('z_2', pZ2.x, pZ2.y, 26, 'formula', {
+      color: P.gloss,
+      a: 0.9 * intro * ease((sweepT - 0.25) / 0.5),
+    });
   }
   if (pPz.visible && pPz.y > 54) {
     g.tex('p(z)', pPz.x, pPz.y, 25, 'formula', {color: P.lightCyan, a: 0.9 * intro});
   }
 
-  // Subtle bottom anchor under 3D bell
-  bilingualAnchor(g, 'Multivariate Gaussian', '多元高斯分布', 565, 818, intro * 0.92, {
-    size: 25,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
-
   // Right-side symbolic definition column (clean pure black velvet space, x = 1380)
   const rx = 1380;
 
-  // Before notation cue: calm 1D Gaussian formula preview -> phaseSwap cleanly into n-D notation!
-  const swapT = on(b, 'notation', 34, -34);
-  const [oneDA] = phaseSwap(swapT);
+  // Before notation cue: calm 1D Gaussian formula preview -> phaseSwap cleanly into n-D notation
+  const [oneDA] = phaseSwap(on(b, 'notation', 34, -34));
   if (oneDA > 0.01) {
-    g.tex(`z \\sim \\mathcal{N}(\\textcolor{${P.cyan}}{\\mu}, \\textcolor{${P.gold}}{\\sigma^2})`, rx, 265, 48, 'formula', {
+    g.tex(`z \\sim \\mathcal{N}(\\textcolor{${P.cyan}}{\\mu},\\, \\textcolor{${P.gold}}{\\sigma^2})`, rx, 265, 48, 'formula', {
       color: P.white,
-      a: intro * oneDA * 0.88,
+      a: intro * oneDA * 0.9,
       glow: 6,
     });
-    g.line([rx - 190, 314, rx + 190, 314], P.axis, 1.5, 0.48 * intro * oneDA, false, true);
-    bilingualAnchor(g, '1D Bell Curve', '一维钟形曲线', rx, 354, intro * oneDA * 0.82, {
-      size: 23,
-      enColor: P.lightCyan,
-      zhColor: P.gloss,
-    });
+    g.line([rx - 180, 314, rx + 180, 314], P.axis, 1.5, 0.48 * intro * oneDA, false, true);
+    tag(g, '1D Gaussian', rx, 352, intro * oneDA * 0.85, P.lightCyan);
   }
 
   // Main n-D multivariate notation
@@ -220,64 +227,48 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
       align: 'left',
       write: muW,
     });
-    bilingualAnchor(g, 'Mean Vector', '均值向量', rx - 175, 476, muW * 0.88, {
-      size: 23,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-      align: 'left',
-    });
+    tag(g, 'Mean', rx - 175, 472, muW * 0.86, P.cyan, {align: 'left'});
   }
 
   // Parameter 2: Covariance matrix Sigma in R^(n x n), symmetric PSD
   if (sigmaW > 0.005) {
-    drawGlowDot(g, rx - 210, 580, 6.5, P.gold, {a: sigmaW, glow: 12, main: true});
-    g.tex(`\\textcolor{${P.gold}}{\\Sigma} \\in \\mathbb{R}^{n \\times n}`, rx - 175, 580, 42, 'formula', {
+    drawGlowDot(g, rx - 210, 578, 6.5, P.gold, {a: sigmaW, glow: 12, main: true});
+    g.tex(`\\textcolor{${P.gold}}{\\Sigma} \\in \\mathbb{R}^{n \\times n}`, rx - 175, 578, 42, 'formula', {
       color: P.white,
       a: 0.96,
       align: 'left',
       write: sigmaW,
     });
-    bilingualAnchor(g, 'Covariance Matrix', '协方差矩阵', rx - 175, 638, sigmaW * 0.88, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
-      align: 'left',
-    });
+    tag(g, 'Covariance', rx - 175, 632, sigmaW * 0.86, P.gold, {align: 'left'});
   }
 
   // Symmetric & PSD property
   if (psdW > 0.005) {
-    g.tex(`\\textcolor{${P.gold}}{\\Sigma^T = \\Sigma}, \\quad \\textcolor{${P.gold}}{\\Sigma \\succeq 0}`, rx - 175, 728, 36, 'formula', {
+    g.tex(`\\textcolor{${P.gold}}{\\Sigma^T = \\Sigma}, \\quad \\textcolor{${P.gold}}{\\Sigma \\succeq 0}`, rx - 175, 726, 36, 'formula', {
       color: P.white,
       a: 0.96,
       align: 'left',
       write: psdW,
       glow: 8,
     });
-    bilingualAnchor(g, 'Symmetric & PSD', '对称且半正定', rx - 175, 782, psdW * 0.88, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
-      align: 'left',
-    });
+    tag(g, 'Symmetric PSD', rx - 175, 778, psdW * 0.84, P.gloss, {align: 'left', size: 22});
   }
 }
 
 // ---------------------------------------------------------------------------
-// s02 (#12): l05_12_mean_and_covariance_matrix (1984f)
+// s02 (#12): l05_12_mean_and_covariance_matrix (2440f)
 // Expected value E[z]=mu, Cov(z) outer-product definition & expanded form = Sigma
 // ---------------------------------------------------------------------------
 function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
-  const meanW = on(b, 'mean', 48); // 480..528
-  const covW = on(b, 'cov', 56); // 744..800
-  const outerT = on(b, 'outer', 54); // 1086..1140
-  const expandW = on(b, 'expand', 56); // 1218..1274
-  const sigmaT = on(b, 'sigmaEq', 48); // 1788..1836
+  const meanW = on(b, 'mean', 48); // 450..498
+  const covW = on(b, 'cov', 56); // 942..998
+  const outerT = on(b, 'outer', 54); // 1362..1416
+  const expandW = on(b, 'expand', 56); // 1896..1952
+  const sigmaT = on(b, 'sigmaEq', 48); // 2214..2262 -> settled well before stableFrame 2340
 
-  // Opening anchor formula while introducing moments (0..480) stays peacefully at top-left
-  g.tex(`z \\sim \\mathcal{N}(\\textcolor{${P.cyan}}{\\mu},\\, \\textcolor{${P.gold}}{\\Sigma})`, 320, 128, 36, 'formula', {
+  // Opening distribution anchor at top-left
+  g.tex(`z \\sim \\mathcal{N}(\\textcolor{${P.cyan}}{\\mu},\\, \\textcolor{${P.gold}}{\\Sigma})`, 300, 128, 36, 'formula', {
     color: P.gloss,
     a: intro * mix(0.92, 0.52, meanW),
   });
@@ -290,11 +281,7 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
       write: meanW,
       glow: 8 * (1 - covW * 0.5),
     });
-    bilingualAnchor(g, 'Expected Value', '向量期望', 1520, 128, meanW * 0.86, {
-      size: 23,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Mean', 1480, 128, meanW * 0.84, P.cyan);
   }
 
   // Row 2: Standard covariance definition (outer product expectation)
@@ -320,13 +307,12 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
   // Subtle horizontal divider separating symbolic equations from geometric apparatus
   g.line([210, 412, 1710, 412], P.axis, 1.3, 0.36 * intro, false, true);
 
-  // Lower visual apparatus (always present from intro, progressively illuminating!)
+  // Lower visual apparatus (always present from intro, progressively illuminating)
   const stageY = 612;
 
   // Left: Outer Product geometry (n x 1) * (1 x n) -> (n x n)
   const colX = 300;
   const vecA = intro * mix(0.68, 1.0, outerT);
-  // Column vector (z - mu)
   drawBracket(g, colX - 46, stageY - 82, stageY + 82, 'left', {color: P.cyan, st: 2.5, a: vecA, hook: 12, main: true});
   drawBracket(g, colX + 46, stageY - 82, stageY + 82, 'right', {color: P.cyan, st: 2.5, a: vecA, hook: 12, main: true});
   g.gradRect([colX - 32, stageY - 64, 64, 54], P.cyan, P.blue, {dir: 'y', line: P.cyan, st: 1.4, a: 0.28 * vecA, glow: 6 * outerT, main: true});
@@ -334,10 +320,8 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
   g.tex(`\\Delta z_1`, colX, stageY - 37, 24, 'formula', {color: P.white, a: vecA});
   g.tex(`\\Delta z_2`, colX, stageY + 37, 24, 'formula', {color: P.white, a: vecA});
 
-  // Multiply dot
   g.tex('\\cdot', colX + 86, stageY, 34, 'formula', {color: P.gloss, a: vecA});
 
-  // Row vector (z - mu)^T
   const rowX = 528;
   drawBracket(g, rowX - 96, stageY - 40, stageY + 40, 'left', {color: P.lightCyan, st: 2.5, a: vecA, hook: 12, main: true});
   drawBracket(g, rowX + 96, stageY - 40, stageY + 40, 'right', {color: P.lightCyan, st: 2.5, a: vecA, hook: 12, main: true});
@@ -347,11 +331,7 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
   g.tex(`\\Delta z_2`, rowX + 44, stageY, 23, 'formula', {color: P.white, a: vecA});
 
   g.tex(`\\Delta z = z - \\mu`, 415, stageY + 126, 25, 'formula', {color: P.lightCyan, a: vecA * 0.9});
-  bilingualAnchor(g, 'Outer Product', '外积矩阵', 415, 792, vecA * 0.86, {
-    size: 23,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Outer Product', 415, 792, vecA * 0.84, P.cyan);
 
   // Luminous flow arrow from outer product to 2x2 Covariance Matrix heatmap
   const flowA = intro * mix(0.45, 0.95, outerT);
@@ -364,7 +344,7 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
   });
   g.tex('\\mathbb{E}[\\cdot]', 716, stageY - 44, 24, 'formula', {color: P.gold, a: flowA});
 
-  // Center: 2x2 Covariance Matrix Heatmap (gradRect cells + math brackets + symmetry arc)
+  // Center: 2x2 Covariance Matrix Heatmap (gradRect cells + math brackets)
   const matCx = 1040;
   const cw = 158;
   const ch = 76;
@@ -374,39 +354,11 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
   const matA = intro * mix(0.75, 1.0, covW);
 
   // Diagonal cells (Var)
-  g.gradRect([mx0, my0, cw, ch], P.cyan, P.blue, {
-    dir: 'y',
-    line: P.cyan,
-    st: 1.8,
-    a: 0.3 * matA,
-    glow: 10 * sigmaT,
-    main: true,
-  });
-  g.gradRect([mx0 + cw + gap, my0 + ch + gap, cw, ch], P.cyan, P.blue, {
-    dir: 'y',
-    line: P.cyan,
-    st: 1.8,
-    a: 0.3 * matA,
-    glow: 10 * sigmaT,
-    main: true,
-  });
+  g.gradRect([mx0, my0, cw, ch], P.cyan, P.blue, {dir: 'y', line: P.cyan, st: 1.8, a: 0.3 * matA, glow: 10 * sigmaT, main: true});
+  g.gradRect([mx0 + cw + gap, my0 + ch + gap, cw, ch], P.cyan, P.blue, {dir: 'y', line: P.cyan, st: 1.8, a: 0.3 * matA, glow: 10 * sigmaT, main: true});
   // Off-diagonal cells (Cov)
-  g.gradRect([mx0 + cw + gap, my0, cw, ch], P.gold, P.orange, {
-    dir: 'y',
-    line: P.gold,
-    st: 1.8,
-    a: 0.28 * matA,
-    glow: 10 * sigmaT,
-    main: true,
-  });
-  g.gradRect([mx0, my0 + ch + gap, cw, ch], P.gold, P.orange, {
-    dir: 'y',
-    line: P.gold,
-    st: 1.8,
-    a: 0.28 * matA,
-    glow: 10 * sigmaT,
-    main: true,
-  });
+  g.gradRect([mx0 + cw + gap, my0, cw, ch], P.gold, P.orange, {dir: 'y', line: P.gold, st: 1.8, a: 0.28 * matA, glow: 10 * sigmaT, main: true});
+  g.gradRect([mx0, my0 + ch + gap, cw, ch], P.gold, P.orange, {dir: 'y', line: P.gold, st: 1.8, a: 0.28 * matA, glow: 10 * sigmaT, main: true});
 
   g.tex(`\\operatorname{Var}(z_1)`, mx0 + cw * 0.5, my0 + ch * 0.5, 25, 'formula', {color: P.white, a: matA});
   g.tex(`\\operatorname{Cov}(z_1, z_2)`, mx0 + cw + gap + cw * 0.5, my0 + ch * 0.5, 22, 'formula', {color: P.gold, a: matA});
@@ -416,21 +368,15 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
   drawBracket(g, mx0 - 18, my0 - 10, my0 + ch * 2 + gap + 10, 'left', {color: P.white, st: 2.8, a: matA, hook: 14, main: true});
   drawBracket(g, mx0 + cw * 2 + gap + 18, my0 - 10, my0 + ch * 2 + gap + 10, 'right', {color: P.white, st: 2.8, a: matA, hook: 14, main: true});
 
-  // Golden symmetry bracket cleanly below the matrix (zero cell overlap)
   if (sigmaT > 0.02) {
     const sy = my0 + ch * 2 + gap + 24;
     g.line([mx0 + cw * 0.5, sy, mx0 + cw * 1.5 + gap, sy], P.gold, 1.8, 0.52 * sigmaT, false, false, true, 6);
   }
-  bilingualAnchor(g, 'Covariance Matrix', '方差与协方差结构', matCx, 792, matA * 0.9, {
-    size: 23,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Symmetric 2×2', matCx, 792, matA * 0.88, P.gold);
 
   // Right: 1D Variance -> nD Covariance Matrix generalization visual
   const rx = 1545;
   const genA = intro * mix(0.42, 0.96, sigmaT);
-  // Subtle 1D bell above -> 2D concentric ellipse below
   const bellPts: Point[] = [];
   for (let i = 0; i <= 48; i++) {
     const u = mix(-2.6, 2.6, i / 48);
@@ -442,7 +388,6 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
 
   g.line([rx, 560, rx, 608], P.gold, 2.4, genA, true, false, false, 8 * sigmaT);
 
-  // Miniature 2D tilted contour rings
   for (const [r, col, al] of [
     [1.65, P.blue, 0.45],
     [1.1, P.cyan, 0.72],
@@ -455,25 +400,27 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
     g.path(ePts, col, 2.2, al * genA, true, false, col === P.gold ? 8 * sigmaT : 0);
   }
   g.tex(`n\\text{D}: \\; \\textcolor{${P.gold}}{\\Sigma}`, rx + 125, 705, 26, 'formula', {color: P.white, a: genA, align: 'left'});
-  bilingualAnchor(g, 'Generalizes Variance', '推广一维方差', rx, 804, genA * 0.88, {
-    size: 22,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Scalar → Matrix', rx, 792, genA * 0.86, P.lightCyan, {size: 22});
 }
 
 // ---------------------------------------------------------------------------
-// s03 (#13): l05_13_gaussian_pdf_anatomy (2080f)
-// Core 3D Stage #1 Debut: Full PDF formula + Rotating 3D Standard Normal Bell N(0, I)
+// s03 (#13): l05_13_gaussian_pdf_anatomy (2760f)
+// Core 3D Stage #1 Debut: Full PDF formula + 3D Standard Normal Bell N(0, I)
 // ---------------------------------------------------------------------------
 function s13GaussianPdfAnatomy(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.5);
-  const pdfW = on(b, 'pdf', 64); // 60..124 -> done long before stableFrame 980
-  const normT = on(b, 'norm', 40); // 228..268
-  const quadT = on(b, 'quad', 40); // 654..694
-  const detT = on(b, 'det', 40); // 1176..1216
-  const hillT = on(b, 'hill', 48); // 1788..1836
+  const pdfW = on(b, 'pdf', 64); // 216..280
+  const normT = on(b, 'norm', 42); // 522..564
+  const detT = on(b, 'det', 44); // 1014..1058
+  const quadT = on(b, 'quad', 44); // 1236..1280
+  const hillT = on(b, 'hill', 48); // 2490..2538
+
+  // Smooth bounded 3D camera orbits tied to cues (0 idle drift -> maxDelta=0 on stableFrames [1750, 2660])
+  const orbit1 = onAt(b, 0, 420);
+  const orbit2 = on(b, 'quad', 240); // 1236..1476
+  const orbit3 = on(b, 'hill', 130); // 2490..2620
+  const yaw = -0.82 + 0.12 * orbit1 + 0.12 * orbit2 + 0.10 * orbit3;
+  const pitch = 0.43 + 0.03 * orbit2 - 0.02 * orbit3;
 
   // Hero unified PDF formula across the top
   if (pdfW > 0.005) {
@@ -485,11 +432,11 @@ function s13GaussianPdfAnatomy(g: Stage, b: Clock) {
     });
   }
 
-  // Subtle anatomical callout underlines under Normalization vs Mahalanobis Exponent
-  const normFocus = normT * mix(1, 0.38, quadT) + detT * 0.55 * (1 - hillT * 0.45);
+  // Anatomical callout underlines under Normalization vs Quadratic Form
+  const normFocus = clamp(normT * mix(1, 0.42, quadT) + detT * 0.45 * (1 - hillT * 0.4));
   if (normT > 0.02) {
-    const nx0 = 684;
-    const nx1 = 910;
+    const nx0 = 678;
+    const nx1 = 916;
     const ny = 204;
     g.path(
       [
@@ -500,22 +447,18 @@ function s13GaussianPdfAnatomy(g: Stage, b: Clock) {
       ],
       P.gold,
       2.2,
-      0.85 * clamp(normFocus),
+      0.85 * normFocus,
       false,
       false,
-      8 * clamp(normFocus),
+      8 * normFocus,
     );
-    bilingualAnchor(g, 'Normalization', '归一化系数', (nx0 + nx1) * 0.5, 234, 0.9 * clamp(normFocus), {
-      size: 21,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Normalization', (nx0 + nx1) * 0.5, 232, 0.9 * normFocus, P.gold, {size: 21});
   }
 
-  const quadFocus = quadT * mix(1, 0.42, detT) + hillT * 0.35;
+  const quadFocus = clamp(quadT * mix(1, 0.55, hillT) + hillT * 0.35);
   if (quadT > 0.02) {
-    const qx0 = 930;
-    const qx1 = 1468;
+    const qx0 = 932;
+    const qx1 = 1466;
     const qy = 204;
     g.path(
       [
@@ -526,26 +469,21 @@ function s13GaussianPdfAnatomy(g: Stage, b: Clock) {
       ],
       P.cyan,
       2.2,
-      0.85 * clamp(quadFocus),
+      0.85 * quadFocus,
       false,
       false,
-      8 * clamp(quadFocus),
+      8 * quadFocus,
     );
-    bilingualAnchor(g, 'Quadratic Form', '马氏二次型', (qx0 + qx1) * 0.5, 234, 0.9 * clamp(quadFocus), {
-      size: 21,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Quadratic Form', (qx0 + qx1) * 0.5, 232, 0.9 * quadFocus, P.cyan, {size: 21});
   }
 
-  // Hero 3D Standard Normal Gaussian Bell N(0, I) smoothly orbiting below!
-  const yaw = -0.66 + (b.frame / 2080) * 0.52;
+  // Hero 3D Standard Normal Gaussian Bell N(0, I)
   const cam = makeCam3D({
     yaw,
-    pitch: 0.44 + 0.04 * Math.sin((b.frame / 2080) * Math.PI),
+    pitch,
     dist: 11.4,
     cx: 960,
-    cy: 495,
+    cy: 498,
     scale: 1040,
     target: [0, 0, 0.78],
   });
@@ -568,68 +506,57 @@ function s13GaussianPdfAnatomy(g: Stage, b: Clock) {
     yMaxScreen: 860,
   });
 
-  // At det cue: pulsing golden footprint halo on z=0 emphasizing |Sigma|^(1/2) area scaling
+  // At det cue: steady luminous golden footprint halo on z=0 emphasizing |Sigma|^(1/2) (0 idle sin pulse)
   if (detT > 0.02) {
-    const pulse = 0.55 + 0.45 * Math.sin((b.frame - 1176) * 0.08);
     const haloPts: Vec3[] = ellipsePoints([0, 0], [1, 0, 1], 1.35, 64).map(([x, y]) => [x, y, 0.02]);
     drawCurve3D(g, cam, haloPts, P.gold, {
       st: 3.4,
-      a: 0.88 * detT * (0.55 + 0.45 * pulse),
-      glow: 14,
+      a: 0.86 * detT * mix(1, 0.72, quadT),
+      glow: 12 * detT,
     });
   }
 
-  // Left flanking mean vector readout + subtle pointer to origin
-  const sideA = intro * mix(0.62, 0.96, hillT);
-  drawGlowDot(g, 365, 510, 4.5, P.cyan, {a: sideA * 0.85, glow: 8, main: true});
-  g.line([375, 510, 560, 510], P.cyan, 1.5, sideA * 0.45, true, true, true);
-  g.tex(`\\textcolor{${P.cyan}}{\\mu} = \\begin{bmatrix} 0 \\\\ 0 \\end{bmatrix}`, 235, 510, 36, 'formula', {
+  // Left flanking mean vector readout + pointer to origin
+  const sideA = intro * mix(0.64, 0.96, hillT);
+  drawGlowDot(g, 365, 512, 4.5, P.cyan, {a: sideA * 0.85, glow: 8, main: true});
+  g.line([375, 512, 560, 512], P.cyan, 1.5, sideA * 0.45, true, true, true);
+  g.tex(`\\textcolor{${P.cyan}}{\\mu} = \\begin{bmatrix} 0 \\\\ 0 \\end{bmatrix}`, 235, 512, 36, 'formula', {
     color: P.white,
     a: sideA,
   });
-  bilingualAnchor(g, 'Mean Center', '均值中心', 235, 608, sideA * 0.86, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Mean Center', 235, 608, sideA * 0.86, P.cyan, {size: 22});
 
-  // Right flanking covariance & determinant readout + subtle pointer to bell
+  // Right flanking covariance & determinant readout (smooth phaseSwap between Standard Normal and Determinant)
   drawGlowDot(g, 1515, 492, 4.5, P.gold, {a: sideA * 0.85, glow: 8, main: true});
   g.line([1505, 492, 1345, 492], P.gold, 1.5, sideA * 0.45, true, true, true);
   g.tex(`\\textcolor{${P.gold}}{\\Sigma} = \\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix} = I`, 1675, 492, 34, 'formula', {
     color: P.white,
     a: sideA,
   });
-  if (detT > 0.02) {
-    g.tex(`\\textcolor{${P.gold}}{|\\Sigma|} = \\det(\\Sigma) = 1`, 1675, 594, 28, 'formula', {
+
+  const [stdA, detLabelA] = phaseSwap(on(b, 'det', 44, -12));
+  if (stdA > 0.01) {
+    tag(g, 'Standard Normal', 1675, 594, sideA * stdA * 0.86, P.gold, {size: 22});
+  }
+  if (detLabelA > 0.01) {
+    g.tex(`\\textcolor{${P.gold}}{|\\Sigma|} = \\det(\\Sigma) = 1`, 1675, 592, 28, 'formula', {
       color: P.gold,
-      a: detT * 0.95,
+      a: detLabelA * 0.95,
       glow: 8,
     });
-    bilingualAnchor(g, 'Determinant', '行列式归一', 1675, 646, detT * 0.86, {
-      size: 21,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
-  } else {
-    bilingualAnchor(g, 'Standard Normal', '标准正态', 1675, 598, sideA * 0.86, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Determinant', 1675, 642, detLabelA * 0.86, P.gold, {size: 21});
   }
 }
 
 // ---------------------------------------------------------------------------
-// s04 (#14): l05_14_scaling_covariance_volume (2030f)
+// s04 (#14): l05_14_scaling_covariance_volume (2389f)
 // 3D Bell Volume Conservation: Sigma = I -> 0.6I (taller!) -> 2I (wider & flatter)
 // ---------------------------------------------------------------------------
 function s14ScalingCovarianceVolume(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
-  const shrinkT = on(b, 'shrink', 150); // 1086..1236 -> settled well before stableFrame 1480
-  const volT = on(b, 'vol', 48); // 1584..1632
-  const expandT = on(b, 'expand', 110); // 1818..1928 -> settled before stableFrame 1960
+  const shrinkT = on(b, 'shrink', 140); // 1080..1220 -> settled well before stableFrame 1460
+  const volT = on(b, 'vol', 48); // 1626..1674
+  const expandT = on(b, 'expand', 140); // 1824..1964 -> settled well before stableFrame 2240
 
   // Smooth scalar c for Sigma = c * I: 1.0 -> 0.6 -> 2.0
   const cMid = mix(1.0, 0.6, shrinkT);
@@ -637,9 +564,9 @@ function s14ScalingCovarianceVolume(g: Stage, b: Clock) {
   const cov: Cov2 = [scaleC, 0, scaleC];
   const peakPdf = gaussian2D(0, 0, [0, 0], cov); // 0.159 -> 0.265 -> 0.080
 
-  // Camera orbits gently around the 3D bell
+  // Bounded camera turn synchronized exclusively with the shrink/expand morphs (0 idle drift)
   const cam = makeCam3D({
-    yaw: -0.62 + (b.frame / 2030) * 0.36,
+    yaw: -0.62 + 0.16 * shrinkT + 0.18 * expandT,
     pitch: 0.42,
     dist: 12.2,
     cx: 1210,
@@ -648,7 +575,7 @@ function s14ScalingCovarianceVolume(g: Stage, b: Clock) {
     target: [0, 0, 1.05],
   });
 
-  // Ghost meridian reference of Sigma = I so height surge (0.6I) & flattening (2I) are unmistakable!
+  // Ghost meridian reference of Sigma = I so height surge (0.6I) & flattening (2I) are unmistakable
   const refGhostA = intro * clamp(shrinkT * 0.85 + expandT * 0.85) * 0.42;
   if (refGhostA > 0.01) {
     const zScale = 11.4;
@@ -679,37 +606,25 @@ function s14ScalingCovarianceVolume(g: Stage, b: Clock) {
     yMaxScreen: 862,
   });
 
-  // Left control column (x = 340, clean borderless scientific instrumentation)
+  // Left control column (x = 345, clean borderless scientific instrumentation)
   const lx = 345;
 
-  // Phase header using strictly mutually exclusive phaseSwap (ZERO overlap!)
+  // Phase header using strictly mutually exclusive phaseSwap (ZERO overlap)
   const [aI, a06Raw] = phaseSwap(on(b, 'shrink', 46, -24));
   const [a06Keep, a2] = phaseSwap(on(b, 'expand', 42, -20));
   const a06 = a06Raw * a06Keep;
 
   if (aI > 0.01) {
     g.tex(`\\textcolor{${P.gold}}{\\Sigma} = I`, lx, 126, 44, 'formula', {color: P.white, a: intro * aI, glow: 8});
-    bilingualAnchor(g, 'Standard Normal', '标准基准', lx, 178, intro * aI * 0.86, {
-      size: 22,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Standard Normal', lx, 178, intro * aI * 0.86, P.cyan, {size: 22});
   }
   if (a06 > 0.01) {
     g.tex(`\\textcolor{${P.gold}}{\\Sigma} = 0.6\\, I`, lx, 126, 44, 'formula', {color: P.white, a: intro * a06, glow: 10});
-    bilingualAnchor(g, 'Narrower & Taller', '收窄并拔高', lx, 178, intro * a06 * 0.9, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Narrower & Taller', lx, 178, intro * a06 * 0.9, P.gold, {size: 22});
   }
   if (a2 > 0.01) {
     g.tex(`\\textcolor{${P.gold}}{\\Sigma} = 2\\, I`, lx, 126, 44, 'formula', {color: P.white, a: intro * a2, glow: 8});
-    bilingualAnchor(g, 'Wider & Flatter', '铺展更低平', lx, 178, intro * a2 * 0.9, {
-      size: 22,
-      enColor: P.lightCyan,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Wider & Flatter', lx, 178, intro * a2 * 0.9, P.lightCyan, {size: 22});
   }
 
   // Live 2x2 diagonal covariance matrix
@@ -750,13 +665,9 @@ function s14ScalingCovarianceVolume(g: Stage, b: Clock) {
     glow: 10 * shrinkT * (1 - expandT),
     main: true,
   });
-  bilingualAnchor(g, 'Peak Height', '山峰高度', lx, peakY + 48, intro * 0.84, {
-    size: 21,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Peak Height', lx, peakY + 48, intro * 0.84, P.lightCyan, {size: 21});
 
-  // Volume Conservation Gauge: rock-steady golden bar locked at 1.00!
+  // Volume Conservation Gauge: rock-steady golden bar locked at 1.00
   const volY = 668;
   const volGlow = 8 + 12 * volT;
   g.tex(`\\iint p(z)\\,dz_1\\,dz_2 = \\textcolor{${P.gold}}{1.00}`, lx, volY - 44, 30, 'formula', {
@@ -773,11 +684,7 @@ function s14ScalingCovarianceVolume(g: Stage, b: Clock) {
     glow: volGlow,
     main: true,
   });
-  bilingualAnchor(g, 'Volume Conserved', '总积分体积恒为 1', lx, volY + 56, intro * 0.92, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Volume = 1.00', lx, volY + 54, intro * 0.92, P.gold, {size: 22});
 
   // Subtle floor footprint readout on the right bottom
   g.tex(`\\textcolor{${P.cyan}}{\\mu} = (0, 0)^T`, 1185, 830, 26, 'formula', {
@@ -787,17 +694,16 @@ function s14ScalingCovarianceVolume(g: Stage, b: Clock) {
 }
 
 // ---------------------------------------------------------------------------
-// s05 (#15): l05_15_positive_off_diagonals (1812f)
+// s05 (#15): l05_15_positive_off_diagonals (2733f)
 // Dual Linked 3D Tilted Bell + 2D Top-Down Contours: off-diag 0 -> 0.5 -> 0.8 along 45 deg
 // ---------------------------------------------------------------------------
 function s15PositiveOffDiagonals(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
-  const circleT = on(b, 'circle', 48); // 624..672
-  const halfT = on(b, 'half', 110); // 888..998 -> settled before stableFrame 1140
-  const diagT = on(b, 'diag45', 48); // 1014..1062
-  const eightT = on(b, 'eight', 110); // 1314..1424 -> settled before stableFrame 1650
-  const corrT = on(b, 'poscorr', 42); // 1740..1782
+  const circleT = on(b, 'circle', 48); // 936..984
+  const halfT = on(b, 'half', 120); // 1200..1320
+  const diagT = on(b, 'diag45', 48); // 1554..1602 -> settled before stableFrame 1710
+  const eightT = on(b, 'eight', 120); // 1824..1944
+  const corrT = on(b, 'poscorr', 48); // 2496..2544 -> settled before stableFrame 2640
 
   // Smooth off-diagonal rho: 0 -> 0.5 -> 0.8
   const rho = mix(mix(0, 0.5, halfT), 0.8, eightT);
@@ -829,9 +735,9 @@ function s15PositiveOffDiagonals(g: Stage, b: Clock) {
     align: 'left',
   });
 
-  // Left: 3D Tilted Gaussian Bell morphing live!
+  // Left: 3D Tilted Gaussian Bell morphing live (camera bound cleanly to rho morph -> 0 idle drift)
   const cam = makeCam3D({
-    yaw: -0.78 + 0.14 * (rho / 0.8) + (b.frame / 1812) * 0.14,
+    yaw: -0.78 + 0.22 * (rho / 0.8),
     pitch: 0.45,
     dist: 12.0,
     cx: 505,
@@ -858,7 +764,7 @@ function s15PositiveOffDiagonals(g: Stage, b: Clock) {
     yMaxScreen: 856,
   });
 
-  // Subtle curved projection cue from 3D stage to 2D top-down contours
+  // Curved projection cue from 3D stage to 2D top-down contours
   const linkA = intro * mix(0.25, 0.72, circleT);
   g.bezier([875, 420], [955, 360], [1035, 360], [1110, 420], P.gold, {
     st: 2.0,
@@ -867,7 +773,7 @@ function s15PositiveOffDiagonals(g: Stage, b: Clock) {
     dashed: true,
     glow: 6 * circleT,
   });
-  g.text('俯视', 992, 355, 21, 'gloss', {color: P.gold, a: linkA});
+  tag(g, 'Top View', 992, 352, linkA, P.gold, {size: 20});
 
   // Right: 2D Top-Down Contour Plot
   const ax = drawContourPlot2D(g, {
@@ -927,55 +833,40 @@ function s15PositiveOffDiagonals(g: Stage, b: Clock) {
     }
   }
 
-  // Bottom bilingual anchors (well above y=890)
-  bilingualAnchor(g, '3D Density Ridge', '三维倾斜山脊', 520, 826, intro * 0.9, {
-    size: 23,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
+  // Sparse pure-English entity labels (well above y=890)
+  tag(g, '3D Density Ridge', 520, 826, intro * 0.9, P.cyan);
   const [uncA, posA] = phaseSwap(on(b, 'half', 44, -18));
   if (uncA > 0.01) {
-    bilingualAnchor(g, 'Uncorrelated Circles', '同心正圆等高线', 1410, 826, intro * uncA * 0.9, {
-      size: 23,
-      enColor: P.lightCyan,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Circular Contours', 1410, 826, intro * uncA * 0.9, P.lightCyan);
   }
   if (posA > 0.01) {
-    bilingualAnchor(g, 'Positive Correlation', '强正相关性', 1410, 826, intro * posA * 0.94, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Positive Corr', 1410, 826, intro * posA * 0.94, P.gold);
   }
 }
 
 // ---------------------------------------------------------------------------
-// s06 (#16): l05_16_negative_offdiag_question (1498f + 180f hold)
+// s06 (#16): l05_16_negative_offdiag_question (2531f + 180f hold)
 // QUESTION #1: Negative off-diagonal -0.5 / -0.8 -> Predict contour tilt!
-// HARD CLEARANCE: ALL marks strictly y <= 755 so (960, 831) is 100% SPOTLESS!
+// HARD CLEARANCE: ALL marks strictly y <= 755 so (960, 831) countdown ring is SPOTLESS!
+// ZERO idle sin pulse or yaw drift -> maxDelta = 0 across settled reading window & hold!
 // ---------------------------------------------------------------------------
 function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.5, pivot: [960, 410]});
   const intro = b.intro(0.45);
-  const pauseT = on(b, 'pause', 56); // 600..656
-  const negT = on(b, 'neg', 54); // 984..1038
-  const askT = on(b, 'ask', 48); // 1176..1224
-  const tiltT = on(b, 'tilt', 48); // 1272..1320
+  const recapT = on(b, 'recap', 110); // 336..446 -> settled long before stableFrame 900
+  const pauseT = on(b, 'pause', 56); // 1236..1292
+  const negT = on(b, 'neg', 54); // 1650..1704
+  const askT = on(b, 'ask', 48); // 1944..1992
+  const tiltT = on(b, 'tilt', 48); // 2160..2208 -> ALL motion settled 323f before speechEnd!
 
   // Phase swap between recap (+0.5 / +0.8) and question (-0.5 / -0.8)
   const [recapA, qA] = phaseSwap(on(b, 'neg', 66, -40));
 
-  // Top floating question prompt (clean single line, y = 84)
+  // Top floating sparse prompt (y = 88)
   if (recapA > 0.01) {
-    bilingualAnchor(g, 'Positive Off-Diagonal +0.5 / +0.8', '正非对角项沿 45° 挤压', 960, 88, intro * recapA * 0.92, {
-      size: 27,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-    });
+    tag(g, 'Positive Off-Diag (+0.5 → +0.8)', 960, 88, intro * recapA * 0.92, P.cyan, {size: 26});
   }
   if (qA > 0.01) {
-    g.text('负非对角项 −0.5 / −0.8：等高线会朝哪个方向倾斜挤压？', 960, 88, 30, 'question', {
+    g.text('Which Way Do the Contours Tilt?', 960, 88, 30, 'question', {
       color: P.gold,
       a: intro * qA * 0.98,
       weight: 700,
@@ -985,9 +876,8 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
   // Left Zone (x = 180..820, y = 160..735 — strictly above y = 755!)
   const lx = 500;
 
-  // Sculptural 2x2 Matrix: recap (+0.5 / +0.8) cleanly swaps via phaseSwap to question (-0.5)
   if (recapA > 0.01) {
-    const rRecap = mix(0.5, 0.8, on(b, 'recap', 80));
+    const rRecap = mix(0.5, 0.8, recapT);
     drawCovMatrix2x2(g, {
       cx: lx + 26,
       cy: 275,
@@ -1009,7 +899,6 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
   }
 
   if (qA > 0.01) {
-    const pulse = 0.65 + 0.35 * Math.sin((b.frame - 984) * 0.09);
     drawCovMatrix2x2(g, {
       cx: lx + 26,
       cy: 275,
@@ -1020,8 +909,8 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
       diagColor: P.cyan,
       offColor: P.gold,
       diagFillAlpha: 0.2,
-      offFillAlpha: 0.32 * (0.75 + 0.25 * pulse),
-      offGlow: 14 * pulse,
+      offFillAlpha: 0.30 + 0.06 * tiltT,
+      offGlow: 10 + 4 * tiltT,
       offTint: 1.0,
       labelLatex: `\\Sigma =`,
       a: intro * qA,
@@ -1030,13 +919,13 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
     });
     g.tex(`\\text{or } \\; \\textcolor{${P.gold}}{-0.8}`, lx + 26, 388, 28, 'formula', {
       color: P.gloss,
-      a: intro * qA * 0.92,
+      a: intro * qA * mix(0.6, 0.96, askT),
     });
   }
 
-  // Lower-left subtle 3D isometric base grid footprint (cinema3d.ts, strictly y <= 735!)
+  // Lower-left 3D isometric base grid footprint (bounded yaw transition -> 0 shimmer!)
   const camGhost = makeCam3D({
-    yaw: -0.64 + (b.frame / 1498) * 0.18,
+    yaw: -0.64 + 0.14 * pauseT,
     pitch: 0.48,
     dist: 11.2,
     cx: lx,
@@ -1057,18 +946,18 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
     st: 1.0,
     main: true,
   });
-  // Soft reference ring on 3D grid + golden question mark hovering above
   const baseRing: Vec3[] = ellipsePoints([0, 0], [1, 0, 1], 1.25, 56).map(([x, y]) => [x, y, 0.02]);
   drawCurve3D(g, camGhost, baseRing, P.gloss, {st: 1.8, a: 0.45 * intro, dashed: true});
   if (qA > 0.01) {
     const qTop = camGhost.project([0, 0, 1.65]);
     g.text('?', qTop.x, qTop.y, 58, 'question', {color: P.gold, a: 0.92 * qA, weight: 700});
-  } else if (recapA > 0.01) {
+  }
+  if (recapA > 0.01) {
     const posRing: Vec3[] = ellipsePoints([0, 0], [1, 0.75, 1], 1.25, 56).map(([x, y]) => [x, y, 0.03]);
     drawCurve3D(g, camGhost, posRing, P.cyan, {st: 2.4, a: 0.8 * recapA, glow: 8});
   }
 
-  // Right Zone: 2D (z1, z2) Contour Prediction Plane (cy = 445, halfSize = 232 -> y in [180..720], strictly <= 755!)
+  // Right Zone: 2D (z1, z2) Contour Prediction Plane (cy = 448, halfSize = 230 -> y in [186..710], strictly <= 755!)
   const ax = drawContourPlot2D(g, {
     cx: 1380,
     cy: 448,
@@ -1083,15 +972,15 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Always show neutral dashed isotropic reference circle (rho = 0)
+  // Neutral dashed isotropic reference circles (rho = 0)
   for (const r of [1.1, 1.9]) {
     const cPts: Point[] = ellipsePoints([0, 0], [1, 0, 1], r, 64).map(([x, y]) => [ax.px(x), ax.py(y)]);
     g.path(cPts, P.gloss, 1.8, 0.42 * intro, false, true);
   }
 
-  // During recap phase only: show positive 45 deg ellipses cleanly fading out before neg cue
+  // Recap phase: positive 45 deg ellipses fading out cleanly before neg cue
   if (recapA > 0.01) {
-    const rRecap = mix(0.5, 0.8, on(b, 'recap', 80));
+    const rRecap = mix(0.5, 0.8, recapT);
     for (const [r, al] of [
       [1.8, 0.48],
       [1.1, 0.86],
@@ -1110,7 +999,7 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
     );
   }
 
-  // During question phase: two symmetrical candidate dashed axes (45 deg vs 135 deg) + golden ?
+  // Question phase: two symmetrical candidate dashed axes (45 deg vs 135 deg) + golden ?
   if (qA > 0.01) {
     const axisA = intro * qA * mix(0.65, 1.0, askT);
     // Candidate A: 45 deg dashed line
@@ -1135,7 +1024,7 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
       8 * tiltT,
     );
 
-    // Subtle rotation indicator arrows showing "which tilt?"
+    // Subtle rotation indicator arcs showing "which tilt?"
     const rArc = 82;
     const arc1: Point[] = [];
     const arc2: Point[] = [];
@@ -1153,26 +1042,21 @@ function s16NegativeOffdiagQuestion(g: Stage, b: Clock) {
     g.text('?', ax.px(0), ax.py(0) + 2, 46, 'question', {color: P.gold, a: 0.98 * axisA, weight: 700});
   }
 
-  // Subtle helper text strictly above y = 735 (keeping y = 755..890 spotless for the (960, 831) countdown ring!)
-  bilingualAnchor(g, 'Predict Contour Tilt', '预测等高线倾角', 1380, 728, intro * clamp(pauseT + qA) * 0.88, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  // Sparse cue label strictly at y = 736 (leaving y = 755..890 spotless for the (960, 831) countdown ring!)
+  tag(g, 'Pause & Think', 1380, 736, intro * clamp(pauseT * 0.7 + negT * 0.3) * 0.9, P.gold, {size: 22});
 }
 
 // ---------------------------------------------------------------------------
-// s07 (#17): l05_17_negative_correlation_contours (1701f)
+// s07 (#17): l05_17_negative_correlation_contours (2474f)
 // Reveal: 3D Bell & 2D Contours flip along 135 deg (z1 = -z2) for -0.5 -> -0.8 + Sample Probes
 // ---------------------------------------------------------------------------
 function s17NegativeCorrelationContours(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
-  const flipT = on(b, 'flip', 140); // 150..290 -> settled long before stableFrame 620
-  const diag135T = on(b, 'diag135', 48); // 456..504
-  const neg8T = on(b, 'neg8', 110); // 696..806 -> settled before stableFrame 1380
-  const sampleT = on(b, 'sample', 54); // 1056..1110
-  const summaryT = on(b, 'summary', 48); // 1476..1524
+  const flipT = on(b, 'flip', 140); // 312..452
+  const diag135T = on(b, 'diag135', 48); // 864..912 -> settled before stableFrame 1060
+  const neg8T = on(b, 'neg8', 120); // 1152..1272
+  const sampleT = on(b, 'sample', 54); // 1656..1710
+  const summaryT = on(b, 'summary', 48); // 2040..2088 -> settled well before stableFrame 2320
 
   // Smooth off-diagonal rho: 0 -> -0.5 -> -0.8
   const rho = mix(mix(0, -0.5, flipT), -0.8, neg8T);
@@ -1180,7 +1064,7 @@ function s17NegativeCorrelationContours(g: Stage, b: Clock) {
   const det = 1 - rho * rho;
   const negAmt = clamp(-rho / 0.8);
 
-  // Top-center live 2x2 Covariance Matrix (coral off-diagonals for negative correlation!)
+  // Top-center live 2x2 Covariance Matrix (coral off-diagonals for negative correlation)
   drawCovMatrix2x2(g, {
     cx: 985,
     cy: 146,
@@ -1205,9 +1089,9 @@ function s17NegativeCorrelationContours(g: Stage, b: Clock) {
     align: 'left',
   });
 
-  // Left: 3D Negative-Correlation Tilted Bell (mirrored ridge along z1 = -z2!)
+  // Left: 3D Negative-Correlation Tilted Bell (bounded yaw tied to negAmt -> 0 idle drift)
   const cam = makeCam3D({
-    yaw: -0.44 - 0.14 * negAmt + (b.frame / 1701) * 0.14,
+    yaw: -0.44 - 0.16 * negAmt,
     pitch: 0.45,
     dist: 12.0,
     cx: 505,
@@ -1234,7 +1118,7 @@ function s17NegativeCorrelationContours(g: Stage, b: Clock) {
     yMaxScreen: 856,
   });
 
-  // Subtle link arrow 3D -> 2D
+  // Link arrow 3D -> 2D
   g.bezier([875, 420], [955, 360], [1035, 360], [1110, 420], P.coral, {
     st: 2.0,
     a: 0.65 * intro,
@@ -1242,7 +1126,7 @@ function s17NegativeCorrelationContours(g: Stage, b: Clock) {
     dashed: true,
     glow: 6 * negAmt,
   });
-  g.text('俯视', 992, 355, 21, 'gloss', {color: P.coral, a: 0.68 * intro});
+  tag(g, 'Top View', 992, 352, 0.68 * intro, P.coral, {size: 20});
 
   // Right: 2D Top-Down Contours compressing tightly along 135 deg (z1 = -z2)
   const ax = drawContourPlot2D(g, {
@@ -1288,17 +1172,14 @@ function s17NegativeCorrelationContours(g: Stage, b: Clock) {
     const ox = ax.px(0);
     const oy = ax.py(0);
 
-    // Dashed coordinate drop lines for sample 1 (+1.65, -1.48)
     g.line([sx1, oy, sx1, sy1], P.gold, 1.8, 0.78 * sampleT, false, false, true);
     g.line([ox, sy1, sx1, sy1], P.gold, 1.8, 0.78 * sampleT, false, false, true);
     drawRing(g, sx1, sy1, 12, P.gold, {st: 2.5, a: sampleT, glow: 10});
     drawGlowDot(g, sx1, sy1, 5.2, P.coral, {a: sampleT, glow: 10});
 
-    // Sample 2 (-1.52, +1.42)
     drawRing(g, sx2, sy2, 11, P.gold, {st: 2.2, a: sampleT * 0.85, glow: 8});
     drawGlowDot(g, sx2, sy2, 4.8, P.coral, {a: sampleT * 0.9, glow: 10});
 
-    // Crisp sign relation readout in Quadrant I (open space!)
     g.tex(`z_1 > 0 \\;\\Rightarrow\\; z_2 < 0`, ax.px(1.62), ax.py(1.95), 25, 'formula', {
       color: P.gold,
       a: 0.95 * sampleT,
@@ -1306,31 +1187,22 @@ function s17NegativeCorrelationContours(g: Stage, b: Clock) {
     });
   }
 
-  bilingualAnchor(g, '135° Negative Ridge', '135° 反向陡峭山脊', 520, 826, intro * 0.9, {
-    size: 23,
-    enColor: P.coral,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, 'Negative Correlation', '负相关性', 1410, 826, intro * 0.92, {
-    size: 23,
-    enColor: P.coral,
-    zhColor: P.gloss,
-  });
+  tag(g, '135° Ridge', 520, 826, intro * 0.9, P.coral);
+  tag(g, 'Negative Corr', 1410, 826, intro * 0.92, P.coral);
 }
 
 // ---------------------------------------------------------------------------
-// s08 (#18): l05_18_symmetry_and_eigenvectors (2322f)
+// s08 (#18): l05_18_symmetry_and_eigenvectors (2508f)
 // Symmetry Sigma^T = Sigma + General Ellipse [3, 0.8; 0.8, 1] + Orthogonal Eigenvectors (PCA!)
 // ---------------------------------------------------------------------------
 function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
-  const symT = on(b, 'sym', 48); // 318..366
-  const covEqW = on(b, 'covEq', 50); // 432..482 -> settled before stableFrame 540
-  const matT = on(b, 'mat', 110); // 858..968 -> settled long before stableFrame 1380
-  const eigenT = on(b, 'eigen', 70); // 1752..1822 -> settled before stableFrame 2220
-  const eigWordT = on(b, 'eigword', 42); // 2016..2058
-  const pcaW = on(b, 'pca', 46); // 2148..2194 -> settled before stableFrame 2220
+  const symT = on(b, 'sym', 48); // 348..396
+  const covEqW = on(b, 'covEq', 50); // 432..482 -> settled before stableFrame 680
+  const matT = on(b, 'mat', 110); // 930..1040 -> settled long before stableFrame 1580
+  const eigenT = on(b, 'eigen', 70); // 1944..2014
+  const eigWordT = on(b, 'eigword', 42); // 2184..2226
+  const pcaW = on(b, 'pca', 46); // 2346..2392 -> settled before stableFrame 2430
 
   // Smooth morph from [1, 0.8; 0.8, 1] to textbook general ellipse [3, 0.8; 0.8, 1]
   const s11 = mix(1.0, 3.0, matT);
@@ -1362,7 +1234,7 @@ function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Golden double-curved symmetry bridge linking upper-right 0.8 and lower-left 0.8
+  // Golden curved symmetry bridge linking upper-right 0.8 and lower-left 0.8
   if (symT > 0.02) {
     g.bezier(
       [matCx + 150, matCy - 36],
@@ -1388,9 +1260,9 @@ function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
     });
   }
 
-  // Left-Bottom: 3D General Elongated Gaussian Bell for Sigma = [s11, 0.8; 0.8, 1]
+  // Left-Bottom: 3D General Elongated Gaussian Bell (bounded yaw -> 0 idle shimmer)
   const cam = makeCam3D({
-    yaw: -0.58 + (b.frame / 2322) * 0.22,
+    yaw: -0.58 + 0.14 * matT + 0.08 * eigenT,
     pitch: 0.44,
     dist: 12.8,
     cx: 455,
@@ -1416,13 +1288,9 @@ function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
     showAxisLabels: false,
     yMaxScreen: 858,
   });
-  bilingualAnchor(g, 'Symmetric Covariance', '严格对称协方差', 455, 830, intro * 0.88, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Symmetric Covariance', 455, 826, intro * 0.88, P.gold, {size: 22});
 
-  // Right Hero Stage: Large 2D General Ellipse Contours + Exact Orthogonal Eigenvectors!
+  // Right Hero Stage: Large 2D General Ellipse Contours + Exact Orthogonal Eigenvectors
   const ax = drawContourPlot2D(g, {
     cx: 1365,
     cy: 435,
@@ -1437,11 +1305,10 @@ function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Eigenvector arrows along exact principal axes v1 (gold, major) & v2 (green, minor)!
+  // Eigenvector arrows along exact principal axes v1 (gold, major) & v2 (green, minor)
   if (eigenT > 0.01) {
     const ox = ax.px(0);
     const oy = ax.py(0);
-    // Scale eigenvector display length by 1.65 * sqrt(lambda) to sit cleanly on the 1.65-sigma contour!
     const len1 = 1.65 * Math.sqrt(eig.l1) * eigenT;
     const len2 = 1.65 * Math.sqrt(eig.l2) * eigenT;
 
@@ -1450,7 +1317,6 @@ function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
     const p2x = ax.px(eig.v2[0] * len2);
     const p2y = ax.py(eig.v2[1] * len2);
 
-    // Subtle full-span principal axis dashed lines
     g.line(
       [ax.px(-eig.v1[0] * 3.6), ax.py(-eig.v1[1] * 3.6), ax.px(eig.v1[0] * 3.6), ax.py(eig.v1[1] * 3.6)],
       P.gold,
@@ -1480,12 +1346,10 @@ function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
     ];
     g.path([c1, c12, c2], P.white, 1.8, 0.72 * eigenT);
 
-    // Major eigenvector v1 (luminous gold)
+    // Major eigenvector v1 (luminous gold) & minor eigenvector v2 (luminous green)
     g.line([ox, oy, p1x, p1y], P.gold, 4.0, 0.98 * eigenT, true, true, false, 12 + 6 * eigWordT);
-    // Minor eigenvector v2 (luminous green)
     g.line([ox, oy, p2x, p2y], P.green, 3.8, 0.98 * eigenT, true, true, false, 10 + 6 * eigWordT);
 
-    // Crisp eigenvector labels with generous clearance beyond arrow tips!
     const lblA = ease((eigenT - 0.35) / 0.65);
     if (lblA > 0.01) {
       g.tex(`\\textcolor{${P.gold}}{v_1} \\; (\\lambda_1 \\approx 3.28)`, p1x + 18, p1y - 26, 25, 'formula', {
@@ -1503,48 +1367,43 @@ function s18SymmetryAndEigenvectors(g: Stage, b: Clock) {
     }
   }
 
-  // Eigenvalue equation & PCA foreshadowing below the contour plot
+  // Smooth phaseSwap between General Ellipse label and Eigenvectors (PCA) formula + label
+  const [ellA, eigLblA] = phaseSwap(on(b, 'pca', 46, -24));
+  if (ellA > 0.01) {
+    tag(g, 'General Ellipse', 1365, 818, intro * ellA * 0.88, P.cyan);
+  }
   if (pcaW > 0.005) {
-    g.tex(`\\textcolor{${P.gold}}{\\Sigma}\\, v_i = \\lambda_i\\, v_i`, 1190, 816, 32, 'formula', {
+    g.tex(`\\textcolor{${P.gold}}{\\Sigma}\\, v_i = \\lambda_i\\, v_i`, 1220, 818, 32, 'formula', {
       color: P.white,
       a: 0.96,
       write: pcaW,
       glow: 8,
     });
-    bilingualAnchor(g, 'Eigenvectors (PCA)', '特征向量主轴', 1530, 816, pcaW * 0.92, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
-  } else {
-    bilingualAnchor(g, 'General Ellipse Contours', '一般椭圆等高线', 1365, 816, intro * 0.88 * (1 - pcaW), {
-      size: 23,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-    });
+  }
+  if (eigLblA > 0.01) {
+    tag(g, 'Principal Axes (PCA)', 1520, 818, eigLblA * 0.92, P.gold);
   }
 }
 
 // ---------------------------------------------------------------------------
-// s09 (#19): l05_19_shifting_mean_vector (1755f)
+// s09 (#19): l05_19_shifting_mean_vector (2332f)
 // Rigid Translation of 3D Gaussian Bell: Sigma=I locked, mu: (0,0) -> (0, 1.5) -> (-1.5, -1)
 // ---------------------------------------------------------------------------
 function s19ShiftingMeanVector(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
-  const lockT = on(b, 'lockI', 45); // 546..591
-  const shift1T = on(b, 'shift1', 150); // 750..900 -> settled before stableFrame 1020
-  const shift2T = on(b, 'shift2', 160); // 1110..1270 -> settled before stableFrame 1560
-  const sumT = on(b, 'summary', 48); // 1440..1488
+  const lockT = on(b, 'lockI', 45); // 618..663
+  const shift1T = on(b, 'shift1', 150); // 1074..1224 -> settled well before stableFrame 1440
+  const shift2T = on(b, 'shift2', 160); // 1554..1714 -> settled well before stableFrame 2240
+  const sumT = on(b, 'summary', 48); // 2136..2184 -> settled before stableFrame 2240
 
   // Smooth mean vector trajectory: (0, 0) -> (0, 1.5) -> (-1.5, -1.0)
   const muX = mix(0, -1.5, shift2T);
   const muY = mix(mix(0, 1.5, shift1T), -1.0, shift2T);
   const mu: readonly [number, number] = [muX, muY];
 
-  // Right Hero 3D Stage (wide domain [-3.8, 3.8] to showcase rigid translation clearly!)
+  // Right Hero 3D Stage (bounded camera angle -> 0 idle shimmer)
   const cam = makeCam3D({
-    yaw: -0.66 + (b.frame / 1755) * 0.16,
+    yaw: -0.66 + 0.08 * shift1T + 0.08 * shift2T,
     pitch: 0.46,
     dist: 13.8,
     cx: 1210,
@@ -1559,7 +1418,6 @@ function s19ShiftingMeanVector(g: Stage, b: Clock) {
     const origPts: Vec3[] = ellipsePoints([0, 0], [1, 0, 1], 1.15, 56).map(([x, y]) => [x, y, 0.015]);
     drawCurve3D(g, cam, origPts, P.gloss, {st: 1.6, a: 0.36 * movedAmt * intro, dashed: true});
 
-    // Glowing golden trajectory path on z = 0 plane: (0,0) -> (0,1.5) -> (-1.5,-1)
     const seg1Pts: Vec3[] = [];
     for (let i = 0; i <= 24; i++) {
       const f = (i / 24) * shift1T;
@@ -1577,7 +1435,7 @@ function s19ShiftingMeanVector(g: Stage, b: Clock) {
     }
   }
 
-  // Hero 3D Rigidly Translating Gaussian Bell (Sigma = I locked!)
+  // Hero 3D Rigidly Translating Gaussian Bell (Sigma = I locked)
   drawGaussianBell3D(g, cam, {
     mu,
     cov: [1, 0, 1],
@@ -1608,17 +1466,12 @@ function s19ShiftingMeanVector(g: Stage, b: Clock) {
   // Left Control Column (x = 345)
   const lx = 345;
 
-  // Locked covariance indicator
-  g.tex(`\\textcolor{${P.gold}}{\\Sigma} = I \\;\\text{(locked)}`, lx, 122, 32, 'formula', {
+  g.tex(`\\textcolor{${P.gold}}{\\Sigma} = I`, lx, 122, 36, 'formula', {
     color: P.white,
-    a: intro * mix(0.7, 0.96, lockT),
+    a: intro * mix(0.7, 0.98, lockT),
     glow: 6 * lockT,
   });
-  bilingualAnchor(g, 'Fixed Bell Shape', '形状完全锁定', lx, 168, intro * 0.84, {
-    size: 21,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Fixed Shape', lx, 168, intro * 0.84, P.gold, {size: 21});
 
   // Live dynamic column vector readout for mu
   const vecCy = 278;
@@ -1651,7 +1504,6 @@ function s19ShiftingMeanVector(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Stops & arrows on 2D mini-map
   const s0: Point = [mapAx.px(0), mapAx.py(0)];
   const s1: Point = [mapAx.px(0), mapAx.py(1.5)];
   const s2: Point = [mapAx.px(-1.5), mapAx.py(-1.0)];
@@ -1677,29 +1529,21 @@ function s19ShiftingMeanVector(g: Stage, b: Clock) {
     }
   }
 
-  bilingualAnchor(g, 'Rigid Translation', '刚性平移中心', lx, 818, intro * 0.9, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, 'Position Only · Shape Unchanged', '只改中心位置 · 不改钟形轮廓', 1210, 826, intro * mix(0.65, 0.96, sumT), {
-    size: 23,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Rigid Translation', lx, 818, intro * 0.9, P.cyan, {size: 22});
+  tag(g, 'Position Only', 1210, 826, intro * mix(0.65, 0.96, sumT), P.gold);
 }
 
 // ---------------------------------------------------------------------------
-// s10 (#20): l05_20_gaussian_ready_for_gda (1379f)
+// s10 (#20): l05_20_gaussian_ready_for_gda (2569f)
 // Twin Parameter Control Dials (mu Crosshair + Sigma Ellipse Sculptor) -> Twin 3D GDA Bells!
+// Finite cue-driven sweeps (zero idle sin/cos loops -> maxDelta = 0 on settled reading windows!)
 // ---------------------------------------------------------------------------
 function s20GaussianReadyForGda(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
-  const muT = on(b, 'muDial', 48); // 310..358
-  const sigT = on(b, 'sigmaDial', 48); // 540..588
-  const convT = on(b, 'converge', 75); // 1050..1125
-  const gdaW = on(b, 'gda', 54); // 1212..1266 -> settled before stableFrame 1310
+  const muT = on(b, 'muDial', 48); // 702..750
+  const sigT = on(b, 'sigmaDial', 48); // 1176..1224
+  const convT = on(b, 'converge', 90); // 1956..2046
+  const gdaW = on(b, 'gda', 54); // 2256..2310 -> settled long before stableFrame 2460
 
   const dialX = 415;
   const muY = 250;
@@ -1714,32 +1558,32 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
   g.line([dialX - dialR + 12, muY, dialX + dialR - 12, muY], P.axis, 1.2, 0.42 * muA);
   g.line([dialX, muY - dialR + 12, dialX, muY + dialR - 12], P.axis, 1.2, 0.42 * muA);
 
-  // Smoothly orbiting crosshair target inside the mu dial
-  const phMu = (b.frame / 60) * 1.1;
-  const tx = dialX + Math.cos(phMu) * 44 * muT;
-  const ty = muY + Math.sin(phMu * 1.3) * 34 * muT;
-  drawCrosshair(g, tx, ty, 17, P.cyan, muA, 10);
+  // Finite cue-driven 3-step crosshair showcase (702..1120 -> settles completely before stableFrame 1520!)
+  const m1 = on(b, 'muDial', 110, 10);
+  const m2 = on(b, 'muDial', 120, 140);
+  const m3 = on(b, 'muDial', 110, 290);
+  const mxOff = mix(mix(mix(0, 38, m1), -32, m2), 26, m3);
+  const myOff = mix(mix(mix(0, -28, m1), 24, m2), -20, m3);
+  drawCrosshair(g, dialX + mxOff, muY + myOff, 17, P.cyan, muA, 10);
 
   g.tex(`\\textcolor{${P.cyan}}{\\mu} \\in \\mathbb{R}^n`, dialX, muY - dialR - 36, 36, 'formula', {
     color: P.cyan,
     a: muA,
     glow: 6 * muT,
   });
-  bilingualAnchor(g, 'Position Anchor', '中心锚点', dialX, muY + dialR + 34, muA * 0.9, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Position Anchor', dialX, muY + dialR + 34, muA * 0.9, P.cyan, {size: 22});
 
   // --- Dial 2 (Lower-Left): Sigma Shape & Correlation Sculptor ---
   const sigGlow = 6 + 10 * sigT;
   const sigA = intro * mix(0.68, 1.0, sigT);
   drawRing(g, dialX, sigY, dialR, P.gold, {st: 2.6, a: 0.85 * sigA, glow: sigGlow, main: true});
 
-  // Live morphing ellipse inside the Sigma dial
-  const phSig = (b.frame / 60) * 0.95;
-  const demoRho = 0.68 * Math.sin(phSig) * sigT;
-  const demoS11 = 1.0 + 0.38 * Math.cos(phSig * 0.7) * sigT;
+  // Finite cue-driven 3-step covariance morph (1176..1470 -> settles completely before stableFrame 1520!)
+  const s1 = on(b, 'sigmaDial', 100, 10);
+  const s2 = on(b, 'sigmaDial', 100, 120);
+  const s3 = on(b, 'sigmaDial', 90, 225);
+  const demoRho = mix(mix(mix(0, 0.68, s1), -0.58, s2), 0.48, s3);
+  const demoS11 = mix(mix(mix(1.0, 1.35, s1), 0.85, s2), 1.32, s3);
   const demoCov: Cov2 = [demoS11, demoRho, 1.0];
   for (const [r, col, al] of [
     [1.45, P.gold, 0.45],
@@ -1749,7 +1593,7 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
       dialX + x * 46,
       sigY - y * 46,
     ]);
-    g.path(pts, col, 2.4, al * sigA, false, false, col === P.gold ? 8 * sigT : 0);
+    g.path(pts, col, 2.4, al * sigA, false, false, 8 * sigT);
   }
   const dEig = eigen2x2(demoCov);
   g.line(
@@ -1765,11 +1609,7 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
     a: sigA,
     glow: 6 * sigT,
   });
-  bilingualAnchor(g, 'Shape & Tilt', '塑形与相关性', dialX, sigY + dialR + 34, sigA * 0.9, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Shape & Tilt', dialX, sigY + dialR + 34, sigA * 0.9, P.gold, {size: 22});
 
   // --- Center Converging Luminous Light Streams (mu & Sigma -> GDA) ---
   const streamA = intro * mix(0.28, 0.96, convT);
@@ -1778,7 +1618,7 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
     st: 3.4,
     a: streamA,
     t: streamT,
-    arrow: convT > 0.45,
+    arrow: true,
     glow: 12 * convT,
     main: true,
   });
@@ -1786,15 +1626,16 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
     st: 3.4,
     a: streamA,
     t: streamT,
-    arrow: convT > 0.45,
+    arrow: true,
     glow: 12 * convT,
     main: true,
   });
 
-  // --- Right: Twin 3D Class-Conditional Gaussian Bells Previewing GDA! ---
-  const previewA = intro * mix(0.32, 1.0, onAt(b, 860, 140));
+  // --- Right: Twin 3D Class-Conditional Gaussian Bells Previewing GDA ---
+  const previewA = intro * mix(0.32, 1.0, onAt(b, 1280, 180));
+  const camOrbit = on(b, 'converge', 180); // 1956..2136 -> settled well before stableFrame 2460
   const cam = makeCam3D({
-    yaw: -0.62 + (b.frame / 1379) * 0.25,
+    yaw: -0.62 + 0.24 * camOrbit,
     pitch: 0.43,
     dist: 12.2,
     cx: 1390,
@@ -1821,7 +1662,6 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
   const mu0: readonly [number, number] = [-1.25, -0.65];
   const mu1: readonly [number, number] = [1.25, 0.65];
 
-  // Unified depth-sorted twin 3D bells (coral y=0 and cyan y=1 sharing Sigma!)
   drawSurfaces3D(g, cam, [
     {
       fn: (u, v) => gaussian2D(u, v, mu0, sharedCov) * 11.2,
@@ -1837,7 +1677,8 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
         a: 0.82 * previewA,
         shadeStrength: 0.5,
         yMaxScreen: 856,
-        opacityFn: (_u, _v, z, shade) => clamp(0.84 * previewA * shade * (0.08 + 0.92 * Math.pow(clamp(z / 2.2), 0.5))),
+        opacityFn: (_u, _v, z, shade) =>
+          clamp(0.84 * previewA * shade * (0.08 + 0.92 * Math.pow(clamp(z / 2.2), 0.5))),
         main: true,
       },
     },
@@ -1855,7 +1696,8 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
         a: 0.82 * previewA,
         shadeStrength: 0.5,
         yMaxScreen: 856,
-        opacityFn: (_u, _v, z, shade) => clamp(0.84 * previewA * shade * (0.08 + 0.92 * Math.pow(clamp(z / 2.2), 0.5))),
+        opacityFn: (_u, _v, z, shade) =>
+          clamp(0.84 * previewA * shade * (0.08 + 0.92 * Math.pow(clamp(z / 2.2), 0.5))),
         main: true,
       },
     },
@@ -1885,11 +1727,7 @@ function s20GaussianReadyForGda(g: Stage, b: Clock) {
       glow: 10,
     });
   }
-  bilingualAnchor(g, 'Gaussian Discriminant Analysis', '高斯判别分析', 1410, 826, intro * mix(0.55, 0.96, convT), {
-    size: 24,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
+  tag(g, 'Enter GDA', 1410, 826, intro * mix(0.55, 0.96, convT), P.green, {size: 24});
 }
 
 const scenes: Record<string, Draw> = {
