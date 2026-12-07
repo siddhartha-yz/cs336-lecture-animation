@@ -54,8 +54,7 @@ export const pretraining: Scene = (g, b) => {
 
   // Top centered mathematical specification floating cleanly on pure black
   const specEq = `68\\;\\text{Layers} = ${col(P.cyan, '4\\;\\text{Dense}')} + ${col(P.gold, '64\\;\\text{MoE}')} \\quad\\cdot\\quad h = 7{,}168,\\; f = 5{,}120`;
-  tex(g, specEq, 960, 82, 34, {a: clamp(0.45 * intro + 0.55 * pHidden), color: P.white});
-  ink(g, '384 路由专家 (Top-4) + 1 共享专家，24K 上下文起步', 960, 128, 21, intro * 0.85, P.gloss, 'center', 'gloss');
+  tex(g, specEq, 960, 92, 36, {a: clamp(0.45 * intro + 0.55 * pHidden), color: P.white});
 
   // ── Left Zone: Day-1 Unified Multimodal Corpus Streams (x: 145..520) ────
   const modalities: Array<{label: string; cue: string; color: string}> = [
@@ -70,7 +69,7 @@ export const pretraining: Scene = (g, b) => {
     {label: 'Visual Coding', cue: 'visual', color: P.magenta},
   ];
   const corpDim = dimTo(1 - pWsd * 0.52, 0.38);
-  ink(g, 'Day-1 多模态语料', 310, 186, 22, clamp(0.35 * intro + 0.65 * pCorp) * corpDim, P.white);
+  ink(g, 'Day-1 Corpus', 310, 186, 22, clamp(0.35 * intro + 0.65 * pCorp) * corpDim, P.white);
 
   for (let i = 0; i < modalities.length; i++) {
     const m = modalities[i];
@@ -79,7 +78,7 @@ export const pretraining: Scene = (g, b) => {
     const vis = clamp(0.24 * intro + 0.76 * ma) * corpDim;
     g.dot(310, y, 4.5, m.color, vis);
     ink(g, m.label, 294, y + 1, 21, vis, m.color, 'right');
-    const path = bezPts([318, y], [430, y], [455, 480], [566, 480], 24);
+    const path = bezPts([318, y], [395, y], [420, 495], [566, 495], 24);
     g.path(trace(path, clamp(0.25 * intro + 0.75 * ma)), m.color, 1.6, vis * 0.75);
     if (ma > 0.1) stream(g, f, at(b, m.cue), path, 110 + i * 7, 1, m.color, vis * 0.88, 3.8);
   }
@@ -127,7 +126,7 @@ export const pretraining: Scene = (g, b) => {
   ink(g, '4 Dense', towerX - 24, towerBot - 29, 20, towerA * pDense, P.cyan, 'right');
   braceV(g, towerX - 10, moeBaseY - 32 * 14.8, moeBaseY - 4, -1, P.gold, towerA * pMoe, 10);
   ink(g, '64 MoE', towerX - 24, moeBaseY - 235, 21, towerA * pMoe, P.gold, 'right');
-  ink(g, '全层 MSA2 稀疏注意力', towerX + towerW * 0.5, towerBot + 32, 20, towerA * pMsa * 0.95, P.lightCyan);
+  ink(g, 'All-Layer MSA2', towerX + towerW * 0.5, towerBot + 32, 20, towerA * pMsa * 0.95, P.lightCyan);
 
   // 384-Expert 24x16 Micro-Lattice right of highlighted MoE layer (x: 785..1125, y: 270..540)
   const gx0 = 795;
@@ -271,8 +270,7 @@ export const trajectories: Scene = (g, b) => {
   const pMax = on(b, 'max', 32);
 
   // Top centered concept floating cleanly on pure black
-  ink(g, 'Mid-Training Agentic Trajectory Engine', 960, 78, 33, intro, P.white);
-  ink(g, '智能体轨迹精炼  6 大垂类  5 档显式推理力度', 960, 120, 22, intro * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Agentic Trajectory Engine', 960, 92, 34, intro, P.white);
 
   // ── Upper Apparatus: 4 Purification Gates + 10-Turn Trajectory Strip (y: 168..355) ──
   const stripDim = dimTo(1 - pEnv * 0.38, 0.56);
@@ -343,13 +341,13 @@ export const trajectories: Scene = (g, b) => {
 
   // ── Middle Left: Restored 3D Perspective Executable Environment Space (x: 110..610, y: 385..685) ──
   const envA = clamp(0.18 * intro + 0.82 * pEnv);
-  const verticals: Array<{name: string; zh: string; cue: string; c1: string; c2: string; line: string; p: Vec3}> = [
-    {name: 'Coding', zh: '编程', cue: 'coding', c1: P.blue, c2: P.lightCyan, line: P.lightCyan, p: [0.76, -0.4, 0.45]},
-    {name: 'Cowork', zh: '协作', cue: 'cowork', c1: P.blue, c2: P.cyan, line: P.cyan, p: [-0.36, 0.56, 0.48]},
-    {name: 'CUA', zh: '电脑操作', cue: 'cua', c1: P.blue, c2: P.green, line: P.green, p: [0.6, 0.65, 0.88]},
-    {name: 'Design', zh: '设计', cue: 'design', c1: P.gold, c2: P.orange, line: P.gold, p: [-0.6, -0.36, 0.74]},
-    {name: 'RSI', zh: '递归自改进', cue: 'rsi', c1: P.purple, c2: P.magenta, line: P.purple, p: [0.18, 0.1, 1.0]},
-    {name: 'Cyber', zh: '网络安全', cue: 'cyber', c1: P.coral, c2: P.orange, line: P.coral, p: [0.54, -0.68, 0.84]},
+  const verticals: Array<{name: string; cue: string; c1: string; c2: string; line: string; p: Vec3}> = [
+    {name: 'Coding', cue: 'coding', c1: P.blue, c2: P.lightCyan, line: P.lightCyan, p: [0.76, -0.4, 0.45]},
+    {name: 'Cowork', cue: 'cowork', c1: P.blue, c2: P.cyan, line: P.cyan, p: [-0.36, 0.56, 0.48]},
+    {name: 'CUA', cue: 'cua', c1: P.blue, c2: P.green, line: P.green, p: [0.6, 0.65, 0.88]},
+    {name: 'Design', cue: 'design', c1: P.gold, c2: P.orange, line: P.gold, p: [-0.6, -0.36, 0.74]},
+    {name: 'RSI', cue: 'rsi', c1: P.purple, c2: P.magenta, line: P.purple, p: [0.18, 0.1, 1.0]},
+    {name: 'Cyber', cue: 'cyber', c1: P.coral, c2: P.orange, line: P.coral, p: [0.54, -0.68, 0.84]},
   ];
 
   const yaw = mix(-0.7, -0.38, lin(f, at(b, 'env'), Math.max(1, b.row.frames - at(b, 'env'))));
@@ -428,10 +426,9 @@ export const trajectories: Scene = (g, b) => {
       fillAlpha: 0.86,
     });
     const textInk = v.name === 'RSI' || v.name === 'Cyber' ? P.white : P.bg;
-    ink(g, v.name, x + vw * 0.5, y + 32, 25, aTile, textInk, 'center', 'anchor', 700);
-    ink(g, v.zh, x + vw * 0.5, y + 64, 20, aTile, textInk, 'center', 'gloss', 700);
+    ink(g, v.name, x + vw * 0.5, y + vh * 0.5 + 2, 28, aTile, textInk, 'center', 'anchor', 700);
   }
-  ink(g, '数百回合专家长程规划轨迹', vx0 + (3 * vw + 2 * vGapX) * 0.5, 648, 21, pExp * 0.94, P.white);
+  ink(g, '100+ Turn Trajectories', vx0 + (3 * vw + 2 * vGapX) * 0.5, 648, 21, pExp * 0.94, P.white);
 
   // ── Bottom Strip: External Harnesses + 5 Explicit Reasoning Efforts (y: 705..825) ──
   const hY = 768;
@@ -517,8 +514,7 @@ export const contextExtension: Scene = (g, b) => {
 
   // Top centered identity floating cleanly on pure black (NO Stage N banned copy!)
   const topEq = `\\text{YaRN}(L)\\;\\text{relative to}\\;${col(P.gold, '24\\text{K Base}')}\\;(\\text{no compounding}) \\quad\\cdot\\quad \\text{Optimizer Reset}`;
-  tex(g, topEq, 960, 84, 33, {a: clamp(0.4 * intro + 0.6 * pYarn), color: P.white});
-  ink(g, '始终相对 24K 预训练基线缩放，每阶段重置优化器状态', 960, 128, 21, clamp(0.35 * intro + 0.65 * pBase) * 0.88, P.gloss, 'center', 'gloss');
+  tex(g, topEq, 960, 92, 34, {a: clamp(0.4 * intro + 0.6 * pYarn), color: P.white});
 
   // ── Upper Apparatus: Context Length Staircase (x: 180..1745, y: 195..530) ──
   const xAxis = 185;
@@ -537,7 +533,7 @@ export const contextExtension: Scene = (g, b) => {
     fillAlpha: 0.86,
   });
   ink(g, '24K Base', 312, yFloor - baseH * 0.5 + 2, 24, baseA, P.white, 'center', 'number', 700);
-  ink(g, '预训练基线', 312, yFloor + 26, 20, baseA * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Pre-Training', 312, yFloor + 26, 20, baseA * 0.85, P.gloss, 'center', 'gloss');
 
   // Phase I: 24K -> 192K (x: 475..855, luminous lightCyan -> blue gradient)
   const s1H = 166 * clamp(0.18 * intro + 0.82 * p192);
@@ -562,7 +558,7 @@ export const contextExtension: Scene = (g, b) => {
     fillAlpha: 0.88,
   });
   ink(g, '1M Context', 1102, yFloor - s2H + 46, 34, s2A * p1m, P.bg, 'center', 'number', 700);
-  ink(g, '1M 长度桶', 1102, yFloor - s2H + 92, 21, s2A * pBuck, P.bg, 'center', 'anchor', 700);
+  ink(g, '1M Buckets', 1102, yFloor - s2H + 92, 21, s2A * pBuck, P.bg, 'center', 'anchor', 700);
   ink(g, 'FP4 / FP8 QAT', 1102, yFloor - s2H + 134, 22, s2A * pQat, P.bg, 'center', 'anchor', 700);
   ink(g, '5-Layer DSpark', 1102, yFloor - s2H + 170, 22, s2A * pDraft, P.bg, 'center', 'anchor', 700);
 
@@ -575,10 +571,9 @@ export const contextExtension: Scene = (g, b) => {
     st: 1.25,
     fillAlpha: 0.9,
   });
-  ink(g, '1M ChatML SFT', 1542, yFloor - s3H + 46, 30, s3A * pSft, P.bg, 'center', 'anchor', 700);
-  ink(g, '轨迹主导微调', 1542, yFloor - s3H + 92, 21, s3A * pSft, P.bg, 'center', 'gloss', 700);
-  ink(g, 'Cold-Start Policy', 1542, yFloor - s3H + 140, 23, s3A * pCold, P.bg, 'center', 'anchor', 700);
-  ink(g, '后训练冷启动策略就位', 1542, yFloor - s3H + 174, 20, s3A * pCold, P.bg, 'center', 'gloss', 700);
+  ink(g, '1M ChatML SFT', 1542, yFloor - s3H + 62, 30, s3A * pSft, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Trajectory SFT', 1542, yFloor - s3H + 124, 22, s3A * pSft, P.bg, 'center', 'gloss', 700);
+  ink(g, 'Cold-Start Policy', 1542, yFloor - s3H + 184, 24, s3A * pCold, P.bg, 'center', 'anchor', 700);
 
   // Non-Compounding YaRN Arcs BOTH anchored at 24K Base (312, 441)!
   const arc1 = bezPts([312, yFloor - baseH - 6], [360, 290], [520, 285], [625, yFloor - 166 - 10], 30);

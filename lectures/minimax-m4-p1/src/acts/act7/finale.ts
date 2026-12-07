@@ -42,11 +42,6 @@ export const synthesis: Scene = (g, b) => {
   const pActive = on(b, 'active', 30);
   const pCtx = on(b, 'context', 30);
 
-  // Subtle serene synthesis breath as MiniMax-M4 locks into place
-  if (pReady > 0.005) {
-    g.camera(mix(1, 1.012, pReady), 0, 0, [960, 480]);
-  }
-
   // Gentle 3B1B tier spotlight progression -> full luminous harmony on pReady
   const tier1Focus = dimTo(clamp(1 - pKv * 0.45 + pReady * 0.45), 0.55);
   const tier2Focus = dimTo(clamp(0.4 + pKv * 0.6 - pMuon * 0.45 + pReady * 0.45), 0.55);
@@ -57,11 +52,10 @@ export const synthesis: Scene = (g, b) => {
     g,
     `${col(P.coral, '\\text{Silicon Constraints}')} \\;\\longrightarrow\\; ${col(P.cyan, '\\text{Math \\& Systems}')} \\;\\longrightarrow\\; ${col(P.gold, '\\text{MiniMax-M4 Base}')}`,
     960,
-    82,
-    33,
+    92,
+    35,
     {a: clamp(0.45 * intro + 0.55 * pChain), color: P.white},
   );
-  ink(g, '第 1 至第 5 章全栈因果长链', 960, 128, 21, intro * 0.85, P.gloss, 'center', 'gloss');
 
   // Column X anchors (4 open floating tiers, zero enclosing cards)
   const c1x = 145;
@@ -81,9 +75,9 @@ export const synthesis: Scene = (g, b) => {
 
   // Column 1: 3 Silicon Constraints (luminous coral -> orange gradient)
   const col1 = [
-    {y: 255, title: '0.50× HBM', sub: '显存带宽约束', a: clamp(0.32 * intro + 0.68 * pHbm) * tier1Focus},
-    {y: 445, title: '0.13× FP4', sub: '峰值算力约束', a: clamp(0.32 * intro + 0.68 * pFp4) * tier1Focus},
-    {y: 635, title: 'Power Wall', sub: '芯片功耗墙', a: clamp(0.32 * intro + 0.68 * pSil) * tier1Focus},
+    {y: 255, title: '0.50× HBM', sub: 'Memory Wall', a: clamp(0.32 * intro + 0.68 * pHbm) * tier1Focus},
+    {y: 445, title: '0.13× FP4', sub: 'Compute Cap', a: clamp(0.32 * intro + 0.68 * pFp4) * tier1Focus},
+    {y: 635, title: 'Power Wall', sub: 'Thermal Limit', a: clamp(0.32 * intro + 0.68 * pSil) * tier1Focus},
   ];
   for (const n of col1) {
     lume(g, [c1x, n.y, c1w, 92], P.coral, P.orange, n.a, {dir: 'x', line: P.coral, st: 1.2, fillAlpha: 0.86});
@@ -93,9 +87,9 @@ export const synthesis: Scene = (g, b) => {
 
   // Column 2: 3 Attention & Kernel Foundations (luminous blue -> cyan / lightCyan gradients)
   const col2 = [
-    {y: 245, title: 'Shared-KV (192-D)', sub: '去旋转共享键值', c1: P.blue, c2: P.lightCyan, ln: P.lightCyan, a: clamp(0.2 * intro + 0.8 * pKv) * tier2Focus},
-    {y: 445, title: '16-Token = 4 KiB', sub: '精确对齐 SSD 物理页', c1: P.blue, c2: P.cyan, ln: P.cyan, a: clamp(0.2 * intro + 0.8 * pBlock) * tier2Focus},
-    {y: 645, title: '8× Q-Outer / 8.00×', sub: '反向与解码核加速', c1: P.cyan, c2: P.lightCyan, ln: P.white, a: clamp(0.2 * intro + 0.8 * pBack) * tier2Focus},
+    {y: 245, title: 'Shared-KV (192-D)', sub: 'De-Rotated KV', c1: P.blue, c2: P.lightCyan, ln: P.lightCyan, a: clamp(0.2 * intro + 0.8 * pKv) * tier2Focus},
+    {y: 445, title: '16-Token = 4 KiB', sub: 'SSD Page Aligned', c1: P.blue, c2: P.cyan, ln: P.cyan, a: clamp(0.2 * intro + 0.8 * pBlock) * tier2Focus},
+    {y: 645, title: '8× Q-Outer / 8.00×', sub: 'Bwd & Decode', c1: P.cyan, c2: P.lightCyan, ln: P.white, a: clamp(0.2 * intro + 0.8 * pBack) * tier2Focus},
   ];
   for (const n of col2) {
     lume(g, [c2x, n.y, c2w, 94], n.c1, n.c2, n.a, {dir: 'x', line: n.ln, st: 1.2, fillAlpha: 0.88});
@@ -105,10 +99,10 @@ export const synthesis: Scene = (g, b) => {
 
   // Column 3: 4 Training & Serving Systems (rich adjacent-hue gradients)
   const col3 = [
-    {y: 225, title: '10-Step Muon + Block EC', sub: '优化与块级视觉路由', c1: P.purple, c2: P.magenta, ln: P.purple, dark: false, a: clamp(0.18 * intro + 0.82 * pMuon) * tier3Focus},
-    {y: 372, title: 'MagiSparse + MGraph', sub: 'KL 预取与稀疏诊断', c1: P.blue, c2: P.lightCyan, ln: P.lightCyan, dark: true, a: clamp(0.18 * intro + 0.82 * pSparse) * tier3Focus},
-    {y: 519, title: 'MFlashKV + EP16 AFD', sub: '零轮询存储与解耦服务', c1: P.cyan, c2: P.green, ln: P.green, dark: true, a: clamp(0.18 * intro + 0.82 * pFlash) * tier3Focus},
-    {y: 666, title: 'Power-Aware + 136 Kernels', sub: '功耗调优与持久巨核链', c1: P.gold, c2: P.orange, ln: P.gold, dark: true, a: clamp(0.18 * intro + 0.82 * pPower) * tier3Focus},
+    {y: 225, title: '10-Step Muon + Block EC', sub: 'Vision Routing', c1: P.purple, c2: P.magenta, ln: P.purple, dark: false, a: clamp(0.18 * intro + 0.82 * pMuon) * tier3Focus},
+    {y: 372, title: 'MagiSparse + MGraph', sub: 'KL Prefetch', c1: P.blue, c2: P.lightCyan, ln: P.lightCyan, dark: true, a: clamp(0.18 * intro + 0.82 * pSparse) * tier3Focus},
+    {y: 519, title: 'MFlashKV + EP16 AFD', sub: 'Zero-Poll Serving', c1: P.cyan, c2: P.green, ln: P.green, dark: true, a: clamp(0.18 * intro + 0.82 * pFlash) * tier3Focus},
+    {y: 666, title: 'Power-Aware + 136 Kernels', sub: 'Persistent Chain', c1: P.gold, c2: P.orange, ln: P.gold, dark: true, a: clamp(0.18 * intro + 0.82 * pPower) * tier3Focus},
   ];
   for (const n of col3) {
     lume(g, [c3x, n.y, c3w, 90], n.c1, n.c2, n.a, {dir: 'x', line: n.ln, st: 1.2, fillAlpha: 0.88});
@@ -181,7 +175,7 @@ export const synthesis: Scene = (g, b) => {
   ink(g, '2.74T Total', bx + bw * 0.5, by + 126, 26, rA * clamp(0.35 + 0.65 * pTotal), P.white, 'center', 'number', 700);
   ink(g, '66B Active', bx + bw * 0.5, by + 174, 26, rA * clamp(0.35 + 0.65 * pActive), P.cyan, 'center', 'number', 700);
   ink(g, '1M Context', bx + bw * 0.5, by + 222, 26, rA * clamp(0.35 + 0.65 * pCtx), P.green, 'center', 'number', 700);
-  ink(g, '冷启动基座就位', bx + bw * 0.5, by + 272, 21, rA * pReady, P.gloss, 'center', 'gloss');
+  ink(g, 'Cold-Start Ready', bx + bw * 0.5, by + 272, 21, rA * pReady, P.gloss, 'center', 'gloss');
 };
 
 // ── s12: Bridge to Part 2 — Non-Saturating Post-Training RL Scaling ───────
@@ -204,14 +198,8 @@ export const bridge: Scene = (g, b) => {
   const pEda = on(b, 'eda', 32);
   const pBye = on(b, 'bye', 48);
 
-  // Subtle serene closing camera breath (all marks <= 820 -> 450 + 370 * 1.016 = 826 << 890)
-  if (pBye > 0.005) {
-    g.camera(mix(1, 1.016, pBye), 0, 0, [960, 450]);
-  }
-
   // Top centered closing horizon title floating cleanly on pure black
-  ink(g, 'Part 2 — Post-Training RL Scaling', 960, 80, 36, clamp(0.35 * intro + 0.65 * pPart), P.gold, 'center', 'anchor', 700);
-  ink(g, '后训练强化学习扩展', 960, 124, 22, clamp(0.25 * intro + 0.75 * pRl) * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, 'Part 2 — Post-Training RL Scaling', 960, 92, 36, clamp(0.35 * intro + 0.65 * pPart), P.gold, 'center', 'anchor', 700);
 
   // ── Left Anchor: Cold-Start Checkpoint at the Starting Line (x: 135..365) ──
   const startX = 415;
@@ -219,10 +207,9 @@ export const bridge: Scene = (g, b) => {
   const topY = 205;
 
   surround(g, [145, 515, 228, 178], P.gold, intro, 1.8, false, true);
-  ink(g, 'MiniMax-M4', 259, 558, 25, intro, P.gold, 'center', 'anchor', 700);
-  ink(g, '2.74T / 66B / 1M', 259, 598, 21, intro * 0.92, P.white, 'center', 'number');
-  ink(g, 'SFT Cold-Start', 259, 634, 20, intro * 0.88, P.cyan);
-  ink(g, '起跑线就位', 259, 666, 20, intro * clamp(0.4 + 0.6 * pStart) * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'MiniMax-M4', 259, 562, 26, intro, P.gold, 'center', 'anchor', 700);
+  ink(g, '2.74T / 66B / 1M', 259, 608, 21, intro * 0.92, P.white, 'center', 'number');
+  ink(g, 'SFT Cold-Start', 259, 650, 21, intro * clamp(0.7 + 0.3 * pStart), P.cyan);
 
   // Crisp vertical white starting line + quiet horizontal gridlines
   g.line([startX, topY, startX, baseY], P.white, 1.6, intro * 0.82, false, true);
@@ -255,7 +242,7 @@ export const bridge: Scene = (g, b) => {
     g.poly(polyPts, {fill: P.gold, fill2: P.bg, a: pBud, fillAlpha: 0.17, main: false});
     surround(g, [1156, 622, 278, 82], P.gold, pBud * 0.85, 1.5);
     ink(g, '21% RL Compute', 1295, 648, 28, pBud, P.gold, 'center', 'number', 700);
-    ink(g, '非饱和强化学习算力攀升', 1295, 684, 20, pBud * 0.9, P.white, 'center', 'gloss');
+    ink(g, 'Non-Saturating', 1295, 684, 20, pBud * 0.9, P.white, 'center', 'gloss');
   }
 
   if (shownCurve.length >= 2) {
@@ -280,7 +267,7 @@ export const bridge: Scene = (g, b) => {
     {
       u: 0.18,
       title: 'MSynth',
-      sub: 'Harbor + Mill 可验证任务',
+      sub: 'Harbor + Mill',
       color: P.cyan,
       cue: pSynth,
       above: true,
@@ -288,8 +275,8 @@ export const bridge: Scene = (g, b) => {
     },
     {
       u: 0.44,
-      title: '28 Domain Specialists',
-      sub: 'CISPO 联合长度回合惩罚',
+      title: '28 Specialists',
+      sub: 'CISPO RL',
       color: P.green,
       cue: clamp(pExp * 0.55 + pCispo * 0.45),
       above: false,
@@ -297,7 +284,7 @@ export const bridge: Scene = (g, b) => {
     },
     {
       u: 0.69,
-      title: 'MOPD (28 师合一)',
+      title: 'MOPD (28 → 1)',
       sub: '',
       texSub: '\\text{Muon } \\beta = 0.80',
       color: P.purple,
@@ -357,10 +344,10 @@ export const bridge: Scene = (g, b) => {
     g.path(arc(tip[0], tip[1], mix(14, 24, pBye), 0, Math.PI * 2, 36), P.gold, 1.4, pFin * 0.45);
     g.path(arc(tip[0], tip[1], mix(24, 38, pBye), 0, Math.PI * 2, 36), P.gold, 1.0, pEda * 0.25);
   }
-  const rays: Array<{dy: number; label: string; zh: string; color: string; a: number}> = [
-    {dy: -68, label: 'Finance', zh: '金融', color: P.cyan, a: pFin},
-    {dy: 0, label: 'Cryptanalysis', zh: '密码分析', color: P.purple, a: pCry},
-    {dy: 68, label: '7 nm EDA', zh: '7 纳米芯片', color: P.gold, a: pEda},
+  const rays: Array<{dy: number; label: string; color: string; a: number}> = [
+    {dy: -68, label: 'Finance', color: P.cyan, a: pFin},
+    {dy: 0, label: 'Cryptanalysis', color: P.purple, a: pCry},
+    {dy: 68, label: '7 nm EDA', color: P.gold, a: pEda},
   ];
   for (const r of rays) {
     if (r.a <= 0.01) continue;
@@ -369,13 +356,11 @@ export const bridge: Scene = (g, b) => {
     const rPts = bezPts([tip[0] + 10, tip[1]], [tip[0] + 48, tip[1]], [ex - 42, ey], [ex, ey], 20);
     g.path(trace(rPts, r.a), r.color, 2.2, r.a, true);
     g.dot(ex, ey, 4.5, r.color, r.a);
-    ink(g, r.label, ex + 14, ey - 10, 21, r.a, r.color, 'left', 'anchor', 700);
-    ink(g, r.zh, ex + 14, ey + 16, 18, r.a * 0.88, P.gloss, 'left', 'source');
+    ink(g, r.label, ex + 14, ey + 2, 22, r.a, r.color, 'left', 'anchor', 700);
   }
 
-  // Serene closing sign-off floating cleanly on pure black (stacked bilingual poetry)
+  // Serene closing sign-off floating cleanly on pure black
   if (pBye > 0.01) {
-    ink(g, 'See you in Part 2', 960, 786, 27, pBye * 0.96, P.white, 'center', 'anchor', 700);
-    ink(g, '下集不见不散', 960, 820, 21, pBye * 0.84, P.gold, 'center', 'gloss');
+    ink(g, 'See you in Part 2', 960, 804, 28, pBye * 0.96, P.gold, 'center', 'anchor', 700);
   }
 };

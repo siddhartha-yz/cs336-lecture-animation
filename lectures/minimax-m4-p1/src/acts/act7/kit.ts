@@ -27,8 +27,7 @@ export const dimTo = (active: number, low = 0.24) => mix(low, 1, clamp(active));
 /** Periodic phase in [0, 1). */
 export const cycle = (frame: number, period: number, offset = 0) => (((frame / period + offset) % 1) + 1) % 1;
 
-const HAN = /\p{Script=Han}/u;
-/** Crisp bilingual serif/math ink floating directly on pure black. */
+/** Crisp English serif/math ink floating directly on pure black. */
 export function ink(
   g: Stage,
   s: string,
@@ -48,7 +47,7 @@ export function ink(
     align,
     font: 'math',
     weight,
-    rise: HAN.test(s) ? clamp(4 * a) : 1,
+    rise: 1,
   });
 }
 
