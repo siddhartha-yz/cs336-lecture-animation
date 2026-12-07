@@ -20,53 +20,60 @@
       "apparatus": "flow",
       "frames": 2964,
       "stableFrames": [
-        1764,
-        2646
+        1850,
+        2900
       ],
       "cues": {
-        "emails": 462,
-        "outer": 1128,
-        "focus": 1362,
-        "prior": 2016,
-        "log": 2196,
-        "closed": 2832,
+        "emails": 432,
+        "eq": 678,
+        "outer": 1134,
+        "prior": 1302,
+        "focus": 1494,
+        "log": 2016,
+        "closed": 2802,
         "speechEnd": 2964
       },
       "beats": [
         {
           "cue": "emails",
-          "word": "length",
-          "wordFrame": 462,
+          "word": "variable",
+          "wordFrame": 432,
+          "kind": "appear"
+        },
+        {
+          "cue": "eq",
+          "word": "joint",
+          "wordFrame": 678,
           "kind": "appear"
         },
         {
           "cue": "outer",
-          "word": "the",
-          "wordFrame": 1128,
-          "kind": "highlight"
-        },
-        {
-          "cue": "focus",
-          "word": "superscript",
-          "wordFrame": 1362,
+          "word": "outer",
+          "wordFrame": 1134,
           "kind": "highlight"
         },
         {
           "cue": "prior",
-          "word": "Taking",
-          "wordFrame": 2016,
+          "word": "p",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "inner",
+          "wordFrame": 1494,
           "kind": "highlight"
         },
         {
           "cue": "log",
-          "word": "clean",
-          "wordFrame": 2196,
+          "word": "Taking",
+          "wordFrame": 2016,
           "kind": "transform"
         },
         {
           "cue": "closed",
-          "word": "closed-form",
-          "wordFrame": 2832,
+          "word": "exact",
+          "wordFrame": 2802,
           "kind": "highlight"
         }
       ],
@@ -79,16 +86,17 @@
       "apparatus": "bars",
       "frames": 2814,
       "stableFrames": [
-        1445,
-        2620
+        1620,
+        2765
       ],
       "cues": {
         "param": 270,
-        "denom": 762,
-        "focus": 1206,
+        "denom": 744,
+        "focus": 1458,
         "example": 1860,
-        "ratio": 2148,
-        "ind": 2298,
+        "ratio": 2100,
+        "ind": 2418,
+        "ind2": 2622,
         "speechEnd": 2814
       },
       "beats": [
@@ -100,14 +108,14 @@
         },
         {
           "cue": "denom",
-          "word": "indicator",
-          "wordFrame": 762,
+          "word": "summing",
+          "wordFrame": 744,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "every",
-          "wordFrame": 1206,
+          "word": "count",
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
@@ -118,14 +126,20 @@
         },
         {
           "cue": "ratio",
-          "word": "200",
-          "wordFrame": 2148,
+          "word": "ratio",
+          "wordFrame": 2100,
           "kind": "reveal"
         },
         {
           "cue": "ind",
-          "word": "Recalling",
-          "wordFrame": 2298,
+          "word": "indicator",
+          "wordFrame": 2418,
+          "kind": "appear"
+        },
+        {
+          "cue": "ind2",
+          "word": "while",
+          "wordFrame": 2622,
           "kind": "appear"
         }
       ],
@@ -138,29 +152,29 @@
       "apparatus": "bars",
       "frames": 2749,
       "stableFrames": [
-        1305,
-        2610
+        1700,
+        2660
       ],
       "cues": {
-        "bern": 624,
-        "cap": 1140,
+        "bern": 498,
+        "cap": 1044,
         "focus": 1230,
-        "multi": 1440,
+        "multi": 1356,
         "test": 2022,
-        "win": 2502,
+        "win": 2526,
         "speechEnd": 2749
       },
       "beats": [
         {
           "cue": "bern",
-          "word": "denominator",
-          "wordFrame": 624,
+          "word": "Bernoulli",
+          "wordFrame": 498,
           "kind": "appear"
         },
         {
           "cue": "cap",
-          "word": "identically",
-          "wordFrame": 1140,
+          "word": "one",
+          "wordFrame": 1044,
           "kind": "highlight"
         },
         {
@@ -171,8 +185,8 @@
         },
         {
           "cue": "multi",
-          "word": "is",
-          "wordFrame": 1440,
+          "word": "token",
+          "wordFrame": 1356,
           "kind": "appear"
         },
         {
@@ -183,8 +197,8 @@
         },
         {
           "cue": "win",
-          "word": "times",
-          "wordFrame": 2502,
+          "word": "amplifying",
+          "wordFrame": 2526,
           "kind": "highlight"
         }
       ],
@@ -197,60 +211,60 @@
       "apparatus": "flow",
       "frames": 2538,
       "stableFrames": [
-        1252,
-        2358
+        1120,
+        2490
       ],
       "cues": {
-        "oov": 408,
-        "split": 750,
-        "drop": 1044,
-        "focus": 1164,
-        "top10k": 1428,
-        "unk": 1818,
-        "smooth": 2160,
+        "oov": 330,
+        "split": 666,
+        "drop": 852,
+        "focus": 1182,
+        "top10k": 1452,
+        "unk": 1842,
+        "smooth": 2268,
         "speechEnd": 2538
       },
       "beats": [
         {
           "cue": "oov",
-          "word": "dictionary",
-          "wordFrame": 408,
+          "word": "word",
+          "wordFrame": 330,
           "kind": "appear"
         },
         {
           "cue": "split",
-          "word": "The",
-          "wordFrame": 750,
+          "word": "two",
+          "wordFrame": 666,
           "kind": "appear"
         },
         {
           "cue": "drop",
-          "word": "it",
-          "wordFrame": 1044,
+          "word": "throw",
+          "wordFrame": 852,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "The",
-          "wordFrame": 1164,
+          "word": "second",
+          "wordFrame": 1182,
           "kind": "highlight"
         },
         {
           "cue": "top10k",
-          "word": "dictionary",
-          "wordFrame": 1428,
+          "word": "top",
+          "wordFrame": 1452,
           "kind": "appear"
         },
         {
           "cue": "unk",
-          "word": "a",
-          "wordFrame": 1818,
+          "word": "token",
+          "wordFrame": 1842,
           "kind": "reveal"
         },
         {
           "cue": "smooth",
-          "word": "how",
-          "wordFrame": 2160,
+          "word": "spam",
+          "wordFrame": 2268,
           "kind": "highlight"
         }
       ],
@@ -263,41 +277,42 @@
       "apparatus": "formula",
       "frames": 2401,
       "stableFrames": [
-        1255,
-        2335
+        1580,
+        2340
       ],
       "cues": {
-        "eq": 612,
-        "plus1": 786,
-        "focus": 1104,
-        "vocab": 1488,
+        "eq": 558,
+        "plus1": 918,
+        "focus": 1182,
+        "vocab": 1428,
         "indexk": 1632,
+        "sum": 2094,
         "blank": 2220,
         "speechEnd": 2401
       },
       "beats": [
         {
           "cue": "eq",
-          "word": "phi",
-          "wordFrame": 612,
+          "word": "Laplace",
+          "wordFrame": 558,
           "kind": "appear"
         },
         {
           "cue": "plus1",
-          "word": "1",
-          "wordFrame": 786,
+          "word": "add",
+          "wordFrame": 918,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "product",
-          "wordFrame": 1104,
+          "word": "pause",
+          "wordFrame": 1182,
           "kind": "highlight"
         },
         {
           "cue": "vocab",
-          "word": "V",
-          "wordFrame": 1488,
+          "word": "vocabulary",
+          "wordFrame": 1428,
           "kind": "reveal"
         },
         {
@@ -305,6 +320,12 @@
           "word": "k",
           "wordFrame": 1632,
           "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "vocabulary",
+          "wordFrame": 2094,
+          "kind": "reveal"
         },
         {
           "cue": "blank",
@@ -323,17 +344,17 @@
       "apparatus": "bars",
       "frames": 2507,
       "stableFrames": [
-        1224,
-        2388
+        1420,
+        2430
       ],
       "cues": {
         "ans": 90,
-        "traps": 300,
-        "clash": 828,
-        "focus": 1134,
-        "sample": 1638,
+        "traps": 264,
+        "clash": 432,
+        "focus": 1116,
+        "sample": 1620,
         "sumup": 1800,
-        "norm": 2211,
+        "norm": 2118,
         "speechEnd": 2507
       },
       "beats": [
@@ -345,26 +366,26 @@
         },
         {
           "cue": "traps",
-          "word": "2",
-          "wordFrame": 300,
+          "word": "neither",
+          "wordFrame": 264,
           "kind": "highlight"
         },
         {
           "cue": "clash",
-          "word": "Ng",
-          "wordFrame": 828,
+          "word": "index",
+          "wordFrame": 432,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "from",
-          "wordFrame": 1134,
+          "word": "index",
+          "wordFrame": 1116,
           "kind": "highlight"
         },
         {
           "cue": "sample",
-          "word": "1",
-          "wordFrame": 1638,
+          "word": "add",
+          "wordFrame": 1620,
           "kind": "appear"
         },
         {
@@ -375,8 +396,8 @@
         },
         {
           "cue": "norm",
-          "word": "000",
-          "wordFrame": 2211,
+          "word": "size",
+          "wordFrame": 2118,
           "kind": "reveal"
         }
       ],
@@ -389,53 +410,53 @@
       "apparatus": "flow",
       "frames": 2747,
       "stableFrames": [
-        1446,
-        2564
+        1540,
+        2650
       ],
       "cues": {
-        "compare": 396,
-        "fast": 816,
-        "focus": 1224,
-        "loop": 1602,
-        "cases": 2070,
-        "cost": 2436,
+        "compare": 456,
+        "fast": 864,
+        "focus": 1356,
+        "loop": 1686,
+        "cases": 2052,
+        "cost": 2412,
         "speechEnd": 2747
       },
       "beats": [
         {
           "cue": "compare",
-          "word": "On",
-          "wordFrame": 396,
+          "word": "accuracy",
+          "wordFrame": 456,
           "kind": "appear"
         },
         {
           "cue": "fast",
-          "word": "Yet",
-          "wordFrame": 816,
+          "word": "non-iterative",
+          "wordFrame": 864,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "in",
-          "wordFrame": 1224,
+          "word": "10",
+          "wordFrame": 1356,
           "kind": "highlight"
         },
         {
           "cue": "loop",
-          "word": "works",
-          "wordFrame": 1602,
+          "word": "quick",
+          "wordFrame": 1686,
           "kind": "reveal"
         },
         {
           "cue": "cases",
-          "word": "spoof",
-          "wordFrame": 2070,
+          "word": "M-0-R-T-G-A-G-E",
+          "wordFrame": 2052,
           "kind": "appear"
         },
         {
           "cue": "cost",
-          "word": "to",
-          "wordFrame": 2436,
+          "word": "three",
+          "wordFrame": 2412,
           "kind": "highlight"
         }
       ],
@@ -448,14 +469,14 @@
       "apparatus": "plane",
       "frames": 2616,
       "stableFrames": [
-        1355,
-        2494
+        1550,
+        2520
       ],
       "cues": {
         "pairs": 618,
         "embed": 1128,
-        "focus": 1176,
-        "pivot": 1626,
+        "focus": 1362,
+        "pivot": 1794,
         "rings": 1992,
         "fail": 2346,
         "speechEnd": 2616
@@ -475,14 +496,14 @@
         },
         {
           "cue": "focus",
-          "word": "in",
-          "wordFrame": 1176,
+          "word": "semantic",
+          "wordFrame": 1362,
           "kind": "highlight"
         },
         {
           "cue": "pivot",
-          "word": "classification",
-          "wordFrame": 1626,
+          "word": "topic",
+          "wordFrame": 1794,
           "kind": "appear"
         },
         {
@@ -507,54 +528,54 @@
       "apparatus": "3d",
       "frames": 2570,
       "stableFrames": [
-        1517,
-        2437
+        1640,
+        2490
       ],
       "cues": {
-        "phi": 432,
-        "poly": 660,
-        "lift": 1026,
-        "focus": 1182,
-        "slice": 1266,
-        "pain": 1812,
+        "phi": 486,
+        "poly": 834,
+        "lift": 1182,
+        "focus": 1344,
+        "slice": 1422,
+        "pain": 1740,
         "inf": 2322,
         "speechEnd": 2570
       },
       "beats": [
         {
           "cue": "phi",
-          "word": "x",
-          "wordFrame": 432,
+          "word": "lift",
+          "wordFrame": 486,
           "kind": "appear"
         },
         {
           "cue": "poly",
-          "word": "x",
-          "wordFrame": 660,
+          "word": "squared",
+          "wordFrame": 834,
           "kind": "highlight"
         },
         {
           "cue": "lift",
-          "word": "cubic",
-          "wordFrame": 1026,
+          "word": "five-dimensional",
+          "wordFrame": 1182,
           "kind": "transform"
         },
         {
           "cue": "focus",
-          "word": "that",
-          "wordFrame": 1182,
+          "word": "ellipse",
+          "wordFrame": 1344,
           "kind": "highlight"
         },
         {
           "cue": "slice",
-          "word": "space",
-          "wordFrame": 1266,
+          "word": "flat",
+          "wordFrame": 1422,
           "kind": "reveal"
         },
         {
           "cue": "pain",
-          "word": "design",
-          "wordFrame": 1812,
+          "word": "manual",
+          "wordFrame": 1740,
           "kind": "appear"
         },
         {
@@ -573,16 +594,16 @@
       "apparatus": "flow",
       "frames": 2614,
       "stableFrames": [
-        1494,
-        2593
+        1580,
+        2585
       ],
       "cues": {
         "svm": 120,
-        "toolbox": 672,
+        "toolbox": 606,
         "focus": 1164,
-        "step1": 1716,
-        "step2": 2280,
-        "step3": 2472,
+        "step1": 1866,
+        "step2": 2236,
+        "step3": 2508,
         "speechEnd": 2614
       },
       "beats": [
@@ -594,8 +615,8 @@
         },
         {
           "cue": "toolbox",
-          "word": "own",
-          "wordFrame": 672,
+          "word": "toolbox",
+          "wordFrame": 606,
           "kind": "appear"
         },
         {
@@ -606,20 +627,20 @@
         },
         {
           "cue": "step1",
-          "word": "assuming",
-          "wordFrame": 1716,
+          "word": "optimal",
+          "wordFrame": 1866,
           "kind": "reveal"
         },
         {
           "cue": "step2",
-          "word": "100",
-          "wordFrame": 2280,
+          "word": "kernels",
+          "wordFrame": 2236,
           "kind": "reveal"
         },
         {
           "cue": "step3",
-          "word": "and",
-          "wordFrame": 2472,
+          "word": "handle",
+          "wordFrame": 2508,
           "kind": "reveal"
         }
       ],

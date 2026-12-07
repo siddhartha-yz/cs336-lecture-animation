@@ -202,3 +202,50 @@ export function circle3D(radius: number, z: number, segs = 56, rxScale = 1, rySc
   }
   return out;
 }
+
+/** Minimal geometric convergence dial for l06_20 turnkey SVM indicator (0 idle jitter). */
+export function drawTurnkeyDial(
+  g: Stage,
+  cx: number,
+  cy: number,
+  r: number,
+  t: number,
+  {a = 1, main = true}: {a?: number; main?: boolean} = {},
+): void {
+  const u = ease(t);
+  if (a <= 0 || u <= 0.01) return;
+  const startAng = Math.PI * 0.85;
+  const endAng = Math.PI * 2.15;
+  const segs = 32;
+  const track: Point[] = [];
+  for (let i = 0; i <= segs; i++) {
+    const th = mix(startAng, endAng, i / segs);
+    track.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]);
+  }
+  g.path(track, P.axis, 2.2, a * 0.65, main, false);
+
+  const activeEnd = mix(startAng, endAng, u);
+  const activePts: Point[] = [];
+  for (let i = 0; i <= segs; i++) {
+    const th = mix(startAng, activeEnd, i / segs);
+    activePts.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]);
+  }
+  g.path(activePts, P.green, 3.2, a * 0.95, main, false, 10);
+
+  // Subtle dial ticks
+  for (let k = 0; k <= 4; k++) {
+    const th = mix(startAng, endAng, k / 4);
+    g.line(
+      [cx + Math.cos(th) * (r - 6), cy + Math.sin(th) * (r - 6), cx + Math.cos(th) * (r + 3), cy + Math.sin(th) * (r + 3)],
+      k === 4 ? P.green : P.gloss,
+      1.6,
+      a * 0.8,
+    );
+  }
+
+  // Smoothly swept needle settling at locked convergence angle
+  const needleX = cx + Math.cos(activeEnd) * (r * 0.78);
+  const needleY = cy + Math.sin(activeEnd) * (r * 0.78);
+  g.line([cx, cy, needleX, needleY], P.gold, 2.8, a, false, main, false, 8);
+  g.dot(cx, cy, 4.5, P.gold, a, false, 6);
+}
