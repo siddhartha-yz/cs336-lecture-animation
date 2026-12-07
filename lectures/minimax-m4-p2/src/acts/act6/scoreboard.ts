@@ -1,13 +1,12 @@
-// Scenes 1–2 · Refined 3B1B Cinema 30-Benchmark Proportional Strip & Clean Archival Warm .paper() Card #3 (Table 2).
+// Scenes 1–2 · True 3B1B v4 30-Benchmark Proportional Strip & 300gsm Archival Cotton Paper Card #3 (Table 2).
 import {
-  P, braceH, checkMark, clamp, col, gradBar, gradPair, ink, lin, mix, mono, ramp, surround, tex,
+  P, PAPER_INK, braceH, checkMark, clamp, col, gradBar, gradPair, ink, mix, mono, ramp, surround, tex,
   type Draw, type Ink, type Stage,
 } from './kit';
 
 // ── Scene 1 · eval_setup_30_benchmarks (frames = 2667, stableFrames = [1239, 2267]) ──
 type DomainSpan = readonly [
   en: string,
-  zh: string,
   count: number,
   color: Ink,
   topGrad: Ink,
@@ -16,11 +15,11 @@ type DomainSpan = readonly [
   startF: number,
 ];
 const DOMAIN_SPANS: readonly DomainSpan[] = [
-  ['Coding', '代码', 11, P.cyan, P.lightCyan, P.blue, 0, 264],
-  ['Research', '科研', 6, P.lightCyan, P.lightCyan, P.cyan, 11, 336],
-  ['Agent', '通用', 4, P.green, P.green, P.blue, 17, 408],
-  ['Chip', '芯片', 2, P.purple, P.magenta, P.purple, 21, 462],
-  ['Finance', '金融', 7, P.gold, P.gold, P.orange, 23, 510],
+  ['Coding', 11, P.cyan, P.lightCyan, P.blue, 0, 264],
+  ['Research', 6, P.lightCyan, P.lightCyan, P.cyan, 11, 336],
+  ['Agent', 4, P.green, P.green, P.blue, 17, 408],
+  ['Chip', 2, P.purple, P.magenta, P.purple, 21, 462],
+  ['Finance', 7, P.gold, P.gold, P.orange, 23, 510],
 ];
 
 // The 3 human-vote blind arenas among the 30 benchmarks:
@@ -44,7 +43,6 @@ const PROP_MODELS: readonly [name: string, color: Ink, startF: number][] = [
 export const evalSetup: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 28);
-  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   // Subtle quiet citation (no pill, no box)
   ink(g, '§6.5, Table 2', 1740, 82, 18, 0.42 * intro, P.gloss, 'right', 'source');
@@ -65,13 +63,13 @@ export const evalSetup: Draw = (g, b) => {
 
   // Subtle top callout for the 3 blind arenas
   if (arenaA > 0.004) {
-    ink(g, '3 Human-Vote Blind Arenas · 3 项盲测竞技场', 734, 154, 21, arenaA, P.gold, 'center', 'anchor', 400);
+    ink(g, '3 Blind Human Arenas', 734, 146, 21, arenaA, P.gold, 'center', 'anchor', 400);
   }
 
   // Spotlight dimming on the strip when lineup takes focus after f = 1320
   const stripDim = mix(1, 0.56, ramp(f, 1340, 40));
 
-  for (const [en, zh, count, color, topGrad, botGrad, startIdx, st] of DOMAIN_SPANS) {
+  for (const [en, count, color, topGrad, botGrad, startIdx, st] of DOMAIN_SPANS) {
     const domA = Math.max(intro * 0.25, ramp(f, st, 32));
     for (let k = 0; k < count; k++) {
       const idx = startIdx + k;
@@ -89,13 +87,12 @@ export const evalSetup: Draw = (g, b) => {
       }
     }
 
-    // Clean Manim curly brace & concise bilingual domain label beneath each contiguous span
+    // Clean Manim curly brace & concise English domain label beneath each contiguous span
     const x0 = stripX + startIdx * blockW + 4;
     const x1 = stripX + (startIdx + count) * blockW - 4;
     const xm = (x0 + x1) * 0.5;
     braceH(g, x0, x1, stripY + blockH + 10, 1, color, 0.85 * domA * stripDim, 11);
-    ink(g, `${en} ${count}`, xm, stripY + blockH + 40, 21, domA * stripDim, color, 'center', 'anchor', 700);
-    ink(g, zh, xm, stripY + blockH + 68, 20, 0.8 * domA * stripDim, P.gloss, 'center', 'gloss');
+    ink(g, `${en} ${count}`, xm, stripY + blockH + 42, 22, domA * stripDim, color, 'center', 'anchor', 700);
   }
 
   // ── Floating Sampling Protocol Line directly on Pure Black (all write finishes <= 1104 << 1239) ──
@@ -122,7 +119,6 @@ export const evalSetup: Draw = (g, b) => {
   // Left: 4 Open-Weight Models (x = 240..880)
   const openDim = mix(1, 0.45, ramp(f, 2058, 40) * (1 - ramp(f, 2560, 36)));
   ink(g, '4 Open-Weight', 240, 514, 24, openStage * openDim, P.cyan, 'left', 'anchor', 700);
-  ink(g, '开源权重', 880, 514, 20, 0.82 * openStage * openDim, P.gloss, 'right', 'gloss');
   g.line([240, 540, 880, 540], P.cyan, 1.4, 0.5 * openStage * openDim, false, true);
 
   OPEN_MODELS.forEach(([name, st, hero], i) => {
@@ -134,14 +130,13 @@ export const evalSetup: Draw = (g, b) => {
     gradBar(g, 244, ry - 9, 18, 18, sc1, sc2, ma, {dir: 'x', outline: P.white, st: 1, main: true});
     ink(g, name, 284, ry, hero ? 27 : 24, ma, hero ? P.gold : P.white, 'left', 'anchor', hero ? 700 : 400);
     if (hero) {
-      ink(g, '本报告模型', 876, ry, 20, ma, P.gold, 'right', 'gloss');
+      ink(g, 'This Report', 876, ry, 20, ma, P.gold, 'right', 'anchor', 700);
       surround(g, 232, ry - 22, 656, 44, P.gold, 0.85 * lit * openDim, 1.5);
     }
   });
 
   // Right: 4 Frontier Proprietary Models (x = 1040..1680)
   ink(g, '4 Proprietary Frontier', 1040, 514, 24, propStage, P.purple, 'left', 'anchor', 700);
-  ink(g, '闭源前沿', 1680, 514, 20, 0.82 * propStage, P.gloss, 'right', 'gloss');
   g.line([1040, 540, 1680, 540], P.purple, 1.4, 0.5 * propStage, false, true);
 
   PROP_MODELS.forEach(([name, color, st], i) => {
@@ -209,19 +204,19 @@ function drawPaperTableBlock(
   w: number,
   rowH: number,
   title: string,
-  zh: string,
   tally: string,
   rows: readonly BenchRow[],
   a: number,
   litT: number,
   kimiT: number,
+  ruleT: number,
+  seedBase: number,
 ) {
   if (a <= 0.002) return;
-  // Crisp textbook section header rule (English left, quiet Chinese gloss + tally right — zero middot clutter)
-  g.line([x, y + 34, x + w, y + 34], P.bg, 1.8, a);
-  ink(g, title, x + 4, y + 16, 21, a, P.bg, 'left', 'anchor', 700);
-  ink(g, zh, x + w - 92, y + 16, 20, 0.68 * a, P.bg, 'right', 'gloss');
-  mono(g, tally, x + w - 4, y + 16, 20, Math.max(0.45 * a, a * litT), P.bg, 'right', 700);
+  // Archival booktabs section header rule (pure English title left, emerald tally right)
+  g.booktabsRule(x, x + w, y + 34, PAPER_INK.carbon, {a, t: ruleT, double: false, seed: seedBase});
+  ink(g, title, x + 4, y + 16, 21, a, PAPER_INK.carbon, 'left', 'anchor', 700);
+  mono(g, tally, x + w - 4, y + 16, 20, Math.max(0.5 * a, a * litT), PAPER_INK.emerald, 'right', 700);
 
   rows.forEach(([name, score, owLead, note], idx) => {
     const ry = y + 38 + idx * rowH;
@@ -229,43 +224,37 @@ function drawPaperTableBlock(
     const rowLit = clamp(litT * rows.length - idx * 0.65);
 
     if (owLead && rowLit > 0.01) {
-      g.poly(
-        [
-          [x + 1, ry + 2],
-          [x + w - 1, ry + 2],
-          [x + w - 1, ry + rowH - 2],
-          [x + 1, ry + rowH - 2],
-        ],
-        {fill: P.gold, a: a * rowLit, fillAlpha: 0.2, main: false},
-      );
+      g.watercolor([x + 1, ry + 2, w - 2, rowH - 4], PAPER_INK.goldWash, {
+        a: 0.72 * a * rowLit,
+        t: rowLit,
+        style: 'wash',
+        seed: seedBase + 20 + idx * 17,
+      });
     } else if (!owLead && kimiT > 0.01) {
-      g.poly(
-        [
-          [x + 1, ry + 2],
-          [x + w - 1, ry + 2],
-          [x + w - 1, ry + rowH - 2],
-          [x + 1, ry + rowH - 2],
-        ],
-        {fill: P.blue, line: P.blue, st: 1.4, a: a * kimiT, fillAlpha: 0.16, main: false},
-      );
+      g.watercolor([x + 1, ry + 2, w - 2, rowH - 4], PAPER_INK.prussianWash, {
+        a: 0.85 * a * kimiT,
+        t: kimiT,
+        style: 'wash',
+        seed: seedBase + 90 + idx * 19,
+      });
     }
-    g.line([x, ry + rowH, x + w, ry + rowH], P.axis, 0.75, 0.32 * a);
+    g.line([x, ry + rowH, x + w, ry + rowH], PAPER_INK.faintRule, 0.75, 0.36 * a);
 
-    // Marker: crisp green checkmark for OW-SOTA, cobalt dot for Kimi lead
+    // Marker: botanical emerald checkmark for OW-SOTA, Prussian ink dot for Kimi lead
     if (owLead) {
-      if (rowLit > 0.05) checkMark(g, x + 10, cy + 1, 13, P.green, a, rowLit);
-      else g.dot(x + 16, cy, 3.2, P.axis, 0.4 * a);
+      if (rowLit > 0.05) checkMark(g, x + 10, cy + 1, 13, PAPER_INK.emerald, a, rowLit);
+      else g.dot(x + 16, cy, 3.2, PAPER_INK.faintRule, 0.45 * a);
     } else {
-      g.dot(x + 16, cy, 4.8, P.blue, a * Math.max(0.4, kimiT));
+      g.dot(x + 16, cy, 4.8, PAPER_INK.prussian, a * Math.max(0.45, kimiT));
     }
 
-    ink(g, name, x + 34, cy, 20, a, P.bg, 'left', 'anchor', owLead ? 400 : 700);
+    ink(g, name, x + 34, cy, 20, a, PAPER_INK.carbon, 'left', 'anchor', owLead ? 400 : 700);
 
     if (!owLead && note && kimiT > 0.05) {
-      mono(g, score, x + w - 122, cy, 20, a, P.bg, 'right', 700);
-      ink(g, note, x + w - 8, cy, 20, a * kimiT, P.blue, 'right', 'anchor', 700);
+      mono(g, score, x + w - 122, cy, 20, a, PAPER_INK.carbon, 'right', 700);
+      ink(g, note, x + w - 8, cy, 20, a * kimiT, PAPER_INK.prussian, 'right', 'anchor', 700);
     } else {
-      mono(g, score, x + w - 8, cy, 20, a, owLead ? P.bg : P.blue, 'right', 700);
+      mono(g, score, x + w - 8, cy, 20, a, owLead ? PAPER_INK.carbon : PAPER_INK.prussian, 'right', 700);
     }
   });
 }
@@ -273,9 +262,11 @@ function drawPaperTableBlock(
 export const table2Paper: Draw = (g, b) => {
   const f = b.frame;
   const a = ramp(f, 0, 24);
+  const topRuleT = ramp(f, 0, 32);
+  const secRuleT = ramp(f, 8, 28);
 
-  // Warm #F2F1EC .paper() Card #3 (sole paper card in this act; generous 62px horizontal margins!)
-  g.paper([110, 96, 1700, 756], a);
+  // 300gsm Archival Cotton Rag .paper() Card #3 (sole paper card in this act; generous 62px horizontal margins!)
+  g.paper([110, 96, 1700, 756], a, 602);
 
   const tallyA = ramp(f, 522, 34);
   const codingT = ramp(f, 630, 58);
@@ -286,16 +277,16 @@ export const table2Paper: Draw = (g, b) => {
   const kimiT = ramp(f, 1494, 48);
 
   // Clean textbook title row inside paper margins (x = 172..1748)
-  ink(g, 'Table 2 — 30-Benchmark Evaluation Panorama', 172, 146, 31, a, P.bg, 'left', 'anchor', 700);
+  ink(g, 'Table 2 — 30-Benchmark Evaluation Panorama', 172, 146, 31, a, PAPER_INK.carbon, 'left', 'anchor', 700);
 
   // Clean typographic summary on top-right (zero heavy clutter)
   const sumA = Math.max(0.35 * a, tallyA);
-  checkMark(g, 1188, 146, 14, P.green, sumA, 1);
-  ink(g, '27 / 30 Open-Weight SOTA', 1212, 146, 22, sumA, P.bg, 'left', 'anchor', 700);
-  g.dot(1532, 146, 5, P.blue, Math.max(0.3 * a, kimiT));
-  ink(g, '3 Kimi K3.1 Pro Leads', 1548, 146, 21, Math.max(0.3 * a, kimiT), P.blue, 'left', 'anchor', 700);
+  checkMark(g, 1188, 146, 14, PAPER_INK.emerald, sumA, 1);
+  ink(g, '27 / 30 Open-Weight SOTA', 1212, 146, 22, sumA, PAPER_INK.carbon, 'left', 'anchor', 700);
+  g.dot(1532, 146, 5, PAPER_INK.prussian, Math.max(0.35 * a, kimiT));
+  ink(g, '3 Kimi K3.1 Pro Leads', 1548, 146, 21, Math.max(0.35 * a, kimiT), PAPER_INK.prussian, 'left', 'anchor', 700);
 
-  g.line([172, 178, 1748, 178], P.bg, 1.4, 0.55 * a);
+  g.booktabsRule(172, 1748, 176, PAPER_INK.carbon, {a, t: topRuleT, double: true, seed: 601});
 
   // ── 3-Column Museum-Grade Publication Grid (x = 172..1748, colW = 502, gutter = 35) ──
   const COL_W = 502;
@@ -304,28 +295,28 @@ export const table2Paper: Draw = (g, b) => {
   const X3 = X2 + COL_W + 35;
 
   // Column 1: Agentic Coding (11 rows * 42px = 462px, y = 196..696)
-  drawPaperTableBlock(g, X1, 196, COL_W, 42, 'Agentic Coding', '代码', '10 / 11', CODING_ROWS, a, codingT, kimiT);
+  drawPaperTableBlock(g, X1, 196, COL_W, 42, 'Agentic Coding', '10 / 11', CODING_ROWS, a, codingT, kimiT, secRuleT, 610);
 
   // Column 2 Top: Research & Systems (6 rows * 42px = 252px, y = 196..486)
-  drawPaperTableBlock(g, X2, 196, COL_W, 42, 'Research & Systems', '科研', '5 / 6', RESEARCH_ROWS, a, researchT, kimiT);
+  drawPaperTableBlock(g, X2, 196, COL_W, 42, 'Research & Systems', '5 / 6', RESEARCH_ROWS, a, researchT, kimiT, secRuleT, 710);
 
   // Column 2 Bottom: Chip Engineering (2 rows * 44px = 88px, y = 534..660)
-  drawPaperTableBlock(g, X2, 534, COL_W, 44, 'Chip Engineering', '芯片', '2 / 2', CHIP_ROWS, a, chipT, kimiT);
+  drawPaperTableBlock(g, X2, 534, COL_W, 44, 'Chip Engineering', '2 / 2', CHIP_ROWS, a, chipT, kimiT, secRuleT, 810);
 
   // Column 3 Top: Finance & Business (7 rows * 38px = 266px, y = 196..500)
-  drawPaperTableBlock(g, X3, 196, COL_W, 38, 'Finance & Business', '金融', '7 / 7', FINANCE_ROWS, a, financeT, kimiT);
+  drawPaperTableBlock(g, X3, 196, COL_W, 38, 'Finance & Business', '7 / 7', FINANCE_ROWS, a, financeT, kimiT, secRuleT, 910);
 
   // Column 3 Bottom: General Agent (4 rows * 38px = 152px, y = 534..724)
-  drawPaperTableBlock(g, X3, 534, COL_W, 38, 'General Agent', '通用', '3 / 4', GENERAL_ROWS, a, generalT, kimiT);
+  drawPaperTableBlock(g, X3, 534, COL_W, 38, 'General Agent', '3 / 4', GENERAL_ROWS, a, generalT, kimiT, secRuleT, 1010);
 
-  // ── Candid Footer Rule for the 3 Kimi Leads (y = 752..798) ──
-  const candA = Math.max(0.2 * a, kimiT);
-  g.line([172, 744, 1748, 744], P.blue, 1.4, 0.75 * candA);
-  ink(g, '3 Kimi K3.1 Pro Leads:', 172, 774, 21, candA, P.blue, 'left', 'anchor', 700);
-  ink(g, 'Terminal Bench 4.1 (56.6 vs 68.2)', 652, 774, 20, Math.max(candA * 0.4, ramp(f, 1704, 28)), P.bg, 'center', 'anchor', 700);
-  ink(g, 'PMPP-Hard (85.5 vs 86.9)', 1110, 774, 20, Math.max(candA * 0.4, ramp(f, 1806, 28)), P.bg, 'center', 'anchor', 700);
-  ink(g, 'GDPx v1.0 (5.3 vs 6.3)', 1554, 774, 20, Math.max(candA * 0.4, ramp(f, 1932, 28)), P.bg, 'center', 'anchor', 700);
+  // ── Candid Footer Rule for the 3 Kimi Leads (y = 744..798) ──
+  const candA = Math.max(0.25 * a, kimiT);
+  g.booktabsRule(172, 1748, 744, PAPER_INK.prussian, {a: candA, t: Math.max(0.25, kimiT), double: false, seed: 609});
+  ink(g, '3 Kimi K3.1 Pro Leads:', 172, 774, 21, candA, PAPER_INK.prussian, 'left', 'anchor', 700);
+  ink(g, 'Terminal Bench 4.1 (56.6 vs 68.2)', 652, 774, 20, Math.max(candA * 0.4, ramp(f, 1704, 28)), PAPER_INK.carbon, 'center', 'anchor', 700);
+  ink(g, 'PMPP-Hard (85.5 vs 86.9)', 1110, 774, 20, Math.max(candA * 0.4, ramp(f, 1806, 28)), PAPER_INK.carbon, 'center', 'anchor', 700);
+  ink(g, 'GDPx v1.0 (5.3 vs 6.3)', 1554, 774, 20, Math.max(candA * 0.4, ramp(f, 1932, 28)), PAPER_INK.carbon, 'center', 'anchor', 700);
 
-  // Quiet right-aligned academic source citation (18px, role = 'source')
-  ink(g, 'MiniMax-M4 §6.5, Table 2 (T = 1.0, top-p = 0.95, Max Effort)', 1748, 824, 18, 0.75 * a, P.bg, 'right', 'source');
+  // Quiet right-aligned academic source citation (18px, role = 'source', warm sepia ink)
+  ink(g, 'MiniMax-M4 §6.5, Table 2 (T = 1.0, top-p = 0.95, Max Effort)', 1748, 824, 18, 0.85 * a, PAPER_INK.sepia, 'right', 'source');
 };

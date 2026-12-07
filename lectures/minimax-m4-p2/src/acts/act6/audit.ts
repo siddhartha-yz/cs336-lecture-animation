@@ -1,7 +1,7 @@
-// Scenes 10–12 · Refined 3B1B Cinema Honest Audit Radar, Appendix B Checklist, and 3D Perspective Unfolding Bridge.
+// Scenes 10–12 · True 3B1B v4 Honest Audit Radar, Appendix B Checklist, and 3D Perspective Unfolding Bridge.
 import {drawGrid3D, drawSurface3D, makeCam3D} from '../../cinema3d';
 import {
-  P, checkMark, clamp, counted, cycle, gradBar, hPath, ink, lin, mattePulse, mix, mono,
+  P, checkMark, clamp, counted, cycle, gradBar, hPath, ink, mattePulse, mix, mono,
   ramp, spotlight, surround, xAxisTicks,
   type Draw, type Ink, type XY,
 } from './kit';
@@ -26,10 +26,9 @@ export const candidAudit: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 26);
   const restoreAll = ramp(f, 1842, 40);
-  g.camera(mix(1, 1.006, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   ink(g, 'Table 2', 1760, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
-  ink(g, 'Candid Frontier Audit · 冷静审计', 960, 76, 28, intro, P.white, 'center', 'anchor', 700);
+  ink(g, 'Candid Frontier Audit', 960, 76, 28, intro, P.white, 'center', 'anchor', 700);
 
   // ── Left Stage: Crisp Matte 6-Axis Frontier Radar directly on Pure Black (ZERO outer frame!) ──
   const radA = Math.max(intro * 0.4, ramp(f, 108, 34));
@@ -121,13 +120,12 @@ export const candidAudit: Draw = (g, b) => {
   const strA = Math.max(intro * 0.3, ramp(f, 300, 34)) * mix(1, 0.45, ramp(f, 960, 40) * (1 - restoreAll));
   checkMark(g, 1004, 212, 16, P.green, strA, 1);
   ink(g, '27 / 30 Open-Weight SOTA', 1034, 212, 26, strA, P.green, 'left', 'anchor', 700);
-  ink(g, 'Parity: Finance 64.1, Chip 94.3, HTML 1,440, OSWorld 80.0', 1004, 256, 20, strA, P.gloss, 'left', 'gloss');
+  ink(g, 'Parity: Finance, Chip, HTML, OSWorld', 1004, 256, 20, strA, P.gloss, 'left', 'gloss');
 
   g.line([1004, 298, 1764, 298], P.axis, 1, 0.35 * intro);
 
   const gapStageA = Math.max(intro * 0.25, ramp(f, 834, 34));
   ink(g, 'Remaining Multi-File Coding Gap', 1004, 342, 24, gapStageA, P.coral, 'left', 'anchor', 700);
-  ink(g, '超难软工差距', 1764, 342, 20, 0.8 * gapStageA, P.gloss, 'right', 'gloss');
 
   const gx = 1220;
   const gw = 386;
@@ -174,13 +172,13 @@ export const candidAudit: Draw = (g, b) => {
     }
   });
 
-  ink(g, 'Naming both strengths and gaps keeps evaluation honest', 1384, 804, 20, ramp(f, 1842, 36), P.gold, 'center', 'anchor', 400);
+  ink(g, 'Strengths & Gaps Named Candidly', 1384, 804, 21, ramp(f, 1842, 36), P.gold, 'center', 'anchor', 700);
 };
 
 // ── Scene 11 · eval_protocols_transparency_app_b (frames = 1970, stableFrames = [904, 1674]) ──
 type AuditItem = {
   title: string;
-  zh: string;
+  sub: string;
   detail: string;
   color: Ink;
   st: number;
@@ -191,16 +189,16 @@ type AuditItem = {
 const APP_B_ITEMS: readonly AuditItem[] = [
   {
     title: 'Harnesses & Prompts',
-    zh: '框架与提示词全归档',
-    detail: '30 / 30 Documented (T = 1.0, top-p = 0.95)',
+    sub: 'Full Archive',
+    detail: '30 / 30 Logged (T = 1.0, top-p = 0.95)',
     color: P.cyan,
     st: 210,
     en: 610,
   },
   {
     title: 'AutoEval vs Human Arenas',
-    zh: '自动测试与人类盲测分轨',
-    detail: '27 Deterministic Suites, 3 Blind Elo Arenas',
+    sub: 'Dual Track',
+    detail: '27 Deterministic, 3 Blind Elo Arenas',
     color: P.green,
     st: 624,
     en: 950,
@@ -208,16 +206,16 @@ const APP_B_ITEMS: readonly AuditItem[] = [
   },
   {
     title: 'Offline vs Full Set',
-    zh: '显式标注跨口径差异',
-    detail: 'OSWorld v2.1: Fable 5.2 (89.3) → Offline Set',
+    sub: 'Scope Flagged',
+    detail: 'OSWorld v2.1: Fable 5.2 (89.3) Offline',
     color: P.gold,
     st: 960,
     en: 1360,
   },
   {
     title: 'Reproducible Snapshots',
-    zh: '动态基线快照如实记录',
-    detail: 'Agent Arena Baseline Updates Documented',
+    sub: 'Versioned Baselines',
+    detail: 'Agent Arena Baselines Logged',
     color: P.purple,
     st: 1380,
     en: 1710,
@@ -228,10 +226,9 @@ export const appendixBTransparency: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 26);
   const restoreAll = ramp(f, 1716, 38);
-  g.camera(mix(1, 1.006, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   ink(g, 'Appendix B', 1720, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
-  ink(g, 'Protocol Transparency · 评测协议全透明', 960, 82, 30, intro, P.white, 'center', 'anchor', 700);
+  ink(g, 'Protocol Transparency', 960, 82, 30, intro, P.white, 'center', 'anchor', 700);
 
   // Vertical verification timeline spine floating directly on pure black (x = 264, y = 216..696)
   const spineX = 264;
@@ -267,9 +264,9 @@ export const appendixBTransparency: Draw = (g, b) => {
     g.rect([spineX - 16, cy - 16, 32, 32], item.color, 1.8, a, true);
     checkMark(g, spineX - 9, cy + 1, 18, item.color, a, tick);
 
-    // Title & concise Chinese gloss on left
+    // Title & concise English tag on left
     ink(g, item.title, 328, cy - 14, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, item.zh, 328, cy + 24, 21, a, item.color, 'left', 'gloss');
+    ink(g, item.sub, 328, cy + 24, 21, a, item.color, 'left', 'gloss');
 
     // Proof detail on right
     ink(g, item.detail, 1720, item.hasStrip ? cy - 14 : cy, 22, a, P.gloss, 'right', 'anchor', 400);
@@ -299,29 +296,18 @@ export const appendixBTransparency: Draw = (g, b) => {
     }
   });
 
-  // Clean closing principle line floating in pure black (split cleanly without middot spam)
+  // Clean closing principle line floating in pure black
   ink(
     g,
-    'Reproducible benchmark reporting matters as much as headline scores',
+    'Reproducible Protocols = Credible Scores',
     960,
-    792,
-    22,
+    804,
+    23,
     restoreAll,
     P.gold,
     'center',
     'anchor',
     700,
-  );
-  ink(
-    g,
-    '可复现口径同等重要',
-    960,
-    826,
-    20,
-    0.84 * restoreAll,
-    P.gloss,
-    'center',
-    'gloss',
   );
 };
 
@@ -329,11 +315,11 @@ export const appendixBTransparency: Draw = (g, b) => {
 // Zero chapter-number meta-text anywhere in this scene.
 type TrackSpec = readonly [name: string, detail: string, color: Ink, st: number];
 const REAL_TRACKS: readonly TrackSpec[] = [
-  ['3D / Video', 'Physical Geometry & Rendering — 5 m Arch, LiDAR 0.30 m', P.cyan, 870],
-  ['Cryptanalysis', 'Security Audit & Formal Proof — 556 Vulns, Lean 4', P.purple, 960],
-  ['Finance Data Rooms', '100-File Institutional Audit — 621,255 Rows, 0 Errors', P.gold, 1050],
-  ['7 nm EDA', 'Full-Stack RTL-to-GDS — 7-Tool Physical Flow', P.green, 1194],
-  ['Live Silicon', '100 MHz FPGA Bring-Up — Real Running Hardware', P.coral, 1272],
+  ['3D / Video', '5 m Arch Geometry, 0.30 m LiDAR', P.cyan, 870],
+  ['Cryptanalysis', '556 Vulns Audited, Lean 4 Proof', P.purple, 960],
+  ['Finance Data Rooms', '100-File Audit, 621,255 Rows, 0 Errors', P.gold, 1050],
+  ['7 nm EDA', '7-Tool Full-Stack RTL-to-GDS', P.green, 1194],
+  ['Live Silicon', '100 MHz Live FPGA Bring-Up', P.coral, 1272],
 ];
 
 export const realWorldBridge: Draw = (g, b) => {
@@ -458,7 +444,7 @@ export const realWorldBridge: Draw = (g, b) => {
   // Label moving smoothly with the shrinking bounded grid
   const gridCenterX = gx + gw * 0.5;
   ink(g, '10 min Bounded Tests', gridCenterX, gy - 28, 22, intro * mix(1, 0.72, unfoldT), P.cyan, 'center', 'anchor', 700);
-  ink(g, '30 标准考题', gridCenterX, gy + gh + 28, 20, intro * mix(0.85, 0.65, unfoldT), P.gloss, 'center', 'gloss');
+  ink(g, '30 Standard Tasks', gridCenterX, gy + gh + 28, 20, intro * mix(0.85, 0.65, unfoldT), P.gloss, 'center', 'gloss');
 
   // ── Phase 2: 5 Open-Ended Multi-Hour Real-World Engineering Tracks Unfolding Rightward ──
   const origin: XY = [gx + gw + 8, gy + gh * 0.5];
@@ -505,6 +491,5 @@ export const realWorldBridge: Draw = (g, b) => {
   g.line([160, 782, 1720, 782], P.axis, 1.5, 0.65 * axisA, true, true);
   g.dot(265, 782, 5, P.cyan, axisA);
   ink(g, '10 min Unit Test', 265, 816, 20, axisA, P.cyan, 'center');
-  ink(g, 'Multi-Hour, Multi-Tool Real-World Engineering', 1180, 814, 21, Math.max(0.3 * axisA, fullT), P.gold, 'center', 'anchor', 700);
-  ink(g, '真实世界前沿实测', 1180, 846, 20, 0.84 * Math.max(0.3 * axisA, fullT), P.gloss, 'center', 'gloss');
+  ink(g, 'Multi-Hour Real-World Engineering', 1180, 816, 22, Math.max(0.3 * axisA, fullT), P.gold, 'center', 'anchor', 700);
 };

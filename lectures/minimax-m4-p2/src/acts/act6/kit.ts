@@ -1,8 +1,9 @@
 // Refined 3B1B Cinema Kit: smooth adjacent-hue gradients, crisp 1px borders, glow = 0 on all rect/text, zero glass cards.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
+import {PAPER_INK} from '../../paper-texture';
 import {PALETTE as P} from '../../theme/palette';
-export {Clock, Stage, clamp, ease, mix, P, measureTex};
+export {Clock, Stage, clamp, ease, mix, P, PAPER_INK, measureTex};
 export type {Bounds, Point};
 export type XY = Point;
 export type Ink = string;
@@ -34,9 +35,7 @@ export function spotlight(
   return mix(base, 1, active);
 }
 
-const HAN = /\p{Script=Han}/u;
-
-/** Crisp matte serif/math text (Latin Modern for Latin, Noto Serif SC for Han). */
+/** Crisp matte serif/math text (Latin Modern, pure English v4 canvas). */
 export function ink(
   g: Stage,
   s: string,
@@ -56,7 +55,7 @@ export function ink(
     align,
     font: 'math',
     weight,
-    rise: HAN.test(s) ? clamp(4 * a) : 1,
+    rise: 1,
   });
 }
 

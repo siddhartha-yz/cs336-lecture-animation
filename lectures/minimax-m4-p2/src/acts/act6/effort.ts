@@ -1,6 +1,6 @@
-// Scenes 8–9 · Refined 3B1B Cinema Effort Elasticity Question (kind=question) & Seamless Fig 28 Reveal.
+// Scenes 8–9 · True 3B1B v4 Effort Elasticity Question (kind=question) & Seamless Fig 28 Reveal.
 import {
-  P, arc, clamp, col, gradBar, ink, lin, mix, mono, monoCross, ramp, spotlight, surround,
+  P, arc, clamp, col, gradBar, ink, mix, mono, monoCross, ramp, spotlight, surround,
   tex, trace, xAxisTicks, yAxisTicks,
   type Draw, type Ink, type Stage, type XY,
 } from './kit';
@@ -33,7 +33,7 @@ export const effortQuestion: Draw = (g, b) => {
   const allOn = ramp(f, 1360, 36);
 
   // Quiet top centered concept label (no header rule, no pill)
-  ink(g, 'Test-Time Reasoning Effort · 五档推理力度', 960, 76, 28, intro, P.white, 'center', 'anchor', 700);
+  ink(g, 'Test-Time Reasoning Effort', 960, 76, 28, intro, P.white, 'center', 'anchor', 700);
 
   // ── 3 Clean Minimalist Blank Axes directly on Velvet Black (zero outer boxes!) ──
   BLANK_AXES.forEach(([title, color, st, en, pwr], idx) => {
@@ -94,32 +94,20 @@ export const effortQuestion: Draw = (g, b) => {
   g.dot(puckX, ty, 13, P.gold, sliderA, false, 7);
   g.dot(puckX, ty, 5, P.white, sliderA);
 
-  // ── Floating Question Text well ABOVE countdown zone (y = 696..732 << timer top 778!) ──
+  // ── Floating Question Text well ABOVE countdown zone (y = 708 << timer top 778!) ──
   const askA = ramp(f, 1356, 38);
   if (askA > 0.004) {
     ink(
       g,
-      'Uniform token multiplier, or task-dependent elasticity?',
+      'Same token multiplier, or task-dependent?',
       960,
-      696,
-      26,
+      708,
+      27,
       askA,
       P.gold,
       'center',
       'question',
       700,
-    );
-    ink(
-      g,
-      '算力弹性是否跨领域一致？',
-      960,
-      732,
-      22,
-      0.86 * askA,
-      P.gloss,
-      'center',
-      'question',
-      400,
     );
   }
   // Countdown arc at (960, 831) is painted automatically by src/story.ts during holdFrames (f >= 1808).
@@ -252,8 +240,10 @@ function drawFig28Axis(
       const xShift = i === 0 ? 18 : i === 4 ? -12 : 0;
       mono(g, spec.ys[i].toFixed(1), px + xShift, py + yOff, i === 4 ? 22 : 20, a * ptT, i === 4 ? P.gold : P.white, 'center', 700);
     }
-    if (i === 0 || i === 4) {
-      mono(g, NOTCH_SHORT[i], px + (i === 0 ? 14 : -10), py + (i === 0 ? -22 : 24), 20, 0.68 * a * ptT, P.gloss, 'center');
+    if (i === 0) {
+      mono(g, NOTCH_SHORT[i], px + 18, py + 2, 20, 0.68 * a * ptT, P.gloss, 'left');
+    } else if (i === 4) {
+      mono(g, NOTCH_SHORT[i], px - 10, py + 24, 20, 0.68 * a * ptT, P.gloss, 'center');
     }
   });
 
@@ -277,13 +267,12 @@ export const fig28Reveal: Draw = (g, b) => {
   const f = b.frame;
   const intro = ramp(f, 0, 24);
   const restoreAll = ramp(f, 2120, 40);
-  g.camera(mix(1, 1.006, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   // Subtle quiet citation (no pill, no box)
   ink(g, 'Fig 28', 1730, 74, 18, 0.4 * intro, P.gloss, 'right', 'source');
 
   // Floating centered anchor
-  ink(g, 'Monotonic Gains, Divergent Token Elasticity · 算力弹性分化', 960, 76, 28, intro, P.white, 'center', 'anchor', 700);
+  ink(g, 'Monotonic Gains, Divergent Elasticity', 960, 76, 28, intro, P.white, 'center', 'anchor', 700);
 
   // ── Top 3 Live Fig 28 Axes (EXACT same coordinates as Scene 8!) ──
   FIG28_CURVES.forEach((spec, i) => {
@@ -293,7 +282,6 @@ export const fig28Reveal: Draw = (g, b) => {
   // ── Bottom 3 Proportional Luminous Token-Multiplier Bars directly on Pure Black (ZERO outer card!) ──
   const barStageA = Math.max(intro * 0.25, ramp(f, 1020, 32));
   ink(g, 'Output Token Multiplier (low → max)', 440, 560, 21, barStageA, P.gloss, 'left', 'anchor', 700);
-  ink(g, '词元倍率', 1400, 560, 20, 0.8 * barStageA, P.gloss, 'right', 'gloss');
 
   const mx = 440;
   const mw = 960;
