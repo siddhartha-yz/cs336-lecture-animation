@@ -1,5 +1,5 @@
 // Act 2 shared mathematical curves, 3D optical crystal & Softplus primitives, and constants.
-// 100% PALETTE compliant; zero raw colors, zero g.glass() cards, zero hard cuts.
+// True 3B1B v4 Pure-English Standard: 100% PALETTE compliant, zero CJK, zero raw colors, zero hard cuts.
 import {
   drawCurve3D,
   drawSurfaces3D,
@@ -19,9 +19,8 @@ export function gaussianPdf(y: number, mu = 0, sigma = 1): number {
   return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
 }
 
-/** Smooth bimodal / skewed continuous density used for visual variety in PDF panels. */
+/** Smooth exponential-tilted continuous density for family-sweep visualizations. */
 export function expFamilyDensity(y: number, eta = 0): number {
-  // Exponential-tilted Gaussian: N(eta, 0.85^2)
   return gaussianPdf(y, eta, 0.85);
 }
 
@@ -192,7 +191,6 @@ export function drawOpticalCrystal3D(
   const zBot = zCenter - height * 0.5;
   const zTop = zCenter + height * 0.5;
 
-  // 3 equilateral vertices in XY plane rotated by `spin`
   const verts: [number, number][] = [0, 1, 2].map(k => {
     const th = spin + (k * Math.PI * 2) / 3 + Math.PI / 6;
     return [Math.cos(th) * radius, Math.sin(th) * radius];
@@ -238,7 +236,6 @@ export function drawOpticalCrystal3D(
     [P.blue, P.cyan],
   ];
 
-  // 3 lateral rectangular crystal faces
   for (let k = 0; k < 3; k++) {
     const [x0, y0] = verts[k];
     const [x1, y1] = verts[(k + 1) % 3];
@@ -256,10 +253,8 @@ export function drawOpticalCrystal3D(
     );
   }
 
-  // Top & bottom triangular caps (degenerate quad with v=1 collapsing to centroid for smooth shading)
   const capSurface = (z: number, col: string, col2: string, alpha: number): Surface3DSpec => ({
     fn: (u: number, v: number): Vec3 => {
-      // Map u in [0,3] along the 3 edges, v in [0,1] from edge to center
       const seg = Math.min(2, Math.floor(u * 3));
       const f = u * 3 - seg;
       const [x0, y0] = verts[seg];
@@ -286,7 +281,6 @@ export function drawOpticalCrystal3D(
 
   drawSurfaces3D(g, cam, faces);
 
-  // Crisp glowing crystalline edges
   const botRing: Vec3[] = [
     [verts[0][0], verts[0][1], zBot],
     [verts[1][0], verts[1][1], zBot],
@@ -315,7 +309,7 @@ export function drawOpticalCrystal3D(
   }
 }
 
-/** Shared color-coded Exponential Family master formula string (all palette hexes). */
+/** Shared color-coded Exponential Family master formula strings (all palette hexes). */
 export const MASTER_EQ = {
   latex: `p(\\textcolor{${P.cyan}}{y};\\textcolor{${P.gold}}{\\eta}) = \\textcolor{${P.green}}{b(y)}\\,\\exp\\!\\left(\\textcolor{${P.gold}}{\\eta}^T\\textcolor{${P.cyan}}{T(y)} - \\textcolor{${P.purple}}{a(\\eta)}\\right)`,
 } as const;
@@ -336,22 +330,22 @@ export const MASTER_TOKENS = [
   {
     prefix: {latex: `p(\\textcolor{${P.cyan}}{y};\\textcolor{${P.gold}}{\\eta}) = \\textcolor{${P.green}}{b(y)}\\,\\exp\\!\\big(`},
     token: {latex: `\\textcolor{${P.gold}}{\\eta}^T`},
-    halfW: 25,
+    halfW: 26,
   },
   {
     prefix: {latex: `p(\\textcolor{${P.cyan}}{y};\\textcolor{${P.gold}}{\\eta}) = \\textcolor{${P.green}}{b(y)}\\,\\exp\\!\\big(\\textcolor{${P.gold}}{\\eta}^T`},
     token: {latex: `\\textcolor{${P.cyan}}{T(y)}`},
-    halfW: 41,
+    halfW: 43,
   },
   {
     prefix: {latex: `p(\\textcolor{${P.cyan}}{y};\\textcolor{${P.gold}}{\\eta}) = `},
     token: {latex: `\\textcolor{${P.green}}{b(y)}`},
-    halfW: 40,
+    halfW: 42,
   },
   {
     prefix: {latex: `p(\\textcolor{${P.cyan}}{y};\\textcolor{${P.gold}}{\\eta}) = \\textcolor{${P.green}}{b(y)}\\,\\exp\\!\\big(\\textcolor{${P.gold}}{\\eta}^T\\textcolor{${P.cyan}}{T(y)} - `},
     token: {latex: `\\textcolor{${P.purple}}{a(\\eta)}`},
-    halfW: 48,
+    halfW: 50,
   },
 ] as const;
 
@@ -385,7 +379,7 @@ export const BERN_MATCH_TOKENS = [
     midTok: {latex: `\\textcolor{${P.green}}{b(y)}`},
     color: P.green,
     hw0: 18,
-    hw1: 38,
+    hw1: 40,
   },
   {
     topPre: {latex: `p(y;\\phi) = \\textcolor{${P.green}}{1}\\cdot\\exp\\!\\Bigg(\\textcolor{${P.gold}}{\\log\\frac{\\phi}{1 - \\phi}}\\,`},
@@ -394,7 +388,7 @@ export const BERN_MATCH_TOKENS = [
     midTok: {latex: `\\textcolor{${P.cyan}}{T(y)}`},
     color: P.cyan,
     hw0: 18,
-    hw1: 42,
+    hw1: 44,
   },
   {
     topPre: {latex: `p(y;\\phi) = \\textcolor{${P.green}}{1}\\cdot\\exp\\!\\Bigg(`},
@@ -402,8 +396,8 @@ export const BERN_MATCH_TOKENS = [
     midPre: {latex: `p(y;\\eta) = \\textcolor{${P.green}}{b(y)}\\cdot\\exp\\!\\big(`},
     midTok: {latex: `\\textcolor{${P.gold}}{\\eta}^T`},
     color: P.gold,
-    hw0: 76,
-    hw1: 28,
+    hw0: 78,
+    hw1: 30,
   },
   {
     topPre: {latex: `p(y;\\phi) = \\textcolor{${P.green}}{1}\\cdot\\exp\\!\\Bigg(\\textcolor{${P.gold}}{\\log\\frac{\\phi}{1 - \\phi}}\\,\\textcolor{${P.cyan}}{y} - `},
@@ -411,35 +405,31 @@ export const BERN_MATCH_TOKENS = [
     midPre: {latex: `p(y;\\eta) = \\textcolor{${P.green}}{b(y)}\\cdot\\exp\\!\\big(\\textcolor{${P.gold}}{\\eta}^T\\,\\textcolor{${P.cyan}}{T(y)} - `},
     midTok: {latex: `\\textcolor{${P.purple}}{a(\\eta)}`},
     color: P.purple,
-    hw0: 112,
-    hw1: 46,
+    hw0: 116,
+    hw1: 48,
   },
 ] as const;
 
-/** Four building-block specs for Scene 12. */
+/** Four building-block specs for Scene 12 (pure-English 1-2 word labels + LaTeX). */
 export const FOUR_BLOCKS = [
   {
     key: 'eta',
     color: P.gold,
     latex: `\\textcolor{${P.gold}}{\\eta}`,
     en: 'Natural Parameter',
-    zh: '自然参数',
-    subLatex: `\\text{controls shape}`,
-    noteZh: '控制分布形态',
+    subLatex: ``,
     x: 315,
-    y: 355,
+    y: 372,
     align: 'left' as const,
   },
   {
     key: 'ty',
     color: P.cyan,
     latex: `\\textcolor{${P.cyan}}{T(y)}`,
-    en: 'Sufficient Statistic',
-    zh: '充分统计量',
+    en: 'Sufficient Stat',
     subLatex: `T(y) = y`,
-    noteZh: '纯 y 函数 · 不含 η',
     x: 315,
-    y: 635,
+    y: 652,
     align: 'left' as const,
   },
   {
@@ -447,11 +437,9 @@ export const FOUR_BLOCKS = [
     color: P.green,
     latex: `\\textcolor{${P.green}}{b(y)}`,
     en: 'Base Measure',
-    zh: '基础测度',
     subLatex: `b(y)\\;\\perp\\;\\eta`,
-    noteZh: '仅依赖 y · 不含 η',
     x: 1605,
-    y: 355,
+    y: 372,
     align: 'right' as const,
   },
   {
@@ -459,23 +447,20 @@ export const FOUR_BLOCKS = [
     color: P.purple,
     latex: `\\textcolor{${P.purple}}{a(\\eta)}`,
     en: 'Log-Partition',
-    zh: '对数配分函数',
     subLatex: `a(\\eta)\\;\\perp\\;y`,
-    noteZh: '仅依赖 η · 不含 y',
     x: 1605,
-    y: 635,
+    y: 652,
     align: 'right' as const,
   },
 ] as const;
 
-/** Scene 17 pattern-match readout columns (ordered left-to-right to match formula visually: zero crossed filaments!). */
+/** Scene 17 pattern-match readout columns (ordered left-to-right to match formula visually: zero crossed filaments). */
 export const BERN_MATCH_COLS = [
   {
     cue: 'matchB',
     color: P.green,
     latex: `\\textcolor{${P.green}}{b(y)} = 1`,
     en: 'Base Measure',
-    zh: '基础测度',
     x: 255,
   },
   {
@@ -483,7 +468,6 @@ export const BERN_MATCH_COLS = [
     color: P.gold,
     latex: `\\textcolor{${P.gold}}{\\eta} = \\log\\frac{\\phi}{1-\\phi}`,
     en: 'Log-Odds',
-    zh: '对数几率',
     x: 715,
   },
   {
@@ -491,7 +475,6 @@ export const BERN_MATCH_COLS = [
     color: P.cyan,
     latex: `\\textcolor{${P.cyan}}{T(y)} = y`,
     en: 'Sufficient Stat',
-    zh: '充分统计量',
     x: 1185,
   },
   {
@@ -499,7 +482,6 @@ export const BERN_MATCH_COLS = [
     color: P.purple,
     latex: `\\textcolor{${P.purple}}{a(\\eta)} = -\\log(1-\\phi)`,
     en: 'Log-Partition',
-    zh: '对数配分',
     x: 1645,
   },
 ] as const;
