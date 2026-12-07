@@ -14,7 +14,7 @@
         │  stage:ready-for-dev
         ▼
 [原生多 Agent]    1 幕高审美样板定调（Opus 5.5）→ 其余各幕独立 worktree 并行实现（gemini-4-neon-high）
-        │         纯粹 3B1B 哑光黑板宪法 v3（glow=0 / 零 PPT 标题与报幕 / 55–75% 纯黑留白 / 分色 LaTeX Write）
+        │         精炼 3B1B Cinema 宪法 v3（邻近色渐变 + 3D 数学舞台 / 反霓虹泛滥 / 零 PPT 标题与报幕 / 分色 LaTeX Write）
         │         门禁：check_palette + check_guardrails --strict-gold + 0.25s 逐帧零碰撞审计 + typecheck + check:frames
         ▼
 [宿主机单路出片]  render_host.py --engine native --no-subtitles（干净无硬字幕 1080p60 母片）

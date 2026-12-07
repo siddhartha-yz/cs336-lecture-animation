@@ -142,11 +142,9 @@ for (let actIdx = 0; actIdx < actCuts.length; actIdx++) {
 
         for (const m of pose.marks as any[]) {
           if (m.a <= 0.01) continue;
-          if (m.glow && m.glow > 0 && m.a >= 0.1) nonPureSet.add(\`glow=\${m.glow} (\${m.kind})\`);
+          if (m.glow && m.glow > 8 && m.a >= 0.1) nonPureSet.add(\`heavy-glow=\${m.glow} (\${m.kind})\`);
+          if (m.glow && m.glow > 0 && (m.kind === 'text' || m.kind === 'rect') && m.a >= 0.1) nonPureSet.add(\`banned-glow=\${m.glow} (\${m.kind})\`);
           if (m.kind === 'rect' && m.material === 'glass' && m.a >= 0.1) nonPureSet.add('material=glass');
-          if ((m.kind === 'rect' || m.kind === 'poly' || m.kind === 'ribbon') && m.fill2 && m.a >= 0.1) {
-            nonPureSet.add(\`gradient-fill2(\${m.kind})\`);
-          }
 
           if (m.kind === 'text' && m.a >= 0.14 && m.value && m.value.trim()) {
             if (actSignpostRe.test(m.value)) nonPureSet.add(\`signpost:\${m.value}\`);
