@@ -1,0 +1,649 @@
+{
+  "title": "局部加权回归、最小二乘的概率解释、逻辑回归与牛顿法",
+  "lecture": 3,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l03-40m-act1",
+  "scenes": [
+    {
+      "id": "l03_01_lecture_roadmap",
+      "kind": "body",
+      "title": "l03 01 lecture roadmap",
+      "apparatus": "roadmap",
+      "frames": 2360,
+      "stableFrames": [
+        1480,
+        2295
+      ],
+      "cues": {
+        "prevLinReg": 366,
+        "focus": 954,
+        "lwr": 1170,
+        "prob": 1722,
+        "logreg": 2016,
+        "newton": 2172,
+        "speechEnd": 2360
+      },
+      "beats": [
+        {
+          "cue": "prevLinReg",
+          "word": "linear",
+          "wordFrame": 366,
+          "kind": "appear"
+        },
+        {
+          "cue": "focus",
+          "word": "four",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lwr",
+          "word": "locally",
+          "wordFrame": 1170,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prob",
+          "word": "probabilistic",
+          "wordFrame": 1722,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logreg",
+          "word": "logistic",
+          "wordFrame": 2016,
+          "kind": "reveal"
+        },
+        {
+          "cue": "newton",
+          "word": "Newton's",
+          "wordFrame": 2172,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_02_nonlinear_feature_dilemma",
+      "kind": "body",
+      "title": "l03 02 nonlinear feature dilemma",
+      "apparatus": "scatter",
+      "frames": 2485,
+      "stableFrames": [
+        1760,
+        2410
+      ],
+      "cues": {
+        "sampleXY": 222,
+        "vecN1": 600,
+        "dummyX0": 1092,
+        "focus": 1434,
+        "costJ": 1680,
+        "curvedData": 1824,
+        "quadBend": 2028,
+        "quadDrop": 2124,
+        "sqrtFix": 2208,
+        "speechEnd": 2485
+      },
+      "beats": [
+        {
+          "cue": "sampleXY",
+          "word": "x",
+          "wordFrame": 222,
+          "kind": "appear"
+        },
+        {
+          "cue": "vecN1",
+          "word": "n",
+          "wordFrame": 600,
+          "kind": "appear"
+        },
+        {
+          "cue": "dummyX0",
+          "word": "intercept",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "h",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "costJ",
+          "word": "minimize",
+          "wordFrame": 1680,
+          "kind": "appear"
+        },
+        {
+          "cue": "curvedData",
+          "word": "curved",
+          "wordFrame": 1824,
+          "kind": "reveal"
+        },
+        {
+          "cue": "quadBend",
+          "word": "quadratic",
+          "wordFrame": 2028,
+          "kind": "reveal"
+        },
+        {
+          "cue": "quadDrop",
+          "word": "downward",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sqrtFix",
+          "word": "square",
+          "wordFrame": 2208,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_03_underfit_overfit_polynomials",
+      "kind": "body",
+      "title": "l03 03 underfit overfit polynomials",
+      "apparatus": "paper",
+      "frames": 2514,
+      "stableFrames": [
+        1080,
+        2150
+      ],
+      "cues": {
+        "axesRange": 162,
+        "linear": 510,
+        "underfit": 846,
+        "quad": 924,
+        "focus": 1128,
+        "deg5": 1356,
+        "overfit": 1698,
+        "lwrTease": 2370,
+        "speechEnd": 2514
+      },
+      "beats": [
+        {
+          "cue": "axesRange",
+          "word": "x",
+          "wordFrame": 162,
+          "kind": "appear"
+        },
+        {
+          "cue": "linear",
+          "word": "straight",
+          "wordFrame": 510,
+          "kind": "reveal"
+        },
+        {
+          "cue": "underfit",
+          "word": "underfitting",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quad",
+          "word": "middle",
+          "wordFrame": 924,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "adding",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deg5",
+          "word": "fifth-order",
+          "wordFrame": 1356,
+          "kind": "reveal"
+        },
+        {
+          "cue": "overfit",
+          "word": "overfitting",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lwrTease",
+          "word": "locally",
+          "wordFrame": 2370,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_04_parametric_vs_nonparametric",
+      "kind": "body",
+      "title": "l03 04 parametric vs nonparametric",
+      "apparatus": "split",
+      "frames": 2431,
+      "stableFrames": [
+        1540,
+        2345
+      ],
+      "cues": {
+        "terms": 276,
+        "paramFix": 630,
+        "focus": 1260,
+        "paramPredict": 1446,
+        "nonparam": 1662,
+        "keepData": 1974,
+        "linearM": 2124,
+        "speechEnd": 2431
+      },
+      "beats": [
+        {
+          "cue": "terms",
+          "word": "parametric",
+          "wordFrame": 276,
+          "kind": "appear"
+        },
+        {
+          "cue": "paramFix",
+          "word": "fixed",
+          "wordFrame": 630,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "erase",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paramPredict",
+          "word": "predictions",
+          "wordFrame": 1446,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nonparam",
+          "word": "non-parametric",
+          "wordFrame": 1662,
+          "kind": "reveal"
+        },
+        {
+          "cue": "keepData",
+          "word": "memory",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linearM",
+          "word": "linearly",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_05_local_neighborhood_intuition",
+      "kind": "body",
+      "title": "l03 05 local neighborhood intuition",
+      "apparatus": "lwr_spotlight",
+      "frames": 2366,
+      "stableFrames": [
+        2020,
+        2330
+      ],
+      "cues": {
+        "globalLin": 636,
+        "focus": 1086,
+        "localFocus": 1356,
+        "greenFit": 1932,
+        "moveQuery": 2214,
+        "coralFit": 2268,
+        "speechEnd": 2366
+      },
+      "beats": [
+        {
+          "cue": "globalLin",
+          "word": "global",
+          "wordFrame": 636,
+          "kind": "appear"
+        },
+        {
+          "cue": "focus",
+          "word": "locally",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "localFocus",
+          "word": "local",
+          "wordFrame": 1356,
+          "kind": "reveal"
+        },
+        {
+          "cue": "greenFit",
+          "word": "green",
+          "wordFrame": 1932,
+          "kind": "reveal"
+        },
+        {
+          "cue": "moveQuery",
+          "word": "shift",
+          "wordFrame": 2214,
+          "kind": "reveal"
+        },
+        {
+          "cue": "coralFit",
+          "word": "fit",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_06_weighted_cost_and_kernel",
+      "kind": "body",
+      "title": "l03 06 weighted cost and kernel",
+      "apparatus": "kernel_3d",
+      "frames": 3085,
+      "stableFrames": [
+        1680,
+        2940
+      ],
+      "cues": {
+        "queryMin": 384,
+        "wlsSum": 792,
+        "weightTerm": 930,
+        "focus": 1386,
+        "outputPred": 1416,
+        "kernelExp": 2166,
+        "vecNorm": 2676,
+        "speechEnd": 3085
+      },
+      "beats": [
+        {
+          "cue": "queryMin",
+          "word": "locally",
+          "wordFrame": 384,
+          "kind": "appear"
+        },
+        {
+          "cue": "wlsSum",
+          "word": "sum",
+          "wordFrame": 792,
+          "kind": "reveal"
+        },
+        {
+          "cue": "weightTerm",
+          "word": "w",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "outputs",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outputPred",
+          "word": "theta",
+          "wordFrame": 1416,
+          "kind": "reveal"
+        },
+        {
+          "cue": "kernelExp",
+          "word": "w",
+          "wordFrame": 2166,
+          "kind": "reveal"
+        },
+        {
+          "cue": "vecNorm",
+          "word": "inputs",
+          "wordFrame": 2676,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_07_weight_decay_mechanics",
+      "kind": "body",
+      "title": "l03 07 weight decay mechanics",
+      "apparatus": "lwr_sweep",
+      "frames": 2652,
+      "stableFrames": [
+        1380,
+        2600
+      ],
+      "cues": {
+        "queryPos": 378,
+        "sampleXi": 606,
+        "nearPoint": 864,
+        "focus": 1554,
+        "farZero": 1824,
+        "localSlope": 2178,
+        "sweepCurve": 2328,
+        "speechEnd": 2652
+      },
+      "beats": [
+        {
+          "cue": "queryPos",
+          "word": "x",
+          "wordFrame": 378,
+          "kind": "appear"
+        },
+        {
+          "cue": "sampleXi",
+          "word": "x",
+          "wordFrame": 606,
+          "kind": "appear"
+        },
+        {
+          "cue": "nearPoint",
+          "word": "Whenever",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "whenever",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farZero",
+          "word": "w",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "localSlope",
+          "word": "Effectively",
+          "wordFrame": 2178,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sweepCurve",
+          "word": "sweeping",
+          "wordFrame": 2328,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_08_bell_not_gaussian_pdf",
+      "kind": "body",
+      "title": "l03 08 bell not gaussian pdf",
+      "apparatus": "bell_vs_pdf",
+      "frames": 2345,
+      "stableFrames": [
+        920,
+        2280
+      ],
+      "cues": {
+        "bellPeak": 486,
+        "focus": 1068,
+        "trueGauss": 1242,
+        "areaOne": 1626,
+        "notAreaOne": 2004,
+        "detWeight": 2202,
+        "speechEnd": 2345
+      },
+      "beats": [
+        {
+          "cue": "bellPeak",
+          "word": "peaks",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Gaussian",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trueGauss",
+          "word": "Gaussian",
+          "wordFrame": 1242,
+          "kind": "reveal"
+        },
+        {
+          "cue": "areaOne",
+          "word": "integrates",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notAreaOne",
+          "word": "integrate",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detWeight",
+          "word": "deterministic",
+          "wordFrame": 2202,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_09_bandwidth_tau_tradeoff",
+      "kind": "body",
+      "title": "l03 09 bandwidth tau tradeoff",
+      "apparatus": "tau_triptych",
+      "frames": 2604,
+      "stableFrames": [
+        1820,
+        2530
+      ],
+      "cues": {
+        "tauKnob": 522,
+        "focus": 1608,
+        "tauSmall": 2034,
+        "tauOptimal": 2430,
+        "speechEnd": 2604
+      },
+      "beats": [
+        {
+          "cue": "tauKnob",
+          "word": "2",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "too",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tauSmall",
+          "word": "too",
+          "wordFrame": 2034,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tauOptimal",
+          "word": "balanced",
+          "wordFrame": 2430,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_10_lwr_scope_and_limits",
+      "kind": "body",
+      "title": "l03 10 lwr scope and limits",
+      "apparatus": "kdtree_scope",
+      "frames": 2658,
+      "stableFrames": [
+        1520,
+        2595
+      ],
+      "cues": {
+        "extrap": 390,
+        "focus": 1194,
+        "cost": 1674,
+        "lowDim": 2076,
+        "million": 2418,
+        "kdTree": 2502,
+        "speechEnd": 2658
+      },
+      "beats": [
+        {
+          "cue": "extrap",
+          "word": "the",
+          "wordFrame": 390,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "variable",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "runtime",
+          "wordFrame": 1674,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lowDim",
+          "word": "low-dimensional",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "millions",
+          "wordFrame": 2418,
+          "kind": "reveal"
+        },
+        {
+          "cue": "kdTree",
+          "word": "spatial",
+          "wordFrame": 2502,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

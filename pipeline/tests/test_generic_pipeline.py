@@ -690,6 +690,39 @@ class GenericPipelineTests(unittest.TestCase):
         self.assertIn("texWithGloss", inst_src)
         self.assertIn("texRow", inst_src)
 
+    def test_scaffold_render_40m_act_defaults_showcaps_from_env(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tpl = root / "legacy-tpl"
+            (tpl / "scripts").mkdir(parents=True)
+            (tpl / "src").mkdir(parents=True)
+            (tpl / "package.json").write_text(
+                json.dumps({"name": "l08-remotion", "scripts": {}}),
+                encoding="utf-8",
+            )
+            legacy_render = (
+                "const actNo=Number(posArgs[0]);\n"
+                "assert.ok(actNo>=1&&actNo<=7,'<1..7>');\n"
+                "const skipCheck=hasFlag('skip-check');\n"
+                "const hash=computeSceneHash(rt,{row,showCaps:true,engineTag});\n"
+                "await renderScenesNative({scenes:missScenes,showCaps:true,fps:60});\n"
+            )
+            (tpl / "scripts" / "render-40m-act.mjs").write_text(legacy_render, encoding="utf-8")
+            dst = root / "out"
+            scaffold_40m._copy_and_parameterize_template(
+                tpl, dst, "cs229-l01", course="cs229", lec_num=1, act_counts=[12] * 5
+            )
+            out_txt = (dst / "scripts" / "render-40m-act.mjs").read_text(encoding="utf-8")
+            self.assertIn("const showCaps=process.env.ANIM_BURN_SUBTITLES!=='0';", out_txt)
+            self.assertNotIn("showCaps:true", out_txt)
+            self.assertIn("actNo<=5", out_txt)
+            # Default multi-act-starter template also ships with ANIM_BURN_SUBTITLES guard
+            starter_render = (
+                Path(__file__).resolve().parents[2]
+                / "production/cs336-lecture-animation/assets/multi-act-starter/scripts/render-40m-act.mjs"
+            ).read_text(encoding="utf-8")
+            self.assertIn("const showCaps=process.env.ANIM_BURN_SUBTITLES!=='0';", starter_render)
+
 
 if __name__ == "__main__":
     unittest.main()

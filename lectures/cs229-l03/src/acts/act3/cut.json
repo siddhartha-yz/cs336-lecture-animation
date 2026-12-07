@@ -1,0 +1,663 @@
+{
+  "title": "局部加权回归、最小二乘的概率解释、逻辑回归与牛顿法",
+  "lecture": 3,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l03-40m-act3",
+  "scenes": [
+    {
+      "id": "l03_21_framework_to_classification",
+      "kind": "body",
+      "title": "l03 21 framework to classification",
+      "apparatus": "framework",
+      "frames": 2741,
+      "stableFrames": [
+        1340,
+        2660
+      ],
+      "cues": {
+        "twoSteps": 126,
+        "probModel": 816,
+        "mleStep": 1134,
+        "focus": 1236,
+        "gaussianTrack": 1470,
+        "olsBox": 1848,
+        "transferBeam": 1962,
+        "binaryTrack": 2550,
+        "speechEnd": 2741
+      },
+      "beats": [
+        {
+          "cue": "twoSteps",
+          "word": "two-step",
+          "wordFrame": 126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probModel",
+          "word": "p",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mleStep",
+          "word": "maximum",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "to",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaussianTrack",
+          "word": "y",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olsBox",
+          "word": "least-squares",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transferBeam",
+          "word": "Now",
+          "wordFrame": 1962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binaryTrack",
+          "word": "discrete",
+          "wordFrame": 2550,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_22_binary_classes_examples",
+      "kind": "body",
+      "title": "l03 22 binary classes examples",
+      "apparatus": "tracks",
+      "frames": 2562,
+      "stableFrames": [
+        1340,
+        2380
+      ],
+      "cues": {
+        "binarySet": 252,
+        "negClass": 774,
+        "posClass": 1032,
+        "sampleLabel": 1254,
+        "focus": 1254,
+        "spamEx": 1602,
+        "tumorEx": 2148,
+        "speechEnd": 2562
+      },
+      "beats": [
+        {
+          "cue": "binarySet",
+          "word": "binary",
+          "wordFrame": 252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negClass",
+          "word": "0",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posClass",
+          "word": "1",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sampleLabel",
+          "word": "y",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "y",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spamEx",
+          "word": "email",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tumorEx",
+          "word": "breast",
+          "wordFrame": 2148,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_23_tempting_linear_threshold",
+      "kind": "body",
+      "title": "l03 23 tempting linear threshold",
+      "apparatus": "plot2d",
+      "frames": 2274,
+      "stableFrames": [
+        1380,
+        2100
+      ],
+      "cues": {
+        "scatter": 78,
+        "olsLine": 678,
+        "thresh05": 924,
+        "focus": 1032,
+        "predRegions": 1080,
+        "splitPoint": 1872,
+        "speechEnd": 2274
+      },
+      "beats": [
+        {
+          "cue": "scatter",
+          "word": "scatter",
+          "wordFrame": 78,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olsLine",
+          "word": "fit",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thresh05",
+          "word": "0.5",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "anything",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predRegions",
+          "word": "above",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "splitPoint",
+          "word": "crosses",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_24_single_point_breaks_ols",
+      "kind": "body",
+      "title": "l03 24 single point breaks ols",
+      "apparatus": "plot2d",
+      "frames": 2570,
+      "stableFrames": [
+        1200,
+        2360
+      ],
+      "cues": {
+        "widenAxis": 102,
+        "farPoint": 222,
+        "stillValid": 654,
+        "residualPull": 1356,
+        "focus": 1158,
+        "leverTilt": 1614,
+        "shiftBound": 1950,
+        "falseNeg": 2118,
+        "speechEnd": 2570
+      },
+      "beats": [
+        {
+          "cue": "widenAxis",
+          "word": "single",
+          "wordFrame": 102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farPoint",
+          "word": "right",
+          "wordFrame": 222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stillValid",
+          "word": "outlier",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "not",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residualPull",
+          "word": "shrink",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leverTilt",
+          "word": "lever",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shiftBound",
+          "word": "0.5",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "falseNeg",
+          "word": "misclassifying",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_25_unbounded_output_absurdity",
+      "kind": "body",
+      "title": "l03 25 unbounded output absurdity",
+      "apparatus": "plot2d",
+      "frames": 2593,
+      "stableFrames": [
+        1760,
+        2440
+      ],
+      "cues": {
+        "validBand": 846,
+        "extendLine": 960,
+        "focus": 1170,
+        "negOut": 1374,
+        "posOut": 1656,
+        "lockRails": 2238,
+        "boundEq": 2304,
+        "speechEnd": 2593
+      },
+      "beats": [
+        {
+          "cue": "validBand",
+          "word": "0",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extendLine",
+          "word": "unbounded",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "below",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negOut",
+          "word": "minus",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posOut",
+          "word": "2.3",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lockRails",
+          "word": "constrain",
+          "wordFrame": 2238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundEq",
+          "word": "h",
+          "wordFrame": 2304,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_26_sigmoid_definition",
+      "kind": "body",
+      "title": "l03 26 sigmoid definition",
+      "apparatus": "funnel",
+      "frames": 2847,
+      "stableFrames": [
+        1450,
+        2700
+      ],
+      "cues": {
+        "logReg": 252,
+        "squashFlow": 1344,
+        "focus": 1290,
+        "gOperator": 1746,
+        "hFormula": 1824,
+        "gFormula": 2352,
+        "sigNames": 2598,
+        "speechEnd": 2847
+      },
+      "beats": [
+        {
+          "cue": "logReg",
+          "word": "logistic",
+          "wordFrame": 252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "To",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squashFlow",
+          "word": "keep",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gOperator",
+          "word": "g",
+          "wordFrame": 1746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hFormula",
+          "word": "h",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gFormula",
+          "word": "g",
+          "wordFrame": 2352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigNames",
+          "word": "sigmoid",
+          "wordFrame": 2598,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_27_classification_linear_failure",
+      "kind": "body",
+      "title": "l03 27 classification linear failure",
+      "apparatus": "paper",
+      "frames": 2401,
+      "stableFrames": [
+        1360,
+        2180
+      ],
+      "cues": {
+        "drawPaper": 60,
+        "compareOls": 318,
+        "limPos": 654,
+        "focus": 1050,
+        "midPoint": 1518,
+        "robustOutlier": 1806,
+        "speechEnd": 2401
+      },
+      "beats": [
+        {
+          "cue": "drawPaper",
+          "word": "g",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compareOls",
+          "word": "broken",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limPos",
+          "word": "infinity",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "infinity",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "midPoint",
+          "word": "0.5",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "robustOutlier",
+          "word": "Look",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_28_sigmoid_3d_probability_ramp",
+      "kind": "body",
+      "title": "l03 28 sigmoid 3d probability ramp",
+      "apparatus": "cinema3d",
+      "frames": 2536,
+      "stableFrames": [
+        1200,
+        2360
+      ],
+      "cues": {
+        "basePlane": 108,
+        "tiltPlane": 792,
+        "focus": 1140,
+        "bendCliff": 1512,
+        "sliceHalf": 1986,
+        "projBound": 2148,
+        "speechEnd": 2536
+      },
+      "beats": [
+        {
+          "cue": "basePlane",
+          "word": "x",
+          "wordFrame": 108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiltPlane",
+          "word": "z",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "tilted",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bendCliff",
+          "word": "sigmoid",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sliceHalf",
+          "word": "Slicing",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projBound",
+          "word": "straight",
+          "wordFrame": 2148,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_29_sigmoid_derivative_proof",
+      "kind": "body",
+      "title": "l03 29 sigmoid derivative proof",
+      "apparatus": "derivation",
+      "frames": 2574,
+      "stableFrames": [
+        1280,
+        2460
+      ],
+      "cues": {
+        "setupDef": 342,
+        "stepPower": 636,
+        "stepChain": 792,
+        "focus": 1134,
+        "stepSplit": 1494,
+        "stepFactor": 1716,
+        "stepFinal": 2130,
+        "peakSlope": 2340,
+        "speechEnd": 2574
+      },
+      "beats": [
+        {
+          "cue": "setupDef",
+          "word": "sigmoid",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stepPower",
+          "word": "1",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stepChain",
+          "word": "chain",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "e",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stepSplit",
+          "word": "numerator",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stepFactor",
+          "word": "fraction",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stepFinal",
+          "word": "g",
+          "wordFrame": 2130,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peakSlope",
+          "word": "peaking",
+          "wordFrame": 2340,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_30_why_sigmoid_glm_preview",
+      "kind": "body",
+      "title": "l03 30 why sigmoid glm preview",
+      "apparatus": "comparison",
+      "frames": 2172,
+      "stableFrames": [
+        920,
+        1980
+      ],
+      "cues": {
+        "heroSigmoid": 468,
+        "otherCurves": 642,
+        "focus": 972,
+        "reasonGlm": 1380,
+        "reasonConcave": 1770,
+        "speechEnd": 2172
+      },
+      "beats": [
+        {
+          "cue": "heroSigmoid",
+          "word": "picked",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "otherCurves",
+          "word": "countless",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "logistic",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reasonGlm",
+          "word": "generalized",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reasonConcave",
+          "word": "Second",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

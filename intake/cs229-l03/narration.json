@@ -1,0 +1,542 @@
+[
+  {
+    "id": "l03_01_lecture_roadmap",
+    "sub": "",
+    "tts": "Welcome back to Lecture Three of Stanford CS229. Last time, we built the complete linear regression pipeline, moving from problem formulation through gradient descent to the normal equations. Today we push supervised learning forward along a tight chain of four ideas. First, we modify linear regression into locally weighted regression so it can fit highly nonlinear curves rather than just straight lines, which you will also practice in Problem Set 1. Second, we give a probabilistic interpretation of least squares, which leads straight into our first classification algorithm, logistic regression, and finally into Newton's method for optimizing logistic regression.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23010
+  },
+  {
+    "id": "l03_02_nonlinear_feature_dilemma",
+    "sub": "",
+    "tts": "Let us quickly recap our notation from last lecture. We write x superscript i and y superscript i for a single training example, where x superscript i is an n plus 1 dimensional vector. With two raw features, house size and number of bedrooms, x superscript i is 3 dimensional because of the intercept feature x 0 always set to 1. In regression, y superscript i is real-valued, h sub theta of x equals theta transpose x, and we minimize J of theta. Yet on curved housing prices, a straight line misses the bend, a quadratic x squared curves back downward, and trying square root of x or log of x turns modeling into manual guesswork.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23020
+  },
+  {
+    "id": "l03_03_underfit_overfit_polynomials",
+    "sub": "",
+    "tts": "Look at the same curved scatter plot across x from 0 to 7 and y from 0 to 4.5 from the lecture notes. On the left, a straight line theta 0 plus theta 1 x misses clear curvature in the data, a textbook example of underfitting. In the middle, adding x squared tracks the bend nicely. Yet adding more features carries danger: on the right, a fifth-order polynomial hits every training point while oscillating wildly in between, a classic case of overfitting. On an intricate wave, guessing between square root of x, log of x, x cubed, cube root of x, or x to the two thirds becomes painfully hard, so we turn to locally weighted linear regression.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 23030
+  },
+  {
+    "id": "l03_04_parametric_vs_nonparametric",
+    "sub": "",
+    "tts": "Before deriving the algorithm, let us define a classic pair of machine learning terms: parametric versus non-parametric learning algorithms. In a parametric algorithm, you fit a fixed, finite set of parameters, theta 0 through theta n, to your data. Ordinary linear regression is parametric: no matter how big your training set is, once you store theta, you can erase the entire training set from computer memory and still make predictions anywhere. Locally weighted regression is our first non-parametric algorithm. Roughly speaking, non-parametric means the data you must keep in memory or on disk to represent h grows linearly with the training set size m, which becomes costly on massive datasets.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23040
+  },
+  {
+    "id": "l03_05_local_neighborhood_intuition",
+    "sub": "",
+    "tts": "Here is how locally weighted regression fits nonlinear curves without manual feature fiddling. In ordinary linear regression, to evaluate h at a query point x, you fit one global straight line minimizing unweighted squared error across the whole dataset, then always return theta transpose x. In locally weighted regression, whenever you want a prediction at a query value x, you focus on a local neighborhood of training examples whose horizontal x values sit close to x. Putting most of your attention on nearby points while barely glancing at faraway ones, you fit a green local straight line and evaluate it at x. For a new query point elsewhere, you shift the window and fit a fresh coral line.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23050
+  },
+  {
+    "id": "l03_06_weighted_cost_and_kernel",
+    "sub": "",
+    "tts": "Let us formalize that local neighborhood fit in exact mathematics. To evaluate h at a query point x, locally weighted linear regression chooses theta to minimize a weighted squared error sum: the sum from i equals 1 to m of w superscript i times the square of y superscript i minus theta transpose x superscript i, then outputs theta transpose x. Each w superscript i is a non-negative weight between 0 and 1 governing how much attention example i receives. The standard choice is the exponential kernel: w superscript i equals exp of negative x superscript i minus x squared over 2 tau squared. For vector inputs, the numerator generalizes cleanly to the inner product of x superscript i minus x with itself.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23060
+  },
+  {
+    "id": "l03_07_weight_decay_mechanics",
+    "sub": "",
+    "tts": "Examine how cleanly this exponential weight filters the training set. Keep the two symbols distinct: x is the query location where you want a prediction, while x superscript i is the input of your i-th training example. Whenever x superscript i lies close to x, the numerator sits near 0, so e to the 0 yields a weight w superscript i close to 1, keeping that squared error in full. Conversely, whenever x superscript i sits far away, the large negative exponent drives w superscript i near 0, multiplying that distant residual by 0 so it vanishes. Effectively summing only over nearby examples, sweeping the query point across the axis traces out a smooth nonlinear curve.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23070
+  },
+  {
+    "id": "l03_08_bell_not_gaussian_pdf",
+    "sub": "",
+    "tts": "Let us clear up a misconception that catches students every year. Plotted as a curve over the training examples, the weight w superscript i peaks at height 1 right above the query point x and decays symmetrically to 0 on either side, assigning each example a weight equal to that height. Visually, its shape matches a Gaussian bell curve. Yet it has nothing directly to do with a Gaussian probability density. A genuine Gaussian density carries a normalizing constant so the total area integrates strictly to 1, and it describes a random variable. Here, w superscript i does not integrate to 1 and is not a random variable, only a deterministic weight between 0 and 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23080
+  },
+  {
+    "id": "l03_09_bandwidth_tau_tradeoff",
+    "sub": "",
+    "tts": "A student immediately asked the key follow-up: how fat or thin should you make this bell-shaped weighting window. That width is controlled by the denominator 2 tau squared, where a sharp-eyed student even reminded Andrew Ng at the chalkboard to include the square on tau. We call tau the bandwidth hyperparameter, governing how rapidly weights decay with distance from x. Picking tau directly controls the balance between underfitting and overfitting. If tau is too broad, the wide bell averages across nearly the entire dataset, over-smoothing the fit into underfitting. If tau is too thin, the needle-like window chases noisy neighbors and produces a jagged, overfitting curve. A balanced tau tracks the true signal cleanly.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23090
+  },
+  {
+    "id": "l03_10_lwr_scope_and_limits",
+    "sub": "",
+    "tts": "Three classroom questions define the practical scope of locally weighted regression. First, what happens outside the range of your training data. The formulas still evaluate, yet like most learning algorithms, locally weighted regression is poor at extrapolation. Second, can the window adapt or change shape. Yes, researchers use variable tau based on local point density, as well as triangular kernels that hit 0 outside a finite radius. Third, what about runtime cost. Because each query solves a weighted linear system similar to the normal equations, it shines on low-dimensional data with 2, 3, or 4 features and hundreds or thousands of examples, while millions of examples require spatial indexing like KD trees.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23100
+  },
+  {
+    "id": "l03_11_why_squared_error_hook",
+    "sub": "",
+    "tts": "Setting locally weighted regression aside, let us deliver on a promise from last lecture. When we wrote down linear regression's cost function, we used the sum of squared errors without proving why squaring residuals beats taking absolute values or fourth powers. Next we establish a probabilistic interpretation of linear regression, presenting a clean, natural set of assumptions under which least squares falls right out automatically. Even better, this two-step framework of writing down a conditional probability model and running maximum likelihood estimation puts us on rock-solid footing for logistic regression today and for generalized linear models next lecture.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23110
+  },
+  {
+    "id": "l03_12_noise_generative_model",
+    "sub": "",
+    "tts": "Return to housing prices and ask how nature generates observed sale prices. Let us assume the true price y superscript i relates to the input features x superscript i through an additive model: y superscript i equals theta transpose x superscript i plus epsilon superscript i. Here epsilon superscript i is an error term capturing two real-world effects. First, it absorbs unmodeled factors left out of our feature table, such as whether a seller happens to be in an unusually good or unusually bad mood that day, or subtleties of the street and school district. Second, it captures pure random noise nudging the observed price above or below the underlying line.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23120
+  },
+  {
+    "id": "l03_13_gaussian_iid_assumption",
+    "sub": "",
+    "tts": "Next we place a concrete distributional assumption on those error terms: the epsilon superscript i values are IID, independently and identically distributed, drawn from a Gaussian or normal distribution with mean 0 and variance sigma squared. Its density is 1 over square root of 2 pi times sigma, times exp of negative epsilon superscript i squared over 2 sigma squared, and unlike our earlier kernel, this genuine density integrates to 1. By the central limit theorem, summing many weakly correlated perturbations like seller mood, school district, weather, and transit tends naturally toward a Gaussian. Though houses on the same street are not strictly independent, IID remains a computationally clean and effective approximation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23130
+  },
+  {
+    "id": "l03_14_conditional_density_tube",
+    "sub": "",
+    "tts": "Watch what these assumptions imply for the conditional distribution of y superscript i. Substituting epsilon superscript i equals y superscript i minus theta transpose x superscript i straight into the Gaussian density gives p of y superscript i given x superscript i parameterized by theta, equal to 1 over square root of 2 pi times sigma, times exp of negative y superscript i minus theta transpose x superscript i squared, divided by 2 sigma squared. Equivalently, given x superscript i and theta, the random variable y superscript i is normal with mean theta transpose x superscript i and variance sigma squared. Geometrically in three dimensions, this builds a glowing Gaussian probability ridge along the regression line.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23140
+  },
+  {
+    "id": "l03_15_semicolon_frequentist_note",
+    "sub": "",
+    "tts": "Pause on one subtle piece of notation worth understanding clearly: we wrote a semicolon between x superscript i and theta rather than a comma. You pronounce that semicolon as parameterized by theta. Writing a comma would mean conditioning on theta, treating theta as a random variable. Under the frequentist school of statistics, as opposed to the Bayesian school, theta is not a random variable at all, simply a fixed set of parameters that parameterizes the distribution, so we should not condition on it. Andrew Ng noted with a smile that applied code runs identically either way and homework will not penalize it, yet the semicolon keeps our statistical notation consistent.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23150
+  },
+  {
+    "id": "l03_16_likelihood_vs_probability",
+    "sub": "",
+    "tts": "Now view all m training examples together, with design matrix X and target vector y. Because we assumed the errors epsilon superscript i are independent, the joint density of all m prices factors cleanly into the product from i equals 1 to m of p of y superscript i given x superscript i parameterized by theta. This also answers a classic question in statistics: probability versus likelihood. Both evaluate the exact same formula and exact same number. The distinction is what you hold fixed. Hold theta fixed and let the data vary, and we call it the probability of the data. Hold the dataset fixed and view it as a function of theta, and we call it the likelihood of the parameters, capital L of theta.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23160
+  },
+  {
+    "id": "l03_17_mle_and_log_transform",
+    "sub": "",
+    "tts": "Given this probabilistic model connecting x superscript i and y superscript i, we need a principled way to choose our best estimate of theta. One of the cornerstones of statistics is maximum likelihood estimation, or MLE: pick the parameter vector theta that makes the observed training data as high probability as possible, meaning choose theta to maximize capital L of theta. Directly differentiating a product of m Gaussian exponentials is cumbersome. Fortunately, we can maximize any strictly monotonically increasing function of capital L of theta and obtain the exact same optimal theta. Taking the natural logarithm simplifies the algebra dramatically, so we define the log-likelihood lowercase l of theta as log of capital L of theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23170
+  },
+  {
+    "id": "l03_18_log_likelihood_algebra",
+    "sub": "",
+    "tts": "Apply the logarithm to that product of m Gaussian densities, and the algebra collapses in three crisp steps. First, because the log of a product equals the sum of the logs, the product from i equals 1 to m turns directly into a sum from i equals 1 to m. Inside each term, the log separates the normalizing prefactor from the exponential, and log cancels exp cleanly, dropping the negative squared residual straight down out of the exponent. Collecting all m terms leaves lowercase l of theta equal to m times log of 1 over square root of 2 pi times sigma, minus 1 over sigma squared times one half the sum of y superscript i minus theta transpose x superscript i squared.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23180
+  },
+  {
+    "id": "l03_19_sigma_role_question",
+    "sub": "",
+    "tts": "Pause right here and examine the simplified log-likelihood on screen: m times log of 1 over square root of 2 pi times sigma, minus 1 over sigma squared times one half the sum of squared residuals. Notice that the noise variance sigma squared appears explicitly in both terms, even though in real housing markets we almost never know the exact variance of the background noise ahead of time. Take three seconds to think carefully: if the noise variance sigma squared is completely unknown, or suddenly becomes 10 times larger than before, does the optimal parameter vector theta star that maximizes this log-likelihood change at all?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 23190
+  },
+  {
+    "id": "l03_20_mle_equals_least_squares",
+    "sub": "",
+    "tts": "It does not budge at all, because sigma squared drops out completely from the optimization. Check both pieces. The first term does not even contain theta, so it is purely a constant vertical shift. In the second term, the minus sign means maximizing the negative expression is strictly equivalent to minimizing the positive sum, while the positive factor 1 over sigma squared only stretches the curve vertically without moving its minimum. Thus maximum likelihood under IID Gaussian noise yields the exact least-squares cost J of theta, even when sigma squared is unknown. Gaussian noise is one sufficient path rather than a strict requirement, and non-Gaussian models like Poisson follow next lecture.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23200
+  },
+  {
+    "id": "l03_21_framework_to_classification",
+    "sub": "",
+    "tts": "Step back and appreciate the two-step probabilistic blueprint we just ran, because it generalizes far beyond linear regression. Step one: formulate explicit probabilistic assumptions for the conditional distribution p of y given x parameterized by theta. Step two: apply maximum likelihood estimation to derive an objective function and a learning algorithm. When the output y was a continuous real number, assuming IID Gaussian errors automatically handed us ordinary least-squares regression. Now we carry this exact same two-step machinery into a brand-new problem class, where the target variable y is no longer continuous, but takes on only a small set of discrete values, beginning with 0 and 1.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23210
+  },
+  {
+    "id": "l03_22_binary_classes_examples",
+    "sub": "",
+    "tts": "That introduces our first classification task, focusing on binary classification where y takes only two values, 0 or 1, with most ideas generalizing later to multiple classes. By convention, 0 is called the negative class, often denoted by a minus symbol, and 1 is called the positive class, denoted by a plus symbol, while y superscript i is called the label of the training example. Practical examples include building an email spam classifier, where x superscript i encodes features of an email and y equals 1 for spam and 0 otherwise, or Lecture One's breast cancer diagnosis task, where x measures tumor size and y equals 1 denotes a malignant tumor.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23220
+  },
+  {
+    "id": "l03_23_tempting_linear_threshold",
+    "sub": "",
+    "tts": "Facing a scatter plot of binary labels sitting at height 0 and height 1, a tempting first instinct is to ignore that y is discrete and simply run our old linear regression algorithm. You could fit a straight line to the 0 and 1 points and threshold its output at 0.5: round anything at or above 0.5 up to 1, and anything below 0.5 down to 0. On this compact scatter plot in the center, with negative examples clustered on the left and positive examples on the right, the blue regression line crosses 0.5 squarely between the two clusters, making linear thresholding look deceptively workable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23230
+  },
+  {
+    "id": "l03_24_single_point_breaks_ols",
+    "sub": "",
+    "tts": "Now add just one single training example far out to the right with label y equals 1, and watch linear regression collapse. Notice this new point is not even an outlier or a labeling error: an enormous tumor is obviously malignant, and the true dividing rule separating 0 on the left from 1 on the right did not change at all. Yet because least squares fights to shrink vertical squared residuals everywhere, that distant point acts like a long lever, pulling the steep blue fit down into a flatter green line. Thresholding the green line at 0.5 shifts the boundary right, misclassifying clear malignant tumors as 0. As Andrew Ng warned, never use linear regression for classification.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23240
+  },
+  {
+    "id": "l03_25_unbounded_output_absurdity",
+    "sub": "",
+    "tts": "Fragile decision boundaries are not the only flaw with forcing linear regression onto binary labels. There is a second unnatural problem right on the vertical axis. For binary classification, we already know every true label y is strictly 0 or 1. Yet an unbounded straight line theta transpose x easily shoots below 0 on the left, producing nonsensical negative values like minus 0.4, and climbs past 1 on the right, outputting values like 2.3. Interpreting numbers outside 0 to 1 as class probabilities makes no sense. Therefore, our first requirement for a classification hypothesis is clear: constrain h sub theta of x to lie inside the interval from 0 to 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23250
+  },
+  {
+    "id": "l03_26_sigmoid_definition",
+    "sub": "",
+    "tts": "This brings us to by far the most widely used classification algorithm in practice: logistic regression. In fact, Andrew Ng remarked in class that linear regression and logistic regression are probably the two learning algorithms he uses more often than any others. Previously, linear regression output the unbounded linear score theta transpose x. To keep outputs strictly between 0 and 1, logistic regression passes theta transpose x through a smooth squashing function g, defining h sub theta of x equals g of theta transpose x, which equals 1 over 1 plus e to the minus theta transpose x. The function g of z equals 1 over 1 plus e to the minus z is called the sigmoid function or logistic function, exact synonyms.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23260
+  },
+  {
+    "id": "l03_27_classification_linear_failure",
+    "sub": "",
+    "tts": "Plotting g of z across z from minus 5 to plus 5 from the lecture notes alongside the broken linear regression fit makes the geometric rescue unmistakable. As z approaches positive infinity, e to the minus z vanishes and g of z asymptotes smoothly toward 1. As z approaches negative infinity, e to the minus z blows up and g of z asymptotes smoothly toward 0. Exactly at z equals 0, it crosses at 0.5, keeping every output cleanly inside 0 to 1. Look back at that far-right positive tumor: its huge linear score sits on the flat upper tail near 1, never dragging the curve down and leaving the decision boundary rock solid.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 23270
+  },
+  {
+    "id": "l03_28_sigmoid_3d_probability_ramp",
+    "sub": "",
+    "tts": "Keep our intercept convention x 0 equals 1, and extend the input from one feature to two features x 1 and x 2 to see logistic regression in three dimensions. Before applying the sigmoid, the inner linear score z equals theta 0 plus theta 1 x 1 plus theta 2 x 2 forms a flat, unbounded tilted plane rising infinitely on one side and dropping infinitely on the other. Passing every height through the sigmoid bends both ends smoothly flat between 0 and 1, sculpting a continuous three-dimensional S-shaped probability cliff. Slicing horizontally at height 0.5 projects straight down onto the feature plane as a crisp linear decision boundary, theta transpose x equals 0.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23280
+  },
+  {
+    "id": "l03_29_sigmoid_derivative_proof",
+    "sub": "",
+    "tts": "Before launching our probabilistic derivation, let us prove one extraordinarily handy identity for the sigmoid derivative, g prime of z, straight from the lecture notes. Differentiating 1 plus e to the minus z to the minus 1 by the chain rule brings down a minus sign, squares the denominator, and multiplies by the inner derivative minus e to the minus z, leaving e to the minus z over 1 plus e to the minus z squared. Rewriting the numerator as 1 plus e to the minus z minus 1 splits the fraction into 1 over 1 plus e to the minus z, times 1 minus 1 over 1 plus e to the minus z. Thus g prime of z equals g of z times 1 minus g of z, peaking at slope 0.25 at z equals 0.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23290
+  },
+  {
+    "id": "l03_30_why_sigmoid_glm_preview",
+    "sub": "",
+    "tts": "Designing a learning algorithm always involves choosing a representation for h sub theta of x. Still, you might naturally wonder why we specifically picked 1 over 1 plus e to the minus z, when countless other smooth S-shaped curves rise monotonically from 0 to 1. Today we pull the logistic function out of a hat and take it as given, yet two deep reasons justify this exact choice. First, next lecture on generalized linear models, and later with generative learning algorithms, you will derive the sigmoid directly from deeper first principles. Second, choosing the logistic function guarantees a concave log-likelihood with zero spurious local maxima.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23300
+  },
+  {
+    "id": "l03_31_bernoulli_prob_assumptions",
+    "sub": "",
+    "tts": "With the hypothesis form locked in, we fit theta using the exact same two-step probabilistic blueprint that gave us least squares: endow the model with explicit probabilistic assumptions, then apply maximum likelihood estimation. Returning to Lecture One's breast cancer diagnosis problem, given tumor features x parameterized by theta, we assume the probability that y equals 1, malignant, equals our hypothesis output h sub theta of x. Because y can only be 1 or 0, basic probability dictates that the chance of y equals 0, benign, must equal 1 minus h sub theta of x. If a tumor has a 10 percent chance of being malignant, it must have a 90 percent chance of being benign, summing strictly to 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23310
+  },
+  {
+    "id": "l03_32_compact_exponent_trick",
+    "sub": "",
+    "tts": "Carrying two separate case-by-case equations into calculus is clumsy. Because y is strictly binary, taking only 0 or 1, a nifty algebraic trick compresses both statements into a single clean line: p of y given x parameterized by theta equals h sub theta of x raised to the power y, times 1 minus h sub theta of x raised to the power 1 minus y. Verify both cases directly. When y equals 1, the second exponent 1 minus y becomes 0, and anything to the power of 0 equals 1, switching that factor off and leaving h sub theta of x. When y equals 0, the first factor switches off to 1, leaving 1 minus h sub theta of x. That compact line is the Bernoulli distribution.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23320
+  },
+  {
+    "id": "l03_33_logistic_likelihood_product",
+    "sub": "",
+    "tts": "With that single-line Bernoulli notation in hand, the derivation parallels Gaussian linear regression step for step. Assuming the m training examples were generated independently, the likelihood of the parameters capital L of theta, defined as the probability of all m labels y given the feature matrix X parameterized by theta, factors cleanly into the product from i equals 1 to m of p of y superscript i given x superscript i parameterized by theta. Plugging our compact exponentiation formula straight into each factor yields capital L of theta equals the product from i equals 1 to m of h sub theta of x superscript i to the power y superscript i, times 1 minus h sub theta of x superscript i to the power 1 minus y superscript i.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23330
+  },
+  {
+    "id": "l03_34_logistic_log_likelihood",
+    "sub": "",
+    "tts": "By maximum likelihood estimation, we choose the parameter vector theta that maximizes capital L of theta. Just as before, differentiating a product of m powers directly is messy, so we apply the strictly increasing natural logarithm to maximize the log-likelihood, lowercase l of theta equals log of capital L of theta. The product from i equals 1 to m turns into a sum from i equals 1 to m, multiplication inside splits into addition, and the exponents y superscript i and 1 minus y superscript i drop cleanly down in front of the logarithms. That gives Equation 2.1 of the lecture notes: the sum from i equals 1 to m of y superscript i log h sub theta of x superscript i, plus 1 minus y superscript i log 1 minus h sub theta of x superscript i.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23340
+  },
+  {
+    "id": "l03_35_log_loss_penalty_geometry",
+    "sub": "",
+    "tts": "Before differentiating, pause to see geometrically how this log-likelihood rewards accurate predictions and punishes confident mistakes. When a patient's true label is y equals 1, malignant, the second term disappears, leaving only log of h sub theta of x. If the model confidently predicts near 1, log of 1 equals 0, giving almost zero penalty. Yet if the model confidently predicts near 0 for a malignant tumor, log of h plunges straight toward negative infinity, crushing the log-likelihood. Symmetrically, when the true label is y equals 0, only log of 1 minus h survives, severely punishing confident false positives near 1 and steering the model toward well-calibrated probabilities.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23350
+  },
+  {
+    "id": "l03_36_predicting_new_patient",
+    "sub": "",
+    "tts": "Trace the complete clinical workflow end to end to see how every piece fits in practice. You start with a historical training set of patients, pairing each tumor's measured features x superscript i with its confirmed binary diagnosis y superscript i. From those examples, you form the Bernoulli likelihood and its log-likelihood lowercase l of theta, then run an optimizer like gradient ascent to find the parameter vector theta star that maximizes l of theta. Tomorrow, when a new patient walks into the doctor's office, you feed the new tumor's features into h sub theta star of x, immediately getting a clean probability between 0 and 1 that the tumor is malignant.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23360
+  },
+  {
+    "id": "l03_37_ascent_vs_descent_sign",
+    "sub": "",
+    "tts": "How do we maximize the log-likelihood lowercase l of theta. We turn last lecture's gradient descent into gradient ascent, updating each coordinate theta j as theta j plus alpha times the partial derivative of l of theta with respect to theta j, or in vector form, theta becomes theta plus alpha times the gradient of l of theta. Compare that directly with linear regression, and exactly two things changed. First, instead of the squared cost J of theta, our objective is now the log-likelihood l of theta. Second, the minus sign flipped to a plus sign, because instead of walking downhill to minimize an error, we are climbing uphill to maximize a likelihood.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23370
+  },
+  {
+    "id": "l03_38_3d_concave_likelihood_hill",
+    "sub": "",
+    "tts": "Placing both optimization surfaces side by side in three dimensions makes that sign flip unforgettable. On the left stands Lecture Two's least-squares cost surface J of theta, an upward-opening convex quadratic bowl. On every step, the gold particle subtracts alpha times the gradient, rolling directly along the steepest descent path until it settles at the lowest point in the bowl. On the right rises logistic regression's log-likelihood surface l of theta, a smooth downward-opening concave hill. Here the cyan particle adds alpha times the gradient on each step, marching directly along the steepest uphill direction until it climbs cleanly to the summit.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23380
+  },
+  {
+    "id": "l03_39_no_local_maxima_concavity",
+    "sub": "",
+    "tts": "Looking up at that three-dimensional likelihood hill, a student immediately asked a vital question: is there any chance of getting stuck on a smaller local peak partway up and missing the true global maximum. The answer is a reassuring no. Mathematically, the logistic regression log-likelihood l of theta is a concave function, so there are zero spurious local maxima anywhere on the surface, and the only maximum is the global maximum. Regardless of where you initialize theta, gradient ascent with a sensible learning rate climbs inevitably to the single summit. Guaranteeing a single global optimum is another deep payoff of the logistic function, shared across all generalized linear models.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23390
+  },
+  {
+    "id": "l03_40_negative_log_loss_logit_view",
+    "sub": "",
+    "tts": "Before differentiating, let us connect this classical statistical view to modern deep learning, following Remark 2.1.1 of the lecture notes. Here we maximize the concave log-likelihood l of theta, whereas deep learning libraries almost universally prefer minimizing a loss. Putting a minus sign in front flips the concave hill cleanly upside down into a convex bowl, giving the negative log-likelihood minus l of theta. Calling the linear score theta transpose x the logit t, substituting the sigmoid rewrites minus l of theta as the logistic or binary cross-entropy loss: y log of 1 plus exp of minus t, plus 1 minus y log of 1 plus exp of t, completely equivalent to maximizing l of theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23400
+  },
+  {
+    "id": "l03_41_single_example_log_lik_deriv",
+    "sub": "",
+    "tts": "One piece remains to flesh out gradient ascent into code you can actually run: plugging the sigmoid definition of h sub theta of x into the log-likelihood and computing its exact partial derivative with respect to theta j. In class, Andrew Ng directed students to the lecture notes for the full calculus steps, and here we derive every line cleanly. Following our usual strategy from least squares, we begin with just a single training example x and y, and differentiate the single-example log-likelihood, y log of g of theta transpose x plus 1 minus y log of 1 minus g of theta transpose x, with respect to theta j.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23410
+  },
+  {
+    "id": "l03_42_chain_rule_log_terms",
+    "sub": "",
+    "tts": "Step one uses the chain rule to peel off both outer logarithms. Differentiating the first term, y log of g of theta transpose x, yields y over g of theta transpose x, multiplied by the partial derivative of g of theta transpose x with respect to theta j. On the second term, watch the sign carefully: differentiating log of 1 minus g pulls out an inner minus sign, turning the plus into minus 1 minus y over 1 minus g of theta transpose x, again times the partial derivative of g of theta transpose x. Factoring that shared partial derivative out to the right leaves a clean difference of two fractions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23420
+  },
+  {
+    "id": "l03_43_sigmoid_cancellation_magic",
+    "sub": "",
+    "tts": "Now watch the algebraic payoff of the sigmoid derivative identity we proved earlier. Expand the factored partial derivative of g of theta transpose x with respect to theta j. By the chain rule, differentiating the outer sigmoid gives g of theta transpose x times 1 minus g of theta transpose x, multiplied by the inner derivative of theta transpose x with respect to theta j, which is simply x j. Now multiply g times 1 minus g into the parentheses. On the first fraction, g cancels the denominator g, leaving y times 1 minus g. On the second fraction, 1 minus g cancels the denominator 1 minus g, leaving minus 1 minus y times g. Both denominators vanish together.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23430
+  },
+  {
+    "id": "l03_44_algebraic_collapse_to_residual",
+    "sub": "",
+    "tts": "The closing algebra simplifies with startling elegance. Expand both products inside the brackets. The first term, y times 1 minus g of theta transpose x, becomes y minus y times g of theta transpose x. The second term, minus 1 minus y times g of theta transpose x, expands to minus g of theta transpose x plus y times g of theta transpose x as the two minus signs cancel. Immediately, negative y times g and positive y times g annihilate each other to 0. What began as a nested derivative of logarithms and exponentials collapses cleanly into Equation 2.2 of the lecture notes: the partial derivative of l of theta with respect to theta j equals y minus h sub theta of x, times x j.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23440
+  },
+  {
+    "id": "l03_45_stochastic_and_batch_ascent",
+    "sub": "",
+    "tts": "Drop that tidy derivative back into gradient ascent, and our logistic regression learning rule is complete. For a single training example i, stochastic gradient ascent updates theta j as theta j plus the learning rate alpha times y superscript i minus h sub theta of x superscript i, times x j superscript i. At the chalkboard, Andrew Ng even laughed as he caught himself briefly omitting the learning rate alpha before adding it right back in. Summing the partial derivatives over all m examples yields full batch gradient ascent: theta j becomes theta j plus alpha times the sum from i equals 1 to m of y superscript i minus h sub theta of x superscript i, times x j superscript i.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23450
+  },
+  {
+    "id": "l03_46_compare_lms_and_logistic",
+    "sub": "",
+    "tts": "Now stack last lecture's linear regression least-mean-squares rule directly above the logistic regression batch gradient ascent rule we just derived. Recall that for linear regression, we originally wrote a minus sign outside and h sub theta of x superscript i minus y superscript i inside. Pulling that minus sign inside reverses the subtraction order and flips the outer sign to plus, yielding theta j plus alpha times the sum from i equals 1 to m of y superscript i minus h sub theta of x superscript i, times x j superscript i. Scan across both lines symbol by symbol: the plus sign, alpha, the residual order, and x j superscript i look completely identical on paper.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23460
+  },
+  {
+    "id": "l03_47_same_rule_paradox_question",
+    "sub": "",
+    "tts": "Standing back and looking at those two identical-looking equations, Andrew Ng paused at the board to pose a great puzzle to the class. Remember where we started: we proved with a single extra example that linear regression fails badly for classification, then built all this machinery with the sigmoid function, Bernoulli likelihood, logarithms, and concave gradient ascent, only to land right back on an update rule that looks character for character identical to linear regression. Take three seconds to think: are these somehow the exact same algorithm after all, or what fundamentally changed beneath the surface of this formula?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 23470
+  },
+  {
+    "id": "l03_48_nonlinear_h_and_history",
+    "sub": "",
+    "tts": "The crucial difference lives inside the definition of h sub theta of x. Though the surface formula looks identical, these are genuinely different algorithms: in linear regression h sub theta of x is linear, theta transpose x, whereas in logistic regression it is now the nonlinear sigmoid 1 over 1 plus e to the minus theta transpose x. Andrew Ng shared a memorable historical anecdote too: early in machine learning, academics actually argued over who invented the rule because both updates looked alike on paper, before realizing they were distinct algorithms. Still, sharing the same update form is no coincidence, and generalized linear models will uncover the deeper reason next lecture.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23480
+  },
+  {
+    "id": "l03_49_no_closed_form_normal_eq",
+    "sub": "",
+    "tts": "Right after that, a student asked a sharp analogy: for linear regression, the normal equations gave us a one-shot closed-form solution for the best theta, so is there a normal-equations equivalent for logistic regression. The short answer is no. Once you set the gradient of the log-likelihood to the zero vector, the unknown parameters theta stay trapped inside the exponential denominator of every sigmoid and coupled nonlinearly across all m examples. Because no known closed-form algebraic inverse can solve that transcendental system in one shot, training logistic regression always requires an iterative optimizer such as gradient ascent or, as we explore next, Newton's method.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23490
+  },
+  {
+    "id": "l03_50_baby_steps_to_newton_bridge",
+    "sub": "",
+    "tts": "That question builds the ideal bridge to our final topic today: Newton's method for maximizing the logistic regression log-likelihood. Gradient ascent is a dependable workhorse used everywhere, yet because it only follows local first-order slope, it takes baby step after baby step and can easily need 100 or 1,000 iterations to converge on narrow terrains. Newton's method leverages second-order curvature to take dramatic leaps, frequently compressing 100 or 1,000 steps down to roughly 10 iterations to reach high accuracy. Each iteration is computationally more expensive, so let us unpack both its geometric engine and its practical pros and cons.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23500
+  },
+  {
+    "id": "l03_51_root_finding_reformulation",
+    "sub": "",
+    "tts": "To see Newton's method clearly on a whiteboard, start with a one-dimensional scalar parameter theta and temporarily consider a slightly different task: root finding. Given a smooth real-valued function f of theta, Newton's method locates a value of theta where f of theta equals 0. Connecting root finding back to maximizing our log-likelihood l of theta takes one elementary fact from calculus. At the maximum of a smooth concave function, its first derivative must equal 0. Thus we simply set f of theta equal to l prime of theta, turning maximization directly into finding the root where the first derivative crosses zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23510
+  },
+  {
+    "id": "l03_52_1d_tangent_step_derivation",
+    "sub": "",
+    "tts": "Here is how one step of Newton's method moves from a guess theta 0 to a better guess theta 1. At theta 0 on the curve f of theta, draw the red tangent line as a local linear approximation to f, and solve for where that tangent hits the horizontal axis to get theta 1. Call the horizontal gap theta 0 minus theta 1 uppercase Greek Delta, so theta 1 equals theta 0 minus Delta. In that right triangle beneath the tangent, the slope f prime of theta 0 equals the vertical height f of theta 0 divided by Delta. Solving for Delta yields the one-dimensional Newton rule: theta at step t plus 1 equals theta t minus f of theta t over f prime of theta t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23520
+  },
+  {
+    "id": "l03_53_newton_tangent_geometry",
+    "sub": "",
+    "tts": "Follow the concrete three-step numerical sequence from the lecture notes to feel how swiftly tangent intercepts close in on the root. Here the curve f crosses y equals 0 near theta equals 1.3. Suppose we initialize far to the right at theta equals 4.5. Newton's method draws a tangent line at 4.5 and follows it straight to the horizontal axis, landing our first guess near 2.8. Stepping up to the curve at 2.8 and drawing a second tangent leaps immediately to about 1.8. Even if a step briefly overshoots zero slightly, the next tangent swings right back, locking onto 1.3 in just three or four iterations.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 23530
+  },
+  {
+    "id": "l03_54_applying_to_log_likelihood",
+    "sub": "",
+    "tts": "Now plug our optimization target f of theta equals l prime of theta straight back into the root-finding rule. The numerator f becomes the first derivative l prime, and the denominator f prime becomes the second derivative l double prime, yielding theta at step t plus 1 equals theta t minus l prime of theta t divided by l double prime of theta t, simply first derivative over second derivative. Notice how cleanly this answers the lecture notes thought question: if we wanted to minimize a convex function instead, that minus sign would not change at all. On a concave hill l double prime is negative, pushing uphill, whereas on a convex bowl it is positive, automatically stepping downhill.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23540
+  },
+  {
+    "id": "l03_55_quadratic_convergence_digits",
+    "sub": "",
+    "tts": "Why does Newton's method need so few iterations compared to gradient ascent. Near the optimum, Newton's method enjoys a remarkable property called quadratic convergence. Informally, once you get close to the solution, each single iteration roughly doubles the number of accurate significant digits. Picture the concrete error numbers Andrew Ng wrote on the board: if on one iteration your distance from the true optimum is 0.01, two decimal places, one single step later it drops to roughly 0.0001, four decimal places, and one step after that it plunges to 0.00000001, eight decimal places. That explosive precision explains why logistic regression with Newton's method often converges in around 10 iterations.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 4,
+    "seed": 23550
+  },
+  {
+    "id": "l03_56_multidim_newton_hessian",
+    "sub": "",
+    "tts": "In real logistic regression, theta is a vector in R to the n plus 1 including the intercept term. Generalizing one-dimensional Newton to vectors gives the multidimensional Newton-Raphson method, also called Fisher scoring in statistics when applied to logistic regression: theta at step t plus 1 equals theta t minus H inverse times the gradient of l of theta. Here the gradient is the n plus 1 dimensional vector of first partials, and capital H is the n plus 1 by n plus 1 Hessian matrix of second partial derivatives, with entries H i j equal to the second partial of l of theta with respect to theta i and theta j. Geometrically, each step fits a local quadratic bowl to our concave hill and jumps straight to its summit, with no learning rate alpha needed.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 23560
+  },
+  {
+    "id": "l03_57_newton_cost_tradeoff_question",
+    "sub": "",
+    "tts": "Pause and weigh everything we just discovered about Newton's method. Unlike gradient ascent, you never have to hand-tune a learning rate alpha, quadratic convergence doubles your accurate significant digits on every step, and you routinely reach high precision in around 10 iterations instead of 100 or 1,000 tiny steps of gradient ascent. Take three seconds to think about large-scale machine learning: when a model has 10,000 or 50,000 parameters, why do engineers almost universally set Newton's method aside and return to taking smaller steps with gradient ascent or gradient descent?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 23570
+  },
+  {
+    "id": "l03_58_hessian_cubic_wall",
+    "sub": "",
+    "tts": "The bottleneck sits inside every single step: building and inverting the Hessian matrix H. Because H is an n plus 1 by n plus 1 square matrix, inverting H or solving that linear system scales cubically as O of n cubed. Look at Andrew Ng's concrete rule of thumb from class. With 10 or 50 parameters, inverting a 10-by-10 or 50-by-50 matrix is effortless, so Newton's method wins decisively in 10 to 15 iterations. Yet at 10,000, 50,000, or 100,000 parameters, even forming and inverting a 50,000-by-50,000 Hessian with 2.5 billion entries becomes prohibitively slow per step. Prefer Newton's method in low to moderate dimensions, and switch to gradient methods when dimensionality grows huge.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 4,
+    "seed": 23580
+  },
+  {
+    "id": "l03_59_lecture_unified_synthesis",
+    "sub": "",
+    "tts": "Step back and view today's four linked pillars as one coherent arc. First, on curved trends, locally weighted regression slides a Gaussian-shaped kernel of bandwidth tau across the axis, fitting local straight lines non-parametrically at the cost of keeping the training set in memory. Next, IID Gaussian noise and maximum likelihood proved why least squares minimizes squared residuals and why sigma squared cancels cleanly out. Carrying that same probabilistic engine to binary labels exposed linear thresholding's breakdown, introduced the sigmoid and concave Bernoulli log-likelihood, and yielded a gradient ascent rule identical on the surface yet nonlinear underneath. Finally, Newton's method leveraged Hessian curvature for quadratic convergence, bounded only by the cubic cost of high dimensions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23590
+  },
+  {
+    "id": "l03_60_glm_bridge_outro",
+    "sub": "",
+    "tts": "We close with the most tantalizing mystery of the entire lecture. Assuming Gaussian noise led to linear regression, assuming Bernoulli probabilities led to logistic regression, and both models miraculously shared two striking properties: a globally well-behaved landscape with zero spurious local optima, and the exact same residual-times-feature gradient update rule. None of that harmony is accidental. Next lecture, we open the door to the exponential family of distributions and generalized linear models, revealing one unified theoretical recipe that brings Gaussian linear regression, Bernoulli logistic regression, Poisson count models, and multi-class softmax together under a single elegant roof.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 23600
+  }
+]

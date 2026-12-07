@@ -1,0 +1,671 @@
+{
+  "title": "局部加权回归、最小二乘的概率解释、逻辑回归与牛顿法",
+  "lecture": 3,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l03-40m-act2",
+  "scenes": [
+    {
+      "id": "l03_11_why_squared_error_hook",
+      "kind": "body",
+      "title": "l03 11 why squared error hook",
+      "apparatus": "loss_curves_and_engine",
+      "frames": 2375,
+      "stableFrames": [
+        1180,
+        2150
+      ],
+      "cues": {
+        "sq": 588,
+        "abs": 822,
+        "quartic": 900,
+        "focus": 1062,
+        "probView": 1350,
+        "derive": 1530,
+        "engine": 1782,
+        "mle": 1896,
+        "speechEnd": 2375
+      },
+      "beats": [
+        {
+          "cue": "sq",
+          "word": "squared",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "abs",
+          "word": "absolute",
+          "wordFrame": 822,
+          "kind": "reveal"
+        },
+        {
+          "cue": "quartic",
+          "word": "fourth",
+          "wordFrame": 900,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "probabilistic",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probView",
+          "word": "assumptions",
+          "wordFrame": 1350,
+          "kind": "reveal"
+        },
+        {
+          "cue": "derive",
+          "word": "automatically",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engine",
+          "word": "conditional",
+          "wordFrame": 1782,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mle",
+          "word": "maximum",
+          "wordFrame": 1896,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_12_noise_generative_model",
+      "kind": "body",
+      "title": "l03 12 noise generative model",
+      "apparatus": "generative_scatter",
+      "frames": 2513,
+      "stableFrames": [
+        1450,
+        2390
+      ],
+      "cues": {
+        "eq": 684,
+        "linePts": 858,
+        "epsPop": 1014,
+        "focus": 1332,
+        "mood": 1728,
+        "school": 2046,
+        "pureNoise": 2226,
+        "nature": 2274,
+        "speechEnd": 2513
+      },
+      "beats": [
+        {
+          "cue": "eq",
+          "word": "additive",
+          "wordFrame": 684,
+          "kind": "reveal"
+        },
+        {
+          "cue": "linePts",
+          "word": "theta",
+          "wordFrame": 858,
+          "kind": "reveal"
+        },
+        {
+          "cue": "epsPop",
+          "word": "epsilon",
+          "wordFrame": 1014,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "two",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mood",
+          "word": "seller",
+          "wordFrame": 1728,
+          "kind": "reveal"
+        },
+        {
+          "cue": "school",
+          "word": "school",
+          "wordFrame": 2046,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pureNoise",
+          "word": "random",
+          "wordFrame": 2226,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nature",
+          "word": "nudging",
+          "wordFrame": 2274,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_13_gaussian_iid_assumption",
+      "kind": "body",
+      "title": "l03 13 gaussian iid assumption",
+      "apparatus": "clt_and_gaussian_pdf",
+      "frames": 2812,
+      "stableFrames": [
+        1380,
+        2640
+      ],
+      "cues": {
+        "iid": 402,
+        "gauss": 648,
+        "pdf": 972,
+        "focus": 1212,
+        "area": 1686,
+        "clt": 1806,
+        "mood": 2088,
+        "school": 2136,
+        "weather": 2166,
+        "traffic": 2208,
+        "sum": 2340,
+        "approx": 2532,
+        "speechEnd": 2812
+      },
+      "beats": [
+        {
+          "cue": "iid",
+          "word": "IID",
+          "wordFrame": 402,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gauss",
+          "word": "Gaussian",
+          "wordFrame": 648,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pdf",
+          "word": "density",
+          "wordFrame": 972,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "exp",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "area",
+          "word": "integrates",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clt",
+          "word": "central",
+          "wordFrame": 1806,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mood",
+          "word": "mood",
+          "wordFrame": 2088,
+          "kind": "reveal"
+        },
+        {
+          "cue": "school",
+          "word": "district",
+          "wordFrame": 2136,
+          "kind": "reveal"
+        },
+        {
+          "cue": "weather",
+          "word": "weather",
+          "wordFrame": 2166,
+          "kind": "reveal"
+        },
+        {
+          "cue": "traffic",
+          "word": "transit",
+          "wordFrame": 2208,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sum",
+          "word": "Gaussian",
+          "wordFrame": 2340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "approx",
+          "word": "IID",
+          "wordFrame": 2532,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_14_conditional_density_tube",
+      "kind": "body",
+      "title": "l03 14 conditional density tube",
+      "apparatus": "cinema3d_gaussian_ridge",
+      "frames": 2747,
+      "stableFrames": [
+        1350,
+        2620
+      ],
+      "cues": {
+        "cond": 774,
+        "focus": 1452,
+        "dist": 2064,
+        "ridge": 2424,
+        "speechEnd": 2747
+      },
+      "beats": [
+        {
+          "cue": "cond",
+          "word": "gives",
+          "wordFrame": 774,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "minus",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dist",
+          "word": "normal",
+          "wordFrame": 2064,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ridge",
+          "word": "three",
+          "wordFrame": 2424,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_15_semicolon_frequentist_note",
+      "kind": "body",
+      "title": "l03 15 semicolon frequentist note",
+      "apparatus": "semicolon_spotlight",
+      "frames": 2193,
+      "stableFrames": [
+        1120,
+        2090
+      ],
+      "cues": {
+        "semi": 288,
+        "param": 606,
+        "comma": 756,
+        "focus": 1014,
+        "det": 1374,
+        "rigor": 2010,
+        "speechEnd": 2193
+      },
+      "beats": [
+        {
+          "cue": "semi",
+          "word": "semicolon",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "param",
+          "word": "parameterized",
+          "wordFrame": 606,
+          "kind": "reveal"
+        },
+        {
+          "cue": "comma",
+          "word": "comma",
+          "wordFrame": 756,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "frequentist",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "det",
+          "word": "fixed",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rigor",
+          "word": "semicolon",
+          "wordFrame": 2010,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_16_likelihood_vs_probability",
+      "kind": "body",
+      "title": "l03 16 likelihood vs probability",
+      "apparatus": "cinema3d_likelihood_slicer",
+      "frames": 2436,
+      "stableFrames": [
+        1180,
+        2240
+      ],
+      "cues": {
+        "prod": 780,
+        "focus": 1332,
+        "sameFn": 1542,
+        "probSlice": 1758,
+        "likSlice": 2022,
+        "bigL": 2364,
+        "speechEnd": 2436
+      },
+      "beats": [
+        {
+          "cue": "prod",
+          "word": "product",
+          "wordFrame": 780,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "probability",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sameFn",
+          "word": "same",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probSlice",
+          "word": "Hold",
+          "wordFrame": 1758,
+          "kind": "reveal"
+        },
+        {
+          "cue": "likSlice",
+          "word": "Hold",
+          "wordFrame": 2022,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bigL",
+          "word": "L",
+          "wordFrame": 2364,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_17_mle_and_log_transform",
+      "kind": "body",
+      "title": "l03 17 mle and log transform",
+      "apparatus": "mle_log_duality",
+      "frames": 2464,
+      "stableFrames": [
+        1250,
+        2320
+      ],
+      "cues": {
+        "mle": 696,
+        "maxL": 1146,
+        "focus": 1362,
+        "mono": 1644,
+        "samePeak": 1872,
+        "logDef": 2202,
+        "speechEnd": 2464
+      },
+      "beats": [
+        {
+          "cue": "mle",
+          "word": "MLE",
+          "wordFrame": 696,
+          "kind": "reveal"
+        },
+        {
+          "cue": "maxL",
+          "word": "maximize",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "product",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mono",
+          "word": "monotonically",
+          "wordFrame": 1644,
+          "kind": "reveal"
+        },
+        {
+          "cue": "samePeak",
+          "word": "same",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logDef",
+          "word": "log-likelihood",
+          "wordFrame": 2202,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_18_log_likelihood_algebra",
+      "kind": "body",
+      "title": "l03 18 log likelihood algebra",
+      "apparatus": "log_exp_cancellation",
+      "frames": 2520,
+      "stableFrames": [
+        1280,
+        2320
+      ],
+      "cues": {
+        "sum": 510,
+        "split": 966,
+        "cancel": 1158,
+        "focus": 1398,
+        "final": 1416,
+        "term1": 1764,
+        "term2": 2046,
+        "rss": 2178,
+        "speechEnd": 2520
+      },
+      "beats": [
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 510,
+          "kind": "reveal"
+        },
+        {
+          "cue": "split",
+          "word": "separates",
+          "wordFrame": 966,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancels",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "exponent",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "final",
+          "word": "Collecting",
+          "wordFrame": 1416,
+          "kind": "reveal"
+        },
+        {
+          "cue": "term1",
+          "word": "log",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "term2",
+          "word": "sigma",
+          "wordFrame": 2046,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rss",
+          "word": "sum",
+          "wordFrame": 2178,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_19_sigma_role_question",
+      "kind": "question",
+      "title": "l03 19 sigma role question",
+      "apparatus": "sigma_variance_parabola",
+      "frames": 2279,
+      "stableFrames": [
+        1140,
+        2190
+      ],
+      "cues": {
+        "sig": 462,
+        "focus": 1020,
+        "think": 1434,
+        "tenX": 1806,
+        "thetaStar": 2022,
+        "speechEnd": 2279
+      },
+      "beats": [
+        {
+          "cue": "sig",
+          "word": "sigma",
+          "wordFrame": 462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "both",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "think",
+          "word": "three",
+          "wordFrame": 1434,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tenX",
+          "word": "10",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thetaStar",
+          "word": "theta",
+          "wordFrame": 2022,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l03_20_mle_equals_least_squares",
+      "kind": "body",
+      "title": "l03 20 mle equals least squares",
+      "apparatus": "mle_ls_equivalence",
+      "frames": 2475,
+      "stableFrames": [
+        1180,
+        2360
+      ],
+      "cues": {
+        "lock": 72,
+        "dropConst": 462,
+        "flip": 828,
+        "focus": 1200,
+        "equiv": 1560,
+        "glm": 2256,
+        "speechEnd": 2475
+      },
+      "beats": [
+        {
+          "cue": "lock",
+          "word": "budge",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropConst",
+          "word": "first",
+          "wordFrame": 462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flip",
+          "word": "minus",
+          "wordFrame": 828,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "positive",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equiv",
+          "word": "maximum",
+          "wordFrame": 1560,
+          "kind": "reveal"
+        },
+        {
+          "cue": "glm",
+          "word": "non-Gaussian",
+          "wordFrame": 2256,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

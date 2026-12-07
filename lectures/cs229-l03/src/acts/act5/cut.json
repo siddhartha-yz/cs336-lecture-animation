@@ -1,0 +1,671 @@
+{
+  "title": "局部加权回归、最小二乘的概率解释、逻辑回归与牛顿法",
+  "lecture": 3,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l03-40m-act5",
+  "scenes": [
+    {
+      "id": "l03_41_single_example_log_lik_deriv",
+      "kind": "body",
+      "title": "l03 41 single example log lik deriv",
+      "apparatus": "derivation",
+      "frames": 2398,
+      "stableFrames": [
+        1120,
+        2330
+      ],
+      "cues": {
+        "gradAscent": 114,
+        "focus": 678,
+        "singleSample": 1566,
+        "logLik": 1800,
+        "secondTerm": 2022,
+        "partialOp": 2268,
+        "speechEnd": 2398
+      },
+      "beats": [
+        {
+          "cue": "gradAscent",
+          "word": "gradient",
+          "wordFrame": 114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "partial",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "singleSample",
+          "word": "single",
+          "wordFrame": 1566,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logLik",
+          "word": "log-likelihood",
+          "wordFrame": 1800,
+          "kind": "reveal"
+        },
+        {
+          "cue": "secondTerm",
+          "word": "plus",
+          "wordFrame": 2022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partialOp",
+          "word": "with",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_42_chain_rule_log_terms",
+      "kind": "body",
+      "title": "l03 42 chain rule log terms",
+      "apparatus": "derivation",
+      "frames": 2296,
+      "stableFrames": [
+        1060,
+        2180
+      ],
+      "cues": {
+        "chain": 84,
+        "term1": 300,
+        "term1Res": 480,
+        "focus": 1044,
+        "term2": 1164,
+        "minusFlip": 1380,
+        "factorOut": 1938,
+        "speechEnd": 2296
+      },
+      "beats": [
+        {
+          "cue": "chain",
+          "word": "chain",
+          "wordFrame": 84,
+          "kind": "reveal"
+        },
+        {
+          "cue": "term1",
+          "word": "first",
+          "wordFrame": 300,
+          "kind": "reveal"
+        },
+        {
+          "cue": "term1Res",
+          "word": "yields",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "second",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "term2",
+          "word": "differentiating",
+          "wordFrame": 1164,
+          "kind": "reveal"
+        },
+        {
+          "cue": "minusFlip",
+          "word": "minus",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factorOut",
+          "word": "Factoring",
+          "wordFrame": 1938,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_43_sigmoid_cancellation_magic",
+      "kind": "body",
+      "title": "l03 43 sigmoid cancellation magic",
+      "apparatus": "derivation",
+      "frames": 2564,
+      "stableFrames": [
+        1280,
+        2500
+      ],
+      "cues": {
+        "expand": 252,
+        "sigDeriv": 786,
+        "focus": 1146,
+        "innerXj": 1410,
+        "cancel1": 1716,
+        "cancel2": 2022,
+        "evaporate": 2400,
+        "speechEnd": 2564
+      },
+      "beats": [
+        {
+          "cue": "expand",
+          "word": "Expand",
+          "wordFrame": 252,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sigDeriv",
+          "word": "sigmoid",
+          "wordFrame": 786,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "inner",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "innerXj",
+          "word": "x",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel1",
+          "word": "first",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel2",
+          "word": "second",
+          "wordFrame": 2022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evaporate",
+          "word": "Both",
+          "wordFrame": 2400,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_44_algebraic_collapse_to_residual",
+      "kind": "body",
+      "title": "l03 44 algebraic collapse to residual",
+      "apparatus": "derivation",
+      "frames": 2718,
+      "stableFrames": [
+        1490,
+        2620
+      ],
+      "cues": {
+        "expand": 186,
+        "term1": 366,
+        "term2": 810,
+        "plusYg": 1206,
+        "focus": 1452,
+        "cancelCross": 1710,
+        "collapse": 2040,
+        "finalEq": 2286,
+        "speechEnd": 2718
+      },
+      "beats": [
+        {
+          "cue": "expand",
+          "word": "Expand",
+          "wordFrame": 186,
+          "kind": "reveal"
+        },
+        {
+          "cue": "term1",
+          "word": "first",
+          "wordFrame": 366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "term2",
+          "word": "second",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plusYg",
+          "word": "plus",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Immediately",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancelCross",
+          "word": "annihilate",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapses",
+          "wordFrame": 2040,
+          "kind": "reveal"
+        },
+        {
+          "cue": "finalEq",
+          "word": "partial",
+          "wordFrame": 2286,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_45_stochastic_and_batch_ascent",
+      "kind": "body",
+      "title": "l03 45 stochastic and batch ascent",
+      "apparatus": "ascent",
+      "frames": 2468,
+      "stableFrames": [
+        1420,
+        2340
+      ],
+      "cues": {
+        "framework": 120,
+        "sga": 450,
+        "alphaIn": 732,
+        "focus": 1026,
+        "alphaHighlight": 1332,
+        "batchIntro": 1554,
+        "batchRule": 1824,
+        "speechEnd": 2468
+      },
+      "beats": [
+        {
+          "cue": "framework",
+          "word": "gradient",
+          "wordFrame": 120,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sga",
+          "word": "stochastic",
+          "wordFrame": 450,
+          "kind": "reveal"
+        },
+        {
+          "cue": "alphaIn",
+          "word": "alpha",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alphaHighlight",
+          "word": "omitting",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batchIntro",
+          "word": "Summing",
+          "wordFrame": 1554,
+          "kind": "reveal"
+        },
+        {
+          "cue": "batchRule",
+          "word": "theta",
+          "wordFrame": 1824,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_46_compare_lms_and_logistic",
+      "kind": "body",
+      "title": "l03 46 compare lms and logistic",
+      "apparatus": "comparison",
+      "frames": 2642,
+      "stableFrames": [
+        1480,
+        2580
+      ],
+      "cues": {
+        "lmsIn": 162,
+        "logIn": 306,
+        "focus": 708,
+        "flipSign": 1128,
+        "scanStart": 2064,
+        "identical": 2502,
+        "speechEnd": 2642
+      },
+      "beats": [
+        {
+          "cue": "lmsIn",
+          "word": "least-mean-squares",
+          "wordFrame": 162,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logIn",
+          "word": "logistic",
+          "wordFrame": 306,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "minus",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flipSign",
+          "word": "minus",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scanStart",
+          "word": "Scan",
+          "wordFrame": 2064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "completely",
+          "wordFrame": 2502,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_47_same_rule_paradox_question",
+      "kind": "question",
+      "title": "l03 47 same rule paradox question",
+      "apparatus": "question",
+      "frames": 2053,
+      "stableFrames": [
+        1120,
+        1995
+      ],
+      "cues": {
+        "poseQ": 360,
+        "linFail": 660,
+        "focus": 930,
+        "fullCircle": 1260,
+        "askSame": 1632,
+        "underneath": 1902,
+        "speechEnd": 2053
+      },
+      "beats": [
+        {
+          "cue": "poseQ",
+          "word": "puzzle",
+          "wordFrame": 360,
+          "kind": "reveal"
+        },
+        {
+          "cue": "linFail",
+          "word": "linear",
+          "wordFrame": 660,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "sigmoid",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fullCircle",
+          "word": "land",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "askSame",
+          "word": "think",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "underneath",
+          "word": "changed",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l03_48_nonlinear_h_and_history",
+      "kind": "body",
+      "title": "l03 48 nonlinear h and history",
+      "apparatus": "comparison",
+      "frames": 2418,
+      "stableFrames": [
+        1250,
+        2310
+      ],
+      "cues": {
+        "revealH": 138,
+        "notSame": 408,
+        "linKernel": 546,
+        "logKernel": 822,
+        "focus": 1092,
+        "history": 1446,
+        "glmHint": 2118,
+        "speechEnd": 2418
+      },
+      "beats": [
+        {
+          "cue": "revealH",
+          "word": "definition",
+          "wordFrame": 138,
+          "kind": "reveal"
+        },
+        {
+          "cue": "notSame",
+          "word": "genuinely",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linKernel",
+          "word": "linear",
+          "wordFrame": 546,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logKernel",
+          "word": "logistic",
+          "wordFrame": 822,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "academics",
+          "wordFrame": 1446,
+          "kind": "reveal"
+        },
+        {
+          "cue": "glmHint",
+          "word": "generalized",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_49_no_closed_form_normal_eq",
+      "kind": "body",
+      "title": "l03 49 no closed form normal eq",
+      "apparatus": "comparison",
+      "frames": 2583,
+      "stableFrames": [
+        1420,
+        2480
+      ],
+      "cues": {
+        "linAnalogy": 216,
+        "normalEq": 420,
+        "logAsk": 666,
+        "noExist": 894,
+        "focus": 1098,
+        "thetaTrapped": 1242,
+        "transcendental": 1944,
+        "iterative": 2238,
+        "speechEnd": 2583
+      },
+      "beats": [
+        {
+          "cue": "linAnalogy",
+          "word": "linear",
+          "wordFrame": 216,
+          "kind": "reveal"
+        },
+        {
+          "cue": "normalEq",
+          "word": "closed-form",
+          "wordFrame": 420,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logAsk",
+          "word": "normal-equations",
+          "wordFrame": 666,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noExist",
+          "word": "no",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "zero",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thetaTrapped",
+          "word": "theta",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transcendental",
+          "word": "transcendental",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iterative",
+          "word": "iterative",
+          "wordFrame": 2238,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_50_baby_steps_to_newton_bridge",
+      "kind": "body",
+      "title": "l03 50 baby steps to newton bridge",
+      "apparatus": "contours",
+      "frames": 2489,
+      "stableFrames": [
+        1240,
+        2320
+      ],
+      "cues": {
+        "newtonName": 216,
+        "gaSteps": 510,
+        "narrowValley": 840,
+        "focus": 1116,
+        "newtonLeap": 1374,
+        "tenSteps": 1854,
+        "costTradeoff": 2034,
+        "speechEnd": 2489
+      },
+      "beats": [
+        {
+          "cue": "newtonName",
+          "word": "Newton's",
+          "wordFrame": 216,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gaSteps",
+          "word": "Gradient",
+          "wordFrame": 510,
+          "kind": "reveal"
+        },
+        {
+          "cue": "narrowValley",
+          "word": "first-order",
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "100",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newtonLeap",
+          "word": "Newton's",
+          "wordFrame": 1374,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tenSteps",
+          "word": "roughly",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "costTradeoff",
+          "word": "Each",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
