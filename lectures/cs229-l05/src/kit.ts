@@ -1,5 +1,5 @@
-// Shared Refined 3B1B Cinema v3 Visual Toolkit for Stanford CS229 (100% VISUAL_CONSTITUTION_v3 compliant).
-// Zero PPT headers, zero g.glass() cards, zero corner pills, zero write-floor stalls, zero text clipping.
+// Shared True 3B1B v4 Visual Toolkit (100% VISUAL_CONSTITUTION_v4 compliant).
+// Zero PPT headers, zero bottom banners, zero idle camera drift, zero g.glass() cards, zero write-floor stalls.
 import {Clock, Stage, clamp, ease, mix, type Point, type TextRole} from './stage';
 import {approxTextWidth} from './instruments';
 import {PALETTE as P} from './theme/palette';
@@ -76,22 +76,28 @@ export function crossfade(t: number): readonly [a1: number, a2: number] {
   return [1 - u, u];
 }
 
-/** Subtle living 3B1B breathing camera that preserves safe frame margins. */
+/**
+ * Zero-jitter camera helper (3B1B v4 standard):
+ * Idle sine-wave micro-oscillation is permanently disabled (`ampScale = 0`, `ampY = 0`)
+ * so Skia font hinting and 1px strokes NEVER shimmer on static/reading frames.
+ * Only applies a camera transform when an explicit non-identity transition is active.
+ */
 export function breatheCam(
   g: Stage,
-  b: Clock,
+  _b: Clock,
   {
     scale = 1,
     dx = 0,
     dy = 0,
-    ampScale = 0.005,
-    ampY = 2.4,
-    periodSec = 14,
+    ampScale: _ampScale = 0,
+    ampY: _ampY = 0,
+    periodSec: _periodSec = 14,
     pivot = [960, 445] as [number, number],
   } = {},
 ): void {
-  const ph = (b.frame / (60 * periodSec)) * Math.PI * 2;
-  g.camera(scale + ampScale * Math.sin(ph), dx, dy + ampY * Math.sin(ph * 0.7), pivot);
+  if (Math.abs(scale - 1) > 1e-6 || Math.abs(dx) > 1e-6 || Math.abs(dy) > 1e-6) {
+    g.camera(scale, dx, dy, pivot);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -128,9 +134,10 @@ export function safeText(
 }
 
 /**
- * Understated borderless 3B1B bilingual anchor (`English · 中文`).
- * Uses exact `align:'right'` + `'center'` + `'left'` anchoring around the middle dot
- * so English and Chinese NEVER collide or drift regardless of real proportional font metrics.
+ * @deprecated Forbidden for bottom banners and prose anchors under True 3B1B v4
+ * (`VISUAL_CONSTITUTION_v4.md` / `[V4-TEXT-CLUTTER]`).
+ * New v4 scenes MUST rely on pure geometry, `g.tex(...)` math, and sparse 2–4 char labels
+ * instead of bottom `English · 中文` banners. Retained solely for legacy scene compatibility.
  */
 export function bilingualAnchor(
   g: Stage,

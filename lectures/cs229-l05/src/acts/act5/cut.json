@@ -2,9 +2,9 @@
   "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
   "lecture": 5,
   "fps": 60,
-  "format": "standard",
+  "format": "master",
   "demo": false,
-  "audioLanguage": "zh",
+  "audioLanguage": "en",
   "subtitleLanguage": "zh",
   "speed_clamp": [
     0.97,
@@ -18,48 +18,48 @@
       "kind": "body",
       "title": "l05 41 text classification motivation",
       "apparatus": "text_streams",
-      "frames": 1799,
+      "frames": 2658,
       "stableFrames": [
-        920,
-        1660
+        1359,
+        2453
       ],
       "cues": {
-        "discrete": 372,
-        "spam": 606,
-        "focus": 804,
-        "twitter": 1116,
-        "ebay": 1308,
-        "speechEnd": 1799
+        "discrete": 540,
+        "spam": 894,
+        "focus": 1182,
+        "twitter": 1650,
+        "ebay": 1968,
+        "speechEnd": 2658
       },
       "beats": [
         {
           "cue": "discrete",
-          "word": "离",
-          "wordFrame": 372,
+          "word": "tumor",
+          "wordFrame": 540,
           "kind": "reveal"
         },
         {
           "cue": "spam",
-          "word": "垃",
-          "wordFrame": 606,
+          "word": "spam",
+          "wordFrame": 894,
           "kind": "reveal"
         },
         {
           "cue": "focus",
-          "word": "还",
-          "wordFrame": 804,
+          "word": "legitimate",
+          "wordFrame": 1182,
           "kind": "highlight"
         },
         {
           "cue": "twitter",
-          "word": "推",
-          "wordFrame": 1116,
+          "word": "You",
+          "wordFrame": 1650,
           "kind": "reveal"
         },
         {
           "cue": "ebay",
-          "word": "eBay",
-          "wordFrame": 1308,
+          "word": "eBay's",
+          "wordFrame": 1968,
           "kind": "reveal"
         }
       ],
@@ -70,76 +70,76 @@
       "kind": "body",
       "title": "l05 42 vocabulary feature vector",
       "apparatus": "vocab_vector",
-      "frames": 2320,
+      "frames": 2499,
       "stableFrames": [
-        1480,
-        2210
+        1594,
+        2381
       ],
       "cues": {
-        "vecX": 276,
-        "dictStart": 462,
-        "buyWord": 679,
-        "zymurgy": 869,
-        "focus": 1044,
-        "setOne": 1326,
-        "top10k": 1758,
-        "cs229": 1908,
-        "stopwords": 2088,
-        "speechEnd": 2320
+        "vecX": 204,
+        "dictStart": 426,
+        "buyWord": 660,
+        "zymurgy": 738,
+        "focus": 1110,
+        "setOne": 1428,
+        "top10k": 1920,
+        "cs229": 2022,
+        "stopwords": 2280,
+        "speechEnd": 2499
       },
       "beats": [
         {
           "cue": "vecX",
           "word": "x",
-          "wordFrame": 276,
+          "wordFrame": 204,
           "kind": "reveal"
         },
         {
           "cue": "dictStart",
           "word": "a",
-          "wordFrame": 462,
+          "wordFrame": 426,
           "kind": "reveal"
         },
         {
           "cue": "buyWord",
           "word": "buy",
-          "wordFrame": 679,
+          "wordFrame": 660,
           "kind": "highlight"
         },
         {
           "cue": "zymurgy",
           "word": "zymurgy",
-          "wordFrame": 869,
+          "wordFrame": 738,
           "kind": "reveal"
         },
         {
           "cue": "focus",
-          "word": "的",
-          "wordFrame": 1044,
+          "word": "j-th",
+          "wordFrame": 1110,
           "kind": "highlight"
         },
         {
           "cue": "setOne",
-          "word": "1",
-          "wordFrame": 1326,
+          "word": "otherwise",
+          "wordFrame": 1428,
           "kind": "highlight"
         },
         {
           "cue": "top10k",
-          "word": "10000",
-          "wordFrame": 1758,
+          "word": "capturing",
+          "wordFrame": 1920,
           "kind": "reveal"
         },
         {
           "cue": "cs229",
           "word": "CS229",
-          "wordFrame": 1908,
+          "wordFrame": 2022,
           "kind": "highlight"
         },
         {
           "cue": "stopwords",
           "word": "the",
-          "wordFrame": 2088,
+          "wordFrame": 2280,
           "kind": "highlight"
         }
       ],
@@ -150,76 +150,76 @@
       "kind": "body",
       "title": "l05 43 curse of exponential params",
       "apparatus": "exp_curse",
-      "frames": 3038,
+      "frames": 2384,
       "stableFrames": [
-        1220,
-        2940
+        957,
+        2307
       ],
       "cues": {
-        "model": 234,
-        "disaster": 456,
-        "n10k": 600,
-        "n50k": 708,
-        "comb10k": 1014,
-        "comb50k": 1092,
-        "focus": 1368,
-        "params50k": 1848,
-        "atoms": 2832,
-        "speechEnd": 3038
+        "model": 420,
+        "disaster": 420,
+        "n10k": 462,
+        "n50k": 552,
+        "comb10k": 802,
+        "comb50k": 870,
+        "focus": 1080,
+        "params50k": 1476,
+        "atoms": 2214,
+        "speechEnd": 2384
       },
       "beats": [
         {
           "cue": "model",
           "word": "p",
-          "wordFrame": 234,
+          "wordFrame": 420,
           "kind": "reveal"
         },
         {
           "cue": "disaster",
-          "word": "灾",
-          "wordFrame": 456,
+          "word": "p",
+          "wordFrame": 420,
           "kind": "highlight"
         },
         {
           "cue": "n10k",
-          "word": "10000",
-          "wordFrame": 600,
+          "word": "x",
+          "wordFrame": 462,
           "kind": "reveal"
         },
         {
           "cue": "n50k",
-          "word": "50000",
-          "wordFrame": 708,
+          "word": "p",
+          "wordFrame": 552,
           "kind": "reveal"
         },
         {
           "cue": "comb10k",
-          "word": "10000",
-          "wordFrame": 1014,
+          "word": "thousand",
+          "wordFrame": 802,
           "kind": "highlight"
         },
         {
           "cue": "comb50k",
-          "word": "50000",
-          "wordFrame": 1092,
+          "word": "lecture",
+          "wordFrame": 870,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "合",
-          "wordFrame": 1368,
+          "word": "takes",
+          "wordFrame": 1080,
           "kind": "highlight"
         },
         {
           "cue": "params50k",
-          "word": "50000",
-          "wordFrame": 1848,
+          "word": "p",
+          "wordFrame": 1476,
           "kind": "reveal"
         },
         {
           "cue": "atoms",
-          "word": "宇",
-          "wordFrame": 2832,
+          "word": "making",
+          "wordFrame": 2214,
           "kind": "highlight"
         }
       ],
@@ -230,83 +230,83 @@
       "kind": "body",
       "title": "l05 44 chain rule and nb assumption",
       "apparatus": "chain_to_star",
-      "frames": 2577,
+      "frames": 2381,
       "stableFrames": [
-        1580,
-        2490
+        1460,
+        2301
       ],
       "cues": {
-        "condTitle": 360,
-        "chainStart": 570,
-        "lhs": 684,
-        "term1": 894,
-        "term2": 1038,
-        "focus": 1140,
-        "exact": 1524,
-        "givenY": 1824,
-        "slash": 2202,
-        "collapse": 2338,
-        "speechEnd": 2577
+        "condTitle": 330,
+        "chainStart": 534,
+        "lhs": 636,
+        "term1": 828,
+        "term2": 948,
+        "focus": 1056,
+        "exact": 1404,
+        "givenY": 1668,
+        "slash": 2052,
+        "collapse": 2154,
+        "speechEnd": 2381
       },
       "beats": [
         {
           "cue": "condTitle",
-          "word": "条",
-          "wordFrame": 360,
+          "word": "Naive",
+          "wordFrame": 330,
           "kind": "reveal"
         },
         {
           "cue": "chainStart",
-          "word": "链",
-          "wordFrame": 570,
+          "word": "probability",
+          "wordFrame": 534,
           "kind": "reveal"
         },
         {
           "cue": "lhs",
           "word": "p",
-          "wordFrame": 684,
+          "wordFrame": 636,
           "kind": "reveal"
         },
         {
           "cue": "term1",
           "word": "p",
-          "wordFrame": 894,
+          "wordFrame": 828,
           "kind": "reveal"
         },
         {
           "cue": "term2",
           "word": "p",
-          "wordFrame": 1038,
+          "wordFrame": 948,
           "kind": "reveal"
         },
         {
           "cue": "focus",
-          "word": "再",
-          "wordFrame": 1140,
+          "word": "x",
+          "wordFrame": 1056,
           "kind": "highlight"
         },
         {
           "cue": "exact",
-          "word": "没",
-          "wordFrame": 1524,
+          "word": "far",
+          "wordFrame": 1404,
           "kind": "highlight"
         },
         {
           "cue": "givenY",
           "word": "y",
-          "wordFrame": 1824,
+          "wordFrame": 1668,
           "kind": "highlight"
         },
         {
           "cue": "slash",
-          "word": "划",
-          "wordFrame": 2202,
+          "word": "the",
+          "wordFrame": 2052,
           "kind": "highlight"
         },
         {
           "cue": "collapse",
-          "word": "坍",
-          "wordFrame": 2338,
+          "word": "from",
+          "wordFrame": 2154,
           "kind": "reveal"
         }
       ],
@@ -317,76 +317,76 @@
       "kind": "body",
       "title": "l05 45 conditional vs marginal indep",
       "apparatus": "star_pgm",
-      "frames": 2580,
+      "frames": 2536,
       "stableFrames": [
-        1360,
-        2360
+        1337,
+        2320
       ],
       "cues": {
-        "condIntro": 288,
+        "condIntro": 270,
         "margIntro": 426,
-        "buyIdx": 756,
-        "priceIdx": 894,
-        "givenSpam": 1008,
-        "focus": 1140,
-        "starGraph": 1554,
-        "noEdge": 1890,
-        "worksWell": 2226,
-        "speechEnd": 2580
+        "buyIdx": 1110,
+        "priceIdx": 1224,
+        "givenSpam": 1386,
+        "focus": 1386,
+        "starGraph": 1506,
+        "noEdge": 1860,
+        "worksWell": 2190,
+        "speechEnd": 2536
       },
       "beats": [
         {
           "cue": "condIntro",
-          "word": "条",
-          "wordFrame": 288,
+          "word": "In",
+          "wordFrame": 270,
           "kind": "reveal"
         },
         {
           "cue": "margIntro",
-          "word": "边",
+          "word": "2087",
           "wordFrame": 426,
           "kind": "reveal"
         },
         {
           "cue": "buyIdx",
           "word": "buy",
-          "wordFrame": 756,
+          "wordFrame": 1110,
           "kind": "highlight"
         },
         {
           "cue": "priceIdx",
           "word": "price",
-          "wordFrame": 894,
+          "wordFrame": 1224,
           "kind": "highlight"
         },
         {
           "cue": "givenSpam",
           "word": "y",
-          "wordFrame": 1008,
+          "wordFrame": 1386,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "条",
-          "wordFrame": 1140,
+          "word": "y",
+          "wordFrame": 1386,
           "kind": "highlight"
         },
         {
           "cue": "starGraph",
-          "word": "星",
-          "wordFrame": 1554,
+          "word": "given",
+          "wordFrame": 1506,
           "kind": "reveal"
         },
         {
           "cue": "noEdge",
-          "word": "不",
-          "wordFrame": 1890,
+          "word": "In",
+          "wordFrame": 1860,
           "kind": "highlight"
         },
         {
           "cue": "worksWell",
-          "word": "神",
-          "wordFrame": 2226,
+          "word": "edges",
+          "wordFrame": 2190,
           "kind": "reveal"
         }
       ],
@@ -397,69 +397,69 @@
       "kind": "body",
       "title": "l05 46 nb parameters linear savings",
       "apparatus": "param_compression",
-      "frames": 2093,
+      "frames": 2609,
       "stableFrames": [
-        1340,
-        1980
+        1670,
+        2468
       ],
       "cues": {
-        "threeGroups": 312,
-        "phiSpam": 492,
-        "phiHam": 800,
-        "focus": 954,
-        "phiPrior": 1254,
-        "expDrop": 1458,
-        "lin2n1": 1626,
-        "num100k": 1842,
-        "speechEnd": 2093
+        "threeGroups": 390,
+        "phiSpam": 708,
+        "phiHam": 1086,
+        "focus": 1194,
+        "phiPrior": 1590,
+        "expDrop": 2466,
+        "lin2n1": 2466,
+        "num100k": 2466,
+        "speechEnd": 2609
       },
       "beats": [
         {
           "cue": "threeGroups",
-          "word": "三",
-          "wordFrame": 312,
+          "word": "requires",
+          "wordFrame": 390,
           "kind": "reveal"
         },
         {
           "cue": "phiSpam",
           "word": "phi",
-          "wordFrame": 492,
+          "wordFrame": 708,
           "kind": "reveal"
         },
         {
           "cue": "phiHam",
           "word": "phi",
-          "wordFrame": 800,
+          "wordFrame": 1086,
           "kind": "reveal"
         },
         {
           "cue": "focus",
-          "word": "常",
-          "wordFrame": 954,
+          "word": "is",
+          "wordFrame": 1194,
           "kind": "highlight"
         },
         {
           "cue": "phiPrior",
           "word": "phi",
-          "wordFrame": 1254,
+          "wordFrame": 1590,
           "kind": "reveal"
         },
         {
           "cue": "expDrop",
-          "word": "50000",
-          "wordFrame": 1458,
+          "word": "50",
+          "wordFrame": 2466,
           "kind": "highlight"
         },
         {
           "cue": "lin2n1",
-          "word": "2",
-          "wordFrame": 1626,
+          "word": "a",
+          "wordFrame": 2466,
           "kind": "reveal"
         },
         {
           "cue": "num100k",
-          "word": "100001",
-          "wordFrame": 1842,
+          "word": "a",
+          "wordFrame": 2466,
           "kind": "highlight"
         }
       ],
@@ -470,69 +470,69 @@
       "kind": "body",
       "title": "l05 47 nb joint mle counting",
       "apparatus": "mle_counting",
-      "frames": 2245,
+      "frames": 2569,
       "stableFrames": [
-        1480,
-        2160
+        1694,
+        2472
       ],
       "cues": {
-        "jointLik": 312,
-        "pureCount": 720,
-        "priorEq": 794,
-        "focus": 1009,
-        "denomSpam": 1086,
-        "conjAnd": 1296,
-        "buyScan": 1680,
-        "hamEq": 2058,
-        "speechEnd": 2245
+        "jointLik": 360,
+        "pureCount": 846,
+        "priorEq": 936,
+        "focus": 966,
+        "denomSpam": 1230,
+        "conjAnd": 1494,
+        "buyScan": 1926,
+        "hamEq": 2232,
+        "speechEnd": 2569
       },
       "beats": [
         {
           "cue": "jointLik",
-          "word": "联",
-          "wordFrame": 312,
+          "word": "Write",
+          "wordFrame": 360,
           "kind": "reveal"
         },
         {
           "cue": "pureCount",
-          "word": "数",
-          "wordFrame": 720,
+          "word": "j",
+          "wordFrame": 846,
           "kind": "reveal"
         },
         {
           "cue": "priorEq",
           "word": "phi",
-          "wordFrame": 794,
+          "wordFrame": 936,
           "kind": "reveal"
         },
         {
           "cue": "focus",
           "word": "j",
-          "wordFrame": 1009,
+          "wordFrame": 966,
           "kind": "highlight"
         },
         {
           "cue": "denomSpam",
-          "word": "分",
-          "wordFrame": 1086,
+          "word": "closed-form",
+          "wordFrame": 1230,
           "kind": "reveal"
         },
         {
           "cue": "conjAnd",
-          "word": "逻",
-          "wordFrame": 1296,
+          "word": "y",
+          "wordFrame": 1494,
           "kind": "highlight"
         },
         {
           "cue": "buyScan",
-          "word": "buy",
-          "wordFrame": 1680,
+          "word": "equals",
+          "wordFrame": 1926,
           "kind": "highlight"
         },
         {
           "cue": "hamEq",
           "word": "phi",
-          "wordFrame": 2058,
+          "wordFrame": 2232,
           "kind": "reveal"
         }
       ],
@@ -543,76 +543,76 @@
       "kind": "body",
       "title": "l05 48 nb prediction and speed",
       "apparatus": "online_predict",
-      "frames": 2263,
+      "frames": 2619,
       "stableFrames": [
-        880,
-        2195
+        1018,
+        2540
       ],
       "cues": {
-        "bayesIn": 228,
-        "numer": 360,
-        "denom": 588,
-        "decide": 798,
-        "focus": 1014,
-        "lrEdge": 1140,
-        "nbSpeed": 1500,
-        "markSpam": 1914,
-        "plusOne": 2142,
-        "speechEnd": 2263
+        "bayesIn": 264,
+        "numer": 492,
+        "denom": 672,
+        "decide": 924,
+        "focus": 1164,
+        "lrEdge": 1326,
+        "nbSpeed": 1722,
+        "markSpam": 2226,
+        "plusOne": 2484,
+        "speechEnd": 2619
       },
       "beats": [
         {
           "cue": "bayesIn",
-          "word": "贝",
-          "wordFrame": 228,
+          "word": "a",
+          "wordFrame": 264,
           "kind": "reveal"
         },
         {
           "cue": "numer",
           "word": "p",
-          "wordFrame": 360,
+          "wordFrame": 492,
           "kind": "reveal"
         },
         {
           "cue": "denom",
-          "word": "分",
-          "wordFrame": 588,
+          "word": "vocabulary",
+          "wordFrame": 672,
           "kind": "reveal"
         },
         {
           "cue": "decide",
-          "word": "后",
-          "wordFrame": 798,
+          "word": "sum",
+          "wordFrame": 924,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "单",
-          "wordFrame": 1014,
+          "word": "probability",
+          "wordFrame": 1164,
           "kind": "highlight"
         },
         {
           "cue": "lrEdge",
-          "word": "逻",
-          "wordFrame": 1140,
+          "word": "Ng",
+          "wordFrame": 1326,
           "kind": "reveal"
         },
         {
           "cue": "nbSpeed",
-          "word": "极",
-          "wordFrame": 1500,
+          "word": "Yet",
+          "wordFrame": 1722,
           "kind": "highlight"
         },
         {
           "cue": "markSpam",
-          "word": "标",
-          "wordFrame": 1914,
+          "word": "loops",
+          "wordFrame": 2226,
           "kind": "highlight"
         },
         {
           "cue": "plusOne",
-          "word": "加",
-          "wordFrame": 2142,
+          "word": "online",
+          "wordFrame": 2484,
           "kind": "highlight"
         }
       ],
@@ -623,97 +623,97 @@
       "kind": "body",
       "title": "l05 49 discretizing continuous features",
       "apparatus": "discretize_bins",
-      "frames": 2372,
+      "frames": 2727,
       "stableFrames": [
-        1880,
-        2290
+        2161,
+        2633
       ],
       "cues": {
-        "multival": 294,
-        "multinom": 564,
-        "livingArea": 996,
-        "focus": 1068,
-        "sliceCuts": 1296,
-        "bin400": 1596,
-        "bin800": 1650,
-        "bin1200": 1704,
-        "bin1600": 1758,
-        "sample890": 1942,
-        "bin3Hit": 2070,
-        "beatGda": 2328,
-        "speechEnd": 2372
+        "multival": 354,
+        "multinom": 648,
+        "livingArea": 1152,
+        "focus": 1236,
+        "sliceCuts": 1494,
+        "bin400": 1758,
+        "bin800": 1842,
+        "bin1200": 1938,
+        "bin1600": 2010,
+        "sample890": 2196,
+        "bin3Hit": 2382,
+        "beatGda": 2658,
+        "speechEnd": 2727
       },
       "beats": [
         {
           "cue": "multival",
           "word": "x",
-          "wordFrame": 294,
+          "wordFrame": 354,
           "kind": "reveal"
         },
         {
           "cue": "multinom",
-          "word": "多",
-          "wordFrame": 564,
+          "word": "x",
+          "wordFrame": 648,
           "kind": "reveal"
         },
         {
           "cue": "livingArea",
-          "word": "房",
-          "wordFrame": 996,
+          "word": "clearly",
+          "wordFrame": 1152,
           "kind": "reveal"
         },
         {
           "cue": "focus",
-          "word": "果",
-          "wordFrame": 1068,
+          "word": "You",
+          "wordFrame": 1236,
           "kind": "highlight"
         },
         {
           "cue": "sliceCuts",
-          "word": "切",
-          "wordFrame": 1296,
+          "word": "Following",
+          "wordFrame": 1494,
           "kind": "highlight"
         },
         {
           "cue": "bin400",
           "word": "400",
-          "wordFrame": 1596,
+          "wordFrame": 1758,
           "kind": "reveal"
         },
         {
           "cue": "bin800",
           "word": "800",
-          "wordFrame": 1650,
+          "wordFrame": 1842,
           "kind": "reveal"
         },
         {
           "cue": "bin1200",
           "word": "1200",
-          "wordFrame": 1704,
+          "wordFrame": 1938,
           "kind": "reveal"
         },
         {
           "cue": "bin1600",
           "word": "1600",
-          "wordFrame": 1758,
+          "wordFrame": 2010,
           "kind": "reveal"
         },
         {
           "cue": "sample890",
-          "word": "890",
-          "wordFrame": 1942,
+          "word": "890-square-foot",
+          "wordFrame": 2196,
           "kind": "highlight"
         },
         {
           "cue": "bin3Hit",
-          "word": "3",
-          "wordFrame": 2070,
+          "word": "on",
+          "wordFrame": 2382,
           "kind": "highlight"
         },
         {
           "cue": "beatGda",
           "word": "GDA",
-          "wordFrame": 2328,
+          "wordFrame": 2658,
           "kind": "highlight"
         }
       ],
@@ -724,76 +724,76 @@
       "kind": "question",
       "title": "l05 50 unseen word crash question",
       "apparatus": "unseen_3d_pillars",
-      "frames": 2301,
+      "frames": 2415,
       "stableFrames": [
-        1420,
-        2240
+        1490,
+        2351
       ],
       "cues": {
-        "hazard": 378,
-        "cs229Proj": 510,
-        "neuripsConf": 774,
-        "focus": 1032,
-        "word35k": 1206,
-        "neverSeen": 1500,
-        "phi1Zero": 1674,
-        "phi0Zero": 1866,
-        "bayesCrash": 2094,
-        "speechEnd": 2301
+        "hazard": 408,
+        "cs229Proj": 678,
+        "neuripsConf": 888,
+        "focus": 1086,
+        "word35k": 1284,
+        "neverSeen": 1572,
+        "phi1Zero": 1728,
+        "phi0Zero": 1908,
+        "bayesCrash": 2190,
+        "speechEnd": 2415
       },
       "beats": [
         {
           "cue": "hazard",
-          "word": "致",
-          "wordFrame": 378,
+          "word": "the",
+          "wordFrame": 408,
           "kind": "highlight"
         },
         {
           "cue": "cs229Proj",
           "word": "CS229",
-          "wordFrame": 510,
+          "wordFrame": 678,
           "kind": "reveal"
         },
         {
           "cue": "neuripsConf",
           "word": "NeurIPS",
-          "wordFrame": 774,
+          "wordFrame": 888,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "了",
-          "wordFrame": 1032,
+          "word": "Soon",
+          "wordFrame": 1086,
           "kind": "highlight"
         },
         {
           "cue": "word35k",
-          "word": "35000",
-          "wordFrame": 1206,
+          "word": "35",
+          "wordFrame": 1284,
           "kind": "highlight"
         },
         {
           "cue": "neverSeen",
-          "word": "从",
-          "wordFrame": 1500,
+          "word": "in",
+          "wordFrame": 1572,
           "kind": "highlight"
         },
         {
           "cue": "phi1Zero",
           "word": "phi",
-          "wordFrame": 1674,
+          "wordFrame": 1728,
           "kind": "reveal"
         },
         {
           "cue": "phi0Zero",
           "word": "phi",
-          "wordFrame": 1866,
+          "wordFrame": 1908,
           "kind": "reveal"
         },
         {
           "cue": "bayesCrash",
-          "word": "连",
-          "wordFrame": 2094,
+          "word": "message",
+          "wordFrame": 2190,
           "kind": "highlight"
         }
       ],

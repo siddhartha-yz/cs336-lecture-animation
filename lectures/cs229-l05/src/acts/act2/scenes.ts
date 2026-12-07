@@ -208,8 +208,7 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
       write: notationW,
       glow: 10,
     });
-    const subA = ease((b.frame - 1020) / 30);
-    g.line([rx - 220, 314, rx + 220, 314], P.axis, 1.5, 0.55 * subA, false, true);
+    g.line([rx - 220, 314, rx + 220, 314], P.axis, 1.5, 0.55 * notationW, false, true);
   }
 
   // Parameter 1: Mean vector mu in R^n
@@ -221,7 +220,7 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
       align: 'left',
       write: muW,
     });
-    bilingualAnchor(g, 'Mean Vector', '均值向量', rx - 175, 476, ease((b.frame - 1425) / 28) * 0.88, {
+    bilingualAnchor(g, 'Mean Vector', '均值向量', rx - 175, 476, muW * 0.88, {
       size: 23,
       enColor: P.cyan,
       zhColor: P.gloss,
@@ -238,7 +237,7 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
       align: 'left',
       write: sigmaW,
     });
-    bilingualAnchor(g, 'Covariance Matrix', '协方差矩阵', rx - 175, 638, ease((b.frame - 1580) / 28) * 0.88, {
+    bilingualAnchor(g, 'Covariance Matrix', '协方差矩阵', rx - 175, 638, sigmaW * 0.88, {
       size: 23,
       enColor: P.gold,
       zhColor: P.gloss,
@@ -255,7 +254,7 @@ function s11MultivariateGaussianDef(g: Stage, b: Clock) {
       write: psdW,
       glow: 8,
     });
-    bilingualAnchor(g, 'Symmetric & PSD', '对称且半正定', rx - 175, 782, ease((b.frame - 1758) / 28) * 0.88, {
+    bilingualAnchor(g, 'Symmetric & PSD', '对称且半正定', rx - 175, 782, psdW * 0.88, {
       size: 22,
       enColor: P.gold,
       zhColor: P.gloss,
@@ -291,7 +290,7 @@ function s12MeanAndCovarianceMatrix(g: Stage, b: Clock) {
       write: meanW,
       glow: 8 * (1 - covW * 0.5),
     });
-    bilingualAnchor(g, 'Expected Value', '向量期望', 1520, 128, ease((b.frame - 510) / 30) * 0.86, {
+    bilingualAnchor(g, 'Expected Value', '向量期望', 1520, 128, meanW * 0.86, {
       size: 23,
       enColor: P.cyan,
       zhColor: P.gloss,
