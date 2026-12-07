@@ -17,21 +17,72 @@
       "id": "matrix_mult_building_block",
       "kind": "body",
       "title": "matrix mult building block",
-      "apparatus": "lanes",
+      "apparatus": "mm-block-abstraction",
       "frames": 3031,
       "stableFrames": [
-        1402,
-        2576
+        1920,
+        2970
       ],
       "cues": {
+        "abstraction": 240,
+        "superscripts": 660,
+        "exhausting": 984,
+        "collapse": 1182,
         "focus": 1362,
+        "mmEq": 1428,
+        "vecZ": 1686,
+        "dropSub": 2112,
+        "distinct": 2502,
+        "shapesMatch": 2874,
         "speechEnd": 3031
       },
       "beats": [
         {
+          "cue": "abstraction",
+          "word": "abstraction",
+          "wordFrame": 240,
+          "kind": "reveal"
+        },
+        {
+          "cue": "superscripts",
+          "word": "superscripts",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "Instead",
+          "wordFrame": 1182,
+          "kind": "morph"
+        },
+        {
           "cue": "focus",
           "word": "building",
           "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mmEq",
+          "word": "MM",
+          "wordFrame": 1428,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dropSub",
+          "word": "drop",
+          "wordFrame": 2112,
+          "kind": "morph"
+        },
+        {
+          "cue": "distinct",
+          "word": "separate",
+          "wordFrame": 2502,
+          "kind": "reveal"
+        },
+        {
+          "cue": "shapesMatch",
+          "word": "sized",
+          "wordFrame": 2874,
           "kind": "highlight"
         }
       ],
@@ -41,21 +92,71 @@
       "id": "mlp_functional_composition",
       "kind": "body",
       "title": "mlp functional composition",
-      "apparatus": "lanes",
+      "apparatus": "mlp-module-graph",
       "frames": 2920,
       "stableFrames": [
-        1354,
-        2482
+        1420,
+        2855
       ],
       "cues": {
+        "standalone": 150,
+        "mlpName": 546,
+        "nestedEq": 882,
         "focus": 1314,
+        "stopWebs": 1488,
+        "fig74": 1848,
+        "feedFlow": 2148,
+        "packageLayer": 2472,
+        "bundleBlock": 2778,
         "speechEnd": 2920
       },
       "beats": [
         {
+          "cue": "standalone",
+          "word": "sigma",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nestedEq",
+          "word": "MLP",
+          "wordFrame": 882,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "of",
           "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stopWebs",
+          "word": "stop",
+          "wordFrame": 1488,
+          "kind": "morph"
+        },
+        {
+          "cue": "fig74",
+          "word": "Figure",
+          "wordFrame": 1848,
+          "kind": "reveal"
+        },
+        {
+          "cue": "feedFlow",
+          "word": "Input",
+          "wordFrame": 2148,
+          "kind": "highlight"
+        },
+        {
+          "cue": "packageLayer",
+          "word": "package",
+          "wordFrame": 2472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bundleBlock",
+          "word": "bundle",
+          "wordFrame": 2778,
           "kind": "highlight"
         }
       ],
@@ -65,22 +166,67 @@
       "id": "depth_bottleneck_plain_nets",
       "kind": "body",
       "title": "depth bottleneck plain nets",
-      "apparatus": "lanes",
+      "apparatus": "plain-50-layer-pipe",
       "frames": 2829,
       "stableFrames": [
-        1318,
-        2405
+        1680,
+        2720
       ],
       "cues": {
+        "rhythm": 204,
+        "stack50": 558,
+        "signalDistort": 912,
+        "gradVanish": 1218,
         "focus": 1278,
+        "depthBarrier": 1602,
+        "threeModules": 2100,
+        "modResidual": 2172,
+        "modNorm": 2256,
+        "modConv": 2376,
         "speechEnd": 2829
       },
       "beats": [
+        {
+          "cue": "rhythm",
+          "word": "rhythm",
+          "wordFrame": 204,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stack50",
+          "word": "stacking",
+          "wordFrame": 558,
+          "kind": "morph"
+        },
+        {
+          "cue": "signalDistort",
+          "word": "Signals",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradVanish",
+          "word": "gradients",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "to",
           "wordFrame": 1278,
           "kind": "highlight"
+        },
+        {
+          "cue": "depthBarrier",
+          "word": "depth",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threeModules",
+          "word": "Three",
+          "wordFrame": 2100,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -89,21 +235,71 @@
       "id": "residual_block_definition",
       "kind": "body",
       "title": "residual block definition",
-      "apparatus": "lanes",
+      "apparatus": "residual-block-bypass",
       "frames": 2797,
       "stableFrames": [
-        1300,
-        2377
+        1620,
+        2730
       ],
       "cues": {
+        "introRes": 132,
+        "he2015": 282,
+        "resEq": 1122,
         "focus": 1260,
+        "splitPaths": 1716,
+        "mainBranch": 1878,
+        "bypassWire": 2274,
+        "elemAdd": 2490,
+        "sameDim": 2628,
         "speechEnd": 2797
       },
       "beats": [
         {
+          "cue": "introRes",
+          "word": "residual",
+          "wordFrame": 132,
+          "kind": "reveal"
+        },
+        {
+          "cue": "resEq",
+          "word": "Res",
+          "wordFrame": 1122,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "plus",
           "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "splitPaths",
+          "word": "splits",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mainBranch",
+          "word": "branch",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bypassWire",
+          "word": "bypass",
+          "wordFrame": 2274,
+          "kind": "reveal"
+        },
+        {
+          "cue": "elemAdd",
+          "word": "adds",
+          "wordFrame": 2490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sameDim",
+          "word": "input",
+          "wordFrame": 2628,
           "kind": "highlight"
         }
       ],
@@ -113,22 +309,60 @@
       "id": "resnet_s_stacking_pipeline",
       "kind": "body",
       "title": "resnet s stacking pipeline",
-      "apparatus": "lanes",
+      "apparatus": "resnet-s-highway",
       "frames": 2669,
       "stableFrames": [
-        1210,
-        2269
+        1640,
+        2600
       ],
       "cues": {
+        "preserveDim": 66,
+        "chainMany": 222,
+        "eq742": 486,
         "focus": 1170,
+        "resnetEq": 1170,
+        "highway": 1374,
+        "projFront": 1920,
+        "constWidth": 2250,
+        "finalHead": 2406,
         "speechEnd": 2669
       },
       "beats": [
         {
+          "cue": "chainMany",
+          "word": "chain",
+          "wordFrame": 222,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "ResNet-S",
           "wordFrame": 1170,
+          "kind": "reveal"
+        },
+        {
+          "cue": "highway",
+          "word": "Res",
+          "wordFrame": 1374,
           "kind": "highlight"
+        },
+        {
+          "cue": "projFront",
+          "word": "place",
+          "wordFrame": 1920,
+          "kind": "reveal"
+        },
+        {
+          "cue": "constWidth",
+          "word": "deep",
+          "wordFrame": 2250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finalHead",
+          "word": "finish",
+          "wordFrame": 2406,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -137,21 +371,51 @@
       "id": "why_add_identity_skip_question",
       "kind": "question",
       "title": "why add identity skip question",
-      "apparatus": "lanes",
+      "apparatus": "expressivity-vs-error-question",
       "frames": 2379,
       "stableFrames": [
-        1108,
-        2022
+        1440,
+        2340
       ],
       "cues": {
+        "resEq": 150,
+        "sideBySide": 486,
+        "equivExpress": 954,
         "focus": 1068,
+        "sameMap": 1362,
+        "empError": 1608,
+        "questionPose": 2070,
         "speechEnd": 2379
       },
       "beats": [
         {
+          "cue": "resEq",
+          "word": "Res",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sideBySide",
+          "word": "adding",
+          "wordFrame": 486,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "the",
           "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empError",
+          "word": "empirically",
+          "wordFrame": 1608,
+          "kind": "reveal"
+        },
+        {
+          "cue": "questionPose",
+          "word": "Why",
+          "wordFrame": 2070,
           "kind": "highlight"
         }
       ],
@@ -162,22 +426,65 @@
       "id": "modeling_the_difference_story",
       "kind": "body",
       "title": "modeling the difference story",
-      "apparatus": "lanes",
+      "apparatus": "vector-residual-triangle",
       "frames": 2396,
       "stableFrames": [
-        1132,
-        2037
+        1560,
+        2340
       ],
       "cues": {
+        "repZ": 456,
+        "targetY": 690,
+        "hardScratch": 852,
         "focus": 1092,
+        "residualVec": 1158,
+        "modelDiffEq": 1446,
+        "moveZ": 1794,
+        "zeroWeights": 2118,
         "speechEnd": 2396
       },
       "beats": [
+        {
+          "cue": "repZ",
+          "word": "intermediate",
+          "wordFrame": 456,
+          "kind": "reveal"
+        },
+        {
+          "cue": "targetY",
+          "word": "desired",
+          "wordFrame": 690,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "predicting",
           "wordFrame": 1092,
           "kind": "highlight"
+        },
+        {
+          "cue": "residualVec",
+          "word": "small",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modelDiffEq",
+          "word": "model",
+          "wordFrame": 1446,
+          "kind": "reveal"
+        },
+        {
+          "cue": "moveZ",
+          "word": "move",
+          "wordFrame": 1794,
+          "kind": "morph"
+        },
+        {
+          "cue": "zeroWeights",
+          "word": "Setting",
+          "wordFrame": 2118,
+          "kind": "morph"
         }
       ],
       "captions": []
@@ -186,22 +493,61 @@
       "id": "two_or_three_layers_empirical",
       "kind": "body",
       "title": "two or three layers empirical",
-      "apparatus": "lanes",
+      "apparatus": "branch-depth-ablation",
       "frames": 2732,
       "stableFrames": [
-        1288,
-        2322
+        1250,
+        2640
       ],
       "cues": {
+        "caveat": 126,
+        "branchChoices": 858,
+        "twoLayers": 882,
+        "oneLayer": 1044,
+        "threeLayers": 1086,
+        "tenLayers": 1158,
         "focus": 1248,
+        "empiricalTest": 1374,
+        "sweetSpot": 1770,
+        "interplay": 2376,
         "speechEnd": 2732
       },
       "beats": [
+        {
+          "cue": "caveat",
+          "word": "caveat",
+          "wordFrame": 126,
+          "kind": "reveal"
+        },
+        {
+          "cue": "branchChoices",
+          "word": "choosing",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "seven",
           "wordFrame": 1248,
           "kind": "highlight"
+        },
+        {
+          "cue": "empiricalTest",
+          "word": "systematically",
+          "wordFrame": 1374,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sweetSpot",
+          "word": "two",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interplay",
+          "word": "constant",
+          "wordFrame": 2376,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -210,21 +556,63 @@
       "id": "optimization_conditioning_view",
       "kind": "body",
       "title": "optimization conditioning view",
-      "apparatus": "lanes",
+      "apparatus": "dual-3d-conditioning",
       "frames": 2947,
       "stableFrames": [
-        1384,
-        2505
+        1120,
+        2820
       ],
       "cues": {
+        "optTheory": 156,
+        "compare": 654,
+        "identityCond": 930,
+        "sgdRoll": 1248,
         "focus": 1344,
+        "highwayGrad": 1428,
+        "bothViews": 2652,
         "speechEnd": 2947
       },
       "beats": [
         {
+          "cue": "optTheory",
+          "word": "optimization",
+          "wordFrame": 156,
+          "kind": "reveal"
+        },
+        {
+          "cue": "compare",
+          "word": "Comparing",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identityCond",
+          "word": "adding",
+          "wordFrame": 930,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sgdRoll",
+          "word": "During",
+          "wordFrame": 1248,
+          "kind": "morph"
+        },
+        {
           "cue": "focus",
           "word": "training",
           "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highwayGrad",
+          "word": "additive",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bothViews",
+          "word": "both",
+          "wordFrame": 2652,
           "kind": "highlight"
         }
       ],
@@ -234,21 +622,65 @@
       "id": "resnet_to_transformers_bridge",
       "kind": "body",
       "title": "resnet to transformers bridge",
-      "apparatus": "lanes",
+      "apparatus": "evolution-fork-stage",
       "frames": 2502,
       "stableFrames": [
-        1132,
-        2127
+        1030,
+        2435
       ],
       "cues": {
+        "skeleton": 132,
+        "visionBranch": 384,
+        "convSwap": 798,
+        "batchNorm": 924,
         "focus": 1092,
+        "transformerBranch": 1092,
+        "layerNormNode": 1404,
+        "llmScale": 1668,
+        "normSpotlight": 2052,
         "speechEnd": 2502
       },
       "beats": [
         {
+          "cue": "skeleton",
+          "word": "ResNet-S",
+          "wordFrame": 132,
+          "kind": "reveal"
+        },
+        {
+          "cue": "visionBranch",
+          "word": "original",
+          "wordFrame": 384,
+          "kind": "reveal"
+        },
+        {
+          "cue": "convSwap",
+          "word": "convolutional",
+          "wordFrame": 798,
+          "kind": "morph"
+        },
+        {
+          "cue": "batchNorm",
+          "word": "batch",
+          "wordFrame": 924,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "Meanwhile",
           "wordFrame": 1092,
+          "kind": "reveal"
+        },
+        {
+          "cue": "layerNormNode",
+          "word": "layer",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normSpotlight",
+          "word": "need",
+          "wordFrame": 2052,
           "kind": "highlight"
         }
       ],
