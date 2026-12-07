@@ -13,7 +13,6 @@ import {
 // ── Scene 1: Scale-Out 28 Parallel RL Specialists (Table 1 · 3D Stage) ──────
 type DomainSpec = {
   readonly name: string;
-  readonly zh: string;
   readonly count: number;
   readonly color: Ink;
   readonly color2: Ink;
@@ -24,14 +23,14 @@ type DomainSpec = {
 
 // Exact Table 1 counts: 9 + 6 + 4 + 2 + 2 + 2 + 1 + 2 = 28 experts across 7+ domains.
 const DOMAINS: readonly DomainSpec[] = [
-  {name: 'Coding', zh: '代码工程', count: 9, color: P.cyan, color2: P.blue, row: 0, start: 1584, end: 1662},
-  {name: 'Terminal & Agent', zh: '终端与智能体', count: 6, color: P.green, color2: P.cyan, row: 0, start: 1662, end: 1806},
-  {name: 'Computer Use', zh: '桌面操作', count: 4, color: P.gold, color2: P.orange, row: 0, start: 1806, end: 1902},
-  {name: 'Design & Artifacts', zh: '设计与产物', count: 2, color: P.purple, color2: P.magenta, row: 1, start: 1902, end: 2022},
-  {name: 'Science', zh: '科学计算', count: 2, color: P.lightCyan, color2: P.blue, row: 1, start: 2022, end: 2094},
-  {name: 'Finance', zh: '金融分析', count: 2, color: P.blue, color2: P.green, row: 1, start: 2094, end: 2166},
-  {name: 'Cybersecurity', zh: '网络安全', count: 1, color: P.coral, color2: P.orange, row: 1, start: 2166, end: 2280},
-  {name: 'Legal & Circuit', zh: '法务与电路', count: 2, color: P.pink, color2: P.purple, row: 1, start: 2280, end: 2410},
+  {name: 'Coding', count: 9, color: P.cyan, color2: P.blue, row: 0, start: 1584, end: 1662},
+  {name: 'Terminal & Agent', count: 6, color: P.green, color2: P.cyan, row: 0, start: 1662, end: 1806},
+  {name: 'Computer Use', count: 4, color: P.gold, color2: P.orange, row: 0, start: 1806, end: 1902},
+  {name: 'Design & Artifacts', count: 2, color: P.purple, color2: P.magenta, row: 1, start: 1902, end: 2022},
+  {name: 'Science', count: 2, color: P.lightCyan, color2: P.blue, row: 1, start: 2022, end: 2094},
+  {name: 'Finance', count: 2, color: P.blue, color2: P.green, row: 1, start: 2094, end: 2166},
+  {name: 'Cybersecurity', count: 1, color: P.coral, color2: P.orange, row: 1, start: 2166, end: 2280},
+  {name: 'Legal & Circuit', count: 2, color: P.pink, color2: P.purple, row: 1, start: 2280, end: 2410},
 ];
 
 function computeTilePositions(): {
@@ -111,7 +110,6 @@ const TILES = computeTilePositions();
 export const scaleOut28Experts: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.012, ramp(f, 1100, 1200)), 0, 0, [960, 460]);
 
   // Phase 1 (f = 0..1060): Monolithic generalist pulled apart by 3 opposing forces
   const monoFade = base * fall(f, 1020, 48);
@@ -128,13 +126,13 @@ export const scaleOut28Experts: Draw = (g, b) => {
     const cy = 442 + Math.cos(f * 0.19) * 8 * clash;
 
     // 3 opposing force vectors pulling the monolithic policy apart (kept strictly below title lane)
-    const forces: readonly [number, string, string, Ink, number][] = [
-      [Math.PI * 0.96, 'Horizon', '长视界差异', P.cyan, tug1],
-      [Math.PI * 0.04, 'Tool Protocol', '工具协议', P.gold, tug2],
-      [Math.PI * 0.5, 'Reward Sparsity', '奖励稀疏', P.purple, tug3],
+    const forces: readonly [number, string, Ink, number][] = [
+      [Math.PI * 0.96, 'Horizon', P.cyan, tug1],
+      [Math.PI * 0.04, 'Tool Protocol', P.gold, tug2],
+      [Math.PI * 0.5, 'Reward Sparsity', P.purple, tug3],
     ];
 
-    for (const [ang, en, zh, color, t] of forces) {
+    for (const [ang, en, color, t] of forces) {
       if (t <= 0.01) continue;
       const len = mix(116, 286, t) + 24 * clash * Math.sin(f * 0.16 + ang);
       const x0 = cx + Math.cos(ang) * 48;
@@ -145,8 +143,7 @@ export const scaleOut28Experts: Draw = (g, b) => {
       const lx = cx + Math.cos(ang) * (len + 46);
       const ly = cy + Math.sin(ang) * (len + 44);
       const align = Math.cos(ang) < -0.2 ? 'right' : Math.cos(ang) > 0.2 ? 'left' : 'center';
-      ink(g, en, lx, ly - 12, 24, monoFade * t, color, align, 'anchor', 700);
-      ink(g, zh, lx, ly + 18, 20, monoFade * t * 0.82, P.gloss, align);
+      ink(g, en, lx, ly, 24, monoFade * t, color, align, 'anchor', 700);
     }
 
     // Center monolithic dot + tension ring (restrained focal glow = 6 on core)
@@ -162,8 +159,7 @@ export const scaleOut28Experts: Draw = (g, b) => {
       ink(g, '1 Monolithic Policy', cx, cy - 82, 25, monoLblA, P.white, 'center', 'anchor', 700);
     }
     if (clashLblA > 0.01) {
-      ink(g, 'Cross-Domain Interference', cx, cy - 98, 25, clashLblA, P.coral, 'center', 'anchor', 700);
-      ink(g, '跨域干扰', cx, cy - 64, 20, clashLblA * 0.88, P.gloss);
+      ink(g, 'Cross-Domain Interference', cx, cy - 82, 25, clashLblA, P.coral, 'center', 'anchor', 700);
     }
   }
 
@@ -277,7 +273,7 @@ export const scaleOut28Experts: Draw = (g, b) => {
         const by = tile.y + tile.h + 10;
         hBrace(g, tile.groupX0, tile.groupX1, by, 1, d.color, braceA * 0.85, 11, 1.4);
         ink(g, d.name, gx, by + 32, 20, braceA, P.white, 'center', 'anchor', 700);
-        ink(g, `${d.zh} (${d.count})`, gx, by + 58, 20, braceA * 0.88, d.color);
+        mono(g, `×${d.count}`, gx, by + 58, 20, braceA * 0.92, d.color);
       }
 
       // Tile glides smoothly out from SFT origin into its exact Table 1 slot with jewel-like gradient
@@ -311,7 +307,6 @@ export const scaleOut28Experts: Draw = (g, b) => {
 export const cispoObjective: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.012, ramp(f, 700, 1100)), 0, 0, [960, 450]);
 
   // Beat timings (stableFrames = [985, 1789] — ZERO half-written tex on either!)
   const eq21W = ramp(f, 320, 52); // done at f = 372
@@ -473,7 +468,6 @@ export const cispoObjective: Draw = (g, b) => {
 export const lmHeadDriftQuestion: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 900, 1200)), 0, 0, [960, 440]);
 
   // Beat timings (stableFrames = [1093, 1956], holdFrames = 180 after f = 2301)
   const optDim = dimTo(1 - ramp(f, 860, 40) * 0.65, 0.35);
@@ -616,8 +610,7 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
   }
   // Gold Question prompt strictly inside 336..430 inter-gridline lane
   if (askOn > 0.01) {
-    ink(g, 'Why Do Tiny Residuals Blow Up Under AdamW?', 1170, 366, 27, askOn, P.gold, 'center', 'question', 700);
-    ink(g, '微小残差为何在 AdamW 下放大为全词表漂移？', 1170, 404, 21, askOn * 0.92, P.white, 'center', 'question');
+    ink(g, 'Why Do Tiny Residuals Blow Up Under AdamW?', 1170, 383, 28, askOn, P.gold, 'center', 'question', 700);
   }
 };
 
@@ -625,7 +618,6 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
 export const adamwEpsilonReveal: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 1272, 1000)), 0, 0, [960, 450]);
 
   // Beat timings (stableFrames = [1136, 2079] — ZERO half-written tex!)
   const eq24W = ramp(f, 150, 48); // done at f = 198 (far before 1136)
@@ -743,11 +735,10 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   // ── Right: Two Jewel-Gradient FP4 Stability Toggles (ZERO outer container walls!) ──
   const tx = 1368;
   const fpA = base * dimTo(fp4On, 0.24);
-  ink(g, 'FP4 Update Stability', tx, 344, 22, fpA, P.white, 'left', 'anchor', 700);
-  ink(g, '低精度更新稳定开关', tx, 376, 20, fpA * 0.78, P.gloss, 'left');
+  ink(g, 'FP4 Update Stability', tx, 356, 22, fpA, P.white, 'left', 'anchor', 700);
 
   // Toggle 1: High-Precision SFT Master Weights
-  const drawToggle = (y: number, active: number, en: string, zh: string) => {
+  const drawToggle = (y: number, active: number, en: string) => {
     const ta = fpA * dimTo(active, 0.65);
     const trackW = 54, trackH = 26;
     g.rect([tx, y - trackH * 0.5, trackW, trackH], P.axis, 1.5, ta * (1 - active * 0.6), true);
@@ -762,18 +753,17 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
     }
     const knobX = mix(tx + 13, tx + trackW - 13, active);
     g.dot(knobX, y, 9, P.white, ta);
-    ink(g, en, tx + 72, y - 10, 21, ta, P.white, 'left', 'anchor', 700);
-    ink(g, zh, tx + 72, y + 18, 20, ta * 0.85, P.gloss, 'left');
+    ink(g, en, tx + 72, y, 21, ta, P.white, 'left', 'anchor', 700);
   };
 
-  drawToggle(458, masterOn, 'High-Precision SFT Master', '高精度主权重承接更新');
+  drawToggle(458, masterOn, 'High-Precision SFT Master');
   // Subtle micro-diagram beneath Toggle 1
   const mA = fpA * Math.max(0.35, masterOn);
   mono(g, 'BF16 / FP32', tx + 72, 514, 20, mA, P.cyan, 'left');
   g.line([tx + 216, 514, tx + 266, 514], P.gold, 2.0, mA, true);
   mono(g, 'FP4', tx + 280, 514, 20, mA, P.green, 'left');
 
-  drawToggle(614, stochOn, 'Stochastic Rounding', '随机舍入无偏进位');
+  drawToggle(614, stochOn, 'Stochastic Rounding');
   // Subtle micro-diagram beneath Toggle 2: quantization grid ticks + probabilistic arc
   const sA = fpA * Math.max(0.35, stochOn);
   const qx0 = tx + 72, qx1 = tx + 332, qy = 694;

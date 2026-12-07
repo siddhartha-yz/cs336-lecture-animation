@@ -20,9 +20,7 @@ export const fall = (f: number, start: number, dur = 26) => 1 - ease((f - start)
 /** 3B1B spotlight dimming: 1.0 when active, quietly dimmed to `low` otherwise. */
 export const dimTo = (active: number, low = 0.25) => mix(low, 1, clamp(active));
 
-const HAN = /\p{Script=Han}/u;
-
-/** Crisp typography: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise gently. */
+/** Crisp pure-English typography: Latin Modern math serif, zero Han glyphs. */
 export function ink(
   g: Stage,
   s: string,
@@ -42,7 +40,7 @@ export function ink(
     align,
     font: 'math',
     weight,
-    rise: HAN.test(s) ? clamp(4 * a) : 1,
+    rise: 1,
   });
 }
 
