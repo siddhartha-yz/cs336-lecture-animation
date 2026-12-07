@@ -17,21 +17,57 @@
       "id": "l05_01_generative_opening",
       "kind": "body",
       "title": "l05 01 generative opening",
-      "apparatus": "lanes",
+      "apparatus": "split-stage",
       "frames": 1735,
       "stableFrames": [
-        820,
-        1475
+        1120,
+        1650
       ],
       "cues": {
+        "discrim": 216,
+        "bucket": 654,
         "focus": 780,
+        "gen": 984,
+        "gda": 1254,
+        "nb": 1446,
+        "balance": 1530,
         "speechEnd": 1735
       },
       "beats": [
         {
+          "cue": "discrim",
+          "word": "线",
+          "wordFrame": 216,
+          "kind": "enter"
+        },
+        {
+          "cue": "bucket",
+          "word": "判",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "天",
           "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gen",
+          "word": "生",
+          "wordFrame": 984,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gda",
+          "word": "高",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nb",
+          "word": "朴",
+          "wordFrame": 1446,
           "kind": "highlight"
         }
       ],
@@ -41,22 +77,57 @@
       "id": "l05_02_discriminative_boundary_search",
       "kind": "body",
       "title": "l05 02 discriminative boundary search",
-      "apparatus": "lanes",
+      "apparatus": "scatter-2d",
       "frames": 1689,
       "stableFrames": [
-        802,
-        1436
+        880,
+        1590
       ],
       "cues": {
+        "malignant": 324,
+        "benign": 384,
         "focus": 762,
+        "initLine": 978,
+        "gdStart": 1266,
+        "converged": 1464,
         "speechEnd": 1689
       },
       "beats": [
+        {
+          "cue": "malignant",
+          "word": "恶",
+          "wordFrame": 324,
+          "kind": "enter"
+        },
+        {
+          "cue": "benign",
+          "word": "良",
+          "wordFrame": 384,
+          "kind": "enter"
+        },
         {
           "cue": "focus",
           "word": "一",
           "wordFrame": 762,
           "kind": "highlight"
+        },
+        {
+          "cue": "initLine",
+          "word": "随",
+          "wordFrame": 978,
+          "kind": "enter"
+        },
+        {
+          "cue": "gdStart",
+          "word": "梯",
+          "wordFrame": 1266,
+          "kind": "transform"
+        },
+        {
+          "cue": "converged",
+          "word": "终",
+          "wordFrame": 1464,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -65,21 +136,63 @@
       "id": "l05_03_generative_two_analogies",
       "kind": "body",
       "title": "l05 03 generative two analogies",
-      "apparatus": "lanes",
+      "apparatus": "dual-generative",
       "frames": 1828,
       "stableFrames": [
-        856,
-        1554
+        1040,
+        1760
       ],
       "cues": {
+        "dissolveLine": 144,
+        "elephants": 606,
         "focus": 816,
+        "tumorsMal": 1182,
+        "tumorsBen": 1356,
+        "testPoint": 1530,
+        "match": 1686,
         "speechEnd": 1828
       },
       "beats": [
         {
+          "cue": "dissolveLine",
+          "word": "成",
+          "wordFrame": 144,
+          "kind": "transform"
+        },
+        {
+          "cue": "elephants",
+          "word": "先",
+          "wordFrame": 606,
+          "kind": "enter"
+        },
+        {
           "cue": "focus",
           "word": "再",
           "wordFrame": 816,
+          "kind": "enter"
+        },
+        {
+          "cue": "tumorsMal",
+          "word": "圈",
+          "wordFrame": 1182,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tumorsBen",
+          "word": "圈",
+          "wordFrame": 1356,
+          "kind": "reveal"
+        },
+        {
+          "cue": "testPoint",
+          "word": "患",
+          "wordFrame": 1530,
+          "kind": "enter"
+        },
+        {
+          "cue": "match",
+          "word": "比",
+          "wordFrame": 1686,
           "kind": "highlight"
         }
       ],
@@ -89,22 +202,50 @@
       "id": "l05_04_formalizing_pxy_and_prior",
       "kind": "body",
       "title": "l05 04 formalizing pxy and prior",
-      "apparatus": "lanes",
+      "apparatus": "paradigm-split",
       "frames": 2213,
       "stableFrames": [
-        1054,
-        1881
+        1520,
+        2080
       ],
       "cues": {
+        "discrim": 318,
+        "directMap": 780,
         "focus": 1014,
+        "condDist": 1302,
+        "prior": 1812,
         "speechEnd": 2213
       },
       "beats": [
+        {
+          "cue": "discrim",
+          "word": "别",
+          "wordFrame": 318,
+          "kind": "enter"
+        },
+        {
+          "cue": "directMap",
+          "word": "输",
+          "wordFrame": 780,
+          "kind": "enter"
+        },
         {
           "cue": "focus",
           "word": "反",
           "wordFrame": 1014,
           "kind": "highlight"
+        },
+        {
+          "cue": "condDist",
+          "word": "p",
+          "wordFrame": 1302,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prior",
+          "word": "p",
+          "wordFrame": 1812,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -113,21 +254,49 @@
       "id": "l05_05_bayes_rule_framework",
       "kind": "body",
       "title": "l05 05 bayes rule framework",
-      "apparatus": "lanes",
+      "apparatus": "paper-bayes",
       "frames": 1963,
       "stableFrames": [
-        922,
-        1669
+        1010,
+        1840
       ],
       "cues": {
+        "paperIn": 180,
+        "bayes": 588,
         "focus": 882,
+        "totalProb": 1080,
+        "blocks": 1698,
         "speechEnd": 1963
       },
       "beats": [
         {
+          "cue": "paperIn",
+          "word": "验",
+          "wordFrame": 180,
+          "kind": "enter"
+        },
+        {
+          "cue": "bayes",
+          "word": "p",
+          "wordFrame": 588,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "of",
           "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "totalProb",
+          "word": "全",
+          "wordFrame": 1080,
+          "kind": "reveal"
+        },
+        {
+          "cue": "blocks",
+          "word": "分",
+          "wordFrame": 1698,
           "kind": "highlight"
         }
       ],
@@ -137,22 +306,57 @@
       "id": "l05_06_joint_vs_conditional_likelihood",
       "kind": "body",
       "title": "l05 06 joint vs conditional likelihood",
-      "apparatus": "lanes",
+      "apparatus": "likelihood-split",
       "frames": 2005,
       "stableFrames": [
-        952,
-        1704
+        1600,
+        1920
       ],
       "cues": {
+        "condLabel": 438,
+        "condFormula": 732,
         "focus": 912,
+        "genLabel": 1128,
+        "jointFormula": 1458,
+        "productRule": 1776,
         "speechEnd": 2005
       },
       "beats": [
+        {
+          "cue": "condLabel",
+          "word": "逻",
+          "wordFrame": 438,
+          "kind": "enter"
+        },
+        {
+          "cue": "condFormula",
+          "word": "条",
+          "wordFrame": 732,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "of",
           "wordFrame": 912,
           "kind": "highlight"
+        },
+        {
+          "cue": "genLabel",
+          "word": "生",
+          "wordFrame": 1128,
+          "kind": "enter"
+        },
+        {
+          "cue": "jointFormula",
+          "word": "联",
+          "wordFrame": 1458,
+          "kind": "reveal"
+        },
+        {
+          "cue": "productRule",
+          "word": "乘",
+          "wordFrame": 1776,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -161,22 +365,64 @@
       "id": "l05_07_argmin_argmax_notation",
       "kind": "body",
       "title": "l05 07 argmin argmax notation",
-      "apparatus": "lanes",
+      "apparatus": "parabola-2d",
       "frames": 2092,
       "stableFrames": [
-        982,
-        1778
+        1060,
+        1960
       ],
       "cues": {
+        "parabola": 432,
+        "sweep": 576,
+        "minVal": 828,
         "focus": 942,
+        "argminVal": 1344,
+        "argminFormula": 1398,
+        "argmaxNote": 1776,
         "speechEnd": 2092
       },
       "beats": [
         {
+          "cue": "parabola",
+          "word": "抛",
+          "wordFrame": 432,
+          "kind": "enter"
+        },
+        {
+          "cue": "sweep",
+          "word": "z",
+          "wordFrame": 576,
+          "kind": "transform"
+        },
+        {
+          "cue": "minVal",
+          "word": "0",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "of",
           "wordFrame": 942,
+          "kind": "reveal"
+        },
+        {
+          "cue": "argminVal",
+          "word": "5",
+          "wordFrame": 1344,
           "kind": "highlight"
+        },
+        {
+          "cue": "argminFormula",
+          "word": "argmin",
+          "wordFrame": 1398,
+          "kind": "reveal"
+        },
+        {
+          "cue": "argmaxNote",
+          "word": "argmax",
+          "wordFrame": 1776,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -185,21 +431,63 @@
       "id": "l05_08_dropping_denominator_px",
       "kind": "body",
       "title": "l05 08 dropping denominator px",
-      "apparatus": "lanes",
+      "apparatus": "ratio-bars",
       "frames": 2392,
       "stableFrames": [
-        1114,
-        2033
+        1660,
+        2310
       ],
       "cues": {
+        "eq1": 504,
+        "eq2": 726,
         "focus": 1074,
+        "barsIn": 1476,
+        "scaleAnim": 1536,
+        "dropPx": 1824,
+        "calibrate": 2208,
         "speechEnd": 2392
       },
       "beats": [
         {
+          "cue": "eq1",
+          "word": "argmax",
+          "wordFrame": 504,
+          "kind": "enter"
+        },
+        {
+          "cue": "eq2",
+          "word": "argmax",
+          "wordFrame": 726,
+          "kind": "transform"
+        },
+        {
           "cue": "focus",
           "word": "of",
           "wordFrame": 1074,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barsIn",
+          "word": "候",
+          "wordFrame": 1476,
+          "kind": "enter"
+        },
+        {
+          "cue": "scaleAnim",
+          "word": "除",
+          "wordFrame": 1536,
+          "kind": "transform"
+        },
+        {
+          "cue": "dropPx",
+          "word": "省",
+          "wordFrame": 1824,
+          "kind": "reveal"
+        },
+        {
+          "cue": "calibrate",
+          "word": "校",
+          "wordFrame": 2208,
           "kind": "highlight"
         }
       ],
@@ -209,21 +497,49 @@
       "id": "l05_09_continuous_vs_discrete_roadmap",
       "kind": "body",
       "title": "l05 09 continuous vs discrete roadmap",
-      "apparatus": "lanes",
+      "apparatus": "roadmap-ribbons",
       "frames": 1736,
       "stableFrames": [
-        820,
-        1476
+        1060,
+        1715
       ],
       "cues": {
+        "root": 72,
+        "split": 504,
         "focus": 780,
+        "discrete": 1140,
+        "nb": 1662,
         "speechEnd": 1736
       },
       "beats": [
         {
+          "cue": "root",
+          "word": "生",
+          "wordFrame": 72,
+          "kind": "enter"
+        },
+        {
+          "cue": "split",
+          "word": "两",
+          "wordFrame": 504,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "如",
           "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discrete",
+          "word": "离",
+          "wordFrame": 1140,
+          "kind": "enter"
+        },
+        {
+          "cue": "nb",
+          "word": "朴",
+          "wordFrame": 1662,
           "kind": "highlight"
         }
       ],
@@ -233,22 +549,50 @@
       "id": "l05_10_dropping_intercept_x0",
       "kind": "body",
       "title": "l05 10 dropping intercept x0",
-      "apparatus": "lanes",
+      "apparatus": "vector-to-3d",
       "frames": 1804,
       "stableFrames": [
-        850,
-        1533
+        1560,
+        1760
       ],
       "cues": {
+        "oldVec": 438,
         "focus": 810,
+        "dropX0": 966,
+        "gaussian3d": 1428,
+        "gdaEq": 1692,
         "speechEnd": 1804
       },
       "beats": [
+        {
+          "cue": "oldVec",
+          "word": "线",
+          "wordFrame": 438,
+          "kind": "enter"
+        },
         {
           "cue": "focus",
           "word": "成",
           "wordFrame": 810,
           "kind": "highlight"
+        },
+        {
+          "cue": "dropX0",
+          "word": "不",
+          "wordFrame": 966,
+          "kind": "transform"
+        },
+        {
+          "cue": "gaussian3d",
+          "word": "假",
+          "wordFrame": 1428,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gdaEq",
+          "word": "x",
+          "wordFrame": 1692,
+          "kind": "reveal"
         }
       ],
       "captions": []
