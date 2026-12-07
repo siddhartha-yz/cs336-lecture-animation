@@ -23,8 +23,7 @@ export const sharedExpert:Draw = (g, b) => {
   const runOn = on(b, 'runtime', 42);
 
   // Quiet top concept floating directly on pure black (zero slide header bar).
-  ink(g, 'AFD Net Throughput: Micro-Batch Fusion & INT8 Combine', 960, 92, 30,
-    Math.max(intro*.5, fusOn), P.white);
+  ink(g, 'AFD Micro-Batch Fusion', 960, 88, 32, Math.max(intro*.5, fusOn), P.white, 'center', 'anchor', 700);
 
   // Spotlight balance: upper rendezvous leads early; lower companions join cleanly for stableFrames.
   const topA = Math.max(intro*.55, fusOn);
@@ -52,7 +51,7 @@ export const sharedExpert:Draw = (g, b) => {
   const sumX = 1440, sumW = 190;
   const trackH = 62;
 
-  ink(g, 'Remote Routed Path (远端路由路径)', 900, topY-54, 22, remA, P.purple);
+  ink(g, 'Remote Routed Path', 900, topY-54, 22, remA, P.purple);
   // Crisp connections from Attention Rank -> Dispatch -> FFN -> Combine -> Next Layer Sum.
   g.line([srcX+mbW+8, 226, dispX-8, topY], P.orange, 2, remA, true);
   grad(g, [dispX, topY-trackH/2, dispW, trackH], P.gold, P.orange, remA, {fillAlpha:.90, line:P.white, st:1, main:true});
@@ -74,7 +73,7 @@ export const sharedExpert:Draw = (g, b) => {
   const sumA = Math.max(topA*.4, combOn);
   grad(g, [sumX, rendY-36, sumW, 72], P.blue, P.cyan, sumA, {fillAlpha:.28, line:P.lightCyan, st:1.4, main:true});
   ink(g, 'Next Layer', sumX+sumW/2, rendY-10, 22, sumA, P.white, 'center', 'anchor', 700);
-  ink(g, '汇合相加', sumX+sumW/2, rendY+18, 20, sumA, P.gold);
+  ink(g, 'Sum', sumX+sumW/2, rendY+18, 20, sumA, P.gold);
 
   // Lower track: Local Shared Expert on Attention Rank — 4 micro-batches physically merge into ONE wide GEMM!
   const locA = Math.max(topA*.45, locOn);
@@ -108,10 +107,10 @@ export const sharedExpert:Draw = (g, b) => {
     const fA = locA*fusedIn;
     grad(g, [fusedX, botY-fusedH/2, fusedW, fusedH], P.cyan, P.green, fA, {fillAlpha:.94, line:P.white, st:1, main:true});
     surround(g, [fusedX-5, botY-fusedH/2-5, fusedW+10, fusedH+10], P.gold, fA, {st:1.5});
-    ink(g, '1 Fused Shared-Expert GEMM', fusedX+fusedW/2, botY-12, 22, fA, P.bg, 'center', 'anchor', 700);
-    ink(g, '4 微批合一  摊薄权重读取', fusedX+fusedW/2, botY+18, 20, fA, P.bg);
+    ink(g, 'Fused Shared-Expert GEMM', fusedX+fusedW/2, botY-12, 22, fA, P.bg, 'center', 'anchor', 700);
+    ink(g, '4× Batched Weight Read', fusedX+fusedW/2, botY+18, 20, fA, P.bg);
   }
-  ink(g, 'Local Shared Expert (Waits for Remote Path)', fusedX+fusedW/2, botY+fusedH/2+32, 20, locA, P.green);
+  ink(g, 'Local Shared Expert', fusedX+fusedW/2, botY+fusedH/2+32, 20, locA, P.green);
 
   // Output from Local Shared Expert joins Next Layer rendezvous.
   const pLocEnd = hPath([fusedX+fusedW+8, botY], [sumX-8, rendY+12], 24);
@@ -124,7 +123,7 @@ export const sharedExpert:Draw = (g, b) => {
   if (int8On > .005) {
     const lx = 260, ly = 640, fullW = 460;
     const barW = mix(fullW, fullW*.5, halveOn);
-    ink(g, 'Small-Batch MSA2  +  INT8 Combine', lx, ly-30, 24, int8On, P.white, 'left', 'anchor', 700);
+    ink(g, 'INT8 Combine', lx, ly-30, 24, int8On, P.white, 'left', 'anchor', 700);
 
     ink(g, '16-bit', lx, ly+18, 20, int8On*.75, P.gloss, 'left');
     matte(g, [lx+90, ly+4, fullW, 28], P.axis, int8On*.65, {fillAlpha:.55, line:P.gloss, st:1, main:true});
@@ -135,7 +134,7 @@ export const sharedExpert:Draw = (g, b) => {
     grad(g, [lx+90, ly+50, barW, 28], P.cyan, P.green, int8On*halveOn, {fillAlpha:.92, line:P.white, st:1, main:true});
 
     braceH(g, lx+90+fullW*.5, lx+90+fullW, ly+86, 1, P.green, halveOn);
-    ink(g, '0.5× Traffic (通信减半)', lx+90+fullW*.75, ly+122, 22, halveOn, P.green, 'center', 'anchor', 700);
+    ink(g, '0.5× Traffic', lx+90+fullW*.75, ly+122, 22, halveOn, P.green, 'center', 'anchor', 700);
   }
 
   // Quiet vertical separator between bottom left & bottom right.
@@ -144,7 +143,7 @@ export const sharedExpert:Draw = (g, b) => {
   // ── LOWER RIGHT: Two-Level Balancing (x=1010..1680, y=610..820) ──
   if (balOn > .005) {
     const rx = 1020, ry = 640, rw = 620;
-    ink(g, 'Two-Level Balancing (两级均衡)', rx, ry-30, 24, balOn, P.white, 'left', 'anchor', 700);
+    ink(g, 'Two-Level Balancing', rx, ry-30, 24, balOn, P.white, 'left', 'anchor', 700);
 
     // Coarse level: pool ratio R_A : 16g.
     ink(g, 'Coarse Pool Ratio', rx, ry+22, 20, balOn, P.lightCyan, 'left');
@@ -159,7 +158,7 @@ export const sharedExpert:Draw = (g, b) => {
     const knobX = mix(flatX0+30, flatX1-30, .5+.38*Math.sin(f*.055));
     // 1 restrained focal hero dot on the live tuning slider (glow = 6).
     heroDot(g, knobX, railY, 9, P.gold, Math.max(balOn*.6, runOn), {core:P.bg, glow:6});
-    ink(g, 'Runtime Micro-Batch Tuning (Flat FFN Regime)', rx+rw/2, railY+42, 20,
+    ink(g, 'Runtime Micro-Batch Tuning', rx+rw/2, railY+42, 20,
       Math.max(balOn*.5, runOn), P.gold);
   }
 };
@@ -188,19 +187,18 @@ export const powerWall:Draw = (g, b) => {
   const train = on(b, 'train', 36);
 
   // Quiet top conceptual anchor directly on pure black (zero slide title bar, zero Act-N signpost).
-  ink(g, 'Sustained Utilization  vs  Device Power Limit', 960, 84, 32, Math.max(intro*.55, busy), P.white);
+  ink(g, 'Utilization vs. TDP Wall', 960, 84, 32, Math.max(intro*.55, busy), P.white, 'center', 'anchor', 700);
 
   // ── Left Column (x=100..830): Three Bottleneck Tracks Collapsing Smoothly to Zero Bubbles ──
   const rows = [
-    {en:'Memory Stalls', zh:'显存停顿', fix:'MSA2', t:stalls, y:214},
-    {en:'HBM Ceiling', zh:'显存容量', fix:'MFlashKV', t:ssd, y:330},
-    {en:'Pipeline Bubbles', zh:'流水气泡', fix:'AFD + Fused', t:bubbles, y:446},
+    {en:'Memory Stalls', fix:'MSA2', t:stalls, y:214},
+    {en:'HBM Ceiling', fix:'MFlashKV', t:ssd, y:330},
+    {en:'Pipeline Bubbles', fix:'AFD + Fused', t:bubbles, y:446},
   ] as const;
 
   const TX = 296, CW = 44, GAP = 6, HOLE = 72;
-  rows.forEach(({en, zh, fix, t, y}) => {
-    ink(g, en, 100, y-16, 21, intro, P.white, 'left', 'anchor', 700);
-    ink(g, zh, 100, y+18, 20, intro*.85, P.gloss, 'left');
+  rows.forEach(({en, fix, t, y}) => {
+    ink(g, en, 100, y, 22, intro, P.white, 'left', 'anchor', 700);
     // 6 luminous compute cells; coral idle hole between cell 2 & 3 collapses smoothly to 0 via float mix!
     const hole = HOLE*(1-t);
     for (let j = 0; j < 6; j++) {
@@ -226,7 +224,7 @@ export const powerWall:Draw = (g, b) => {
   dial(g, 158, DY, 42, util, P.cyan, intro*(1-busy), busy, 0);
   dial(g, 158, DY, 42, util, P.green, intro*busy, busy, 0);
   mono(g, `${Math.round(util*100)}%`, 158, DY, 24, intro, P.white);
-  ink(g, 'Sustained Utilization (持续满转利用率)', 230, DY-22, 22, intro, P.white, 'left', 'anchor', 700);
+  ink(g, 'Sustained Utilization', 230, DY-22, 22, intro, P.white, 'left', 'anchor', 700);
   intervals(g, [230, DY+4, 470, 28], 12, intro, {
     c1:P.blue, c2:P.lightCyan, hi1:P.cyan, hi2:P.green, base:.28,
     lit:i => clamp(util*12-i),
@@ -281,32 +279,30 @@ export const powerWall:Draw = (g, b) => {
     const anchor = proj(cam, [gX(1), gY(.85), Z_ROOF]);
     g.line([anchor[0], anchor[1], 1512, 184], P.green, 1.6, roof, false, false, true);
     g.dot(anchor[0], anchor[1], 5, P.green, roof);
-    ink(g, 'Compute Roofline', 1524, 174, 22, roof, P.green, 'left', 'anchor', 700);
-    ink(g, '算力屋顶', 1524, 206, 20, roof*.9, P.gloss, 'left');
+    ink(g, 'Compute Roofline', 1524, 184, 22, roof, P.green, 'left', 'anchor', 700);
   }
   if (power > .005) {
     const hitPt = proj(cam, [gX(.67), gY(.5), Z_TDP]);
     // Hero Impact Dot #2 at TDP collision point (restrained focal glow = 6).
     heroDot(g, hitPt[0], hitPt[1], 9, P.coral, power, {core:P.white, glow:6*power});
     g.line([hitPt[0], hitPt[1], 1512, 354], P.coral, 1.8, power, false, false, true);
-    ink(g, 'Device Power Limit (TDP)', 1524, 336, 22, power, P.coral, 'left', 'anchor', 700);
-    ink(g, '芯片功耗墙 (先于屋顶拦路)', 1524, 368, 20, power, P.orange, 'left');
+    ink(g, 'TDP Power Wall', 1524, 342, 22, power, P.coral, 'left', 'anchor', 700);
+    ink(g, 'Hits Before Roofline', 1524, 372, 20, power, P.orange, 'left');
   }
 
   // ── Quiet Causal Forward Pointers Below Divider (strictly ZERO Act-N signpost!) ──
   if (ext > .005) {
     g.line([100, 728, 1820, 728], P.axis, 1.2, .35*ext, false, true);
-    const cy = 786;
+    const cy = 792;
     const items = [
-      {x:410, en:'Cross-Operator Power Externalities', zh:'跨算子功耗外部性', c:P.coral, t:ext},
-      {x:960, en:'136-Kernel Fast MegaEngine', zh:'136 核零同步链', c:P.gold, t:chain},
-      {x:1510, en:'24K → 1M Training Evolution', zh:'预训中训全貌', c:P.cyan, t:train},
+      {x:320, en:'Power Externalities', c:P.coral, t:ext},
+      {x:860, en:'136-Kernel Chain', c:P.gold, t:chain},
+      {x:1380, en:'24K → 1M Training', c:P.cyan, t:train},
     ];
     items.forEach(it => {
       if (it.t <= .005) return;
-      g.dot(it.x-172, cy, 5.5, it.c, it.t);
-      ink(g, it.en, it.x+8, cy, 21, it.t, P.white, 'center', 'anchor', 700);
-      ink(g, it.zh, it.x+8, cy+34, 20, it.t*.85, P.gloss);
+      g.dot(it.x, cy, 5.5, it.c, it.t);
+      ink(g, it.en, it.x+18, cy, 22, it.t, P.white, 'left', 'anchor', 700);
     });
   }
 };
