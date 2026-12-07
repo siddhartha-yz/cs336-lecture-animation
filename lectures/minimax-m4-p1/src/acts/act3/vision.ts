@@ -36,7 +36,6 @@ function mediaFrame(g:Stage, m:FrameBox, k:number, snap:number, a:number, dx=0, 
 
 export function pathway(g:Stage, b:Clock) {
   const f = b.frame, intro = clamp(f/20);
-  g.camera(mix(1, 1.014, ramp(f, at(b, 'every'), 1500)), 0, 0, [960, 450]);
 
   // A · Opening native multimodal convergence (dims gently to make space for the centered 28px formula).
   const topRetire = off(b, 'px28', 40);
@@ -66,7 +65,7 @@ export function pathway(g:Stage, b:Clock) {
       c1:P.blue, c2:P.lightCyan, hi1:P.cyan, hi2:P.green, base:.34, hi:.92,
       lit:i => clamp(ramp(f, at(b, 'videos')+4*i, 26))*.88, main:true,
     });
-    ink(g, 'Unified Pre-Training · 联合预训练', 840, 70, 23, barOn, P.white);
+    ink(g, 'Unified Pre-Training', 840, 70, 23, barOn, P.white);
   }
 
   // B · Centered floating mathematical alignment formula (pure black void, zero frame).
@@ -93,9 +92,9 @@ export function pathway(g:Stage, b:Clock) {
   const tgt = on(b, 'align', 20)*(1-.75*snap);
   for (const m of [LAND, PORT, VID]) surround(g, [m.x, m.y, m.w, m.h], P.gold, tgt, {st:1.4, dashed:true});
 
-  ink(g, '保持长宽比', 656, 558, 22, on(b, 'aspect', 28), P.gloss, 'left');
-  ink(g, '像素预算', 656, 598, 22, on(b, 'budget', 28), P.gloss, 'left');
-  ink(g, '28 px Grid · 28 像素网格', 164, 774, 22, g28, P.gold, 'left');
+  ink(g, 'Aspect Preserved', 656, 648, 22, on(b, 'aspect', 28), P.gloss, 'left');
+  ink(g, 'Pixel Budget', 656, 684, 22, on(b, 'budget', 28), P.gloss, 'left');
+  ink(g, '28 px Grid', 164, 774, 22, g28, P.gold, 'left');
 
   // Crisp 1.5px Manim gold SurroundingRectangle gliding over 2×2 patch cells (= 28×28 px).
   const mw = on(b, 'm22', 28);
@@ -136,7 +135,6 @@ export function pathway(g:Stage, b:Clock) {
   const SX = 1358;
   const lay = on(b, 'layers', 24), par = on(b, 'params', 24);
   tex(g, `${col(P.green, '32')}\\;\\text{Layers}`, SX, 276, 36, {align:'left', a:lay, write:on(b, 'layers', 42)});
-  ink(g, '32 层', SX+texW('32\\;\\text{Layers}', 36)+22, 276, 23, lay, P.gloss, 'left');
 
   tex(g, `${col(P.gold, '631\\mathrm{M}')}\\;\\text{Params}`, SX, 344, 36, {align:'left', a:par, write:on(b, 'params', 42)});
   ink(g, 'ViT-H', SX+texW('631\\mathrm{M}\\;\\text{Params}', 36)+22, 344, 23, on(b, 'vith', 26), P.gloss, 'left');
@@ -177,7 +175,7 @@ export function segments(g:Stage, b:Clock) {
 
   // Centered floating capacity equation at top-right over pure black (no frame).
   tex(g, `F_{\\max} = ${col(P.gold, '4')}`, 1608, 128, 46, {a:on(b, 'c4', 18), write:on(b, 'c4', 44)});
-  ink(g, '≤ 4 压缩帧 (8 采样帧)', 1608, 184, 21, s8, P.gloss);
+  ink(g, '8 Sampled Frames', 1608, 184, 21, s8, P.gloss);
 
   // Upper strip: 12 sampled frames → luminous two-tone ribbons → 6 compressed frames (Seg 1: 4, Seg 2: 2).
   ink(g, 'Sampled', FX-18, 92, 21, vid, P.gloss, 'right');
@@ -213,9 +211,9 @@ export function segments(g:Stage, b:Clock) {
 
   // Clean Manim curly braces beneath Segment 1 and Segment 2.
   hBrace(g, FX+4, FX+4*CW-4, 226, 1, 18, P.cyan, c4);
-  ink(g, 'Segment 1 (4 帧)', FX+2*CW, 272, 22, c4, P.cyan);
+  ink(g, 'Segment 1 (4)', FX+2*CW, 272, 22, c4, P.cyan);
   hBrace(g, FX+4*CW+4, FX+6*CW-4, 226, 1, 18, P.coral, c4);
-  ink(g, 'Segment 2 (2 帧)', FX+5*CW, 272, 22, c4, P.coral);
+  ink(g, 'Segment 2 (2)', FX+5*CW, 272, 22, c4, P.coral);
 
   // Hero Apparatus 1 (Left): 6×6 Cross-Frame Attention Block-Diagonal Mask on pure black.
   const mk = Math.max(intro*.35, on(b, 'vit', 36)), bi = on(b, 'bidir', 36);
@@ -248,8 +246,8 @@ export function segments(g:Stage, b:Clock) {
 
   // Hero Apparatus 2 (Right): Living Padded → Packed Variable-Length Compaction (blocks physically slide together!).
   const RX = 920;
-  ink(g, 'Within-Segment Bidirectional · 段内跨帧双向', RX, 412, 26, on(b, 'within', 30), P.white, 'left');
-  ink(g, '段间严格零关注', RX, 462, 23, on(b, 'cross', 30), P.coral, 'left');
+  ink(g, 'Within-Segment Bidirectional', RX, 412, 26, on(b, 'within', 30), P.white, 'left');
+  ink(g, 'Zero Cross-Segment', RX, 462, 23, on(b, 'cross', 30), P.coral, 'left');
 
   const pk = on(b, 'packed', 34), vl = on(b, 'varlen', 48), zp = on(b, 'zero', 30);
   const seqs:[string, string, number][] = [[P.blue, P.lightCyan, 4], [P.coral, P.orange, 2], [P.cyan, P.green, 1]];
@@ -284,7 +282,7 @@ export function segments(g:Stage, b:Clock) {
   surround(g, [PX-6, 692, cursor-PX+6, 52], P.green, zp, {st:1.6});
 
   check(g, cursor+26, 718, 20, P.green, zp);
-  ink(g, 'Zero Padding · 无填充', cursor+54, 718, 23, zp, P.green, 'left');
+  ink(g, 'Zero Padding', cursor+54, 718, 23, zp, P.green, 'left');
   ink(g, 'Fig 4', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }
 
@@ -376,7 +374,7 @@ export function rope(g:Stage, b:Clock) {
     ink(g, s, x, 214, 21, a, P.white, 'center', 'number');
   }
   g.line([1016, 208, 1016, 274], P.coral, 2.4, on(b, 'segment', 30), false, true);
-  ink(g, '段边界归零重启', 780, 304, 21, bd, P.gloss, 'left');
+  ink(g, 'Reset at Boundary', 780, 304, 21, bd, P.gloss, 'left');
 
   // C · Top-right Eq (7) floating cleanly directly on black (zero box, zero bar).
   tex(g, `${vTheta} = 10000^{-2j/26}`, 1216, 178, 50, {
@@ -411,7 +409,7 @@ export function rope(g:Stage, b:Clock) {
   });
 
   // E · 80-Dim Attention Head Gradient Bar (26t + 26h + 26w + 2) with spotlight dimming.
-  ink(g, '80-Dim Attention Head · 80 维注意力头', HX, 554, 23, head, P.white, 'left');
+  ink(g, '80-Dim Head', HX, 554, 23, head, P.white, 'left');
   g.rect([HX, HY, 80*DPX, 64], P.white, 1.4, head, true);
   BANDS.forEach(([label, cue, d0, n, fill, c1, c2], i) => {
     const a = on(b, cue, 30), x = HX+DPX*d0, w = DPX*n;
@@ -432,8 +430,8 @@ export function rope(g:Stage, b:Clock) {
 
   // F · Centered color-linked sum equation + arbitrary aspect ratio note.
   tex(g, `${col(P.purple, '26')} + ${col(P.cyan, '26')} + ${col(P.green, '26')} + ${col(P.gloss, '2')} = ${col(P.gold, '80')}`,
-    960, 748, 44, {a:on(b, 'unchanged', 16), write:on(b, 'unchanged', 48)});
-  ink(g, 'Arbitrary Aspect Ratios · 任意长宽比免插值', 960, 814, 24, on(b, 'variable', 30), P.green);
+    960, 748, 44, {a:on(b, 'two', 16), write:on(b, 'two', 42)});
+  ink(g, 'Arbitrary Aspect Ratios', 960, 814, 24, on(b, 'variable', 30), P.green);
   ink(g, 'Fig 4, Eq 7', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }
 
@@ -475,11 +473,11 @@ export function compress(g:Stage, b:Clock) {
 
   // Subtle static-image / odd-frame duplication note below Stage 1.
   const dupA = on(b, 'dup', 28);
-  ink(g, '静图与奇数帧自复制', 164, 520, 21, dupA, P.gloss, 'left');
+  ink(g, 'Static / Odd Duplicated', 164, 520, 21, dupA, P.gloss, 'left');
   tex(g, `${col(P.orange, '2\\times 14\\times 14')}\\;\\text{Bias-Free 3D Conv}`, 164, 586, 28, {
     align:'left', a:on(b, 'vol', 20), write:on(b, 'vol', 44),
   });
-  ink(g, '时域 2× 压缩', 164, 636, 22, convA, P.purple, 'left');
+  ink(g, '2× Temporal', 164, 636, 22, convA, P.purple, 'left');
 
   // Stage 2 (Center-Left, x = 708..796): Slender 32-Layer ViT luminous blue→green pillar.
   const vit = Math.max(intro*.3, on(b, 'ends', 36));
@@ -538,10 +536,10 @@ export function compress(g:Stage, b:Clock) {
   // Stage 4 (Right, x = 1520..1800): Clean 4× Image / 8× Video counters + 1D-RoPE backbone stream.
   const RX = 1664;
   tex(g, col(P.cyan, '4\\times'), RX, 260, 58, {a:on(b, 'x4', 18), write:on(b, 'x4', 40)});
-  ink(g, 'Image 图像', RX, 316, 22, on(b, 'x4', 28), P.gloss);
+  ink(g, 'Image', RX, 316, 22, on(b, 'x4', 28), P.gloss);
 
   tex(g, col(P.gold, '8\\times'), RX, 416, 58, {a:on(b, 'x8', 18), write:on(b, 'x8', 40)});
-  ink(g, 'Video 视频 (2×4)', RX, 472, 22, on(b, 'pairs', 28), P.gloss);
+  ink(g, 'Video (2×4)', RX, 472, 22, on(b, 'pairs', 28), P.gloss);
 
   // Bottom interleaved 1D-RoPE backbone ribbon (spaciously clear of Eq 8 and Stage 1–3).
   const il = on(b, 'interleave', 34), r1 = on(b, 'rope1d', 34);
@@ -554,7 +552,7 @@ export function compress(g:Stage, b:Clock) {
     });
   });
   hBrace(g, SX, SX+12*(SW+SG)-SG, 732, 1, 16, P.lightCyan, r1);
-  ink(g, 'Unified 1D-RoPE Backbone · 统一 1D-RoPE 主干', SX+6*(SW+SG), 776, 23, r1, P.lightCyan);
+  ink(g, 'Unified 1D-RoPE', SX+6*(SW+SG), 776, 23, r1, P.lightCyan);
 
   ink(g, 'Fig 4, Eq 8', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }

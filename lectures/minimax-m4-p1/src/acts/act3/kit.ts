@@ -27,13 +27,11 @@ export const dimTo = (active:number, low=.26) => mix(low, 1, clamp(active));
 /** Smooth staircase: integer plateaus joined by eased steps (continuous, no rounding). */
 export const stairs = (u:number) => u-Math.sin(2*Math.PI*u)/(2*Math.PI);
 
-const HAN = /\p{Script=Han}/u;
-/** Crisp bilingual label: Latin Modern for Latin, Noto Serif SC for Han. */
+/** Crisp mathematical label in Latin Modern. */
 export function ink(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center', role:TextRole='anchor', weight:400|700=400) {
   if (a <= .002) return;
-  g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight,
-    rise:HAN.test(s) ? clamp(4*a) : 1});
+  g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight, rise:1});
 }
 /** Smooth two-layer color crossfade for text (zero threshold jumps). */
 export function crossInk(g:Stage, s:string, x:number, y:number, size:number, a:number,
