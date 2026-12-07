@@ -1,0 +1,1460 @@
+{
+  "title": "Diffusion Models II & Foundation Models — Continuous-Time Reverse Diffusion, Linear Probe, Finetuning & LoRA",
+  "lecture": 13,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "s01_diffusion_to_foundation_arc",
+      "kind": "body",
+      "title": "s01 diffusion to foundation arc",
+      "apparatus": "lanes",
+      "frames": 2992,
+      "stableFrames": [
+        1378,
+        2543
+      ],
+      "cues": {
+        "focus": 1338,
+        "speechEnd": 2992
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "naturally",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s02_forward_reverse_chain_recap",
+      "kind": "body",
+      "title": "s02 forward reverse chain recap",
+      "apparatus": "lanes",
+      "frames": 2570,
+      "stableFrames": [
+        1210,
+        2184
+      ],
+      "cues": {
+        "focus": 1170,
+        "speechEnd": 2570
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "with",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s03_elbo_three_parts_decomposition",
+      "kind": "body",
+      "title": "s03 elbo three parts decomposition",
+      "apparatus": "lanes",
+      "frames": 2540,
+      "stableFrames": [
+        1192,
+        2159
+      ],
+      "cues": {
+        "focus": 1152,
+        "speechEnd": 2540
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s04_prior_kl_vanishes",
+      "kind": "body",
+      "title": "s04 prior kl vanishes",
+      "apparatus": "lanes",
+      "frames": 2408,
+      "stableFrames": [
+        1120,
+        2047
+      ],
+      "cues": {
+        "focus": 1080,
+        "speechEnd": 2408
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "capital",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s05_joint_gaussian_posterior",
+      "kind": "body",
+      "title": "s05 joint gaussian posterior",
+      "apparatus": "lanes",
+      "frames": 2194,
+      "stableFrames": [
+        1030,
+        1865
+      ],
+      "cues": {
+        "focus": 990,
+        "speechEnd": 2194
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "what",
+          "wordFrame": 990,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s06_equal_variance_kl_means",
+      "kind": "body",
+      "title": "s06 equal variance kl means",
+      "apparatus": "lanes",
+      "frames": 2287,
+      "stableFrames": [
+        1072,
+        1944
+      ],
+      "cues": {
+        "focus": 1032,
+        "speechEnd": 2287
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "beta",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s07_reparameterize_to_noise",
+      "kind": "body",
+      "title": "s07 reparameterize to noise",
+      "apparatus": "lanes",
+      "frames": 2221,
+      "stableFrames": [
+        1030,
+        1888
+      ],
+      "cues": {
+        "focus": 990,
+        "speechEnd": 2221
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "leaving",
+          "wordFrame": 990,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s08_boundary_l0_unification_plate",
+      "kind": "body",
+      "title": "s08 boundary l0 unification plate",
+      "apparatus": "lanes",
+      "frames": 2229,
+      "stableFrames": [
+        1042,
+        1895
+      ],
+      "cues": {
+        "focus": 1002,
+        "speechEnd": 2229
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s09_dropping_weights_marginal_noise",
+      "kind": "body",
+      "title": "s09 dropping weights marginal noise",
+      "apparatus": "lanes",
+      "frames": 2691,
+      "stableFrames": [
+        1252,
+        2287
+      ],
+      "cues": {
+        "focus": 1212,
+        "speechEnd": 2691
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "squared",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s10_denoising_is_generation_bridge",
+      "kind": "body",
+      "title": "s10 denoising is generation bridge",
+      "apparatus": "lanes",
+      "frames": 2581,
+      "stableFrames": [
+        1204,
+        2194
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2581
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "and",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s11_training_loop_five_steps",
+      "kind": "body",
+      "title": "s11 training loop five steps",
+      "apparatus": "lanes",
+      "frames": 2784,
+      "stableFrames": [
+        1294,
+        2366
+      ],
+      "cues": {
+        "focus": 1254,
+        "speechEnd": 2784
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s12_sampling_loop_reverse_time",
+      "kind": "body",
+      "title": "s12 sampling loop reverse time",
+      "apparatus": "lanes",
+      "frames": 2651,
+      "stableFrames": [
+        1216,
+        2253
+      ],
+      "cues": {
+        "focus": 1176,
+        "speechEnd": 2651
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "At",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s13_why_add_noise_in_reverse",
+      "kind": "body",
+      "title": "s13 why add noise in reverse",
+      "apparatus": "lanes",
+      "frames": 2606,
+      "stableFrames": [
+        1204,
+        2215
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2606
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Setting",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s14_loss_architecture_optimizer_stack",
+      "kind": "body",
+      "title": "s14 loss architecture optimizer stack",
+      "apparatus": "lanes",
+      "frames": 2603,
+      "stableFrames": [
+        1234,
+        2213
+      ],
+      "cues": {
+        "focus": 1194,
+        "speechEnd": 2603
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "sit",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s15_why_thousand_steps_question",
+      "kind": "question",
+      "title": "s15 why thousand steps question",
+      "apparatus": "lanes",
+      "frames": 2352,
+      "stableFrames": [
+        1084,
+        1999
+      ],
+      "cues": {
+        "focus": 1044,
+        "speechEnd": 2352
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "one",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s16_fixed_forward_halves_burden",
+      "kind": "body",
+      "title": "s16 fixed forward halves burden",
+      "apparatus": "lanes",
+      "frames": 2575,
+      "stableFrames": [
+        1204,
+        2189
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2575
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "rather",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s17_local_easy_coarse_to_fine",
+      "kind": "body",
+      "title": "s17 local easy coarse to fine",
+      "apparatus": "lanes",
+      "frames": 2462,
+      "stableFrames": [
+        1150,
+        2093
+      ],
+      "cues": {
+        "focus": 1110,
+        "speechEnd": 2462
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "and",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s18_representation_and_learnability",
+      "kind": "body",
+      "title": "s18 representation and learnability",
+      "apparatus": "lanes",
+      "frames": 2606,
+      "stableFrames": [
+        1198,
+        2215
+      ],
+      "cues": {
+        "focus": 1158,
+        "speechEnd": 2606
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "represent",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s19_gaussian_reverse_assumption_puzzle",
+      "kind": "body",
+      "title": "s19 gaussian reverse assumption puzzle",
+      "apparatus": "lanes",
+      "frames": 2416,
+      "stableFrames": [
+        1132,
+        2054
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2416
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "squared",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s20_bridge_to_continuous_time",
+      "kind": "body",
+      "title": "s20 bridge to continuous time",
+      "apparatus": "lanes",
+      "frames": 2381,
+      "stableFrames": [
+        1108,
+        2024
+      ],
+      "cues": {
+        "focus": 1068,
+        "speechEnd": 2381
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "total",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s21_forward_sde_wiener",
+      "kind": "body",
+      "title": "s21 forward sde wiener",
+      "apparatus": "lanes",
+      "frames": 2926,
+      "stableFrames": [
+        1366,
+        2487
+      ],
+      "cues": {
+        "focus": 1326,
+        "speechEnd": 2926
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "d",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s22_drift_and_diffusion_dictionary",
+      "kind": "body",
+      "title": "s22 drift and diffusion dictionary",
+      "apparatus": "lanes",
+      "frames": 2826,
+      "stableFrames": [
+        1306,
+        2402
+      ],
+      "cues": {
+        "focus": 1266,
+        "speechEnd": 2826
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "one",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s23_defining_reverse_time_tau",
+      "kind": "body",
+      "title": "s23 defining reverse time tau",
+      "apparatus": "lanes",
+      "frames": 2367,
+      "stableFrames": [
+        1126,
+        2012
+      ],
+      "cues": {
+        "focus": 1086,
+        "speechEnd": 2367
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "define",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s24_reverse_drift_not_enough_question",
+      "kind": "question",
+      "title": "s24 reverse drift not enough question",
+      "apparatus": "lanes",
+      "frames": 2347,
+      "stableFrames": [
+        1102,
+        1995
+      ],
+      "cues": {
+        "focus": 1062,
+        "speechEnd": 2347
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "back",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s25_anderson_theorem_score_reveal",
+      "kind": "body",
+      "title": "s25 anderson theorem score reveal",
+      "apparatus": "lanes",
+      "frames": 2578,
+      "stableFrames": [
+        1210,
+        2191
+      ],
+      "cues": {
+        "focus": 1170,
+        "speechEnd": 2578
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "equals",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s26_original_time_sde_equivalent",
+      "kind": "body",
+      "title": "s26 original time sde equivalent",
+      "apparatus": "lanes",
+      "frames": 2430,
+      "stableFrames": [
+        1138,
+        2066
+      ],
+      "cues": {
+        "focus": 1098,
+        "speechEnd": 2430
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "t",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s27_oned_bayes_taylor_plate",
+      "kind": "body",
+      "title": "s27 oned bayes taylor plate",
+      "apparatus": "lanes",
+      "frames": 2447,
+      "stableFrames": [
+        1150,
+        2080
+      ],
+      "cues": {
+        "focus": 1110,
+        "speechEnd": 2447
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "small",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s28_completing_the_square_gaussian",
+      "kind": "body",
+      "title": "s28 completing the square gaussian",
+      "apparatus": "lanes",
+      "frames": 2290,
+      "stableFrames": [
+        1073,
+        1946
+      ],
+      "cues": {
+        "focus": 1033,
+        "speechEnd": 2290
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "T",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s29_why_reverse_kernels_are_gaussian",
+      "kind": "body",
+      "title": "s29 why reverse kernels are gaussian",
+      "apparatus": "lanes",
+      "frames": 2706,
+      "stableFrames": [
+        1270,
+        2300
+      ],
+      "cues": {
+        "focus": 1230,
+        "speechEnd": 2706
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "h",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s30_diffusion_complete_paradigm_shift",
+      "kind": "body",
+      "title": "s30 diffusion complete paradigm shift",
+      "apparatus": "lanes",
+      "frames": 2497,
+      "stableFrames": [
+        1156,
+        2122
+      ],
+      "cues": {
+        "focus": 1116,
+        "speechEnd": 2497
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s31_summer_2020_playground_origin",
+      "kind": "body",
+      "title": "s31 summer 2020 playground origin",
+      "apparatus": "lanes",
+      "frames": 2560,
+      "stableFrames": [
+        1198,
+        2176
+      ],
+      "cues": {
+        "focus": 1158,
+        "speechEnd": 2560
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "interface",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s32_coining_foundation_models",
+      "kind": "body",
+      "title": "s32 coining foundation models",
+      "apparatus": "lanes",
+      "frames": 2777,
+      "stableFrames": [
+        1294,
+        2360
+      ],
+      "cues": {
+        "focus": 1254,
+        "speechEnd": 2777
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s33_two_phases_massive_unlabeled",
+      "kind": "body",
+      "title": "s33 two phases massive unlabeled",
+      "apparatus": "lanes",
+      "frames": 2734,
+      "stableFrames": [
+        1276,
+        2324
+      ],
+      "cues": {
+        "focus": 1236,
+        "speechEnd": 2734
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Early",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s34_unlimited_downstream_tasks",
+      "kind": "body",
+      "title": "s34 unlimited downstream tasks",
+      "apparatus": "lanes",
+      "frames": 2306,
+      "stableFrames": [
+        1066,
+        1960
+      ],
+      "cues": {
+        "focus": 1026,
+        "speechEnd": 2306
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "trained",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s35_few_shot_and_zero_shot",
+      "kind": "body",
+      "title": "s35 few shot and zero shot",
+      "apparatus": "lanes",
+      "frames": 2503,
+      "stableFrames": [
+        1168,
+        2128
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2503
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "n",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s36_representation_learning_phi",
+      "kind": "body",
+      "title": "s36 representation learning phi",
+      "apparatus": "lanes",
+      "frames": 2764,
+      "stableFrames": [
+        1288,
+        2349
+      ],
+      "cues": {
+        "focus": 1248,
+        "speechEnd": 2764
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "phi",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s37_domain_specific_to_omni",
+      "kind": "body",
+      "title": "s37 domain specific to omni",
+      "apparatus": "lanes",
+      "frames": 2698,
+      "stableFrames": [
+        1252,
+        2293
+      ],
+      "cues": {
+        "focus": 1212,
+        "speechEnd": 2698
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "strong",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s38_linear_probing_formulation",
+      "kind": "body",
+      "title": "s38 linear probing formulation",
+      "apparatus": "lanes",
+      "frames": 2864,
+      "stableFrames": [
+        1324,
+        2434
+      ],
+      "cues": {
+        "focus": 1284,
+        "speechEnd": 2864
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Fifteen",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s39_finetuning_same_loss_question",
+      "kind": "question",
+      "title": "s39 finetuning same loss question",
+      "apparatus": "lanes",
+      "frames": 2742,
+      "stableFrames": [
+        1258,
+        2331
+      ],
+      "cues": {
+        "focus": 1218,
+        "speechEnd": 2742
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "hat",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s40_millions_of_global_minima",
+      "kind": "body",
+      "title": "s40 millions of global minima",
+      "apparatus": "lanes",
+      "frames": 3043,
+      "stableFrames": [
+        1390,
+        2587
+      ],
+      "cues": {
+        "focus": 1350,
+        "speechEnd": 3043
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "varies",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s41_joint_optimization_nonlinearity",
+      "kind": "body",
+      "title": "s41 joint optimization nonlinearity",
+      "apparatus": "lanes",
+      "frames": 2907,
+      "stableFrames": [
+        1336,
+        2471
+      ],
+      "cues": {
+        "focus": 1296,
+        "speechEnd": 2907
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "objective",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s42_random_head_distorts_features",
+      "kind": "body",
+      "title": "s42 random head distorts features",
+      "apparatus": "lanes",
+      "frames": 2850,
+      "stableFrames": [
+        1336,
+        2422
+      ],
+      "cues": {
+        "focus": 1296,
+        "speechEnd": 2850
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "meaningless",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s43_lp_ft_two_stage_protocol",
+      "kind": "body",
+      "title": "s43 lp ft two stage protocol",
+      "apparatus": "lanes",
+      "frames": 2684,
+      "stableFrames": [
+        1249,
+        2281
+      ],
+      "cues": {
+        "focus": 1209,
+        "speechEnd": 2684
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s44_why_lp_ft_preserves_ood",
+      "kind": "body",
+      "title": "s44 why lp ft preserves ood",
+      "apparatus": "lanes",
+      "frames": 2396,
+      "stableFrames": [
+        1110,
+        2037
+      ],
+      "cues": {
+        "focus": 1070,
+        "speechEnd": 2396
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "mismatch",
+          "wordFrame": 1070,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s45_why_change_billions_overkill",
+      "kind": "body",
+      "title": "s45 why change billions overkill",
+      "apparatus": "lanes",
+      "frames": 2726,
+      "stableFrames": [
+        1253,
+        2317
+      ],
+      "cues": {
+        "focus": 1213,
+        "speechEnd": 2726
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "world",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s46_choosing_subset_vs_low_rank",
+      "kind": "body",
+      "title": "s46 choosing subset vs low rank",
+      "apparatus": "lanes",
+      "frames": 2554,
+      "stableFrames": [
+        1192,
+        2171
+      ],
+      "cues": {
+        "focus": 1152,
+        "speechEnd": 2554
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "knows",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s47_lora_matrix_factorization",
+      "kind": "body",
+      "title": "s47 lora matrix factorization",
+      "apparatus": "lanes",
+      "frames": 2939,
+      "stableFrames": [
+        1358,
+        2498
+      ],
+      "cues": {
+        "focus": 1318,
+        "speechEnd": 2939
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "update",
+          "wordFrame": 1318,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s48_lora_parameter_count_50x",
+      "kind": "body",
+      "title": "s48 lora parameter count 50x",
+      "apparatus": "lanes",
+      "frames": 2592,
+      "stableFrames": [
+        1192,
+        2203
+      ],
+      "cues": {
+        "focus": 1152,
+        "speechEnd": 2592
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "size",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s49_lora_zero_init_full_rank",
+      "kind": "body",
+      "title": "s49 lora zero init full rank",
+      "apparatus": "lanes",
+      "frames": 2582,
+      "stableFrames": [
+        1223,
+        2195
+      ],
+      "cues": {
+        "focus": 1183,
+        "speechEnd": 2582
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1183,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s50_lora_compute_myth_question",
+      "kind": "question",
+      "title": "s50 lora compute myth question",
+      "apparatus": "lanes",
+      "frames": 2298,
+      "stableFrames": [
+        1082,
+        1953
+      ],
+      "cues": {
+        "focus": 1042,
+        "speechEnd": 2298
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "completely",
+          "wordFrame": 1042,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s51_lora_forward_backward_compute",
+      "kind": "body",
+      "title": "s51 lora forward backward compute",
+      "apparatus": "lanes",
+      "frames": 2736,
+      "stableFrames": [
+        1280,
+        2326
+      ],
+      "cues": {
+        "focus": 1240,
+        "speechEnd": 2736
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1240,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s52_optimizer_states_and_activations",
+      "kind": "body",
+      "title": "s52 optimizer states and activations",
+      "apparatus": "lanes",
+      "frames": 2465,
+      "stableFrames": [
+        1155,
+        2095
+      ],
+      "cues": {
+        "focus": 1115,
+        "speechEnd": 2465
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "which",
+          "wordFrame": 1115,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s53_fsdp_sharding_and_edge_case",
+      "kind": "body",
+      "title": "s53 fsdp sharding and edge case",
+      "apparatus": "lanes",
+      "frames": 2856,
+      "stableFrames": [
+        1345,
+        2428
+      ],
+      "cues": {
+        "focus": 1305,
+        "speechEnd": 2856
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "per-GPU",
+          "wordFrame": 1305,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s54_lora_architecture_and_scaling_plate",
+      "kind": "body",
+      "title": "s54 lora architecture and scaling plate",
+      "apparatus": "lanes",
+      "frames": 2551,
+      "stableFrames": [
+        1191,
+        2168
+      ],
+      "cues": {
+        "focus": 1151,
+        "speechEnd": 2551
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "rank",
+          "wordFrame": 1151,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s55_multi_tenant_serving_killer_app",
+      "kind": "body",
+      "title": "s55 multi tenant serving killer app",
+      "apparatus": "lanes",
+      "frames": 2692,
+      "stableFrames": [
+        1252,
+        2288
+      ],
+      "cues": {
+        "focus": 1212,
+        "speechEnd": 2692
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "models",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s56_thousand_users_memory_math",
+      "kind": "body",
+      "title": "s56 thousand users memory math",
+      "apparatus": "lanes",
+      "frames": 2696,
+      "stableFrames": [
+        1258,
+        2292
+      ],
+      "cues": {
+        "focus": 1218,
+        "speechEnd": 2696
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "shared",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s57_fast_adapter_swapping_and_training",
+      "kind": "body",
+      "title": "s57 fast adapter swapping and training",
+      "apparatus": "lanes",
+      "frames": 2599,
+      "stableFrames": [
+        1218,
+        2209
+      ],
+      "cues": {
+        "focus": 1178,
+        "speechEnd": 2599
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "later",
+          "wordFrame": 1178,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s58_lora_expressivity_tradeoff",
+      "kind": "body",
+      "title": "s58 lora expressivity tradeoff",
+      "apparatus": "lanes",
+      "frames": 2563,
+      "stableFrames": [
+        1186,
+        2179
+      ],
+      "cues": {
+        "focus": 1146,
+        "speechEnd": 2563
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "formatting",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s59_four_adaptation_methods_atlas",
+      "kind": "body",
+      "title": "s59 four adaptation methods atlas",
+      "apparatus": "lanes",
+      "frames": 2704,
+      "stableFrames": [
+        1282,
+        2298
+      ],
+      "cues": {
+        "focus": 1242,
+        "speechEnd": 2704
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "probe",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s60_bridge_to_representation_pretraining",
+      "kind": "body",
+      "title": "s60 bridge to representation pretraining",
+      "apparatus": "lanes",
+      "frames": 2649,
+      "stableFrames": [
+        1243,
+        2252
+      ],
+      "cues": {
+        "focus": 1203,
+        "speechEnd": 2649
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "how",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}
