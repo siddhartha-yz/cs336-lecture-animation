@@ -1,0 +1,1460 @@
+{
+  "title": "Unsupervised Learning I: K-Means Clustering & Gaussian Mixture Models",
+  "lecture": 10,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "body",
+      "title": "s01",
+      "apparatus": "lanes",
+      "frames": 2738,
+      "stableFrames": [
+        1276,
+        2327
+      ],
+      "cues": {
+        "focus": 1236,
+        "speechEnd": 2738
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s02",
+      "kind": "body",
+      "title": "s02",
+      "apparatus": "lanes",
+      "frames": 2468,
+      "stableFrames": [
+        1126,
+        2098
+      ],
+      "cues": {
+        "focus": 1086,
+        "speechEnd": 2468
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "learning",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s03",
+      "kind": "body",
+      "title": "s03",
+      "apparatus": "lanes",
+      "frames": 2747,
+      "stableFrames": [
+        1264,
+        2335
+      ],
+      "cues": {
+        "focus": 1224,
+        "speechEnd": 2747
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "negative",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s04",
+      "kind": "body",
+      "title": "s04",
+      "apparatus": "lanes",
+      "frames": 2643,
+      "stableFrames": [
+        1252,
+        2247
+      ],
+      "cues": {
+        "focus": 1212,
+        "speechEnd": 2643
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "we",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s05",
+      "kind": "body",
+      "title": "s05",
+      "apparatus": "lanes",
+      "frames": 2449,
+      "stableFrames": [
+        1126,
+        2082
+      ],
+      "cues": {
+        "focus": 1086,
+        "speechEnd": 2449
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Alongside",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s06",
+      "kind": "body",
+      "title": "s06",
+      "apparatus": "lanes",
+      "frames": 2545,
+      "stableFrames": [
+        1186,
+        2163
+      ],
+      "cues": {
+        "focus": 1146,
+        "speechEnd": 2545
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "k",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s07",
+      "kind": "body",
+      "title": "s07",
+      "apparatus": "lanes",
+      "frames": 2244,
+      "stableFrames": [
+        1042,
+        1907
+      ],
+      "cues": {
+        "focus": 1002,
+        "speechEnd": 2244
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "i",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s08",
+      "kind": "body",
+      "title": "s08",
+      "apparatus": "lanes",
+      "frames": 2355,
+      "stableFrames": [
+        1120,
+        2002
+      ],
+      "cues": {
+        "focus": 1080,
+        "speechEnd": 2355
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "by",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s09",
+      "kind": "body",
+      "title": "s09",
+      "apparatus": "lanes",
+      "frames": 2396,
+      "stableFrames": [
+        1120,
+        2037
+      ],
+      "cues": {
+        "focus": 1080,
+        "speechEnd": 2396
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "run",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s10",
+      "kind": "body",
+      "title": "s10",
+      "apparatus": "lanes",
+      "frames": 2246,
+      "stableFrames": [
+        1054,
+        1909
+      ],
+      "cues": {
+        "focus": 1014,
+        "speechEnd": 2246
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "2",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s11",
+      "kind": "body",
+      "title": "s11",
+      "apparatus": "lanes",
+      "frames": 2943,
+      "stableFrames": [
+        1366,
+        2502
+      ],
+      "cues": {
+        "focus": 1326,
+        "speechEnd": 2943
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "rule",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s12",
+      "kind": "body",
+      "title": "s12",
+      "apparatus": "lanes",
+      "frames": 2879,
+      "stableFrames": [
+        1342,
+        2447
+      ],
+      "cues": {
+        "focus": 1302,
+        "speechEnd": 2879
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "i",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s13",
+      "kind": "body",
+      "title": "s13",
+      "apparatus": "lanes",
+      "frames": 2855,
+      "stableFrames": [
+        1330,
+        2427
+      ],
+      "cues": {
+        "focus": 1290,
+        "speechEnd": 2855
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "j",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s14",
+      "kind": "question",
+      "title": "s14",
+      "apparatus": "lanes",
+      "frames": 2490,
+      "stableFrames": [
+        1162,
+        2116
+      ],
+      "cues": {
+        "focus": 1122,
+        "speechEnd": 2490
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s15",
+      "kind": "body",
+      "title": "s15",
+      "apparatus": "lanes",
+      "frames": 2599,
+      "stableFrames": [
+        1204,
+        2209
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2599
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "partition",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s16",
+      "kind": "body",
+      "title": "s16",
+      "apparatus": "lanes",
+      "frames": 2725,
+      "stableFrames": [
+        1276,
+        2316
+      ],
+      "cues": {
+        "focus": 1236,
+        "speechEnd": 2725
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s17",
+      "kind": "body",
+      "title": "s17",
+      "apparatus": "lanes",
+      "frames": 2503,
+      "stableFrames": [
+        1162,
+        2128
+      ],
+      "cues": {
+        "focus": 1122,
+        "speechEnd": 2503
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "exact",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s18",
+      "kind": "body",
+      "title": "s18",
+      "apparatus": "lanes",
+      "frames": 2517,
+      "stableFrames": [
+        1186,
+        2139
+      ],
+      "cues": {
+        "focus": 1146,
+        "speechEnd": 2517
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "into",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s19",
+      "kind": "body",
+      "title": "s19",
+      "apparatus": "lanes",
+      "frames": 2544,
+      "stableFrames": [
+        1198,
+        2162
+      ],
+      "cues": {
+        "focus": 1158,
+        "speechEnd": 2544
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "chooses",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s20",
+      "kind": "body",
+      "title": "s20",
+      "apparatus": "lanes",
+      "frames": 2533,
+      "stableFrames": [
+        1180,
+        2153
+      ],
+      "cues": {
+        "focus": 1140,
+        "speechEnd": 2533
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "ratio",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s21",
+      "kind": "body",
+      "title": "s21",
+      "apparatus": "lanes",
+      "frames": 2764,
+      "stableFrames": [
+        1300,
+        2349
+      ],
+      "cues": {
+        "focus": 1260,
+        "speechEnd": 2764
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "nudging",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s22",
+      "kind": "body",
+      "title": "s22",
+      "apparatus": "lanes",
+      "frames": 2791,
+      "stableFrames": [
+        1294,
+        2372
+      ],
+      "cues": {
+        "focus": 1254,
+        "speechEnd": 2791
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "k-means",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s23",
+      "kind": "body",
+      "title": "s23",
+      "apparatus": "lanes",
+      "frames": 2659,
+      "stableFrames": [
+        1234,
+        2260
+      ],
+      "cues": {
+        "focus": 1194,
+        "speechEnd": 2659
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "random",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s24",
+      "kind": "body",
+      "title": "s24",
+      "apparatus": "lanes",
+      "frames": 2342,
+      "stableFrames": [
+        1102,
+        1991
+      ],
+      "cues": {
+        "focus": 1062,
+        "speechEnd": 2342
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "three",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s25",
+      "kind": "body",
+      "title": "s25",
+      "apparatus": "lanes",
+      "frames": 2627,
+      "stableFrames": [
+        1228,
+        2233
+      ],
+      "cues": {
+        "focus": 1188,
+        "speechEnd": 2627
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "so",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s26",
+      "kind": "question",
+      "title": "s26",
+      "apparatus": "lanes",
+      "frames": 2562,
+      "stableFrames": [
+        1180,
+        2178
+      ],
+      "cues": {
+        "focus": 1140,
+        "speechEnd": 2562
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "four",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s27",
+      "kind": "body",
+      "title": "s27",
+      "apparatus": "lanes",
+      "frames": 2406,
+      "stableFrames": [
+        1144,
+        2045
+      ],
+      "cues": {
+        "focus": 1104,
+        "speechEnd": 2406
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "decreases",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s28",
+      "kind": "body",
+      "title": "s28",
+      "apparatus": "lanes",
+      "frames": 2531,
+      "stableFrames": [
+        1168,
+        2151
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2531
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "separating",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s29",
+      "kind": "body",
+      "title": "s29",
+      "apparatus": "lanes",
+      "frames": 2772,
+      "stableFrames": [
+        1282,
+        2356
+      ],
+      "cues": {
+        "focus": 1242,
+        "speechEnd": 2772
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "carries",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s30",
+      "kind": "body",
+      "title": "s30",
+      "apparatus": "lanes",
+      "frames": 2762,
+      "stableFrames": [
+        1282,
+        2348
+      ],
+      "cues": {
+        "focus": 1242,
+        "speechEnd": 2762
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "from",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s31",
+      "kind": "body",
+      "title": "s31",
+      "apparatus": "lanes",
+      "frames": 2349,
+      "stableFrames": [
+        1090,
+        1997
+      ],
+      "cues": {
+        "focus": 1050,
+        "speechEnd": 2349
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "plate",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s32",
+      "kind": "body",
+      "title": "s32",
+      "apparatus": "lanes",
+      "frames": 2481,
+      "stableFrames": [
+        1138,
+        2109
+      ],
+      "cues": {
+        "focus": 1098,
+        "speechEnd": 2481
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "spread",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s33",
+      "kind": "body",
+      "title": "s33",
+      "apparatus": "lanes",
+      "frames": 2634,
+      "stableFrames": [
+        1222,
+        2239
+      ],
+      "cues": {
+        "focus": 1182,
+        "speechEnd": 2634
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "them",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s34",
+      "kind": "body",
+      "title": "s34",
+      "apparatus": "lanes",
+      "frames": 2753,
+      "stableFrames": [
+        1276,
+        2340
+      ],
+      "cues": {
+        "focus": 1236,
+        "speechEnd": 2753
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "are",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s35",
+      "kind": "body",
+      "title": "s35",
+      "apparatus": "lanes",
+      "frames": 2341,
+      "stableFrames": [
+        1090,
+        1990
+      ],
+      "cues": {
+        "focus": 1050,
+        "speechEnd": 2341
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "assume",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s36",
+      "kind": "body",
+      "title": "s36",
+      "apparatus": "lanes",
+      "frames": 2700,
+      "stableFrames": [
+        1228,
+        2295
+      ],
+      "cues": {
+        "focus": 1188,
+        "speechEnd": 2700
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Nature",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s37",
+      "kind": "body",
+      "title": "s37",
+      "apparatus": "lanes",
+      "frames": 2963,
+      "stableFrames": [
+        1378,
+        2519
+      ],
+      "cues": {
+        "focus": 1338,
+        "speechEnd": 2963
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "follows",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s38",
+      "kind": "body",
+      "title": "s38",
+      "apparatus": "lanes",
+      "frames": 3054,
+      "stableFrames": [
+        1408,
+        2596
+      ],
+      "cues": {
+        "focus": 1368,
+        "speechEnd": 3054
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "red",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s39",
+      "kind": "question",
+      "title": "s39",
+      "apparatus": "lanes",
+      "frames": 2878,
+      "stableFrames": [
+        1330,
+        2446
+      ],
+      "cues": {
+        "focus": 1290,
+        "speechEnd": 2878
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "across",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s40",
+      "kind": "body",
+      "title": "s40",
+      "apparatus": "lanes",
+      "frames": 2847,
+      "stableFrames": [
+        1306,
+        2420
+      ],
+      "cues": {
+        "focus": 1266,
+        "speechEnd": 2847
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Gaussians",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s41",
+      "kind": "body",
+      "title": "s41",
+      "apparatus": "lanes",
+      "frames": 2719,
+      "stableFrames": [
+        1276,
+        2311
+      ],
+      "cues": {
+        "focus": 1236,
+        "speechEnd": 2719
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "consider",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s42",
+      "kind": "body",
+      "title": "s42",
+      "apparatus": "lanes",
+      "frames": 2392,
+      "stableFrames": [
+        1120,
+        2033
+      ],
+      "cues": {
+        "focus": 1080,
+        "speechEnd": 2392
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "we",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s43",
+      "kind": "body",
+      "title": "s43",
+      "apparatus": "lanes",
+      "frames": 2950,
+      "stableFrames": [
+        1360,
+        2508
+      ],
+      "cues": {
+        "focus": 1320,
+        "speechEnd": 2950
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s44",
+      "kind": "body",
+      "title": "s44",
+      "apparatus": "lanes",
+      "frames": 2871,
+      "stableFrames": [
+        1306,
+        2440
+      ],
+      "cues": {
+        "focus": 1266,
+        "speechEnd": 2871
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "counts",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s45",
+      "kind": "body",
+      "title": "s45",
+      "apparatus": "lanes",
+      "frames": 2810,
+      "stableFrames": [
+        1306,
+        2388
+      ],
+      "cues": {
+        "focus": 1266,
+        "speechEnd": 2810
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "cluster",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s46",
+      "kind": "body",
+      "title": "s46",
+      "apparatus": "lanes",
+      "frames": 2843,
+      "stableFrames": [
+        1306,
+        2417
+      ],
+      "cues": {
+        "focus": 1266,
+        "speechEnd": 2843
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "mean",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s47",
+      "kind": "body",
+      "title": "s47",
+      "apparatus": "lanes",
+      "frames": 2801,
+      "stableFrames": [
+        1312,
+        2381
+      ],
+      "cues": {
+        "focus": 1272,
+        "speechEnd": 2801
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "indicator",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s48",
+      "kind": "body",
+      "title": "s48",
+      "apparatus": "lanes",
+      "frames": 2926,
+      "stableFrames": [
+        1360,
+        2487
+      ],
+      "cues": {
+        "focus": 1320,
+        "speechEnd": 2926
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "cloud",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s49",
+      "kind": "question",
+      "title": "s49",
+      "apparatus": "lanes",
+      "frames": 2818,
+      "stableFrames": [
+        1324,
+        2395
+      ],
+      "cues": {
+        "focus": 1284,
+        "speechEnd": 2818
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "step",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s50",
+      "kind": "body",
+      "title": "s50",
+      "apparatus": "lanes",
+      "frames": 2691,
+      "stableFrames": [
+        1252,
+        2287
+      ],
+      "cues": {
+        "focus": 1212,
+        "speechEnd": 2691
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "together",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s51",
+      "kind": "body",
+      "title": "s51",
+      "apparatus": "lanes",
+      "frames": 3146,
+      "stableFrames": [
+        1456,
+        2674
+      ],
+      "cues": {
+        "focus": 1416,
+        "speechEnd": 3146
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "for",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s52",
+      "kind": "body",
+      "title": "s52",
+      "apparatus": "lanes",
+      "frames": 2658,
+      "stableFrames": [
+        1240,
+        2259
+      ],
+      "cues": {
+        "focus": 1200,
+        "speechEnd": 2658
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "when",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s53",
+      "kind": "body",
+      "title": "s53",
+      "apparatus": "lanes",
+      "frames": 2688,
+      "stableFrames": [
+        1246,
+        2285
+      ],
+      "cues": {
+        "focus": 1206,
+        "speechEnd": 2688
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "convex",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s54",
+      "kind": "body",
+      "title": "s54",
+      "apparatus": "lanes",
+      "frames": 2772,
+      "stableFrames": [
+        1294,
+        2356
+      ],
+      "cues": {
+        "focus": 1254,
+        "speechEnd": 2772
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s55",
+      "kind": "body",
+      "title": "s55",
+      "apparatus": "lanes",
+      "frames": 2568,
+      "stableFrames": [
+        1204,
+        2183
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2568
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s56",
+      "kind": "body",
+      "title": "s56",
+      "apparatus": "lanes",
+      "frames": 2508,
+      "stableFrames": [
+        1168,
+        2132
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2508
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "logarithm",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s57",
+      "kind": "body",
+      "title": "s57",
+      "apparatus": "lanes",
+      "frames": 2536,
+      "stableFrames": [
+        1168,
+        2156
+      ],
+      "cues": {
+        "focus": 1128,
+        "speechEnd": 2536
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "is",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s58",
+      "kind": "body",
+      "title": "s58",
+      "apparatus": "lanes",
+      "frames": 2600,
+      "stableFrames": [
+        1210,
+        2210
+      ],
+      "cues": {
+        "focus": 1170,
+        "speechEnd": 2600
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "sub",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s59",
+      "kind": "body",
+      "title": "s59",
+      "apparatus": "lanes",
+      "frames": 2412,
+      "stableFrames": [
+        1132,
+        2050
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2412
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "t",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s60",
+      "kind": "body",
+      "title": "s60",
+      "apparatus": "lanes",
+      "frames": 2853,
+      "stableFrames": [
+        1312,
+        2425
+      ],
+      "cues": {
+        "focus": 1272,
+        "speechEnd": 2853
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "lecture",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}
