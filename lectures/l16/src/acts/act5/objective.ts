@@ -1,16 +1,5 @@
 import {Clock, Stage, P, cue, ink, field, tile, trace, tick, mix} from './ink';
 
-// Keep policy indices attached to their own pi in both the paper and its
-// derivative. Stage text positions refer to glyph centres in stage space.
-type Run = [value:string, width:number, script?:'sub'|'sup'];
-function math(g:Stage, x:number, y:number, runs:Run[], size:number, color:string, a:number) {
-  let pos=x-runs.reduce((sum,r)=>sum+r[1],0)/2;
-  for(const [value,width,script] of runs){
-    ink(g,value,pos+width/2,y+(script==='sub'?.27:script==='sup'?-.38:0)*size,
-      script ? Math.max(22,size*.65) : size,color,a,'formula');
-    pos+=width;
-  }
-}
 export function residual(g: Stage,b: Clock) {
   const tilt=cue(b,'objective'), identity=cue(b,'identity',66);
   const live=cue(b,'swap',48), square=cue(b,'square',72);
