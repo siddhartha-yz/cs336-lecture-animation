@@ -75,25 +75,26 @@
 
 ---
 
-## 5. 阶段 D：零 Swap 本地出片、后置外挂字幕与一次过审五步签核（Local-Only · NO GCS）
+## 5. 阶段 D：超低负载零 Swap 本地出片、后置外挂字幕与一次过审五步签核（Local-Only · NO GCS · 防 OOM 红线）
 
-1. **宿主机零 Swap 低负载无字幕出片**：
+1. **宿主机超低负载零 Swap 无字幕出片与防 OOM 并发红线**：
+   - **防 OOM 并发上限**：分幕构建每批最多 **3 路**（每批完结即销毁 Worker，保持常驻 Swarm 成员 `< 10`）；配音与 STT 严格 **单讲串行**；宿主机渲染严格 **单路 `--native-workers 2`**。
    ```bash
    export TMPDIR=/home/yang-zhi/cs336-lecture-animation/local/tmp
    python3 pipeline/render_host.py <slug> --script render:full \
      --worktree local/worktrees/feat__<slug>-40m-scaffold \
-     --engine native --low-priority --native-workers 3 --no-subtitles
+     --engine native --low-priority --native-workers 2 --no-subtitles
    ```
-   - 底层经 `systemd-run --user --scope -p CPUWeight=15 -p IOWeight=15 -p MemorySwapMax=0 -p MemoryHigh=4G -- nice -n 19 ionice -c 3` 运行；凡自写批量渲染脚本一律落盘独立 `.sh` 再调用 `systemd-run`，**严禁**用 `bash -c "..."` 携带 `$VAR`。
-2. **后置 Vertex 外挂双语字幕（`--workers 3` + 0 断档 + 跨词扫雷 + 1s `mov_text`）**：
+   - 底层经 `systemd-run --user --scope -p CPUWeight=10 -p IOWeight=10 -p MemorySwapMax=0 -p MemoryHigh=3G -- nice -n 19 ionice -c 3` 运行；凡自写批量渲染脚本一律落盘独立 `.sh` 再调用 `systemd-run`，**严禁**用 `bash -c "..."` 携带 `$VAR`。
+2. **后置 Vertex 外挂双语字幕（`--workers 2` + `timeout 720` + 0 断档 + 防误词表 + 跨词扫雷 + 1s `mov_text`）**：
    ```bash
-   python3 pipeline/subtitles.py build <slug> \
+   timeout 720 python3 -u pipeline/subtitles.py build <slug> \
      --worktree local/worktrees/feat__<slug>-40m-scaffold \
-     --backend vertex --workers 3 \
+     --langs en,zh --backend vertex --workers 2 \
      --soft-mux local/renders/<slug>/<slug>-40m-full-bgm.mp4 \
      --soft-mux-out local/renders/<slug>/<slug>-40m-full-bgm.mp4
    ```
-   - 必须核验全片 0 覆盖断档（杜绝 P2 `23:41` 式丢段）并完成平台跨词敏感拼接核查（如 `机器学习时代`→`机器学习早期阶段`、`加性交叉项`→`相加交叉项`、`块中共同`→`块内同时`、`8 台独立`→`8 台物理`）。
+   - `extract_glossary()` 严禁抓取 `sources.md` 中的中文括号备注（仅信任显式 glossary JSON、`brief.json["glossary"]` 与原样保留的技术缩写/课程号），并核验全片 0 覆盖断档与平台跨词敏感拼接（如 `机器学习时代`→`机器学习早期阶段`、`加性交叉项`→`相加交叉项`、`块中共同`→`块内同时`、`8 台独立`→`8 台物理`）。
 3. **One-Pass Review Signoff 五步闭环（呈报用户前必须全部完成）**：
    1. **独立只读代码与确定性门禁审计**：`lecture.py check`、`act_audio.py verify-boundaries --verify-stt`、`check_palette.py`、`check_guardrails.py --strict-sub-coverage --strict-gold`（含 `[V4-BREATHE-JITTER]`、`[V4-TEXT-CLUTTER]`、`[V4-NO-ON-SCREEN-CJK]`）、`unittest`、`typecheck`、`check:frames` 全绿；
    2. **`ffprobe` 容器硬核验**：`1920x1080@60fps`、`start_time = 0`、`AV Δ <= 1ms`、`mov_text` 字幕轨完整；

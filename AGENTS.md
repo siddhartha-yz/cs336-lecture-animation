@@ -77,15 +77,17 @@ npm run typecheck
 npm run check:frames
 ```
 
-### 宿主机零 Swap 单路原生 Skia 本地出片与后置字幕（Local-Only · NO GCS）
+### 宿主机超低负载零 Swap 单路原生 Skia 本地出片与后置字幕（Local-Only · NO GCS · 防 OOM 红线）
+
+- **超低负载并发红线**：分幕构建每次最多 **3 路并发**（每批完结即 `swarm kill` 释放常驻内存），音频合成严格 **单讲串行**，宿主机渲染严格 **单路 `--native-workers 2`** 并在 `MemoryHigh=3G / MemorySwapMax=0 / CPUWeight=10 / IOWeight=10` cgroup 中运行，长片外挂字幕一律 `--workers 2` 并加 `timeout 720` 与 3 次重试保护。
 
 ```bash
-python3 pipeline/render_host.py <slug> --act <k> --worktree local/worktrees/feat__<slug>-40m-act<k> --engine native --low-priority --native-workers 3 --no-subtitles
-python3 pipeline/render_host.py <slug> --script render:full --worktree local/worktrees/feat__<slug>-40m-scaffold --engine native --low-priority --native-workers 3 --no-subtitles
-python3 pipeline/subtitles.py build <slug> --worktree local/worktrees/feat__<slug>-40m-scaffold --backend vertex --workers 3 --soft-mux local/renders/<slug>/<slug>-40m-full-bgm.mp4 --soft-mux-out local/renders/<slug>/<slug>-40m-full-bgm.mp4
+python3 pipeline/render_host.py <slug> --act <k> --worktree local/worktrees/feat__<slug>-40m-act<k> --engine native --low-priority --native-workers 2 --no-subtitles
+python3 pipeline/render_host.py <slug> --script render:full --worktree local/worktrees/feat__<slug>-40m-scaffold --engine native --low-priority --native-workers 2 --no-subtitles
+timeout 720 python3 -u pipeline/subtitles.py build <slug> --worktree local/worktrees/feat__<slug>-40m-scaffold --langs en,zh --backend vertex --workers 2 --soft-mux local/renders/<slug>/<slug>-40m-full-bgm.mp4 --soft-mux-out local/renders/<slug>/<slug>-40m-full-bgm.mp4
 ```
 
-**呈报用户前必须完成 One-Pass Signoff**：独立只读代码审计 + `ffprobe`（`1920x1080@60fps`、`start_time=0`、`AV Δ <= 1ms`）+ 1080p 关键帧 PNG 目视核验与 `60-frame static-shimmer = 0` 验证（放入 `local/tmp/` 审毕即删）+ 终版 MP4 实耳抽听；一切 0 阻塞项后方可标 `stage:approved`。
+**呈报用户前必须完成 One-Pass Signoff**：独立只读代码审计 + `ffprobe`（`1920x1080@60fps`、`start_time=0`、`AV Δ <= 1ms`）+ 字幕词表与 `.zh.srt`/`.en.srt` 抽检 + 1080p 关键帧 PNG 目视核验与 `60-frame static-shimmer = 0` 验证（放入 `local/tmp/` 审毕即删）+ 终版 MP4 实耳抽听；一切 0 阻塞项后方可标 `stage:approved`。
 
 > 注：`pipeline/dispatch_codex.py`、`pipeline/orchestrate_40m.py` 与 `docs/codex-cloud-setup.md` 已永久归档（仅为兼容既有单测保留，不再用于生产派单）。
 
