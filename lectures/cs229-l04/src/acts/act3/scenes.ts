@@ -1,9 +1,9 @@
 // Stanford CS229 Lecture 4 · Act 3 (Scenes 21–30):
-// Fixed-Variance Gaussian into Exponential Family, Scholarly Comparison Sheet (#24),
+// Fixed-Variance Gaussian into Exponential Family, Archival 300gsm Cotton-Paper Plate (#24),
 // 3D Optical Dispersion Crystal (#25), Concave MLE <-> Convex NLL (#26),
 // Cumulant Question Q#2 (#27), Log-Partition Derivatives (#28),
 // 3D Convex Bowl & PSD Hessian Proof (#29), Plugging Inputs x into GLM (#30).
-// 100% Refined 3B1B Cinema v3 (16+1 palette, zero PPT cards, zero hard cuts).
+// 100% True 3B1B v4 Pure-English Standard (0 CJK, 0 PPT clutter, 0-jitter locked 2D camera).
 import {Clock, Stage, clamp, ease, mix, type Point} from '../../stage';
 import {
   drawAxes3D,
@@ -15,11 +15,9 @@ import {
   type Surface3DSpec,
   type Vec3,
 } from '../../cinema3d';
-import {texWithGloss} from '../../instruments';
+import {PAPER_INK} from '../../paper-texture';
 import {
   SAFE,
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
   drawAxes2D,
@@ -44,7 +42,6 @@ import {
   MULTINOMIAL_BARS,
   NLL_MIN_Y,
   POISSON_BARS,
-  bernoulliVar,
   betaPdf,
   complexDensity,
   crystalVertices,
@@ -66,7 +63,7 @@ import {
 type Draw = (g: Stage, b: Clock) => void;
 
 // ---------------------------------------------------------------------------
-// Shared Geometric Helpers (pure 16+1 palette, zero banned identifiers)
+// Shared Geometric Helpers (pure 16+1 palette, zero idle oscillation)
 // ---------------------------------------------------------------------------
 
 function drawCurveFill(
@@ -158,12 +155,19 @@ function drawTangent2D(
   drawGlowDot(g, ax.px(x0), ax.py(y0), 6.5, color, {a, glow: glow + 2});
 }
 
-/** 3D translucent dispersion crystal drawn via painter-sorted quads & crisp specular edges. */
+/** 3D translucent optical dispersion crystal drawn via painter-sorted quads & crisp specular edges. */
 function drawOpticalCrystal3D(g: Stage, cam: Cam3D, angleY: number, a: number): void {
   if (a <= 0) return;
   const v = crystalVertices(angleY);
-  // Build 3 rectangular side faces + 2 triangular endcaps via painter-sorted quads
-  const quadFace = (p0: Vec3, p1: Vec3, p2: Vec3, p3: Vec3, col: string, col2: string, alpha: number): Surface3DSpec => ({
+  const quadFace = (
+    p0: Vec3,
+    p1: Vec3,
+    p2: Vec3,
+    p3: Vec3,
+    col: string,
+    col2: string,
+    alpha: number,
+  ): Surface3DSpec => ({
     fn: (u, w) => [
       mix(mix(p0[0], p1[0], u), mix(p3[0], p2[0], u), w),
       mix(mix(p0[1], p1[1], u), mix(p3[1], p2[1], u), w),
@@ -216,11 +220,16 @@ function drawOpticalCrystal3D(g: Stage, cam: Cam3D, angleY: number, a: number): 
     triFace(v[3], v[4], v[5], P.white, 0.26),
   ]);
 
-  // Crisp glowing optical crystal edges
   const edges: readonly [number, number][] = [
-    [0, 1], [1, 2], [2, 0],
-    [3, 4], [4, 5], [5, 3],
-    [0, 3], [1, 4], [2, 5],
+    [0, 1],
+    [1, 2],
+    [2, 0],
+    [3, 4],
+    [4, 5],
+    [5, 3],
+    [0, 3],
+    [1, 4],
+    [2, 5],
   ];
   for (const [i, j] of edges) {
     drawCurve3D(g, cam, [v[i], v[j]], P.lightCyan, {st: 2.2, a: a * 0.9, glow: 8, main: true});
@@ -231,16 +240,15 @@ function drawOpticalCrystal3D(g: Stage, cam: Cam3D, angleY: number, a: number): 
 // SCENE 21 (A3S01): l04_21_gaussian_fixed_variance_setup
 // ===========================================================================
 const S21_AX = createAxes2D({
-  x0: 135,
-  y0: 735,
-  x1: 915,
-  y1: 215,
+  x0: 120,
+  y0: 740,
+  x1: 930,
+  y1: 195,
   xRange: [-2.5, 5.5],
   yRange: [0, 0.78],
 });
 
 function paintS21(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.45);
   const tVar = on(b, 'introVar', 42);
   const tInv = on(b, 'mleInvariant', 44);
@@ -251,7 +259,7 @@ function paintS21(g: Stage, b: Clock): void {
 
   const mu = 1.5;
 
-  // Left 2D coordinate stage
+  // Left 2D Gaussian probability stage
   drawAxes2D(g, S21_AX, {
     a: intro,
     xTicks: [-2, 0, 2, 4],
@@ -260,25 +268,25 @@ function paintS21(g: Stage, b: Clock): void {
     gridAlpha: 0.13,
   });
   g.tex(`y`, S21_AX.x1 + 32, S21_AX.y0, 26, 'formula', {color: P.gloss, a: intro});
-  g.tex(`p(y;\\mu)`, S21_AX.x0 - 16, S21_AX.y1 - 34, 24, 'formula', {
+  g.tex(`p(y;\\mu)`, S21_AX.x0 - 14, S21_AX.y1 - 36, 25, 'formula', {
     color: P.gloss,
     a: intro,
     align: 'left',
   });
 
-  // Fixed golden mean vertical axis mu = 1.5 — invariant across all sigma^2
+  // Invariant golden mean axis mu = 1.5
   const muPx = S21_AX.px(mu);
   g.line([muPx, S21_AX.y0, muPx, S21_AX.y1 + 12], P.gold, 2.4, intro * 0.9, false, true, true, 8);
   drawGlowDot(g, muPx, S21_AX.y0, 6, P.gold, {a: intro, glow: 10});
   g.tex(`\\textcolor{${P.gold}}{\\mu}`, muPx, S21_AX.y0 + 54, 28, 'formula', {color: P.gold, a: intro});
 
-  // Narrow bell (sigma^2 = 0.35, purple dashed) and wide bell (sigma^2 = 2.6, coral dashed)
+  // Narrow (sigma^2 = 0.35, purple dashed) & wide (sigma^2 = 2.6, coral dashed) sibling bells
   const otherA = tVar * fadeOthers;
   if (otherA > 0.01) {
     drawCurve2D(g, S21_AX, y => gaussianPdf(y, mu, 0.35), {
       color: P.purple,
       st: 2.6,
-      a: otherA * 0.85,
+      a: otherA * 0.86,
       t: tVar,
       dashed: true,
       glow: 6,
@@ -287,26 +295,26 @@ function paintS21(g: Stage, b: Clock): void {
     drawCurve2D(g, S21_AX, y => gaussianPdf(y, mu, 2.6), {
       color: P.coral,
       st: 2.6,
-      a: otherA * 0.85,
+      a: otherA * 0.86,
       t: tVar,
       dashed: true,
       glow: 6,
       main: false,
     });
-    g.tex(`\\sigma^2 = 0.35`, S21_AX.px(mu + 0.95), S21_AX.py(0.64), 22, 'formula', {
+    g.tex(`\\sigma^2 = 0.35`, S21_AX.px(mu + 0.92), S21_AX.py(0.64), 22, 'formula', {
       color: P.purple,
-      a: otherA * 0.9,
+      a: otherA * 0.92,
       align: 'left',
     });
-    g.tex(`\\sigma^2 = 2.6`, S21_AX.px(mu + 2.1), S21_AX.py(0.22), 22, 'formula', {
+    g.tex(`\\sigma^2 = 2.6`, S21_AX.px(mu + 2.05), S21_AX.py(0.22), 22, 'formula', {
       color: P.coral,
-      a: otherA * 0.9,
+      a: otherA * 0.92,
       align: 'left',
     });
   }
 
-  // Standard unit-variance Gaussian bell (sigma^2 = 1) — luminous cyan centerpiece
-  const unitFillA = mix(0.11, 0.24, tUnit);
+  // Hero unit-variance Gaussian bell (sigma^2 = 1)
+  const unitFillA = mix(0.11, 0.25, tUnit);
   drawCurveFill(g, S21_AX, y => gaussianPdf(y, mu, 1.0), 0, P.cyan, {
     color2: P.blue,
     t: intro,
@@ -323,18 +331,18 @@ function paintS21(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Peak marker at (mu, 1/sqrt(2pi))
+  // Summit dot at (mu, 1/sqrt(2pi))
   const peakY = S21_AX.py(INV_SQRT_2PI);
   drawGlowDot(g, muPx, peakY, 7.5, P.gold, {a: intro, glow: 14, main: true});
 
-  // Inflection width bracket showing sigma = 1 once fixed variance locks in
+  // Inflection caliper bracket showing sigma^2 = 1 once variance locks
   const sigmaY = S21_AX.py(gaussianPdf(mu + 1, mu, 1.0));
   const xL = S21_AX.px(mu - 1);
   const xR = S21_AX.px(mu + 1);
   if (tFix > 0.01) {
-    g.line([xL, sigmaY, xR, sigmaY], P.gold, 2.2, tFix * 0.92, false, false, false, 8);
-    g.line([xL, sigmaY - 9, xL, sigmaY + 9], P.gold, 2.2, tFix * 0.92);
-    g.line([xR, sigmaY - 9, xR, sigmaY + 9], P.gold, 2.2, tFix * 0.92);
+    g.line([xL, sigmaY, xR, sigmaY], P.gold, 2.2, tFix * 0.94, false, false, false, 8);
+    g.line([xL, sigmaY - 9, xL, sigmaY + 9], P.gold, 2.2, tFix * 0.94);
+    g.line([xR, sigmaY - 9, xR, sigmaY + 9], P.gold, 2.2, tFix * 0.94);
     g.tex(`\\sigma^2 = 1`, xR + 18, sigmaY, 24, 'formula', {
       color: P.gold,
       a: tFix,
@@ -342,76 +350,66 @@ function paintS21(g: Stage, b: Clock): void {
     });
   }
 
-  // Right-hand analytical stage: MLE invariance + fixed-variance PDF
-  // Crisp vertical divider glow
-  g.line([995, 195, 995, 760], P.axis, 1.3, intro * 0.45, false, true, true);
-
-  // Upper right: MLE invariance diagram (theta* unchanged by sigma^2)
-  const invA = mix(0.28, 1, tInv);
-  g.gradRect([1045, 215, 750, 138], P.blue, P.cyan, {
-    dir: 'x',
-    line: P.cyan,
-    st: 1.6,
-    a: invA * 0.18,
-    glow: 6,
-    main: true,
+  safeText(g, 'Canonical Mean μ', 525, 834, 22, 'anchor', {
+    color: P.cyan,
+    a: intro * 0.9,
   });
-  g.line([1045, 215, 1045, 353], P.gold, 3.6, invA, false, true, false, 10);
+
+  // Right-hand pure-black mathematical derivation (zero cards/boxes)
+  g.line([1010, 185, 1010, 770], P.axis, 1.2, intro * 0.42, false, true, true);
+
+  // Upper right: MLE invariance in sigma^2
+  const invA = mix(0.22, 1, tInv);
+  g.line([1062, 224, 1062, 336], P.gold, 3.6, invA, false, true, false, 10);
   g.tex(`\\arg\\max_{\\theta}\\;\\ell(\\theta;\\,\\sigma^2) \\;=\\; \\arg\\min_{\\theta}\\;\\sum_{i}(y^{(i)}-\\theta^T x^{(i)})^2`,
-    1425,
+    1440,
     264,
-    25,
+    26,
     'formula',
     {color: P.white, a: invA},
   );
-  texWithGloss(g, '常数方差不影响最优参数', `\\theta^*`, 1425, 318, 23, {
-    texSize: 25,
-    glossColor: P.gloss,
-    texColor: P.gold,
-    a: invA * 0.95,
+  safeText(g, 'MLE Invariant in σ²', 1088, 318, 21, 'gloss', {
+    color: P.gloss,
+    a: invA * 0.92,
+    align: 'left',
   });
 
-  // Middle right: Lock-in of sigma^2 = 1
+  // Middle right: Lock sigma^2 = 1
   if (tFix > 0.01) {
-    drawArrowProg(g, 1425, 370, 1425, 434, tFix, P.gold, {st: 2.6, a: tFix * 0.9, glow: 8, main: true});
-    texWithGloss(g, '固定单位方差', `\\sigma^2 = 1`, 1425, 474, 27, {
-      texSize: 30,
-      glossColor: P.cyan,
-      texColor: P.gold,
+    drawArrowProg(g, 1440, 356, 1440, 422, tFix, P.gold, {st: 2.6, a: tFix * 0.9, glow: 8, main: true});
+    g.tex(`\\textcolor{${P.gold}}{\\sigma^2 = 1}`, 1440, 468, 38, 'formula', {
+      color: P.gold,
       a: tFix,
+      glow: 8,
+    });
+    safeText(g, 'Fixed σ² = 1', 1440, 514, 21, 'anchor', {
+      color: P.lightCyan,
+      a: tFix * 0.92,
     });
   }
 
-  // Lower right: Canonical fixed-variance Gaussian PDF (unified color-coded g.tex!)
+  // Lower right: Canonical unit-variance Gaussian PDF (unified color-coded g.tex)
   if (tPdf > 0.01) {
-    g.line([1045, 540, 1795, 540], P.cyan, 1.8, tPdf * 0.55, false, true, false, 6);
+    g.line([1062, 560, 1818, 560], P.cyan, 1.6, tPdf * 0.55, false, true, false, 6);
     g.tex(`p(y;\\textcolor{${P.gold}}{\\mu}) = \\textcolor{${P.green}}{\\frac{1}{\\sqrt{2\\pi}}}\\exp\\!\\left(-\\frac{1}{2}\\,(y - \\textcolor{${P.gold}}{\\mu})^2\\right)`,
-      1425,
-      628,
+      1440,
+      646,
       36,
       'formula',
       {color: P.white, a: tPdf, write: tPdf, glow: 6},
     );
-    g.line([1045, 704, 1795, 704], P.cyan, 1.8, tPdf * 0.55, false, true, false, 6);
-    bilingualAnchor(g, 'Fixed Variance Gaussian PDF', '固定方差高斯密度', 1425, 748, tPdf * 0.95, {
-      size: 22,
-      enColor: P.lightCyan,
-      zhColor: P.gloss,
+    g.line([1062, 722, 1818, 722], P.cyan, 1.6, tPdf * 0.55, false, true, false, 6);
+    safeText(g, 'Gaussian PDF', 1440, 764, 22, 'anchor', {
+      color: P.lightCyan,
+      a: tPdf * 0.94,
     });
   }
-
-  bilingualAnchor(g, 'Canonical Mean μ', '固定方差高斯钟形曲线', 525, 832, intro * 0.92, {
-    size: 23,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
 }
 
 // ===========================================================================
 // SCENE 22 (A3S02): l04_22_gaussian_square_expansion
 // ===========================================================================
 function paintS22(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.45);
   const tExp = on(b, 'expandEq', 48);
   const tY2 = on(b, 'termY2', 30);
@@ -423,20 +421,21 @@ function paintS22(g: Stage, b: Clock): void {
   const tFront = on(b, 'frontPart', 36);
   const tBack = on(b, 'backPart', 36);
 
-  // Subtle ambient reference rails (main: true geometry spanning wide & balanced)
-  g.line([145, 118, 1775, 118], P.axis, 1.2, intro * 0.38, false, true);
-  g.line([145, 796, 1775, 796], P.axis, 1.2, intro * 0.38, false, true);
+  // Subtle ambient framing hairlines (main: true geometry spanning wide & balanced)
+  g.line([145, 114, 1775, 114], P.axis, 1.2, intro * 0.36, false, true);
+  g.line([145, 818, 1775, 818], P.axis, 1.2, intro * 0.36, false, true);
 
-  // Row 1 (y=198): Starting Gaussian Density
+  // Row 1 (y=194): Starting unit-variance Gaussian PDF
   g.tex(`p(y;\\textcolor{${P.gold}}{\\mu}) = \\textcolor{${P.green}}{\\frac{1}{\\sqrt{2\\pi}}}\\exp\\!\\left(\\textcolor{${P.cyan}}{-\\frac{1}{2}(y - \\mu)^2}\\right)`,
     960,
-    198,
-    44,
+    194,
+    46,
     'formula',
     {color: P.white, a: intro},
   );
-  // Soft cyan zoomRibbon connecting exponent down into the expansion row
-  g.zoomRibbon([1040, 1405, 244], [385, 1535, 344], P.cyan, {
+
+  // Translucent cyan zoomRibbon funneling exponent down into the expansion row
+  g.zoomRibbon([1018, 1286, 240], [585, 1345, 344], P.cyan, {
     fill2: P.blue,
     line: P.cyan,
     st: 1.5,
@@ -447,47 +446,47 @@ function paintS22(g: Stage, b: Clock): void {
     glow: 6,
   });
 
-  // Row 2 (y=396): Exact Complete-Square Algebraic Expansion (unified single g.tex!)
+  // Row 2 (y=396): Complete-square algebraic expansion
   if (tExp > 0.01) {
     g.tex(`-\\frac{1}{2}(y - \\textcolor{${P.gold}}{\\mu})^2 \\;=\\; \\textcolor{${P.green}}{-\\frac{1}{2}y^2} \\;+\\; \\textcolor{${P.gold}}{\\mu}\\textcolor{${P.cyan}}{y} \\;-\\; \\textcolor{${P.purple}}{\\frac{1}{2}\\mu^2}`,
       960,
       396,
-      44,
+      46,
       'formula',
       {color: P.white, a: tExp, write: tExp, glow: 5},
     );
 
-    // Synchronized color-coded term underline highlights (aligned dead-center under each term!)
     if (tY2 > 0.01) {
-      g.line([915, 444, 1035, 444], P.green, 3.4, tY2 * 0.95, false, true, false, 10);
-      safeText(g, '纯 y 项', 975, 472, 21, 'anchor', {color: P.green, a: tY2 * 0.92});
+      g.line([922, 446, 1054, 446], P.green, 3.4, tY2 * 0.95, false, true, false, 10);
+      safeText(g, 'Factor Out y²', 988, 476, 21, 'anchor', {color: P.green, a: tY2 * 0.94});
     }
     if (tMuY > 0.01) {
-      g.line([1092, 444, 1172, 444], P.gold, 3.4, tMuY * 0.95, false, true, false, 10);
-      safeText(g, '交叉项', 1132, 472, 21, 'anchor', {color: P.gold, a: tMuY * 0.92});
+      g.line([1106, 446, 1188, 446], P.gold, 3.4, tMuY * 0.95, false, true, false, 10);
+      safeText(g, 'Cross Term', 1147, 476, 21, 'anchor', {color: P.gold, a: tMuY * 0.94});
     }
     if (tMu2 > 0.01) {
-      g.line([1218, 444, 1344, 444], P.purple, 3.4, tMu2 * 0.95, false, true, false, 10);
-      safeText(g, '纯 μ 项', 1281, 472, 21, 'anchor', {color: P.purple, a: tMu2 * 0.92});
+      g.line([1232, 446, 1346, 446], P.purple, 3.4, tMu2 * 0.95, false, true, false, 10);
+      safeText(g, 'Pure μ²', 1289, 476, 21, 'anchor', {color: P.purple, a: tMu2 * 0.94});
     }
   }
 
-  // Exponential product rule cue + graceful sweeping green arc factoring e^(-y^2/2) to front!
+  // Exponential product rule cue
   if (tFocus > 0.01) {
-    g.tex(`\\exp(u + v) = \\exp(u)\\cdot\\exp(v)`, 320, 496, 25, 'formula', {
+    g.tex(`\\exp(u + v) = \\exp(u)\\cdot\\exp(v)`, 325, 514, 26, 'formula', {
       color: P.lightCyan,
-      a: tFocus * 0.88,
+      a: tFocus * 0.9,
     });
   }
 
+  // Glowing green Bezier factoring conduit carrying -y^2/2 out to front beside 1/sqrt(2pi)
   if (tFactor > 0.01) {
-    const p0: Point = [975, 490];
-    const c1: Point = [935, 558];
-    const c2: Point = [845, 535];
-    const p1: Point = [825, 594];
+    const p0: Point = [988, 496];
+    const c1: Point = [940, 566];
+    const c2: Point = [846, 542];
+    const p1: Point = [824, 602];
     g.bezier(p0, c1, c2, p1, P.green, {st: 3.4, a: tFactor * 0.92, t: tFactor, arrow: true, main: true, glow: 12});
 
-    // Moving green luminous orb gliding smoothly along the cubic bezier (pure floating-point!)
+    // Bounded glowing orb glides once during factoring and fades cleanly to 0 upon arrival
     const u = tFactor;
     const om = 1 - u;
     const ox = om ** 3 * p0[0] + 3 * om ** 2 * u * c1[0] + 3 * om * u ** 2 * c2[0] + u ** 3 * p1[0];
@@ -497,8 +496,8 @@ function paintS22(g: Stage, b: Clock): void {
       drawGlowDot(g, ox, oy, 11, P.green, {a: orbA * 0.95, glow: 18});
     }
 
-    // Companion purple-gold conduit carrying the remaining exponent terms to the right factor
-    g.bezier([1240, 490], [1255, 545], [1238, 560], [1226, 594], P.purple, {
+    // Companion purple conduit carrying remaining exponent terms rightward
+    g.bezier([1248, 496], [1262, 550], [1246, 568], [1232, 602], P.purple, {
       st: 2.8,
       a: tFactor * 0.82,
       t: tFactor,
@@ -508,158 +507,136 @@ function paintS22(g: Stage, b: Clock): void {
     });
   }
 
-  // Row 3 (y=668): Final Factored Exponential-Family Form (single unified g.tex!)
+  // Row 3 (y=678): Factored Exponential-Family Form
   if (tSplit > 0.01) {
     g.tex(`p(y;\\textcolor{${P.gold}}{\\mu}) = \\textcolor{${P.green}}{\\frac{1}{\\sqrt{2\\pi}}\\exp\\!\\left(-\\frac{1}{2}y^2\\right)} \\cdot \\exp\\!\\left(\\textcolor{${P.gold}}{\\mu}\\textcolor{${P.cyan}}{y} - \\textcolor{${P.purple}}{\\frac{1}{2}\\mu^2}\\right)`,
       960,
-      668,
-      42,
+      678,
+      44,
       'formula',
       {color: P.white, a: tSplit, write: tSplit, glow: 6},
     );
 
-    // Crisp luminous underline brackets aligned dead-center under b(y) and exp(...)
     if (tFront > 0.01) {
-      g.line([714, 728, 1044, 728], P.green, 3.2, tFront * 0.92, false, true, false, 10);
-      texWithGloss(g, '基础测度', `b(y)`, 879, 760, 23, {
-        texSize: 26,
-        glossColor: P.gloss,
-        texColor: P.green,
-        a: tFront,
-      });
+      g.line([704, 738, 1048, 738], P.green, 3.2, tFront * 0.92, false, true, false, 10);
+      g.tex(`\\textcolor{${P.green}}{b(y)}`, 876, 774, 28, 'formula', {color: P.green, a: tFront});
     }
     if (tBack > 0.01) {
-      g.line([1074, 728, 1396, 728], P.purple, 3.2, tBack * 0.92, false, true, false, 10);
-      texWithGloss(g, '指数规范核', `\\exp(\\eta T(y) - a(\\eta))`, 1235, 760, 23, {
-        texSize: 25,
-        glossColor: P.gloss,
-        texColor: P.purple,
+      g.line([1082, 738, 1418, 738], P.purple, 3.2, tBack * 0.92, false, true, false, 10);
+      g.tex(`\\textcolor{${P.purple}}{\\exp(\\eta T(y) - a(\\eta))}`, 1250, 774, 26, 'formula', {
+        color: P.purple,
         a: tBack,
       });
     }
   }
 
-  bilingualAnchor(g, 'Expand Square & Factor Out Pure y²', '完全平方展开与拆分纯 y 项', 960, 836, intro * 0.92, {
-    size: 23,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
-  });
+  safeText(g, 'Expand Square', 250, 396, 21, 'gloss', {color: P.gloss, a: tExp * 0.82});
+  safeText(g, 'Exp Form', 250, 678, 21, 'gloss', {color: P.lightCyan, a: tSplit * 0.88});
 }
 
 // ===========================================================================
 // SCENE 23 (A3S03): l04_23_gaussian_pattern_match
 // ===========================================================================
 const S23_AX = createAxes2D({
-  x0: 1120,
+  x0: 1095,
   y0: 760,
-  x1: 1790,
-  y1: 425,
+  x1: 1805,
+  y1: 420,
   xRange: [-2.6, 2.6],
   yRange: [0, 3.6],
 });
 
 function paintS23(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.45);
-  const tGauss = onAt(b, 120, 44);
+  const tAlign = on(b, 'alignTop', 44);
   const tB = on(b, 'matchB', 42);
   const tT = on(b, 'matchT', 36);
   const tEta = on(b, 'matchEta', 40);
   const tA = on(b, 'matchA', 44);
-  const tPara = on(b, 'parabola', 54);
+  const tPara = on(b, 'parabola', 52);
 
-  // Top Alignment Rail: Template vs Factored Gaussian (single g.tex per row!)
+  // Top Alignment Rail: Master Template vs Factored Gaussian
   g.tex(`p(y;\\eta) = \\textcolor{${P.green}}{b(y)}\\,\\exp\\!\\left(\\textcolor{${P.gold}}{\\eta^T}\\textcolor{${P.cyan}}{T(y)} - \\textcolor{${P.purple}}{a(\\eta)}\\right)`,
     960,
-    132,
-    44,
+    126,
+    45,
     'formula',
     {color: P.white, a: intro},
   );
 
-  // Glowing vertical alignment guides connecting template to Gaussian (dead-center on each colored term!)
-  const guideA = tGauss * 0.72;
+  // Glowing vertical alignment filaments
+  const guideA = tAlign * 0.78;
   if (guideA > 0.01) {
-    g.line([852, 174, 868, 224], P.green, 2.4, guideA, true, true, true, 6);
-    g.line([1018, 174, 1110, 224], P.gold, 2.4, guideA, true, true, true, 6);
-    g.line([1088, 174, 1142, 224], P.cyan, 2.4, guideA, true, true, true, 6);
-    g.line([1226, 174, 1236, 224], P.purple, 2.4, guideA, true, true, true, 6);
+    g.line([848, 168, 864, 222], P.green, 2.4, guideA, true, true, true, 6);
+    g.line([1018, 168, 1114, 222], P.gold, 2.4, guideA, true, true, true, 6);
+    g.line([1090, 168, 1148, 222], P.cyan, 2.4, guideA, true, true, true, 6);
+    g.line([1230, 168, 1242, 222], P.purple, 2.4, guideA, true, true, true, 6);
   }
 
   g.tex(`p(y;\\mu) = \\textcolor{${P.green}}{\\frac{1}{\\sqrt{2\\pi}}e^{-y^2/2}}\\,\\exp\\!\\left(\\textcolor{${P.gold}}{\\mu}\\textcolor{${P.cyan}}{y} - \\textcolor{${P.purple}}{\\frac{1}{2}\\mu^2}\\right)`,
     960,
-    274,
-    43,
+    272,
+    44,
     'formula',
-    {color: P.white, a: tGauss},
+    {color: P.white, a: tAlign},
   );
 
-  g.line([115, 342, 1805, 342], P.axis, 1.3, intro * 0.45, false, true);
+  g.line([110, 342, 1810, 342], P.axis, 1.3, intro * 0.42, false, true);
 
-  // Left 3-Slot Component Matrix (clean borderless glowing accent bars — ZERO g.glass cards!)
-  // Slot 1: b(y) (Green)
+  // Left 3-Slot Component Matrix (borderless glowing vertical hairlines, zero cards)
+  // Slot 1: b(y)
   const bA = Math.max(intro * 0.16, tB);
-  g.line([135, 392, 135, 500], P.green, 4.2, bA, false, true, false, 10);
+  g.line([135, 394, 135, 502], P.green, 4.2, bA, false, true, false, 10);
   if (tB > 0.01) {
-    g.tex(`\\textcolor{${P.green}}{b(y)} = \\frac{1}{\\sqrt{2\\pi}}e^{-y^2/2}`, 168, 434, 34, 'formula', {
+    g.tex(`\\textcolor{${P.green}}{b(y)} = \\frac{1}{\\sqrt{2\\pi}}e^{-y^2/2}`, 168, 434, 36, 'formula', {
       color: P.white,
       a: tB,
       align: 'left',
       write: tB,
     });
-    safeText(g, '基础测度 · Base Measure（不含 η）', 168, 488, 21, 'gloss', {
+    safeText(g, 'Base Measure', 168, 490, 21, 'gloss', {
       color: P.gloss,
-      a: tB * 0.92,
+      a: tB * 0.9,
       align: 'left',
     });
   }
 
-  // Slot 2: T(y) (Cyan)
+  // Slot 2: T(y)
   const tTA = Math.max(intro * 0.16, tT);
-  g.line([135, 536, 135, 636], P.cyan, 4.2, tTA, false, true, false, 10);
+  g.line([135, 538, 135, 638], P.cyan, 4.2, tTA, false, true, false, 10);
   if (tT > 0.01) {
-    g.tex(`\\textcolor{${P.cyan}}{T(y)} = y`, 168, 574, 36, 'formula', {
+    g.tex(`\\textcolor{${P.cyan}}{T(y)} = y`, 168, 576, 38, 'formula', {
       color: P.white,
       a: tT,
       align: 'left',
       write: tT,
     });
-    safeText(g, '充分统计量 · Sufficient Statistic', 168, 624, 21, 'gloss', {
+    safeText(g, 'Sufficient Statistic', 168, 626, 21, 'gloss', {
       color: P.gloss,
-      a: tT * 0.92,
+      a: tT * 0.9,
       align: 'left',
     });
   }
 
-  // Slot 3: eta = mu (Gold — 1:1 Identity Map!)
+  // Slot 3: eta = mu (1:1 Identity spotlight)
   const etaA = Math.max(intro * 0.16, tEta);
-  g.line([135, 672, 135, 782], P.gold, 4.2, etaA, false, true, false, 12);
+  g.line([135, 674, 135, 786], P.gold, 4.2, etaA, false, true, false, 12);
   if (tEta > 0.01) {
-    g.tex(`\\textcolor{${P.gold}}{\\eta} = \\textcolor{${P.gold}}{\\mu}`, 168, 714, 42, 'formula', {
+    g.tex(`\\textcolor{${P.gold}}{\\eta} = \\textcolor{${P.gold}}{\\mu}`, 168, 718, 44, 'formula', {
       color: P.gold,
       a: tEta,
       align: 'left',
       write: tEta,
       glow: 8,
     });
-    // Subtle 1:1 Identity badge right beside eta = mu
-    g.gradRect([365, 692, 236, 44], P.gold, P.orange, {
-      dir: 'x',
-      line: P.gold,
-      st: 1.5,
-      a: tEta * 0.22,
-      glow: 6,
-      main: false,
-    });
-    safeText(g, '1:1 恒等映射', 483, 714, 22, 'anchor', {color: P.gold, a: tEta, weight: 700});
-    safeText(g, '自然参数直接等于均值 · Identity Natural Parameter', 168, 768, 21, 'gloss', {
-      color: P.gloss,
-      a: tEta * 0.92,
+    safeText(g, 'Identity η = μ', 168, 774, 22, 'anchor', {
+      color: P.gold,
+      a: tEta * 0.94,
       align: 'left',
     });
   }
 
-  // Right Visual Stage: Clean Purple Quadratic Parabola a(eta) = 1/2 eta^2
+  // Right Stage: Luminous Purple Quadratic Parabola a(eta) = 1/2 eta^2
   const plotA = Math.max(intro * 0.22, tA);
   drawAxes2D(g, S23_AX, {
     a: plotA,
@@ -678,7 +655,7 @@ function paintS23(g: Stage, b: Clock): void {
   drawCurveFill(g, S23_AX, gaussianLogPart, 0, P.purple, {
     color2: P.magenta,
     t: drawProg,
-    fillAlpha: 0.16,
+    fillAlpha: 0.17,
     a: plotA,
     main: true,
   });
@@ -691,39 +668,37 @@ function paintS23(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Smooth gliding tangent point on the parabola once parabola is revealed
+  // Bounded tangent sweep settling rock-steady at eta = 1.15 (zero idle shimmer!)
   if (tPara > 0.01) {
-    const ph = (b.frame - 1590) / 140;
-    const etaProbe = 1.45 * Math.sin(ph + 0.55);
+    const glide = on(b, 'parabola', 96);
+    const etaProbe = mix(-1.25, 1.15, glide);
     const yProbe = gaussianLogPart(etaProbe);
     drawTangent2D(g, S23_AX, etaProbe, yProbe, etaProbe, 0.85, P.gold, {
-      a: tPara * 0.9,
-      st: 2.5,
+      a: tPara * 0.92,
+      st: 2.6,
       glow: 8,
     });
   }
 
-  // Formula above the right parabola
   if (tA > 0.01) {
-    g.tex(`\\textcolor{${P.purple}}{a(\\eta)} = \\frac{1}{2}\\textcolor{${P.gold}}{\\eta}^2`, 1455, 424, 38, 'formula', {
+    g.tex(`\\textcolor{${P.purple}}{a(\\eta)} = \\frac{1}{2}\\textcolor{${P.gold}}{\\eta}^2`, 1450, 418, 40, 'formula', {
       color: P.white,
       a: tA,
       write: tA,
       glow: 8,
     });
   }
-  bilingualAnchor(g, 'Quadratic Log-Partition · Gaussian Verified', '二次对数配分抛物线', 1455, 832, plotA * 0.94, {
-    size: 22,
-    enColor: P.purple,
-    zhColor: P.gloss,
+  safeText(g, 'Gaussian Verified', 1450, 834, 22, 'anchor', {
+    color: P.purple,
+    a: plotA * 0.92,
   });
 }
 
 // ===========================================================================
-// SCENE 24 (A3S04): l04_24_bernoulli_gaussian_comparison (WARM PAPER CARD #2!)
+// SCENE 24 (A3S04): l04_24_bernoulli_gaussian_comparison
+// MUSEUM-GRADE 300gsm ARCHIVAL COTTON-PAPER PLATE #2 (ZERO CJK, PAPER_INK!)
 // ===========================================================================
 function paintS24(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.5});
   const intro = b.intro(0.45);
   const tT = on(b, 'rowT', 36);
   const tB = on(b, 'rowB', 36);
@@ -731,150 +706,290 @@ function paintS24(g: Stage, b: Clock): void {
   const tA = on(b, 'rowA', 36);
   const tUnk = on(b, 'unknownVar', 42);
   const tVec = on(b, 'vecEta', 48);
+  const tDisp = on(b, 'dispTau', 40);
 
-  // Scholarly Warm Archival Paper Sheet (#F2F1EC, 84.6% wide, 83.4% high <= 86% cap!)
+  // 300gsm Archival Cotton Paper Sheet (84.6% wide, bottom y=844 <= 860!)
   const px = 148;
-  const py = 92;
+  const py = 84;
   const pw = 1624;
-  const ph = 742;
-  g.paper([px, py, pw, ph], intro);
+  const ph = 760;
+  g.paper([px, py, pw, ph], intro, 22924);
 
-  // High-contrast archival ink palette (ZERO light-on-light text!)
-  const ink = P.bg; // #000000
-  const muted = P.axis; // #666666
-  const colBern = P.purple;
-  const colGaus = P.blue;
-  const colMatch = P.green;
+  const cComp = px + 190;
+  const cBern = px + 635;
+  const cGaus = px + 1235;
 
-  // Booktabs header + canonical template
-  safeText(g, '指数族规范构件对照 · Exponential Family Canonical Table', px + 56, py + 48, 26, 'anchor', {
-    color: ink,
+  // Subtle botanical watercolor column-header washes under archival text
+  g.watercolor([px + 365, py + 86, 540, 46], PAPER_INK.irisWash, {
+    a: intro * 0.22,
+    t: intro,
+    style: 'wash',
+    seed: 2401,
+  });
+  g.watercolor([px + 965, py + 86, 540, 46], PAPER_INK.prussianWash, {
+    a: intro * 0.22,
+    t: intro,
+    style: 'wash',
+    seed: 2402,
+  });
+
+  // Masthead title & master exponential-family template (fountain-pen carbon ink)
+  safeText(g, 'Bernoulli vs. Gaussian', px + 56, py + 46, 28, 'anchor', {
+    color: PAPER_INK.carbon,
     a: intro,
     align: 'left',
     weight: 700,
   });
-  g.tex(`p(y;\\eta) = b(y)\\exp\\!\\left(\\eta^T T(y) - a(\\eta)\\right)`, px + pw - 56, py + 48, 26, 'formula', {
-    color: ink,
-    a: intro * 0.92,
+  g.tex(`p(y;\\eta) = b(y)\\exp\\!\\left(\\eta^T T(y) - a(\\eta)\\right)`, px + pw - 56, py + 46, 27, 'formula', {
+    color: PAPER_INK.carbon,
+    a: intro * 0.94,
     align: 'right',
+    ink: 'fountain',
   });
-  g.line([px + 50, py + 78, px + pw - 50, py + 78], ink, 2.2, intro * 0.85);
+  g.booktabsRule(px + 50, px + pw - 50, py + 76, PAPER_INK.carbon, {
+    a: intro * 0.9,
+    t: intro,
+    double: true,
+    seed: 241,
+  });
 
-  // Column layout
-  const cComp = px + 185;
-  const cBern = px + 635;
-  const cGaus = px + 1225;
+  // Column headers
+  safeText(g, 'Component', cComp, py + 110, 22, 'anchor', {color: PAPER_INK.sepia, a: intro, weight: 700});
+  safeText(g, 'Bernoulli (φ)', cBern, py + 110, 25, 'anchor', {color: PAPER_INK.iris, a: intro, weight: 700});
+  safeText(g, 'Gaussian (σ² = 1)', cGaus, py + 110, 25, 'anchor', {color: PAPER_INK.prussian, a: intro, weight: 700});
+  g.booktabsRule(px + 50, px + pw - 50, py + 138, PAPER_INK.carbon, {
+    a: intro * 0.78,
+    t: intro,
+    double: false,
+    seed: 242,
+  });
 
-  // Table Column Headers
-  safeText(g, '构件 · Role', cComp, py + 110, 22, 'anchor', {color: muted, a: intro, weight: 700});
-  safeText(g, '伯努利分布 · Bernoulli(φ)', cBern, py + 110, 24, 'anchor', {color: colBern, a: intro, weight: 700});
-  safeText(g, '固定方差高斯 · Gaussian(μ, σ² = 1)', cGaus, py + 110, 24, 'anchor', {color: colGaus, a: intro, weight: 700});
-  g.line([px + 50, py + 136, px + pw - 50, py + 136], ink, 1.4, intro * 0.7);
-  // Subtle vertical hairlines
-  g.line([px + 330, py + 88, px + 330, py + 536], muted, 1.0, intro * 0.32);
-  g.line([px + 935, py + 88, px + 935, py + 536], muted, 1.0, intro * 0.32);
+  // Delicate fountain-pen vertical guides
+  g.inkLine([px + 340, py + 88, px + 340, py + 534], PAPER_INK.faintRule, {
+    st: 1.1,
+    a: intro * 0.42,
+    wobble: 0.3,
+    wetTip: false,
+    seed: 243,
+  });
+  g.inkLine([px + 942, py + 88, px + 942, py + 534], PAPER_INK.faintRule, {
+    st: 1.1,
+    a: intro * 0.42,
+    wobble: 0.3,
+    wetTip: false,
+    seed: 244,
+  });
 
-  // 4 Canonical Rows (generous 98px row height, zero overlap!)
   const yR1 = py + 188; // b(y)
   const yR2 = py + 286; // T(y)
   const yR3 = py + 384; // eta
   const yR4 = py + 484; // a(eta)
 
-  // Row 1: b(y)
-  const r1A = mix(0.45, 1, tB) * intro;
-  g.tex(`\\textcolor{${colMatch}}{b(y)}`, cComp, yR1, 32, 'formula', {color: ink, a: r1A});
-  safeText(g, '基础测度', cComp, yR1 + 32, 20, 'gloss', {color: muted, a: r1A * 0.9});
-  g.tex(`1`, cBern, yR1, 34, 'formula', {color: ink, a: r1A});
-  g.tex(`\\frac{1}{\\sqrt{2\\pi}}\\,e^{-y^2/2}`, cGaus, yR1, 34, 'formula', {color: ink, a: r1A});
-  g.line([px + 50, py + 238, px + pw - 50, py + 238], muted, 1.0, intro * 0.35);
-
-  // Row 2: T(y) — shared identity highlight!
-  const r2A = mix(0.45, 1, tT) * intro;
-  g.tex(`\\textcolor{${colGaus}}{T(y)}`, cComp, yR2, 32, 'formula', {color: ink, a: r2A});
-  safeText(g, '充分统计量', cComp, yR2 + 32, 20, 'gloss', {color: muted, a: r2A * 0.9});
-  g.tex(`y`, cBern, yR2, 36, 'formula', {color: ink, a: r2A});
-  g.tex(`y`, cGaus, yR2, 36, 'formula', {color: ink, a: r2A});
-  // Subtle green twin-match connector between the two y's (cleanly off vertical hairline at x=1083!)
-  g.line([cBern + 52, yR2, cGaus - 52, yR2], colMatch, 1.8, tT * intro * 0.65, false, false, true);
-  safeText(g, '同构共享', 980, yR2 - 22, 20, 'anchor', {color: colMatch, a: tT * intro * 0.95, weight: 700});
-  g.line([px + 50, py + 336, px + pw - 50, py + 336], muted, 1.0, intro * 0.35);
-
-  // Row 3: eta
-  const r3A = mix(0.45, 1, tEta) * intro;
-  g.tex(`\\eta`, cComp, yR3, 34, 'formula', {color: ink, a: r3A});
-  safeText(g, '自然参数', cComp, yR3 + 32, 20, 'gloss', {color: muted, a: r3A * 0.9});
-  g.tex(`\\log\\frac{\\phi}{1-\\phi} \\quad\\Big(\\phi = \\frac{1}{1+e^{-\\eta}}\\Big)`, cBern, yR3, 30, 'formula', {
-    color: ink,
-    a: r3A,
+  // Row 1: Base Measure b(y)
+  const r1A = mix(0.42, 1, tB) * intro;
+  g.tex(`\\textcolor{${PAPER_INK.emerald}}{b(y)}`, cComp, yR1, 32, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r1A,
+    ink: 'fountain',
   });
-  g.tex(`\\mu`, cGaus, yR3, 36, 'formula', {color: ink, a: r3A});
-  g.line([px + 50, py + 434, px + pw - 50, py + 434], muted, 1.0, intro * 0.35);
+  safeText(g, 'Base Measure', cComp, yR1 + 31, 19, 'source', {color: PAPER_INK.sepia, a: r1A * 0.9});
+  g.tex(`1`, cBern, yR1, 34, 'formula', {color: PAPER_INK.carbon, a: r1A, ink: 'fountain'});
+  g.tex(`\\frac{1}{\\sqrt{2\\pi}}\\,e^{-y^2/2}`, cGaus, yR1, 34, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r1A,
+    ink: 'fountain',
+  });
+  g.inkLine([px + 52, py + 238, px + pw - 52, py + 238], PAPER_INK.faintRule, {
+    st: 1.0,
+    a: intro * 0.38,
+    wobble: 0.25,
+    wetTip: false,
+    seed: 245,
+  });
 
-  // Row 4: a(eta) + miniature archival ink sparklines!
-  const r4A = mix(0.45, 1, tA) * intro;
-  g.tex(`\\textcolor{${colBern}}{a(\\eta)}`, cComp, yR4, 32, 'formula', {color: ink, a: r4A});
-  safeText(g, '对数配分函数', cComp, yR4 + 32, 20, 'gloss', {color: muted, a: r4A * 0.9});
-  g.tex(`\\log(1 + e^{\\eta})`, cBern - 75, yR4, 33, 'formula', {color: ink, a: r4A});
-  g.tex(`\\frac{1}{2}\\,\\eta^2`, cGaus - 75, yR4, 34, 'formula', {color: ink, a: r4A});
+  // Row 2: Sufficient Statistic T(y) = y (emerald watercolor wash uniting both columns!)
+  const r2A = mix(0.42, 1, tT) * intro;
+  if (tT > 0.01) {
+    g.watercolor([px + 370, yR2 - 28, 1135, 56], PAPER_INK.emeraldWash, {
+      a: tT * intro * 0.22,
+      t: tT,
+      style: 'wash',
+      seed: 2406,
+    });
+  }
+  g.tex(`\\textcolor{${PAPER_INK.prussian}}{T(y)}`, cComp, yR2, 32, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r2A,
+    ink: 'fountain',
+  });
+  safeText(g, 'Sufficient Stat', cComp, yR2 + 31, 19, 'source', {color: PAPER_INK.sepia, a: r2A * 0.9});
+  g.tex(`y`, cBern, yR2, 36, 'formula', {color: PAPER_INK.carbon, a: r2A, ink: 'fountain'});
+  g.tex(`y`, cGaus, yR2, 36, 'formula', {color: PAPER_INK.carbon, a: r2A, ink: 'fountain'});
+  g.inkLine([cBern + 54, yR2, cGaus - 54, yR2], PAPER_INK.emerald, {
+    st: 1.8,
+    a: tT * intro * 0.72,
+    t: tT,
+    dashed: true,
+    wobble: 0.4,
+    seed: 246,
+  });
+  safeText(g, 'Same Template', 1083, yR2 - 24, 20, 'anchor', {
+    color: PAPER_INK.emerald,
+    a: tT * intro * 0.96,
+    weight: 700,
+  });
+  g.inkLine([px + 52, py + 336, px + pw - 52, py + 336], PAPER_INK.faintRule, {
+    st: 1.0,
+    a: intro * 0.38,
+    wobble: 0.25,
+    wetTip: false,
+    seed: 247,
+  });
 
-  // Mini softplus sparkline beside Bernoulli a(eta)
+  // Row 3: Natural Parameter eta
+  const r3A = mix(0.42, 1, tEta) * intro;
+  g.tex(`\\textcolor{${PAPER_INK.ochre}}{\\eta}`, cComp, yR3, 34, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r3A,
+    ink: 'fountain',
+  });
+  safeText(g, 'Natural Param', cComp, yR3 + 31, 19, 'source', {color: PAPER_INK.sepia, a: r3A * 0.9});
+  g.tex(`\\log\\frac{\\phi}{1-\\phi} \\quad\\Big(\\phi = \\frac{1}{1+e^{-\\eta}}\\Big)`, cBern, yR3, 30, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r3A,
+    ink: 'fountain',
+  });
+  g.tex(`\\mu`, cGaus, yR3, 36, 'formula', {color: PAPER_INK.carbon, a: r3A, ink: 'fountain'});
+  g.inkLine([px + 52, py + 434, px + pw - 52, py + 434], PAPER_INK.faintRule, {
+    st: 1.0,
+    a: intro * 0.38,
+    wobble: 0.25,
+    wetTip: false,
+    seed: 248,
+  });
+
+  // Row 4: Log-Partition a(eta) + archival fountain-pen sparklines
+  const r4A = mix(0.42, 1, tA) * intro;
+  g.tex(`\\textcolor{${PAPER_INK.iris}}{a(\\eta)}`, cComp, yR4, 32, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r4A,
+    ink: 'fountain',
+  });
+  safeText(g, 'Log-Partition', cComp, yR4 + 31, 19, 'source', {color: PAPER_INK.sepia, a: r4A * 0.9});
+  g.tex(`\\log(1 + e^{\\eta})`, cBern - 72, yR4, 33, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r4A,
+    ink: 'fountain',
+  });
+  g.tex(`\\frac{1}{2}\\,\\eta^2`, cGaus - 72, yR4, 34, 'formula', {
+    color: PAPER_INK.carbon,
+    a: r4A,
+    ink: 'fountain',
+  });
+
+  // Archival softplus sparkline beside Bernoulli a(eta)
   const spAx = createAxes2D({
-    x0: cBern + 115,
+    x0: cBern + 112,
     y0: yR4 + 26,
-    x1: cBern + 235,
+    x1: cBern + 236,
     y1: yR4 - 28,
     xRange: [-3, 3],
     yRange: [0, 3.3],
   });
-  g.line([spAx.x0, spAx.y0, spAx.x1, spAx.y0], muted, 1.2, r4A * 0.7);
-  drawCurve2D(g, spAx, softplus, {color: colBern, st: 2.6, a: r4A, glow: 0, main: false});
+  g.inkLine([spAx.x0, spAx.y0, spAx.x1, spAx.y0], PAPER_INK.faintRule, {
+    st: 1.2,
+    a: r4A * 0.8,
+    wobble: 0.3,
+    wetTip: false,
+    seed: 251,
+  });
+  drawCurve2D(g, spAx, softplus, {color: PAPER_INK.iris, st: 2.6, a: r4A, glow: 0, main: false});
 
-  // Mini parabola sparkline beside Gaussian a(eta)
+  // Archival quadratic sparkline beside Gaussian a(eta)
   const paAx = createAxes2D({
-    x0: cGaus + 95,
+    x0: cGaus + 92,
     y0: yR4 + 26,
-    x1: cGaus + 215,
+    x1: cGaus + 216,
     y1: yR4 - 28,
     xRange: [-2.2, 2.2],
     yRange: [0, 2.6],
   });
-  g.line([paAx.x0, paAx.y0, paAx.x1, paAx.y0], muted, 1.2, r4A * 0.7);
-  drawCurve2D(g, paAx, gaussianLogPart, {color: colGaus, st: 2.6, a: r4A, glow: 0, main: false});
+  g.inkLine([paAx.x0, paAx.y0, paAx.x1, paAx.y0], PAPER_INK.faintRule, {
+    st: 1.2,
+    a: r4A * 0.8,
+    wobble: 0.3,
+    wetTip: false,
+    seed: 252,
+  });
+  drawCurve2D(g, paAx, gaussianLogPart, {color: PAPER_INK.prussian, st: 2.6, a: r4A, glow: 0, main: false});
 
-  // Heavy booktabs bottom rule of main table
-  g.line([px + 50, py + 538, px + pw - 50, py + 538], ink, 2.2, intro * 0.85);
+  // Heavy double booktabs closing rule
+  g.booktabsRule(px + 50, px + pw - 50, py + 536, PAPER_INK.carbon, {
+    a: intro * 0.9,
+    t: intro,
+    double: true,
+    seed: 249,
+  });
 
-  // Bottom Archival Extension Footnote: Unknown Variance sigma^2 -> 2D Natural Parameter!
+  // Lower Archival Margin Note: Unknown Variance sigma^2 -> 2D eta & dispersion tau
   const unkA = Math.max(intro * 0.25, tUnk);
-  safeText(g, '拓展 · 未知方差高斯（σ² 未知时依然属于指数族）', px + 56, py + 586, 22, 'anchor', {
-    color: P.coral,
+  if (tUnk > 0.01) {
+    g.watercolor([px + 50, py + 566, pw - 100, 126], PAPER_INK.ochreWash, {
+      a: tUnk * intro * 0.16,
+      t: tUnk,
+      style: 'wash',
+      seed: 2410,
+    });
+  }
+  safeText(g, 'Unknown σ² → ℝ²', px + 68, py + 592, 23, 'anchor', {
+    color: PAPER_INK.vermilion,
     a: unkA,
     align: 'left',
     weight: 700,
   });
+
   if (tVec > 0.01) {
-    g.tex(`\\textcolor{${ink}}{\\eta = \\left(\\frac{\\mu}{\\sigma^2},\\;-\\frac{1}{2\\sigma^2}\\right)^T \\in \\mathbb{R}^2, \\qquad T(y) = (y,\\;y^2)^T}`,
-      960,
-      py + 648,
-      31,
+    g.tex(`\\eta = \\left(\\frac{\\mu}{\\sigma^2},\\;-\\frac{1}{2\\sigma^2}\\right)^T \\in \\mathbb{R}^2, \\qquad T(y) = (y,\\;y^2)^T`,
+      px + 720,
+      py + 650,
+      30,
       'formula',
-      {color: ink, a: tVec, write: tVec},
+      {color: PAPER_INK.carbon, a: tVec, write: tVec, ink: 'fountain'},
     );
+  }
+  if (tDisp > 0.01) {
+    g.inkLine([px + 1230, py + 608, px + 1230, py + 682], PAPER_INK.faintRule, {
+      st: 1.2,
+      a: tDisp * 0.65,
+      wobble: 0.3,
+      wetTip: false,
+      seed: 253,
+    });
+    safeText(g, 'Dispersion τ', px + 1410, py + 618, 20, 'anchor', {
+      color: PAPER_INK.ochre,
+      a: tDisp,
+      weight: 700,
+    });
+    g.tex(`c(\\tau) = \\sigma^2`, px + 1410, py + 662, 28, 'formula', {
+      color: PAPER_INK.carbon,
+      a: tDisp,
+      write: tDisp,
+      ink: 'fountain',
+    });
   }
 
   // Archival source signature bottom-right
-  safeText(g, 'Ma & Ng, CS229 Notes §3.1', px + pw - 56, py + ph - 28, 19, 'source', {
-    color: muted,
-    a: intro * 0.88,
+  safeText(g, 'Ma & Ng, CS229 Notes §3.1', px + pw - 56, py + ph - 26, 19, 'source', {
+    color: PAPER_INK.sepia,
+    a: intro * 0.9,
     align: 'right',
   });
 }
 
 // ===========================================================================
-// SCENE 25 (A3S05): l04_25_exp_family_zoo_prism (3D OPTICAL CRYSTAL #2!)
+// SCENE 25 (A3S05): l04_25_exp_family_zoo_prism (3D OPTICAL PRISM #2!)
 // ===========================================================================
 function paintS25(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
   const tMother = onAt(b, 40, 48);
   const tGauss = on(b, 'gaussBeam', 42);
@@ -885,20 +1000,21 @@ function paintS25(g: Stage, b: Clock): void {
   const tBeta = on(b, 'betaBeam', 42);
   const tMulti = on(b, 'multiBeam', 42);
 
-  // 3D Camera centered on the suspended optical crystal at (665, 445)
-  const spin = 0.24 * Math.sin(b.frame / 190) + 0.16;
+  // Smooth bounded 3D orbital glide across the scene, settling into a poised hero pose
+  const orbitT = ease((b.frame - 30) / 2360);
+  const spin = mix(-0.18, 0.38, orbitT);
   const cam = makeCam3D({
-    yaw: -0.58 + 0.18 * Math.sin(b.frame / 230),
+    yaw: mix(-0.74, -0.40, orbitT),
     pitch: 0.34,
     dist: 4.9,
-    cx: 665,
+    cx: 650,
     cy: 445,
     scale: 640,
     lightDir: [0.45, -0.55, 0.72],
   });
 
   // Left incoming white-gold mother beam into crystal face
-  g.zoomRibbon([66, 76, 445], [568, 588, 445], P.gold, {
+  g.zoomRibbon([66, 76, 445], [552, 572, 445], P.gold, {
     fill2: P.white,
     line: P.white,
     st: 1.4,
@@ -908,66 +1024,65 @@ function paintS25(g: Stage, b: Clock): void {
     main: true,
     glow: 12,
   });
-  g.line([62, 445, 588, 445], P.white, 4.4, intro * 0.96, false, true, false, 18);
-  g.line([62, 445, 588, 445], P.gold, 2.0, intro * 0.88, false, false, false, 10);
+  g.line([62, 445, 572, 445], P.white, 4.4, intro * 0.96, false, true, false, 18);
+  g.line([62, 445, 572, 445], P.gold, 2.0, intro * 0.88, false, false, false, 10);
 
-  // Mother equation floating gracefully above incident beam with generous clearance from crystal!
+  // Mother formula floating above incident beam with generous clearance from crystal
   if (tMother > 0.01) {
     g.tex(`p(y;\\eta) = \\textcolor{${P.green}}{b(y)}\\exp\\!\\left(\\textcolor{${P.gold}}{\\eta^T}\\textcolor{${P.cyan}}{T(y)} - \\textcolor{${P.purple}}{a(\\eta)}\\right)`,
-      268,
-      362,
+      244,
+      344,
       24,
       'formula',
       {color: P.white, a: tMother, write: tMother, glow: 6},
     );
   }
-  bilingualAnchor(g, 'Exponential Family', '指数族母公式', 268, 512, intro * 0.92, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
+  safeText(g, 'Exponential Family', 268, 508, 22, 'anchor', {
+    color: P.gold,
+    a: intro * 0.92,
   });
 
   // Centerpiece 3D Optical Dispersion Crystal (cinema3d.ts)
   drawOpticalCrystal3D(g, cam, spin, intro);
 
   // 6 Refracted Spectral Beams & Real Mathematical Mini-Distributions
-  const exitX = 755;
+  const exitX = 740;
   const exitY = 445;
-  const plotX0 = 1095;
-  const plotX1 = 1315;
-  const domX = 1380;
-  const lblX = 1468;
+  const plotX0 = 1075;
+  const plotX1 = 1310;
+  const domX = 1392;
+  const lblX = 1488;
 
   const specs: readonly {
     y: number;
     t: number;
     color: string;
     latex: string;
-    en: string;
-    zh: string;
+    label: string;
     drawMini: (ax: Axes2D, a: number) => void;
   }[] = [
     {
-      y: 124,
-      t: Math.max(intro * 0.35, tGauss),
+      y: 114,
+      t: Math.max(intro * 0.3, tGauss),
       color: P.cyan,
       latex: `\\mathbb{R}`,
-      en: 'Gaussian',
-      zh: '高斯 · 连续实数',
+      label: 'Gaussian',
       drawMini: (ax, a) => {
         drawCurveFill(g, ax, x => gaussianPdf(x, 0, 0.85), 0, P.cyan, {fillAlpha: 0.22, a, steps: 40});
         drawCurve2D(g, ax, x => gaussianPdf(x, 0, 0.85), {color: P.cyan, st: 2.8, a, glow: 8, steps: 44, main: false});
       },
     },
     {
-      y: 248,
-      t: Math.max(intro * 0.35, tBern),
+      y: 232,
+      t: Math.max(intro * 0.3, tBern),
       color: P.blue,
       latex: `\\{0,1\\}`,
-      en: 'Bernoulli',
-      zh: '伯努利 · 二值结果',
+      label: 'Bernoulli',
       drawMini: (ax, a) => {
-        const vals: readonly [number, number][] = [[-1.1, 0.36], [1.1, 0.64]];
+        const vals: readonly [number, number][] = [
+          [-1.1, 0.36],
+          [1.1, 0.64],
+        ];
         for (const [xv, pv] of vals) {
           const sx = ax.px(xv);
           const sy = ax.py(pv);
@@ -983,12 +1098,11 @@ function paintS25(g: Stage, b: Clock): void {
       },
     },
     {
-      y: 372,
-      t: Math.max(intro * 0.35, tPois),
+      y: 350,
+      t: Math.max(intro * 0.3, tPois),
       color: P.green,
       latex: `\\mathbb{Z}_{\\ge 0}`,
-      en: 'Poisson',
-      zh: '泊松 · 计数事件',
+      label: 'Poisson · Counts',
       drawMini: (ax, a) => {
         for (const bar of POISSON_BARS) {
           const sx = mix(ax.x0 + 12, ax.x1 - 12, bar.k / 8);
@@ -998,12 +1112,11 @@ function paintS25(g: Stage, b: Clock): void {
       },
     },
     {
-      y: 496,
-      t: Math.max(intro * 0.35, tGamma),
+      y: 468,
+      t: Math.max(intro * 0.3, tGamma),
       color: P.gold,
       latex: `\\mathbb{R}_{>0}`,
-      en: 'Gamma / Exp',
-      zh: '伽马与指数分布',
+      label: 'Gamma · Exp',
       drawMini: (ax, a) => {
         drawCurveFill(g, ax, x => gammaPdf(x, 2.4, 1.15), 0, P.gold, {fillAlpha: 0.2, a, steps: 40});
         drawCurve2D(g, ax, x => gammaPdf(x, 2.4, 1.15), {color: P.gold, st: 2.8, a, glow: 8, steps: 44, main: false});
@@ -1019,24 +1132,22 @@ function paintS25(g: Stage, b: Clock): void {
       },
     },
     {
-      y: 620,
-      t: Math.max(intro * 0.35, tBeta),
+      y: 626,
+      t: Math.max(intro * 0.3, tBeta),
       color: P.pink,
       latex: `[0,1]`,
-      en: 'Beta / Dirichlet',
-      zh: '贝塔与狄利克雷',
+      label: 'Beta · Dirichlet',
       drawMini: (ax, a) => {
         drawCurveFill(g, ax, x => betaPdf(x, 2.3, 5.2), 0, P.pink, {fillAlpha: 0.2, a, steps: 40});
         drawCurve2D(g, ax, x => betaPdf(x, 2.3, 5.2), {color: P.pink, st: 2.8, a, glow: 8, steps: 44, main: false});
       },
     },
     {
-      y: 744,
-      t: Math.max(intro * 0.35, tMulti),
+      y: 748,
+      t: Math.max(intro * 0.3, tMulti),
       color: P.purple,
-      latex: `\\{1..k\\}`,
-      en: 'Multinomial',
-      zh: '多项分布 · k 分类',
+      latex: `\\{1,\\dots,k\\}`,
+      label: 'Multinomial',
       drawMini: (ax, a) => {
         const cols = [P.cyan, P.purple, P.green, P.gold];
         MULTINOMIAL_BARS.forEach((bar, idx) => {
@@ -1068,7 +1179,6 @@ function paintS25(g: Stage, b: Clock): void {
   specs.forEach((sp, i) => {
     const a = sp.t;
     if (a <= 0.01) return;
-    // Refracted bezier light beam from crystal right face to mini-distribution
     g.bezier(
       [exitX, exitY + (i - 2.5) * 16],
       [exitX + 135, mix(exitY, sp.y, 0.45)],
@@ -1078,36 +1188,33 @@ function paintS25(g: Stage, b: Clock): void {
       {st: 3.0, a: a * 0.88, t: a, arrow: true, main: true, glow: 10},
     );
 
-    // Clean baseline + real distribution silhouette
     const ax = createAxes2D({
       x0: plotX0,
-      y0: sp.y + 34,
+      y0: sp.y + 32,
       x1: plotX1,
-      y1: sp.y - 36,
+      y1: sp.y - 34,
       xRange: xRanges[i],
       yRange: yRanges[i],
     });
     g.line([ax.x0, ax.y0, ax.x1, ax.y0], P.axis, 1.4, a * 0.75, false, true);
     sp.drawMini(ax, a);
 
-    // Domain math + crisp bilingual anchor
     g.tex(sp.latex, domX, sp.y, 24, 'formula', {color: sp.color, a: a * 0.95});
-    bilingualAnchor(g, sp.en, sp.zh, lblX, sp.y, a, {
-      size: 21,
-      enColor: sp.color,
-      zhColor: P.gloss,
+    safeText(g, sp.label, lblX, sp.y, 23, 'anchor', {
+      color: sp.color,
+      a,
       align: 'left',
-      gap: 10,
+      weight: 700,
     });
   });
 
-  // Crucial pedagogy callout: Exponential distribution != Exponential Family!
+  // Generous clearance slot (y = 524..568) between Gamma/Exp (468) and Beta (626)
   if (tWarn > 0.01) {
-    g.line([1095, 548, 1848, 548], P.coral, 2.4, tWarn * 0.9, false, false, false, 10);
-    bilingualAnchor(g, 'Exponential ≠ Exp. Family', '指数分布仅为指数族一员', 1472, 567, tWarn, {
-      size: 20,
-      enColor: P.coral,
-      zhColor: P.gold,
+    g.line([1075, 528, 1795, 528], P.coral, 2.2, tWarn * 0.9, false, false, false, 10);
+    safeText(g, 'Exp ≠ Exp-Family', 1435, 554, 22, 'anchor', {
+      color: P.coral,
+      a: tWarn,
+      weight: 700,
     });
   }
 }
@@ -1116,25 +1223,24 @@ function paintS25(g: Stage, b: Clock): void {
 // SCENE 26 (A3S06): l04_26_mle_concavity_nll_convexity
 // ===========================================================================
 const S26_LEFT = createAxes2D({
-  x0: 118,
-  y0: 710,
-  x1: 810,
-  y1: 255,
+  x0: 112,
+  y0: 716,
+  x1: 804,
+  y1: 250,
   xRange: [-2.6, 4.1],
   yRange: [-2.4, -0.35],
 });
 
 const S26_RIGHT = createAxes2D({
-  x0: 1110,
-  y0: 710,
-  x1: 1802,
-  y1: 255,
+  x0: 1116,
+  y0: 716,
+  x1: 1808,
+  y1: 250,
   xRange: [-2.6, 4.1],
   yRange: [0.35, 2.4],
 });
 
 function paintS26(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.45);
   const tConc = on(b, 'concavePeak', 42);
   const tFlip = on(b, 'flipArc', 50);
@@ -1142,7 +1248,7 @@ function paintS26(g: Stage, b: Clock): void {
   const tConv = on(b, 'convexLaw', 42);
   const tGlob = on(b, 'globalOpt', 44);
 
-  // LEFT STAGE: Strictly Concave Log-Likelihood Dome l(eta)
+  // LEFT STAGE: Strictly Concave Log-Likelihood Arch l(eta)
   drawAxes2D(g, S26_LEFT, {
     a: intro,
     xTicks: [-2, 0, 2, 4],
@@ -1157,16 +1263,14 @@ function paintS26(g: Stage, b: Clock): void {
     align: 'left',
   });
 
-  // Top-left unified MLE formula
   g.tex(`\\ell(\\textcolor{${P.gold}}{\\eta}) = \\textcolor{${P.gold}}{\\eta}^T T(y) - \\textcolor{${P.purple}}{a(\\eta)} + \\log \\textcolor{${P.green}}{b(y)}`,
-    464,
-    144,
-    30,
+    458,
+    138,
+    31,
     'formula',
     {color: P.white, a: intro},
   );
 
-  // Concave dome curve & translucent fill
   const domeProg = Math.max(0.2, intro);
   drawCurveFill(g, S26_LEFT, mleLogLik, -2.4, P.cyan, {
     color2: P.blue,
@@ -1184,17 +1288,16 @@ function paintS26(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Animated supporting tangent gliding ABOVE the concave dome
-  const probePhase = b.frame / 135;
-  const etaSlide = MLE_ETA_STAR + 1.85 * Math.sin(probePhase);
-  drawTangent2D(g, S26_LEFT, etaSlide, mleLogLik(etaSlide), mleLogLikDeriv(etaSlide), 1.05, P.lightCyan, {
-    a: intro * 0.72,
+  // Bounded supporting tangent sweeping up to the concave summit & settling rock-steady!
+  const leftGlide = ease((b.frame - 160) / 1180);
+  const etaLeft = mix(-1.45, MLE_ETA_STAR, leftGlide);
+  drawTangent2D(g, S26_LEFT, etaLeft, mleLogLik(etaLeft), mleLogLikDeriv(etaLeft), 1.05, P.lightCyan, {
+    a: intro * 0.78,
     st: 2.2,
     dashed: true,
     glow: 6,
   });
 
-  // Unique global maximum summit marker
   if (tConc > 0.01) {
     drawProbe2D(g, S26_LEFT, MLE_ETA_STAR, MLE_PEAK_Y, {
       a: tConc,
@@ -1209,10 +1312,10 @@ function paintS26(g: Stage, b: Clock): void {
       glow: 6,
     });
   }
-  bilingualAnchor(g, 'Concave MLE', '极大似然恒为凹函数', 464, 782, intro * 0.94, {
-    size: 23,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  safeText(g, 'Concave MLE', 458, 786, 23, 'anchor', {
+    color: P.cyan,
+    a: intro * 0.94,
+    weight: 700,
   });
 
   // CENTER MIRROR-FLIP ARC: -1 inversion
@@ -1251,23 +1354,21 @@ function paintS26(g: Stage, b: Clock): void {
     align: 'left',
   });
 
-  // Top-right unified NLL formula
   if (tNll > 0.01) {
     g.tex(`-\\ell(\\textcolor{${P.gold}}{\\eta}) = \\textcolor{${P.purple}}{a(\\eta)} - \\textcolor{${P.gold}}{\\eta}^T T(y) - \\log \\textcolor{${P.green}}{b(y)}`,
-      1456,
-      144,
-      30,
+      1462,
+      138,
+      31,
       'formula',
       {color: P.white, a: tNll, write: tNll, glow: 5},
     );
   }
 
-  // Convex bowl curve & translucent emerald glow
   const bowlProg = Math.max(0.15, tNll);
   drawCurveFill(g, S26_RIGHT, nllLoss, 2.4, P.green, {
     color2: P.cyan,
     t: bowlProg,
-    fillAlpha: 0.13,
+    fillAlpha: 0.14,
     a: rightA,
     main: true,
   });
@@ -1280,17 +1381,19 @@ function paintS26(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Supporting tangent line gliding BELOW the convex bowl!
-  if (tConv > 0.01) {
-    drawTangent2D(g, S26_RIGHT, etaSlide, nllLoss(etaSlide), nllLossDeriv(etaSlide), 1.05, P.gold, {
-      a: tConv * 0.78,
+  // Bounded supporting tangent gliding down the convex valley & settling rock-steady at eta*!
+  if (tNll > 0.01) {
+    const rightGlide = on(b, 'nllBowl', 520);
+    const etaRight = mix(2.75, MLE_ETA_STAR, rightGlide);
+    drawTangent2D(g, S26_RIGHT, etaRight, nllLoss(etaRight), nllLossDeriv(etaRight), 1.05, P.gold, {
+      a: tNll * 0.82,
       st: 2.2,
       dashed: true,
       glow: 6,
     });
   }
 
-  // Unique Global Minimum Valley marker (zero local traps!)
+  // Unique Global Minimum Valley marker (bounded confirmation halo, zero infinite modulo loop!)
   if (tConv > 0.01) {
     drawProbe2D(g, S26_RIGHT, MLE_ETA_STAR, NLL_MIN_Y, {
       a: tConv,
@@ -1298,12 +1401,11 @@ function paintS26(g: Stage, b: Clock): void {
       color: P.gold,
       glow: 14,
     });
-    const pulseR = 14 + 10 * ((b.frame % 90) / 90);
-    const pulseA = tGlob * (1 - (b.frame % 90) / 90);
-    if (pulseA > 0.02) {
-      drawRing(g, S26_RIGHT.px(MLE_ETA_STAR), S26_RIGHT.py(NLL_MIN_Y), pulseR, P.gold, {
-        st: 2.0,
-        a: pulseA * 0.85,
+    const bloom = on(b, 'globalOpt', 64);
+    if (bloom > 0.01 && bloom < 0.99) {
+      drawRing(g, S26_RIGHT.px(MLE_ETA_STAR), S26_RIGHT.py(NLL_MIN_Y), mix(14, 30, bloom), P.gold, {
+        st: 2.2,
+        a: (1 - bloom) * 0.9,
         glow: 10,
       });
     }
@@ -1315,17 +1417,16 @@ function paintS26(g: Stage, b: Clock): void {
     });
   }
 
-  bilingualAnchor(g, 'Convex NLL', '负对数似然恒为凸函数', 1456, 782, rightA * 0.94, {
-    size: 23,
-    enColor: P.green,
-    zhColor: P.gloss,
+  safeText(g, 'Convex NLL', 1462, 786, 23, 'anchor', {
+    color: P.green,
+    a: rightA * 0.94,
+    weight: 700,
   });
 
   if (tGlob > 0.01) {
-    bilingualAnchor(g, 'Unique Global Optimum · Zero Local Minima', '唯一全局最优解 · 零局部极小值陷阱', 960, 838, tGlob, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.white,
+    safeText(g, 'Global Minimum', 960, 836, 24, 'anchor', {
+      color: P.gold,
+      a: tGlob,
       weight: 700,
     });
   }
@@ -1333,37 +1434,28 @@ function paintS26(g: Stage, b: Clock): void {
 
 // ===========================================================================
 // SCENE 27 (A3S07): l04_27_log_partition_moments_question (QUESTION #2!)
-// CRITICAL: Keep (960, 831) spotless (y <= 755 for ALL marks!) for 180f gold ring!
+// CRITICAL: Keep (960, 843) spotless (all marks <= y=760) & 100% frozen during hold!
 // ===========================================================================
 const S27_AX = createAxes2D({
-  x0: 120,
-  y0: 475,
-  x1: 720,
-  y1: 225,
+  x0: 118,
+  y0: 455,
+  x1: 725,
+  y1: 205,
   xRange: [-3.2, 3.6],
   yRange: [0, 0.48],
 });
 
 function paintS27(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.5, pivot: [960, 400]});
   const intro = b.intro(0.45);
+  const tLogIntro = on(b, 'logPartIntro', 42);
   const tInt = on(b, 'intPain', 46);
   const tInf = on(b, 'infInt', 42);
-  const tDimLeft = mix(1, 0.34, on(b, 'logPart', 44));
   const tLogP = on(b, 'logPart', 44);
+  const tDimLeft = mix(1, 0.30, tLogP);
   const tAsk = on(b, 'pauseAsk', 38);
   const tOp = on(b, 'operatorSlot', 44);
 
-  // Top centered question prompt (only shown cleanly once question arrives; strictly <= y=120)
-  if (tAsk > 0.01) {
-    safeText(g, '能否绕开繁琐积分，直接从 a(η) 读出期望与方差？', 960, 108, 30, 'question', {
-      color: P.gold,
-      a: tAsk,
-      weight: 700,
-    });
-  }
-
-  // LEFT STAGE (x: 100..760, y: 205..725): Classical heavy integral route (dims softly at logPart)
+  // LEFT STAGE (x: 100..755, y: 185..725): Heavy classical integral route
   const leftA = intro * tDimLeft;
   drawAxes2D(g, S27_AX, {
     a: leftA * 0.9,
@@ -1372,13 +1464,12 @@ function paintS27(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Dense Riemann vertical slices under complex multimodal density
   const nSlices = 24;
   for (let i = 0; i < nSlices; i++) {
     const xv = mix(-2.9, 3.3, (i + 0.5) / nSlices);
     const sx = S27_AX.px(xv);
     const sy = S27_AX.py(complexDensity(xv));
-    g.line([sx, S27_AX.y0, sx, sy], P.coral, 2.2, leftA * tInt * 0.42, false, false);
+    g.line([sx, S27_AX.y0, sx, sy], P.coral, 2.2, leftA * tInt * 0.44, false, false);
   }
   drawCurve2D(g, S27_AX, complexDensity, {
     color: P.coral,
@@ -1389,58 +1480,56 @@ function paintS27(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Classical intimidating integral formulas
   if (tInt > 0.01) {
-    g.tex(`\\mathbb{E}[y] = \\int_{-\\infty}^{\\infty} y\\,p(y;\\eta)\\,dy`,
-      420,
-      562,
-      30,
-      'formula',
-      {color: P.white, a: leftA * tInt, write: tInt},
-    );
+    g.tex(`\\mathbb{E}[y] = \\int_{-\\infty}^{\\infty} y\\,p(y;\\eta)\\,dy`, 420, 548, 31, 'formula', {
+      color: P.white,
+      a: leftA * tInt,
+      write: tInt,
+    });
   }
-  g.tex(`\\operatorname{Var}(y) = \\int_{-\\infty}^{\\infty} (y-\\mu)^2\\,p(y;\\eta)\\,dy`,
-    420,
-    638,
-    28,
-    'formula',
-    {color: P.gloss, a: leftA * Math.max(0.2, tInf)},
-  );
-  bilingualAnchor(g, 'Heavy Classical Integration', '传统无穷积分或级数求和', 420, 712, leftA * 0.92, {
-    size: 21,
-    enColor: P.coral,
-    zhColor: P.gloss,
+  g.tex(`\\operatorname{Var}(y) = \\int_{-\\infty}^{\\infty} (y-\\mu)^2\\,p(y;\\eta)\\,dy`, 420, 626, 28, 'formula', {
+    color: P.gloss,
+    a: leftA * Math.max(0.2, tInf),
+  });
+  safeText(g, 'Skip Integration', 420, 706, 22, 'anchor', {
+    color: P.coral,
+    a: leftA * 0.94,
+    weight: 700,
   });
 
-  // Gentle vertical separator
-  g.line([820, 200, 820, 715], P.axis, 1.3, intro * 0.36, false, true, true);
+  // Clean vertical separator
+  g.line([815, 175, 815, 715], P.axis, 1.3, intro * 0.36, false, true, true);
 
-  // RIGHT STAGE (x: 880..1820, y: 205..725): Radiant a(eta) -> [ ? ] -> E[y] & Var(y)
-  const rightA = Math.max(intro * 0.28, tLogP);
+  // RIGHT STAGE (x: 880..1820, y: 175..725): Radiant a(eta) -> [ ? ] -> E[y] & Var(y)
+  const rightA = Math.max(intro * 0.24, Math.max(tLogIntro * 0.65, tLogP));
   const cxA = 1045;
-  const cyA = 448;
+  const cyA = 432;
 
-  // Concentric purple-gold radiant halo around a(eta) (NOT a card!)
-  const breatheR = 82 + 4 * Math.sin(b.frame / 28);
-  drawRing(g, cxA, cyA, breatheR, P.purple, {st: 2.8, a: rightA * 0.85, glow: 16, main: true});
-  drawRing(g, cxA, cyA, breatheR + 18, P.gold, {st: 1.5, a: rightA * 0.45, glow: 10});
-  g.tex(`\\textcolor{${P.purple}}{a(\\eta)}`, cxA, cyA, 54, 'formula', {
+  // Rock-steady concentric purple-gold halo (zero idle sine breathing -> maxDelta=0 during hold!)
+  const ringGrow = mix(0.88, 1.0, tLogP);
+  drawRing(g, cxA, cyA, 82 * ringGrow, P.purple, {st: 3.0, a: rightA * 0.88, glow: 16, main: true});
+  drawRing(g, cxA, cyA, 100 * ringGrow, P.gold, {st: 1.6, a: rightA * 0.5, glow: 10});
+  g.tex(`\\textcolor{${P.purple}}{a(\\eta)}`, cxA, cyA, 56, 'formula', {
     color: P.purple,
     a: rightA,
     glow: 14,
   });
-  safeText(g, '对数配分函数', cxA, cyA + 128, 22, 'anchor', {color: P.purple, a: rightA * 0.95});
+  safeText(g, 'Secret of a(η)', cxA, cyA + 132, 22, 'anchor', {
+    color: P.purple,
+    a: rightA * 0.95,
+    weight: 700,
+  });
 
   // Two luminous mystery operator slots [ ? ] branching to E[y] and Var(y)
-  const opA = Math.max(rightA * 0.3, tOp);
+  const opA = Math.max(rightA * 0.28, tOp);
   const slotX = 1365;
-  const topY = 326;
-  const botY = 570;
+  const topY = 308;
+  const botY = 556;
 
   // Upper branch: a(eta) -> [ ? ] -> E[y]
-  g.bezier([cxA + 92, cyA - 28], [1195, cyA - 72], [1240, topY], [slotX - 66, topY], P.cyan, {
+  g.bezier([cxA + 96, cyA - 28], [1195, cyA - 74], [1240, topY], [slotX - 66, topY], P.cyan, {
     st: 3.0,
-    a: opA * 0.9,
+    a: opA * 0.92,
     t: opA,
     arrow: true,
     main: true,
@@ -1448,14 +1537,14 @@ function paintS27(g: Stage, b: Clock): void {
   });
   g.rect([slotX - 58, topY - 40, 116, 80], P.gold, 2.6, opA, true, true, 12);
   g.tex(`\\textcolor{${P.gold}}{?}`, slotX, topY, 44, 'formula', {color: P.gold, a: opA, glow: 12});
-  drawArrowProg(g, slotX + 68, topY, 1552, topY, opA, P.cyan, {st: 3.0, a: opA * 0.9, glow: 10, main: true});
-  g.tex(`\\textcolor{${P.cyan}}{\\mathbb{E}[y]}`, 1675, topY, 46, 'formula', {color: P.cyan, a: opA, glow: 10});
-  safeText(g, '期望均值', 1675, topY + 52, 21, 'gloss', {color: P.gloss, a: opA * 0.9});
+  drawArrowProg(g, slotX + 68, topY, 1552, topY, opA, P.cyan, {st: 3.0, a: opA * 0.92, glow: 10, main: true});
+  g.tex(`\\textcolor{${P.cyan}}{\\mathbb{E}[y]}`, 1678, topY, 46, 'formula', {color: P.cyan, a: opA, glow: 10});
+  safeText(g, 'Mean', 1678, topY + 54, 21, 'gloss', {color: P.gloss, a: opA * 0.9});
 
   // Lower branch: a(eta) -> [ ? ] -> Var(y)
-  g.bezier([cxA + 92, cyA + 28], [1195, cyA + 72], [1240, botY], [slotX - 66, botY], P.green, {
+  g.bezier([cxA + 96, cyA + 28], [1195, cyA + 74], [1240, botY], [slotX - 66, botY], P.green, {
     st: 3.0,
-    a: opA * 0.9,
+    a: opA * 0.92,
     t: opA,
     arrow: true,
     main: true,
@@ -1463,16 +1552,26 @@ function paintS27(g: Stage, b: Clock): void {
   });
   g.rect([slotX - 58, botY - 40, 116, 80], P.gold, 2.6, opA, true, true, 12);
   g.tex(`\\textcolor{${P.gold}}{?}`, slotX, botY, 44, 'formula', {color: P.gold, a: opA, glow: 12});
-  drawArrowProg(g, slotX + 68, botY, 1552, botY, opA, P.green, {st: 3.0, a: opA * 0.9, glow: 10, main: true});
-  g.tex(`\\textcolor{${P.green}}{\\operatorname{Var}(y)}`, 1675, botY, 44, 'formula', {color: P.green, a: opA, glow: 10});
-  safeText(g, '分布方差', 1675, botY + 52, 21, 'gloss', {color: P.gloss, a: opA * 0.9});
+  drawArrowProg(g, slotX + 68, botY, 1552, botY, opA, P.green, {st: 3.0, a: opA * 0.92, glow: 10, main: true});
+  g.tex(`\\textcolor{${P.green}}{\\operatorname{Var}(y)}`, 1678, botY, 44, 'formula', {color: P.green, a: opA, glow: 10});
+  safeText(g, 'Variance', 1678, botY + 54, 21, 'gloss', {color: P.gloss, a: opA * 0.9});
 
-  bilingualAnchor(g, 'Power of a(η) · Pause & Think', '微积分捷径 · 思考时间', 1365, 712, opA * 0.94, {
-    size: 21,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
-  // NOTE: Everything strictly ends at y <= 735! (960, 831) is 100% spotless for the 180f gold countdown ring!
+  // Single bounded highlight sweep on operator slots before settling cleanly before f=2350
+  const pulseSweep = on(b, 'operatorSlot', 90);
+  if (pulseSweep > 0.01 && pulseSweep < 0.99) {
+    const glowRingA = Math.sin(Math.PI * pulseSweep) * 0.85;
+    drawRing(g, slotX, topY, mix(36, 62, pulseSweep), P.gold, {st: 2.0, a: glowRingA, glow: 10});
+    drawRing(g, slotX, botY, mix(36, 62, pulseSweep), P.gold, {st: 2.0, a: glowRingA, glow: 10});
+  }
+
+  // Sparse Pause & Think prompt cleanly at y = 744, leaving 65px+ above the (960, 843) gold countdown ring!
+  if (tAsk > 0.01) {
+    safeText(g, 'Pause & Think', 960, 744, 24, 'question', {
+      color: P.gold,
+      a: tAsk,
+      weight: 700,
+    });
+  }
 }
 
 // ===========================================================================
@@ -1480,24 +1579,23 @@ function paintS27(g: Stage, b: Clock): void {
 // ===========================================================================
 const S28_GAUSS_AX = createAxes2D({
   x0: 118,
-  y0: 725,
+  y0: 726,
   x1: 495,
-  y1: 445,
+  y1: 446,
   xRange: [-2.4, 2.4],
   yRange: [0, 3.2],
 });
 
 const S28_BERN_AX = createAxes2D({
   x0: 1042,
-  y0: 725,
+  y0: 726,
   x1: 1418,
-  y1: 445,
+  y1: 446,
   xRange: [-3.4, 3.4],
   yRange: [0, 3.6],
 });
 
 function paintS28(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
   const tDiff = on(b, 'diffReveal', 46);
   const tD1 = on(b, 'firstDeriv', 40);
@@ -1509,39 +1607,38 @@ function paintS28(g: Stage, b: Clock): void {
   const tBD1 = on(b, 'bD1', 36);
   const tBD2 = on(b, 'bD2', 32);
 
-  // TOP MASTER CUMULANT THEOREM (y = 112..282)
+  // TOP MASTER CUMULANT THEOREM
   if (tDiff > 0.01) {
     g.tex(`\\textcolor{${P.cyan}}{\\mathbb{E}[y;\\eta]} = \\textcolor{${P.gold}}{\\frac{\\partial}{\\partial \\eta}}\\,\\textcolor{${P.purple}}{a(\\eta)}, \\qquad \\textcolor{${P.green}}{\\operatorname{Var}(y;\\eta)} = \\textcolor{${P.gold}}{\\frac{\\partial^2}{\\partial \\eta^2}}\\,\\textcolor{${P.purple}}{a(\\eta)}`,
       960,
-      154,
+      152,
       46,
       'formula',
       {color: P.white, a: tDiff, write: tDiff, glow: 8},
     );
   }
-  // Subtle semantic underlines under 1st and 2nd derivative equations
-  g.line([335, 224, 860, 224], P.cyan, 2.4, Math.max(intro * 0.2, tD1) * 0.85, false, true, false, 8);
-  bilingualAnchor(g, '1st Derivative = Mean', '一阶导得均值', 598, 256, Math.max(intro * 0.2, tD1), {
-    size: 21,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
-  g.line([1040, 224, 1615, 224], P.green, 2.4, Math.max(intro * 0.2, tD2) * 0.85, false, true, false, 8);
-  bilingualAnchor(g, '2nd Derivative = Variance', '二阶导得方差', 1328, 256, Math.max(intro * 0.2, tD2), {
-    size: 21,
-    enColor: P.green,
-    zhColor: P.gloss,
+  g.line([335, 222, 860, 222], P.cyan, 2.4, Math.max(intro * 0.2, tD1) * 0.85, false, true, false, 8);
+  safeText(g, "a'(η) = E[y]", 598, 256, 22, 'anchor', {
+    color: P.cyan,
+    a: Math.max(intro * 0.2, tD1),
+    weight: 700,
   });
 
-  g.line([95, 312, 1825, 312], P.axis, 1.3, intro * 0.45, false, true);
-  g.line([960, 342, 960, 825], P.axis, 1.3, intro * 0.42, false, true, true);
+  g.line([1040, 222, 1615, 222], P.green, 2.4, Math.max(intro * 0.2, tD2) * 0.85, false, true, false, 8);
+  safeText(g, "a''(η) = Var(y)", 1328, 256, 22, 'anchor', {
+    color: P.green,
+    a: Math.max(intro * 0.2, tD2),
+    weight: 700,
+  });
+
+  g.line([95, 308, 1825, 308], P.axis, 1.3, intro * 0.45, false, true);
+  g.line([960, 338, 960, 825], P.axis, 1.3, intro * 0.42, false, true, true);
 
   // LEFT LIVE VERIFICATION: GAUSSIAN a(eta) = 1/2 eta^2
-  const gA = Math.max(intro * 0.25, tGauss);
-  bilingualAnchor(g, 'Gaussian (σ² = 1)', '高斯当场验算', 485, 368, gA, {
-    size: 24,
-    enColor: P.cyan,
-    zhColor: P.white,
+  const gA = Math.max(intro * 0.22, tGauss);
+  safeText(g, 'Gaussian (σ² = 1)', 485, 366, 24, 'anchor', {
+    color: P.cyan,
+    a: gA,
     weight: 700,
   });
 
@@ -1553,15 +1650,17 @@ function paintS28(g: Stage, b: Clock): void {
   });
   drawCurveFill(g, S28_GAUSS_AX, gaussianLogPart, 0, P.purple, {
     color2: P.cyan,
-    fillAlpha: 0.15,
+    fillAlpha: 0.16,
     a: gA,
     main: true,
   });
   drawCurve2D(g, S28_GAUSS_AX, gaussianLogPart, {color: P.purple, st: 3.6, a: gA, glow: 12, main: true});
-  const gEta = 1.45 * Math.sin(b.frame / 110);
+
+  // Bounded tangent glide settling cleanly at eta = 1.15
+  const gGlide = on(b, 'focus', 340);
+  const gEta = mix(-1.35, 1.15, gGlide);
   drawTangent2D(g, S28_GAUSS_AX, gEta, gaussianLogPart(gEta), gEta, 0.85, P.gold, {a: gA * 0.92, glow: 8});
 
-  // 3-step vertical differentiation chain for Gaussian (x = 715)
   const gx = 715;
   g.tex(`\\textcolor{${P.purple}}{a(\\eta)} = \\frac{1}{2}\\eta^2`, gx, 466, 33, 'formula', {color: P.white, a: gA});
   if (tGD1 > 0.01) {
@@ -1578,13 +1677,13 @@ function paintS28(g: Stage, b: Clock): void {
       glow: 6,
     });
   }
+  g.tex(`\\textcolor{${P.green}}{a''(\\eta) = 1 > 0}`, 306, 804, 24, 'formula', {color: P.green, a: gA * 0.9});
 
   // RIGHT LIVE VERIFICATION: BERNOULLI a(eta) = log(1 + e^eta)
-  const bA = Math.max(intro * 0.2, tBern);
-  bilingualAnchor(g, 'Bernoulli (φ)', '伯努利当场验算', 1435, 368, bA, {
-    size: 24,
-    enColor: P.purple,
-    zhColor: P.white,
+  const bA = Math.max(intro * 0.18, tBern);
+  safeText(g, 'Bernoulli (φ)', 1435, 366, 24, 'anchor', {
+    color: P.purple,
+    a: bA,
     weight: 700,
   });
 
@@ -1596,15 +1695,17 @@ function paintS28(g: Stage, b: Clock): void {
   });
   drawCurveFill(g, S28_BERN_AX, softplus, 0, P.purple, {
     color2: P.magenta,
-    fillAlpha: 0.15,
+    fillAlpha: 0.16,
     a: bA,
     main: true,
   });
   drawCurve2D(g, S28_BERN_AX, softplus, {color: P.purple, st: 3.6, a: bA, glow: 12, main: true});
-  const bEta = 2.0 * Math.sin(b.frame / 115 + 0.9);
+
+  // Bounded tangent glide settling cleanly at eta = 0.0 (peak Bernoulli variance 0.25)
+  const bGlide = on(b, 'bernCheck', 360);
+  const bEta = mix(-1.8, 0.0, bGlide);
   drawTangent2D(g, S28_BERN_AX, bEta, softplus(bEta), sigmoid(bEta), 1.1, P.gold, {a: bA * 0.92, glow: 8});
 
-  // Live curvature badge showing bernoulliVar peak at eta=0
   const bx = 1650;
   g.tex(`\\textcolor{${P.purple}}{a(\\eta)} = \\log(1+e^{\\eta})`, bx, 466, 31, 'formula', {color: P.white, a: bA});
   if (tBD1 > 0.01) {
@@ -1624,20 +1725,9 @@ function paintS28(g: Stage, b: Clock): void {
       glow: 6,
     });
   }
-
-  // Subtle live readout of curvature > 0 under right plot
-  const curVar = bernoulliVar(bEta);
-  texWithGloss(g, '实时二阶曲率', `a''(\\eta) = ${curVar.toFixed(2)} > 0`, 1230, 804, 21, {
-    texSize: 22,
-    glossColor: P.gloss,
-    texColor: P.green,
+  g.tex(`\\textcolor{${P.green}}{a''(\\eta) = \\phi(1-\\phi) > 0}`, 1230, 804, 24, 'formula', {
+    color: P.green,
     a: bA * 0.9,
-  });
-  texWithGloss(g, '恒定二阶曲率', `a''(\\eta) = 1.00 > 0`, 306, 804, 21, {
-    texSize: 22,
-    glossColor: P.gloss,
-    texColor: P.green,
-    a: gA * 0.9,
   });
 }
 
@@ -1645,7 +1735,6 @@ function paintS28(g: Stage, b: Clock): void {
 // SCENE 29 (A3S09): l04_29_hessian_and_convexity_proof (3D CONVEX BOWL STAGE!)
 // ===========================================================================
 function paintS29(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.8});
   const intro = b.intro(0.45);
   const tVec = on(b, 'vecEta', 40);
   const tGrad = on(b, 'gradCue', 46);
@@ -1654,19 +1743,21 @@ function paintS29(g: Stage, b: Clock): void {
   const tQed = on(b, 'qedCue', 42);
 
   // LEFT 3D MATHEMATICAL STAGE (cinema3d.ts): Strictly Convex Log-Partition Surface a(eta_1, eta_2)
-  const yaw = -0.66 + 0.28 * Math.sin(b.frame / 260);
+  // Smooth bounded orbital glide decelerating into a poised hero pose by f = 2320
+  const orbitT = ease((b.frame - 30) / 2290);
+  const yaw = mix(-0.88, -0.44, orbitT);
   const cam = makeCam3D({
     yaw,
     pitch: 0.46,
     dist: 6.4,
-    cx: 560,
-    cy: 486,
-    scale: 740,
+    cx: 555,
+    cy: 482,
+    scale: 745,
     target: [0, 0, 0.78],
     lightDir: [0.46, -0.52, 0.72],
   });
 
-  // Floor (eta_1, eta_2) coordinate grid at z = 0
+  // Floor (eta_1, eta_2) coordinate grid
   drawGrid3D(g, cam, {
     xRange: [-1.8, 1.8],
     yRange: [-1.8, 1.8],
@@ -1693,7 +1784,6 @@ function paintS29(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Axis labels projected cleanly into screen space
   const pE1 = cam.project([2.05, -1.8, 0]);
   const pE2 = cam.project([-1.8, 2.05, 0]);
   const pZ = cam.project([-1.8, -1.8, 2.48]);
@@ -1701,14 +1791,14 @@ function paintS29(g: Stage, b: Clock): void {
   if (pE2.visible) g.tex(`\\eta_2`, pE2.x, pE2.y, 24, 'formula', {color: P.cyan, a: intro * 0.92});
   if (pZ.visible) g.tex(`a(\\eta)`, pZ.x, Math.max(SAFE.top + 20, pZ.y), 26, 'formula', {color: P.purple, a: intro * 0.95});
 
-  // Orbiting contact point on the 3D convex bowl for the supporting tangent plane
-  const orb = b.frame / 170;
+  // Gliding contact point on the 3D convex bowl
+  const orb = mix(-0.55, 2.25, orbitT);
   const p1 = 0.65 * Math.cos(orb);
   const p2 = 0.65 * Math.sin(orb);
   const pz = logPartSurfaceZ(p1, p2);
   const [g1, g2] = logPartGrad(p1, p2);
 
-  // Unified painter-sorted 3D pass: Convex Bowl + Supporting Golden Tangent Plane strictly underneath!
+  // Unified painter-sorted 3D pass: Convex Bowl + Supporting Golden Tangent Plane strictly underneath
   const surfaces: Surface3DSpec[] = [
     {
       fn: (u, v) => logPartSurfaceZ(u, v),
@@ -1721,7 +1811,7 @@ function paintS29(g: Stage, b: Clock): void {
         color2: P.cyan,
         wireColor: P.lightCyan,
         wireSt: 0.72,
-        a: intro * 0.68,
+        a: intro * 0.7,
         shadeStrength: 0.52,
         yMaxScreen: 860,
         main: true,
@@ -1741,7 +1831,7 @@ function paintS29(g: Stage, b: Clock): void {
         color2: P.orange,
         wireColor: P.gold,
         wireSt: 0.9,
-        a: tGrad * 0.42,
+        a: tGrad * 0.44,
         shadeStrength: 0.3,
         yMaxScreen: 860,
         main: false,
@@ -1750,7 +1840,7 @@ function paintS29(g: Stage, b: Clock): void {
   }
   drawSurfaces3D(g, cam, surfaces);
 
-  // Orthogonal upward-curving principal curvature slices in vibrant green (showing PSD curvature in all directions!)
+  // Orthogonal upward-curving principal curvature slices in vibrant green
   if (tHess > 0.01) {
     const curveU: Vec3[] = [];
     const curveV: Vec3[] = [];
@@ -1773,92 +1863,70 @@ function paintS29(g: Stage, b: Clock): void {
     }
   }
 
-  bilingualAnchor(g, 'Strictly Convex Surface a(η₁, η₂)', '高维严格凸碗曲面与支撑切平面', 565, 836, intro * 0.94, {
-    size: 22,
-    enColor: P.purple,
-    zhColor: P.gloss,
+  safeText(g, 'Convex Surface a(η)', 555, 834, 22, 'anchor', {
+    color: P.purple,
+    a: intro * 0.92,
   });
 
-  // RIGHT VECTOR CALCULUS PROOF STACK (x: 1125..1855, y: 120..825)
-  g.line([1095, 125, 1095, 815], P.axis, 1.3, intro * 0.42, false, true, true);
+  // RIGHT VECTOR CALCULUS PROOF STACK (borderless glowing hairlines + crisp g.tex)
+  g.line([1095, 120, 1095, 815], P.axis, 1.3, intro * 0.42, false, true, true);
   const rx = 1485;
 
   // Step 1: Vector Gradient = E[T(y)]
   const g1A = Math.max(intro * 0.2, tGrad);
-  g.line([1145, 152, 1145, 258], P.gold, 4.0, g1A, false, true, false, 10);
-  g.line([1145, 272, 1820, 272], P.gold, 1.4, g1A * 0.35, false, true);
+  g.line([1145, 148, 1145, 256], P.gold, 4.0, g1A, false, true, false, 10);
+  g.line([1145, 270, 1820, 270], P.gold, 1.4, g1A * 0.35, false, true);
   if (tGrad > 0.01) {
     g.tex(`\\nabla_{\\eta}\\,\\textcolor{${P.purple}}{a(\\eta)} \\;=\\; \\textcolor{${P.gold}}{\\mathbb{E}\\!\\left[T(y)\\right]}`,
       rx,
-      190,
-      38,
+      188,
+      39,
       'formula',
       {color: P.white, a: tGrad, write: tGrad, glow: 6},
     );
-    bilingualAnchor(g, 'Gradient = Mean Vector', '梯度即充分统计量期望', rx, 246, tGrad * 0.92, {
-      size: 21,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
+    safeText(g, 'Gradient = Mean', rx, 244, 21, 'anchor', {color: P.gold, a: tGrad * 0.92});
   }
 
   // Step 2: Hessian = Cov(T(y)) >= 0
   const hA = Math.max(intro * 0.16, tHess);
-  g.line([1145, 324, 1145, 434], P.green, 4.0, hA, false, true, false, 10);
+  g.line([1145, 322, 1145, 434], P.green, 4.0, hA, false, true, false, 10);
   g.line([1145, 448, 1820, 448], P.green, 1.4, hA * 0.35, false, true);
   if (tHess > 0.01) {
     g.tex(`\\nabla_{\\eta}^{2}\\,\\textcolor{${P.purple}}{a(\\eta)} \\;=\\; \\textcolor{${P.green}}{\\operatorname{Cov}\\!\\left(T(y)\\right)} \\;\\textcolor{${P.cyan}}{\\succeq\\; 0}`,
       rx,
       364,
-      37,
+      38,
       'formula',
       {color: P.white, a: tHess, write: tHess, glow: 8},
     );
-    bilingualAnchor(g, 'Hessian = Covariance (PSD)', 'Hessian 即半正定协方差矩阵', rx, 422, tHess * 0.92, {
-      size: 21,
-      enColor: P.green,
-      zhColor: P.gloss,
-    });
+    safeText(g, 'Hessian = Cov (PSD)', rx, 422, 21, 'anchor', {color: P.green, a: tHess * 0.92});
   }
 
   // Step 3: Quadratic Form Proof of PSD
   if (tPsd > 0.01) {
-    g.line([1145, 498, 1145, 608], P.cyan, 4.0, tPsd, false, true, false, 10);
+    g.line([1145, 498, 1145, 606], P.cyan, 4.0, tPsd, false, true, false, 10);
     g.tex(`\\forall v \\in \\mathbb{R}^d,\\quad v^T \\nabla_{\\eta}^2 a(\\eta)\\, v = \\operatorname{Var}\\!\\left(v^T T(y)\\right) \\ge 0`,
       rx,
-      542,
+      540,
       27,
       'formula',
       {color: P.white, a: tPsd, write: tPsd},
     );
-    safeText(g, '任意方向方差非负 · Positive Semidefinite Everywhere', rx, 594, 21, 'gloss', {
-      color: P.lightCyan,
-      a: tPsd * 0.92,
-    });
+    safeText(g, 'Positive Semidefinite', rx, 592, 21, 'gloss', {color: P.lightCyan, a: tPsd * 0.92});
   }
 
-  // Step 4: Q.E.D. Convexity Guarantee
+  // Step 4: Q.E.D. Convexity Proof (crisp luminous rails, zero card clutter)
   if (tQed > 0.01) {
-    g.gradRect([1145, 668, 690, 118], P.purple, P.green, {
-      dir: 'x',
-      line: P.green,
-      st: 1.8,
-      a: tQed * 0.2,
-      glow: 10,
-      main: true,
-    });
+    g.line([1145, 668, 1825, 668], P.green, 2.0, tQed * 0.72, false, true, false, 8);
     g.tex(`\\textcolor{${P.purple}}{a(\\eta)}\\ \\text{convex} \\;\\Longrightarrow\\; \\textcolor{${P.green}}{-\\ell(\\eta)}\\ \\text{convex}`,
       rx,
-      714,
-      34,
+      718,
+      35,
       'formula',
       {color: P.white, a: tQed, write: tQed, glow: 8},
     );
-    bilingualAnchor(g, 'Convexity Proven from First Principles', '底层锁死全局凸性', rx, 764, tQed * 0.95, {
-      size: 21,
-      enColor: P.green,
-      zhColor: P.gloss,
-    });
+    g.line([1145, 764, 1825, 764], P.green, 2.0, tQed * 0.72, false, true, false, 8);
+    safeText(g, 'Convexity Proof', rx, 796, 22, 'anchor', {color: P.green, a: tQed * 0.96, weight: 700});
   }
 }
 
@@ -1875,7 +1943,6 @@ const S30_DIST_AX = createAxes2D({
 });
 
 function paintS30(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
   const tYOnly = on(b, 'yOnly', 36);
   const tXMiss = on(b, 'xMissing', 38);
@@ -1884,15 +1951,15 @@ function paintS30(g: Stage, b: Clock): void {
   const tSuper = on(b, 'superpower', 44);
   const tGlm = on(b, 'glmReveal', 46);
 
-  // TOP BRIDGE EQUATION: Strictly mutually exclusive phaseSwap from y-only to GLM conditional density!
+  // TOP BRIDGE EQUATION: Strictly phase-exclusive swap from y-only to GLM conditional density
   const [topOldA, topNewA] = phaseSwap(tConn);
   if (topOldA > 0.01) {
     g.tex(`p(y;\\textcolor{${P.gold}}{\\eta}) = \\textcolor{${P.green}}{b(y)}\\exp\\!\\left(\\textcolor{${P.gold}}{\\eta^T}T(y) - \\textcolor{${P.purple}}{a(\\eta)}\\right)`,
       1485,
       138,
-      32,
+      33,
       'formula',
-      {color: P.white, a: intro * topOldA * 0.92},
+      {color: P.white, a: intro * topOldA * 0.94},
     );
   }
   if (topNewA > 0.01) {
@@ -1905,45 +1972,45 @@ function paintS30(g: Stage, b: Clock): void {
     );
   }
 
-  // LEFT STAGE (x: 110..620): Missing covariate socket -> smoothly morphs via crossfade into live x & theta vectors!
+  // LEFT STAGE: Missing covariate socket -> smooth crossfade into live x & theta vectors
   const [missA, vecA] = crossfade(tLin);
 
-  // Dim cyan dotted socket before x enters
   if (missA > 0.01) {
-    const pulse = 0.55 + 0.35 * Math.sin(b.frame / 18);
-    g.rect([155, 345, 360, 225], P.cyan, 2.4, intro * missA * (0.45 + 0.45 * tXMiss * pulse), true, true, 8);
+    const highlightA = mix(0.48, 0.92, tXMiss);
+    g.rect([155, 345, 360, 225], P.cyan, 2.4, intro * missA * highlightA, true, true, 8);
     g.tex(`\\textcolor{${P.cyan}}{x} =\\ ?`, 335, 440, 48, 'formula', {
       color: P.cyan,
       a: intro * missA * Math.max(0.45, tXMiss),
       glow: 10,
     });
-    bilingualAnchor(g, 'Missing Input x', '尚未登台的输入特征', 335, 520, intro * missA * Math.max(0.45, tXMiss), {
-      size: 21,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    safeText(g, 'Covariates x', 335, 520, 22, 'anchor', {
+      color: P.cyan,
+      a: intro * missA * Math.max(0.45, tXMiss),
     });
   }
 
-  // Live Feature Vector x (cyan, upper-left) & Parameter Vector theta (gold, lower-left) — ZERO wire crossings!
+  // Purposeful bounded shift driving eta = theta^T x once coupled, settling cleanly before stableFrames!
+  const etaDrive = on(b, 'superpower', 320);
+
   if (vecA > 0.01) {
     const vL = 215;
     const vR = 445;
 
-    // Upper vector: x (y = 228..424)
+    // Upper vector: x (cyan)
     drawBracket(g, vL, 228, 424, 'left', {color: P.cyan, st: 2.8, a: vecA, glow: 8});
     drawBracket(g, vR, 228, 424, 'right', {color: P.cyan, st: 2.8, a: vecA, glow: 8});
     g.tex(`\\textcolor{${P.cyan}}{x} =`, vL - 44, 326, 34, 'formula', {color: P.cyan, a: vecA, glow: 8});
 
-    // Lower vector: theta (y = 468..664)
+    // Lower vector: theta (gold)
     drawBracket(g, vL, 468, 664, 'left', {color: P.gold, st: 2.8, a: vecA, glow: 8});
     drawBracket(g, vR, 468, 664, 'right', {color: P.gold, st: 2.8, a: vecA, glow: 8});
     g.tex(`\\textcolor{${P.gold}}{\\theta} =`, vL - 44, 566, 34, 'formula', {color: P.gold, a: vecA, glow: 8});
 
+    const targetDelta = [0.10, 0.04, 0.16, -0.06];
     GLM_VEC_ROWS.forEach((row, idx) => {
       const ryX = 258 + idx * 45;
       const ryT = 498 + idx * 45;
-      const liveShift = tSuper * 0.14 * Math.sin(b.frame / 55 + idx * 1.3);
-      const xW = clamp(row.xBar + liveShift) * 116;
+      const xW = clamp(row.xBar + targetDelta[idx] * etaDrive) * 116;
       const thW = row.thBar * 116;
       g.tex(`x_${row.idx}`, vL + 42, ryX, 24, 'formula', {color: P.cyan, a: vecA});
       g.gradRect([vL + 84, ryX - 9, xW, 18], P.blue, P.cyan, {
@@ -1966,7 +2033,7 @@ function paintS30(g: Stage, b: Clock): void {
     });
   }
 
-  // CENTER LINEAR COUPLER (x = 735, y = 446): symmetrical clean conduits from x & theta -> theta^T x!
+  // CENTER LINEAR COUPLER (x = 735, y = 446)
   const cx = 735;
   const cy = 446;
   if (vecA > 0.01) {
@@ -1987,7 +2054,6 @@ function paintS30(g: Stage, b: Clock): void {
       glow: 10,
     });
 
-    // Radiant circular inner-product coupler node
     drawRing(g, cx, cy, 62, P.gold, {st: 3.2, a: vecA, glow: 14, main: true});
     drawRing(g, cx, cy, 74, P.cyan, {st: 1.5, a: vecA * 0.55, glow: 8});
     g.tex(`\\textcolor{${P.gold}}{\\theta^T}\\textcolor{${P.cyan}}{x}`, cx, cy, 34, 'formula', {
@@ -1995,10 +2061,10 @@ function paintS30(g: Stage, b: Clock): void {
       a: vecA,
       glow: 8,
     });
-    safeText(g, '线性内积', cx, cy + 98, 21, 'anchor', {color: P.gold, a: vecA * 0.92});
+    safeText(g, 'Linear Coupler', cx, cy + 98, 21, 'anchor', {color: P.gold, a: vecA * 0.92});
   }
 
-  // Optical power beam snapping into the Exponential Family eta socket!
+  // Optical power beam snapping into the Exponential Family eta port
   if (tConn > 0.01) {
     const bx0 = cx + 76;
     const bx1 = 1110;
@@ -2019,14 +2085,16 @@ function paintS30(g: Stage, b: Clock): void {
       glow: 8,
     });
 
-    // Animated flowing energy pulse traveling smoothly along the coupler beam
-    const pulseU = (b.frame % 60) / 60;
-    const pulseX = mix(bx0 + 12, bx1 - 18, pulseU);
-    drawGlowDot(g, pulseX, cy, 6.5, P.white, {a: tConn * Math.sin(Math.PI * pulseU), glow: 14});
+    // Bounded light pulse traveling once across coupler beam on connection
+    const pulseU = on(b, 'connectEta', 90);
+    if (pulseU > 0.01 && pulseU < 0.99) {
+      const pulseX = mix(bx0 + 12, bx1 - 18, pulseU);
+      drawGlowDot(g, pulseX, cy, 6.5, P.white, {a: Math.sin(Math.PI * pulseU), glow: 14});
+    }
   }
 
   // RIGHT STAGE: Exponential Family Conditional Distribution Engine p(y | x; theta)
-  const liveEta = tSuper > 0.01 ? 0.5 + 1.55 * Math.sin((b.frame - 1176) / 115) : 0.5;
+  const liveEta = mix(0.45, 1.95, etaDrive);
   drawAxes2D(g, S30_DIST_AX, {
     a: intro,
     xTicks: [-2, 0, 2, 4],
@@ -2050,7 +2118,6 @@ function paintS30(g: Stage, b: Clock): void {
     });
   }
 
-  // Smooth crossfade from purple isolated y-only bell -> vibrant green powered GLM conditional prediction!
   const [isoA, glmA] = crossfade(tSuper);
   if (isoA > 0.01) {
     drawCurveFill(g, S30_DIST_AX, y => gaussianPdf(y, liveEta, 1.0), 0, P.purple, {
@@ -2083,32 +2150,31 @@ function paintS30(g: Stage, b: Clock): void {
     });
   }
 
-  // Live expectation probe h_theta(x) = E[T(y)|x] sliding with eta = theta^T x!
   const probeX = S30_DIST_AX.px(liveEta);
   const probeY = S30_DIST_AX.py(INV_SQRT_2PI);
   g.line([probeX, S30_DIST_AX.y0, probeX, probeY], P.gold, 2.4, Math.max(intro * 0.6, tYOnly), false, false, true, 8);
   drawGlowDot(g, probeX, probeY, 7.5, P.gold, {a: intro, glow: 14});
   if (tSuper > 0.01) {
-    g.tex(`h_{\\theta}(x) = \\mathbb{E}[T(y)\\mid x]`, S30_DIST_AX.px(0.5), 322, 27, 'formula', {
+    g.tex(`h_{\\theta}(x) = \\mathbb{E}[T(y)\\mid x]`, S30_DIST_AX.px(0.65), 322, 27, 'formula', {
       color: P.green,
       a: tSuper,
       glow: 8,
     });
   }
 
-  // BOTTOM 3-PILLAR GLM DESIGN PREVIEW (borderless glowing top hairlines, strictly y <= 848!)
+  // Lower 3-pillar GLM architecture equations (sparse English tags, strictly y <= 848)
   const pY = 738;
   const pA = Math.max(tConn * 0.35, tGlm);
   if (pA > 0.01) {
-    const pillars: readonly {cx: number; col: string; latex: string; zh: string}[] = [
-      {cx: 350, col: P.purple, latex: `y \\mid x;\\theta \\sim \\text{ExpFamily}(\\eta)`, zh: '1. 指数族条件分布'},
-      {cx: 960, col: P.gold, latex: `\\eta = \\theta^T x`, zh: '2. 线性自然参数'},
-      {cx: 1570, col: P.green, latex: `h_{\\theta}(x) = \\mathbb{E}[T(y)\\mid x]`, zh: '3. 广义线性模型 · GLM'},
+    const pillars: readonly {cx: number; col: string; latex: string; label: string}[] = [
+      {cx: 350, col: P.purple, latex: `y \\mid x;\\theta \\sim \\text{ExpFamily}(\\eta)`, label: 'Exp Family'},
+      {cx: 960, col: P.gold, latex: `\\eta = \\theta^T x`, label: 'Linear Parameter'},
+      {cx: 1570, col: P.green, latex: `h_{\\theta}(x) = \\mathbb{E}[T(y)\\mid x]`, label: 'GLMs'},
     ];
     for (const pl of pillars) {
       g.line([pl.cx - 210, pY, pl.cx + 210, pY], pl.col, 2.6, pA * 0.85, false, true, false, 8);
       g.tex(pl.latex, pl.cx, pY + 40, 27, 'formula', {color: P.white, a: pA});
-      safeText(g, pl.zh, pl.cx, pY + 86, 22, 'anchor', {color: pl.col, a: pA, weight: 700});
+      safeText(g, pl.label, pl.cx, pY + 86, 22, 'anchor', {color: pl.col, a: pA, weight: 700});
     }
   }
 }
