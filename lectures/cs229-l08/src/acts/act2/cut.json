@@ -17,22 +17,71 @@
       "id": "full_gradient_descent_rule",
       "kind": "body",
       "title": "full gradient descent rule",
-      "apparatus": "lanes",
+      "apparatus": "contour_gd",
       "frames": 2888,
       "stableFrames": [
         1348,
-        2455
+        2800
       ],
       "cues": {
+        "lossAvg": 858,
         "focus": 1308,
+        "assign": 1512,
+        "rule": 1650,
+        "alphaCue": 1950,
+        "linearity": 2172,
+        "allN": 2532,
+        "avgAll": 2712,
         "speechEnd": 2888
       },
       "beats": [
+        {
+          "cue": "lossAvg",
+          "word": "J",
+          "wordFrame": 858,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "descent",
           "wordFrame": 1308,
           "kind": "highlight"
+        },
+        {
+          "cue": "assign",
+          "word": "assignment",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rule",
+          "word": "theta",
+          "wordFrame": 1650,
+          "kind": "reveal"
+        },
+        {
+          "cue": "alphaCue",
+          "word": "alpha",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linearity",
+          "word": "linearity",
+          "wordFrame": 2172,
+          "kind": "reveal"
+        },
+        {
+          "cue": "allN",
+          "word": "every",
+          "wordFrame": 2532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "avgAll",
+          "word": "averaging",
+          "wordFrame": 2712,
+          "kind": "morph"
         }
       ],
       "captions": []
@@ -41,21 +90,56 @@
       "id": "sgd_single_example_update",
       "kind": "body",
       "title": "sgd single example update",
-      "apparatus": "lanes",
+      "apparatus": "sgd_sampler",
       "frames": 2735,
       "stableFrames": [
         1270,
-        2325
+        2600
       ],
       "cues": {
+        "alg1": 462,
+        "sampleJ": 1050,
         "focus": 1230,
+        "gradJ": 1362,
+        "updateTheta": 1650,
+        "noisy": 2208,
         "speechEnd": 2735
       },
       "beats": [
         {
+          "cue": "alg1",
+          "word": "Algorithm",
+          "wordFrame": 462,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sampleJ",
+          "word": "sample",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "from",
           "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradJ",
+          "word": "gradient",
+          "wordFrame": 1362,
+          "kind": "reveal"
+        },
+        {
+          "cue": "updateTheta",
+          "word": "update",
+          "wordFrame": 1650,
+          "kind": "morph"
+        },
+        {
+          "cue": "noisy",
+          "word": "noisy",
+          "wordFrame": 2208,
           "kind": "highlight"
         }
       ],
@@ -65,22 +149,64 @@
       "id": "unbiased_gradient_expectation",
       "kind": "body",
       "title": "unbiased gradient expectation",
-      "apparatus": "lanes",
+      "apparatus": "expectation_fan",
       "frames": 2734,
       "stableFrames": [
         1270,
-        2324
+        2620
       ],
       "cues": {
+        "uniformJ": 540,
+        "expEq": 654,
         "focus": 1230,
+        "fullArrow": 1506,
+        "blueFan": 1782,
+        "avgBack": 2232,
+        "tracks": 2472,
         "speechEnd": 2734
       },
       "beats": [
+        {
+          "cue": "uniformJ",
+          "word": "uniformly",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expEq",
+          "word": "expected",
+          "wordFrame": 654,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "the",
           "wordFrame": 1230,
           "kind": "highlight"
+        },
+        {
+          "cue": "fullArrow",
+          "word": "single",
+          "wordFrame": 1506,
+          "kind": "reveal"
+        },
+        {
+          "cue": "blueFan",
+          "word": "blue",
+          "wordFrame": 1782,
+          "kind": "reveal"
+        },
+        {
+          "cue": "avgBack",
+          "word": "averages",
+          "wordFrame": 2232,
+          "kind": "morph"
+        },
+        {
+          "cue": "tracks",
+          "word": "jagged",
+          "wordFrame": 2472,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -89,22 +215,64 @@
       "id": "trillion_tokens_scale_cost",
       "kind": "body",
       "title": "trillion tokens scale cost",
-      "apparatus": "lanes",
+      "apparatus": "log_scale_sheaf",
       "frames": 2725,
       "stableFrames": [
         1288,
-        2316
+        2620
       ],
       "cues": {
+        "scaleCue": 486,
+        "y2015": 558,
+        "y2026": 846,
         "focus": 1248,
+        "impossible": 1542,
+        "correlated": 2076,
+        "washOut": 2502,
         "speechEnd": 2725
       },
       "beats": [
+        {
+          "cue": "scaleCue",
+          "word": "scale",
+          "wordFrame": 486,
+          "kind": "reveal"
+        },
+        {
+          "cue": "y2015",
+          "word": "2015",
+          "wordFrame": 558,
+          "kind": "reveal"
+        },
+        {
+          "cue": "y2026",
+          "word": "2026",
+          "wordFrame": 846,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "gradient",
           "wordFrame": 1248,
           "kind": "highlight"
+        },
+        {
+          "cue": "impossible",
+          "word": "impossible",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correlated",
+          "word": "correlated",
+          "wordFrame": 2076,
+          "kind": "reveal"
+        },
+        {
+          "cue": "washOut",
+          "word": "downhill",
+          "wordFrame": 2502,
+          "kind": "morph"
         }
       ],
       "captions": []
@@ -113,21 +281,56 @@
       "id": "why_sgd_high_dim_question",
       "kind": "question",
       "title": "why sgd high dim question",
-      "apparatus": "lanes",
+      "apparatus": "nonconvex_trap",
       "frames": 2541,
       "stableFrames": [
         1180,
-        2160
+        2420
       ],
       "cues": {
+        "drawCurve": 300,
+        "slideTrap": 822,
         "focus": 1140,
+        "noiseArc": 1530,
+        "rejectCue": 1902,
+        "pauseCue": 2004,
         "speechEnd": 2541
       },
       "beats": [
         {
+          "cue": "drawCurve",
+          "word": "Draw",
+          "wordFrame": 300,
+          "kind": "reveal"
+        },
+        {
+          "cue": "slideTrap",
+          "word": "slides",
+          "wordFrame": 822,
+          "kind": "morph"
+        },
+        {
           "cue": "focus",
           "word": "in",
           "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noiseArc",
+          "word": "kicking",
+          "wordFrame": 1530,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rejectCue",
+          "word": "reject",
+          "wordFrame": 1902,
+          "kind": "morph"
+        },
+        {
+          "cue": "pauseCue",
+          "word": "Pause",
+          "wordFrame": 2004,
           "kind": "highlight"
         }
       ],
@@ -138,22 +341,57 @@
       "id": "hessian_saddle_geometry",
       "kind": "body",
       "title": "hessian saddle geometry",
-      "apparatus": "lanes",
+      "apparatus": "saddle_3d",
       "frames": 2607,
       "stableFrames": [
         1210,
-        2216
+        2480
       ],
       "cues": {
+        "twoCond": 564,
+        "hessCond": 888,
         "focus": 1170,
+        "kacRice": 1764,
+        "saddleCue": 2088,
+        "skiCue": 2292,
         "speechEnd": 2607
       },
       "beats": [
+        {
+          "cue": "twoCond",
+          "word": "simultaneously",
+          "wordFrame": 564,
+          "kind": "reveal"
+        },
+        {
+          "cue": "hessCond",
+          "word": "Hessian",
+          "wordFrame": 888,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "direction",
           "wordFrame": 1170,
           "kind": "highlight"
+        },
+        {
+          "cue": "kacRice",
+          "word": "Kac-Rice",
+          "wordFrame": 1764,
+          "kind": "reveal"
+        },
+        {
+          "cue": "saddleCue",
+          "word": "saddle",
+          "wordFrame": 2088,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skiCue",
+          "word": "skiing",
+          "wordFrame": 2292,
+          "kind": "morph"
         }
       ],
       "captions": []
@@ -162,22 +400,57 @@
       "id": "minibatch_variance_gpu_tradeoff",
       "kind": "body",
       "title": "minibatch variance gpu tradeoff",
-      "apparatus": "lanes",
+      "apparatus": "gpu_minibatch",
       "frames": 2510,
       "stableFrames": [
         1174,
-        2134
+        2400
       ],
       "cues": {
+        "extremes": 186,
+        "gpuCluster": 906,
         "focus": 1134,
+        "alg2": 1284,
+        "sampleB": 1716,
+        "parallel": 2112,
         "speechEnd": 2510
       },
       "beats": [
+        {
+          "cue": "extremes",
+          "word": "extreme",
+          "wordFrame": 186,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gpuCluster",
+          "word": "10",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "time",
           "wordFrame": 1134,
           "kind": "highlight"
+        },
+        {
+          "cue": "alg2",
+          "word": "Algorithm",
+          "wordFrame": 1284,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sampleB",
+          "word": "sample",
+          "wordFrame": 1716,
+          "kind": "reveal"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 2112,
+          "kind": "morph"
         }
       ],
       "captions": []
@@ -186,21 +459,70 @@
       "id": "general_loss_optimizer_loop",
       "kind": "body",
       "title": "general loss optimizer loop",
-      "apparatus": "lanes",
+      "apparatus": "unified_loop",
       "frames": 2511,
       "stableFrames": [
         1192,
-        2134
+        2400
       ],
       "cues": {
+        "blueprint": 150,
+        "modelLoss": 342,
+        "minibatch": 594,
+        "unsup": 1098,
         "focus": 1152,
+        "yGone": 1392,
+        "sameLoop": 1578,
+        "everySys": 2160,
         "speechEnd": 2511
       },
       "beats": [
         {
+          "cue": "blueprint",
+          "word": "blueprint",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "modelLoss",
+          "word": "model",
+          "wordFrame": 342,
+          "kind": "reveal"
+        },
+        {
+          "cue": "minibatch",
+          "word": "mini-batch",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unsup",
+          "word": "unsupervised",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "learning",
           "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yGone",
+          "word": "disappear",
+          "wordFrame": 1392,
+          "kind": "morph"
+        },
+        {
+          "cue": "sameLoop",
+          "word": "identical",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "everySys",
+          "word": "Every",
+          "wordFrame": 2160,
           "kind": "highlight"
         }
       ],
@@ -210,22 +532,57 @@
       "id": "two_fundamental_questions",
       "kind": "body",
       "title": "two fundamental questions",
-      "apparatus": "lanes",
+      "apparatus": "two_questions",
       "frames": 2543,
       "stableFrames": [
         1186,
-        2162
+        2460
       ],
       "cues": {
+        "twoQ": 474,
+        "q1": 540,
         "focus": 1146,
+        "q2": 1248,
+        "backprop": 2190,
+        "todayQ1": 2358,
         "speechEnd": 2543
       },
       "beats": [
+        {
+          "cue": "twoQ",
+          "word": "two",
+          "wordFrame": 474,
+          "kind": "reveal"
+        },
+        {
+          "cue": "q1",
+          "word": "Question",
+          "wordFrame": 540,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "without",
           "wordFrame": 1146,
           "kind": "highlight"
+        },
+        {
+          "cue": "q2",
+          "word": "Question",
+          "wordFrame": 1248,
+          "kind": "reveal"
+        },
+        {
+          "cue": "backprop",
+          "word": "backpropagation",
+          "wordFrame": 2190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "todayQ1",
+          "word": "today",
+          "wordFrame": 2358,
+          "kind": "morph"
         }
       ],
       "captions": []
@@ -234,22 +591,78 @@
       "id": "architecture_bridge_to_neurons",
       "kind": "body",
       "title": "architecture bridge to neurons",
-      "apparatus": "lanes",
+      "apparatus": "module_spectrum",
       "frames": 2544,
       "stableFrames": [
         1192,
-        2162
+        2460
       ],
       "cues": {
+        "notesRef": 654,
+        "reluCue": 1092,
         "focus": 1152,
+        "mlpCue": 1422,
+        "actCue": 1590,
+        "resCue": 1656,
+        "normCue": 1764,
+        "convCue": 1878,
+        "transCue": 2142,
         "speechEnd": 2544
       },
       "beats": [
+        {
+          "cue": "notesRef",
+          "word": "Chapter",
+          "wordFrame": 654,
+          "kind": "reveal"
+        },
+        {
+          "cue": "reluCue",
+          "word": "rectified",
+          "wordFrame": 1092,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "neuron",
           "wordFrame": 1152,
           "kind": "highlight"
+        },
+        {
+          "cue": "mlpCue",
+          "word": "multi-layer",
+          "wordFrame": 1422,
+          "kind": "reveal"
+        },
+        {
+          "cue": "actCue",
+          "word": "activation",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resCue",
+          "word": "residual",
+          "wordFrame": 1656,
+          "kind": "reveal"
+        },
+        {
+          "cue": "normCue",
+          "word": "normalization",
+          "wordFrame": 1764,
+          "kind": "reveal"
+        },
+        {
+          "cue": "convCue",
+          "word": "convolutional",
+          "wordFrame": 1878,
+          "kind": "reveal"
+        },
+        {
+          "cue": "transCue",
+          "word": "Transformers",
+          "wordFrame": 2142,
+          "kind": "reveal"
         }
       ],
       "captions": []
