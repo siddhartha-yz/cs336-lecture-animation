@@ -1,26 +1,33 @@
+// CS229-L16 Act 5 · In-Context Learning & Zero-Shot Prompting (s41..s50).
 import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {
+  s41DownstreamAdaptation,
+  s42InContextConcatenation,
+  s43MysteryTildeAddition,
+  s44OpaqueAbcTriage,
+  s45StructuredJsonDemos,
+} from './part1';
+import {
+  s46TeachingBySubtleExamples,
+  s47IclWithoutGradientsQuestion,
+  s48FrozenWeightsBiomedicalLimit,
+  s49ZeroShotAndGpt3Shift,
+  s50EmergenceDistillationSegue,
+} from './part2';
 
 type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
+
 const scenes: Record<string, Draw> = {
-  "s41_downstream_adaptation_problem":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S01","60 fps"),
-  "s42_in_context_concatenation":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S02","60 fps"),
-  "s43_mystery_tilde_addition_example":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S03","60 fps"),
-  "s44_opaque_abc_to_support_triage":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S04","60 fps"),
-  "s45_structured_json_demonstrations":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S05","60 fps"),
-  "s46_teaching_by_subtle_examples":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S06","60 fps"),
-  "s47_icl_without_gradients_question":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S07","Question ?"),
-  "s48_frozen_weights_and_biomedical_limit":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S08","60 fps"),
-  "s49_zero_shot_prompting_and_gpt3_shift":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S09","60 fps"),
-  "s50_emergence_distillation_segue":(g,b)=>placeholder(g,b,"CS229-L16 \u00b7 A5S10","60 fps"),
+  s41_downstream_adaptation_problem: s41DownstreamAdaptation,
+  s42_in_context_concatenation: s42InContextConcatenation,
+  s43_mystery_tilde_addition_example: s43MysteryTildeAddition,
+  s44_opaque_abc_to_support_triage: s44OpaqueAbcTriage,
+  s45_structured_json_demonstrations: s45StructuredJsonDemos,
+  s46_teaching_by_subtle_examples: s46TeachingBySubtleExamples,
+  s47_icl_without_gradients_question: s47IclWithoutGradientsQuestion,
+  s48_frozen_weights_and_biomedical_limit: s48FrozenWeightsBiomedicalLimit,
+  s49_zero_shot_prompting_and_gpt3_shift: s49ZeroShotAndGpt3Shift,
+  s50_emergence_distillation_segue: s50EmergenceDistillationSegue,
 };
+
 export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
