@@ -1,66 +1,152 @@
 import {mix, type Clock, type Stage} from '../../stage';
 import {PALETTE as P} from '../../theme/palette';
-import {anchors, bead, cubic, curve, ink, on, type Painter} from './drawing';
+import {cubic, curve, gloss, heroBead, ink, mono, on, type Painter} from './drawing';
 
-const prompt = ['How','to','stop','Python','?'];
-const reply = ['Stop','the','process','.'];
-const tokenXs = [321,467,613,759,905,1091,1237,1383,1529];
+const promptTokens = ['How', 'to', 'stop', 'Python', '?'];
+const replyTokens = ['Stop', 'the', 'process', '.'];
+const tokenXs = [260, 412, 564, 716, 868, 1086, 1238, 1390, 1542];
 
-function sequence(g: Stage, b: Clock, reveal: boolean) {
-  const lift = reveal ? on(b,'unmask',80) : 0;
-  const known = reveal ? 1 : on(b,'reply',80);
-  const masked = reveal ? 1-lift : on(b,'mask',66);
-  const answer = reveal ? on(b,'predict',115) : on(b,'loss',70);
-  const user = reveal ? on(b,'predict',115) : 0;
-  const y = 541;
-  g.rect([232,317,1456,437],P.axis,1.5,1,true);
-  ink(g,'User prompt',613,369,35);
-  ink(g,'Assistant reply',1310,369,35);
-  g.line([999,355,999,707],P.axis,2);
-  const gateY = mix(435,399,lift);
-  g.glass([294,gateY-24,637,48],P.purple,masked);
-  for(let i=0;i<12;i++)
-    g.line([318+51*i,gateY-11,336+51*i,gateY+11],P.purple,3,masked);
-  ink(g,'?',960,gateY,38,masked,P.gold);
-  [...prompt,...reply].forEach((word,i) => {
-    const x=tokenXs[i];
-    const color = i<prompt.length ? P.cyan : P.green;
-    g.glass([x-61,y-37,122,74],color,i<prompt.length?1:mix(.43,1,known));
-    ink(g,word,x,y,30);
-    if(i===0) return;
-    const previous=tokenXs[i-1], active=i<prompt.length ? user : answer;
-    // The source position predicts its neighbour, including the role boundary.
-    const arc=cubic([previous,y+63],[previous,y+156],[x,y+156],[x,y+63]);
-    curve(g,arc,1,P.blue,3,active);
-    const tipY=y+64;
-    g.path([[x-5,tipY+12],[x,tipY],[x+5,tipY+12]],P.blue,2.5,active,true);
-    const travel = reveal ? on(b,i<prompt.length?'both':'reply',115) : answer;
-    bead(g,arc(travel),5,P.blue,active);
+// Shared authentic token-level causal loss tape (zero g.glass cards; safe above y=740 for question countdown).
+function tokenTape(g: Stage, b: Clock, reveal: boolean) {
+  const lift = reveal ? on(b, 'unmask', 74) : 0;
+  const replyA = reveal ? 1 : on(b, 'reply', 70);
+  const masked = reveal ? 1 - lift : on(b, 'mask', 60);
+  const replyLoss = reveal ? on(b, 'predict', 100) : on(b, 'loss', 68);
+  const promptLoss = reveal ? on(b, 'predict', 100) : 0;
+
+  const tapeY = 468;
+  const splitX = 977;
+
+  // Clean role headers + vertical dashed role boundary (no boxy container).
+  mono(g, '<|user|>', 564, 304, 24, 0.92, P.cyan);
+  ink(g, 'User prompt', 564, 344, 30, 0.96, P.white, 'center', 700);
+
+  mono(g, '<|assistant|>', 1314, 304, 24, mix(0.35, 0.95, replyA), P.green);
+  ink(g, 'Assistant reply', 1314, 344, 30, mix(0.35, 0.98, replyA), P.white, 'center', 700);
+
+  g.line([splitX, 290, splitX, 668], P.axis, 1.8, 0.78, false, true, true);
+  g.line([176, tapeY, 1626, tapeY], P.axis, 1.2, 0.35, false, true);
+
+  // Dashed geometric Loss Mask veil over user tokens (NO glass box, NO gray hatch placeholder).
+  if (masked > 0.01) {
+    const gateY = mix(384, 346, lift);
+    g.rect([192, gateY, 744, 38], P.purple, 2, masked * 0.92, true, true);
+    ink(g, 'Loss mask?', 564, gateY + 19, 23, masked, P.purple, 'center', 700);
+  }
+
+  // Nine crisp gradient token tiles + causal next-token prediction Bezier arcs beneath.
+  const allTokens = [...promptTokens, ...replyTokens];
+  allTokens.forEach((word, i) => {
+    const x = tokenXs[i];
+    const isPrompt = i < promptTokens.length;
+    const fill1 = isPrompt ? P.cyan : P.green;
+    const fill2 = P.blue;
+    const tileA = isPrompt ? 1 : mix(0.38, 1, replyA);
+
+    g.gradRect([x - 62, tapeY - 36, 124, 72], fill1, fill2, {
+      dir: 'y',
+      line: fill1,
+      st: 1.8,
+      a: tileA * 0.28,
+      main: true,
+    });
+    g.rect([x - 62, tapeY - 36, 124, 72], fill1, 1.8, tileA * 0.92, true);
+    mono(g, word, x, tapeY, 26, tileA, P.white);
+
+    if (i === 0) return;
+    const prevX = tokenXs[i - 1];
+    const active = isPrompt ? promptLoss : replyLoss;
+    const arcColor = isPrompt ? P.cyan : P.green;
+    if (active > 0.01) {
+      const arc = cubic([prevX, tapeY + 46], [prevX, tapeY + 132], [x, tapeY + 132], [x, tapeY + 46]);
+      curve(g, arc, 1, arcColor, 2.8, active * 0.92, false, true);
+      // Crisp arrowhead pointing into predicted token bottom edge.
+      const tipY = tapeY + 46;
+      g.path(
+        [
+          [x - 6, tipY + 12],
+          [x, tipY],
+          [x + 6, tipY + 12],
+        ],
+        arcColor,
+        2.4,
+        active,
+        true,
+      );
+    }
   });
-  ink(g,'Next-token loss',1310,705,28,answer);
-  ink(g,'Next-token loss',613,705,28,user);
+
+  // Two restrained moving focal hero beads (at most 1 per half, glow=6).
+  if (replyLoss > 0.02) {
+    const rTravel = reveal ? on(b, 'reply', 110) : on(b, 'loss', 88);
+    const idx = Math.min(3, Math.floor(rTravel * 3.999));
+    const localT = rTravel * 4 - idx;
+    const fromX = tokenXs[4 + idx];
+    const toX = tokenXs[5 + idx];
+    const rArc = cubic([fromX, tapeY + 46], [fromX, tapeY + 132], [toX, tapeY + 132], [toX, tapeY + 46]);
+    heroBead(g, rArc(Math.min(1, localT)), 6.5, P.gold, replyLoss, 6);
+  }
+  if (reveal && promptLoss > 0.02) {
+    const pTravel = on(b, 'both', 110);
+    const idx = Math.min(3, Math.floor(pTravel * 3.999));
+    const localT = pTravel * 4 - idx;
+    const fromX = tokenXs[idx];
+    const toX = tokenXs[idx + 1];
+    const pArc = cubic([fromX, tapeY + 46], [fromX, tapeY + 132], [toX, tapeY + 132], [toX, tapeY + 46]);
+    heroBead(g, pArc(Math.min(1, localT)), 6.5, P.gold, promptLoss, 6);
+  }
 }
 
-export const maskQuestion: Painter = (g,b) => {
-  anchors(g,b,[['pair','对话序列混进预训练衰减 · Chat Pairs in Pretrain Decay'],
-    ['reply','回答段照常计算预测损失 · Loss Runs on Assistant Reply'],
-    ['user','用户提问段会被掩码挡掉吗？ · Are User Prompts Masked Out?']]);
-  sequence(g,b,false);
-  const ask=on(b,'both',48);
-  // The complete alternative is wider than the subtitle band at caption size.
-  // It has a single continuous line above the tape throughout the silent hold.
-  const fullQuestion=b.row.captions.filter(([from])=>from>=b.row.cues.reply)
-    .map(([, , text])=>text).join('');
-  g.glass([160,178,1600,111],P.purple,ask);
-  g.text(fullQuestion,960,213,21,'question',{a:ask});
-  ink(g,'Are user prompt tokens masked out, or predicted just like the reply?',960,256,25,ask);
+// Scene 8: mask_the_user_question — Question scene (leaves (960, 831) radius >= 75px completely clear!).
+export const maskQuestion: Painter = (g, b) => {
+  tokenTape(g, b, false);
+
+  const mask = on(b, 'mask', 48);
+  const loss = on(b, 'loss', 48);
+  const ask = on(b, 'both', 46);
+
+  // Clean open-canvas question prompt at top (NO glass dashboard box, NO flashing banner).
+  g.line([230, 114, 1690, 114], P.purple, 1.6, ask * 0.75, false, true);
+  ink(g, 'When chat pairs enter pretraining decay, are user tokens masked out,', 960, 160, 31, ask, P.white, 'center', 700);
+  ink(g, 'or included in the next-token cross-entropy loss?', 960, 206, 31, ask, P.gold, 'center', 700);
+  g.line([230, 244, 1690, 244], P.purple, 1.6, ask * 0.75, false, true);
+
+  // Per-side LaTeX loss formulas positioned safely at y=674 (leaving y=740..890 serene for countdown ring).
+  g.tex(`\\textcolor{${P.purple}}{\\mathrm{mask}=0}\\;\\;\\mathrm{or}\\;\\;\\textcolor{${P.cyan}}{-\\log p_\\theta(x_t \\mid x_{<t})}\\,?`, 564, 674, 29, 'formula', {
+    a: mask,
+    write: on(b, 'mask', 48),
+  });
+  g.tex(`\\textcolor{${P.green}}{-\\log p_\\theta(y_t \\mid x, y_{<t})}`, 1314, 674, 29, 'formula', {
+    a: loss,
+    write: on(b, 'loss', 48),
+  });
 };
 
-export const predictBoth: Painter = (g,b) => {
-  anchors(g,b,[['reveal','中期混合全程不掩码提问 · No Masking in Pretrain Mix'],
-    ['both','提问与回复两头一并预测 · Predict Both Prompt & Reply'],
-    ['recipes','是否掩码取决于配方 · Masking Is Purely a Choice']]);
-  sequence(g,b,true);
-  ink(g,'Pure next-token prediction across both sides',960,224,42,on(b,'predict'));
-  ink(g,'Some SFT recipes also predict prompt tokens.',960,816,33,on(b,'recipes'));
+// Scene 9: predict_both_sides — Reveal: Pure next-token prediction across both prompt & reply.
+export const predictBoth: Painter = (g, b) => {
+  tokenTape(g, b, true);
+
+  const pred = on(b, 'predict', 48);
+  const recipes = on(b, 'recipes', 54);
+
+  // Complete color-coded LaTeX objective spanning both prompt and reply tokens.
+  ink(g, 'Unmasked next-token prediction across the full sequence', 960, 134, 34, pred, P.white, 'center', 700);
+  g.tex(`\\mathcal{L} = -\\sum_{t \\in \\textcolor{${P.cyan}}{\\mathrm{prompt}}} \\log p_\\theta(x_t \\mid x_{<t}) - \\sum_{t \\in \\textcolor{${P.green}}{\\mathrm{reply}}} \\log p_\\theta(y_t \\mid x, y_{<t})`, 960, 208, 31, 'formula', {
+    a: pred,
+    write: on(b, 'predict', 54),
+  });
+
+  // Per-side active loss captions.
+  gloss(g, 'Loss active on user prompt', 564, 654, 24, pred, P.cyan);
+  gloss(g, 'Loss active on assistant reply', 1314, 654, 24, pred, P.green);
+
+  // Bottom open-canvas recipe design choice strip (no glass cards).
+  g.line([230, 720, 1690, 720], P.axis, 1.4, recipes * 0.7, false, true);
+  g.gradRect([240, 748, 690, 68], P.cyan, P.blue, {dir: 'x', line: P.cyan, st: 1.4, a: recipes * 0.22, main: true});
+  g.rect([240, 748, 690, 68], P.cyan, 1.4, recipes * 0.85, true);
+  ink(g, 'Mid-training & unmasked SFT: predict prompt + reply', 585, 782, 23, recipes, P.white);
+
+  g.gradRect([990, 748, 690, 68], P.purple, P.magenta, {dir: 'x', line: P.purple, st: 1.4, a: recipes * 0.22, main: true});
+  g.rect([990, 748, 690, 68], P.purple, 1.4, recipes * 0.85, true);
+  ink(g, 'Masked SFT: reply only (purely a recipe choice)', 1335, 782, 23, recipes, P.white);
 };
