@@ -20,24 +20,25 @@
       "apparatus": "framework",
       "frames": 2741,
       "stableFrames": [
-        1333,
-        2552
+        1340,
+        2660
       ],
       "cues": {
-        "twoSteps": 336,
+        "twoSteps": 126,
         "probModel": 816,
         "mleStep": 1134,
         "focus": 1236,
         "gaussianTrack": 1470,
+        "olsBox": 1848,
         "transferBeam": 1962,
-        "binaryTrack": 2652,
+        "binaryTrack": 2550,
         "speechEnd": 2741
       },
       "beats": [
         {
           "cue": "twoSteps",
-          "word": "generalizes",
-          "wordFrame": 336,
+          "word": "two-step",
+          "wordFrame": 126,
           "kind": "highlight"
         },
         {
@@ -65,6 +66,12 @@
           "kind": "highlight"
         },
         {
+          "cue": "olsBox",
+          "word": "least-squares",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
           "cue": "transferBeam",
           "word": "Now",
           "wordFrame": 1962,
@@ -72,8 +79,8 @@
         },
         {
           "cue": "binaryTrack",
-          "word": "0",
-          "wordFrame": 2652,
+          "word": "discrete",
+          "wordFrame": 2550,
           "kind": "highlight"
         }
       ],
@@ -86,8 +93,8 @@
       "apparatus": "tracks",
       "frames": 2562,
       "stableFrames": [
-        1300,
-        2355
+        1340,
+        2380
       ],
       "cues": {
         "binarySet": 252,
@@ -95,8 +102,8 @@
         "posClass": 1032,
         "sampleLabel": 1254,
         "focus": 1254,
-        "spamEx": 1422,
-        "tumorEx": 1950,
+        "spamEx": 1602,
+        "tumorEx": 2148,
         "speechEnd": 2562
       },
       "beats": [
@@ -132,14 +139,14 @@
         },
         {
           "cue": "spamEx",
-          "word": "example",
-          "wordFrame": 1422,
+          "word": "email",
+          "wordFrame": 1602,
           "kind": "highlight"
         },
         {
           "cue": "tumorEx",
-          "word": "equals",
-          "wordFrame": 1950,
+          "word": "breast",
+          "wordFrame": 2148,
           "kind": "highlight"
         }
       ],
@@ -152,29 +159,29 @@
       "apparatus": "plot2d",
       "frames": 2274,
       "stableFrames": [
-        1176,
-        2057
+        1380,
+        2100
       ],
       "cues": {
-        "scatter": 198,
-        "olsLine": 654,
+        "scatter": 78,
+        "olsLine": 678,
         "thresh05": 924,
         "focus": 1032,
-        "predRegions": 1134,
+        "predRegions": 1080,
         "splitPoint": 1872,
         "speechEnd": 2274
       },
       "beats": [
         {
           "cue": "scatter",
-          "word": "0",
-          "wordFrame": 198,
+          "word": "scatter",
+          "wordFrame": 78,
           "kind": "highlight"
         },
         {
           "cue": "olsLine",
-          "word": "You",
-          "wordFrame": 654,
+          "word": "fit",
+          "wordFrame": 678,
           "kind": "highlight"
         },
         {
@@ -191,8 +198,8 @@
         },
         {
           "cue": "predRegions",
-          "word": "up",
-          "wordFrame": 1134,
+          "word": "above",
+          "wordFrame": 1080,
           "kind": "highlight"
         },
         {
@@ -211,18 +218,18 @@
       "apparatus": "plot2d",
       "frames": 2570,
       "stableFrames": [
-        1242,
-        2350
+        1200,
+        2360
       ],
       "cues": {
         "widenAxis": 102,
-        "farPoint": 390,
-        "stillValid": 678,
-        "residualPull": 1014,
+        "farPoint": 222,
+        "stillValid": 654,
+        "residualPull": 1356,
         "focus": 1158,
-        "leverTilt": 1410,
+        "leverTilt": 1614,
         "shiftBound": 1950,
-        "falseNeg": 2196,
+        "falseNeg": 2118,
         "speechEnd": 2570
       },
       "beats": [
@@ -234,20 +241,14 @@
         },
         {
           "cue": "farPoint",
-          "word": "watch",
-          "wordFrame": 390,
+          "word": "right",
+          "wordFrame": 222,
           "kind": "highlight"
         },
         {
           "cue": "stillValid",
-          "word": "or",
-          "wordFrame": 678,
-          "kind": "highlight"
-        },
-        {
-          "cue": "residualPull",
-          "word": "0",
-          "wordFrame": 1014,
+          "word": "outlier",
+          "wordFrame": 654,
           "kind": "highlight"
         },
         {
@@ -257,9 +258,15 @@
           "kind": "highlight"
         },
         {
+          "cue": "residualPull",
+          "word": "shrink",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
           "cue": "leverTilt",
-          "word": "residuals",
-          "wordFrame": 1410,
+          "word": "lever",
+          "wordFrame": 1614,
           "kind": "highlight"
         },
         {
@@ -270,8 +277,8 @@
         },
         {
           "cue": "falseNeg",
-          "word": "tumors",
-          "wordFrame": 2196,
+          "word": "misclassifying",
+          "wordFrame": 2118,
           "kind": "highlight"
         }
       ],
@@ -284,16 +291,16 @@
       "apparatus": "plot2d",
       "frames": 2593,
       "stableFrames": [
-        1646,
-        2409
+        1760,
+        2440
       ],
       "cues": {
         "validBand": 846,
         "extendLine": 960,
         "focus": 1170,
-        "negOut": 1404,
+        "negOut": 1374,
         "posOut": 1656,
-        "lockRails": 2034,
+        "lockRails": 2238,
         "boundEq": 2304,
         "speechEnd": 2593
       },
@@ -318,8 +325,8 @@
         },
         {
           "cue": "negOut",
-          "word": "0.4",
-          "wordFrame": 1404,
+          "word": "minus",
+          "wordFrame": 1374,
           "kind": "highlight"
         },
         {
@@ -330,8 +337,8 @@
         },
         {
           "cue": "lockRails",
-          "word": "our",
-          "wordFrame": 2034,
+          "word": "constrain",
+          "wordFrame": 2238,
           "kind": "highlight"
         },
         {
@@ -350,12 +357,12 @@
       "apparatus": "funnel",
       "frames": 2847,
       "stableFrames": [
-        1441,
-        2680
+        1450,
+        2700
       ],
       "cues": {
-        "logReg": 342,
-        "squashFlow": 1062,
+        "logReg": 252,
+        "squashFlow": 1344,
         "focus": 1290,
         "gOperator": 1746,
         "hFormula": 1824,
@@ -366,20 +373,20 @@
       "beats": [
         {
           "cue": "logReg",
-          "word": "In",
-          "wordFrame": 342,
-          "kind": "highlight"
-        },
-        {
-          "cue": "squashFlow",
-          "word": "regression",
-          "wordFrame": 1062,
+          "word": "logistic",
+          "wordFrame": 252,
           "kind": "highlight"
         },
         {
           "cue": "focus",
           "word": "To",
           "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squashFlow",
+          "word": "keep",
+          "wordFrame": 1344,
           "kind": "highlight"
         },
         {
@@ -416,14 +423,14 @@
       "apparatus": "paper",
       "frames": 2401,
       "stableFrames": [
-        1314,
-        2181
+        1360,
+        2180
       ],
       "cues": {
         "drawPaper": 60,
-        "compareOls": 336,
-        "limPos": 672,
-        "focus": 1134,
+        "compareOls": 318,
+        "limPos": 654,
+        "focus": 1050,
         "midPoint": 1518,
         "robustOutlier": 1806,
         "speechEnd": 2401
@@ -437,20 +444,20 @@
         },
         {
           "cue": "compareOls",
-          "word": "linear",
-          "wordFrame": 336,
+          "word": "broken",
+          "wordFrame": 318,
           "kind": "highlight"
         },
         {
           "cue": "limPos",
-          "word": "e",
-          "wordFrame": 672,
+          "word": "infinity",
+          "wordFrame": 654,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "z",
-          "wordFrame": 1134,
+          "word": "infinity",
+          "wordFrame": 1050,
           "kind": "highlight"
         },
         {
@@ -475,16 +482,16 @@
       "apparatus": "cinema3d",
       "frames": 2536,
       "stableFrames": [
-        1077,
-        2311
+        1200,
+        2360
       ],
       "cues": {
         "basePlane": 108,
         "tiltPlane": 792,
         "focus": 1140,
-        "bendCliff": 1458,
-        "sliceHalf": 2076,
-        "projBound": 2076,
+        "bendCliff": 1512,
+        "sliceHalf": 1986,
+        "projBound": 2148,
         "speechEnd": 2536
       },
       "beats": [
@@ -508,20 +515,20 @@
         },
         {
           "cue": "bendCliff",
-          "word": "every",
-          "wordFrame": 1458,
+          "word": "sigmoid",
+          "wordFrame": 1512,
           "kind": "highlight"
         },
         {
           "cue": "sliceHalf",
-          "word": "0.5",
-          "wordFrame": 2076,
+          "word": "Slicing",
+          "wordFrame": 1986,
           "kind": "highlight"
         },
         {
           "cue": "projBound",
-          "word": "0.5",
-          "wordFrame": 2076,
+          "word": "straight",
+          "wordFrame": 2148,
           "kind": "highlight"
         }
       ],
@@ -534,18 +541,18 @@
       "apparatus": "derivation",
       "frames": 2574,
       "stableFrames": [
-        1235,
-        2415
+        1280,
+        2460
       ],
       "cues": {
         "setupDef": 342,
         "stepPower": 636,
-        "stepChain": 654,
+        "stepChain": 792,
         "focus": 1134,
-        "stepSplit": 1308,
-        "stepFactor": 1536,
+        "stepSplit": 1494,
+        "stepFactor": 1716,
         "stepFinal": 2130,
-        "peakSlope": 2316,
+        "peakSlope": 2340,
         "speechEnd": 2574
       },
       "beats": [
@@ -563,8 +570,8 @@
         },
         {
           "cue": "stepChain",
-          "word": "plus",
-          "wordFrame": 654,
+          "word": "chain",
+          "wordFrame": 792,
           "kind": "highlight"
         },
         {
@@ -575,14 +582,14 @@
         },
         {
           "cue": "stepSplit",
-          "word": "1",
-          "wordFrame": 1308,
+          "word": "numerator",
+          "wordFrame": 1494,
           "kind": "highlight"
         },
         {
           "cue": "stepFactor",
-          "word": "1",
-          "wordFrame": 1536,
+          "word": "fraction",
+          "wordFrame": 1716,
           "kind": "highlight"
         },
         {
@@ -593,8 +600,8 @@
         },
         {
           "cue": "peakSlope",
-          "word": "of",
-          "wordFrame": 2316,
+          "word": "peaking",
+          "wordFrame": 2340,
           "kind": "highlight"
         }
       ],
@@ -607,46 +614,46 @@
       "apparatus": "comparison",
       "frames": 2172,
       "stableFrames": [
-        846,
-        1937
+        920,
+        1980
       ],
       "cues": {
-        "otherCurves": 846,
-        "heroSigmoid": 846,
-        "focus": 990,
-        "reasonGlm": 1134,
-        "reasonConcave": 1644,
+        "heroSigmoid": 468,
+        "otherCurves": 642,
+        "focus": 972,
+        "reasonGlm": 1380,
+        "reasonConcave": 1770,
         "speechEnd": 2172
       },
       "beats": [
         {
-          "cue": "otherCurves",
-          "word": "0",
-          "wordFrame": 846,
+          "cue": "heroSigmoid",
+          "word": "picked",
+          "wordFrame": 468,
           "kind": "highlight"
         },
         {
-          "cue": "heroSigmoid",
-          "word": "0",
-          "wordFrame": 846,
+          "cue": "otherCurves",
+          "word": "countless",
+          "wordFrame": 642,
           "kind": "highlight"
         },
         {
           "cue": "focus",
-          "word": "function",
-          "wordFrame": 990,
+          "word": "logistic",
+          "wordFrame": 972,
           "kind": "highlight"
         },
         {
           "cue": "reasonGlm",
-          "word": "two",
-          "wordFrame": 1134,
+          "word": "generalized",
+          "wordFrame": 1380,
           "kind": "highlight"
         },
         {
           "cue": "reasonConcave",
-          "word": "sigmoid",
-          "wordFrame": 1644,
+          "word": "Second",
+          "wordFrame": 1770,
           "kind": "highlight"
         }
       ],
