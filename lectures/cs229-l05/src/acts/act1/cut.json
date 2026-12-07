@@ -1,0 +1,601 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l05-40m-act1",
+  "scenes": [
+    {
+      "id": "l05_01_generative_opening",
+      "kind": "body",
+      "title": "l05 01 generative opening",
+      "apparatus": "split-stage",
+      "frames": 2671,
+      "stableFrames": [
+        1724,
+        2540
+      ],
+      "cues": {
+        "discrim": 342,
+        "bucket": 1008,
+        "focus": 1206,
+        "gen": 1494,
+        "gda": 1926,
+        "nb": 2214,
+        "balance": 2355,
+        "speechEnd": 2671
+      },
+      "beats": [
+        {
+          "cue": "discrim",
+          "word": "linear",
+          "wordFrame": 342,
+          "kind": "enter"
+        },
+        {
+          "cue": "bucket",
+          "word": "big",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Today",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gen",
+          "word": "We",
+          "wordFrame": 1494,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gda",
+          "word": "faster",
+          "wordFrame": 1926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nb",
+          "word": "caveats",
+          "wordFrame": 2214,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_02_discriminative_boundary_search",
+      "kind": "body",
+      "title": "l05 02 discriminative boundary search",
+      "apparatus": "scatter-2d",
+      "frames": 2527,
+      "stableFrames": [
+        1317,
+        2379
+      ],
+      "cues": {
+        "malignant": 480,
+        "benign": 570,
+        "focus": 1152,
+        "initLine": 1476,
+        "gdStart": 1896,
+        "converged": 2178,
+        "speechEnd": 2527
+      },
+      "beats": [
+        {
+          "cue": "malignant",
+          "word": "a",
+          "wordFrame": 480,
+          "kind": "enter"
+        },
+        {
+          "cue": "benign",
+          "word": "one",
+          "wordFrame": 570,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "objective",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "initLine",
+          "word": "separates",
+          "wordFrame": 1476,
+          "kind": "enter"
+        },
+        {
+          "cue": "gdStart",
+          "word": "tilted",
+          "wordFrame": 1896,
+          "kind": "transform"
+        },
+        {
+          "cue": "converged",
+          "word": "pushes",
+          "wordFrame": 2178,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_03_generative_two_analogies",
+      "kind": "body",
+      "title": "l05 03 generative two analogies",
+      "apparatus": "dual-generative",
+      "frames": 2439,
+      "stableFrames": [
+        1388,
+        2348
+      ],
+      "cues": {
+        "dissolveLine": 198,
+        "elephants": 804,
+        "focus": 1104,
+        "tumorsMal": 1590,
+        "tumorsBen": 1812,
+        "testPoint": 2040,
+        "match": 2244,
+        "speechEnd": 2439
+      },
+      "beats": [
+        {
+          "cue": "dissolveLine",
+          "word": "down",
+          "wordFrame": 198,
+          "kind": "transform"
+        },
+        {
+          "cue": "elephants",
+          "word": "In",
+          "wordFrame": 804,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "dogs",
+          "wordFrame": 1104,
+          "kind": "enter"
+        },
+        {
+          "cue": "tumorsMal",
+          "word": "model",
+          "wordFrame": 1590,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tumorsBen",
+          "word": "one",
+          "wordFrame": 1812,
+          "kind": "reveal"
+        },
+        {
+          "cue": "testPoint",
+          "word": "When",
+          "wordFrame": 2040,
+          "kind": "enter"
+        },
+        {
+          "cue": "match",
+          "word": "models",
+          "wordFrame": 2244,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_04_formalizing_pxy_and_prior",
+      "kind": "body",
+      "title": "l05 04 formalizing pxy and prior",
+      "apparatus": "paradigm-split",
+      "frames": 2832,
+      "stableFrames": [
+        1945,
+        2662
+      ],
+      "cues": {
+        "discrim": 390,
+        "directMap": 1008,
+        "focus": 1308,
+        "condDist": 1716,
+        "prior": 2334,
+        "speechEnd": 2832
+      },
+      "beats": [
+        {
+          "cue": "discrim",
+          "word": "paradigms",
+          "wordFrame": 390,
+          "kind": "enter"
+        },
+        {
+          "cue": "directMap",
+          "word": "from",
+          "wordFrame": 1008,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "support",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "condDist",
+          "word": "p",
+          "wordFrame": 1716,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prior",
+          "word": "p",
+          "wordFrame": 2334,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_05_bayes_rule_framework",
+      "kind": "body",
+      "title": "l05 05 bayes rule framework",
+      "apparatus": "paper-bayes",
+      "frames": 2493,
+      "stableFrames": [
+        1283,
+        2337
+      ],
+      "cues": {
+        "paperIn": 222,
+        "bayes": 750,
+        "focus": 1164,
+        "totalProb": 1368,
+        "blocks": 2130,
+        "speechEnd": 2493
+      },
+      "beats": [
+        {
+          "cue": "paperIn",
+          "word": "prior",
+          "wordFrame": 222,
+          "kind": "enter"
+        },
+        {
+          "cue": "bayes",
+          "word": "p",
+          "wordFrame": 750,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "totalProb",
+          "word": "By",
+          "wordFrame": 1368,
+          "kind": "reveal"
+        },
+        {
+          "cue": "blocks",
+          "word": "Every",
+          "wordFrame": 2130,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_06_joint_vs_conditional_likelihood",
+      "kind": "body",
+      "title": "l05 06 joint vs conditional likelihood",
+      "apparatus": "likelihood-split",
+      "frames": 2590,
+      "stableFrames": [
+        2067,
+        2480
+      ],
+      "cues": {
+        "condLabel": 576,
+        "condFormula": 942,
+        "focus": 1188,
+        "genLabel": 1488,
+        "jointFormula": 1884,
+        "productRule": 2298,
+        "speechEnd": 2590
+      },
+      "beats": [
+        {
+          "cue": "condLabel",
+          "word": "linear",
+          "wordFrame": 576,
+          "kind": "enter"
+        },
+        {
+          "cue": "condFormula",
+          "word": "likelihood",
+          "wordFrame": 942,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "genLabel",
+          "word": "In",
+          "wordFrame": 1488,
+          "kind": "enter"
+        },
+        {
+          "cue": "jointFormula",
+          "word": "product",
+          "wordFrame": 1884,
+          "kind": "reveal"
+        },
+        {
+          "cue": "productRule",
+          "word": "each",
+          "wordFrame": 2298,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_07_argmin_argmax_notation",
+      "kind": "body",
+      "title": "l05 07 argmin argmax notation",
+      "apparatus": "parabola-2d",
+      "frames": 2434,
+      "stableFrames": [
+        1680,
+        2280
+      ],
+      "cues": {
+        "parabola": 498,
+        "sweep": 714,
+        "minVal": 960,
+        "focus": 1278,
+        "argminVal": 1560,
+        "argminFormula": 1872,
+        "argmaxNote": 2088,
+        "speechEnd": 2434
+      },
+      "beats": [
+        {
+          "cue": "parabola",
+          "word": "between",
+          "wordFrame": 498,
+          "kind": "enter"
+        },
+        {
+          "cue": "sweep",
+          "word": "z",
+          "wordFrame": 714,
+          "kind": "transform"
+        },
+        {
+          "cue": "minVal",
+          "word": "smallest",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1278,
+          "kind": "reveal"
+        },
+        {
+          "cue": "argminVal",
+          "word": "the",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "argminFormula",
+          "word": "a",
+          "wordFrame": 1872,
+          "kind": "reveal"
+        },
+        {
+          "cue": "argmaxNote",
+          "word": "argmax",
+          "wordFrame": 2088,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_08_dropping_denominator_px",
+      "kind": "body",
+      "title": "l05 08 dropping denominator px",
+      "apparatus": "ratio-bars",
+      "frames": 2265,
+      "stableFrames": [
+        1572,
+        2187
+      ],
+      "cues": {
+        "eq1": 468,
+        "eq2": 738,
+        "focus": 1020,
+        "barsIn": 1392,
+        "scaleAnim": 1464,
+        "dropPx": 1728,
+        "calibrate": 2088,
+        "speechEnd": 2265
+      },
+      "beats": [
+        {
+          "cue": "eq1",
+          "word": "argmax",
+          "wordFrame": 468,
+          "kind": "enter"
+        },
+        {
+          "cue": "eq2",
+          "word": "argmax",
+          "wordFrame": 738,
+          "kind": "transform"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barsIn",
+          "word": "patient",
+          "wordFrame": 1392,
+          "kind": "enter"
+        },
+        {
+          "cue": "scaleAnim",
+          "word": "of",
+          "wordFrame": 1464,
+          "kind": "transform"
+        },
+        {
+          "cue": "dropPx",
+          "word": "their",
+          "wordFrame": 1728,
+          "kind": "reveal"
+        },
+        {
+          "cue": "calibrate",
+          "word": "of",
+          "wordFrame": 2088,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_09_continuous_vs_discrete_roadmap",
+      "kind": "body",
+      "title": "l05 09 continuous vs discrete roadmap",
+      "apparatus": "roadmap-ribbons",
+      "frames": 2255,
+      "stableFrames": [
+        1377,
+        2228
+      ],
+      "cues": {
+        "root": 102,
+        "split": 660,
+        "focus": 1008,
+        "discrete": 1476,
+        "nb": 2166,
+        "speechEnd": 2255
+      },
+      "beats": [
+        {
+          "cue": "root",
+          "word": "is",
+          "wordFrame": 102,
+          "kind": "enter"
+        },
+        {
+          "cue": "split",
+          "word": "walk",
+          "wordFrame": 660,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "is",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discrete",
+          "word": "Gaussian",
+          "wordFrame": 1476,
+          "kind": "enter"
+        },
+        {
+          "cue": "nb",
+          "word": "Bayes",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_10_dropping_intercept_x0",
+      "kind": "body",
+      "title": "l05 10 dropping intercept x0",
+      "apparatus": "vector-to-3d",
+      "frames": 2569,
+      "stableFrames": [
+        2222,
+        2506
+      ],
+      "cues": {
+        "oldVec": 618,
+        "focus": 1152,
+        "dropX0": 1368,
+        "gaussian3d": 2046,
+        "gdaEq": 2394,
+        "speechEnd": 2569
+      },
+      "beats": [
+        {
+          "cue": "oldVec",
+          "word": "clean",
+          "wordFrame": 618,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "one",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropX0",
+          "word": "n",
+          "wordFrame": 1368,
+          "kind": "transform"
+        },
+        {
+          "cue": "gaussian3d",
+          "word": "of",
+          "wordFrame": 2046,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gdaEq",
+          "word": "x",
+          "wordFrame": 2394,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

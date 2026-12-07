@@ -1,0 +1,584 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l05-40m-act2",
+  "scenes": [
+    {
+      "id": "l05_11_multivariate_gaussian_def",
+      "kind": "body",
+      "title": "l05 11 multivariate gaussian def",
+      "apparatus": "gaussian3d_sweep",
+      "frames": 2856,
+      "stableFrames": [
+        1373,
+        2800
+      ],
+      "cues": {
+        "sweep": 864,
+        "notation": 1500,
+        "mu": 2172,
+        "sigma": 2418,
+        "psd": 2700,
+        "speechEnd": 2856
+      },
+      "beats": [
+        {
+          "cue": "sweep",
+          "word": "generalizes",
+          "wordFrame": 864,
+          "kind": "transform"
+        },
+        {
+          "cue": "notation",
+          "word": "When",
+          "wordFrame": 1500,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mu",
+          "word": "mathematical",
+          "wordFrame": 2172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigma",
+          "word": "locates",
+          "wordFrame": 2418,
+          "kind": "highlight"
+        },
+        {
+          "cue": "psd",
+          "word": "symmetric",
+          "wordFrame": 2700,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_12_mean_and_covariance_matrix",
+      "kind": "body",
+      "title": "l05 12 mean and covariance matrix",
+      "apparatus": "cov_anatomy",
+      "frames": 2440,
+      "stableFrames": [
+        1181,
+        2324
+      ],
+      "cues": {
+        "mean": 594,
+        "cov": 930,
+        "outer": 1344,
+        "expand": 1494,
+        "sigmaEq": 2214,
+        "speechEnd": 2440
+      },
+      "beats": [
+        {
+          "cue": "mean",
+          "word": "and",
+          "wordFrame": 594,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cov",
+          "word": "The",
+          "wordFrame": 930,
+          "kind": "reveal"
+        },
+        {
+          "cue": "outer",
+          "word": "of",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "times",
+          "wordFrame": 1494,
+          "kind": "transform"
+        },
+        {
+          "cue": "sigmaEq",
+          "word": "which",
+          "wordFrame": 2214,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_13_gaussian_pdf_anatomy",
+      "kind": "body",
+      "title": "l05 13 gaussian pdf anatomy",
+      "apparatus": "gaussian3d_pdf",
+      "frames": 2760,
+      "stableFrames": [
+        1300,
+        2468
+      ],
+      "cues": {
+        "pdf": 78,
+        "norm": 294,
+        "quad": 870,
+        "det": 1566,
+        "hill": 2394,
+        "speechEnd": 2760
+      },
+      "beats": [
+        {
+          "cue": "pdf",
+          "word": "and",
+          "wordFrame": 78,
+          "kind": "reveal"
+        },
+        {
+          "cue": "norm",
+          "word": "probability",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quad",
+          "word": "square",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "det",
+          "word": "transpose",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hill",
+          "word": "Far",
+          "wordFrame": 2394,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_14_scaling_covariance_volume",
+      "kind": "body",
+      "title": "l05 14 scaling covariance volume",
+      "apparatus": "gaussian3d_volume",
+      "frames": 2389,
+      "stableFrames": [
+        1012,
+        1742,
+        2307
+      ],
+      "cues": {
+        "base": 534,
+        "unit": 684,
+        "shrink": 1308,
+        "vol": 1866,
+        "expand": 2118,
+        "speechEnd": 2389
+      },
+      "beats": [
+        {
+          "cue": "base",
+          "word": "mu",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "Sigma",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "As",
+          "wordFrame": 1308,
+          "kind": "transform"
+        },
+        {
+          "cue": "vol",
+          "word": "the",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "flatter",
+          "wordFrame": 2118,
+          "kind": "transform"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_15_positive_off_diagonals",
+      "kind": "body",
+      "title": "l05 15 positive off diagonals",
+      "apparatus": "gaussian3d_pos_corr",
+      "frames": 2733,
+      "stableFrames": [
+        1116,
+        1719,
+        2489
+      ],
+      "cues": {
+        "zero": 588,
+        "circle": 936,
+        "half": 1338,
+        "diag45": 1524,
+        "eight": 1974,
+        "poscorr": 2610,
+        "speechEnd": 2733
+      },
+      "beats": [
+        {
+          "cue": "zero",
+          "word": "When",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "circle",
+          "word": "horizontally",
+          "wordFrame": 936,
+          "kind": "reveal"
+        },
+        {
+          "cue": "half",
+          "word": "to",
+          "wordFrame": 1338,
+          "kind": "transform"
+        },
+        {
+          "cue": "diag45",
+          "word": "contours",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "and",
+          "wordFrame": 1974,
+          "kind": "transform"
+        },
+        {
+          "cue": "poscorr",
+          "word": "z",
+          "wordFrame": 2610,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_16_negative_offdiag_question",
+      "kind": "question",
+      "title": "l05 16 negative offdiag question",
+      "apparatus": "question_neg_cov",
+      "frames": 2531,
+      "stableFrames": [
+        777,
+        2399
+      ],
+      "cues": {
+        "recap": 360,
+        "pause": 1014,
+        "neg": 1668,
+        "ask": 1989,
+        "tilt": 2160,
+        "speechEnd": 2531
+      },
+      "beats": [
+        {
+          "cue": "recap",
+          "word": "to",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pause",
+          "word": "diagonal",
+          "wordFrame": 1014,
+          "kind": "transform"
+        },
+        {
+          "cue": "neg",
+          "word": "both",
+          "wordFrame": 1668,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ask",
+          "word": "point",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tilt",
+          "word": "tilt",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l05_17_negative_correlation_contours",
+      "kind": "body",
+      "title": "l05 17 negative correlation contours",
+      "apparatus": "gaussian3d_neg_corr",
+      "frames": 2474,
+      "stableFrames": [
+        902,
+        2007
+      ],
+      "cues": {
+        "flip": 234,
+        "neg5": 510,
+        "diag135": 662,
+        "neg8": 1026,
+        "sample": 1548,
+        "summary": 2160,
+        "speechEnd": 2474
+      },
+      "beats": [
+        {
+          "cue": "flip",
+          "word": "diagonal",
+          "wordFrame": 234,
+          "kind": "transform"
+        },
+        {
+          "cue": "neg5",
+          "word": "we",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diag135",
+          "word": "five",
+          "wordFrame": 662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neg8",
+          "word": "one",
+          "wordFrame": 1026,
+          "kind": "transform"
+        },
+        {
+          "cue": "sample",
+          "word": "z",
+          "wordFrame": 1548,
+          "kind": "reveal"
+        },
+        {
+          "cue": "summary",
+          "word": "terms",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_18_symmetry_and_eigenvectors",
+      "kind": "body",
+      "title": "l05 18 symmetry and eigenvectors",
+      "apparatus": "gaussian_eigenvectors",
+      "frames": 2508,
+      "stableFrames": [
+        583,
+        1491,
+        2398
+      ],
+      "cues": {
+        "intro": 126,
+        "sym": 348,
+        "covEq": 468,
+        "mat": 930,
+        "ellipse": 1302,
+        "eigen": 1896,
+        "eigword": 2184,
+        "pca": 2328,
+        "speechEnd": 2508
+      },
+      "beats": [
+        {
+          "cue": "intro",
+          "word": "lecture",
+          "wordFrame": 126,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sym",
+          "word": "symmetric",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "covEq",
+          "word": "of",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mat",
+          "word": "example",
+          "wordFrame": 930,
+          "kind": "transform"
+        },
+        {
+          "cue": "ellipse",
+          "word": "at",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eigen",
+          "word": "Instead",
+          "wordFrame": 1896,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eigword",
+          "word": "principal",
+          "wordFrame": 2184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pca",
+          "word": "we",
+          "wordFrame": 2328,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_19_shifting_mean_vector",
+      "kind": "body",
+      "title": "l05 19 shifting mean vector",
+      "apparatus": "gaussian3d_shift_mu",
+      "frames": 2332,
+      "stableFrames": [
+        864,
+        1355,
+        2073
+      ],
+      "cues": {
+        "muIntro": 420,
+        "lockI": 726,
+        "shift1": 984,
+        "glide1": 1278,
+        "shift2": 1464,
+        "summary": 1920,
+        "speechEnd": 2332
+      },
+      "beats": [
+        {
+          "cue": "muIntro",
+          "word": "the",
+          "wordFrame": 420,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lockI",
+          "word": "matrix",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift1",
+          "word": "mu",
+          "wordFrame": 984,
+          "kind": "transform"
+        },
+        {
+          "cue": "glide1",
+          "word": "entire",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift2",
+          "word": "coordinate",
+          "wordFrame": 1464,
+          "kind": "transform"
+        },
+        {
+          "cue": "summary",
+          "word": "comma",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_20_gaussian_ready_for_gda",
+      "kind": "body",
+      "title": "l05 20 gaussian ready for gda",
+      "apparatus": "gaussian_dials_gda",
+      "frames": 2569,
+      "stableFrames": [
+        1453,
+        2440
+      ],
+      "cues": {
+        "recap": 246,
+        "muDial": 702,
+        "sigmaDial": 1176,
+        "converge": 1956,
+        "gda": 2256,
+        "speechEnd": 2569
+      },
+      "beats": [
+        {
+          "cue": "recap",
+          "word": "distribution",
+          "wordFrame": 246,
+          "kind": "reveal"
+        },
+        {
+          "cue": "muDial",
+          "word": "mu",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmaDial",
+          "word": "Sigma",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "converge",
+          "word": "hand",
+          "wordFrame": 1956,
+          "kind": "transform"
+        },
+        {
+          "cue": "gda",
+          "word": "inside",
+          "wordFrame": 2256,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

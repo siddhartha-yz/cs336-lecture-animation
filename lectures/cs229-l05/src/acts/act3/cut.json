@@ -1,0 +1,740 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l05-40m-act3",
+  "scenes": [
+    {
+      "id": "l05_21_gda_model_equations",
+      "kind": "body",
+      "title": "l05 21 gda model equations",
+      "apparatus": "cinema3d",
+      "frames": 2990,
+      "stableFrames": [
+        1672,
+        2898
+      ],
+      "cues": {
+        "bern": 318,
+        "pmf": 702,
+        "class0": 1302,
+        "class1": 1812,
+        "fourParams": 2364,
+        "sharedSigma": 2772,
+        "speechEnd": 2990
+      },
+      "beats": [
+        {
+          "cue": "bern",
+          "word": "equations",
+          "wordFrame": 318,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pmf",
+          "word": "so",
+          "wordFrame": 702,
+          "kind": "reveal"
+        },
+        {
+          "cue": "class0",
+          "word": "Second",
+          "wordFrame": 1302,
+          "kind": "reveal"
+        },
+        {
+          "cue": "class1",
+          "word": "covariance",
+          "wordFrame": 1812,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fourParams",
+          "word": "Sigma",
+          "wordFrame": 2364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharedSigma",
+          "word": "mu",
+          "wordFrame": 2772,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_22_joint_log_likelihood",
+      "kind": "body",
+      "title": "l05 22 joint log likelihood",
+      "apparatus": "derivation",
+      "frames": 2892,
+      "stableFrames": [
+        1648,
+        2856
+      ],
+      "cues": {
+        "params": 858,
+        "mle": 858,
+        "joint": 858,
+        "prod": 1302,
+        "expand": 1812,
+        "deriv": 2526,
+        "closed": 2796,
+        "speechEnd": 2892
+      },
+      "beats": [
+        {
+          "cue": "params",
+          "word": "phi",
+          "wordFrame": 858,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mle",
+          "word": "phi",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "phi",
+          "wordFrame": 858,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prod",
+          "word": "m",
+          "wordFrame": 1302,
+          "kind": "reveal"
+        },
+        {
+          "cue": "expand",
+          "word": "superscript",
+          "wordFrame": 1812,
+          "kind": "reveal"
+        },
+        {
+          "cue": "deriv",
+          "word": "with",
+          "wordFrame": 2526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closed",
+          "word": "closed-form",
+          "wordFrame": 2796,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_23_indicator_function_phi",
+      "kind": "body",
+      "title": "l05 23 indicator function phi",
+      "apparatus": "indicator",
+      "frames": 2576,
+      "stableFrames": [
+        1416,
+        2449
+      ],
+      "cues": {
+        "introPhi": 72,
+        "indicator": 474,
+        "trueOne": 834,
+        "falseZero": 900,
+        "formulaPhi": 1446,
+        "sumTerm": 1506,
+        "coin": 1986,
+        "ratio": 2292,
+        "speechEnd": 2576
+      },
+      "beats": [
+        {
+          "cue": "introPhi",
+          "word": "closed-form",
+          "wordFrame": 72,
+          "kind": "reveal"
+        },
+        {
+          "cue": "indicator",
+          "word": "a",
+          "wordFrame": 474,
+          "kind": "reveal"
+        },
+        {
+          "cue": "trueOne",
+          "word": "true",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "falseZero",
+          "word": "evaluates",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formulaPhi",
+          "word": "phi",
+          "wordFrame": 1446,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumTerm",
+          "word": "one",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coin",
+          "word": "In",
+          "wordFrame": 1986,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ratio",
+          "word": "fraction",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_24_mle_means_mu0_mu1",
+      "kind": "body",
+      "title": "l05 24 mle means mu0 mu1",
+      "apparatus": "centroids",
+      "frames": 2698,
+      "stableFrames": [
+        1568,
+        2617
+      ],
+      "cues": {
+        "meansIntro": 72,
+        "benignGroup": 486,
+        "avgIntuition": 900,
+        "mu0Formula": 1308,
+        "denom": 1308,
+        "numer": 1758,
+        "filterOut": 2046,
+        "mu1Reveal": 2496,
+        "speechEnd": 2698
+      },
+      "beats": [
+        {
+          "cue": "meansIntro",
+          "word": "the",
+          "wordFrame": 72,
+          "kind": "reveal"
+        },
+        {
+          "cue": "benignGroup",
+          "word": "the",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "avgIntuition",
+          "word": "average",
+          "wordFrame": 900,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mu0Formula",
+          "word": "mu",
+          "wordFrame": 1308,
+          "kind": "reveal"
+        },
+        {
+          "cue": "denom",
+          "word": "mu",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numer",
+          "word": "tumors",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filterOut",
+          "word": "drops",
+          "wordFrame": 2046,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu1Reveal",
+          "word": "indicator",
+          "wordFrame": 2496,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_25_mle_shared_covariance",
+      "kind": "body",
+      "title": "l05 25 mle shared covariance",
+      "apparatus": "pooling",
+      "frames": 2474,
+      "stableFrames": [
+        1280,
+        2377
+      ],
+      "cues": {
+        "covIntro": 78,
+        "covFormula": 330,
+        "subscriptNote": 1002,
+        "subMu0": 1452,
+        "subMu1": 1542,
+        "translate": 1770,
+        "fitEllipse": 2022,
+        "sharedBack": 2244,
+        "speechEnd": 2474
+      },
+      "beats": [
+        {
+          "cue": "covIntro",
+          "word": "is",
+          "wordFrame": 78,
+          "kind": "reveal"
+        },
+        {
+          "cue": "covFormula",
+          "word": "equals",
+          "wordFrame": 330,
+          "kind": "reveal"
+        },
+        {
+          "cue": "subscriptNote",
+          "word": "Pay",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subMu0",
+          "word": "class",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subMu1",
+          "word": "examples",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "translate",
+          "word": "Geometrically",
+          "wordFrame": 1770,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fitEllipse",
+          "word": "pools",
+          "wordFrame": 2022,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sharedBack",
+          "word": "ellipse",
+          "wordFrame": 2244,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_26_intuition_vs_rigorous_mle",
+      "kind": "body",
+      "title": "l05 26 intuition vs rigorous mle",
+      "apparatus": "convergence",
+      "frames": 2599,
+      "stableFrames": [
+        1028,
+        2285
+      ],
+      "cues": {
+        "boundary": 156,
+        "intuition": 708,
+        "notProof": 822,
+        "rigorous": 1164,
+        "zeroGrad": 1356,
+        "surprise": 1842,
+        "closedForm": 2046,
+        "noGD": 2478,
+        "speechEnd": 2599
+      },
+      "beats": [
+        {
+          "cue": "boundary",
+          "word": "motivation",
+          "wordFrame": 156,
+          "kind": "reveal"
+        },
+        {
+          "cue": "intuition",
+          "word": "class",
+          "wordFrame": 708,
+          "kind": "reveal"
+        },
+        {
+          "cue": "notProof",
+          "word": "wonderful",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rigorous",
+          "word": "a",
+          "wordFrame": 1164,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zeroGrad",
+          "word": "is",
+          "wordFrame": 1356,
+          "kind": "reveal"
+        },
+        {
+          "cue": "surprise",
+          "word": "solve",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closedForm",
+          "word": "Best",
+          "wordFrame": 2046,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noGD",
+          "word": "of",
+          "wordFrame": 2478,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_27_gda_mle_formulas_card",
+      "kind": "body",
+      "title": "l05 27 gda mle formulas card",
+      "apparatus": "paper",
+      "frames": 2490,
+      "stableFrames": [
+        1382,
+        2333
+      ],
+      "cues": {
+        "paperIn": 240,
+        "trainPhase": 588,
+        "phiLine": 810,
+        "mu0Line": 924,
+        "mu1Line": 1032,
+        "sigmaLine": 1170,
+        "testPhase": 1434,
+        "bayesPred": 1950,
+        "speechEnd": 2490
+      },
+      "beats": [
+        {
+          "cue": "paperIn",
+          "word": "one",
+          "wordFrame": 240,
+          "kind": "reveal"
+        },
+        {
+          "cue": "trainPhase",
+          "word": "formulas",
+          "wordFrame": 588,
+          "kind": "reveal"
+        },
+        {
+          "cue": "phiLine",
+          "word": "centroid",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu0Line",
+          "word": "centroid",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu1Line",
+          "word": "pooled",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmaLine",
+          "word": "the",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "testPhase",
+          "word": "vector",
+          "wordFrame": 1434,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bayesPred",
+          "word": "of",
+          "wordFrame": 1950,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_28_gda_vs_logreg_visual_race",
+      "kind": "body",
+      "title": "l05 28 gda vs logreg visual race",
+      "apparatus": "race",
+      "frames": 2373,
+      "stableFrames": [
+        1078,
+        2269
+      ],
+      "cues": {
+        "sameData": 168,
+        "lrStart": 522,
+        "step1": 732,
+        "step2": 744,
+        "step4": 786,
+        "step20": 858,
+        "gdaStart": 1182,
+        "ellipses": 1440,
+        "gdaLine": 1620,
+        "overlay": 2046,
+        "speechEnd": 2373
+      },
+      "beats": [
+        {
+          "cue": "sameData",
+          "word": "side",
+          "wordFrame": 168,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lrStart",
+          "word": "line",
+          "wordFrame": 522,
+          "kind": "reveal"
+        },
+        {
+          "cue": "step1",
+          "word": "at",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step2",
+          "word": "zero",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step4",
+          "word": "runs",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step20",
+          "word": "three",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gdaStart",
+          "word": "reach",
+          "wordFrame": 1182,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ellipses",
+          "word": "contour",
+          "wordFrame": 1440,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gdaLine",
+          "word": "uses",
+          "wordFrame": 1620,
+          "kind": "reveal"
+        },
+        {
+          "cue": "overlay",
+          "word": "a",
+          "wordFrame": 2046,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_29_why_shared_sigma_linear",
+      "kind": "body",
+      "title": "l05 29 why shared sigma linear",
+      "apparatus": "cinema3d",
+      "frames": 2728,
+      "stableFrames": [
+        1584,
+        2652
+      ],
+      "cues": {
+        "question": 276,
+        "quadForm": 930,
+        "logRatio": 1194,
+        "sameInv": 1392,
+        "quadTerms": 1686,
+        "cancel": 2130,
+        "linearRem": 2346,
+        "linearCut": 2556,
+        "speechEnd": 2728
+      },
+      "beats": [
+        {
+          "cue": "question",
+          "word": "GDA",
+          "wordFrame": 276,
+          "kind": "reveal"
+        },
+        {
+          "cue": "quadForm",
+          "word": "we",
+          "wordFrame": 930,
+          "kind": "reveal"
+        },
+        {
+          "cue": "logRatio",
+          "word": "p",
+          "wordFrame": 1194,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sameInv",
+          "word": "carry",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadTerms",
+          "word": "inverse",
+          "wordFrame": 1686,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cancel",
+          "word": "purely",
+          "wordFrame": 2130,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linearRem",
+          "word": "that",
+          "wordFrame": 2346,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linearCut",
+          "word": "while",
+          "wordFrame": 2556,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_30_separate_sigmas_quadratic",
+      "kind": "body",
+      "title": "l05 30 separate sigmas quadratic",
+      "apparatus": "cinema3d",
+      "frames": 2492,
+      "stableFrames": [
+        1431,
+        2403
+      ],
+      "cues": {
+        "notForced": 132,
+        "sepSigmas": 528,
+        "tradeoff": 924,
+        "doubleParams": 1206,
+        "noCancel": 1638,
+        "keepQuad": 1788,
+        "bendCurve": 1998,
+        "conic": 2376,
+        "speechEnd": 2492
+      },
+      "beats": [
+        {
+          "cue": "notForced",
+          "word": "matrix",
+          "wordFrame": 132,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sepSigmas",
+          "word": "Sigma",
+          "wordFrame": 528,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tradeoff",
+          "word": "algorithm",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doubleParams",
+          "word": "roughly",
+          "wordFrame": 1206,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noCancel",
+          "word": "no",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keepQuad",
+          "word": "no",
+          "wordFrame": 1788,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bendCurve",
+          "word": "survives",
+          "wordFrame": 1998,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conic",
+          "word": "general",
+          "wordFrame": 2376,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

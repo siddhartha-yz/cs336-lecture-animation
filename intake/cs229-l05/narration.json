@@ -1,0 +1,542 @@
+[
+  {
+    "id": "l05_01_generative_opening",
+    "sub": "",
+    "tts": "Welcome back to Stanford CS229, Lecture Five. Over the past few lectures, we have explored linear regression, logistic regression, the perceptron, and generalized linear models. What you may not have noticed is that every single algorithm we have seen so far belongs to one big bucket called discriminative learning algorithms. Today, we open a completely different paradigm known as generative learning algorithms. We will develop Gaussian Discriminant Analysis, or GDA, an algorithm that is often simpler and computationally faster than logistic regression and can even excel on very small datasets with certain caveats. Then we will compare generative and discriminative learning deeply, before turning to Naive Bayes to build a spam filter.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25010
+  },
+  {
+    "id": "l05_02_discriminative_boundary_search",
+    "sub": "",
+    "tts": "Let us begin with a familiar binary classification task to make this contrast unmistakable. Imagine a clinical dataset plotted on a two-dimensional plane, where one cluster represents malignant tumors and the other represents benign tumors. When a discriminative algorithm such as logistic regression faces this data, its objective is remarkably direct. It searches for a straight line, a decision boundary, that cleanly separates the positive examples from the negative examples. If you randomly initialize its parameters, the initial boundary starts off tilted clumsily across the points. Then, step by step, gradient descent pushes and rotates that line until it settles cleanly between the malignant and benign tumor clouds.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25020
+  },
+  {
+    "id": "l05_03_generative_two_analogies",
+    "sub": "",
+    "tts": "Now let us flip that entire perspective upside down. Instead of staring at both classes simultaneously to carve out a separating line, a generative algorithm examines each class one at a time, almost in isolation. In the course notes, we classify elephants, where y equals one, versus dogs, where y equals zero. Looking only at elephants, we model what elephants look like. Looking only at dogs, we build a separate model of what dogs look like. In our tumor example, we fit one ellipse around malignant tumors and another around benign tumors. When a new patient arrives, we compare their features against both models and choose whichever matches more closely.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25030
+  },
+  {
+    "id": "l05_04_formalizing_pxy_and_prior",
+    "sub": "",
+    "tts": "Let us translate this geometric intuition into clean mathematical notation so the boundary between the two paradigms is crystal clear. A discriminative learning algorithm learns p of y given x directly, as logistic regression does, or learns a direct mapping from the input space x to the labels zero and one, like the perceptron and later support vector machines. A generative learning algorithm turns the conditioning around. First, it models p of x given y, the class-conditional distribution describing what features x look like given that a tumor is malignant or benign. Second, it models p of y, the class prior, capturing the baseline odds of malignancy when a patient walks into your office before any examination.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25040
+  },
+  {
+    "id": "l05_05_bayes_rule_framework",
+    "sub": "",
+    "tts": "Once we have built models for p of x given y and the class prior p of y, Bayes' rule turns them back into a classification decision. For a new test patient with features x, the posterior probability p of y equals one given x equals p of x given y equals one times p of y equals one, divided by p of x. By the law of total probability, the denominator p of x expands into p of x given y equals one times p of y equals one, plus p of x given y equals zero times p of y equals zero. Every piece in both numerator and denominator comes straight from our two learned models.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25050
+  },
+  {
+    "id": "l05_06_joint_vs_conditional_likelihood",
+    "sub": "",
+    "tts": "This structural flip also changes the training objective we optimize when fitting parameters. Recall linear regression, logistic regression, and generalized linear models from last week. Every discriminative model chooses parameters theta to maximize the conditional likelihood, the product over all m training examples of p of y superscript i given x superscript i, parameterized by theta. In a generative learning algorithm, because we model inputs and labels together, we instead maximize the joint likelihood, the product over i from one to m of p of x superscript i comma y superscript i. By the product rule, each factor splits cleanly into p of x given y times p of y.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25060
+  },
+  {
+    "id": "l05_07_argmin_argmax_notation",
+    "sub": "",
+    "tts": "Before we write down the prediction rule for a generative classifier, let us quickly sharpen one piece of notation that appears everywhere in machine learning, the distinction between min and argmin. Consider the simple parabola z minus five quantity squared over all real numbers z. The smallest numerical value that this expression can ever attain is zero, so we write min over z of z minus five squared equals zero. By contrast, argmin asks for the specific input z that achieves that minimum, which is five. Likewise, when making a hard class prediction rather than outputting a probability, we want argmax over y of p of y given x, which returns the winning label zero or one.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25070
+  },
+  {
+    "id": "l05_08_dropping_denominator_px",
+    "sub": "",
+    "tts": "With argmax in hand, test-time prediction becomes simpler and faster. To predict the most likely class label for a new input x, we evaluate argmax over y of p of y given x. Plugging in Bayes' rule gives argmax over y of p of x given y times p of y divided by p of x. Look at that denominator p of x. The variable y does not even appear inside it. For a fixed patient x, p of x is just a positive constant scaling both candidates identically without changing their order. So for pure classification we drop p of x and maximize p of x given y times p of y, normalizing only for probabilities.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25080
+  },
+  {
+    "id": "l05_09_continuous_vs_discrete_roadmap",
+    "sub": "",
+    "tts": "This Bayesian generative framework is completely general, and how we instantiate p of x given y depends naturally on the type of input features x in our problem. Today, we will walk all the way through two flagship examples that cover both major feature types. First, when x is a vector of continuous real-valued measurements, such as tumor size or cell adhesion, we model each class with a continuous density to build Gaussian Discriminant Analysis. Second, when the features are discrete symbols, such as words in an email, a Twitter sentiment post, or a product listing, we enter natural language processing with the Naive Bayes classifier.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25090
+  },
+  {
+    "id": "l05_10_dropping_intercept_x0",
+    "sub": "",
+    "tts": "Let us now dive into our first generative learning algorithm, Gaussian Discriminant Analysis, or GDA, designed for continuous-valued input features. First, note one clean notational convention change. Throughout linear regression and logistic regression, we padded every feature vector with an extra constant coordinate x zero equals one to absorb the intercept term, placing x in R n plus one. In generative learning algorithms we do not need that artificial coordinate, so we drop the x zero equals one convention and let x live directly in R n. The central assumption of GDA is that conditioned on the class label y, whether malignant or benign, the continuous feature vector x follows a multivariate Gaussian distribution.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25100
+  },
+  {
+    "id": "l05_11_multivariate_gaussian_def",
+    "sub": "",
+    "tts": "Almost everyone in this room is already comfortable with the one-dimensional Gaussian distribution and its familiar bell-shaped curve over a single scalar variable. The multivariate Gaussian distribution, also called the multivariate normal distribution, generalizes that one-dimensional bell to multiple random variables simultaneously, defining a smooth density over vector-valued random variables. When an n-dimensional random vector z follows a multivariate normal distribution, we write z distributed as N of mu comma Sigma. It is completely parameterized by two mathematical objects: a mean vector mu lying in R n that locates the peak center, and an n by n covariance matrix Sigma that is symmetric and positive semi-definite.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25110
+  },
+  {
+    "id": "l05_12_mean_and_covariance_matrix",
+    "sub": "",
+    "tts": "These two parameters match the first and second statistical moments of the random vector z. Unsurprisingly, the expected value E of z equals the mean vector mu, and following common shorthand we sometimes omit the square brackets and write E z. The covariance matrix of a vector random variable z generalizes scalar variance and is defined as the expected value of the outer product z minus E of z times z minus E of z transpose. Expanding that product and applying linearity of expectation produces the equivalent identity E of z z transpose minus E of z times E of z transpose, which for N of mu comma Sigma equals Sigma.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25120
+  },
+  {
+    "id": "l05_13_gaussian_pdf_anatomy",
+    "sub": "",
+    "tts": "Putting the mean vector and covariance matrix together gives the multivariate Gaussian probability density function. Outside the exponential sits the normalization constant: one divided by two pi raised to the n over two power times the square root of the determinant of Sigma, where vertical bars around Sigma denote the matrix determinant. Inside the exponential sits negative one half times the quadratic form x minus mu transpose times Sigma inverse times x minus mu. Candidly, almost nobody starts machine learning by memorizing this expression. You simply look it up whenever you need it until repeated use sears it into memory. Far more valuable right now is seeing pictures of how mu and Sigma reshape this three-dimensional bell.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25130
+  },
+  {
+    "id": "l05_14_scaling_covariance_volume",
+    "sub": "",
+    "tts": "Let us explore a two-dimensional Gaussian bump over the z one and z two axes. Start with the baseline standard normal distribution, where mean mu is zero comma zero and covariance Sigma is the two by two identity matrix I, forming a round symmetric bell centered at the origin. Now shrink the covariance to zero point six times the identity. As the spread contracts, the peak rises noticeably taller, because any probability density must integrate to a total volume of one. Conversely, scaling the covariance up to two times the identity spreads the bell into a much wider, flatter hill while its total integrated volume stays locked at one.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 25140
+  },
+  {
+    "id": "l05_15_positive_off_diagonals",
+    "sub": "",
+    "tts": "Next, return to the identity covariance matrix with ones along the diagonal and zeros off the diagonal, and begin turning up those two off-diagonal entries. When the off-diagonals are zero, z one and z two are uncorrelated, so slicing the three-dimensional bump horizontally produces perfectly concentric circular contours. Now increase both off-diagonal entries from zero to zero point five. Immediately the circular contours squeeze inward along the forty-five degree line where z one equals z two. Push the off-diagonals further to zero point eight, and both the three-dimensional hill and its top-down contours compress into a sleek, narrow ridge along that diagonal, expressing strong positive correlation between z one and z two.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25150
+  },
+  {
+    "id": "l05_16_negative_offdiag_question",
+    "sub": "",
+    "tts": "We just saw how increasing the symmetric off-diagonal entries of the covariance matrix from zero to zero point five and zero point eight takes our circular standard normal contours and squeezes the entire three-dimensional density into a tight ridge along the forty-five degree diagonal where z one equals z two. Now pause and visualize the reverse experiment in your mind. Suppose we keep both diagonal variances fixed at one, but flip both off-diagonal entries to negative values, first negative zero point five and then negative zero point eight. Which way will the elliptical contours tilt and compress, and what statistical relationship does that create between z one and z two?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 25160
+  },
+  {
+    "id": "l05_17_negative_correlation_contours",
+    "sub": "",
+    "tts": "Just as students in lecture immediately gestured across the opposite diagonal, the entire ellipse flips to the perpendicular axis. When we set the off-diagonal entries to negative zero point five, the bell and its top-down contours compress along the one hundred thirty-five degree line where z one equals negative z two. Pushing them to negative zero point eight tightens that ridge even further. Geometrically, this endows z one and z two with negative correlation: whenever z one takes a large positive value, z two is much more likely to be negative. The sign and magnitude of those off-diagonal terms completely govern both the direction and tightness of correlation between coordinates.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25170
+  },
+  {
+    "id": "l05_18_symmetry_and_eigenvectors",
+    "sub": "",
+    "tts": "Two sharp questions came up here in lecture. First, every valid covariance matrix is strictly symmetric, since the covariance of z one with z two equals the covariance of z two with z one. Second, varying the diagonal variances as well, for example top row three and zero point eight with bottom row zero point eight and one, produces general ellipses tilted at arbitrary angles. When a student asked whether single columns of Sigma point in special directions, Andrew Ng clarified that we do not read isolated columns. Instead, the eigenvectors of the covariance matrix point directly along the ellipse's principal axes, a geometric insight we will revisit in Principal Components Analysis.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25180
+  },
+  {
+    "id": "l05_19_shifting_mean_vector",
+    "sub": "",
+    "tts": "Now that we understand how the covariance matrix Sigma sculpts spread, height, tilt, and correlation, the role of the mean vector mu is effortlessly clear. Lock Sigma back to the two by two identity matrix so the circular bell shape stays completely frozen. Starting from mu at zero comma zero, shift mu to zero comma one point five, and the entire three-dimensional bump glides smoothly to that new coordinate without deforming at all. Move mu again to negative one point five comma negative one, or try the course notes' shifts like one comma zero and negative one comma negative one point five, and the bell simply translates rigidly across the plane.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 25190
+  },
+  {
+    "id": "l05_20_gaussian_ready_for_gda",
+    "sub": "",
+    "tts": "You now hold complete geometric intuition for the multivariate Gaussian distribution across every parameter knob. Its two parameters divide their responsibilities cleanly and orthogonally: the mean vector mu acts as the spatial anchor pin placing the center of the bell anywhere in R n, while the symmetric positive semi-definite covariance matrix Sigma acts as the geometric sculptor governing its spread, peak height, principal-axis orientation, and coordinate correlations. With this expressive yet analytically clean continuous probability density firmly in hand, we now have every mathematical ingredient we need to assemble multivariate Gaussian distributions inside Bayes' rule and formally write down the complete Gaussian Discriminant Analysis model.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25200
+  },
+  {
+    "id": "l05_21_gda_model_equations",
+    "sub": "",
+    "tts": "The full Gaussian Discriminant Analysis model fits cleanly into three probabilistic equations. First, the binary label y follows a Bernoulli distribution with parameter phi, so p of y equals phi to the y times one minus phi to the one minus y, meaning p of y equals one is phi. Second, given y equals zero, the continuous feature vector x follows a multivariate Gaussian with mean mu zero and covariance Sigma. Third, given y equals one, x follows a multivariate Gaussian with mean mu one and the exact same covariance Sigma. Overall, the model has four parameters: scalar phi between zero and one, mean vectors mu zero and mu one, and shared Sigma.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25210
+  },
+  {
+    "id": "l05_22_joint_log_likelihood",
+    "sub": "",
+    "tts": "Given a labeled training set of m examples x superscript i comma y superscript i, we fit these four parameters via maximum likelihood estimation, maximizing the generative joint log-likelihood ell of phi, mu zero, mu one, and Sigma. That objective equals the log of the product from i equals one to m of p of x superscript i comma y superscript i, factoring cleanly into the log of the product of p of x superscript i given y superscript i times p of y superscript i. Plugging in the multivariate Gaussian densities and Bernoulli prior, taking logarithms, differentiating with respect to every parameter, and setting derivatives to zero yields exact closed-form estimates.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25220
+  },
+  {
+    "id": "l05_23_indicator_function_phi",
+    "sub": "",
+    "tts": "Before reading off those closed-form estimates, let us introduce an immensely convenient piece of notation called the indicator function, written as a bold one followed by curly braces. Whenever the logical statement inside the braces is true, the indicator evaluates to one, and whenever the statement is false, it evaluates to zero. Using this notation, the maximum likelihood estimate for the class prior phi is one over m times the sum from i equals one to m of the indicator that y superscript i equals one. In plain words, just like estimating a coin's probability of heads by counting the fraction of heads, phi is simply the fraction of positive training examples.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25230
+  },
+  {
+    "id": "l05_24_mle_means_mu0_mu1",
+    "sub": "",
+    "tts": "Next, consider the maximum likelihood estimates for the class means mu zero and mu one. Putting calculus aside, if you want the center of all benign tumor features, the natural answer is to collect every negative training example and average their feature vectors. Indicator notation writes that exact average cleanly. In the denominator for mu zero, summing the indicator y superscript i equals zero across all m examples counts the total number of benign tumors. In the numerator, multiplying that indicator by x superscript i drops all malignant points and sums only benign feature vectors. Dividing yields the negative centroid, and flipping the indicator to y equals one gives mu one.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25240
+  },
+  {
+    "id": "l05_25_mle_shared_covariance",
+    "sub": "",
+    "tts": "The fourth parameter is the shared covariance matrix Sigma, whose maximum likelihood estimate equals one over m times the sum from i equals one to m of the outer product x superscript i minus mu subscript y superscript i times its transpose. Pay close attention to that subtle subscript on mu. Each training example x superscript i subtracts the mean of its own class, so benign examples subtract mu zero while malignant examples subtract mu one. Geometrically, this shifts both point clouds back to the origin and pools all of their centered residuals together to fit one common ellipse shape and orientation shared by both classes.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25250
+  },
+  {
+    "id": "l05_26_intuition_vs_rigorous_mle",
+    "sub": "",
+    "tts": "Here it is essential to separate intuitive motivation from formal mathematical proof. Explaining phi as a coin-flip fraction and mu zero and mu one as empirical class averages gives you a wonderful memory aid for these four closed-form formulas, yet intuitive arguments never substitute for a proof. The mathematically sound way to derive them is to write down the joint log-likelihood, apply multivariable calculus and matrix derivatives, set every gradient equal to zero, and solve rigorously, just as you do in Problem Set One. Best of all, every single GDA parameter emerges directly in exact closed form, requiring zero iterative rounds of gradient descent at all.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25260
+  },
+  {
+    "id": "l05_27_gda_mle_formulas_card",
+    "sub": "",
+    "tts": "Laying the entire Gaussian Discriminant Analysis recipe out on one archival card reveals just how clean and compact it is. During training, four closed-form formulas compute the positive prior phi, the negative centroid mu zero, the positive centroid mu one, and the pooled covariance matrix Sigma directly from the m training pairs. At test time, when a new patient arrives with feature vector x, we evaluate the two class-conditional Gaussian densities and multiply by the Bernoulli prior. Taking argmax over y of p of x given y times p of y immediately predicts the more probable class, or normalizing by p of x recovers the exact posterior probability.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25270
+  },
+  {
+    "id": "l05_28_gda_vs_logreg_visual_race",
+    "sub": "",
+    "tts": "Let us run GDA and logistic regression side by side on the exact same two-dimensional dataset. On the left, logistic regression starts from a random line for visualization, though in practice you usually initialize at zero, and runs one, two, three, four, and about twenty iterations of gradient descent on conditional likelihood to reach a clean green decision line. On the right, GDA fits two Gaussian contour ellipses of identical shape and orientation, then uses Bayes' rule to trace where p of y equals one given x equals zero point five. Remarkably, GDA also yields a straight line, yet overlaying the green logistic line reveals two slightly different boundaries.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25280
+  },
+  {
+    "id": "l05_29_why_shared_sigma_linear",
+    "sub": "",
+    "tts": "At this point in lecture, a student asked a razor-sharp question about why GDA uses two separate means mu zero and mu one while insisting on a single shared covariance matrix Sigma. The secret lives inside the Gaussian exponent. When we compute the log odds comparing p of x given y equals one against p of x given y equals zero, both densities carry the exact same quadratic term, negative one half x transpose Sigma inverse x. Because Sigma is identical for both classes, those quadratic terms cancel identically upon subtraction, leaving purely linear terms in x plus a constant. Geometrically, that cancellation guarantees a flat linear decision boundary while keeping covariance parameters compact.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25290
+  },
+  {
+    "id": "l05_30_separate_sigmas_quadratic",
+    "sub": "",
+    "tts": "Of course, sharing a single covariance matrix is a modeling choice, not a rigid law. You are completely free to give the negative class its own covariance matrix Sigma zero and the positive class a separate covariance matrix Sigma one, and Andrew Ng noted that this is a very reasonable algorithm in practice. However, two things change immediately. First, you roughly double the number of covariance parameters you must estimate from data. Second, because Sigma zero inverse and Sigma one inverse no longer match, the quadratic term in x no longer cancels in the log odds. Instead, a quadratic form survives inside the logistic function, bending the decision boundary into a curved parabola, hyperbola, or general quadratic surface.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25300
+  },
+  {
+    "id": "l05_31_plotting_posterior_setup",
+    "sub": "",
+    "tts": "Seeing both GDA and logistic regression produce straight-line decision boundaries on that two-dimensional plot was no coincidence. A deep mathematical bridge connects the two algorithms. To see it firsthand, let us walk through the classic one-dimensional blackboard exercise. Imagine a single continuous feature x, with negative examples clustered on the left, an equal count of positive examples on the right, and a fifty-fifty prior phi equals zero point five. We fit two equal-variance Gaussian bells, p of x given y equals zero on the left and p of x given y equals one on the right, fix all learned parameters, and plot p of y equals one given x as a function of x.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25310
+  },
+  {
+    "id": "l05_32_sweeping_left_mid_right",
+    "sub": "",
+    "tts": "Let us evaluate Bayes' rule point by point along the horizontal x axis. Start far to the left, deep underneath the class-zero Gaussian bell. An unlabeled point landing here almost certainly came from the negative class, because the distant tail of the positive Gaussian is practically zero, placing p of y equals one given x very close to zero. Next, move right to the exact midpoint between the two bells. Here both Gaussian heights are identical and the prior is fifty-fifty, so you genuinely cannot tell which class generated the point, giving a posterior of exactly zero point five. Finally, move far to the right, where the negative tail vanishes and the posterior climbs right up toward one.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 25320
+  },
+  {
+    "id": "l05_33_twin_bells_intersection_3d",
+    "sub": "",
+    "tts": "Lift that one-dimensional picture back into three dimensions and the geometry becomes unforgettable. Above the two-dimensional feature plane rise two congruent three-dimensional Gaussian mountains sharing the exact same covariance Sigma, coral for the negative class and cyan for the positive class. Where the two slopes intersect along the valley floor, they trace a straight seam where the posterior probability equals exactly zero point five. If we evaluate Bayes' rule across a dense grid perpendicular to that seam, green posterior heights lift smoothly off the floor from zero on the negative side, pass squarely through zero point five on the seam, and crest smoothly toward one on the positive side.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25330
+  },
+  {
+    "id": "l05_34_posterior_shape_question",
+    "sub": "",
+    "tts": "Look closely at that shimmering S-shaped trail of posterior probabilities sweeping smoothly from nearly zero on the far left, crossing zero point five right at the symmetric midpoint between the two bells, and leveling off near one on the far right. Visually, it unmistakably reminds us of the sigmoid curve we studied in logistic regression last week. Now pause for a moment and test your algebraic intuition. When you connect all of those points across a dense grid of x values, does the GDA posterior p of y equals one given x merely approximate a logistic curve by coincidence, or does it equal a famous mathematical function algebraically with zero error?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 25340
+  },
+  {
+    "id": "l05_35_exact_sigmoid_proof_sketch",
+    "sub": "",
+    "tts": "It turns out to be an exact logistic sigmoid function, with zero approximation error. Divide both numerator and denominator of Bayes' rule by p of x given y equals one times p of y equals one, putting it into the form one over one plus an exponential. Because both Gaussians share the same covariance Sigma, the quadratic terms negative one half x transpose Sigma inverse x cancel identically, leaving only a linear term in x plus a constant. Augmenting x with x zero equals one gives one over one plus exp of negative theta transpose x, where theta depends on phi, Sigma, mu zero, and mu one, though GDA picks a different theta.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25350
+  },
+  {
+    "id": "l05_36_one_way_implication_logic",
+    "sub": "",
+    "tts": "Since both models express p of y equals one given x through the exact same sigmoid form, deciding which one to prefer comes down to the direction of the logical arrow we just uncovered. Assuming that x given y is multivariate Gaussian with a shared covariance Sigma and y is Bernoulli strictly implies that p of y equals one given x is a logistic function. However, the converse is strictly false. Assuming p of y equals one given x is logistic does not in any way assume x given y is Gaussian. Because GDA's assumptions prove logistic regression's assumption but not vice versa, GDA makes stronger modeling assumptions while logistic regression makes significantly weaker assumptions.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25360
+  },
+  {
+    "id": "l05_37_poisson_and_exp_family_funnel",
+    "sub": "",
+    "tts": "To see why the reverse arrow fails, consider a striking fact from lecture and the notes. Suppose your features are not Gaussian at all, but follow discrete count distributions: x given y equals zero is Poisson with parameter lambda zero, x given y equals one is Poisson with parameter lambda one, and y is Bernoulli. Plug them into Bayes' rule and p of y equals one given x still comes out strictly logistic. More generally, as confirmed in Q and A, whenever both class conditionals share the same exponential family differing only in their natural parameter, the posterior is logistic. Logistic regression handles Gaussian, Poisson, or any such exponential family without needing to know which generated the data.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25370
+  },
+  {
+    "id": "l05_38_efficiency_vs_robustness_tradeoff",
+    "sub": "",
+    "tts": "That one-way implication captures one of the deepest tradeoffs in all of machine learning: statistical efficiency versus robustness to modeling assumptions. When the data truly is Gaussian with a shared covariance, GDA feeds accurate truth about the world directly into the algorithm. In that regime, GDA is asymptotically efficient, meaning in the limit of large datasets no algorithm can strictly beat its accuracy, and even on small training sets it needs fewer examples to learn well. On the flip side, if the data is genuinely non-Gaussian, such as Poisson counts, forcing Gaussian bells onto it causes severe misspecification. Making weaker assumptions, logistic regression stays robust and almost always wins once datasets grow large.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25380
+  },
+  {
+    "id": "l05_39_small_data_vs_big_data_craft",
+    "sub": "",
+    "tts": "Every learning algorithm draws knowledge from two wells: assumptions you encode, and patterns learned from data. With giant datasets like ImageNet's one million images, dozens or hundreds of teams get great results using weak-assumption models because data volume compensates. Yet countless real tasks lack a million examples. You might have fifty healthcare records, where instead of formal normality tests you consult doctors and use domain judgment, or just one hundred examples. There, knowing how to encode generative or discriminative assumptions separates high-skilled teams from less experienced ones. And as confirmed in Q and A, this exact same relationship generalizes cleanly to multi-class GDA versus Softmax regression.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 25390
+  },
+  {
+    "id": "l05_40_computational_speed_bridge",
+    "sub": "",
+    "tts": "Beyond the philosophical tradeoff between strong and weak assumptions, Andrew Ng shared one very concrete engineering reason he still reaches for GDA in practice at Landing AI. When a team needs to fit a huge number of models rapidly and does not have the patience to run iterative logistic regression over and over, GDA is astonishingly fast. You simply compute the class means and covariance matrix in one pass and you are finished, with no iterative optimization loop at all. Still, GDA fundamentally assumes continuous real-valued feature vectors. To classify discrete text such as emails, we now switch to our second generative algorithm, Naive Bayes.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25400
+  },
+  {
+    "id": "l05_41_text_classification_motivation",
+    "sub": "",
+    "tts": "Stepping into Naive Bayes marks our first foray into natural language processing, where input features x are no longer continuous numbers like tumor sizes, but discrete symbols drawn from text. Our motivating task is building an email spam filter to classify incoming messages as unsolicited commercial spam or legitimate non-spam email, automatically routing junk into a separate folder. Yet text classification reaches far beyond spam. You might download Twitter posts to judge whether sentiment is positive or negative, or solve eBay's classic product categorization problem: taking a seller's description of a secondhand Roomba and sorting it into electronics, televisions, clothing, or one of thousands of catalog categories.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25410
+  },
+  {
+    "id": "l05_42_vocabulary_feature_vector",
+    "sub": "",
+    "tts": "The first design step turns email text into a feature vector x. Imagine an alphabetical English dictionary starting with a, aardvark, and aardwolf, passing spam favorites like buy, and ending at zymurgy, the branch of chemistry dealing with fermentation in brewing. We form a binary vector x whose j-th coordinate x j equals one if word j appears in the email and zero otherwise. In practice, rather than using the official Oxford dictionary, we take the top ten thousand words from our training corpus, naturally capturing email-specific terms like CS229 while often excluding content-free stop words like the, of, and and that carry little signal.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25420
+  },
+  {
+    "id": "l05_43_curse_of_exponential_params",
+    "sub": "",
+    "tts": "Once every email becomes a binary vector x in zero comma one to the n, our generative framework asks us to model p of x given y alongside p of y. Immediately we hit an exponential wall. With ten thousand words in lecture, or fifty thousand words in the course notes, each binary slot takes zero or one, producing two to the ten thousand or two to the fifty thousand possible vectors. Modeling p of x given y explicitly as a full multinomial demands two to the fifty thousand minus one parameters, saving just one because probabilities sum to one. That astronomical count dwarfs the atoms in the universe, making direct estimation impossible.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 25430
+  },
+  {
+    "id": "l05_44_chain_rule_and_nb_assumption",
+    "sub": "",
+    "tts": "To break that exponential barrier, Naive Bayes introduces the conditional independence assumption, or Naive Bayes assumption. Start with the exact chain rule of probability with zero approximations: p of x one through x n given y equals p of x one given y, times p of x two given y and x one, times p of x three given y, x one, and x two, through x n. Every equality so far is exact. Next, impose the Naive Bayes assumption: given y, each word appears conditionally independently of every other word. Every extra word drops out, collapsing the joint probability into the product from j equals one to n of p of x j given y.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25440
+  },
+  {
+    "id": "l05_45_conditional_vs_marginal_indep",
+    "sub": "",
+    "tts": "Do not confuse conditional independence given y with ordinary marginal independence. In the course notes, buy is word 2087 and price is word 39831, alongside lecture spam examples like mortgage and discount. Conditioned on knowing y equals one, that the message is spam, we assume observing buy does not change your belief about price, written p of x 2087 given y equals p of x 2087 given y and x 39831. That differs sharply from unconditional independence without y. In CS228 graphical-model form, y radiates arrows out to each word with no edges between words. Mathematically untrue for real English, yet surprisingly effective in practice.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25450
+  },
+  {
+    "id": "l05_46_nb_parameters_linear_savings",
+    "sub": "",
+    "tts": "Look at the staggering parameter compression this conditional independence assumption achieves. Our entire Naive Bayes model now requires only three compact parameter groups. For each word j in the vocabulary, phi j given y equals one is the probability word j appears in a spam email, and phi j given y equals zero is the probability word j appears in a non-spam email. Finally, a single scalar phi y records the class prior probability that the next incoming message is spam. Instead of an impossible two to the fifty thousand minus one parameters, we need only two n plus one parameters, just 100,001 numbers for a 50,000-word vocabulary.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 25460
+  },
+  {
+    "id": "l05_47_nb_joint_mle_counting",
+    "sub": "",
+    "tts": "Fitting these parameters follows the exact same generative maximum likelihood recipe we used for GDA. Write down the joint likelihood over all m training emails, take logs, differentiate with respect to phi y, phi j given y equals one, and phi j given y equals zero, and set every derivative to zero. The resulting closed-form estimates are literally pure counting. The spam prior phi y is the fraction of training emails labeled spam. Using the logical-and conjunction symbol, phi j given y equals one counts spam emails containing word j divided by total spam emails, while phi j given y equals zero computes the identical fraction across non-spam emails.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25470
+  },
+  {
+    "id": "l05_48_nb_prediction_and_speed",
+    "sub": "",
+    "tts": "Once those word fractions are tallied, classifying a fresh email x is a single application of Bayes' rule. Multiply the class-conditional probabilities p of x j given y equals one across all vocabulary slots times the prior p of y equals one, divide by the sum of both class products, and pick whichever class has the higher posterior probability. In lecture, Andrew Ng was refreshingly candid: on email spam filtering, logistic regression beats Naive Bayes in accuracy almost all the time. Yet Naive Bayes remains wildly useful because estimating parameters is just counting and predicting is just multiplying numbers, with zero iterative loops. Whenever users click mark as spam, you can update those counts online almost instantaneously.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25480
+  },
+  {
+    "id": "l05_49_discretizing_continuous_features",
+    "sub": "",
+    "tts": "Extending Naive Bayes beyond binary zeros and ones is effortless. Whenever a discrete feature x j takes values in one through k j, simply model p of x j given y with a multinomial distribution instead of a Bernoulli. Even better, suppose continuous attributes like a house's living area clearly look non-Gaussian. You can discretize them into buckets and run Naive Bayes. Following the course notes, split living area into five bins: under 400, 400 to 800, 800 to 1200, 1200 to 1600, and over 1600 square feet. An 890-square-foot home maps to bin three, and on non-Gaussian data this discretized Naive Bayes classifier often beats GDA.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25490
+  },
+  {
+    "id": "l05_50_unseen_word_crash_question",
+    "sub": "",
+    "tts": "Right before closing lecture, Andrew Ng flagged the single biggest flaw inside this counting version of Naive Bayes, and the course notes illustrate it with a classic Stanford story. After completing an outstanding CS229 project, you submit your paper in May to NeurIPS, formerly NIPS, a premier machine learning conference. Soon emails containing neurips, say word 35,000 in your dictionary, arrive in your inbox. Because neurips never appeared in your training emails, maximum likelihood sets both phi 35,000 given y equals one and phi 35,000 given y equals zero strictly to zero. When your filter plugs this message into Bayes' rule, what catastrophic result occurs?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 25500
+  },
+  {
+    "id": "l05_51_zero_over_zero_collapse",
+    "sub": "",
+    "tts": "The entire posterior formula collapses into zero divided by zero. Look inside the product over all vocabulary words from j equals one to n. No matter how many clear clues the other ten thousand words provide, the unseen factor p of x 35,000 given y equals zero sits inside both products. Multiplying by zero annihilates the spam numerator completely and wipes out both terms in the denominator, turning p of y equals one given x into zero divided by zero plus zero. The classifier is completely paralyzed. Statistically, assigning strictly zero probability to an event simply because it never appeared in a finite sample is a perilous error.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25510
+  },
+  {
+    "id": "l05_52_laplace_smoothing_card",
+    "sub": "",
+    "tts": "The fix is remarkably simple and elegant, called Laplace smoothing. Start with the general problem of estimating the probabilities phi one through phi k of a k-valued multinomial variable z from m independent observations. Standard maximum likelihood divides the count of observations equal to j by m. Laplace smoothing makes two tiny adjustments: add one to the numerator and add k to the denominator, giving one plus the count divided by k plus m. Returning to binary Naive Bayes, where each word indicator has k equals two outcomes, present or absent, we simply add one on top and two on the bottom for both phi j given y equals one and phi j given y equals zero.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25520
+  },
+  {
+    "id": "l05_53_laplace_properties_and_simplex",
+    "sub": "",
+    "tts": "Adding one on top and k on the bottom preserves two vital mathematical guarantees. First, sum the smoothed estimates phi j across all k categories. The k extra ones in the numerators contribute k, while the observed indicator counts sum to m, yielding k plus m over k plus m, which equals exactly one. Thus the estimates always stay a valid normalized distribution. Second, every numerator is at least one, so every phi j is strictly positive, eliminating zero probabilities forever, and under strong conditions it is even optimal. Because training sets contain plenty of both classes, smoothing the class prior phi y makes little practical difference.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 25530
+  },
+  {
+    "id": "l05_54_neurips_rescued_walkthrough",
+    "sub": "",
+    "tts": "Now replay our May conference email containing word 35,000, neurips, with Laplace smoothing switched on. The raw historical training counts for neurips in both spam and non-spam are still zero. Yet adding one to each numerator and two to each denominator lifts both estimates off the zero floor: phi 35,000 given y equals one becomes one divided by two plus the number of spam emails, and phi 35,000 given y equals zero becomes one divided by two plus the number of non-spam emails. Both are small, sensible, strictly positive probabilities. The deadly zero wall dissolves, allowing every other informative word in the email to pass cleanly through Bayes' rule and produce a trustworthy classification.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25540
+  },
+  {
+    "id": "l05_55_bernoulli_event_model_review",
+    "sub": "",
+    "tts": "To complete our picture of generative text classification, let us name the Naive Bayes model we just built: the multivariate Bernoulli event model. Examine its generative story. First, nature flips a coin according to p of y to decide whether a spammer or non-spammer sends the message. Next, the sender walks through every dictionary word, flipping an independent coin for each word j to include or omit it, giving p of y times the product over the vocabulary of p of x j given y. Notice its blind spot: even if spam repeats the word buy five times, a binary vector flattens all repeats into a single one, losing word frequency.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25550
+  },
+  {
+    "id": "l05_56_multinomial_event_model",
+    "sub": "",
+    "tts": "For text classification, a related generative model usually works even better: the multinomial event model. Instead of a fixed vocabulary-length binary vector, represent a d-word email as a variable-length sequence of word indices x one through x d, each an integer from one to vocabulary size V. For instance, an email opening with A NeurIPS has x one equals one and x two equals 35,000. After drawing y from p of y, each position draws a word independently from the same multinomial distribution over all V words. The message probability is p of y times the product from one to d of p of x j given y, over document length d.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25560
+  },
+  {
+    "id": "l05_57_multinomial_mle_and_laplace",
+    "sub": "",
+    "tts": "Assuming word generation does not depend on position j within the email, the multinomial event model uses parameters phi k given y equals one and phi k given y equals zero for each dictionary word k, plus prior phi y. Given m training documents of lengths d i, maximizing joint likelihood with essential Laplace smoothing yields a clean counting ratio. For word k in spam emails, the numerator counts every occurrence of word k across all positions in all spam emails, plus one. The denominator sums the lengths d i of all spam emails, plus vocabulary size V. Because each slot picks among V words instead of two binary states, the smoothing constant jumps from two to V.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 25570
+  },
+  {
+    "id": "l05_58_bernoulli_vs_multinomial_text",
+    "sub": "",
+    "tts": "Comparing the two text event models side by side makes their strengths unmistakable. The multivariate Bernoulli event model iterates over a fixed vocabulary vector of length V, records only presence or absence, discards repeated word counts, and smooths with plus one over plus two. The multinomial event model walks along each document's actual word count d i, preserves how many times repeated clues like buy appear, smooths with plus one over plus V, and typically delivers noticeably higher accuracy on real text classification benchmarks. While Naive Bayes may not always be the single highest-accuracy classifier on earth, its simplicity, blazing speed, and surprisingly strong accuracy make it an unbeatable first thing to try.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25580
+  },
+  {
+    "id": "l05_59_generative_vs_discriminative_panorama",
+    "sub": "",
+    "tts": "Stepping back across everything we built today, both great probabilistic pillars of supervised learning stand side by side. On the discriminative wing sit logistic regression, Softmax, and the perceptron, modeling p of y given x directly with weaker assumptions and remarkable robustness whenever data is abundant or non-Gaussian. On the generative wing, we maximize joint likelihood to learn p of x given y and p of y, then invert via Bayes' rule: Gaussian Discriminant Analysis for continuous vectors, where shared-covariance bells carve an exact sigmoid, and Naive Bayes for discrete text, taming exponential parameters via conditional independence, Laplace smoothing, and multinomial event models, all in closed form with non-iterative speed.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 25590
+  },
+  {
+    "id": "l05_60_closing_and_svm_preview",
+    "sub": "",
+    "tts": "You now see how two deeply different probabilistic philosophies can converge onto the exact same linear decision surface, yet diverge sharply in assumption strength, sample efficiency, and computational cost. Throughout both logistic regression and Gaussian Discriminant Analysis, our geometry kept returning to a straight hyperplane cleanly separating positive examples from negative examples. Next, we step beyond probabilistic density estimation altogether and confront that separating hyperplane head on with a purely geometric challenge: among infinitely many lines that divide two classes cleanly, finding the unique boundary that maximizes the geometric safety margin to the nearest training points launches us straight into Support Vector Machines and kernel methods.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 25600
+  }
+]

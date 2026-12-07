@@ -1,0 +1,804 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l05-40m-act5",
+  "scenes": [
+    {
+      "id": "l05_41_text_classification_motivation",
+      "kind": "body",
+      "title": "l05 41 text classification motivation",
+      "apparatus": "text_streams",
+      "frames": 2658,
+      "stableFrames": [
+        1359,
+        2453
+      ],
+      "cues": {
+        "discrete": 540,
+        "spam": 894,
+        "focus": 1182,
+        "twitter": 1650,
+        "ebay": 1968,
+        "speechEnd": 2658
+      },
+      "beats": [
+        {
+          "cue": "discrete",
+          "word": "tumor",
+          "wordFrame": 540,
+          "kind": "reveal"
+        },
+        {
+          "cue": "spam",
+          "word": "spam",
+          "wordFrame": 894,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "legitimate",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twitter",
+          "word": "You",
+          "wordFrame": 1650,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ebay",
+          "word": "eBay's",
+          "wordFrame": 1968,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_42_vocabulary_feature_vector",
+      "kind": "body",
+      "title": "l05 42 vocabulary feature vector",
+      "apparatus": "vocab_vector",
+      "frames": 2499,
+      "stableFrames": [
+        1594,
+        2381
+      ],
+      "cues": {
+        "vecX": 204,
+        "dictStart": 426,
+        "buyWord": 660,
+        "zymurgy": 738,
+        "focus": 1110,
+        "setOne": 1428,
+        "top10k": 1920,
+        "cs229": 2022,
+        "stopwords": 2280,
+        "speechEnd": 2499
+      },
+      "beats": [
+        {
+          "cue": "vecX",
+          "word": "x",
+          "wordFrame": 204,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dictStart",
+          "word": "a",
+          "wordFrame": 426,
+          "kind": "reveal"
+        },
+        {
+          "cue": "buyWord",
+          "word": "buy",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zymurgy",
+          "word": "zymurgy",
+          "wordFrame": 738,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "j-th",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "setOne",
+          "word": "otherwise",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top10k",
+          "word": "capturing",
+          "wordFrame": 1920,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cs229",
+          "word": "CS229",
+          "wordFrame": 2022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stopwords",
+          "word": "the",
+          "wordFrame": 2280,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_43_curse_of_exponential_params",
+      "kind": "body",
+      "title": "l05 43 curse of exponential params",
+      "apparatus": "exp_curse",
+      "frames": 2384,
+      "stableFrames": [
+        957,
+        2307
+      ],
+      "cues": {
+        "model": 420,
+        "disaster": 420,
+        "n10k": 462,
+        "n50k": 552,
+        "comb10k": 802,
+        "comb50k": 870,
+        "focus": 1080,
+        "params50k": 1476,
+        "atoms": 2214,
+        "speechEnd": 2384
+      },
+      "beats": [
+        {
+          "cue": "model",
+          "word": "p",
+          "wordFrame": 420,
+          "kind": "reveal"
+        },
+        {
+          "cue": "disaster",
+          "word": "p",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n10k",
+          "word": "x",
+          "wordFrame": 462,
+          "kind": "reveal"
+        },
+        {
+          "cue": "n50k",
+          "word": "p",
+          "wordFrame": 552,
+          "kind": "reveal"
+        },
+        {
+          "cue": "comb10k",
+          "word": "thousand",
+          "wordFrame": 802,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comb50k",
+          "word": "lecture",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "takes",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params50k",
+          "word": "p",
+          "wordFrame": 1476,
+          "kind": "reveal"
+        },
+        {
+          "cue": "atoms",
+          "word": "making",
+          "wordFrame": 2214,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_44_chain_rule_and_nb_assumption",
+      "kind": "body",
+      "title": "l05 44 chain rule and nb assumption",
+      "apparatus": "chain_to_star",
+      "frames": 2381,
+      "stableFrames": [
+        1460,
+        2301
+      ],
+      "cues": {
+        "condTitle": 330,
+        "chainStart": 534,
+        "lhs": 636,
+        "term1": 828,
+        "term2": 948,
+        "focus": 1056,
+        "exact": 1404,
+        "givenY": 1668,
+        "slash": 2052,
+        "collapse": 2154,
+        "speechEnd": 2381
+      },
+      "beats": [
+        {
+          "cue": "condTitle",
+          "word": "Naive",
+          "wordFrame": 330,
+          "kind": "reveal"
+        },
+        {
+          "cue": "chainStart",
+          "word": "probability",
+          "wordFrame": 534,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lhs",
+          "word": "p",
+          "wordFrame": 636,
+          "kind": "reveal"
+        },
+        {
+          "cue": "term1",
+          "word": "p",
+          "wordFrame": 828,
+          "kind": "reveal"
+        },
+        {
+          "cue": "term2",
+          "word": "p",
+          "wordFrame": 948,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "far",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "givenY",
+          "word": "y",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slash",
+          "word": "the",
+          "wordFrame": 2052,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "from",
+          "wordFrame": 2154,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_45_conditional_vs_marginal_indep",
+      "kind": "body",
+      "title": "l05 45 conditional vs marginal indep",
+      "apparatus": "star_pgm",
+      "frames": 2536,
+      "stableFrames": [
+        1337,
+        2320
+      ],
+      "cues": {
+        "condIntro": 270,
+        "margIntro": 426,
+        "buyIdx": 1110,
+        "priceIdx": 1224,
+        "givenSpam": 1386,
+        "focus": 1386,
+        "starGraph": 1506,
+        "noEdge": 1860,
+        "worksWell": 2190,
+        "speechEnd": 2536
+      },
+      "beats": [
+        {
+          "cue": "condIntro",
+          "word": "In",
+          "wordFrame": 270,
+          "kind": "reveal"
+        },
+        {
+          "cue": "margIntro",
+          "word": "2087",
+          "wordFrame": 426,
+          "kind": "reveal"
+        },
+        {
+          "cue": "buyIdx",
+          "word": "buy",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "priceIdx",
+          "word": "price",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "givenSpam",
+          "word": "y",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "y",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "starGraph",
+          "word": "given",
+          "wordFrame": 1506,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noEdge",
+          "word": "In",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "worksWell",
+          "word": "edges",
+          "wordFrame": 2190,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_46_nb_parameters_linear_savings",
+      "kind": "body",
+      "title": "l05 46 nb parameters linear savings",
+      "apparatus": "param_compression",
+      "frames": 2609,
+      "stableFrames": [
+        1670,
+        2468
+      ],
+      "cues": {
+        "threeGroups": 390,
+        "phiSpam": 708,
+        "phiHam": 1086,
+        "focus": 1194,
+        "phiPrior": 1590,
+        "expDrop": 2466,
+        "lin2n1": 2466,
+        "num100k": 2466,
+        "speechEnd": 2609
+      },
+      "beats": [
+        {
+          "cue": "threeGroups",
+          "word": "requires",
+          "wordFrame": 390,
+          "kind": "reveal"
+        },
+        {
+          "cue": "phiSpam",
+          "word": "phi",
+          "wordFrame": 708,
+          "kind": "reveal"
+        },
+        {
+          "cue": "phiHam",
+          "word": "phi",
+          "wordFrame": 1086,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "is",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phiPrior",
+          "word": "phi",
+          "wordFrame": 1590,
+          "kind": "reveal"
+        },
+        {
+          "cue": "expDrop",
+          "word": "50",
+          "wordFrame": 2466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lin2n1",
+          "word": "a",
+          "wordFrame": 2466,
+          "kind": "reveal"
+        },
+        {
+          "cue": "num100k",
+          "word": "a",
+          "wordFrame": 2466,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_47_nb_joint_mle_counting",
+      "kind": "body",
+      "title": "l05 47 nb joint mle counting",
+      "apparatus": "mle_counting",
+      "frames": 2569,
+      "stableFrames": [
+        1694,
+        2472
+      ],
+      "cues": {
+        "jointLik": 360,
+        "pureCount": 846,
+        "priorEq": 936,
+        "focus": 966,
+        "denomSpam": 1230,
+        "conjAnd": 1494,
+        "buyScan": 1926,
+        "hamEq": 2232,
+        "speechEnd": 2569
+      },
+      "beats": [
+        {
+          "cue": "jointLik",
+          "word": "Write",
+          "wordFrame": 360,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pureCount",
+          "word": "j",
+          "wordFrame": 846,
+          "kind": "reveal"
+        },
+        {
+          "cue": "priorEq",
+          "word": "phi",
+          "wordFrame": 936,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "j",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denomSpam",
+          "word": "closed-form",
+          "wordFrame": 1230,
+          "kind": "reveal"
+        },
+        {
+          "cue": "conjAnd",
+          "word": "y",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buyScan",
+          "word": "equals",
+          "wordFrame": 1926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hamEq",
+          "word": "phi",
+          "wordFrame": 2232,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_48_nb_prediction_and_speed",
+      "kind": "body",
+      "title": "l05 48 nb prediction and speed",
+      "apparatus": "online_predict",
+      "frames": 2619,
+      "stableFrames": [
+        1018,
+        2540
+      ],
+      "cues": {
+        "bayesIn": 264,
+        "numer": 492,
+        "denom": 672,
+        "decide": 924,
+        "focus": 1164,
+        "lrEdge": 1326,
+        "nbSpeed": 1722,
+        "markSpam": 2226,
+        "plusOne": 2484,
+        "speechEnd": 2619
+      },
+      "beats": [
+        {
+          "cue": "bayesIn",
+          "word": "a",
+          "wordFrame": 264,
+          "kind": "reveal"
+        },
+        {
+          "cue": "numer",
+          "word": "p",
+          "wordFrame": 492,
+          "kind": "reveal"
+        },
+        {
+          "cue": "denom",
+          "word": "vocabulary",
+          "wordFrame": 672,
+          "kind": "reveal"
+        },
+        {
+          "cue": "decide",
+          "word": "sum",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "probability",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lrEdge",
+          "word": "Ng",
+          "wordFrame": 1326,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nbSpeed",
+          "word": "Yet",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "markSpam",
+          "word": "loops",
+          "wordFrame": 2226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plusOne",
+          "word": "online",
+          "wordFrame": 2484,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_49_discretizing_continuous_features",
+      "kind": "body",
+      "title": "l05 49 discretizing continuous features",
+      "apparatus": "discretize_bins",
+      "frames": 2727,
+      "stableFrames": [
+        2161,
+        2633
+      ],
+      "cues": {
+        "multival": 354,
+        "multinom": 648,
+        "livingArea": 1152,
+        "focus": 1236,
+        "sliceCuts": 1494,
+        "bin400": 1758,
+        "bin800": 1842,
+        "bin1200": 1938,
+        "bin1600": 2010,
+        "sample890": 2196,
+        "bin3Hit": 2382,
+        "beatGda": 2658,
+        "speechEnd": 2727
+      },
+      "beats": [
+        {
+          "cue": "multival",
+          "word": "x",
+          "wordFrame": 354,
+          "kind": "reveal"
+        },
+        {
+          "cue": "multinom",
+          "word": "x",
+          "wordFrame": 648,
+          "kind": "reveal"
+        },
+        {
+          "cue": "livingArea",
+          "word": "clearly",
+          "wordFrame": 1152,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "You",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sliceCuts",
+          "word": "Following",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bin400",
+          "word": "400",
+          "wordFrame": 1758,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bin800",
+          "word": "800",
+          "wordFrame": 1842,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bin1200",
+          "word": "1200",
+          "wordFrame": 1938,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bin1600",
+          "word": "1600",
+          "wordFrame": 2010,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sample890",
+          "word": "890-square-foot",
+          "wordFrame": 2196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bin3Hit",
+          "word": "on",
+          "wordFrame": 2382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beatGda",
+          "word": "GDA",
+          "wordFrame": 2658,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_50_unseen_word_crash_question",
+      "kind": "question",
+      "title": "l05 50 unseen word crash question",
+      "apparatus": "unseen_3d_pillars",
+      "frames": 2415,
+      "stableFrames": [
+        1490,
+        2351
+      ],
+      "cues": {
+        "hazard": 408,
+        "cs229Proj": 678,
+        "neuripsConf": 888,
+        "focus": 1086,
+        "word35k": 1284,
+        "neverSeen": 1572,
+        "phi1Zero": 1728,
+        "phi0Zero": 1908,
+        "bayesCrash": 2190,
+        "speechEnd": 2415
+      },
+      "beats": [
+        {
+          "cue": "hazard",
+          "word": "the",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cs229Proj",
+          "word": "CS229",
+          "wordFrame": 678,
+          "kind": "reveal"
+        },
+        {
+          "cue": "neuripsConf",
+          "word": "NeurIPS",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Soon",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "word35k",
+          "word": "35",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neverSeen",
+          "word": "in",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phi1Zero",
+          "word": "phi",
+          "wordFrame": 1728,
+          "kind": "reveal"
+        },
+        {
+          "cue": "phi0Zero",
+          "word": "phi",
+          "wordFrame": 1908,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bayesCrash",
+          "word": "message",
+          "wordFrame": 2190,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    }
+  ]
+}

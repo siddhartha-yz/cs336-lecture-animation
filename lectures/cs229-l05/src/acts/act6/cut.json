@@ -1,0 +1,713 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "cs229-l05-40m-act6",
+  "scenes": [
+    {
+      "id": "l05_51_zero_over_zero_collapse",
+      "kind": "body",
+      "title": "Zero over zero collapse",
+      "apparatus": "3d-chain",
+      "frames": 2845,
+      "stableFrames": [
+        1369,
+        2419
+      ],
+      "cues": {
+        "collapse": 216,
+        "prod": 378,
+        "clues": 654,
+        "zeroFactor": 918,
+        "posZero": 1224,
+        "focus": 1248,
+        "bayesCrash": 1476,
+        "zeroOverZero": 1824,
+        "overfit": 2268,
+        "speechEnd": 2845
+      },
+      "beats": [
+        {
+          "cue": "collapse",
+          "word": "zero",
+          "wordFrame": 216,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prod",
+          "word": "inside",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clues",
+          "word": "No",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroFactor",
+          "word": "the",
+          "wordFrame": 918,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "posZero",
+          "word": "zero",
+          "wordFrame": 1224,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "focus",
+          "word": "sits",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bayesCrash",
+          "word": "annihilates",
+          "wordFrame": 1476,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zeroOverZero",
+          "word": "p",
+          "wordFrame": 1824,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "overfit",
+          "word": "paralyzed",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_52_laplace_smoothing_card",
+      "kind": "body",
+      "title": "Laplace smoothing paper card",
+      "apparatus": "paper-card",
+      "frames": 2745,
+      "stableFrames": [
+        1435,
+        2511
+      ],
+      "cues": {
+        "titleIn": 234,
+        "general": 570,
+        "mle": 816,
+        "focus": 1212,
+        "addOne": 1350,
+        "addK": 1518,
+        "binary": 1926,
+        "k2": 2268,
+        "nbFormulas": 2424,
+        "speechEnd": 2745
+      },
+      "beats": [
+        {
+          "cue": "titleIn",
+          "word": "Start",
+          "wordFrame": 234,
+          "kind": "reveal"
+        },
+        {
+          "cue": "general",
+          "word": "of",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mle",
+          "word": "independent",
+          "wordFrame": 816,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "Laplace",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "addOne",
+          "word": "adjustments",
+          "wordFrame": 1350,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "addK",
+          "word": "k",
+          "wordFrame": 1518,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "binary",
+          "word": "Bayes",
+          "wordFrame": 1926,
+          "kind": "reveal"
+        },
+        {
+          "cue": "k2",
+          "word": "add",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nbFormulas",
+          "word": "phi",
+          "wordFrame": 2424,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_53_laplace_properties_and_simplex",
+      "kind": "body",
+      "title": "Laplace properties and simplex",
+      "apparatus": "3d-simplex",
+      "frames": 2494,
+      "stableFrames": [
+        1192,
+        2141
+      ],
+      "cues": {
+        "twoRules": 300,
+        "rule1": 348,
+        "sumNum": 642,
+        "focus": 1122,
+        "validDist": 1320,
+        "rule2": 1434,
+        "prior": 1956,
+        "speechEnd": 2494
+      },
+      "beats": [
+        {
+          "cue": "twoRules",
+          "word": "First",
+          "wordFrame": 300,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rule1",
+          "word": "sum",
+          "wordFrame": 348,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumNum",
+          "word": "k",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "m",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "validDist",
+          "word": "always",
+          "wordFrame": 1320,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "rule2",
+          "word": "distribution",
+          "wordFrame": 1434,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prior",
+          "word": "under",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_54_neurips_rescued_walkthrough",
+      "kind": "body",
+      "title": "NeurIPS rescued walkthrough",
+      "apparatus": "3d-rescue",
+      "frames": 2541,
+      "stableFrames": [
+        1260,
+        2310
+      ],
+      "cues": {
+        "returnEmail": 252,
+        "countZero": 522,
+        "floorLift": 900,
+        "focus": 1146,
+        "nonSpamProb": 1356,
+        "strictPos": 1716,
+        "wallVanish": 1962,
+        "restored": 2382,
+        "speechEnd": 2541
+      },
+      "beats": [
+        {
+          "cue": "returnEmail",
+          "word": "neurips",
+          "wordFrame": 252,
+          "kind": "reveal"
+        },
+        {
+          "cue": "countZero",
+          "word": "neurips",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floorLift",
+          "word": "in",
+          "wordFrame": 900,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "focus",
+          "word": "given",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonSpamProb",
+          "word": "spam",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strictPos",
+          "word": "non-spam",
+          "wordFrame": 1716,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "wallVanish",
+          "word": "probabilities",
+          "wordFrame": 1962,
+          "kind": "reveal"
+        },
+        {
+          "cue": "restored",
+          "word": "rule",
+          "wordFrame": 2382,
+          "kind": "emphasis"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_55_bernoulli_event_model_review",
+      "kind": "body",
+      "title": "Bernoulli event model review",
+      "apparatus": "vocab-sweep",
+      "frames": 2237,
+      "stableFrames": [
+        1127,
+        2041
+      ],
+      "cues": {
+        "name": 414,
+        "priorCoin": 696,
+        "focus": 1002,
+        "coinFlip": 1248,
+        "jointFormula": 1560,
+        "blindspot": 1794,
+        "repeatFive": 1986,
+        "speechEnd": 2237
+      },
+      "beats": [
+        {
+          "cue": "name",
+          "word": "Bernoulli",
+          "wordFrame": 414,
+          "kind": "reveal"
+        },
+        {
+          "cue": "priorCoin",
+          "word": "a",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coinFlip",
+          "word": "word",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jointFormula",
+          "word": "p",
+          "wordFrame": 1560,
+          "kind": "reveal"
+        },
+        {
+          "cue": "blindspot",
+          "word": "spam",
+          "wordFrame": 1794,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "repeatFive",
+          "word": "vector",
+          "wordFrame": 1986,
+          "kind": "emphasis"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_56_multinomial_event_model",
+      "kind": "body",
+      "title": "Multinomial event model",
+      "apparatus": "token-sequence",
+      "frames": 2722,
+      "stableFrames": [
+        1326,
+        2522
+      ],
+      "cues": {
+        "intro": 276,
+        "noBinary": 474,
+        "seqModel": 654,
+        "docLen": 975,
+        "focus": 1206,
+        "example": 1338,
+        "genProcess": 1812,
+        "jointMult": 2292,
+        "speechEnd": 2722
+      },
+      "beats": [
+        {
+          "cue": "intro",
+          "word": "multinomial",
+          "wordFrame": 276,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noBinary",
+          "word": "vocabulary-length",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seqModel",
+          "word": "a",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "docLen",
+          "word": "d",
+          "wordFrame": 975,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "For",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "A",
+          "wordFrame": 1338,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "genProcess",
+          "word": "of",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jointMult",
+          "word": "p",
+          "wordFrame": 2292,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_57_multinomial_mle_and_laplace",
+      "kind": "body",
+      "title": "Multinomial MLE and Laplace",
+      "apparatus": "corpus-mle",
+      "frames": 2696,
+      "stableFrames": [
+        1409,
+        2441
+      ],
+      "cues": {
+        "sharedDist": 126,
+        "params": 582,
+        "focus": 1200,
+        "denom": 1248,
+        "numer": 1620,
+        "keyDiff": 2100,
+        "speechEnd": 2696
+      },
+      "beats": [
+        {
+          "cue": "sharedDist",
+          "word": "on",
+          "wordFrame": 126,
+          "kind": "reveal"
+        },
+        {
+          "cue": "params",
+          "word": "phi",
+          "wordFrame": 582,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "likelihood",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denom",
+          "word": "essential",
+          "wordFrame": 1248,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "numer",
+          "word": "counts",
+          "wordFrame": 1620,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "keyDiff",
+          "word": "all",
+          "wordFrame": 2100,
+          "kind": "emphasis"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_58_bernoulli_vs_multinomial_text",
+      "kind": "body",
+      "title": "Bernoulli vs Multinomial text",
+      "apparatus": "dual-track",
+      "frames": 2616,
+      "stableFrames": [
+        1282,
+        2381
+      ],
+      "cues": {
+        "compare": 138,
+        "bern": 228,
+        "mult": 660,
+        "focus": 1164,
+        "winner": 1410,
+        "baseline": 2160,
+        "speechEnd": 2616
+      },
+      "beats": [
+        {
+          "cue": "compare",
+          "word": "by",
+          "wordFrame": 138,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bern",
+          "word": "unmistakable",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mult",
+          "word": "only",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "document's",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winner",
+          "word": "clues",
+          "wordFrame": 1410,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "baseline",
+          "word": "classifier",
+          "wordFrame": 2160,
+          "kind": "emphasis"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_59_generative_vs_discriminative_panorama",
+      "kind": "body",
+      "title": "Generative vs Discriminative panorama",
+      "apparatus": "panorama",
+      "frames": 2797,
+      "stableFrames": [
+        1395,
+        2540
+      ],
+      "cues": {
+        "panorama": 114,
+        "discrim": 492,
+        "discrimProps": 870,
+        "focus": 1236,
+        "genJoint": 1332,
+        "bayesBridge": 1632,
+        "gdaBranch": 2016,
+        "nbBranch": 2370,
+        "efficiency": 2700,
+        "speechEnd": 2797
+      },
+      "beats": [
+        {
+          "cue": "panorama",
+          "word": "we",
+          "wordFrame": 114,
+          "kind": "reveal"
+        },
+        {
+          "cue": "discrim",
+          "word": "On",
+          "wordFrame": 492,
+          "kind": "reveal"
+        },
+        {
+          "cue": "discrimProps",
+          "word": "x",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "On",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "genJoint",
+          "word": "wing",
+          "wordFrame": 1332,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bayesBridge",
+          "word": "then",
+          "wordFrame": 1632,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "gdaBranch",
+          "word": "bells",
+          "wordFrame": 2016,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nbBranch",
+          "word": "conditional",
+          "wordFrame": 2370,
+          "kind": "reveal"
+        },
+        {
+          "cue": "efficiency",
+          "word": "non-iterative",
+          "wordFrame": 2700,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_60_closing_and_svm_preview",
+      "kind": "body",
+      "title": "Closing and SVM preview",
+      "apparatus": "3d-to-svm",
+      "frames": 2614,
+      "stableFrames": [
+        1246,
+        2427
+      ],
+      "cues": {
+        "recap": 162,
+        "tension": 930,
+        "focus": 1164,
+        "margin": 1608,
+        "farewell": 1920,
+        "svm": 2262,
+        "speechEnd": 2614
+      },
+      "beats": [
+        {
+          "cue": "recap",
+          "word": "philosophies",
+          "wordFrame": 162,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tension",
+          "word": "our",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "positive",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "margin",
+          "word": "separating",
+          "wordFrame": 1608,
+          "kind": "emphasis"
+        },
+        {
+          "cue": "farewell",
+          "word": "many",
+          "wordFrame": 1920,
+          "kind": "reveal"
+        },
+        {
+          "cue": "svm",
+          "word": "margin",
+          "wordFrame": 2262,
+          "kind": "emphasis"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}

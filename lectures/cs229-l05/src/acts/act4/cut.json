@@ -1,0 +1,852 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "cs229-l05-40m-act4",
+  "scenes": [
+    {
+      "id": "l05_31_plotting_posterior_setup",
+      "kind": "body",
+      "title": "l05 31 plotting posterior setup",
+      "apparatus": "1d-twin-gaussians",
+      "frames": 2690,
+      "stableFrames": [
+        2060,
+        2549
+      ],
+      "cues": {
+        "linear": 366,
+        "bridge": 822,
+        "focus": 1218,
+        "neg": 1476,
+        "pos": 1596,
+        "phi": 1650,
+        "bells": 1938,
+        "posterior": 2286,
+        "speechEnd": 2690
+      },
+      "beats": [
+        {
+          "cue": "linear",
+          "word": "plot",
+          "wordFrame": 366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bridge",
+          "word": "walk",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "with",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neg",
+          "word": "examples",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pos",
+          "word": "fifty-fifty",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phi",
+          "word": "phi",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bells",
+          "word": "bells",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "posterior",
+          "word": "fix",
+          "wordFrame": 2286,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_32_sweeping_left_mid_right",
+      "kind": "body",
+      "title": "l05 32 sweeping left mid right",
+      "apparatus": "1d-bayes-probe",
+      "frames": 2636,
+      "stableFrames": [
+        1246,
+        2198,
+        2562
+      ],
+      "cues": {
+        "sweep": 138,
+        "farLeft": 426,
+        "tailZero": 852,
+        "focus": 1188,
+        "midProbe": 1368,
+        "equalHeight": 1692,
+        "midHalf": 2169,
+        "farRight": 2262,
+        "nearOne": 2550,
+        "speechEnd": 2636
+      },
+      "beats": [
+        {
+          "cue": "sweep",
+          "word": "by",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farLeft",
+          "word": "underneath",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tailZero",
+          "word": "the",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "given",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "midProbe",
+          "word": "Next",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equalHeight",
+          "word": "identical",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "midHalf",
+          "word": "five",
+          "wordFrame": 2169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farRight",
+          "word": "move",
+          "wordFrame": 2262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nearOne",
+          "word": "up",
+          "wordFrame": 2550,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_33_twin_bells_intersection_3d",
+      "kind": "body",
+      "title": "l05 33 twin bells intersection 3d",
+      "apparatus": "3d-twin-bells",
+      "frames": 2546,
+      "stableFrames": [
+        1077,
+        1615,
+        2407
+      ],
+      "cues": {
+        "lift3d": 192,
+        "bells3d": 468,
+        "coralBell": 834,
+        "cyanBell": 960,
+        "focus": 1152,
+        "seamHalf": 1368,
+        "denseGrid": 1584,
+        "greenWave": 1908,
+        "climbOne": 2292,
+        "speechEnd": 2546
+      },
+      "beats": [
+        {
+          "cue": "lift3d",
+          "word": "dimensions",
+          "wordFrame": 192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bells3d",
+          "word": "plane",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coralBell",
+          "word": "Sigma",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cyanBell",
+          "word": "and",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "two",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seamHalf",
+          "word": "where",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denseGrid",
+          "word": "If",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "greenWave",
+          "word": "posterior",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climbOne",
+          "word": "on",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_34_posterior_shape_question",
+      "kind": "question",
+      "title": "l05 34 posterior shape question",
+      "apparatus": "question-sigmoid-shape",
+      "frames": 2376,
+      "stableFrames": [
+        1033,
+        2177
+      ],
+      "cues": {
+        "sTrack": 426,
+        "ptZero": 642,
+        "ptHalf": 822,
+        "ptOne": 978,
+        "focus": 1080,
+        "smoothCurve": 1392,
+        "approxSig": 1764,
+        "exactEq": 2070,
+        "speechEnd": 2376
+      },
+      "beats": [
+        {
+          "cue": "sTrack",
+          "word": "crossing",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptZero",
+          "word": "the",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptHalf",
+          "word": "right",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptOne",
+          "word": "reminds",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "we",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smoothCurve",
+          "word": "intuition",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "approxSig",
+          "word": "p",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exactEq",
+          "word": "or",
+          "wordFrame": 2070,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l05_35_exact_sigmoid_proof_sketch",
+      "kind": "body",
+      "title": "l05 35 exact sigmoid proof sketch",
+      "apparatus": "3d-sigmoid-cliff",
+      "frames": 2481,
+      "stableFrames": [
+        693,
+        1451,
+        2317
+      ],
+      "cues": {
+        "exact": 84,
+        "divPos": 270,
+        "oneOverExp": 594,
+        "sharedSigma": 870,
+        "quadTerm": 1032,
+        "focus": 1128,
+        "cancel": 1332,
+        "linearRem": 1488,
+        "augment": 1626,
+        "stdForm": 1794,
+        "cliff": 2196,
+        "speechEnd": 2481
+      },
+      "beats": [
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 84,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divPos",
+          "word": "error",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneOverExp",
+          "word": "times",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharedSigma",
+          "word": "exponential",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadTerm",
+          "word": "same",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "quadratic",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "word": "inverse",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linearRem",
+          "word": "only",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "augment",
+          "word": "Augmenting",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stdForm",
+          "word": "gives",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cliff",
+          "word": "Sigma",
+          "wordFrame": 2196,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_36_one_way_implication_logic",
+      "kind": "body",
+      "title": "l05 36 one way implication logic",
+      "apparatus": "one-way-implication",
+      "frames": 2547,
+      "stableFrames": [
+        1251,
+        1708,
+        2382
+      ],
+      "cues": {
+        "direction": 582,
+        "gdaDomain": 726,
+        "bernPrior": 1026,
+        "focus": 1140,
+        "logDomain": 1332,
+        "notReverse": 1440,
+        "noGaussReq": 1764,
+        "oneWay": 2082,
+        "stronger": 2280,
+        "weaker": 2490,
+        "speechEnd": 2547
+      },
+      "beats": [
+        {
+          "cue": "direction",
+          "word": "arrow",
+          "wordFrame": 582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gdaDomain",
+          "word": "x",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bernPrior",
+          "word": "is",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "that",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logDomain",
+          "word": "function",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notReverse",
+          "word": "is",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noGaussReq",
+          "word": "way",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneWay",
+          "word": "assumption",
+          "wordFrame": 2082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stronger",
+          "word": "modeling",
+          "wordFrame": 2280,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weaker",
+          "word": "assumptions",
+          "wordFrame": 2490,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_37_poisson_and_exp_family_funnel",
+      "kind": "body",
+      "title": "l05 37 poisson and exp family funnel",
+      "apparatus": "3d-exp-family-funnel",
+      "frames": 2583,
+      "stableFrames": [
+        757,
+        1535,
+        2291
+      ],
+      "cues": {
+        "poisson": 486,
+        "lam0": 786,
+        "lam1": 786,
+        "focus": 1374,
+        "sameSig": 1476,
+        "expFam": 1776,
+        "natParam": 1884,
+        "converge": 2028,
+        "robustAll": 2466,
+        "speechEnd": 2583
+      },
+      "beats": [
+        {
+          "cue": "poisson",
+          "word": "discrete",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lam0",
+          "word": "lambda",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lam1",
+          "word": "lambda",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "given",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sameSig",
+          "word": "strictly",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expFam",
+          "word": "conditionals",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "natParam",
+          "word": "family",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "converge",
+          "word": "the",
+          "wordFrame": 2028,
+          "kind": "highlight"
+        },
+        {
+          "cue": "robustAll",
+          "word": "to",
+          "wordFrame": 2466,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_38_efficiency_vs_robustness_tradeoff",
+      "kind": "body",
+      "title": "l05 38 efficiency vs robustness tradeoff",
+      "apparatus": "tradeoff-curves",
+      "frames": 2647,
+      "stableFrames": [
+        1477,
+        2478
+      ],
+      "cues": {
+        "tradeoff": 198,
+        "trueGauss": 774,
+        "gdaEff": 960,
+        "focus": 1218,
+        "asympOpt": 1278,
+        "skewed": 1716,
+        "poisData": 1908,
+        "misspec": 2124,
+        "logWins": 2400,
+        "speechEnd": 2647
+      },
+      "beats": [
+        {
+          "cue": "tradeoff",
+          "word": "in",
+          "wordFrame": 198,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trueGauss",
+          "word": "truth",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gdaEff",
+          "word": "GDA",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "no",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asympOpt",
+          "word": "can",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skewed",
+          "word": "is",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "poisData",
+          "word": "counts",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "misspec",
+          "word": "misspecification",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logWins",
+          "word": "robust",
+          "wordFrame": 2400,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_39_small_data_vs_big_data_craft",
+      "kind": "body",
+      "title": "l05 39 small data vs big data craft",
+      "apparatus": "log-sample-scale",
+      "frames": 2692,
+      "stableFrames": [
+        1159,
+        2105,
+        2590
+      ],
+      "cues": {
+        "twoSources": 186,
+        "priorSrc": 372,
+        "dataSrc": 456,
+        "imagenet": 504,
+        "bigData": 714,
+        "logCommon": 1056,
+        "focus": 1218,
+        "small50": 1596,
+        "small100": 1668,
+        "domainEdge": 1842,
+        "softmax": 2472,
+        "speechEnd": 2692
+      },
+      "beats": [
+        {
+          "cue": "twoSources",
+          "word": "assumptions",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "priorSrc",
+          "word": "data",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataSrc",
+          "word": "datasets",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "imagenet",
+          "word": "ImageNet's",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bigData",
+          "word": "of",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logCommon",
+          "word": "countless",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "You",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small50",
+          "word": "use",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small100",
+          "word": "just",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domainEdge",
+          "word": "to",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "cleanly",
+          "wordFrame": 2472,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_40_computational_speed_bridge",
+      "kind": "body",
+      "title": "l05 40 computational speed bridge",
+      "apparatus": "speed-to-discrete",
+      "frames": 2302,
+      "stableFrames": [
+        1405,
+        2166
+      ],
+      "cues": {
+        "fastSpeed": 420,
+        "landingAi": 558,
+        "manyModels": 858,
+        "focus": 1038,
+        "onePass": 1104,
+        "meanCov": 1230,
+        "doneFit": 1362,
+        "continuous": 1686,
+        "discrete": 1860,
+        "naiveBayes": 2214,
+        "speechEnd": 2302
+      },
+      "beats": [
+        {
+          "cue": "fastSpeed",
+          "word": "he",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "landingAi",
+          "word": "Landing",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manyModels",
+          "word": "not",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "over",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "onePass",
+          "word": "astonishingly",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "meanCov",
+          "word": "compute",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doneFit",
+          "word": "in",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuous",
+          "word": "fundamentally",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discrete",
+          "word": "feature",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naiveBayes",
+          "word": "Naive",
+          "wordFrame": 2214,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
