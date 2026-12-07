@@ -44,9 +44,6 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
   const eqWrite = span(f, 2040, 2125); // completes before stableFrames[1] = 2175
   const eqFadeIn = span(f, 2010, 2050);
 
-  // Subtle camera breath
-  g.camera(1 + 0.008 * Math.sin(f / 420), 0, 0, [960, 460]);
-
   // Top centered intrinsic mathematical equation (NO slide title, NO border bar)
   const introEqA = a * (1 - span(f, 1960, 2040));
   if (introEqA > 0.004) {
@@ -110,7 +107,7 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
     g.line([bx, 200, bx, 745], P.axis, 1.1, ba, false, false, true);
   }
   const boundLabelA = a * ramp(f, 1800, 35);
-  ink(g, 'MSA2 KV-Block Boundaries · 沿 KV 块边界折叠', 330, 772, 20, boundLabelA, P.gloss, 'center', 'gloss');
+  ink(g, 'MSA2 KV-Block Boundaries', 330, 772, 20, boundLabelA, P.gloss, 'center', 'gloss');
 
   // Row labels on the left during flat phase (fade cleanly BEFORE vertical boundary glides left)
   const seqNames = ['Seq 1', 'Seq 2', 'Seq 3', 'Seq 4'];
@@ -269,7 +266,7 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
     const bw = 3 * flatStep - 6;
     surroundRect(g, [bx, 222, bw, 508], P.coral, a * dupHi * 0.9, {st: 1.8, dashed: true});
     hBrace(g, bx, bx + bw, 742, 1, P.coral, a * dupHi, 14);
-    ink(g, '8 Redundant Prefix Blocks · 重复前向计算', bx + bw / 2, 782, 22, a * dupHi, P.coral);
+    ink(g, '8 Redundant Prefix Blocks', bx + bw / 2, 782, 22, a * dupHi, P.coral);
   }
 
   // Merged savings callout below prefix tree
@@ -359,7 +356,7 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
     mono(g, 'D', mx0 + 11.0 * cell, my0 - 18, 20, a * maskA, P.orange);
 
     // Mask caption below
-    ink(g, 'Tree-Attention Mask · 树形注意力掩码', mx0 + mSize / 2, my0 + mSize + 32, 22, a * maskA, P.white);
+    ink(g, 'Tree-Attention Mask', mx0 + mSize / 2, my0 + mSize + 32, 22, a * maskA, P.white);
     ink(g, 'Exact Gradient Equivalence', mx0 + mSize / 2, my0 + mSize + 64, 22, a * span(f, 2200, 2290), P.green, 'center', 'anchor', 700);
   }
 
@@ -409,7 +406,6 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
   const topY2 = 294;
   const topIn = ramp(f, 90, 35);
   ink(g, 'Insertion-Order Packing', rx0, 184, 24, a * topIn * topDim, P.white, 'left', 'anchor', 700);
-  ink(g, '按插入顺序打包', rx0 + 292, 184, 22, a * topIn * topDim, P.gloss, 'left', 'gloss');
 
   // Quiet row baseline rails (main: true)
   for (let r = 0; r < 2; r++) {
@@ -463,14 +459,13 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
   const dupNoteA = a * ramp(f, 900, 35) * topDim;
   if (dupNoteA > 0.004) {
     ink(g, '3× Duplicated', rx1 + 22, topY1 + 52, 22, dupNoteA, P.coral, 'left', 'anchor', 700);
-    ink(g, '深前缀跨行复制', rx1 + 22, topY1 + 84, 20, dupNoteA, P.gloss, 'left', 'gloss');
+    ink(g, 'Deep Prefixes', rx1 + 22, topY1 + 84, 20, dupNoteA, P.gloss, 'left', 'gloss');
   }
 
   // ── BOTTOM TRACK: Main-Path-First Packing (y = 480..630) ──
   const botY1 = 482;
   const botY2 = 564;
   ink(g, 'Main-Path-First Packing', rx0, 454, 24, a * topIn * botVis, P.green, 'left', 'anchor', 700);
-  ink(g, '主路径优先打包', rx0 + 300, 454, 22, a * topIn * botVis, P.gloss, 'left', 'gloss');
 
   // Empty capacity-M rails visible from start (guarantees balanced vertical extent at stableFrames[0]=1094)
   for (let r = 0; r < 2; r++) {
@@ -523,14 +518,14 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
   const zeroA = a * span(f, 1660, 1760);
   if (zeroA > 0.004) {
     ink(g, '0× Deep Dup', rx1 + 22, botY1 + 52, 22, zeroA, P.green, 'left', 'anchor', 700);
-    ink(g, '消除深前缀复制', rx1 + 22, botY1 + 84, 20, zeroA, P.gloss, 'left', 'gloss');
+    ink(g, 'Intact Trunk', rx1 + 22, botY1 + 84, 20, zeroA, P.gloss, 'left', 'gloss');
   }
 
   // Quiet saved-compute empty slack indicator on Row 2
   const slackA = a * span(f, 1700, 1790);
   if (slackA > 0.004) {
     g.rect([rx0 + 7 * unitW + 4, botY2 + 4, 5 * unitW - 8, rowH - 8], P.green, 1.3, slackA * 0.65, false, true);
-    ink(g, 'Reclaimed Capacity · 释放算力', rx0 + 9.5 * unitW, botY2 + rowH / 2, 20, slackA, P.green);
+    ink(g, 'Reclaimed Capacity', rx0 + 9.5 * unitW, botY2 + rowH / 2, 20, slackA, P.green);
   }
 
   // ── Quiet bottom companion icons (NO boxes, floating cleanly at y = 740..845) ──
@@ -544,8 +539,7 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
     g.dot(ix - 48, iy, 5.5, P.cyan, idxA);
     g.dot(ix - 16, iy - 18, 5.5, P.gold, idxA);
     g.dot(ix - 16, iy + 18, 5.5, P.green, idxA);
-    ink(g, 'Tree-Aware MSA2 Indexer', ix + 10, iy - 12, 22, idxA, P.white, 'left', 'anchor', 700);
-    ink(g, '树感知 MSA2 索引器', ix + 10, iy + 18, 20, idxA, P.gloss, 'left', 'gloss');
+    ink(g, 'Tree-Aware MSA2 Indexer', ix + 10, iy, 22, idxA, P.white, 'left', 'anchor', 700);
   }
 
   const cpA = a * ramp(f, 1935, 35);
@@ -556,8 +550,7 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
     for (let k = 0; k < 4; k++) {
       matteRect(g, [cx - 72 + k * 14, cy - 16, 10, 32], P.cyan, cpA, {fillA: 0.85, line: P.white, st: 0.9, main: false});
     }
-    ink(g, 'Scan-Balanced CP', cx + 4, cy - 12, 22, cpA, P.white, 'left', 'anchor', 700);
-    ink(g, '扫描工作量均衡切分', cx + 4, cy + 18, 20, cpA, P.gloss, 'left', 'gloss');
+    ink(g, 'Scan-Balanced CP', cx + 4, cy, 22, cpA, P.white, 'left', 'anchor', 700);
   }
 
   const zeroApproxA = a * ramp(f, 2170, 35);
@@ -718,38 +711,36 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
   // Zero-resident-memory annotation cleanly above the histogram & clear of vertical node divider (y < 208)
   const dupNoteA = a * spotWin(f, 1040, 1110, 1410, 1475);
   if (dupNoteA > 0.004) {
-    ink(g, 'Temp-Buffer Replica (0 Resident Mem)', midX, 144, 22, dupNoteA, P.cyan, 'center', 'anchor', 700);
-    ink(g, '复用逐层临时缓冲  零常驻显存开销', midX, 174, 20, dupNoteA, P.gloss);
+    ink(g, 'Temp-Buffer Replica (0 Resident Mem)', midX, 158, 22, dupNoteA, P.cyan, 'center', 'anchor', 700);
   }
 
   // 3 Minimalist phase ticks below histogram (ZERO "Stage 1/2/3" text!)
-  const phases: readonly [string, string, Ink, number][] = [
-    ['Cross-Node Shuffle', '跨节点迁移', P.gold, spotWin(f, 740, 800, 990, 1040)],
-    ['Temp-Buffer Dup', '零常驻复制', P.cyan, spotWin(f, 1005, 1065, 1425, 1475)],
-    ['Static EPLB', '静态驻留部署', P.green, ramp(f, 1455, 35)],
+  const phases: readonly [string, Ink, number][] = [
+    ['Cross-Node Shuffle', P.gold, spotWin(f, 740, 800, 990, 1040)],
+    ['Temp-Buffer Dup', P.cyan, spotWin(f, 1005, 1065, 1425, 1475)],
+    ['Static EPLB', P.green, ramp(f, 1455, 35)],
   ];
-  phases.forEach(([en, zh, colP, active], idx) => {
+  phases.forEach(([en, colP, active], idx) => {
     const px = 290 + idx * 345;
     const py = 768;
     const pa = a * ramp(f, 580 + idx * 40, 30) * dimTo(active, 0.34);
     g.dot(px - 108, py, 6, colP, pa);
-    ink(g, en, px - 92, py - 10, 22, pa, colP, 'left', 'anchor', 700);
-    ink(g, zh, px - 92, py + 18, 20, pa, P.gloss, 'left', 'gloss');
+    ink(g, en, px - 92, py, 22, pa, colP, 'left', 'anchor', 700);
   });
 
   // ── Right Hero: 3 Crisp Matte Measured Gain Bars (x: 1245..1765) ──
   const bx0 = 1265;
   const maxBarW = 370;
-  const gains: readonly [string, string, number, string, Ink, number][] = [
-    ['Train Efficiency', '训练效率', 15, '~15%', P.cyan, 1745],
-    ['Rollout Decode', '采样解码', 18, '+18%', P.green, 1885],
-    ['Rollout Prefill', '小 EP 预填充', 6, '+6%', P.gold, 2065],
+  const gains: readonly [string, number, string, Ink, number][] = [
+    ['Train Efficiency', 15, '~15%', P.cyan, 1745],
+    ['Rollout Decode', 18, '+18%', P.green, 1885],
+    ['Rollout Prefill', 6, '+6%', P.gold, 2065],
   ];
   const rightAxisA = a * ramp(f, 1700, 35);
   if (rightAxisA > 0.004) {
     g.line([bx0, 270, bx0, 680], P.axis, 1.4, rightAxisA * 0.85, false, true);
   }
-  gains.forEach(([en, zh, val, numStr, colG, tStart], idx) => {
+  gains.forEach(([en, val, numStr, colG, tStart], idx) => {
     const gt = span(f, tStart, tStart + 65);
     if (gt <= 0.004) return;
     const gy = 305 + idx * 135;
@@ -763,7 +754,6 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
     });
     ink(g, numStr, bx0 + bw + 18, gy + 22, 34, a * gt, colG, 'left', 'number', 700);
     ink(g, en, bx0 + 6, gy - 22, 22, a * gt, P.white, 'left', 'anchor', 700);
-    ink(g, zh, bx0 + 206, gy - 22, 20, a * gt, P.gloss, 'left', 'gloss');
   });
 
   // Subtle focal data pulse from histogram into gain axis once gains unlock

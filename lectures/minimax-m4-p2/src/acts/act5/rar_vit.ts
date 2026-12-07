@@ -148,16 +148,13 @@ export function dsparkDraftDriftQuestion(g: Stage, b: Clock) {
   if (unifEndA > 0.004) {
     const ex = toX(50);
     // Placed strictly inside the open band between 4.4 (y=442.5) and 4.3 (y=528.3) gridlines
-    ink(g, 'Uniform Co-Training', ex - 18, 472, 22, unifEndA, P.purple, 'right', 'anchor', 700);
-    ink(g, '均匀锚点共训照样下滑', ex - 18, 502, 20, unifEndA, P.gloss, 'right', 'gloss');
+    ink(g, 'Uniform Co-Training', ex - 18, 486, 22, unifEndA, P.purple, 'right', 'anchor', 700);
   }
 
   // Quiet floating golden `?` & question strictly inside open horizontal grid bands (zero line hits, clear of timer!)
   if (qIn > 0.004) {
-    const hoverY = 228 + 4 * Math.sin((f - 1555) / 28);
-    ink(g, '?', 1290, hoverY, 64, a * qIn, P.gold, 'center', 'question', 700);
-    ink(g, 'Why does online co-training fail?', 1290, 298, 24, a * qIn, P.gold, 'center', 'question', 700);
-    ink(g, '为何持续在线共训也救不回接受长度？', 1290, 330, 21, a * qIn, P.gloss, 'center', 'gloss');
+    ink(g, '?', 1290, 232, 68, a * qIn, P.gold, 'center', 'question', 700);
+    ink(g, 'Why does co-training fail?', 1290, 306, 25, a * qIn, P.gold, 'center', 'question', 700);
   }
 
   cite(g, 'Fig 27', 1800, 862, a * ramp(f, 380, 40));
@@ -293,16 +290,15 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
   // Clean floating status caption below pie gauges (NO box)
   const capY = pieY + 46;
   if (unifShow > 0.004) {
-    ink(g, 'Uniform Sampling: Wastes Updates on Low Entropy', (ex0 + ex1) * 0.5, capY, 21, a * unifShow, P.purple, 'center', 'anchor', 700);
+    ink(g, 'Uniform: Low-Entropy Waste', (ex0 + ex1) * 0.5, capY, 22, a * unifShow, P.purple, 'center', 'anchor', 700);
   }
   const rarCapA = a * span(f, 1340, 1430);
   if (rarCapA > 0.004) {
-    ink(g, 'RAR Locks Straight onto High-Entropy Rejection Anchors', (ex0 + ex1) * 0.5, capY, 21, rarCapA, P.green, 'center', 'anchor', 700);
-    ink(g, '回放真实拒收锚点 · 精准对准高熵分叉词元', (ex0 + ex1) * 0.5, capY + 30, 20, rarCapA, P.gloss);
+    ink(g, 'RAR: High-Entropy Rejection Anchors', (ex0 + ex1) * 0.5, capY, 22, rarCapA, P.green, 'center', 'anchor', 700);
   } else if (unifShow < 0.02) {
     const brA = a * span(f, 520, 620) * (1 - span(f, 880, 930));
     if (brA > 0.004) {
-      ink(g, 'Rejections Cluster at High-Entropy Branching Tokens', (ex0 + ex1) * 0.5, capY, 21, brA, P.coral, 'center', 'anchor', 700);
+      ink(g, 'Rejections at High-Entropy Tokens', (ex0 + ex1) * 0.5, capY, 22, brA, P.coral, 'center', 'anchor', 700);
     }
   }
 
@@ -362,8 +358,7 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
     const rarEndA = a * span(f, 1740, 1850);
     if (rarEndA > 0.004) {
       surroundRect(g, [rx0 + 2, rToY(4.6) - 2, rx1 - rx0 - 4, rToY(4.4) - rToY(4.6) + 4], P.gold, rarEndA * 0.82, {st: 1.5});
-      ink(g, 'RAR: 4.4–4.6', rx1 - 8, 252, 26, rarEndA, P.green, 'right', 'number', 700);
-      ink(g, '接受长度强势回归', rx1 - 8, 282, 20, rarEndA, P.gloss, 'right', 'gloss');
+      ink(g, 'RAR: 4.4–4.6', rx1 - 8, 258, 26, rarEndA, P.green, 'right', 'number', 700);
     }
   }
 
@@ -400,7 +395,7 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
   // Subtle opening concept line before invariant writes
   const preTitleA = a * (1 - span(f, 630, 680));
   if (preTitleA > 0.004) {
-    ink(g, 'Shared Vision Encoder · 视觉特征全局复用', 960, 84, 28, preTitleA, P.white, 'center', 'anchor', 700);
+    ink(g, 'Shared Vision Encoder', 960, 84, 28, preTitleA, P.white, 'center', 'anchor', 700);
   }
 
   // ── Column 1: Multi-Turn Screenshots (x: 135..315, y: 255..625) ──
@@ -424,7 +419,6 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
     mono(g, `Turn ${idx + 1}`, 226, sy + scrH - 15, 20, sa * 0.9, P.white);
   });
   ink(g, 'Screenshots', 226, 224, 22, a * scrIn, P.gloss);
-  ink(g, '多回合截图', 226, 654, 20, a * scrIn, P.gloss);
 
   // Converging curves from all 3 screenshots into ONE Frozen ViT
   const vitX = 435;
@@ -449,9 +443,8 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
     st: 1.35,
     main: true,
   });
-  ink(g, 'EPD ViT', vitX + vitW / 2, vitY + 46, 26, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
-  ink(g, 'Frozen · Encode 1×', vitX + vitW / 2, vitY + 84, 20, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
-  ink(g, '按位对齐预处理', vitX + vitW / 2, vitY + 118, 20, a * scrIn * vitShow, P.bg);
+  ink(g, 'EPD ViT', vitX + vitW / 2, vitY + 56, 26, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Frozen · Encode 1×', vitX + vitW / 2, vitY + 98, 21, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
   ink(g, 'Compute Once', vitX + vitW / 2, vitY - 24, 21, a * vitIn, P.cyan, 'center', 'anchor', 700);
 
   // ── Column 3: Global Embedding Cache / Storage Pool (x: 770..1030, y: 318..564) ──
@@ -467,7 +460,6 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
   // Outer thin frame of cache pool + 6 crisp gradient cached embedding slots
   g.rect([cX, cY, cW, cH], P.gold, 1.5, a * scrIn * cacheVis, true);
   ink(g, 'Embedding Cache', cX + cW / 2, cY - 24, 23, a * scrIn * cacheVis, P.gold, 'center', 'anchor', 700);
-  ink(g, '全局视觉特征池', cX + cW / 2, cY + cH + 26, 20, a * scrIn * cacheVis, P.gloss);
   for (let s = 0; s < 6; s++) {
     const sy = cY + 14 + s * 35;
     const slotFill = ramp(f, 1220 + s * 28, 26);
@@ -507,8 +499,8 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
     st: 1.35,
     main: true,
   });
-  ink(g, 'Multi-Turn Prefill', dX + dW / 2, preY + 42, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
-  ink(g, '零重复视觉编码', dX + dW / 2, preY + 82, 20, a * scrIn * downVis, P.bg);
+  ink(g, 'Multi-Turn Prefill', dX + dW / 2, preY + 46, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
+  ink(g, '0× Re-Encode', dX + dW / 2, preY + 84, 20, a * scrIn * downVis, P.bg);
 
   // Lower consumer: RL Trainer (with HBM freed dashed cutout!)
   matteRect(g, [dX, trY, dW, trH], P.blue, a * scrIn * downVis, {
@@ -519,26 +511,25 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
     st: 1.35,
     main: true,
   });
-  ink(g, 'RL Trainer', dX + dW / 2, trY + 38, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
-  ink(g, '复用特征 · 释放 HBM', dX + dW / 2, trY + 74, 20, a * scrIn * downVis, P.bg);
+  ink(g, 'RL Trainer', dX + dW / 2, trY + 40, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Cache Reuse', dX + dW / 2, trY + 74, 20, a * scrIn * downVis, P.bg);
   if (hbmFree > 0.004) {
     // Clean dashed slot showing removed ViT weights -> freed Trainer HBM
     g.rect([dX + 22, trY + 94, dW - 44, 28], P.gold, 1.3, a * hbmFree, false, true);
-    ink(g, 'ViT Weights Offloaded → HBM Freed', dX + dW / 2, trY + trH + 24, 20, a * hbmFree, P.gold);
+    ink(g, 'ViT Offloaded → HBM Freed', dX + dW / 2, trY + trH + 24, 20, a * hbmFree, P.gold);
   }
 
   // ── Cache-Miss Remote RDMA Bypass (y: 705..775, ZERO "Stage 0"!) ──
   if (rdmaIn > 0.004) {
     const missPath: XY[] = [
-      [cX + cW / 2, cY + cH + 46],
+      [cX + cW / 2, cY + cH + 10],
       [cX + cW / 2, 745],
       [dX + dW / 2, 745],
       [dX + dW / 2, trY + trH + 46],
     ];
     g.path(missPath, P.purple, 2.0, a * rdmaIn * 0.88, false, true);
     matteStream(g, f, 1790, missPath, 90, 2, P.purple, a * rdmaIn, 4.8);
-    ink(g, 'Cache Miss → Remote ViT → Pre-PP0 (RDMA Pipelined)', (cX + cW / 2 + dX + dW / 2) * 0.5, 774, 21, a * rdmaIn, P.purple, 'center', 'anchor', 700);
-    ink(g, '偶发未命中经远程 RDMA 无缝流水补齐', (cX + cW / 2 + dX + dW / 2) * 0.5, 804, 20, a * rdmaIn, P.gloss);
+    ink(g, 'Cache Miss → Remote ViT (RDMA)', (cX + cW / 2 + dX + dW / 2) * 0.5, 776, 21, a * rdmaIn, P.purple, 'center', 'anchor', 700);
   }
 
   // ── Right Hero Readout: +4.6% Multimodal RL Throughput Bar (x: 1585..1780) ──
@@ -556,7 +547,6 @@ export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
       main: true,
     });
     ink(g, '+4.6%', gx + 41, gyBot - gBarH - 34, 42, a * gainIn, P.green, 'center', 'number', 700);
-    ink(g, 'Multimodal RL', gx + 41, gyBot + 26, 21, a * gainIn, P.white, 'center', 'anchor', 700);
-    ink(g, '多模态吞吐增益', gx + 41, gyBot + 54, 20, a * gainIn, P.gloss);
+    ink(g, 'Multimodal RL', gx + 41, gyBot + 30, 21, a * gainIn, P.white, 'center', 'anchor', 700);
   }
 }
