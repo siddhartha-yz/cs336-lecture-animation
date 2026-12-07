@@ -27,6 +27,7 @@ RATE_HZ = 48000
 FPS = 60
 SAMPLES_PER_FRAME = RATE_HZ // FPS  # 800 samples/frame @ 48kHz
 FADE_SAMPLES = int(RATE_HZ * 0.005)  # 5ms anti-click edge fade
+DEFAULT_MAX_MID_SILENCE_S = 1.40  # Catch Gemini 3.8 Flash TTS mid-cue codec collapse/static dropouts (>=1.40s)
 WORD_RE = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
 HAN_RE = re.compile(r"[\u4e00-\u9fff]")
 TOKEN_CLEAN_RE = re.compile(r"[^a-z0-9]+")
@@ -641,6 +642,49 @@ def _stt_transcribe_cue_edges(
     return head_words, tail_words
 
 
+def detect_mid_cue_silence(
+    samples: list[int],
+    sr: int = RATE_HZ,
+    *,
+    edge_margin_s: float = 0.60,
+    thresh_db: float = -38.0,
+    win_ms: float = 50.0,
+) -> tuple[float, float]:
+    """Detect abnormal interior silence/dropout spans inside a dry cue WAV (Gemini TTS codec-collapse fingerprint)."""
+    win = max(1, int(round(sr * win_ms / 1000.0)))
+    n = len(samples)
+    start_sample = int(round(edge_margin_s * sr))
+    end_sample = n - start_sample
+    if end_sample - start_sample < win * 2:
+        return 0.0, 0.0
+    max_run = 0
+    max_end_idx = 0
+    cur_run = 0
+    step_w = win
+    n_wins = (end_sample - start_sample) // step_w
+    for idx in range(n_wins):
+        s0 = start_sample + idx * step_w
+        s1 = s0 + step_w
+        acc = 0.0
+        cnt = 0
+        for pos in range(s0, s1, 8):
+            v = samples[pos]
+            acc += v * v
+            cnt += 1
+        rms = math.sqrt(acc / max(1, cnt)) / 32768.0
+        db = 20.0 * math.log10(max(rms, 1e-7))
+        if db < thresh_db:
+            cur_run += 1
+            if cur_run > max_run:
+                max_run = cur_run
+                max_end_idx = idx + 1
+        else:
+            cur_run = 0
+    dur_s = round(max_run * (win_ms / 1000.0), 3)
+    at_s = round(edge_margin_s + max(0, max_end_idx - max_run) * (win_ms / 1000.0), 2) if max_run > 0 else 0.0
+    return dur_s, at_s
+
+
 def verify_act_boundaries(
     lecture_id: str,
     *,
@@ -650,6 +694,7 @@ def verify_act_boundaries(
     acts: list[int] | None = None,
     min_boundary_s: float = 0.10,
     min_question_trail_s: float = 0.10,
+    max_mid_silence_s: float = DEFAULT_MAX_MID_SILENCE_S,
     thresh_db: float = -35.0,
     verify_stt: bool = False,
     project: str | None = None,
@@ -706,11 +751,26 @@ def verify_act_boundaries(
                 continue
             samples, sr = read_mono_wav_samples(wav_p)
             m = measure_cue_edge_silence(samples, sr=sr, thresh_db=thresh_db)
+            mid_sil_s, mid_sil_at_s = detect_mid_cue_silence(samples, sr=sr)
             m["id"] = cid
             m["kind"] = cue.get("kind", "prose")
             m["frames"] = int(vm_row["frames"])
             m["wav_path"] = wav_p
             m["tts"] = str(cue.get("tts") or "")
+            m["max_mid_silence_s"] = mid_sil_s
+            m["max_mid_silence_at_s"] = mid_sil_at_s
+            if max_mid_silence_s > 0:
+                if mid_sil_s >= max_mid_silence_s:
+                    errors.append(
+                        f"[TTS-GLITCH-SILENCE] Act {act_no} {cid} (@+{mid_sil_at_s:.2f}s): "
+                        f"分镜内部出现 {mid_sil_s:.2f}s 异常静音/掉音断层（>={max_mid_silence_s:.2f}s），"
+                        f"高度疑似 Gemini TTS 声码器崩坏/电流吞字，请实耳核验并重录该镜"
+                    )
+                elif mid_sil_s >= 1.20:
+                    warnings.append(
+                        f"[TTS-MID-PAUSE] Act {act_no} {cid} (@+{mid_sil_at_s:.2f}s): "
+                        f"分镜内部出现 {mid_sil_s:.2f}s 偏长停顿，建议抽听确认非 TTS 杂音"
+                    )
             metrics.append(m)
 
         cum_s = 0.0
@@ -1167,6 +1227,7 @@ def main(argv: list[str] | None = None) -> int:
     sp_ver.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅检查指定幕号")
     sp_ver.add_argument("--min-boundary-s", type=float, default=0.10, help="常规镜间最小合计静音秒数（默认 0.10s）")
     sp_ver.add_argument("--min-question-trail-s", type=float, default=0.10, help="提问镜句尾进入 3s 思考窗前最小静音秒数（默认 0.10s）")
+    sp_ver.add_argument("--max-mid-silence-s", type=float, default=DEFAULT_MAX_MID_SILENCE_S, help="镜内异常静音/TTS 声码器崩坏拦截阈值秒数（默认 1.40s，设 0 关闭）")
     sp_ver.add_argument("--verify-stt", action="store_true", help="启用 Cloud STT 核验每镜首 5 词与尾 5 词是否属于本镜，拦截跨镜错切")
     sp_ver.add_argument("--project", default=None, help="GCP Project ID（配合 --verify-stt）")
     sp_ver.add_argument("--json", action="store_true", help="输出完整 JSON 诊断报告")
@@ -1219,6 +1280,7 @@ def main(argv: list[str] | None = None) -> int:
             acts=a.acts,
             min_boundary_s=a.min_boundary_s,
             min_question_trail_s=a.min_question_trail_s,
+            max_mid_silence_s=a.max_mid_silence_s,
             verify_stt=a.verify_stt,
             project=a.project,
         )
