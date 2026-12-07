@@ -2,9 +2,9 @@
   "title": "感知机、指数族分布与广义线性模型：从统一框架到 Softmax 多分类",
   "lecture": 4,
   "fps": 60,
-  "format": "standard",
+  "format": "master",
   "demo": false,
-  "audioLanguage": "zh",
+  "audioLanguage": "en",
   "subtitleLanguage": "zh",
   "speed_clamp": [
     0.97,
@@ -18,45 +18,45 @@
       "kind": "body",
       "title": "l04 41 multiclass problem setup",
       "apparatus": "plane",
-      "frames": 1508,
+      "frames": 2904,
       "stableFrames": [
-        1090,
-        1445
+        2099,
+        2783
       ],
       "cues": {
-        "softmaxTitle": 180,
-        "emailEx": 462,
-        "plane2d": 756,
-        "triCloud": 906,
-        "sqCloud": 950,
-        "circCloud": 984,
-        "scaleK": 1284,
-        "focus": 690,
-        "speechEnd": 1508
+        "softmaxTitle": 360,
+        "emailEx": 894,
+        "plane2d": 1464,
+        "triCloud": 1745,
+        "sqCloud": 1829,
+        "circCloud": 1895,
+        "scaleK": 2466,
+        "focus": 1329,
+        "speechEnd": 2904
       },
       "beats": [
         {
           "cue": "softmaxTitle",
-          "word": "分",
-          "wordFrame": 180,
+          "word": "softmax",
+          "wordFrame": 360,
           "kind": "reveal"
         },
         {
           "cue": "emailEx",
-          "word": "如",
-          "wordFrame": 462,
+          "word": "not-spam",
+          "wordFrame": 894,
           "kind": "highlight"
         },
         {
           "cue": "plane2d",
-          "word": "在",
-          "wordFrame": 756,
+          "word": "in",
+          "wordFrame": 1464,
           "kind": "reveal"
         },
         {
           "cue": "scaleK",
-          "word": "一",
-          "wordFrame": 1284,
+          "word": "classes",
+          "wordFrame": 2466,
           "kind": "reveal"
         }
       ],
@@ -67,39 +67,39 @@
       "kind": "body",
       "title": "l04 42 one hot and multinomial",
       "apparatus": "split",
-      "frames": 1552,
+      "frames": 2729,
       "stableFrames": [
-        1160,
-        1485
+        2040,
+        2611
       ],
       "cues": {
-        "introY": 60,
-        "oneHot": 426,
-        "oneHotBits": 600,
-        "threeVecs": 840,
-        "multinomial": 1014,
-        "phiBars": 1254,
-        "sumOne": 1398,
-        "focus": 696,
-        "speechEnd": 1552
+        "introY": 106,
+        "oneHot": 744,
+        "oneHotBits": 1055,
+        "threeVecs": 1477,
+        "multinomial": 1782,
+        "phiBars": 2205,
+        "sumOne": 2454,
+        "focus": 1224,
+        "speechEnd": 2729
       },
       "beats": [
         {
           "cue": "oneHot",
-          "word": "用",
-          "wordFrame": 426,
+          "word": "k-dimensional",
+          "wordFrame": 744,
           "kind": "reveal"
         },
         {
           "cue": "multinomial",
-          "word": "概",
-          "wordFrame": 1014,
+          "word": "multinomial",
+          "wordFrame": 1782,
           "kind": "reveal"
         },
         {
           "cue": "sumOne",
-          "word": "且",
-          "wordFrame": 1398,
+          "word": "x",
+          "wordFrame": 2454,
           "kind": "highlight"
         }
       ],
@@ -110,44 +110,44 @@
       "kind": "body",
       "title": "l04 43 per class parameters matrix",
       "apparatus": "matrix",
-      "frames": 1693,
+      "frames": 2729,
       "stableFrames": [
-        980,
-        1620
+        1580,
+        2611
       ],
       "cues": {
-        "binaryTheta": 240,
-        "binaryCut": 450,
-        "splitSoftmax": 642,
-        "perClass": 762,
-        "matrixTheta": 1140,
-        "dotProducts": 1422,
-        "focus": 762,
-        "speechEnd": 1693
+        "binaryTheta": 384,
+        "binaryCut": 725,
+        "splitSoftmax": 1035,
+        "perClass": 1218,
+        "matrixTheta": 1836,
+        "dotProducts": 2298,
+        "focus": 1218,
+        "speechEnd": 2729
       },
       "beats": [
         {
           "cue": "binaryTheta",
-          "word": "二",
-          "wordFrame": 240,
+          "word": "binary",
+          "wordFrame": 384,
           "kind": "reveal"
         },
         {
           "cue": "perClass",
-          "word": "一",
-          "wordFrame": 762,
+          "word": "R",
+          "wordFrame": 1218,
           "kind": "highlight"
         },
         {
           "cue": "matrixTheta",
-          "word": "这",
-          "wordFrame": 1140,
+          "word": "stack",
+          "wordFrame": 1836,
           "kind": "reveal"
         },
         {
           "cue": "dotProducts",
-          "word": "入",
-          "wordFrame": 1422,
+          "word": "product",
+          "wordFrame": 2298,
           "kind": "reveal"
         }
       ],
@@ -158,43 +158,43 @@
       "kind": "body",
       "title": "l04 44 class halfplanes voronoi",
       "apparatus": "voronoi3d",
-      "frames": 1838,
+      "frames": 2637,
       "stableFrames": [
-        820,
-        1710
+        1176,
+        2453
       ],
       "cues": {
-        "tilt3d": 60,
-        "triPlane": 282,
-        "sqCircPlanes": 618,
-        "testPoint": 894,
-        "voronoiFill": 1284,
-        "focus": 828,
-        "speechEnd": 1838
+        "tilt3d": 86,
+        "triPlane": 408,
+        "sqCircPlanes": 888,
+        "testPoint": 1296,
+        "voronoiFill": 1842,
+        "focus": 1188,
+        "speechEnd": 2637
       },
       "beats": [
         {
           "cue": "triPlane",
-          "word": "角",
-          "wordFrame": 282,
+          "word": "vector",
+          "wordFrame": 408,
           "kind": "reveal"
         },
         {
           "cue": "sqCircPlanes",
-          "word": "方",
-          "wordFrame": 618,
+          "word": "line",
+          "wordFrame": 888,
           "kind": "reveal"
         },
         {
           "cue": "testPoint",
-          "word": "于",
-          "wordFrame": 894,
+          "word": "across",
+          "wordFrame": 1296,
           "kind": "highlight"
         },
         {
           "cue": "voronoiFill",
-          "word": "是",
-          "wordFrame": 1284,
+          "word": "dot",
+          "wordFrame": 1842,
           "kind": "reveal"
         }
       ],
@@ -205,43 +205,43 @@
       "kind": "body",
       "title": "l04 45 two issues with raw logits",
       "apparatus": "bars",
-      "frames": 1807,
+      "frames": 2436,
       "stableFrames": [
-        960,
-        1720
+        1294,
+        2319
       ],
       "cues": {
-        "sendX": 60,
-        "logitsVal": 300,
-        "logitSpace": 810,
-        "issue1": 1272,
-        "issue2": 1590,
-        "focus": 810,
-        "speechEnd": 1807
+        "sendX": 81,
+        "logitsVal": 402,
+        "logitSpace": 1092,
+        "issue1": 1728,
+        "issue2": 2136,
+        "focus": 1092,
+        "speechEnd": 2436
       },
       "beats": [
         {
           "cue": "logitsVal",
-          "word": "得",
-          "wordFrame": 300,
+          "word": "t",
+          "wordFrame": 402,
           "kind": "reveal"
         },
         {
           "cue": "logitSpace",
-          "word": "在",
-          "wordFrame": 810,
+          "word": "sits",
+          "wordFrame": 1092,
           "kind": "highlight"
         },
         {
           "cue": "issue1",
-          "word": "第",
-          "wordFrame": 1272,
+          "word": "1",
+          "wordFrame": 1728,
           "kind": "highlight"
         },
         {
           "cue": "issue2",
-          "word": "第",
-          "wordFrame": 1590,
+          "word": "infinity",
+          "wordFrame": 2136,
           "kind": "highlight"
         }
       ],
@@ -252,38 +252,38 @@
       "kind": "body",
       "title": "l04 46 exp and normalize softmax",
       "apparatus": "simplex3d",
-      "frames": 2047,
+      "frames": 2853,
       "stableFrames": [
-        860,
-        1860
+        1199,
+        2592
       ],
       "cues": {
-        "intro": 48,
-        "stepExp": 330,
-        "posSpread": 702,
-        "stepNorm": 1032,
-        "probVec": 1308,
-        "simplex3d": 1686,
-        "focus": 918,
-        "speechEnd": 2047
+        "intro": 67,
+        "stepExp": 456,
+        "posSpread": 978,
+        "stepNorm": 1434,
+        "probVec": 1823,
+        "simplex3d": 2358,
+        "focus": 1279,
+        "speechEnd": 2853
       },
       "beats": [
         {
           "cue": "stepExp",
-          "word": "一",
-          "wordFrame": 330,
+          "word": "theta",
+          "wordFrame": 456,
           "kind": "reveal"
         },
         {
           "cue": "stepNorm",
-          "word": "二",
-          "wordFrame": 1032,
+          "word": "across",
+          "wordFrame": 1434,
           "kind": "reveal"
         },
         {
           "cue": "simplex3d",
-          "word": "是",
-          "wordFrame": 1686,
+          "word": "outputs",
+          "wordFrame": 2358,
           "kind": "highlight"
         }
       ],
@@ -294,51 +294,51 @@
       "kind": "body",
       "title": "l04 47 multinomial as exp family",
       "apparatus": "derivation",
-      "frames": 2341,
+      "frames": 2528,
       "stableFrames": [
-        1660,
-        2240
+        1793,
+        2419
       ],
       "cues": {
-        "glmTitle": 372,
-        "phiK": 720,
-        "suffStat": 978,
-        "baseB": 1272,
-        "natEta": 1416,
-        "invertSoftmax": 1818,
-        "logPart": 2028,
-        "focus": 1056,
-        "speechEnd": 2341
+        "glmTitle": 414,
+        "phiK": 778,
+        "suffStat": 1026,
+        "baseB": 1374,
+        "natEta": 1536,
+        "invertSoftmax": 1962,
+        "logPart": 2178,
+        "focus": 1140,
+        "speechEnd": 2528
       },
       "beats": [
         {
           "cue": "glmTitle",
-          "word": "多",
-          "wordFrame": 372,
+          "word": "softmax",
+          "wordFrame": 414,
           "kind": "reveal"
         },
         {
           "cue": "suffStat",
-          "word": "需",
-          "wordFrame": 978,
+          "word": "1",
+          "wordFrame": 1026,
           "kind": "reveal"
         },
         {
           "cue": "natEta",
-          "word": "能",
-          "wordFrame": 1416,
+          "word": "plus",
+          "wordFrame": 1536,
           "kind": "highlight"
         },
         {
           "cue": "invertSoftmax",
-          "word": "解",
-          "wordFrame": 1818,
+          "word": "of",
+          "wordFrame": 1962,
           "kind": "reveal"
         },
         {
           "cue": "logPart",
-          "word": "数",
-          "wordFrame": 2028,
+          "word": "and",
+          "wordFrame": 2178,
           "kind": "reveal"
         }
       ],
@@ -349,38 +349,38 @@
       "kind": "question",
       "title": "l04 48 softmax overparam question",
       "apparatus": "question",
-      "frames": 1500,
+      "frames": 2601,
       "stableFrames": [
-        760,
-        1420
+        1318,
+        2462
       ],
       "cues": {
-        "compare": 42,
-        "symK": 228,
-        "glmK1": 444,
-        "inspectSoftmax": 822,
-        "shiftC": 1038,
-        "questionAsk": 1344,
-        "focus": 672,
-        "speechEnd": 1500
+        "compare": 73,
+        "symK": 390,
+        "glmK1": 756,
+        "inspectSoftmax": 1425,
+        "shiftC": 1812,
+        "questionAsk": 2330,
+        "focus": 1165,
+        "speechEnd": 2601
       },
       "beats": [
         {
           "cue": "symK",
-          "word": "堂",
-          "wordFrame": 228,
+          "word": "symmetric",
+          "wordFrame": 390,
           "kind": "reveal"
         },
         {
           "cue": "glmK1",
-          "word": "多",
-          "wordFrame": 444,
+          "word": "theta",
+          "wordFrame": 756,
           "kind": "reveal"
         },
         {
           "cue": "shiftC",
-          "word": "同",
-          "wordFrame": 1038,
+          "word": "j",
+          "wordFrame": 1812,
           "kind": "highlight"
         }
       ],
@@ -392,43 +392,43 @@
       "kind": "body",
       "title": "l04 49 shift invariance and theta k zero",
       "apparatus": "paper",
-      "frames": 1933,
+      "frames": 2666,
       "stableFrames": [
-        920,
-        1800
+        1269,
+        2483
       ],
       "cues": {
-        "answerNo": 36,
-        "factorOut": 258,
-        "cancelOut": 600,
-        "pickCk": 996,
-        "specialK2": 1428,
-        "focus": 864,
-        "speechEnd": 1933
+        "answerNo": 50,
+        "factorOut": 354,
+        "cancelOut": 804,
+        "pickCk": 1380,
+        "specialK2": 1932,
+        "focus": 1192,
+        "speechEnd": 2666
       },
       "beats": [
         {
           "cue": "factorOut",
-          "word": "数",
-          "wordFrame": 258,
+          "word": "by",
+          "wordFrame": 354,
           "kind": "reveal"
         },
         {
           "cue": "cancelOut",
-          "word": "上",
-          "wordFrame": 600,
+          "word": "x",
+          "wordFrame": 804,
           "kind": "highlight"
         },
         {
           "cue": "pickCk",
-          "word": "要",
-          "wordFrame": 996,
+          "word": "model",
+          "wordFrame": 1380,
           "kind": "reveal"
         },
         {
           "cue": "specialK2",
           "word": "k",
-          "wordFrame": 1428,
+          "wordFrame": 1932,
           "kind": "reveal"
         }
       ],
@@ -439,43 +439,43 @@
       "kind": "body",
       "title": "l04 50 dual views converge",
       "apparatus": "convergence",
-      "frames": 1508,
+      "frames": 2505,
       "stableFrames": [
-        860,
-        1420
+        1429,
+        2359
       ],
       "cues": {
-        "convergeIntro": 54,
-        "glmPath": 312,
-        "geomPath": 630,
-        "oneEquation": 948,
-        "nextLoss": 1200,
-        "focus": 678,
-        "speechEnd": 1508
+        "convergeIntro": 90,
+        "glmPath": 522,
+        "geomPath": 1038,
+        "oneEquation": 1554,
+        "nextLoss": 1998,
+        "focus": 1126,
+        "speechEnd": 2505
       },
       "beats": [
         {
           "cue": "glmPath",
-          "word": "从",
-          "wordFrame": 312,
+          "word": "multinomial",
+          "wordFrame": 522,
           "kind": "reveal"
         },
         {
           "cue": "geomPath",
-          "word": "从",
-          "wordFrame": 630,
+          "word": "per-class",
+          "wordFrame": 1038,
           "kind": "reveal"
         },
         {
           "cue": "oneEquation",
-          "word": "终",
-          "wordFrame": 948,
+          "word": "predictions",
+          "wordFrame": 1554,
           "kind": "highlight"
         },
         {
           "cue": "nextLoss",
-          "word": "下",
-          "wordFrame": 1200,
+          "word": "softmax",
+          "wordFrame": 1998,
           "kind": "reveal"
         }
       ],
