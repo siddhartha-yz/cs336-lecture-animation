@@ -1,7 +1,8 @@
 // Stanford CS229 L05 · Act 4 (Twin 3D Gaussian Bells -> Exact Logistic Sigmoid Cliff,
 // Q#2 Hold Ring, One-Way Implication, 3D Exponential Family Funnel, Efficiency vs Robustness,
 // Small Data vs Big Data Craft, and Closed-Form Speed -> Discrete Naive Bayes Bridge).
-// 10 Refined 3B1B Cinema v3 scenes (l05_31..l05_40) — 100% VISUAL_CONSTITUTION_v3 compliant.
+// 10 True 3B1B v4 Pure-English Cinema v3 scenes (l05_31..l05_40).
+// Zero CJK on screen, zero PPT clutter, zero idle camera jitter, 100% locked Orus word timings.
 import {
   drawAxes3D,
   drawCurve3D,
@@ -11,13 +12,9 @@ import {
   makeCam3D,
   type Vec3,
 } from '../../cinema3d';
-import {texWithGloss} from '../../instruments';
 import {
   SAFE,
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
-  crossfade,
   drawAxes2D,
   drawBracket,
   drawCross,
@@ -26,7 +23,6 @@ import {
   drawProbe2D,
   drawRing,
   on,
-  onAt,
   phaseSwap,
   safeText,
 } from '../../kit';
@@ -320,7 +316,6 @@ function drawPosteriorAxes1D(g: Stage, a: number, yGrow = 1): void {
     yGlowColor: P.green,
     yGlow: 0.45,
   });
-  // Subtle horizontal dashed reference lines at y=0.5 and y=1.0
   const refA = a * ease((yGrow - 0.5) / 0.5);
   if (refA > 0.01) {
     g.line([ax.x0, ax.py(0.5), ax.x1, ax.py(0.5)], P.gold, 1.5, refA * 0.42, false, false, true);
@@ -333,17 +328,17 @@ function drawPosteriorAxes1D(g: Stage, a: number, yGrow = 1): void {
 }
 
 // ===========================================================================
-// SCENE 1 (#31): l05_31_plotting_posterior_setup (1889f)
+// SCENE 1 (#31): l05_31_plotting_posterior_setup (2690f)
 // ===========================================================================
 function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.45);
 
-  // Strict mutually exclusive phaseSwap between Phase 1 (2D linear boundary echo) and Phase 2 (1D setup)
-  const swapT = ease((b.frame - 740) / 140);
+  // Strict mutually exclusive phaseSwap bound to focus@894 ("one-dimensional"):
+  // Phase 1 settled through stableFrame 740, fades out 784..837, black breath 837..851, Phase 2 in 851..904.
+  const swapT = on(b, 'focus', 120, -110);
   const [p1A, p2A] = phaseSwap(swapT);
 
-  // --- Phase 1 (0..802): Twin 2D Linear Boundary Echo + Golden Mathematical Bridge ---
+  // --- Phase 1 (0..837): Twin 2D Linear Boundary Echo + Golden Bridge ---
   if (p1A > 0.005) {
     const a1 = intro * p1A;
     const linA = on(b, 'linear', 40);
@@ -355,7 +350,6 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
     drawAxes2D(g, axLeft, {a: a1 * 0.85, gridAlpha: 0.1, axisColor: P.axis});
     drawAxes2D(g, axRight, {a: a1 * 0.85, gridAlpha: 0.1, axisColor: P.axis});
 
-    // Scatter points in both panels
     for (const [x, y] of ECHO_NEG_2D) {
       drawRing(g, axLeft.px(x), axLeft.py(y), 7, P.coral, {st: 2.4, a: a1 * 0.9, glow: 6});
       drawRing(g, axRight.px(x), axRight.py(y), 7, P.coral, {st: 2.4, a: a1 * 0.9, glow: 6});
@@ -407,8 +401,8 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
       );
     }
 
-    bilingualAnchor(g, 'GDA', '高斯判别分析', 460, 725, a1, {size: 26, enColor: P.cyan});
-    bilingualAnchor(g, 'Logistic Regression', '逻辑回归', 1460, 725, a1, {size: 26, enColor: P.green});
+    safeText(g, 'GDA', 460, 725, 28, 'anchor', {color: P.cyan, a: a1, weight: 700});
+    safeText(g, 'Logistic Regression', 1460, 725, 28, 'anchor', {color: P.green, a: a1, weight: 700});
 
     // Luminous golden bridge connecting the two identical linear boundaries
     if (bridgeT > 0.01) {
@@ -427,11 +421,6 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
         dashed: true,
         glow: 8,
       });
-      bilingualAnchor(g, 'Exact Bridge', '严格数学桥梁', 960, 320, a1 * bridgeT, {
-        size: 26,
-        enColor: P.gold,
-        zhColor: P.white,
-      });
       g.tex(`\\textcolor{${P.gold}}{\\theta^T x = 0}`, 960, 440, 32, 'formula', {
         a: a1 * bridgeT,
         write: on(b, 'bridge', 46),
@@ -440,7 +429,7 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
     }
   }
 
-  // --- Phase 2 (818..1889): 1D Blackboard Thought Experiment Setup ---
+  // --- Phase 2 (851..2690): 1D Blackboard Thought Experiment Setup ---
   if (p2A > 0.005) {
     const negA = on(b, 'neg', 44);
     const posA = on(b, 'pos', 44);
@@ -448,7 +437,6 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
     const bellT = on(b, 'bells', 60);
     const postT = on(b, 'posterior', 54);
 
-    // Lower twin-bell axis + samples + bells
     drawTwinBells1D(g, {
       axisA: p2A,
       negA: p2A * negA,
@@ -458,10 +446,9 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
       showSigma: p2A * ease((bellT - 0.55) / 0.45),
     });
 
-    // Upper posterior plot frame ready to draw p(y=1|x)
     drawPosteriorAxes1D(g, p2A * postT, postT);
 
-    // Top-right prior & parameter balance display (borderless pure-vector instrument!)
+    // Top-right prior & parameter balance display (borderless pure-vector instrument)
     if (phiA > 0.01) {
       const rx = 1580;
       g.tex(`\\textcolor{${P.gold}}{\\phi = 0.5}`, rx, 250, 36, 'formula', {
@@ -469,7 +456,6 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
         write: on(b, 'phi', 42),
         glow: 8,
       });
-      // Balanced 50/50 prior split bar (coral + cyan gradRect)
       const bw = 280;
       const bx = rx - bw * 0.5;
       g.gradRect([bx, 294, bw * 0.5 * phiA, 22], P.coral, P.orange, {
@@ -491,33 +477,16 @@ function s31_plottingPosteriorSetup(g: Stage, b: Clock): void {
     // Shared parameter summary at right-middle once bells appear
     if (bellT > 0.15) {
       const ba = p2A * ease((bellT - 0.15) / 0.6);
-      g.tex(`\\textcolor{${P.coral}}{\\mu_0},\\;\\textcolor{${P.cyan}}{\\mu_1},\\;\\textcolor{${P.gold}}{\\sigma^2}\\;\\text{fixed}`, 1580, 560, 28, 'formula', {
-        a: ba,
-      });
-      bilingualAnchor(g, 'Shared Variance', '共享方差', 1580, 616, ba, {
-        size: 23,
-        enColor: P.gold,
-      });
+      g.tex(`\\textcolor{${P.coral}}{\\mu_0},\\;\\textcolor{${P.cyan}}{\\mu_1},\\;\\textcolor{${P.gold}}{\\sigma^2}\\;\\text{fixed}`, 1580, 560, 28, 'formula', {a: ba});
+      safeText(g, '1D Twin Gaussians', 1580, 616, 23, 'anchor', {color: P.gold, a: ba});
     }
-
-    // Bottom clean bilingual anchors (y=835, spotless clearance above y=890!)
-    bilingualAnchor(g, '1D Twin Gaussians', '一维双高斯', 510, 836, p2A * Math.max(negA, 0.35), {
-      size: 24,
-      enColor: P.cyan,
-    });
-    bilingualAnchor(g, 'Plot Posterior Curve', '逐点描摹后验', 1580, 836, p2A * postT, {
-      size: 24,
-      enColor: P.green,
-    });
   }
 }
 
 // ===========================================================================
-// SCENE 2 (#32): l05_32_sweeping_left_mid_right (1811f)
+// SCENE 2 (#32): l05_32_sweeping_left_mid_right (2636f)
 // ===========================================================================
 function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
-
   const axLow = AX_1D_LOWER;
   const axUp = AX_1D_UPPER;
 
@@ -532,7 +501,7 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
   });
   drawPosteriorAxes1D(g, 1, 1);
 
-  // Top-center unified color-coded Bayes ratio formula (single g.tex call!)
+  // Top-center unified color-coded Bayes ratio formula (single g.tex call)
   const formulaA = on(b, 'sweep', 36);
   g.tex(
     `\\textcolor{${P.green}}{p(y=1 \\mid x)} = \\frac{\\textcolor{${P.cyan}}{p(x \\mid y=1)}\\,\\textcolor{${P.gold}}{\\phi}}{\\textcolor{${P.cyan}}{p(x \\mid y=1)}\\,\\textcolor{${P.gold}}{\\phi} + \\textcolor{${P.coral}}{p(x \\mid y=0)}\\,\\textcolor{${P.gold}}{(1-\\phi)}}`,
@@ -543,18 +512,20 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
     {a: formulaA, write: on(b, 'sweep', 48), glow: 6},
   );
 
-  // Smooth continuous floating-point golden probe trajectory across 3 stops:
-  // Stop 1 (farLeft ~288..890): x = -3.15
-  // Glide 1 -> 2 (912..1030): x = -3.15 -> 0.0
-  // Stop 2 (midProbe ~1030..1535): x = 0.0
-  // Glide 2 -> 3 (1535..1650): x = 0.0 -> +3.15
+  // Smooth continuous floating-point golden probe bound strictly to English Orus cues:
+  // Stop 1 (farLeft@336 .. midProbe@1368): x = -3.15
+  // Glide 1 -> 2 (midProbe@1368 .. 1468): x = -3.15 -> 0.0
+  // Stop 2 (1468 .. farRight@2244): x = 0.0
+  // Glide 2 -> 3 (farRight@2244 .. 2344): x = 0.0 -> +3.15
   const xL = -3.15;
   const xM = 0.0;
   const xR = 3.15;
-  const tToMid = ease((b.frame - 905) / 115);
-  const tToRight = ease((b.frame - 1530) / 115);
+  const tToMid = on(b, 'midProbe', 100);
+  const tToRight = on(b, 'farRight', 100);
   const probeX = mix(mix(xL, xM, tToMid), xR, tToRight);
   const probeA = on(b, 'farLeft', 38);
+  const tailA = on(b, 'tailZero', 36) * (1 - tToMid);
+  const eqHeightA = on(b, 'equalHeight', 36) * (1 - tToRight);
 
   const d0 = gauss1D(probeX, MU0_1D, SIGMA_1D);
   const d1 = gauss1D(probeX, MU1_1D, SIGMA_1D);
@@ -567,18 +538,30 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
     const sy0 = axLow.py(d0);
     const sy1 = axLow.py(d1);
 
-    // Continuous vertical laser beam from lower x-axis up to posterior point
     g.line([sx, axLow.y0, sx, syPost], P.gold, 2.2, probeA * 0.72, false, false, true, 8);
-    // Horizontal guide to upper y-axis
     g.line([sx, syPost, axUp.x0, syPost], P.green, 1.8, probeA * 0.55, false, false, true, 6);
 
-    // Live vertical density stalks on the two bells (slightly offset +-3px so both stay crystal clear!)
+    // Live vertical density stalks on the two bells (offset +-3px for clarity)
     g.line([sx - 3, axLow.y0, sx - 3, sy0], P.coral, 4.2, probeA * 0.95, false, true, false, 8);
     g.line([sx + 3, axLow.y0, sx + 3, sy1], P.cyan, 4.2, probeA * 0.95, false, true, false, 8);
     drawGlowDot(g, sx - 3, sy0, 6.5, P.coral, {a: probeA, glow: 10});
     drawGlowDot(g, sx + 3, sy1, 6.5, P.cyan, {a: probeA, glow: 10});
 
-    // Active probe bead on x-axis & upper posterior plot
+    // Subtle vanishing-tail ring at farLeft when narration highlights the positive tail ~ 0
+    if (tailA > 0.01) {
+      drawRing(g, axLow.px(xL) + 3, axLow.py(gauss1D(xL, MU1_1D, SIGMA_1D)), 13, P.cyan, {
+        st: 2.2,
+        a: tailA * 0.85,
+        glow: 10,
+      });
+    }
+
+    // Equal-height horizontal golden cross-bar at midpoint intersection
+    if (eqHeightA > 0.01) {
+      const yEq = axLow.py(gauss1D(0, MU0_1D, SIGMA_1D));
+      g.line([axLow.px(0) - 42, yEq, axLow.px(0) + 42, yEq], P.gold, 2.4, eqHeightA * 0.9, false, false, false, 10);
+    }
+
     drawGlowDot(g, sx, axLow.y0, 7.5, P.gold, {a: probeA, glow: 12});
     drawRing(g, sx, syPost, 14, P.gold, {st: 2.6, a: probeA, glow: 10});
     drawGlowDot(g, sx, syPost, 7.5, P.green, {a: probeA, glow: 14, main: true});
@@ -594,7 +577,7 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
     const py = axUp.py(posterior1D(xL));
     drawGlowDot(g, px, py, 9.5, P.green, {a: lock1, glow: 14, main: true});
     safeText(g, '0.00', px, py - 28, 25, 'number', {color: P.green, a: lock1, weight: 700});
-    bilingualAnchor(g, 'Far Left', '极左端', px + 4, py - 66, lock1, {size: 21, enColor: P.coral});
+    safeText(g, 'Far Left', px + 4, py - 62, 22, 'anchor', {color: P.coral, a: lock1});
   }
   if (lock2 > 0.01) {
     const px = axUp.px(xM);
@@ -602,21 +585,17 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
     drawGlowDot(g, px, py, 10.5, P.gold, {a: lock2, glow: 16, main: true});
     drawGlowDot(g, px, py, 5.5, P.green, {a: lock2, glow: 8});
     safeText(g, '0.50', px + 26, py - 26, 26, 'number', {color: P.gold, a: lock2, align: 'left', weight: 700});
-    bilingualAnchor(g, 'Midpoint', '对称中点', px + 26, py + 28, lock2, {
-      size: 21,
-      enColor: P.gold,
-      align: 'left',
-    });
+    safeText(g, 'Midpoint', px + 26, py + 24, 22, 'anchor', {color: P.gold, a: lock2, align: 'left'});
   }
   if (lock3 > 0.01) {
     const px = axUp.px(xR);
     const py = axUp.py(posterior1D(xR));
     drawGlowDot(g, px, py, 9.5, P.green, {a: lock3, glow: 14, main: true});
     safeText(g, '1.00', px, py + 32, 25, 'number', {color: P.green, a: lock3, weight: 700});
-    bilingualAnchor(g, 'Far Right', '极右端', px - 10, py + 68, lock3, {size: 21, enColor: P.cyan});
+    safeText(g, 'Far Right', px - 10, py + 66, 22, 'anchor', {color: P.cyan, a: lock3});
   }
 
-  // Right-side Live Bayes Ratio Meter (pure borderless 3B1B instrument, x=1365..1845)
+  // Right-side Live Bayes Ratio Meter (pure borderless 3B1B instrument, x=1385..1775)
   if (probeA > 0.01) {
     const rx0 = 1385;
     const barW = 390;
@@ -624,7 +603,6 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
     const w0 = clamp(d0 / maxD) * barW;
     const w1 = clamp(d1 / maxD) * barW;
 
-    // Bar 1: Positive likelihood p(x | y=1)
     g.tex(`\\textcolor{${P.cyan}}{p(x \\mid y=1)}`, rx0, 262, 25, 'formula', {a: probeA, align: 'left'});
     g.text(d1.toFixed(3), rx0 + barW, 262, 23, 'number', {color: P.cyan, a: probeA, align: 'right'});
     g.line([rx0, 290, rx0 + barW, 290], P.axis, 1.5, probeA * 0.5);
@@ -632,7 +610,6 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
       g.gradRect([rx0, 296, w1, 28], P.blue, P.cyan, {line: P.cyan, st: 1.2, a: probeA, glow: 8});
     }
 
-    // Bar 2: Negative likelihood p(x | y=0)
     g.tex(`\\textcolor{${P.coral}}{p(x \\mid y=0)}`, rx0, 386, 25, 'formula', {a: probeA, align: 'left'});
     g.text(d0.toFixed(3), rx0 + barW, 386, 23, 'number', {color: P.coral, a: probeA, align: 'right'});
     g.line([rx0, 414, rx0 + barW, 414], P.axis, 1.5, probeA * 0.5);
@@ -640,10 +617,8 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
       g.gradRect([rx0, 420, w0, 28], P.coral, P.orange, {line: P.coral, st: 1.2, a: probeA, glow: 8});
     }
 
-    // Divider line
     g.line([rx0, 500, rx0 + barW, 500], P.axis, 1.5, probeA * 0.6, false, false, true);
 
-    // Bar 3: Resulting Posterior Ratio p(y=1 | x)
     g.tex(`\\textcolor{${P.green}}{p(y=1 \\mid x)}`, rx0, 548, 28, 'formula', {a: probeA, align: 'left'});
     g.text(postVal.toFixed(2), rx0 + barW, 548, 34, 'number', {
       color: P.green,
@@ -651,7 +626,6 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
       align: 'right',
       weight: 700,
     });
-    // Track frame + glowing green fill
     g.line([rx0, 596, rx0 + barW, 596], P.axis, 2, probeA * 0.5);
     g.line([rx0 + barW * 0.5, 586, rx0 + barW * 0.5, 636], P.gold, 1.8, probeA * 0.65, false, false, true);
     if (postVal > 0.004) {
@@ -666,30 +640,28 @@ function s32_sweepingLeftMidRight(g: Stage, b: Clock): void {
     g.text('0.5', rx0 + barW * 0.5, 656, 20, 'number', {color: P.gold, a: probeA * 0.9, align: 'center'});
     g.text('1.0', rx0 + barW, 656, 20, 'number', {color: P.gloss, a: probeA * 0.85, align: 'right'});
 
-    bilingualAnchor(g, 'Bayes Ratio Meter', '实时贝叶斯比值', rx0 + barW * 0.5, 730, probeA, {
-      size: 23,
-      enColor: P.gold,
-    });
+    safeText(g, 'Bayes Ratio', rx0 + barW * 0.5, 725, 24, 'anchor', {color: P.gold, a: probeA});
   }
 }
 
 // ===========================================================================
-// SCENE 3 (#33): l05_33_twin_bells_intersection_3d (1608f)
+// SCENE 3 (#33): l05_33_twin_bells_intersection_3d (2546f)
 // ===========================================================================
 function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
   const intro = b.intro(0.45);
-  const liftT = on(b, 'lift3d', 85);
-  const bellsT = on(b, 'bells3d', 70);
+  const liftT = on(b, 'lift3d', 140);
+  const bellsT = on(b, 'bells3d', 76);
   const coralHi = on(b, 'coralBell', 34);
   const cyanHi = on(b, 'cyanBell', 34);
-  const seamT = on(b, 'seamHalf', 52);
+  const seamT = on(b, 'seamHalf', 56);
+  const seamOrbit = on(b, 'seamHalf', 150);
   const gridT = on(b, 'denseGrid', 48);
-  const waveT = on(b, 'greenWave', 170);
+  const waveT = on(b, 'greenWave', 380);
+  const crestT = on(b, 'climbOne', 42);
 
-  // Smooth orbital perspective rising into full 3D cinema view
-  const progress = b.frame / b.row.frames;
-  const yaw = mix(-0.46, -0.26, ease(progress));
-  const pitch = mix(0.22, 0.32, liftT);
+  // Cue-driven 3D perspective glide: smooth transitions during narration, rock-solid settled on reading frames!
+  const yaw = mix(-0.48, -0.36, liftT) + mix(0, 0.12, seamOrbit);
+  const pitch = mix(0.22, 0.33, liftT);
   const cam = makeCam3D({
     yaw,
     pitch,
@@ -727,7 +699,6 @@ function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Axis labels projected in 3D space
   const pX = cam.project([2.82, -2.1, 0]);
   const pY = cam.project([-2.6, 2.35, 0]);
   const pZ = cam.project([-2.6, -2.1, 1.72]);
@@ -735,7 +706,7 @@ function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
   if (pY.visible) g.tex('x_2', pY.x, pY.y, 24, 'formula', {color: P.gloss, a: intro * 0.9});
   if (pZ.visible) g.tex('p', pZ.x, pZ.y, 25, 'formula', {color: P.green, a: intro * 0.9});
 
-  // Painter-sorted twin 3D Gaussian bells with identical shared Sigma!
+  // Painter-sorted twin 3D Gaussian bells with identical shared Sigma
   const bellH = 1.38 * bellsT;
   if (bellH > 0.02) {
     const dimForWave = mix(1, 0.52, ease((waveT - 0.1) / 0.6));
@@ -774,7 +745,6 @@ function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
       },
     ]);
 
-    // Floating 3D labels cleanly elevated above the two peaks with generous dot clearance
     const pk0 = cam.project([MU0_2D[0] - 0.18, MU0_2D[1], bellH + 0.42]);
     const pk1 = cam.project([MU1_2D[0] + 0.25, MU1_2D[1], bellH + 0.62]);
     if (pk0.visible && coralHi > 0.02) {
@@ -811,10 +781,11 @@ function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
     }
   }
 
-  // Luminous emerald-green wave of posterior points rising from 0 -> 0.5 -> 1 across the 3D grid!
+  // Luminous emerald-green wave of posterior points rising from 0 -> 0.5 -> 1 across the 3D grid
   if (waveT > 0.01) {
     const sCount = 7;
     const nCount = 13;
+    const crestBoost = 1 + 0.12 * crestT;
     for (let si = 0; si < sCount; si++) {
       const sOff = mix(-1.85, 1.85, si / (sCount - 1));
       const rowPts: Vec3[] = [];
@@ -830,9 +801,9 @@ function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
         rowPts.push([x, y, zCur]);
         const pr = cam.project([x, y, zCur]);
         if (pr.visible && pr.y < 855) {
-          drawGlowDot(g, pr.x, pr.y, mix(3.4, 5.4, ease(reveal)), P.green, {
+          drawGlowDot(g, pr.x, pr.y, mix(3.4, 5.4, ease(reveal)) * (frac > 0.72 ? crestBoost : 1), P.green, {
             a: intro * ease(reveal) * 0.94,
-            glow: 9,
+            glow: frac > 0.72 ? 9 + 4 * crestT : 9,
           });
         }
       }
@@ -842,7 +813,7 @@ function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
     }
   }
 
-  // Top unified mathematical equation (single g.tex call, zero box!)
+  // Top unified mathematical equation (single g.tex call, zero box)
   g.tex(
     `\\textcolor{${P.coral}}{\\mathcal{N}(\\mu_0,\\Sigma)} \\;\\cap\\; \\textcolor{${P.cyan}}{\\mathcal{N}(\\mu_1,\\Sigma)} \\;\\Longrightarrow\\; \\textcolor{${P.green}}{p(y=1 \\mid x)}`,
     960,
@@ -852,21 +823,18 @@ function s33_twinBellsIntersection3D(g: Stage, b: Clock): void {
     {a: intro, write: on(b, 'lift3d', 52), glow: 6},
   );
 
-  // Understated floating bottom anchors strictly above y=868
-  bilingualAnchor(g, 'Twin 3D Gaussian Bells', '三维等协方差双峰', 380, 836, intro * bellsT, {
-    size: 24,
-    enColor: P.cyan,
-  });
-  bilingualAnchor(g, 'Dense Posterior Sweep', '密集后验采样浪潮', 1540, 836, intro * Math.max(seamT * 0.5, waveT), {
-    size: 24,
-    enColor: P.green,
+  // Sparse English entity labels strictly above y=868
+  safeText(g, 'Twin 3D Bells', 300, 836, 24, 'anchor', {color: P.cyan, a: intro * bellsT});
+  safeText(g, 'Posterior Sweep', 1620, 836, 24, 'anchor', {
+    color: P.green,
+    a: intro * Math.max(seamT * 0.5, waveT),
   });
 }
 
 // ===========================================================================
-// SCENE 4 (#34): l05_34_posterior_shape_question (kind="question", 1288f + 180f hold!)
-// CRITICAL: Keep (960, 831) 100% SPOTLESS for the 180f #FFD43B countdown ring!
-// Keep ALL visual marks strictly y <= 760!
+// SCENE 4 (#34): l05_34_posterior_shape_question (kind="question", 2376f + 180f hold!)
+// CRITICAL: Keep (960, 831..843) 100% SPOTLESS for the 180f #FFD43B countdown ring!
+// Keep ALL visual marks strictly y <= 760 AND 100% frozen (maxDelta = 0) during hold!
 // ===========================================================================
 function s34_posteriorShapeQuestion(g: Stage, b: Clock): void {
   const intro = b.intro(0.4);
@@ -874,14 +842,12 @@ function s34_posteriorShapeQuestion(g: Stage, b: Clock): void {
   const z0A = on(b, 'ptZero', 34);
   const zHalfA = on(b, 'ptHalf', 34);
   const zOneA = on(b, 'ptOne', 34);
+  const focusA = on(b, 'focus', 36);
   const curveHintA = on(b, 'smoothCurve', 44);
   const approxA = on(b, 'approxSig', 40);
-  const exactA = on(b, 'exactEq', 40);
+  const exactA = on(b, 'exactEq', 42);
 
-  // Subtle breathing that keeps total height safely <= 760
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.5, pivot: [960, 440]});
-
-  // Main upper-mid stage strictly inside y ∈ [225, 735] — massive clearance above (960, 831)!
+  // Main upper-mid stage strictly inside y in [225, 735] — massive clearance above (960, 843)!
   const ax = createAxes2D({
     x0: 270,
     y0: 710,
@@ -891,7 +857,7 @@ function s34_posteriorShapeQuestion(g: Stage, b: Clock): void {
     yRange: [0, 1.0],
   });
 
-  // Subtle translucent twin Gaussian silhouettes resting on bottom of the plot (y=560..710)
+  // Subtle translucent twin Gaussian silhouettes resting on bottom of the plot (y=545..710)
   const bellAx = createAxes2D({
     x0: 270,
     y0: 710,
@@ -936,13 +902,12 @@ function s34_posteriorShapeQuestion(g: Stage, b: Clock): void {
   });
   g.tex('x', ax.x1 + 36, ax.y0, 26, 'formula', {color: P.white, a: intro, align: 'left'});
 
-  // Soft pulsing dashed mystery envelope (NOT yet a solid curve — viewer pauses & predicts!)
+  // Crisp static dashed mystery envelope (zero Math.sin shimmer so hold window has maxDelta = 0!)
   if (curveHintA > 0.01) {
-    const pulse = 0.85 + 0.15 * Math.sin(b.frame * 0.08);
     drawCurve2D(g, ax, x => posterior1D(x), {
       color: P.green,
       st: 2.6,
-      a: intro * curveHintA * 0.46 * pulse,
+      a: intro * curveHintA * 0.48,
       t: curveHintA,
       dashed: true,
       glow: 8,
@@ -957,7 +922,7 @@ function s34_posteriorShapeQuestion(g: Stage, b: Clock): void {
     if (dotA <= 0.01) continue;
     const sx = ax.px(xv);
     const sy = ax.py(posterior1D(xv));
-    drawGlowDot(g, sx, sy, 7.2, P.green, {a: intro * dotA, glow: 12, main: true});
+    drawGlowDot(g, sx, sy, 7.2 + 0.8 * focusA, P.green, {a: intro * dotA, glow: 12, main: true});
   }
 
   // Three key landmark rings (0, 0.5, 1) lighting up in sync with voice
@@ -980,34 +945,26 @@ function s34_posteriorShapeQuestion(g: Stage, b: Clock): void {
     safeText(g, '1', px, py + 34, 25, 'number', {color: P.cyan, a: zOneA, weight: 700});
   }
 
-  // Top floating contrast question (y=72..148, well above ax.y1=245!)
+  // Top floating contrast question (y=78..146, generous space above ax.y1=245)
   if (approxA > 0.01) {
-    bilingualAnchor(g, 'Merely Similar', '只是形似 Sigmoid', 560, 82, approxA, {
-      size: 26,
-      enColor: P.cyan,
-      zhColor: P.gloss,
-    });
+    safeText(g, 'Approximate', 560, 82, 27, 'anchor', {color: P.cyan, a: approxA, weight: 700});
     g.tex(`\\textcolor{${P.cyan}}{p(y=1 \\mid x) \\approx \\sigma(\\theta^T x)}`, 560, 142, 30, 'formula', {
       a: approxA,
     });
   }
   if (exactA > 0.01) {
-    g.text('vs', 960, 110, 26, 'question', {color: P.axis, a: exactA * 0.9});
-    bilingualAnchor(g, 'Algebraically Exact', '代数严格相等', 1360, 82, exactA, {
-      size: 26,
-      enColor: P.gold,
-      zhColor: P.white,
-    });
+    g.text('vs', 960, 112, 26, 'question', {color: P.axis, a: exactA * 0.9});
+    safeText(g, 'Algebraically Exact', 1360, 82, 27, 'anchor', {color: P.gold, a: exactA, weight: 700});
     g.tex(`\\textcolor{${P.gold}}{p(y=1 \\mid x) \\stackrel{?}{=} \\frac{1}{1 + e^{-\\theta^T x}}}`, 1360, 142, 30, 'formula', {
       a: exactA,
       glow: 8,
     });
   }
-  // NOTE: y=760..885 intentionally 100% empty so (960, 831) #FFD43B countdown ring shines on pure black velvet!
+  // y=760..885 intentionally 100% empty so (960, 831..843) #FFD43B countdown ring shines on pure velvet black!
 }
 
 // ===========================================================================
-// SCENE 5 (#35): l05_35_exact_sigmoid_proof_sketch (2291f) — CORE 3D CLIMAX #2
+// SCENE 5 (#35): l05_35_exact_sigmoid_proof_sketch (2481f) — CORE 3D CLIMAX #2
 // Twin 3D Gaussian Bells -> Crystalline 3D Logistic Sigmoid Cliff + Right Algebraic Proof
 // ===========================================================================
 function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
@@ -1015,15 +972,18 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
   const exactA = on(b, 'exact', 44);
   const divPosA = on(b, 'divPos', 42);
   const oneOverA = on(b, 'oneOverExp', 44);
+  const quadA = on(b, 'quadTerm', 44);
   const cancelT = on(b, 'cancel', 48);
   const linearA = on(b, 'linearRem', 42);
   const stdA = on(b, 'stdForm', 48);
   const cliffA = on(b, 'cliff', 54);
 
-  // Strictly mutually exclusive phaseSwap across 3 right-panel derivation steps (ZERO overlap!)
-  const swap12 = ease((b.frame - 745) / 80); // Step 1 -> Step 2 around sharedSigma@804
+  // Strictly mutually exclusive phaseSwap across 3 right-panel derivation steps bound to Orus cues:
+  // Step 1 -> Step 2 around sharedSigma@948 (fades out 894..927, black 927..937, Step 2 in 937..970)
+  // Step 2 -> Step 3 around augment@1626 (fades out 1584..1617, black 1617..1626, Step 3 in 1626..1660)
+  const swap12 = on(b, 'sharedSigma', 76, -54);
   const [step1Out, step2In] = phaseSwap(swap12);
-  const swap23 = ease((b.frame - 1465) / 80); // Step 2 -> Step 3 around augment@1514
+  const swap23 = on(b, 'augment', 76, -42);
   const [step2Out, step3In] = phaseSwap(swap23);
 
   const s1A = divPosA * step1Out;
@@ -1031,9 +991,11 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
   const s3A = step3In;
 
   // --- LEFT STAGE (x=50..960): 3D Twin Gaussian Bells -> Exact 3D Logistic Sigmoid Cliff ---
-  const prog = b.frame / b.row.frames;
-  const yaw = mix(-0.62, -0.34, ease(prog));
-  const pitch = mix(0.45, 0.52, ease(prog));
+  // Cue-driven 3D camera orbit so reading windows & final climax settle with maxDelta = 0!
+  const camMove1 = on(b, 'divPos', 160);
+  const camMove2 = on(b, 'cliff', 140);
+  const yaw = mix(-0.62, -0.46, camMove1) + mix(0, 0.14, camMove2);
+  const pitch = mix(0.45, 0.52, camMove2);
   const cam = makeCam3D({
     yaw,
     pitch,
@@ -1068,7 +1030,6 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
     st: 1.8,
   });
 
-  // Twin translucent Gaussian bells gently recede as the emerald 3D Sigmoid cliff locks in!
   const cliffBuild = clamp(0.28 + 0.45 * exactA + 0.27 * cliffA);
   const bellOpacity = mix(0.42, 0.22, cliffA);
 
@@ -1120,7 +1081,6 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
     },
   ]);
 
-  // Glowing golden 0.5 seam on base plane AND riding across the inflection ridge of the Sigmoid cliff!
   drawCurve3D(g, cam, seamLine3D(0.015, 2.4, 26), P.gold, {st: 2.6, a: intro * 0.65, dashed: true, glow: 8});
   drawCurve3D(g, cam, cliffSeamCurve3D(1.46 * cliffBuild, 2.38, 30), P.gold, {
     st: 4.2,
@@ -1137,16 +1097,11 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
     g.tex(`\\textcolor{${P.gold}}{\\theta}`, pN1.x + 18, pN1.y - 8, 28, 'formula', {a: intro * stdA});
   }
 
-  // Left stage floating anchor
-  bilingualAnchor(g, 'Exact Logistic Sigmoid Cliff', '精确逻辑 Sigmoid 悬崖', 505, 832, intro * exactA, {
-    size: 24,
-    enColor: P.green,
-  });
+  safeText(g, 'Exact Sigmoid', 505, 832, 26, 'anchor', {color: P.green, a: intro * exactA, weight: 700});
 
-  // --- RIGHT STAGE (x=990..1865): Unified Single-Call Algebraic Magic ---
+  // --- RIGHT STAGE (x=990..1865): Unified Single-Call Algebraic Proof ---
   const rx = 1425;
 
-  // Hero Target Formula pinned cleanly at top-right (y=124)
   g.tex(`\\textcolor{${P.green}}{p(y=1 \\mid x)} = \\frac{1}{1 + \\exp(-\\textcolor{${P.gold}}{\\theta^T}\\,\\textcolor{${P.cyan}}{x})}`, rx, 126, 34, 'formula', {
     a: intro * exactA,
     write: on(b, 'exact', 48),
@@ -1164,22 +1119,18 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
         write: on(b, 'oneOverExp', 44),
       });
     }
-    bilingualAnchor(g, 'Divide by Positive Term', '分子分母同除正类项', rx, 692, s1A, {
-      size: 24,
-      enColor: P.cyan,
-    });
+    safeText(g, 'Divide by Positive', rx, 692, 24, 'anchor', {color: P.cyan, a: s1A});
   }
 
   // Step 2 (sharedSigma -> augment): Quadratic Terms Cancel Cleanly!
   if (s2A > 0.005) {
-    g.tex(`\\text{Shared } \\textcolor{${P.gold}}{\\Sigma}: \\quad \\ln\\frac{\\textcolor{${P.coral}}{p_0(x)}}{\\textcolor{${P.cyan}}{p_1(x)}}`, rx, 295, 28, 'formula', {
-      a: s2A,
-    });
+    g.tex(`\\text{Shared } \\textcolor{${P.gold}}{\\Sigma}: \\quad \\ln\\frac{\\textcolor{${P.coral}}{p_0(x)}}{\\textcolor{${P.cyan}}{p_1(x)}}`, rx, 295, 28, 'formula', {a: s2A});
 
-    // Full expanded exponent difference — single unified g.tex call!
-    g.tex(`= \\textcolor{${P.coral}}{-\\tfrac{1}{2}x^T\\Sigma^{-1}x} \\;\\textcolor{${P.cyan}}{+\\tfrac{1}{2}x^T\\Sigma^{-1}x} + \\textcolor{${P.gold}}{w^T x + b}`, rx, 405, 29, 'formula', {a: s2A});
+    if (quadA > 0.01) {
+      g.tex(`= \\textcolor{${P.coral}}{-\\tfrac{1}{2}x^T\\Sigma^{-1}x} \\;\\textcolor{${P.cyan}}{+\\tfrac{1}{2}x^T\\Sigma^{-1}x} + \\textcolor{${P.gold}}{w^T x + b}`, rx, 405, 29, 'formula', {a: s2A * quadA});
+    }
 
-    // Animated glowing golden diagonal cancellation strokes pixel-aligned over both quadratic terms!
+    // Animated glowing golden diagonal cancellation strokes pixel-aligned over both quadratic terms
     if (cancelT > 0.01) {
       const yMid = 405;
       const x1a = 1212;
@@ -1218,10 +1169,7 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
       });
     }
 
-    bilingualAnchor(g, 'Quadratic Cancellation', '二次项严丝合缝抵消', rx, 692, s2A, {
-      size: 24,
-      enColor: P.gold,
-    });
+    safeText(g, 'Quadratic Cancels', rx, 692, 24, 'anchor', {color: P.gold, a: s2A});
   }
 
   // Step 3 (augment -> end): Augmented x_0 = 1 -> Exact Standard Logistic Form
@@ -1237,19 +1185,16 @@ function s35_exactSigmoidProofSketch(g: Stage, b: Clock): void {
       });
     }
 
-    bilingualAnchor(g, 'Augmented Intercept', '增广常数项归入标准式', rx, 704, s3A, {
-      size: 24,
-      enColor: P.gold,
-    });
+    g.tex(`\\textcolor{${P.gold}}{\\text{Augmented } x_0 = 1}`, rx, 704, 25, 'formula', {a: s3A});
   }
 }
 
 // ===========================================================================
-// SCENE 6 (#36): l05_36_one_way_implication_logic (2117f)
+// SCENE 6 (#36): l05_36_one_way_implication_logic (2547f)
 // ===========================================================================
 function s36_oneWayImplicationLogic(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 2.0});
   const intro = b.intro(0.45);
+  const dirA = on(b, 'direction', 40);
   const gdaA = on(b, 'gdaDomain', 44);
   const bernA = on(b, 'bernPrior', 40);
   const fwdT = on(b, 'focus', 48);
@@ -1260,7 +1205,7 @@ function s36_oneWayImplicationLogic(g: Stage, b: Clock): void {
   const strongA = on(b, 'stronger', 38);
   const weakA = on(b, 'weaker', 38);
 
-  // Top unified logic headline (appears cleanly at oneWay@1716, single g.tex call!)
+  // Top unified logic headline (appears cleanly at oneWay@2010, single g.tex call)
   if (oneWayA > 0.01) {
     g.tex(
       `\\textcolor{${P.cyan}}{\\text{GDA}} \\;\\textcolor{${P.gold}}{\\Longrightarrow}\\; \\textcolor{${P.green}}{\\text{Logistic}} \\qquad\\qquad \\textcolor{${P.green}}{\\text{Logistic}} \\;\\textcolor{${P.coral}}{\\not\\Longrightarrow}\\; \\textcolor{${P.cyan}}{\\text{GDA}}`,
@@ -1339,19 +1284,23 @@ function s36_oneWayImplicationLogic(g: Stage, b: Clock): void {
     glow: 12,
   });
 
-  // Subtle ghost icons inside Right Domain showing many non-Gaussian families live here (appears at noGaussReq)
   if (noGaussA > 0.01) {
     g.tex(`\\textcolor{${P.purple}}{\\text{Gaussian, Poisson, Exp Family, } \\dots}`, rx, cy + 178, 22, 'formula', {
       a: rightVis * noGaussA * 0.88,
     });
   }
 
-  // --- Central Implication Arrows (x=710..1125) ---
+  // --- Central Implication Arrows (x=708..1126) ---
   const ax0 = 708;
   const ax1 = 1126;
   const midX = (ax0 + ax1) * 0.5;
 
-  // Top Forward Implication (Always Holds, Golden/Green Double Arrow)
+  // Subtle horizontal bridge guide at direction@552
+  if (dirA > 0.01 && fwdT < 0.99) {
+    g.line([ax0, 391, ax1, 391], P.axis, 1.5, intro * dirA * (1 - fwdT) * 0.45, false, false, true);
+  }
+
+  // Top Forward Implication (Always Holds, Golden Double Arrow)
   if (fwdT > 0.01) {
     const curX = mix(ax0, ax1, fwdT);
     g.line([ax0, 384, curX, 384], P.gold, 3.6, intro * fwdT, false, true, false, 12);
@@ -1372,14 +1321,10 @@ function s36_oneWayImplicationLogic(g: Stage, b: Clock): void {
         14,
       );
     }
-    bilingualAnchor(g, 'Strictly Implies', '严格单向推出', midX, 322, intro * fwdT, {
-      size: 24,
-      enColor: P.gold,
-      zhColor: P.white,
-    });
+    safeText(g, 'One-Way Implication', midX, 332, 24, 'anchor', {color: P.gold, a: intro * fwdT, weight: 700});
   }
 
-  // Bottom Reverse Arrow (Crossed Out in Glowing Coral!)
+  // Bottom Reverse Arrow (Crossed Out in Glowing Coral)
   if (revT > 0.01) {
     const curX = mix(ax1, ax0, revT);
     g.line([ax1, 535, curX, 535], P.coral, 3.2, intro * revT * 0.82, true, false, true, 8);
@@ -1387,28 +1332,24 @@ function s36_oneWayImplicationLogic(g: Stage, b: Clock): void {
     if (xMarkA > 0.01) {
       drawCross(g, midX, 535, 32, P.coral, {st: 5.0, a: intro * xMarkA, glow: 14, main: true});
     }
-    bilingualAnchor(g, 'Converse Fails', '反向绝不成立', midX, 602, intro * revT, {
-      size: 24,
-      enColor: P.coral,
-      zhColor: P.gloss,
-    });
+    safeText(g, 'Converse Fails', midX, 600, 24, 'anchor', {color: P.coral, a: intro * revT, weight: 700});
   }
 
-  // Bottom Domain Comparisons (Stronger vs Weaker Assumptions, y=785)
-  bilingualAnchor(g, 'Stronger Assumptions', '更强建模假设', lx, 785, intro * Math.max(0.55, strongA), {
-    size: 26,
-    enColor: P.cyan,
-    zhColor: P.white,
+  // Sparse English domain comparison labels (y=785)
+  safeText(g, 'Stronger (GDA)', lx, 785, 27, 'anchor', {
+    color: P.cyan,
+    a: intro * Math.max(0.55, strongA),
+    weight: 700,
   });
-  bilingualAnchor(g, 'Weaker Assumptions', '更弱建模假设', rx, 785, intro * Math.max(0.55, Math.max(oneWayA * 0.85, weakA)), {
-    size: 26,
-    enColor: P.green,
-    zhColor: P.white,
+  safeText(g, 'Weaker (Logistic)', rx, 785, 27, 'anchor', {
+    color: P.green,
+    a: intro * Math.max(0.55, Math.max(oneWayA * 0.85, weakA)),
+    weight: 700,
   });
 }
 
 // ===========================================================================
-// SCENE 7 (#37): l05_37_poisson_and_exp_family_funnel (2390f) — 3D EXP FAMILY FUNNEL
+// SCENE 7 (#37): l05_37_poisson_and_exp_family_funnel (2583f) — 3D EXP FAMILY FUNNEL
 // ===========================================================================
 function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
   const intro = b.intro(0.45);
@@ -1417,6 +1358,7 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
   const lam1A = on(b, 'lam1', 34);
   const sigA = on(b, 'sameSig', 52);
   const expA = on(b, 'expFam', 48);
+  const natA = on(b, 'natParam', 40);
   const convT = on(b, 'converge', 75);
   const robustA = on(b, 'robustAll', 42);
 
@@ -1443,7 +1385,7 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
   g.tex(`\\textcolor{${P.cyan}}{\\mathcal{N}(\\mu_0,\\Sigma),\\;\\mathcal{N}(\\mu_1,\\Sigma)}`, gX, 98, 25, 'formula', {
     a: intro,
   });
-  bilingualAnchor(g, 'Gaussian', '高斯分布', gX, 294, intro, {size: 22, enColor: P.cyan});
+  safeText(g, 'Gaussian', gX, 292, 23, 'anchor', {color: P.cyan, a: intro, weight: 700});
 
   // 2. Center Source: Discrete Poisson(lambda_0), Poisson(lambda_1)
   const pX = 960;
@@ -1479,7 +1421,7 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
     'formula',
     {a: pVis},
   );
-  bilingualAnchor(g, 'Poisson Counts', '泊松计数分布', pX, 294, pVis, {size: 22, enColor: P.gold});
+  safeText(g, 'Poisson', pX, 292, 23, 'anchor', {color: P.gold, a: pVis, weight: 700});
 
   // 3. Right Source: General Shared Exponential Family (different natural params eta_0, eta_1)
   const eX = 1560;
@@ -1500,11 +1442,15 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
     a: eVis,
     glow: 6,
   });
-  g.tex(`\\textcolor{${P.purple}}{b(x)\\exp(\\eta_y^T T(x) - a(\\eta_y))}`, eX, 98, 24, 'formula', {a: eVis});
-  bilingualAnchor(g, 'Shared Exponential Family', '同族指数族分布', eX, 294, eVis, {size: 22, enColor: P.purple});
+  g.tex(`\\textcolor{${P.purple}}{b(x)\\exp(\\eta_y^T T(x) - a(\\eta_y))}`, eX, 98, 24, 'formula', {
+    a: eVis,
+    glow: natA > 0.01 ? 8 * natA : 0,
+  });
+  safeText(g, 'Exponential Family', eX, 292, 23, 'anchor', {color: P.purple, a: eVis, weight: 700});
 
-  // --- CENTER: 3D Translucent Rotating Bayes Funnel (cinema3d.ts!) ---
-  const funnelYaw = -0.45 + (b.frame / 60) * 0.16;
+  // --- CENTER: 3D Translucent Cue-Driven Rotating Bayes Funnel (cinema3d.ts) ---
+  // Smoothly rotates during active narration cues and settles with maxDelta = 0 on reading windows!
+  const funnelYaw = -0.48 + 0.36 * on(b, 'poisson', 220) + 0.34 * on(b, 'sameSig', 105) + 0.42 * on(b, 'converge', 150);
   const camFunnel = makeCam3D({
     yaw: funnelYaw,
     pitch: 0.36,
@@ -1516,7 +1462,6 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
     lightDir: [0.4, -0.5, 0.76],
   });
 
-  // Parametric funnel: u in [0, 2*PI], v in [0, 1] (top wide rim r=2.05 tapering smoothly to throat r=0.42)
   drawSurface3D(
     g,
     camFunnel,
@@ -1539,7 +1484,6 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
     },
   );
 
-  // Glowing golden throat & rim rings on the 3D funnel
   const rimPts: Vec3[] = [];
   const throatPts: Vec3[] = [];
   for (let i = 0; i <= 40; i++) {
@@ -1550,7 +1494,7 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
   drawCurve3D(g, camFunnel, rimPts, P.purple, {st: 2.2, a: intro * 0.65, glow: 8});
   drawCurve3D(g, camFunnel, throatPts, P.green, {st: 3.0, a: intro * Math.max(0.45, sigA), glow: 12});
 
-  // Three luminous converging cubic-bezier streams pouring from top sources through the 3D funnel!
+  // Three luminous converging cubic-bezier streams pouring from top sources through the 3D funnel
   const streamLeftT = intro * Math.max(0.55, convT);
   const streamMidT = intro * Math.max(poisA * 0.55, sigA);
   const streamRightT = intro * Math.max(expA * 0.55, convT);
@@ -1574,30 +1518,29 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
   g.bezier(pM0, pMC1, pMC2, pM1, P.gold, {st: 3.6, a: streamMidT * 0.95, t: streamMidT, glow: 12, main: true});
   g.bezier(pR0, pRC1, pRC2, pR1, P.purple, {st: 3.4, a: streamRightT * 0.9, t: streamRightT, glow: 11, main: true});
 
-  // Animated luminous energy particles flowing continuously down the active streams into the funnel!
-  const phase = (b.frame / 90) % 1;
-  for (let k = 0; k < 3; k++) {
-    const u = (phase + k / 3) % 1;
-    const edgeFade = Math.sin(u * Math.PI);
-    if (streamLeftT > 0.4) {
-      const [bx, by] = cubicPt(pL0, pLC1, pLC2, pL1, u);
-      drawGlowDot(g, bx, by, 5.2, P.cyan, {a: streamLeftT * edgeFade, glow: 10});
-    }
-    if (streamMidT > 0.4) {
-      const [bx, by] = cubicPt(pM0, pMC1, pMC2, pM1, u);
-      drawGlowDot(g, bx, by, 5.5, P.gold, {a: streamMidT * edgeFade, glow: 10});
-    }
-    if (streamRightT > 0.4) {
-      const [bx, by] = cubicPt(pR0, pRC1, pRC2, pR1, u);
-      drawGlowDot(g, bx, by, 5.2, P.purple, {a: streamRightT * edgeFade, glow: 10});
-    }
+  // Cue-triggered luminous energy packets flowing down active streams (settle cleanly before reading frames!)
+  const midPulse = on(b, 'sameSig', 100);
+  if (midPulse > 0.01 && midPulse < 0.99) {
+    const [bx, by] = cubicPt(pM0, pMC1, pMC2, pM1, midPulse);
+    drawGlowDot(g, bx, by, 6.2, P.gold, {a: Math.sin(midPulse * Math.PI), glow: 12});
+  }
+  const expPulse = on(b, 'expFam', 110);
+  if (expPulse > 0.01 && expPulse < 0.99) {
+    const [bx, by] = cubicPt(pR0, pRC1, pRC2, pR1, expPulse);
+    drawGlowDot(g, bx, by, 6.0, P.purple, {a: Math.sin(expPulse * Math.PI), glow: 12});
+  }
+  const trioPulse = on(b, 'converge', 140);
+  if (trioPulse > 0.01 && trioPulse < 0.99) {
+    const pa = Math.sin(trioPulse * Math.PI);
+    const [lx, ly] = cubicPt(pL0, pLC1, pLC2, pL1, trioPulse);
+    const [mx, my] = cubicPt(pM0, pMC1, pMC2, pM1, trioPulse);
+    const [rx, ry] = cubicPt(pR0, pRC1, pRC2, pR1, trioPulse);
+    drawGlowDot(g, lx, ly, 5.8, P.cyan, {a: pa, glow: 12});
+    drawGlowDot(g, mx, my, 6.0, P.gold, {a: pa, glow: 12});
+    drawGlowDot(g, rx, ry, 5.8, P.purple, {a: pa, glow: 12});
   }
 
-  // Clean Bayes Funnel callout placed well clear of the right purple bezier stream!
-  bilingualAnchor(g, 'Bayes Funnel', '贝叶斯漏斗', 1420, 535, intro * Math.max(0.4, sigA), {
-    size: 24,
-    enColor: P.lightCyan,
-  });
+  safeText(g, 'Bayes Funnel', 1420, 535, 25, 'anchor', {color: P.lightCyan, a: intro * Math.max(0.4, sigA)});
 
   // --- BOTTOM OUTPUT: Single Radiant Emerald-Green Logistic Sigmoid Curve (y=612..842) ---
   const outA = intro * Math.max(0.28, sigA);
@@ -1626,12 +1569,8 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Left & Right balanced annotations flanking the output Sigmoid (generous clearance from 0.5 tick!)
-  bilingualAnchor(g, 'Same Logistic Form', '精准汇入同一逻辑函数', 318, 720, outA, {
-    size: 23,
-    enColor: P.green,
-    zhColor: P.white,
-  });
+  // Left & Right balanced annotations flanking the output Sigmoid
+  safeText(g, 'Same Logistic', 340, 720, 26, 'anchor', {color: P.green, a: outA, weight: 700});
   g.tex(`\\textcolor{${P.green}}{p(y=1 \\mid x) = \\frac{1}{1 + e^{-\\theta^T x}}}`, 1325, 718, 30, 'formula', {
     a: outA,
     align: 'left',
@@ -1639,18 +1578,14 @@ function s37_poissonAndExpFamilyFunnel(g: Stage, b: Clock): void {
     glow: 8,
   });
   if (robustA > 0.01) {
-    bilingualAnchor(g, 'Distribution Agnostic', '不挑底层分布 · 稳健通吃', 1560, 796, robustA, {
-      size: 22,
-      enColor: P.gold,
-    });
+    safeText(g, 'Distribution Agnostic', 1520, 796, 23, 'anchor', {color: P.gold, a: robustA});
   }
 }
 
 // ===========================================================================
-// SCENE 8 (#38): l05_38_efficiency_vs_robustness_tradeoff (2115f)
+// SCENE 8 (#38): l05_38_efficiency_vs_robustness_tradeoff (2647f)
 // ===========================================================================
 function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
   const leftPlotA = on(b, 'trueGauss', 44);
   const gdaCurveT = on(b, 'gdaEff', 75);
@@ -1668,9 +1603,9 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
   // =========================================================================
   const lVis = intro * Math.max(0.3, leftPlotA);
 
-  // Miniature 3D twin Gaussian bells cleanly hovering above left plot (y=75..230, zero touch on y=272!)
+  // Miniature 3D twin Gaussian bells with cue-driven settle (ZERO idle Math.sin!)
   const camMini = makeCam3D({
-    yaw: -0.58 + Math.sin(b.frame * 0.01) * 0.08,
+    yaw: mix(-0.68, -0.48, on(b, 'trueGauss', 160)),
     pitch: 0.42,
     dist: 7.2,
     cx: 505,
@@ -1705,11 +1640,7 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
     },
   ]);
 
-  bilingualAnchor(g, 'True Data: Gaussian', '真实分布：高斯', 505, 272, lVis, {
-    size: 26,
-    enColor: P.cyan,
-    zhColor: P.white,
-  });
+  safeText(g, 'True Gaussian', 505, 272, 27, 'anchor', {color: P.cyan, a: lVis, weight: 700});
 
   const axL = createAxes2D({
     x0: 175,
@@ -1749,7 +1680,6 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
     g.poly(gapPts, {fill: P.cyan, fill2: P.blue, a: lVis * asympA, fillAlpha: 0.18, st: 0});
   }
 
-  // Curves: Logistic (green) & GDA (cyan — clearly lower error on small m!)
   drawCurve2D(g, axL, errLogTrueGauss, {
     color: P.green,
     st: 3.4,
@@ -1766,7 +1696,6 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Clean curve labels at right ends + small-sample efficiency callout
   if (gdaCurveT > 0.75) {
     const la = ease((gdaCurveT - 0.75) / 0.25);
     safeText(g, 'Logistic', axL.px(3.52), axL.py(errLogTrueGauss(3.52)) - 22, 22, 'anchor', {
@@ -1782,11 +1711,7 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
     });
   }
   if (asympA > 0.01) {
-    bilingualAnchor(g, 'Higher Data Efficiency', '渐近最优 · 更高数据效率', 540, 405, lVis * asympA, {
-      size: 22,
-      enColor: P.cyan,
-      zhColor: P.white,
-    });
+    safeText(g, 'Asymptotic Efficiency', 540, 405, 24, 'anchor', {color: P.cyan, a: lVis * asympA, weight: 700});
   }
 
   // =========================================================================
@@ -1794,7 +1719,6 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
   // =========================================================================
   const rVis = intro * Math.max(0.22, rightPlotA);
 
-  // Miniature skewed Poisson histogram above right plot (y=120..232)
   const miniPoisAx = createAxes2D({
     x0: 1270,
     y0: 232,
@@ -1812,11 +1736,7 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
     if (h1 > 1) g.gradRect([sx + 1, miniPoisAx.y0 - h1, 8, h1], P.purple, P.magenta, {line: P.purple, st: 0.8, a: rVis * 0.9});
   }
 
-  bilingualAnchor(g, 'True Data: Skewed Poisson', '真实分布：偏态泊松', 1425, 272, rVis, {
-    size: 26,
-    enColor: P.coral,
-    zhColor: P.white,
-  });
+  safeText(g, 'True Poisson', 1425, 272, 27, 'anchor', {color: P.coral, a: rVis, weight: 700});
 
   const axR = createAxes2D({
     x0: 1095,
@@ -1841,7 +1761,6 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
   // Misspecified GDA flat coral error plateau (0.245)
   g.line([axR.x0, axR.py(0.245), axR.x1, axR.py(0.245)], P.coral, 1.6, rVis * misspecT * 0.55, false, false, true);
 
-  // GDA curve (coral — stalls permanently on high misspecification floor!)
   drawCurve2D(g, axR, errGdaSkewedPoisson, {
     color: P.coral,
     st: 3.6,
@@ -1850,8 +1769,6 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
     dashed: false,
     glow: 10,
   });
-
-  // Logistic Regression curve (green — overtakes GDA and plunges to low error!)
   drawCurve2D(g, axR, errLogSkewedPoisson, {
     color: P.green,
     st: 4.2,
@@ -1861,7 +1778,6 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Labels placed with generous clearance away from both curves
   if (misspecT > 0.72) {
     const ma = ease((misspecT - 0.72) / 0.28);
     safeText(g, 'GDA (Misspecified)', axR.px(3.52), axR.py(0.245) - 24, 22, 'anchor', {
@@ -1879,24 +1795,18 @@ function s38_efficiencyVsRobustnessTradeoff(g: Stage, b: Clock): void {
       align: 'right',
       weight: 700,
     });
-    bilingualAnchor(g, 'Robust to Misspecification', '模型稳健 · 大数据胜出', 1365, 695, rVis * wa, {
-      size: 21,
-      enColor: P.green,
-      zhColor: P.white,
-    });
+    safeText(g, 'Robustness', 1365, 695, 24, 'anchor', {color: P.green, a: rVis * wa, weight: 700});
   }
 
-  // Bottom horizontal training-size caption strictly above y=868
-  bilingualAnchor(g, 'Training Set Size', '训练样本量', 505, 834, lVis, {size: 22, enColor: P.gloss});
-  bilingualAnchor(g, 'Training Set Size', '训练样本量', 1425, 834, rVis, {size: 22, enColor: P.gloss});
+  safeText(g, 'Training Size', 505, 834, 22, 'anchor', {color: P.gloss, a: lVis});
+  safeText(g, 'Training Size', 1425, 834, 22, 'anchor', {color: P.gloss, a: rVis});
 }
 
 // ===========================================================================
-// SCENE 9 (#39): l05_39_small_data_vs_big_data_craft (2276f)
+// SCENE 9 (#39): l05_39_small_data_vs_big_data_craft (2692f)
 // Sample Efficiency vs Robustness Curve across 50-100 vs 1,000,000 (ImageNet)
 // ===========================================================================
 function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
   const priorA = on(b, 'priorSrc', 42);
   const dataA = on(b, 'dataSrc', 42);
@@ -1904,29 +1814,22 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
   const bigA = on(b, 'bigData', 48);
   const logA = on(b, 'logCommon', 56);
   const small50A = on(b, 'small50', 48);
+  const small100A = on(b, 'small100', 40);
   const edgeA = on(b, 'domainEdge', 46);
-  const softA = on(b, 'softmax', 46);
+  const softA = on(b, 'softmax', 42);
 
-  // --- TOP BAND (y=68..198): Two Fundamental Sources of Knowledge Converging ---
+  // --- TOP BAND (y=68..198): Two Fundamental Wells of Knowledge Converging ---
   const topA = intro * Math.max(0.35, priorA);
-  bilingualAnchor(g, 'Prior Assumptions', '先验建模假设', 385, 86, intro * priorA, {
-    size: 25,
-    enColor: P.gold,
-    zhColor: P.white,
-  });
-  bilingualAnchor(g, 'Statistical Data', '训练数据规律', 1535, 86, intro * dataA, {
-    size: 25,
-    enColor: P.green,
-    zhColor: P.white,
-  });
-  g.bezier([615, 92], [770, 92], [830, 148], [935, 152], P.gold, {
+  safeText(g, 'Assumptions', 450, 86, 26, 'anchor', {color: P.gold, a: intro * priorA, weight: 700});
+  safeText(g, 'Data', 1470, 86, 26, 'anchor', {color: P.green, a: intro * dataA, weight: 700});
+  g.bezier([590, 92], [755, 92], [825, 148], [935, 152], P.gold, {
     st: 2.8,
     a: intro * priorA * 0.88,
     t: priorA,
     arrow: true,
     glow: 10,
   });
-  g.bezier([1305, 92], [1150, 92], [1090, 148], [985, 152], P.green, {
+  g.bezier([1330, 92], [1165, 92], [1095, 148], [985, 152], P.green, {
     st: 2.8,
     a: intro * dataA * 0.88,
     t: dataA,
@@ -1935,10 +1838,7 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
   });
   if (Math.max(priorA, dataA) > 0.25) {
     drawGlowDot(g, 960, 152, 8.5, P.white, {a: topA, glow: 12});
-    bilingualAnchor(g, 'Two Knowledge Sources', '两大知识来源', 960, 194, intro * Math.min(priorA, dataA), {
-      size: 22,
-      enColor: P.gloss,
-    });
+    safeText(g, 'Assumptions + Data', 960, 194, 22, 'anchor', {color: P.gloss, a: intro * Math.min(priorA, dataA)});
   }
 
   // --- MAIN STAGE (y=265..645): Logarithmic Sample-Size Efficiency vs Robustness Curve ---
@@ -1973,7 +1873,7 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
   });
   safeText(g, 'Accuracy', ax.x0 - 16, ax.y1 - 24, 22, 'anchor', {color: P.gloss, a: intro, align: 'right'});
 
-  // Shaded Small-Data Regime Band (50 - 100 Clinical Records, log10(50)=1.70 to log10(100)=2.00)
+  // Shaded Small-Data Regime Band (50 - 100 Examples, log10(50)=1.70 to log10(100)=2.00)
   if (small50A > 0.01) {
     const x50 = ax.px(1.7);
     const x100 = ax.px(2.0);
@@ -1981,24 +1881,19 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
       dir: 'y',
       line: P.gold,
       st: 1.6,
-      a: intro * small50A * 0.24,
+      a: intro * small50A * (0.22 + 0.08 * small100A),
       glow: 8,
     });
     g.line([x50, ax.y0, x50, ax.y1 + 6], P.gold, 2.0, intro * small50A * 0.8, false, false, true);
-    g.line([x100, ax.y0, x100, ax.y1 + 6], P.gold, 2.0, intro * small50A * 0.8, false, false, true);
+    g.line([x100, ax.y0, x100, ax.y1 + 6], P.gold, 2.0, intro * Math.max(small50A * 0.65, small100A), false, false, true);
 
-    // Clear spotlight dot on GDA small-data win
     const gx = ax.px(1.85);
     const gyGda = ax.py(accGdaLogScale(1.85));
     const gyLog = ax.py(accLogLogScale(1.85));
     drawGlowDot(g, gx, gyGda, 8.5, P.cyan, {a: intro * small50A, glow: 14, main: true});
     drawGlowDot(g, gx, gyLog, 6.5, P.green, {a: intro * small50A * 0.85, glow: 8});
     g.line([gx, gyGda + 12, gx, gyLog - 12], P.gold, 2.6, intro * small50A, true, false, false, 8);
-    bilingualAnchor(g, '50-100 Clinical Records', '50–100 份医院病历', 575, 240, intro * small50A, {
-      size: 21,
-      enColor: P.gold,
-      zhColor: P.white,
-    });
+    safeText(g, '50–100 Examples', 525, 240, 23, 'anchor', {color: P.gold, a: intro * small50A, weight: 700});
   }
 
   // Shaded Big-Data Regime Band (1,000,000 ImageNet, log10(1e6)=6.0)
@@ -2018,14 +1913,9 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
       color: P.green,
       glow: 14,
     });
-    bilingualAnchor(g, 'ImageNet · 1,000,000', '百万级大数据场景', 1495, 240, intro * imgA, {
-      size: 21,
-      enColor: P.green,
-      zhColor: P.white,
-    });
+    safeText(g, '1,000,000 Images', 1530, 240, 23, 'anchor', {color: P.green, a: intro * imgA, weight: 700});
   }
 
-  // Draw the two iconic continuous curves across the full log10(m) axis
   const curveT = Math.max(0.28, Math.max(bigA, logA));
   drawCurve2D(g, ax, accGdaLogScale, {
     color: P.cyan,
@@ -2044,23 +1934,21 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
     main: true,
   });
 
-  // Crisp inline curve identifiers positioned cleanly in open space (zero band or curve overlap!)
   if (curveT > 0.5) {
     const ca = ease((curveT - 0.5) / 0.4);
-    safeText(g, 'GDA (Strong Assumptions)', ax.px(4.35), ax.py(accGdaLogScale(4.35)) + 36, 22, 'anchor', {
+    safeText(g, 'GDA', ax.px(4.35), ax.py(accGdaLogScale(4.35)) + 34, 24, 'anchor', {
       color: P.cyan,
       a: intro * ca,
       weight: 700,
     });
-    safeText(g, 'Logistic (Weak Assumptions)', ax.px(4.1), ax.py(accLogLogScale(4.1)) - 30, 22, 'anchor', {
+    safeText(g, 'Logistic', ax.px(4.1), ax.py(accLogLogScale(4.1)) - 28, 24, 'anchor', {
       color: P.green,
       a: intro * ca,
       weight: 700,
     });
   }
 
-  // --- LOWER PROPORTIONAL KNOWLEDGE BARS (y=696..765) ---
-  // Left bar under 50-100: Assumptions dominate (72% Gold + 28% Green)
+  // --- LOWER PROPORTIONAL KNOWLEDGE BARS (y=708..765) ---
   if (edgeA > 0.01) {
     const bx = 290;
     const bw = 390;
@@ -2072,13 +1960,9 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
       a: intro * edgeA,
       glow: 6,
     });
-    bilingualAnchor(g, 'Domain Knowledge Edge', '领域假设主导优势', bx + bw * 0.5, 760, intro * edgeA, {
-      size: 21,
-      enColor: P.gold,
-    });
+    safeText(g, 'Domain Assumptions', bx + bw * 0.5, 760, 22, 'anchor', {color: P.gold, a: intro * edgeA});
   }
 
-  // Right bar under 1,000,000: Massive Data dominates (15% Gold + 85% Green)
   if (logA > 0.01) {
     const bx = 1240;
     const bw = 390;
@@ -2090,10 +1974,7 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
       a: intro * logA,
       glow: 8,
     });
-    bilingualAnchor(g, 'Data Volume Dominates', '海量数据主导胜出', bx + bw * 0.5, 760, intro * logA, {
-      size: 21,
-      enColor: P.green,
-    });
+    safeText(g, 'Data Volume', bx + bw * 0.5, 760, 22, 'anchor', {color: P.green, a: intro * logA});
   }
 
   // Bottom-center multi-class GDA <-> Softmax footnote strictly above y=868
@@ -2110,40 +1991,39 @@ function s39_smallDataVsBigDataCraft(g: Stage, b: Clock): void {
 }
 
 // ===========================================================================
-// SCENE 10 (#40): l05_40_computational_speed_bridge (1934f)
+// SCENE 10 (#40): l05_40_computational_speed_bridge (2302f)
 // Landing AI 1-Pass Closed-Form Speed -> Continuous R^n to Discrete {0,1}^{|V|} Naive Bayes
 // ===========================================================================
 function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.45);
   const fastA = on(b, 'fastSpeed', 42);
   const landA = on(b, 'landingAi', 44);
-  const iterT = on(b, 'manyModels', 95);
+  const iterT = on(b, 'manyModels', 320);
   const onePassT = on(b, 'onePass', 64);
   const meanCovA = on(b, 'meanCov', 44);
   const doneA = on(b, 'doneFit', 36);
   const contA = on(b, 'continuous', 46);
   const discT = on(b, 'discrete', 56);
-  const nbA = on(b, 'naiveBayes', 48);
+  const nbA = on(b, 'naiveBayes', 26);
 
-  // Smoothly glide & compact left speed tracks from full-center stage (280..1600) to left split (125..855) as right bridge enters!
+  // Smoothly glide & compact left speed tracks from full-center stage to left split as right bridge enters
   const splitT = on(b, 'continuous', 64);
   const leftDim = mix(1.0, 0.3, splitT);
 
   // =========================================================================
-  // LEFT STAGE: Engineering Speed Race (Full center -> left half on continuous@1428)
+  // LEFT STAGE: Engineering Speed Race
   // =========================================================================
   const lx0 = mix(290, 125, splitT);
   const barW = mix(1240, 725, splitT);
 
-  // Track 1: Logistic Regression (Iterative Gradient / Newton Loops)
+  // Track 1: Logistic Regression (Iterative Loops)
   const tr1Y = 232;
-  bilingualAnchor(g, 'Logistic Regression', '迭代优化求解', lx0 + barW * 0.5, tr1Y - 46, intro * leftDim, {
-    size: 25,
-    enColor: P.green,
+  safeText(g, 'Logistic (Iterative)', lx0 + barW * 0.5, tr1Y - 46, 26, 'anchor', {
+    color: P.green,
+    a: intro * leftDim,
+    weight: 700,
   });
   g.rect([lx0, tr1Y, barW, 44], P.axis, 1.8, intro * leftDim * 0.7);
-  // Slow multi-step iterative bar progress (continuous float, zero snap!)
   const iterProg = clamp(0.12 + 0.68 * iterT);
   g.gradRect([lx0 + 2, tr1Y + 2, (barW - 4) * iterProg, 40], P.green, P.blue, {
     line: P.green,
@@ -2151,8 +2031,8 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
     a: intro * leftDim * 0.78,
     glow: 6,
   });
-  // Rotating iteration ring indicator on right of Track 1
-  const spinAng = (b.frame / 60) * 3.8;
+  // Cue-driven iteration ring indicator (spins during iterative loop phase, settles cleanly with maxDelta = 0!)
+  const spinAng = iterT * Math.PI * 8;
   const loopCx = lx0 + barW + 46;
   const loopCy = tr1Y + 22;
   drawRing(g, loopCx, loopCy, 18, P.green, {st: 2.2, a: intro * leftDim * 0.7, glow: 6});
@@ -2161,12 +2041,12 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
     glow: 8,
   });
 
-  // Track 2: GDA Closed-Form Single Pass (Blazing 1-Pass Fill!)
+  // Track 2: Single-Pass GDA Closed-Form Fit
   const tr2Y = 408;
-  bilingualAnchor(g, 'GDA · Fast Closed-Form Fit', '单趟闭式极速求解', lx0 + barW * 0.5, tr2Y - 46, intro * leftDim * Math.max(0.4, fastA), {
-    size: 26,
-    enColor: P.cyan,
-    zhColor: P.white,
+  safeText(g, 'Single-Pass GDA', lx0 + barW * 0.5, tr2Y - 46, 27, 'anchor', {
+    color: P.cyan,
+    a: intro * leftDim * Math.max(0.4, fastA),
+    weight: 700,
   });
   g.rect([lx0, tr2Y, barW, 48], P.cyan, 2.0, intro * leftDim * 0.85);
   if (onePassT > 0.01) {
@@ -2189,7 +2069,7 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
   // Closed-form sufficient statistics formula under Track 2
   if (meanCovA > 0.01) {
     g.tex(
-      `\\textcolor{${P.gold}}{\\phi},\\;\\textcolor{${P.coral}}{\\mu_0},\\;\\textcolor{${P.cyan}}{\\mu_1},\\;\\textcolor{${P.gold}}{\\Sigma} \\;\\longrightarrow\\; \\text{0 Iterations}`,
+      `\\textcolor{${P.gold}}{\\phi},\\;\\textcolor{${P.coral}}{\\mu_0},\\;\\textcolor{${P.cyan}}{\\mu_1},\\;\\textcolor{${P.gold}}{\\Sigma} \\;\\longrightarrow\\; \\text{0 Loops}`,
       lx0 + barW * 0.5,
       522,
       29,
@@ -2198,11 +2078,11 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
     );
   }
 
-  // Landing AI rapid parallel model fleet bars (visualizing fitting massive batches of models)
+  // Landing AI rapid parallel model fleet bars
   if (landA > 0.01) {
-    bilingualAnchor(g, 'Landing AI · Massive Parallel Fits', '海量模型极速拟合', lx0 + barW * 0.5, 622, intro * leftDim * landA, {
-      size: 23,
-      enColor: P.gold,
+    safeText(g, 'Landing AI · Parallel Fits', lx0 + barW * 0.5, 622, 23, 'anchor', {
+      color: P.gold,
+      a: intro * leftDim * landA,
     });
     const fleetN = 12;
     const cellW = (barW - (fleetN - 1) * 10) / fleetN;
@@ -2220,7 +2100,6 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
     }
   }
 
-  // Subtle vertical divider between Left Engineering Speed & Right Continuous->Discrete Bridge
   if (contA > 0.01) {
     g.line([985, 115, 985, 815], P.axis, 1.4, intro * contA * 0.55, false, false, true);
   }
@@ -2231,12 +2110,10 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
   if (contA > 0.01) {
     const rCx = 1445;
 
-    // Top: Continuous real-valued feature vector x in R^n (GDA's domain)
     g.tex(`\\text{GDA}: \\quad \\textcolor{${P.cyan}}{x \\in \\mathbb{R}^n}`, rCx, 134, 30, 'formula', {
       a: intro * contA,
     });
 
-    // Real continuous number vector with crisp brackets + floating-point numbers
     const vecY = 228;
     const vecSpan = 560;
     const vecX0 = rCx - vecSpan * 0.5;
@@ -2250,7 +2127,6 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
       });
     }
 
-    // Smooth continuous waveform accent beneath R^n vector
     const waveAx = createAxes2D({
       x0: rCx - 240,
       y0: 318,
@@ -2266,7 +2142,6 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
       glow: 8,
     });
 
-    // Center Zoom Ribbon transforming Continuous -> Discrete (generous width around bilingual label!)
     if (discT > 0.01) {
       g.zoomRibbon([rCx - 255, rCx + 255, 336], [rCx - 335, rCx + 335, 434], P.cyan, {
         fill2: P.purple,
@@ -2277,20 +2152,18 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
         t: discT,
         glow: 10,
       });
-      bilingualAnchor(g, 'Continuous to Discrete', '连续特征转离散词元', rCx, 385, intro * discT, {
-        size: 21,
-        enColor: P.white,
-        zhColor: P.lightCyan,
+      safeText(g, 'Continuous → Discrete', rCx, 385, 24, 'anchor', {
+        color: P.white,
+        a: intro * discT,
+        weight: 700,
       });
 
-      // Bottom: Real Email Vocabulary Binary Vector x in {0, 1}^{|V|} (Zero placeholder lines!)
       g.tex(`\\textcolor{${P.purple}}{x \\in \\{0,\\, 1\\}^{|V|}}`, rCx, 482, 32, 'formula', {
         a: intro * discT,
         write: on(b, 'discrete', 44),
         glow: 8,
       });
 
-      // 8 crisp email vocabulary token cells in 2 balanced columns (4 rows x 2 cols)
       const colXs = [1085, 1475];
       const rowY0 = 542;
       const rowStep = 56;
@@ -2303,7 +2176,6 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
         const u = ease(clamp((discT * 1.35 - i * 0.06) / 0.35));
         if (u <= 0.01) continue;
 
-        // Real token word (mono font)
         g.text(tok.word, cx, cy, 23, 'sample', {
           color: tok.bit === 1 ? P.white : P.gloss,
           a: intro * u * (tok.bit === 1 ? 0.96 : 0.62),
@@ -2311,7 +2183,6 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
           font: 'mono',
         });
 
-        // Glowing binary indicator cell (1 = luminous purple gradRect, 0 = crisp hollow outline)
         const bx = cx + 195;
         if (tok.bit === 1) {
           g.gradRect([bx, cy - 18, 52, 36], P.purple, P.magenta, {
@@ -2328,13 +2199,8 @@ function s40_computationalSpeedBridge(g: Stage, b: Clock): void {
       }
     }
 
-    // Floating Naive Bayes arrival anchor strictly above y=868 (ZERO "Act 5" or "Next:"!)
     if (nbA > 0.01) {
-      bilingualAnchor(g, 'Naive Bayes', '朴素贝叶斯 · 文本生成模型', rCx, 824, intro * nbA, {
-        size: 27,
-        enColor: P.purple,
-        zhColor: P.white,
-      });
+      safeText(g, 'Naive Bayes', rCx, 824, 29, 'anchor', {color: P.purple, a: intro * nbA, weight: 700});
     }
   }
 }
