@@ -69,8 +69,7 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
     main: true,
   });
   ink(g, 'True Spec', leftX + leftW / 2, specY0 - 30, 26, intro, P.cyan, 'center', 'anchor', 700);
-  ink(g, '自然语言真实意图', leftX + leftW / 2, specY0 + specH / 2 - 8, 22, intro * 0.9, P.white, 'center', 'anchor');
-  ink(g, 'Valid Behavior Space', leftX + leftW / 2, specY0 + specH / 2 + 28, 20, intro * 0.78, P.gloss, 'center', 'gloss');
+  ink(g, 'Valid Behavior Space', leftX + leftW / 2, specY0 + specH / 2, 23, intro * 0.9, P.white, 'center', 'anchor');
 
   // Right: Test Suite covers y = 336..644 (shifted down: misses top of True Spec, admits bottom shortcuts!)
   const rightX = 1202;
@@ -86,8 +85,7 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
     main: true,
   });
   ink(g, 'Test Suite', rightX + rightW / 2, testY0 - 30, 26, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '自动化测试判分边界', rightX + rightW / 2, testY0 + testH / 2 - 8, 22, intro * 0.9, P.white, 'center', 'anchor');
-  ink(g, 'Executable Assertions', rightX + rightW / 2, testY0 + testH / 2 + 28, 20, intro * 0.78, P.gloss, 'center', 'gloss');
+  ink(g, 'Executable Assertions', rightX + rightW / 2, testY0 + testH / 2, 23, intro * 0.9, P.white, 'center', 'anchor');
 
   // Subtle dashed alignment hairlines highlighting the vertical mismatch gap
   g.line([leftX + leftW, specY0, rightX, specY0], P.axis, 1.2, intro * 0.35, false, false, true);
@@ -122,7 +120,7 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
       crossMark(g, rightX, fnY, 18, P.coral, fnIn * bounce);
     }
     ink(g, 'Valid Patch', 960, fnY - 30, 21, fnIn, P.green, 'center', 'anchor', 700);
-    ink(g, 'FN 误杀正确解', rightX + 18, fnY, 22, fnIn * clamp(0.4 + 0.6 * bounce), P.coral, 'left', 'anchor', 700);
+    ink(g, 'FN (Rejected)', rightX + 18, fnY - 4, 22, fnIn * clamp(0.4 + 0.6 * bounce), P.coral, 'left', 'anchor', 700);
   }
 
   // ── Lower Trajectory (y = 594): Sneaky Coral Shortcut Slips Through Bottom Gap -> False Positive (FP)
@@ -143,7 +141,7 @@ export function taskVerifierGapQuestion(g: Stage, b: Clock) {
       checkMark(g, endX + 26, fpY, 18, P.gold, fpIn * passIn);
       mono(g, 'PASS', endX + 54, fpY + 1, 22, fpIn * passIn, P.gold, 'left', 700);
     }
-    ink(g, '作弊取巧', 960, fpY - 28, 21, fpIn, P.coral, 'center', 'anchor', 700);
+    ink(g, 'Shortcut', 960, fpY - 28, 21, fpIn, P.coral, 'center', 'anchor', 700);
     ink(g, 'FP Reward Hack', 960, fpY + 34, 21, fpIn * clamp(0.4 + 0.6 * passIn), P.gold, 'center', 'anchor', 700);
   }
 }
@@ -154,8 +152,7 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
   const intro = b.intro(0.45);
 
   // Subtle floating concept heading
-  ink(g, 'Mill Automated Refinement', 960, 74, 34, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '三隔离智能体与双确定性规则门', 960, 108, 20, intro * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Mill Automated Refinement', 960, 86, 34, intro, P.white, 'center', 'anchor', 700);
 
   // ── Top Pinned Fixed Anchors: instruction.md (Fixed) & environment/ (Fixed)
   const pinIn = intro * ramp(f, 924, 40);
@@ -164,12 +161,12 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
   matteBox(g, [470, 146, 360, 62], P.blue, pinA, {line: P.white, st: 1.35, fillAlpha: 0.24, main: true});
   padlock(g, 506, 177, 17, P.lightCyan, pinA);
   mono(g, 'instruction.md', 658, 170, 21, pinA, P.white, 'center', 700);
-  ink(g, '冻结题面', 658, 196, 18, pinA * 0.88, P.lightCyan, 'center', 'source');
+  ink(g, 'Frozen Spec', 658, 196, 18, pinA * 0.88, P.lightCyan, 'center', 'source');
 
   matteBox(g, [1090, 146, 360, 62], P.blue, pinA, {line: P.white, st: 1.35, fillAlpha: 0.24, main: true});
   padlock(g, 1126, 177, 17, P.lightCyan, pinA);
   mono(g, 'environment/', 1278, 170, 21, pinA, P.white, 'center', 700);
-  ink(g, '冻结环境', 1278, 196, 18, pinA * 0.88, P.lightCyan, 'center', 'source');
+  ink(g, 'Frozen World', 1278, 196, 18, pinA * 0.88, P.lightCyan, 'center', 'source');
 
   // Mutable focus targets directly beneath: tests/ + traps/ + alternatives/
   const testOn = ramp(f, 1230, 34);
@@ -231,11 +228,11 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
   }
 
   const rooms: readonly [number, string, string, string, Ink, Ink, number][] = [
-    [438, 'Author', '需求拆解与测试精修', 'Blind Alt + Traps', P.blue, P.lightCyan, aAuthor],
-    [960, 'Solver', '屏蔽测试独立求解', 'Tests Hidden', P.cyan, P.green, aSolver],
-    [1482, 'Reviewer', '盲审缺陷与作弊分类', 'No Author Notes', P.purple, P.magenta, aReviewer],
+    [438, 'Author', 'Spec & Test Refinement', 'Blind Alt + Traps', P.blue, P.lightCyan, aAuthor],
+    [960, 'Solver', 'Independent Rollouts', 'Tests Hidden', P.cyan, P.green, aSolver],
+    [1482, 'Reviewer', 'Blind Defect Audit', 'No Author Notes', P.purple, P.magenta, aReviewer],
   ];
-  for (const [cx, name, zh, note, c1, c2, a] of rooms) {
+  for (const [cx, name, roleSummary, note, c1, c2, a] of rooms) {
     gradBox(g, [cx - 144, 416, 288, 74], c1, c2, a, {
       dir: 'x',
       line: P.white,
@@ -244,7 +241,7 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
       main: true,
     });
     ink(g, name, cx, 454, 28, a, P.bg, 'center', 'anchor', 700);
-    ink(g, zh, cx, 524, 20, a * 0.92, P.white, 'center', 'gloss');
+    ink(g, roleSummary, cx, 524, 20, a * 0.92, P.white, 'center', 'gloss');
     ink(g, note, cx, 558, 20, a * 0.8, c1, 'center', 'anchor');
   }
 
@@ -255,12 +252,12 @@ export function millFourStageLoopReveal(g: Stage, b: Clock) {
   // Mechanical Gate between Author and Solver
   gradBox(g, [524, 668, 340, 76], P.gold, P.orange, aGate, {dir: 'x', line: P.gold, st: 1.4, fillAlpha: 0.2, main: true});
   ink(g, 'Mechanical Gate', 694, 696, 23, aGate, P.gold, 'center', 'anchor', 700);
-  ink(g, '无智能体规则门禁', 694, 726, 20, aGate * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, 'Agent-Free Checks', 694, 726, 20, aGate * 0.88, P.gloss, 'center', 'gloss');
 
   // Controller after Reviewer
   gradBox(g, [1056, 668, 340, 76], P.blue, P.lightCyan, aCtrl, {dir: 'x', line: P.lightCyan, st: 1.4, fillAlpha: 0.2, main: true});
   ink(g, 'Controller', 1226, 696, 23, aCtrl, P.lightCyan, 'center', 'anchor', 700);
-  ink(g, '无智能体状态分流', 1226, 726, 20, aCtrl * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, 'Deterministic Router', 1226, 726, 20, aCtrl * 0.88, P.gloss, 'center', 'gloss');
 
   // Orbiting flow arcs connecting the full 4-stage loop (restrained glow=6 on 2 alternating pulses)
   const flowA = intro * ramp(f, 700, 48);
@@ -305,8 +302,8 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
   // Strictly sequenced mode subtitle (>= 20f clean dark breath between blind fade-out and trap fade-in)
   const blindSubA = aLeft * (1 - ramp(f, 1070, 22));
   const trapSubA = aLeft * ramp(f, 1114, 24);
-  ink(g, '盲写独立替代解', 520, 166, 20, blindSubA, P.green, 'center', 'gloss');
-  ink(g, '揭幕构造单需求陷阱', 520, 166, 20, trapSubA, P.coral, 'center', 'gloss');
+  ink(g, 'Blind Alternative', 520, 166, 20, blindSubA, P.green, 'center', 'gloss');
+  ink(g, 'Reveal & Build Traps', 520, 166, 20, trapSubA, P.coral, 'center', 'gloss');
 
   // Top visible inputs: instruction.md + base repo
   matteBox(g, [186, 214, 306, 56], P.blue, aLeft, {line: P.white, st: 1.25, fillAlpha: 0.24, main: true});
@@ -331,8 +328,7 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
     fillAlpha: 0.24,
     main: false,
   });
-  ink(g, 'Reference Patch', refX + 153, refY + 46, 22, refTextA, P.cyan, 'center', 'anchor', 700);
-  ink(g, '参考实现补丁', refX + 153, refY + 80, 20, refTextA * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, 'Reference Patch', refX + 153, refY + refH / 2, 24, refTextA, P.cyan, 'center', 'anchor', 700);
 
   matteBox(g, [refX + 338, refY, 306, refH], P.gold, aLeft * openCurtain, {
     line: P.white,
@@ -340,8 +336,7 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
     fillAlpha: 0.24,
     main: false,
   });
-  ink(g, 'Original Tests', refX + 491, refY + 46, 22, refTextA, P.gold, 'center', 'anchor', 700);
-  ink(g, '回归测试补强', refX + 491, refY + 80, 20, refTextA * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, 'Original Tests', refX + 491, refY + refH / 2, 24, refTextA, P.gold, 'center', 'anchor', 700);
 
   // Sliding Blind Curtain covering the Reference block during Blind Authoring
   const curtW = refW * (1 - openCurtain);
@@ -354,7 +349,7 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
       main: true,
     });
     if (blindTxtA > 0.004) {
-      ink(g, '盲隔参考答案', refX + refW / 2, refY + refH / 2 + 1, 22, blindTxtA, P.white, 'center', 'anchor', 700);
+      ink(g, 'Reference Hidden', refX + refW / 2, refY + refH / 2 + 1, 22, blindTxtA, P.white, 'center', 'anchor', 700);
     }
   }
 
@@ -375,8 +370,7 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
     main: false,
   });
   ink(g, 'Independent Alt', 334, 536, 22, aLeft * spot(altIn, 0.34), P.bg, 'center', 'anchor', 700);
-  ink(g, 'Explicit + Implied Reqs', 334, 600, 20, aLeft * spot(altIn, 0.34), P.white, 'center', 'anchor');
-  ink(g, '独立替代解', 334, 646, 20, aLeft * spot(altIn, 0.34) * 0.9, P.green, 'center', 'gloss');
+  ink(g, 'Explicit + Implied Reqs', 334, 632, 21, aLeft * spot(altIn, 0.34), P.white, 'center', 'anchor');
 
   // Single-Requirement Traps (bottom-right of left half, peel out at 1360..1460)
   const trapsIn = ramp(f, 1340, 44);
@@ -391,7 +385,7 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
 
   // ── Right Apparatus: 4 Crisp Centered Manim Invariant Equations (Agent-Free Mechanical Gate)
   ink(g, 'Mechanical Gate', 1380, 128, 27, aRight, P.gold, 'center', 'anchor', 700);
-  ink(g, '无智能体四重机械真值门禁', 1380, 166, 20, aRight * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, 'Agent-Free Invariants', 1380, 166, 20, aRight * 0.88, P.gloss, 'center', 'gloss');
 
   // 4 clean horizontal rails + Manim equations (zero outer boxes!)
   // Carefully timed so NONE is half-written on stableFrames = [986, 1809]!
@@ -438,7 +432,7 @@ export function millAuthorAndMechanicalGate(g: Stage, b: Clock) {
   }
 
   // Fail loopback note quietly below
-  ink(g, '任一失配自动重修', 1380, 744, 20, aRight * 0.78, P.gloss, 'center', 'gloss');
+  ink(g, 'Mismatch Loops Back', 1380, 744, 20, aRight * 0.78, P.gloss, 'center', 'gloss');
 }
 
 // ── Scene 11: mill_blind_review_and_controller (frames=2219, stable=[1029, 1886]) ────────────
@@ -457,7 +451,7 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
 
   // ── Left Zone (x = 152..502): Verifier-Blind Solver x N
   ink(g, 'Solver × N', 324, 154, 26, aSol, P.green, 'center', 'anchor', 700);
-  ink(g, '屏蔽测试独立采样', 324, 188, 20, aSol * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Verifier-Blind Rollouts', 324, 188, 20, aSol * 0.85, P.gloss, 'center', 'gloss');
 
   // Hidden verifier dashed block at top-left
   matteBox(g, [212, 232, 224, 54], P.coral, aSol * 0.55, {line: P.coral, st: 1.4, fillAlpha: 0.14, main: true});
@@ -560,7 +554,7 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
 
   // ── Right Zone (x = 1326..1768): Minimalist 4-Branch Controller State Diagram
   ink(g, 'Controller', 1546, 154, 26, aCtrl, P.lightCyan, 'center', 'anchor', 700);
-  ink(g, '四态确定性分流', 1546, 188, 20, aCtrl * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, '4-State Router', 1546, 188, 20, aCtrl * 0.85, P.gloss, 'center', 'gloss');
 
   const nodeX = 1322;
   const nodeY = 472;
@@ -570,10 +564,10 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
   g.dot(nodeX, nodeY, 5, P.bg, aCtrl);
 
   const branches: readonly [string, string, Ink, Ink, number, number][] = [
-    ['clean', '直出发布', P.cyan, P.green, 272, 1938],
-    ['usable', '留档兜底', P.blue, P.lightCyan, 404, 1962],
-    ['disputed', '重开返修', P.gold, P.orange, 536, 2028],
-    ['unsolvable', '剔除出池', P.coral, P.orange, 668, 2154],
+    ['clean', 'Release', P.cyan, P.green, 272, 1938],
+    ['usable', 'Fallback', P.blue, P.lightCyan, 404, 1962],
+    ['disputed', 'Re-Author', P.gold, P.orange, 536, 2028],
+    ['unsolvable', 'Drop', P.coral, P.orange, 668, 2154],
   ];
 
   // Gliding 1.5px gold Manim SurroundingRectangle down the 4 Controller state branches
@@ -588,7 +582,7 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
   }
 
   for (let i = 0; i < 4; i++) {
-    const [lbl, zh, c1, c2, by, beat] = branches[i];
+    const [lbl, action, c1, c2, by, beat] = branches[i];
     const color = i === 0 ? P.green : i === 2 ? P.orange : c1;
     const on = ramp(f, beat, 26);
     const ba = aCtrl * spot(on, 0.36);
@@ -596,7 +590,7 @@ export function millBlindReviewAndController(g: Stage, b: Clock) {
     g.bezier(p0, c1p, c2p, p1, color, {st: 2.2, a: ba, t: clamp(0.45 + 0.55 * on), arrow: true, main: i === 0 || i === 3});
     gradBox(g, [1512, by - 32, 246, 64], c1, c2, ba, {dir: 'x', line: P.white, st: 1.35, fillAlpha: 0.26, main: i === 0 || i === 3});
     mono(g, lbl, 1635, by - 8, 22, ba, color, 'center', 700);
-    ink(g, zh, 1635, by + 20, 18, ba * 0.88, P.gloss, 'center', 'source');
+    ink(g, action, 1635, by + 20, 18, ba * 0.88, P.gloss, 'center', 'source');
   }
 }
 
@@ -686,17 +680,17 @@ export function msynthTo28ExpertsBridge(g: Stage, b: Clock) {
       const ua = dropVis * (1 - localT * 0.72);
       matteBox(g, [ux - 14, uy, 28, 22], P.coral, ua, {line: P.white, st: 1.1, fillAlpha: 0.9, main: false});
     }
-    ink(g, '不可解题前置剔除', resX0 + resW / 2, resY1 + 148, 20, dropVis, P.coral, 'center', 'gloss');
+    ink(g, 'Unsolvables Dropped', resX0 + resW / 2, resY1 + 148, 20, dropVis, P.coral, 'center', 'gloss');
   }
 
   // ── Right Organic 28-Thread Fan-Out (7 + 5 + 4 + 4 + 4 + 4 = 28 exact threads!)
-  const domainGroups: readonly [string, string, number, Ink, number][] = [
-    ['Coding', '代码', 7, P.cyan, 1200],
-    ['Cowork', '协同', 5, P.green, 1278],
-    ['Computer Use', '桌面', 4, P.gold, 1302],
-    ['Science', '科学', 4, P.purple, 1368],
-    ['Finance', '金融', 4, P.lightCyan, 1410],
-    ['Security', '安全', 4, P.coral, 1482],
+  const domainGroups: readonly [string, number, Ink, number][] = [
+    ['Coding', 7, P.cyan, 1200],
+    ['Cowork', 5, P.green, 1278],
+    ['Computer Use', 4, P.gold, 1302],
+    ['Science', 4, P.purple, 1368],
+    ['Finance', 4, P.lightCyan, 1410],
+    ['Security', 4, P.coral, 1482],
   ];
 
   const fanX0 = resX0 + resW + 10;
@@ -710,7 +704,7 @@ export function msynthTo28ExpertsBridge(g: Stage, b: Clock) {
   const groupBoxes: Bounds[] = [];
   let threadIdx = 0;
   for (let gIdx = 0; gIdx < domainGroups.length; gIdx++) {
-    const [en, zh, count, color, beat] = domainGroups[gIdx];
+    const [en, count, color, beat] = domainGroups[gIdx];
     const gOn = clamp(ramp(f, beat, 34) + allThreadsOn);
     const startIdx = threadIdx;
     const endIdx = threadIdx + count - 1;
@@ -736,21 +730,20 @@ export function msynthTo28ExpertsBridge(g: Stage, b: Clock) {
       threadIdx++;
     }
 
-    // Domain group bracket & stacked bilingual typography on right (zero middot spam!)
+    // Domain group bracket & pure-English typography on right
     const y0 = mix(fanTop, fanBot, startIdx / (totalThreads - 1));
     const y1 = mix(fanTop, fanBot, endIdx / (totalThreads - 1));
     const ym = (y0 + y1) * 0.5;
-    groupBoxes.push([fanX1 + 6, ym - 32, 214, 66]);
+    groupBoxes.push([fanX1 + 6, ym - 24, 214, 48]);
     const la = intro * spot(gOn, 0.24);
     g.line([fanX1 + 14, y0, fanX1 + 14, y1], color, 2.4, la, false, gIdx === 0 || gIdx === domainGroups.length - 1);
-    ink(g, en, fanX1 + 30, ym - 12, 21, la, color, 'left', 'anchor', 700);
-    ink(g, zh, fanX1 + 30, ym + 16, 20, la * 0.86, P.gloss, 'left', 'gloss');
+    ink(g, en, fanX1 + 30, ym, 23, la, color, 'left', 'anchor', 700);
   }
 
   // Gliding 1.5px gold Manim SurroundingRectangle sweeping down the 6 domain labels (1195..1650)
   let domBox = groupBoxes[0];
   for (let i = 1; i < domainGroups.length; i++) {
-    domBox = lerpBox(domBox, groupBoxes[i], ramp(f, domainGroups[i][4] - 8, 24));
+    domBox = lerpBox(domBox, groupBoxes[i], ramp(f, domainGroups[i][3] - 8, 24));
   }
   const domTrackA = intro * span(f, 1192, 1658, 22, 34) * 0.82;
   if (domTrackA > 0.004) {

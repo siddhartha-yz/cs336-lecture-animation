@@ -67,11 +67,11 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
 
   // Station centers along the conveyor
   const sx = [322, 742, 1166, 1586];
-  const stMeta: readonly [string, string, Ink, number][] = [
-    ['1. Curation', '多语筛选与解耦', P.cyan, a1],
-    ['2. Env & Signal', '沙箱去噪信号', P.green, a2],
-    ['3. Spec Synthesis', '无剧透多语规范', P.gold, a3],
-    ['4. Anti-Hack', '脱敏与双容器', P.coral, a4],
+  const stMeta: readonly [string, Ink, number][] = [
+    ['1. Curation', P.cyan, a1],
+    ['2. Env & Signal', P.green, a2],
+    ['3. Spec Synthesis', P.gold, a3],
+    ['4. Anti-Hack', P.coral, a4],
   ];
 
   // Living PR carriage gliding smoothly from Station 1 -> 2 -> 3 -> 4 (single restrained focal pulse)
@@ -89,11 +89,10 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
   }
 
   for (let i = 0; i < 4; i++) {
-    const [en, zh, color, a] = stMeta[i];
+    const [en, color, a] = stMeta[i];
     const cx = sx[i];
     g.dot(cx, railY, 6, color, a, true);
-    ink(g, en, cx, 146, 24, a, color, 'center', 'anchor', 700);
-    ink(g, zh, cx, 178, 20, a * 0.88, P.gloss, 'center', 'gloss');
+    ink(g, en, cx, 158, 25, a, color, 'center', 'anchor', 700);
   }
 
   // ── Station 1 (x=322): Randomized Workspace Paths + Clean Ref/Test Split
@@ -202,8 +201,8 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     const multi = ramp(f, 2244, 44);
     const langs: readonly [string, Ink, Ink, number][] = [
       ['EN Clean Spec', P.gold, P.orange, 2118],
-      ['ZH 双语变体', P.blue, P.lightCyan, 2260],
-      ['Style 多样表达', P.cyan, P.green, 2300],
+      ['Multilingual', P.blue, P.lightCyan, 2260],
+      ['Style Variants', P.cyan, P.green, 2300],
     ];
     for (let i = 0; i < 3; i++) {
       const [lbl, c1, c2, beat] = langs[i];
@@ -218,7 +217,7 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     gradBox(g, [cx - 118, 524, 236, 64], P.gold, P.orange, a3, {dir: 'x', line: P.white, st: 1.3, fillAlpha: 0.26, main: true});
     checkMark(g, cx - 78, 556, 18, P.green, a3 * clamp(0.4 + 0.6 * multi));
     ink(g, 'Leak-Free', cx + 16, 557, 23, a3, P.white, 'center', 'anchor', 700);
-    ink(g, '零测试剧透', cx, 624, 20, a3 * 0.88, P.gloss, 'center', 'gloss');
+    ink(g, 'No Test Leakage', cx, 624, 20, a3 * 0.88, P.gloss, 'center', 'gloss');
   }
 
   // ── Station 4 (x=1586): Future Git History Shear + Dual-Container Isolation Wall
@@ -253,7 +252,7 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     g.line([cx, dy - 14, cx, dy + 86], P.coral, 2.4, a4 * clamp(0.4 + 0.6 * dual), false, false, true);
     gradBox(g, [cx + 18, dy, 128, 72], P.coral, P.orange, a4, {dir: 'x', line: P.white, st: 1.3, fillAlpha: 0.28, main: true});
     ink(g, 'Grader', cx + 82, dy + 37, 22, a4, P.white, 'center', 'anchor', 700);
-    ink(g, '双容器隔离判分', cx, 628, 20, a4 * 0.88, P.gloss, 'center', 'gloss');
+    ink(g, 'Isolated Grading', cx, 628, 20, a4 * 0.88, P.gloss, 'center', 'gloss');
   }
 }
 
@@ -263,8 +262,7 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
   const intro = b.intro(0.45);
 
   // Subtle floating concept title (zero header bar, zero border, zero pill)
-  ink(g, 'Weak-Category Synthesis', 960, 82, 34, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '弱项分类定向合成', 960, 118, 21, intro * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Weak-Category Synthesis', 960, 96, 34, intro, P.white, 'center', 'anchor', 700);
 
   // ── Left Apparatus: 4x5 Matte Policy Accuracy Matrix (like Grant's probability tables)
   const gx = 326;
@@ -442,7 +440,7 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
 
   ink(
     g,
-    '定向回捞补齐短板',
+    'Targeted Retrieval',
     lakeX0 + lakeW / 2,
     lakeY0 + lakeH + 38,
     21,
@@ -494,8 +492,7 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   const midY = 472;
 
   // ── Zone 1 (x = 165..380): De-Identified Pattern Seeds
-  ink(g, 'Pattern Seeds', 268, 206, 23, a1, P.coral, 'center', 'anchor', 700);
-  ink(g, '脱敏失败模式', 268, 238, 20, a1 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Pattern Seeds', 268, 218, 23, a1, P.coral, 'center', 'anchor', 700);
   for (let i = 0; i < 4; i++) {
     const drift = cycle(f, 190, i * 0.25);
     const sx = mix(172, 342, drift);
@@ -507,8 +504,7 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   g.line([172, 282, 172, 668], P.coral, 2, a1 * 0.65, false, true);
 
   // ── Zone 2 (x = 445..735): Converging Jewel Repo-Fit Sieve
-  ink(g, 'Repo-Fit Sieve', 590, 206, 23, a2, P.cyan, 'center', 'anchor', 700);
-  ink(g, '仓库自然适配筛', 590, 238, 20, a2 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Repo-Fit Sieve', 590, 218, 23, a2, P.cyan, 'center', 'anchor', 700);
   // Subtle translucent gradient interior sheen for the converging funnel
   g.poly(
     [
@@ -540,8 +536,7 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   tokenDot(g, [[430, midY], [770, midY]], cycle(f, 120), P.cyan, a2, 6.5, 6.5);
 
   // ── Zone 3 (x = 790..1130): Harbor Task + Alt + Trap Synthesis
-  ink(g, 'Harbor + Trap', 960, 206, 23, a3, P.gold, 'center', 'anchor', 700);
-  ink(g, '完整任务与陷阱', 960, 238, 20, a3 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Harbor + Trap', 960, 218, 23, a3, P.gold, 'center', 'anchor', 700);
   const hY = midY - 62;
   gradBox(g, [816, hY, 90, 56], P.blue, P.lightCyan, a3, {line: P.white, st: 1.25, fillAlpha: 0.9, main: true});
   ink(g, 'Q', 861, hY + 29, 23, a3, P.bg, 'center', 'anchor', 700);
@@ -573,8 +568,7 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   g.line([1126, midY, 1224, midY], P.white, 1.8, intro * 0.72, true);
 
   // ── Zone 4 (x = 1240..1760): Target-Model Trigger Calibration (Live N Rollouts!)
-  ink(g, 'Trigger Calibration', 1500, 206, 23, a4, P.gold, 'center', 'anchor', 700);
-  ink(g, '目标策略触发校准', 1500, 238, 20, a4 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Trigger Calibration', 1500, 218, 23, a4, P.gold, 'center', 'anchor', 700);
 
   const rollPhase = ramp(f, 1740, 280);
   // Upper lane: Failure reproduces in 3/5 rollouts -> Emerald Keep!
@@ -629,7 +623,7 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   ink(g, 'Discard', 1674, dropOffY + 1, 22, dropA, P.coral, 'center', 'anchor', 700);
   ink(
     g,
-    '绝不人为加难',
+    'No Forced Difficulty',
     1510,
     724,
     20,
@@ -646,8 +640,7 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
   const intro = b.intro(0.45);
 
   // Subtle floating concept heading (no header bar, no pill)
-  ink(g, 'Workspace Snapshot Replay', 960, 82, 34, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '工作区快照回放与共训平衡', 960, 118, 21, intro * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Workspace Snapshot Replay', 960, 96, 34, intro, P.white, 'center', 'anchor', 700);
 
   // Spotlight transition: Left snapshot lift/sanitize (0..1760) -> Right balance scale (1760..2469)
   const rightFocus = ramp(f, 1770, 44);
@@ -662,12 +655,12 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
 
   // Local workspace floor hairline
   g.line([sx - 32, baseLineY, sx + sw + 32, baseLineY], P.axis, 1.6, aLeft * 0.72, false, true);
-  ink(g, '本地工作区', sx + sw / 2, baseLineY + 34, 20, aLeft * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Local Workspace', sx + sw / 2, baseLineY + 34, 20, aLeft * 0.85, P.gloss, 'center', 'gloss');
 
   const strata: readonly [string, string, Ink, Ink, number, number][] = [
-    ['Local Diffs', '跨文件未提交改动', P.cyan, P.green, 578, 496],
-    ['Build Cache', '构建缓存态', P.blue, P.lightCyan, 492, 404],
-    ['Dependency Tree', '本地依赖树', P.blue, P.cyan, 406, 312],
+    ['Local Diffs', 'Uncommitted', P.cyan, P.green, 578, 496],
+    ['Build Cache', 'Artifacts', P.blue, P.lightCyan, 492, 404],
+    ['Dependency Tree', 'Pinned Deps', P.blue, P.cyan, 406, 312],
   ];
 
   // Gold redaction sweep restricted strictly to the open central corridor [422..584] between left & right labels!
@@ -709,7 +702,7 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
   if (sweepVis > 0.004) {
     g.line([corrX0, 290, corrX1, 290], P.gold, 1.2, sweepVis * 0.55);
     g.line([sweepX, 290, sweepX, 574], P.gold, 2.8, sweepVis);
-    ink(g, '脱敏', (corrX0 + corrX1) / 2, 266, 20, sweepVis, P.gold, 'center', 'anchor', 700);
+    ink(g, 'Sanitize', (corrX0 + corrX1) / 2, 266, 20, sweepVis, P.gold, 'center', 'anchor', 700);
   }
 
   // Synthesized Spec & Regression Tests cap locking onto sanitized snapshot (1470..1720)
@@ -725,7 +718,7 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
 
   // Gliding 1.5px gold Manim SurroundingRectangle: sanitized stack cap -> equilibrium readout on right
   const stackBox: Bounds = [sx - 10, 210, sw + 20, 362];
-  const eqBox: Bounds = [1252, 246, 320, 92];
+  const eqBox: Bounds = [1252, 249, 320, 66];
   const glideToEq = ramp(f, 1770, 56);
   const trackFrameA = intro * ramp(f, 1495, 28) * 0.76;
   if (trackFrameA > 0.004) {
@@ -777,8 +770,7 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
       main: k === 1,
     });
   }
-  ink(g, 'Targeted', lx, ly + 36, 22, aRight, P.gold, 'center', 'anchor', 700);
-  ink(g, '靶向补强批次', lx, ly + 66, 20, aRight * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Targeted', lx, ly + 38, 22, aRight, P.gold, 'center', 'anchor', 700);
 
   // Right Pan: Broad Standard Pool (luminous blue -> lightCyan gradient blocks)
   g.line([rx - 78, ry, rx + 78, ry], P.cyan, 2.2, aRight);
@@ -792,12 +784,10 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
       main: k === 2,
     });
   }
-  ink(g, 'Broad Pool', rx, ry + 36, 22, aRight, P.cyan, 'center', 'anchor', 700);
-  ink(g, '标准宽池共训', rx, ry + 66, 20, aRight * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Broad Pool', rx, ry + 38, 22, aRight, P.cyan, 'center', 'anchor', 700);
 
   // Equilibrium check above fulcrum once balanced
   const eqOn = ramp(f, 2110, 34);
-  checkMark(g, fx - 124, 276, 18, P.green, aRight * eqOn);
-  ink(g, 'Zero Distribution Shift', fx + 12, 277, 23, aRight * eqOn, P.green, 'center', 'anchor', 700);
-  ink(g, '防止分布偏移与通用能力回退', fx, 314, 20, aRight * eqOn * 0.88, P.gloss, 'center', 'gloss');
+  checkMark(g, fx - 124, 282, 18, P.green, aRight * eqOn);
+  ink(g, 'Zero Distribution Shift', fx + 12, 283, 23, aRight * eqOn, P.green, 'center', 'anchor', 700);
 }

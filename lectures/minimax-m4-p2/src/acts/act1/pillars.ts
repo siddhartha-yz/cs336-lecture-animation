@@ -41,8 +41,7 @@ export function openingFromColdStart(g: Stage, b: Clock) {
   const morph = ramp(f, 1180, 72); // 3D monolith smoothly scales up-left as Compute Ledger enters
   const actBandPhase = cycle(f, 180);
 
-  // Subtle breathing camera drift
-  g.camera(1 + 0.012 * ramp(f, 1150, 900), 0, 0, [960, 450]);
+  // Locked 2D camera for 100% crisp zero-jitter 60fps rendering
 
   // Top floating concept formulas (zero header bars or boxes)
   const leftEqWrite = ramp(f, 138, 46);
@@ -177,17 +176,16 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     const py66 = colTop + colH * 0.48;
     g.line([colRightX, py66, colRightX + 64, py66], P.cyan, 1.6, a66 * 0.9);
     mono(g, '66B', colRightX + 76, py66 - 6, 30, a66, P.cyan, 'left', 700);
-    ink(g, '激活参数', colRightX + 76, py66 + 26, 20, a66 * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, 'Active Params', colRightX + 76, py66 + 26, 20, a66 * 0.88, P.gloss, 'left', 'gloss');
 
     // 1M context horizontal rail
     const py1m = colTop + colH - 44;
     g.line([colRightX, py1m, colRightX + 272 * a1m, py1m], P.green, 2.2, a1m, true);
     mono(g, '1M', colRightX + 76, py1m - 30, 28, a1m, P.green, 'left', 700);
-    ink(g, '上下文', colRightX + 130, py1m - 30, 20, a1m * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, 'Context', colRightX + 130, py1m - 30, 20, a1m * 0.88, P.gloss, 'left', 'gloss');
 
     // Cold-start base caption cleanly beneath 3D floor grid
-    ink(g, 'SFT Cold-Start', 304, 718, 23, aSft, P.white, 'center', 'anchor', 700);
-    ink(g, '冷启动基座', 304, 748, 20, aSft * 0.88, P.gloss, 'center', 'gloss');
+    ink(g, 'SFT Cold-Start', 304, 726, 23, aSft, P.white, 'center', 'anchor', 700);
   }
   // Compact label under shrunken 3D monolith during compute ledger phase (clean gap above Compute Ledger at y=510)
   const compactLblA = intro * ramp(f, 1226, 26) * 0.78;
@@ -225,7 +223,7 @@ export function openingFromColdStart(g: Stage, b: Clock) {
       main: true,
     });
     mono(g, '100%', bx + wPre / 2, by + bh / 2 - 2, 28, aPre, P.bg, 'center', 700);
-    ink(g, '预训练', bx + wPre / 2, by + bh + 32, 20, aPre, P.gloss, 'center', 'gloss');
+    ink(g, 'Pre-Train', bx + wPre / 2, by + bh + 32, 20, aPre, P.gloss, 'center', 'gloss');
 
     // Mid-Training 20%: luminous cyan -> green horizontal gradient
     const xMid = bx + wPre;
@@ -343,7 +341,6 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     const zy = py0 + 78;
     g.dot(zx, zy, 5.5, P.green, zeroIn);
     mono(g, '0 Loss Spikes', zx + 18, zy, 22, zeroIn, P.green, 'left', 700);
-    ink(g, '零损失尖峰', zx + 18, zy + 30, 20, zeroIn * 0.88, P.gloss, 'left', 'gloss');
   }
 }
 
@@ -412,16 +409,14 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
   }
 
   // Clean hub labels inside each gear
-  ink(g, 'MSynth', c1[0], c1[1] - 10, 26, a1, P.white, 'center', 'anchor', 700);
-  ink(g, '任务工厂', c1[0], c1[1] + 22, 20, a1 * 0.9, P.green, 'center', 'gloss');
+  ink(g, 'MSynth', c1[0], c1[1] - 12, 26, a1, P.white, 'center', 'anchor', 700);
+  ink(g, 'Task Factory', c1[0], c1[1] + 20, 20, a1 * 0.9, P.green, 'center', 'gloss');
 
-  ink(g, '28 Experts', c2[0], c2[1] - 20, 27, a2, P.white, 'center', 'anchor', 700);
-  ink(g, '+ MOPD', c2[0], c2[1] + 12, 24, a2, P.gold, 'center', 'anchor', 700);
-  ink(g, '多师蒸馏', c2[0], c2[1] + 44, 20, a2 * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, '28 Experts', c2[0], c2[1] - 14, 27, a2, P.white, 'center', 'anchor', 700);
+  ink(g, '+ MOPD', c2[0], c2[1] + 20, 24, a2, P.gold, 'center', 'anchor', 700);
 
-  ink(g, 'Forge', c3[0], c3[1] - 18, 26, a3, P.white, 'center', 'anchor', 700);
-  ink(g, '+ AFlow', c3[0], c3[1] + 14, 23, a3, P.cyan, 'center', 'anchor', 700);
-  ink(g, '执行底座', c3[0], c3[1] + 44, 20, a3 * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, 'Forge', c3[0], c3[1] - 14, 26, a3, P.white, 'center', 'anchor', 700);
+  ink(g, '+ AFlow', c3[0], c3[1] + 18, 23, a3, P.cyan, 'center', 'anchor', 700);
 
   // Co-evolution closed feedback arc beneath the three gears
   const loopIn = intro * ramp(f, 520, 44);
@@ -444,14 +439,13 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
     // Restrained focal glow (6) only on the 2 leading pulses
     tokenDot(g, loopPts, cycle(f, 210, k / 3), P.lightCyan, loopIn * 0.92, 5.2, k < 2 ? 6 : 0);
   }
-  ink(g, '闭环协同演进', 960, 782, 21, loopIn * 0.86, P.gloss, 'center', 'gloss');
+  ink(g, 'Co-Evolution Loop', 960, 782, 21, loopIn * 0.86, P.gloss, 'center', 'gloss');
 
   // Clean unboxed side/top focus callouts (zero cards, zero borders)
   // Pillar 1 callout on far left
   const call1 = intro * clamp(w1 + outroAll * 0.6);
-  ink(g, 'Verifiable', 246, 444, 25, call1, P.green, 'center', 'anchor', 700);
-  ink(g, 'Hack-Resistant', 246, 478, 22, call1 * 0.92, P.white, 'center', 'anchor');
-  ink(g, '可验证 防作弊', 246, 512, 20, call1 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Verifiable', 246, 460, 25, call1, P.green, 'center', 'anchor', 700);
+  ink(g, 'Hack-Resistant', 246, 496, 22, call1 * 0.92, P.white, 'center', 'anchor');
   g.line([362, 478, c1[0] - 178, 478], P.green, 1.4, call1 * 0.75);
 
   // Pillar 2 centered formula floating above center gear (writes 1400..1446, clean on stableFrames)
@@ -460,13 +454,12 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
     a: intro * clamp(ramp(f, 1396, 20)),
     write: eq2Write,
   });
-  ink(g, '多轮专家扩展', 960, 152, 20, intro * ramp(f, 1490, 32) * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Iterative Expansion', 960, 152, 20, intro * ramp(f, 1490, 32) * 0.85, P.gloss, 'center', 'gloss');
 
   // Pillar 3 callout on far right
   const call3 = intro * clamp(w3 + outroAll * 0.6);
-  ink(g, 'Long-Horizon', 1674, 444, 25, call3, P.cyan, 'center', 'anchor', 700);
-  ink(g, 'Fast & Stable', 1674, 478, 22, call3 * 0.92, P.white, 'center', 'anchor');
-  ink(g, '异构集群高吞吐', 1674, 512, 20, call3 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Long-Horizon', 1674, 460, 25, call3, P.cyan, 'center', 'anchor', 700);
+  ink(g, 'Fast & Stable', 1674, 496, 22, call3 * 0.92, P.white, 'center', 'anchor');
   g.line([c3[0] + 178, 478, 1558, 478], P.cyan, 1.4, call3 * 0.75);
 }
 
@@ -533,8 +526,8 @@ export function harborTripletStandard(g: Stage, b: Clock) {
       fillAlpha: 0.88,
       main: true,
     });
-    ink(g, 'Harbor', 960, tileY + tileH / 2 - 10, 34, unifiedA, P.bg, 'center', 'anchor', 700);
-    ink(g, '统一任务接口', 960, tileY + tileH / 2 + 28, 21, unifiedA * 0.9, P.bg, 'center', 'gloss');
+    ink(g, 'Harbor', 960, tileY + tileH / 2 - 12, 34, unifiedA, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Task Format', 960, tileY + tileH / 2 + 26, 21, unifiedA * 0.9, P.bg, 'center', 'gloss');
   }
 
   const tileBoxIn = ramp(f, 346, 26);
@@ -556,9 +549,8 @@ export function harborTripletStandard(g: Stage, b: Clock) {
       main: false,
     });
     ink(g, 'Query', xQ + tileW / 2, tileY + 23, 24, aQ * tileTextIn, P.bg, 'center', 'anchor', 700);
-    mono(g, 'instruction.md', xQ + tileW / 2, tileY + 102, 23, aQ * tileTextIn, P.white, 'center', 700);
-    ink(g, 'Solution-Agnostic', xQ + tileW / 2, tileY + 148, 20, aQ * tileTextIn * 0.92, P.lightCyan, 'center', 'anchor');
-    ink(g, '自然语言目标', xQ + tileW / 2, tileY + 184, 20, aQ * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
+    mono(g, 'instruction.md', xQ + tileW / 2, tileY + 114, 23, aQ * tileTextIn, P.white, 'center', 700);
+    ink(g, 'Solution-Agnostic', xQ + tileW / 2, tileY + 158, 20, aQ * tileTextIn * 0.92, P.lightCyan, 'center', 'anchor');
 
     // Tile 2: World (cyan -> green)
     gradBox(g, [xW, tileY, tileW, tileH], P.cyan, P.green, aW * tileBoxIn, {
@@ -576,9 +568,8 @@ export function harborTripletStandard(g: Stage, b: Clock) {
       main: false,
     });
     ink(g, 'World', xW + tileW / 2, tileY + 23, 24, aW * tileTextIn, P.bg, 'center', 'anchor', 700);
-    mono(g, 'environment/', xW + tileW / 2, tileY + 102, 23, aW * tileTextIn, P.white, 'center', 700);
-    ink(g, 'Isolated Reproducible', xW + tileW / 2, tileY + 148, 20, aW * tileTextIn * 0.92, P.green, 'center', 'anchor');
-    ink(g, '隔离可复现环境', xW + tileW / 2, tileY + 184, 20, aW * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
+    mono(g, 'environment/', xW + tileW / 2, tileY + 114, 23, aW * tileTextIn, P.white, 'center', 700);
+    ink(g, 'Isolated Reproducible', xW + tileW / 2, tileY + 158, 20, aW * tileTextIn * 0.92, P.green, 'center', 'anchor');
 
     // Tile 3: Verifier (coral -> orange)
     gradBox(g, [xV, tileY, tileW, tileH], P.coral, P.orange, aV * tileBoxIn, {
@@ -596,9 +587,8 @@ export function harborTripletStandard(g: Stage, b: Clock) {
       main: false,
     });
     ink(g, 'Verifier', xV + tileW / 2, tileY + 23, 24, aV * tileTextIn, P.bg, 'center', 'anchor', 700);
-    mono(g, 'tests/', xV + tileW / 2, tileY + 102, 23, aV * tileTextIn, P.white, 'center', 700);
-    ink(g, 'Assertions & Rubrics', xV + tileW / 2, tileY + 148, 20, aV * tileTextIn * 0.92, P.coral, 'center', 'anchor');
-    ink(g, '可执行断言与评分', xV + tileW / 2, tileY + 184, 20, aV * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
+    mono(g, 'tests/', xV + tileW / 2, tileY + 114, 23, aV * tileTextIn, P.white, 'center', 700);
+    ink(g, 'Assertions & Rubrics', xV + tileW / 2, tileY + 158, 20, aV * tileTextIn * 0.92, P.coral, 'center', 'anchor');
 
     // Gliding 1.5px gold Manim SurroundingRectangle tracking Query -> World -> Verifier
     const toW = ramp(f, 848, 36);
@@ -655,11 +645,11 @@ export function harborTripletStandard(g: Stage, b: Clock) {
   // ── Lower Apparatus: 4 Floating Agentic Domain Tracks (1880..2367)
   const domIn = intro * ramp(f, 1880, 44);
   if (domIn > 0.004) {
-    const domains: readonly [string, string, Ink, Ink, number][] = [
-      ['Coding', '代码工程', P.blue, P.lightCyan, 2094],
-      ['Cowork', '办公协同', P.cyan, P.green, 2148],
-      ['Computer Use', '桌面操作', P.gold, P.orange, 2196],
-      ['Cybersecurity', '网络安全', P.purple, P.magenta, 2280],
+    const domains: readonly [string, Ink, Ink, number][] = [
+      ['Coding', P.blue, P.lightCyan, 2094],
+      ['Cowork', P.cyan, P.green, 2148],
+      ['Computer Use', P.gold, P.orange, 2196],
+      ['Cybersecurity', P.purple, P.magenta, 2280],
     ];
     const dw = 310;
     const dh = 76;
@@ -671,7 +661,7 @@ export function harborTripletStandard(g: Stage, b: Clock) {
     const originY = tileY + tileH + 10;
 
     for (let i = 0; i < domains.length; i++) {
-      const [en, zh, c1, c2, beat] = domains[i];
+      const [en, c1, c2, beat] = domains[i];
       const dx = dx0 + i * (dw + dgap);
       const dcx = dx + dw / 2;
       const hi = ramp(f, beat, 26);
@@ -689,8 +679,7 @@ export function harborTripletStandard(g: Stage, b: Clock) {
         fillAlpha: mix(0.2, 0.36, hi),
         main: true,
       });
-      ink(g, en, dcx, dy + 28, 24, a, P.white, 'center', 'anchor', 700);
-      ink(g, zh, dcx, dy + 56, 20, a * 0.88, P.gloss, 'center', 'gloss');
+      ink(g, en, dcx, dy + dh / 2, 25, a, P.white, 'center', 'anchor', 700);
     }
   }
 }
