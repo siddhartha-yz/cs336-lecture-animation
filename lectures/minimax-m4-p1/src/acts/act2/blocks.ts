@@ -10,7 +10,6 @@ const COARSE_PICK = [2, 7, 11];
 
 export function blockSparse(g:Stage, b:Clock) {
   const f = b.frame, base = clamp(f/20);
-  g.camera(mix(1, 1.02, ramp(f, at(b, 'decoupling'), 750)), 0, 0, [960, 460]);
 
   const X0 = 160, W = 1600, CW16 = W/16, CW64 = W/64;
   const fineOn = on(b, 'bk16', 42);
@@ -37,9 +36,9 @@ export function blockSparse(g:Stage, b:Clock) {
     g.line([sx, Y1-14, sx, Y1+H1+6], P.gold, 2.2, na*(hit ? 1 : .82));
     g.dot(sx, Y1-16, 4, P.gold, na);
   });
-  ink(g, 'MSA v1 粗块', X0, Y1-34, 22, origA, P.coral, 'left');
+  ink(g, 'MSA v1 Coarse', X0, Y1-34, 22, origA, P.coral, 'left');
   tex(g, `${vBk} = 128,\\; ${vK} = 16`, X0+W, Y1-34, 28, {align:'right', a:b128A, write:on(b, 'b128', 40)});
-  ink(g, '巨块包含大量无关词元', X0+W/2, Y1+H1+26, 20, on(b, 'bulky', 30)*topDim, P.coral);
+  ink(g, 'Wasted Context', X0+W/2, Y1+H1+26, 20, on(b, 'bulky', 30)*topDim, P.coral);
 
   // Center bridge: luminous area-conservation zoomRibbon slicing 1 bulky block → 8 fine blocks!
   const Y2 = 548, H2 = 56;
@@ -53,7 +52,7 @@ export function blockSparse(g:Stage, b:Clock) {
   const q128A = on(b, 'q128', 18);
   const q128W = texW(`H_{q} = 128`, 38);
   tex(g, `${vHq} = 128`, 380, 392, 38, {a:q128A, write:on(b, 'q128', 40)});
-  ink(g, '算力与块长解耦', 380, 444, 22, Math.max(decA, on(b, 'indep', 30)), P.gloss);
+  ink(g, 'Block-Size Decoupled', 380, 444, 22, Math.max(decA, on(b, 'indep', 30)), P.gloss);
 
   // Right of ribbon: Exact 2,048-token area conservation identity with gliding Manim frame!
   const budA = on(b, 'budget', 18);
@@ -63,7 +62,7 @@ export function blockSparse(g:Stage, b:Clock) {
   const qBox:Bounds = [380-q128W/2-16, 364, q128W+32, 56];
   const budBox:Bounds = [1440-budW/2-18, 374, budW+36, 60];
   glideRect(g, qBox, budBox, on(b, 'budget', 44), P.gold, Math.max(q128A*.75, on(b, 'x8', 30)*.9), 1.5);
-  ink(g, '完全相同 2,048 词元预算', 1440, 460, 20, budA, P.gloss);
+  ink(g, 'Same 2,048-Token Budget', 1440, 460, 20, budA, P.gloss);
 
   // Lower track: MSA2 fine-grained blocks (B_k = 16, k = 128) with luminous spotlight contrast!
   const k128A = on(b, 'k128', 30);
@@ -84,7 +83,7 @@ export function blockSparse(g:Stage, b:Clock) {
   braceH(g, X0+26*CW64, X0+34*CW64, Y2+H2+8, 1, P.lightCyan, zm*.9, 14);
   tex(g, `8 \\times 16 = 128`, X0+30*CW64, Y2+H2+48, 22, {a:zm, color:P.lightCyan});
 
-  ink(g, 'MSA2 细粒度稀疏块', X0, Y2+H2+34, 22, fineOn, P.green, 'left');
+  ink(g, 'MSA2 Fine Blocks', X0, Y2+H2+34, 22, fineOn, P.green, 'left');
   tex(g, `${vBk} = 16,\\; ${vK} = 128`, X0+W, Y2+H2+36, 32, {
     align:'right', a:k128A, write:on(b, 'k128', 44),
   });
@@ -92,8 +91,8 @@ export function blockSparse(g:Stage, b:Clock) {
   // Bottom focal takeaway floating cleanly on pure black.
   const x8A = on(b, 'x8', 18);
   tex(g, `8\\times`, 660, 766, 62, {a:x8A, write:on(b, 'x8', 42), color:P.gold});
-  ink(g, '选择粒度细化 8×', 760, 750, 26, on(b, 'gran', 30), P.white, 'left');
-  ink(g, '精准捞起离散线索', 760, 790, 20, on(b, 'dispersed', 30), P.green, 'left');
+  ink(g, '8× Finer Selection', 760, 750, 26, on(b, 'gran', 30), P.white, 'left');
+  ink(g, 'Dispersed Clues Captured', 760, 790, 20, on(b, 'dispersed', 30), P.green, 'left');
 }
 
 // ── 2.7 · Why B_k = 16 Beats B_k = 1 (Clean Hardware Alignment) ─────────────
@@ -119,14 +118,14 @@ export function granularity(g:Stage, b:Clock) {
 
   // Left zone (x = 140..420, dims to 0.24): B_k = 128 coarse block.
   const lDim = base*dimTo(1-at16, .24);
-  ink(g, '粗粒度', 280, 244, 22, lDim, P.gloss);
+  ink(g, 'Coarse', 280, 244, 22, lDim, P.gloss);
   gradBox(g, [146, 284, 268, 66], P.blue, P.lightCyan, lDim, {dir:'x', fillAlpha:.54, edge:P.white, st:1.25, main:true});
   ink(g, '128 Tokens', 280, 317, 22, lDim, P.white);
 
   // Right zone (x = 1450..1780): B_k = 1 token-level fragmentation storm (no solid card box!).
   const rA = on(b, 'bk1', 36);
   const rDim = rA*dimTo(1-on(b, 'retain', 40), .24);
-  ink(g, '逐词元碎片化', 1615, 244, 22, rDim, P.coral);
+  ink(g, 'Token-Level', 1615, 244, 22, rDim, P.coral);
   const FX = 1456, FY = 284, FW = 318, FH = 164;
   g.rect([FX, FY, FW, FH], P.coral, 1.2, .5*rDim, true, true);
   for (let i = 0; i < 44; i++) {
@@ -144,7 +143,7 @@ export function granularity(g:Stage, b:Clock) {
   cross(g, 1468, 542, 9, P.coral, fragA);
   ink(g, 'Wide Index Bits', 1492, 542, 20, fragA, P.coral, 'left');
   cross(g, 1468, 584, 9, P.coral, fragA);
-  ink(g, '随机访存 (Random I/O)', 1492, 584, 20, fragA, P.coral, 'left');
+  ink(g, 'Random I/O', 1492, 584, 20, fragA, P.coral, 'left');
 
   // Center hero (x = 550..1350): B_k = 16 Sweet Spot!
   const cA = Math.max(base*.42, on(b, 'at16', 36));
@@ -154,7 +153,7 @@ export function granularity(g:Stage, b:Clock) {
   const shT = ramp(f, at(b, 'shrinks'), 85);
   const shA = on(b, 'retain', 30);
   if (shA > .005) {
-    ink(g, '候选池缩小 16×', CX+CW/2, 240, 24, shA, P.white);
+    ink(g, '16× Smaller Pool', CX+CW/2, 240, 24, shA, P.white);
     gradStrip(g, [CX, 272, CW, 34], 32, shA*dimTo(1-shT*.65, .28), {
       c1:P.coral, c2:P.orange, hi1:P.coral, hi2:P.orange, baseAlpha:.56, edge:P.white, main:true,
     });
@@ -166,7 +165,7 @@ export function granularity(g:Stage, b:Clock) {
     });
     gradBox(g, [smX, 368, smW, 42], P.cyan, P.green, shrOn, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     tex(g, `16\\times\\;\\text{Smaller}`, CX+CW/2, 389, 26, {a:on(b, 'x16', 20), color:P.bg});
-    ink(g, '压缩 TopK 排序位宽', CX+CW/2, 444, 20, on(b, 'bits', 30), P.gold);
+    ink(g, 'Compact TopK Index', CX+CW/2, 444, 20, on(b, 'bits', 30), P.gold);
   }
 
   // 2) Contiguous 16-token luminous memory segment aligning 1:1 with HBM burst & 4 KiB SSD Page!
@@ -175,7 +174,7 @@ export function granularity(g:Stage, b:Clock) {
   gradStrip(g, [segX, segY, segW, segH], 16, Math.max(cA*.35, memA), {
     c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, baseAlpha:.88, edge:P.white, main:true,
   });
-  ink(g, '工整连续 16 词元切片', 950, segY-26, 22, memA, P.lightCyan);
+  ink(g, 'Contiguous 16-Token Slice', 950, segY-26, 22, memA, P.lightCyan);
 
   // Clean braces & arrows down to HBM Burst (left) and 4 KiB SSD Page (right) — luminous gradient slabs!
   const hbmA = on(b, 'hbm', 36), ssdA = on(b, 'ssd', 36), byteA = on(b, 'byte', 30);
@@ -184,14 +183,12 @@ export function granularity(g:Stage, b:Clock) {
     g.line([segX+segW*.25-6, segY+segH+26, 745, 678], P.cyan, 1.8, hbmA, true);
     gradBox(g, [588, 686, 314, 52], P.blue, P.lightCyan, hbmA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     ink(g, 'HBM Burst Transfer', 745, 712, 22, hbmA, P.bg, 'center', 'anchor', 700);
-    ink(g, '连续突发传输', 745, 764, 20, hbmA, P.cyan);
   }
   if (ssdA > .005) {
     braceH(g, segX+segW/2+12, segX+segW, segY+segH+8, 1, P.green, ssdA, 16);
     g.line([segX+segW*.75+6, segY+segH+26, 1155, 678], P.green, 1.8, ssdA, true);
     gradBox(g, [998, 686, 314, 52], P.cyan, P.green, ssdA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     ink(g, '4 KiB SSD Page', 1155, 712, 22, ssdA, P.bg, 'center', 'anchor', 700);
-    ink(g, '单页物理对齐', 1155, 764, 20, ssdA, P.green);
   }
   // Smooth gliding Manim SurroundingRectangle: HBM Burst → 4 KiB SSD Page → Unified Pair!
   if (hbmA > .005) {
@@ -203,6 +200,6 @@ export function granularity(g:Stage, b:Clock) {
   }
 
   // Bottom byte-exact alignment summary.
-  check(g, 760, 834, 20, P.gold, byteA);
-  ink(g, '字节精确对齐 (HBM + SSD)', 790, 834, 24, byteA, P.gold, 'left');
+  check(g, 742, 804, 20, P.gold, byteA);
+  ink(g, 'Byte-Exact Alignment (HBM + SSD)', 772, 804, 24, byteA, P.gold, 'left');
 }

@@ -8,7 +8,6 @@ import {
 // ── 2.8 · Eq 3: 128 → 16 → 1 Compressed Multi-Head Indexer ──────────────────
 export function indexHeads(g:Stage, b:Clock) {
   const f = b.frame, base = clamp(f/20);
-  g.camera(mix(1, 1.02, ramp(f, at(b, 'eq3'), 950)), 0, 0, [960, 500]);
 
   // Top centered floating Eq 3 directly on pure black (ZERO slide header, ZERO accent bar!).
   const eqA = Math.max(base*.8, on(b, 'eq3', 20));
@@ -29,7 +28,7 @@ export function indexHeads(g:Stage, b:Clock) {
   // Quiet shared block set badge floating cleanly on left margin.
   const setA = on(b, 'set', 24);
   tex(g, `${vAi}`, 236, 146, 30, {a:setA, write:on(b, 'set', 36)});
-  ink(g, '共享选块', 236, 186, 20, setA, P.gloss);
+  ink(g, 'Shared Blocks', 236, 186, 20, setA, P.gloss);
 
   // Main architectural diagram: 128 Main Query Heads → 16 Index Query Heads (8:1) → 1 Index Key Head.
   const Y0 = 278, Y1 = 744, H = Y1-Y0;
@@ -93,7 +92,7 @@ export function indexHeads(g:Stage, b:Clock) {
   const eightA = on(b, 'eight', 30);
   if (eightA > .005) {
     const fy = Y0+(FOCUS+.5)*(H/16);
-    ink(g, '每 8 头一组 (8 : 1)', (MX+MW+IX)/2, fy-28, 22, eightA, P.gold);
+    ink(g, '8 : 1 Group', (MX+MW+IX)/2, fy-28, 22, eightA, P.gold);
   }
 
   // Column 2: 16 Index Query Heads (H_I = 16).
@@ -136,7 +135,7 @@ export function indexHeads(g:Stage, b:Clock) {
 
   // Column 3: Single Index Key Head (d_I = 128, luminous gradient split: 64 RoPE + 64 Non-RoPE).
   const ropeA = on(b, 'rope', 30);
-  ink(g, '唯一索引键头', KX+KW/2, KY-44, 22, k1A, P.lightCyan);
+  ink(g, 'Single Index Key', KX+KW/2, KY-44, 22, k1A, P.lightCyan);
   braceH(g, KX, KX+KW/2-3, KY-6, -1, P.orange, ropeA*.9, 12);
   braceH(g, KX+KW/2+3, KX+KW, KY-6, -1, P.lightCyan, ropeA*.9, 12);
   gradBox(g, [KX, KY, KW/2, KH], P.orange, P.gold, k1A*mix(.44, 1, ropeA), {dir:'y', fillAlpha:.90, edge:P.white, st:1.35, main:true});
@@ -147,7 +146,7 @@ export function indexHeads(g:Stage, b:Clock) {
   tex(g, `${vDI} = 128`, KX+KW/2, KY+KH+66, 28, {a:on(b, 'd128', 24)});
 
   // Concise bottom synthesis directly on pure black.
-  ink(g, '轻量高效与多元检索', 960, 846, 24, on(b, 'balancing', 30), P.green);
+  ink(g, 'Lean Diverse Retrieval', 960, 846, 24, on(b, 'balancing', 30), P.green);
 }
 
 // ── 2.9 · Eq 4: 4× Key-Sequence Compression Pooling ─────────────────────────
@@ -239,7 +238,7 @@ export function poolKeys(g:Stage, b:Clock) {
     });
     tex(g, `\\bar{k}^{I}_{W_{${wi+1}}}`, cx, Y1+H1/2, 26, {a:repA*t, color:P.bg});
   }
-  ink(g, '每 16 词元块仅留 4 压缩键', 960, Y1+H1+32, 22,
+  ink(g, '4 Pooled Keys / Block', 960, Y1+H1+32, 22,
     on(b, 'leaving', 30), P.green);
 
   // Lower-Left: Twin 4× Compression Bars (Indexer Compute ÷ 4 & Index Cache ÷ 4) on hairline tracks!
@@ -254,18 +253,18 @@ export function poolKeys(g:Stage, b:Clock) {
     gradBox(g, [LX, y, wNow, 34], c1, c2, cutA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.3, main:true});
     tex(g, `4\\times\\;\\text{Cut}`, LX+BW/4+28, y+17, 28, {align:'left', a:x4A*t, color:P.gold});
   };
-  drawCutBar(604, '索引器算力 (Indexer Compute)', cT, P.blue, P.lightCyan);
-  drawCutBar(710, '索引键缓存 (Index Cache)', sT, P.purple, P.magenta);
+  drawCutBar(604, 'Indexer Compute', cT, P.blue, P.lightCyan);
+  drawCutBar(710, 'Index Cache', sT, P.purple, P.magenta);
 
   // Lower-Right: Main Branch KV remains 100% uncompressed!
   const RX = 1080, RBW = 660;
   const mainA = on(b, 'main', 32);
   if (mainA > .005) {
-    ink(g, '主干原始键值 (Main Branch KV)', RX, 626, 22, mainA, P.cyan, 'left');
+    ink(g, 'Main Branch KV', RX, 626, 22, mainA, P.cyan, 'left');
     gradBox(g, [RX, 650, RBW, 44], P.blue, P.lightCyan, mainA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     ink(g, '100% Uncompressed', RX+RBW/2, 672, 22, mainA, P.bg, 'center', 'anchor', 700);
     check(g, RX+12, 738, 20, P.green, on(b, 'uncompressed', 30));
-    ink(g, '主干读取无损键值', RX+42, 738, 22,
+    ink(g, 'Lossless Main KV', RX+42, 738, 22,
       on(b, 'uncompressed', 30), P.green, 'left');
   }
 }
@@ -290,7 +289,7 @@ export function scoreBlocks(g:Stage, b:Clock) {
   const maxA = on(b, 'max', 38);
   const PEAK_R = 2, PEAK_C = 2;
 
-  ink(g, '4 压缩窗', GX+GW/2, GY-24, 20, on(b, 'four', 30)*leftDim, P.lightCyan);
+  ink(g, '4 Windows', GX+GW/2, GY-24, 20, on(b, 'four', 30)*leftDim, P.lightCyan);
   braceV(g, GY, GY+GH, GX-12, -1, P.purple, on(b, 'h16', 30)*leftDim*.85, 14);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -305,7 +304,7 @@ export function scoreBlocks(g:Stage, b:Clock) {
   if (maxA > .02) {
     surroundingRect(g, [GX+PEAK_C*cw-2, GY+PEAK_R*rh-2, cw+4, rh+4], P.gold, maxA*leftDim, 1.8);
   }
-  ink(g, '16 索引头', GX+GW/2, GY+GH+28, 20, on(b, 'h16', 30)*leftDim, P.purple);
+  ink(g, '16 Index Heads', GX+GW/2, GY+GH+28, 20, on(b, 'h16', 30)*leftDim, P.purple);
 
   // Max reduction arrow from peak cell → luminous gold→orange S_{i,b} block!
   const px = GX+(PEAK_C+.5)*cw, py = GY+(PEAK_R+.5)*rh;
@@ -334,9 +333,9 @@ export function scoreBlocks(g:Stage, b:Clock) {
     gradBox(g, [TX, TY, TW/20, TH], P.gold, P.orange, pinA, {dir:'y', fillAlpha:.92, edge:P.white, st:1.4, main:true});
     gradBox(g, [TX+18*TW/20, TY, 2*TW/20, TH], P.blue, P.lightCyan, pinA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
   }
-  ink(g, 'Sink 首块', TX+12, TY+TH+26, 20, pinA, P.gold, 'left');
-  ink(g, 'TopK 最高分块', TX+TW*.46, TY+TH+26, 20, tkA, P.green);
-  ink(g, 'Local 局部块', TX+TW, TY+TH+26, 20, on(b, 'local', 30)*leftDim, P.cyan, 'right');
+  ink(g, 'Sink', TX+12, TY+TH+26, 20, pinA, P.gold, 'left');
+  ink(g, 'TopK Blocks', TX+TW*.46, TY+TH+26, 20, tkA, P.green);
+  ink(g, 'Local', TX+TW, TY+TH+26, 20, on(b, 'local', 30)*leftDim, P.cyan, 'right');
 
   // Crossed-out exp(·) floating cleanly on pure black.
   const zA = on(b, 'zero', 24)*leftDim;
@@ -344,13 +343,13 @@ export function scoreBlocks(g:Stage, b:Clock) {
     const expW = texW('\\exp(\\cdot)', 38);
     tex(g, '\\exp(\\cdot)', 250, 766, 38, {a:zA, color:P.coral});
     g.line([250-expW/2-8, 780, 250+expW/2+8, 752], P.coral, 3, zA);
-    ink(g, '推理零指数运算', 348, 766, 24, on(b, 'exps', 24)*leftDim, P.green, 'left');
+    ink(g, 'Zero Exponentials', 348, 766, 24, on(b, 'exps', 24)*leftDim, P.green, 'left');
   }
 
   // ── CENTER DIVIDER: Crisp Dashed Stop-Grad Boundary ──
   const detA = on(b, 'detach', 36);
   g.line([1018, 198, 1018, 804], P.coral, 2, Math.max(base*.20, detA), false, true, true);
-  ink(g, '断开梯度 (Stop-Grad)', 1018, 174, 20, detA, P.coral);
+  ink(g, 'Stop-Grad', 1018, 174, 20, detA, P.coral);
 
   // ── RIGHT ZONE (x = 1094..1760): Training — Detached 8:1 KL Alignment ──
   const RX = 1096, RW = 656;
@@ -358,7 +357,7 @@ export function scoreBlocks(g:Stage, b:Clock) {
   const alT = ramp(f, at(b, 'aligning'), 96);
 
   if (Math.max(base*.20, trA) > .005) {
-    ink(g, '主干 8 查询头', RX+RW/2, 218, 22, trA, P.cyan);
+    ink(g, '8 Main Heads', RX+RW/2, 218, 22, trA, P.cyan);
     gradStrip(g, [RX, 246, RW, 48], 8, Math.max(base*.20, trA), {
       c1:P.blue, c2:P.lightCyan, hi1:P.cyan, hi2:P.lightCyan, baseAlpha:.88, edge:P.white, main:true,
     });
@@ -397,7 +396,7 @@ export function scoreBlocks(g:Stage, b:Clock) {
     gradBox(g, [RX+176, 676, RW-352, 48], P.purple, P.magenta, Math.max(base*.20, trA), {
       dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true,
     });
-    ink(g, '1 索引头', RX+RW/2, 700, 22, trA, P.white, 'center', 'anchor', 700);
-    ink(g, '主干梯度解耦', RX+RW/2, 766, 22, on(b, 'eight', 30), P.gold);
+    ink(g, '1 Index Head', RX+RW/2, 700, 22, trA, P.white, 'center', 'anchor', 700);
+    ink(g, 'Detached Backbone', RX+RW/2, 766, 22, on(b, 'eight', 30), P.gold);
   }
 }
