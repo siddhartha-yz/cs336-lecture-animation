@@ -17,7 +17,7 @@ export function lookahead(g:Stage, b:Clock) {
     960, 84, 36, {a:eqA, write:Math.max(clamp(f/45), on(b, 'eq6', 54))});
   surroundingRect(g, [960+eq6W/2-m2W-8, 56, m2W+16, 56], P.gold, on(b, 'l2', 30)*.82, 1.5);
   ink(g, 'Eq 6', 1760, 84, 18, .40*eqA, P.gloss, 'right', 'source');
-  ink(g, '前两层直接索引 (Layers 0, 1)', 960, 138, 20, on(b, 'layers01', 30), P.gloss);
+  ink(g, 'Layers 0, 1 Direct Index', 960, 138, 20, on(b, 'layers01', 30), P.gloss);
 
   // Horizontal 3-layer luminous timeline: Layer n-2 → Layer n-1 → Layer n.
   const PY = 388, PH = 72, MIDY = PY+PH/2;
@@ -85,8 +85,7 @@ export function lookahead(g:Stage, b:Clock) {
   }
   if (runA > .005) {
     gradBox(g, [idxX, idxY-idxH/2, idxW, idxH], P.purple, P.magenta, runA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
-    ink(g, 'Layer n Indexer', idxX+idxW/2, idxY-12, 20, runA, P.white, 'center', 'anchor', 700);
-    ink(g, '第 n 层索引器', idxX+idxW/2, idxY+18, 20, runA*.94, P.white);
+    ink(g, 'Layer n Indexer', idxX+idxW/2, idxY, 22, runA, P.white, 'center', 'anchor', 700);
     g.bezier([idxX+idxW, rmsY], [1414, rmsY], [1414, 306], [1414, PY-6], P.gold, {
       st:2.8, a:runA, t:ramp(f, at(b, 'runs')+12, 48), arrow:true,
     });
@@ -97,18 +96,18 @@ export function lookahead(g:Stage, b:Clock) {
   const WX0 = 428, WX1 = 1160, WW = WX1-WX0;
   if (winA > .005) {
     braceH(g, WX0, WX1, 476, 1, P.gold, winA, 20);
-    ink(g, '宽裕重叠调度窗 (2 MoE + 1 Attn)', (WX0+WX1)/2, 526, 24,
+    ink(g, '2 MoE + 1 Attn Window', (WX0+WX1)/2, 526, 24,
       Math.max(winA, on(b, 'twomoe', 30)), P.gold);
 
     // Parallel overlapped luminous bar 1: Indexing + EP Comm.
     const ovA = on(b, 'overlap', 36);
     gradBox(g, [WX0, 578, WW, 46], P.purple, P.magenta, ovA, {dir:'x', fillAlpha:.86, edge:P.white, st:1.35, main:true});
-    ink(g, '索引与专家通信重叠 (Indexer + EP Comm)', (WX0+WX1)/2, 601, 22, ovA, P.white, 'center', 'anchor', 700);
+    ink(g, 'Indexer + EP Comm Overlap', (WX0+WX1)/2, 601, 22, ovA, P.white, 'center', 'anchor', 700);
 
     // Parallel overlapped luminous bar 2: Async KV Prefetch (Host DRAM / NVMe SSD).
     const preA = on(b, 'async', 36);
     gradBox(g, [WX0, 654, WW, 50], P.cyan, P.green, preA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
-    ink(g, '异步 KV 预取 (Host DRAM / SSD)', (WX0+WX1)/2, 679, 22, preA, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Async KV Prefetch (DRAM / SSD)', (WX0+WX1)/2, 679, 22, preA, P.bg, 'center', 'anchor', 700);
 
     // Clean delivery arc arriving BEFORE Attn_n starts!
     const delA = on(b, 'prefetch', 36);
@@ -119,13 +118,12 @@ export function lookahead(g:Stage, b:Clock) {
     stream(g, f, at(b, 'prefetch')+16, delP, 80, 2, P.green, delA, 5.5);
 
     const offA = on(b, 'kv', 24);
-    check(g, 1466, 668, 22, P.green, offA);
-    ink(g, 'Off Critical Path', 1498, 668, 22, offA, P.green, 'left');
-    ink(g, '移出解码关键路径', 1498, 704, 20, offA, P.gloss, 'left');
+    check(g, 1466, 679, 22, P.green, offA);
+    ink(g, 'Off Critical Path', 1498, 679, 22, offA, P.green, 'left');
   }
 
   // Concise bottom line directly on pure black.
-  ink(g, '算法与存储层协同', 960, 816, 22, on(b, 'kv', 28), P.gloss);
+  ink(g, 'Algorithm-Storage Co-Design', 960, 804, 22, on(b, 'kv', 28), P.gloss);
 }
 
 // ── 2.12 · Organic Evolution from MSA2 Core to Full-Model Architecture ──────
@@ -181,13 +179,13 @@ export function multimodal(g:Stage, b:Clock) {
   // Right: Organic widening into 4 iconic matte architectural primitives with spotlight dimming!
   if (widen <= .005) return;
   const targets = [
-    {cue:'vision', next:'muon', y:214, color:P.green, en:'Native Multimodal Vision', zh:'原生视觉时空压缩'},
-    {cue:'muon', next:'routing', y:376, color:P.purple, en:'10-Step Muon Orthogonalization', zh:'自研 10 步 Muon 优化器'},
-    {cue:'routing', next:'fp4', y:538, color:P.orange, en:'Block-Wise Visual Routing', zh:'块级视觉路由与负载均衡'},
-    {cue:'fp4', next:'training', y:700, color:P.gold, en:'Unified FP4 QAT (1M Context)', zh:'1M 阶段全链路 FP4 训练'},
+    {cue:'vision', next:'muon', y:214, color:P.green, en:'Native Multimodal Vision'},
+    {cue:'muon', next:'routing', y:376, color:P.purple, en:'10-Step Muon Orthogonalization'},
+    {cue:'routing', next:'fp4', y:538, color:P.orange, en:'Block-Wise Visual Routing'},
+    {cue:'fp4', next:'training', y:700, color:P.gold, en:'Unified FP4 QAT (1M Context)'},
   ];
   const GX = 1096; // Iconic matte glyph center-left X
-  const LX = 1216; // Clean bilingual label X
+  const LX = 1216; // Clean English label X
   const allOn = on(b, 'training', 36);
   // Smooth gliding 1.5px Manim spotlight bar tracking each active pillar before `training` unifies all 4!
   const v0 = on(b, 'vision', 34), v1 = on(b, 'muon', 36), v2 = on(b, 'routing', 36), v3 = on(b, 'fp4', 36);
@@ -257,7 +255,6 @@ export function multimodal(g:Stage, b:Clock) {
       g.path(pts, P.gold, 2.4, a, true);
     }
 
-    ink(g, tg.en, LX, tg.y-14, 24, a, P.white, 'left', 'anchor', 700);
-    ink(g, tg.zh, LX, tg.y+20, 20, a, P.gloss, 'left');
+    ink(g, tg.en, LX, tg.y, 26, a, P.white, 'left', 'anchor', 700);
   });
 }

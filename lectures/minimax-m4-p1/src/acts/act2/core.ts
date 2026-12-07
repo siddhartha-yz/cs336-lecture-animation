@@ -13,12 +13,11 @@ const MAIN_W = [.82, .64, .94, .58, .76, .88];
 export function foundation(g:Stage, b:Clock) {
   const f = b.frame;
   const base = clamp(f/20);
-  g.camera(mix(1, 1.02, ramp(f, at(b, 'two'), 1100)), 0, 0, [960, 470]);
 
   // Centered floating mathematical identity directly on pure black (no slide header, no act number).
   const titleA = Math.max(base, on(b, 'msa2', 30));
   tex(g, `\\text{MSA2}`, 960, 86, 48, {a:titleA, write:clamp(f/36), color:P.white});
-  ink(g, 'MiniMax Sparse Attention 2 · 稀疏注意力双分支', 960, 134, 22, on(b, 'msa2', 36), P.gloss);
+  ink(g, 'MiniMax Sparse Attention 2', 960, 134, 22, on(b, 'msa2', 36), P.gloss);
   ink(g, 'Fig 3', 1730, 86, 18, .40*on(b, 'fig', 30), P.gloss, 'right', 'source');
 
   // Quiet 68-layer vertical tick spine on far left (luminous dual-tone ticks, zero glow).
@@ -33,7 +32,7 @@ export function foundation(g:Stage, b:Clock) {
       });
     }
     ink(g, '68', spX+8, 190, 22, l68, P.lightCyan, 'center', 'number');
-    ink(g, '全 68 层', spX+8, 750, 20, l68, P.gloss);
+    ink(g, 'Layers', spX+8, 750, 20, l68, P.gloss);
   }
 
   // Causal context strip floating cleanly on #000000 (32 luminous gradient blocks).
@@ -58,7 +57,7 @@ export function foundation(g:Stage, b:Clock) {
     g.line([sx, BY-10, sx, BY+BH+10], P.purple, 3, env);
     g.dot(sx, BY-12, 4.5, P.purple, env);
   }
-  ink(g, '因果历史上下文', BX, BY-24, 22, stripA, P.gloss, 'left');
+  ink(g, 'Causal Context', BX, BY-24, 22, stripA, P.gloss, 'left');
 
   // Spotlight envelope between Right (Index Branch) and Left (Main Branch).
   const idxA = on(b, 'right', 36);
@@ -88,7 +87,7 @@ export function foundation(g:Stage, b:Clock) {
       });
     }
     ink(g, 'Index Branch', IX+IW/2, IBASE+32, 24, idxA*idxF, P.purple);
-    ink(g, '块粒度打分', IX+IW/2, IBASE+64, 20, on(b, 'index', 30)*idxF, P.gloss);
+    ink(g, 'Block Scoring', IX+IW/2, IBASE+64, 20, on(b, 'index', 30)*idxF, P.gloss);
   }
 
   // ── CENTER LINK: Selected Block Subset flowing Right → Left ──
@@ -101,7 +100,7 @@ export function foundation(g:Stage, b:Clock) {
     });
     const bridgeP = hPath(p0, p1, 28);
     stream(g, f, at(b, 'sparse')+24, bridgeP, 96, 2, P.gold, linkA, 5);
-    ink(g, '稀疏键值块', (p0[0]+p1[0])/2, 456, 20, on(b, 'kv', 30), P.gold);
+    ink(g, 'Sparse KV Blocks', (p0[0]+p1[0])/2, 456, 20, on(b, 'kv', 30), P.gold);
   }
 
   // ── LEFT APPARATUS: Main Branch (6 selected matte exact-softmax bars + tiny pie gauges!) ──
@@ -166,9 +165,9 @@ export function foundation(g:Stage, b:Clock) {
       g.line([qx-qW/2-8, yBot+14, qx-qW/2-8+(qW+16)*xT, yBot-14], P.coral, 3, cutA);
     }
     tex(g, `\\longrightarrow`, 800, yBot, 36, {a:quadA, color:P.white});
-    tex(g, targetTex, 868, yBot, 40, {align:'left', a:quadA, write:on(b, 'quadratic', 48)});
+    tex(g, targetTex, 868, yBot, 40, {align:'left', a:quadA, write:on(b, 'quadratic', 36)});
     surroundingRect(g, eqBox, P.gold, recA*.92, 1.6);
-    ink(g, '精准长程检索', 868+tW+52, yBot, 24, recA, P.gloss, 'left');
+    ink(g, 'Exact Recall', 868+tW+52, yBot, 24, recA, P.gloss, 'left');
   }
 }
 
@@ -194,44 +193,43 @@ export function overview(g:Stage, b:Clock) {
 
   // Three Bottlenecks: razor-sharp hairline gauges directly on pure black (no boxes!).
   const bots = [
-    {cue:'kv', zh:'键值缓存容量', en:'KV Capacity', lvl:.92},
-    {cue:'arith', zh:'算术强度偏低', en:'Arithmetic Intensity', lvl:.84},
-    {cue:'indexing', zh:'长序列索引开销', en:'Indexing Cost', lvl:.88},
+    {cue:'kv', en:'KV Capacity', lvl:.92},
+    {cue:'arith', en:'Arithmetic Intensity', lvl:.84},
+    {cue:'indexing', en:'Indexing Cost', lvl:.88},
   ];
   bots.forEach((bt, i) => {
-    const cx = BX_POS[i], y = 196, w = 390;
+    const cx = BX_POS[i], y = 200, w = 390;
     const a = (i === 0 ? Math.max(base*.3, on(b, bt.cue, 30)) : on(b, bt.cue, 30))*bDim;
     const fill = ramp(f, at(b, bt.cue), 50)*bt.lvl*(1-.42*brk);
     g.line([cx-w/2, y+18, cx+w/2, y+18], P.axis, 1.2, a, false, true);
     if (fill > .01) {
       gradBox(g, [cx-w/2, y, w*fill, 18], P.coral, P.orange, a, {dir:'x', fillAlpha:.88, edge:P.white, st:1.1, main:true});
     }
-    ink(g, bt.en, cx, y-22, 22, a, P.coral);
-    ink(g, bt.zh, cx, y+40, 20, a, P.gloss);
+    ink(g, bt.en, cx, y-24, 22, a, P.coral);
     if (brk > .02) cross(g, cx+w/2+18, y+9, 10, P.green, brk);
   });
 
   // Four interlocking advances: 4 crisp matte geometric rings floating cleanly on pure black!
   const advs = [
-    {cue:'shared', next:'fine', color:P.cyan, en:'Shared-KV MQA', zh:'共享键值与去旋转',
+    {cue:'shared', next:'fine', color:P.cyan, en:'Shared-KV MQA',
       sym1:`${vHq}=128`, sym2:`${vVj}\\in\\mathbb{R}^{192}`, sz1:24, sz2:22, from:0},
-    {cue:'fine', next:'idx', color:P.purple, en:'Fine Blocks', zh:'16 词元块稀疏',
+    {cue:'fine', next:'idx', color:P.purple, en:'Fine Blocks',
       sym1:`${vBk}=16`, sym2:'k=128', sz1:24, sz2:24, from:1},
-    {cue:'idx', next:'look', color:P.lightCyan, en:'Compressed Indexer', zh:'4× 压缩索引器',
+    {cue:'idx', next:'look', color:P.lightCyan, en:'Compressed Indexer',
       sym1:`${vHI}=16`, sym2:'4\\times', sz1:24, sz2:24, from:2},
-    {cue:'look', next:'derive', color:P.gold, en:'2-Layer Lookahead', zh:'提前 2 层前瞻',
+    {cue:'look', next:'derive', color:P.gold, en:'2-Layer Lookahead',
       sym1:'m = 2', sym2:'', sz1:30, sz2:24, from:2},
   ];
   const fourA = on(b, 'four', 40);
   const deriveA = on(b, 'derive', 42);
-  const DY = 492, DR = 104;
+  const DY = 486, DR = 104;
 
   // Thin crisp connection lines from the 3 bottlenecks down to the 4 advances.
   advs.forEach((ad, i) => {
     const a = on(b, ad.cue, 36);
     if (a <= .005) return;
     const bx = BX_POS[ad.from];
-    const [p0, c1, c2, p1] = sCtl([bx, 256], [ADV_X[i], DY-DR-20]);
+    const [p0, c1, c2, p1] = sCtl([bx, 234], [ADV_X[i], DY-DR-20]);
     g.bezier(p0, c1, c2, p1, ad.color, {st:1.4, a:.45*a, t:ramp(f, at(b, ad.cue), 45), dashed:true});
   });
 
@@ -252,13 +250,13 @@ export function overview(g:Stage, b:Clock) {
 
   // Bottom return loop closing the 4-part interlock on `derive`.
   if (deriveA > .005) {
-    const lp:XY[] = [[ADV_X[3], 710], [ADV_X[3], 780], [ADV_X[0], 780], [ADV_X[0], 710]];
-    g.bezier([ADV_X[3], 710], [ADV_X[3], 804], [ADV_X[0], 804], [ADV_X[0], 710], P.gold, {
+    const lp:XY[] = [[ADV_X[3], 668], [ADV_X[3], 748], [ADV_X[0], 748], [ADV_X[0], 668]];
+    g.bezier([ADV_X[3], 668], [ADV_X[3], 774], [ADV_X[0], 774], [ADV_X[0], 668], P.gold, {
       st:2.2, a:.85*deriveA, t:ramp(f, at(b, 'derive'), 55), arrow:true, main:true,
     });
     stream(g, f, at(b, 'derive')+12, lp, 110, 3, P.gold, deriveA, 5);
-    braceH(g, ADV_X[0], ADV_X[3], 804, 1, P.axis, deriveA*.55, 14);
-    ink(g, '四维闭环协同', 960, 846, 24, deriveA, P.gold);
+    braceH(g, ADV_X[0], ADV_X[3], 776, 1, P.axis, deriveA*.55, 14);
+    ink(g, '4-Part Interlock', 960, 822, 24, deriveA, P.gold);
   }
 
   // Spotlight each advance ring as it enters, dimming earlier ones until `derive` unifies all four!
@@ -277,7 +275,6 @@ export function overview(g:Stage, b:Clock) {
     } else {
       tex(g, ad.sym1, cx, DY+2, ad.sz1, {a:spot*lit, write:on(b, ad.cue, 46), color:P.white});
     }
-    ink(g, ad.en, cx, DY+DR+36, 22, spot, ad.color);
-    ink(g, ad.zh, cx, DY+DR+68, 20, spot, P.gloss);
+    ink(g, ad.en, cx, DY+DR+38, 22, spot, ad.color);
   });
 }
