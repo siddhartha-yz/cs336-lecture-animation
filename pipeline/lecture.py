@@ -10,6 +10,7 @@ import sys
 
 from score import read, validate as check_score, MODEL
 import check_guardrails
+import gemini_tts
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "production/cs336-lecture-animation"
@@ -30,8 +31,11 @@ FORMATS = {
 }
 SOURCE_MODES = ("transcript", "curated", "legacy")
 TTS_ENGINES = ("gemini", "drama3")
-GEMINI_VOICE = re.compile(r"gemini:[A-Z][a-zA-Z0-9_-]{1,30}\Z")
+TTS_BACKENDS = ("aistudio", "vertex")
+AUDIO_LANGUAGES = ("en", "zh")
+GEMINI_VOICE = re.compile(r"gemini:(?:[A-Z][a-zA-Z0-9_-]{1,30}|voice_[a-z0-9]{6,32}|[a-z]{2}-[a-z]{2}-[a-z0-9_-]{1,32})\Z")
 DEFAULT_GEMINI_VOICE = "gemini:Orus"
+DEFAULT_GEMINI_ZH_VOICE = f"gemini:{gemini_tts.DEFAULT_ZH_V38_VOICE}"
 STORYBOARD_CUE_RE = re.compile(r"^\s*\d+\.\s+\*\*`([a-zA-Z0-9_-]+)`\*\*", re.M)
 TEMPLATE_PLACEHOLDERS = {
     "transcript.md": "粘贴一手课堂录像字幕或真实讲演实录（附原视频链接与时间戳），精编旁白须忠实于此。",
@@ -128,6 +132,10 @@ def new(
     lecture=None,
     duration_minutes=None,
     subtitle_mode=None,
+    audio_language=None,
+    tts_model=None,
+    tts_style=None,
+    tts_backend=None,
 ):
     inferred_course, inferred_k = parse_slug(ident)
     resolved_course = course_code(ident, course)
@@ -144,7 +152,16 @@ def new(
         raise ValueError(f"不支持的 TTS 引擎：{tts_engine}")
     if source_mode not in SOURCE_MODES:
         raise ValueError(f"不支持的 source_mode：{source_mode!r}（可选：{', '.join(SOURCE_MODES)}）")
-    resolved_voice = voice or (DEFAULT_GEMINI_VOICE if tts_engine == "gemini" else "科普声音")
+    eff_audio_lang = str(audio_language).strip().lower() if (audio_language and str(audio_language).strip()) else ("en" if tts_engine == "gemini" else "zh")
+    if eff_audio_lang not in AUDIO_LANGUAGES:
+        raise ValueError(f"不支持的 audio_language：{audio_language!r}（可选：{', '.join(AUDIO_LANGUAGES)}）")
+    if tts_engine == "gemini" and eff_audio_lang == "zh":
+        default_voice = DEFAULT_GEMINI_ZH_VOICE
+    elif tts_engine == "gemini":
+        default_voice = DEFAULT_GEMINI_VOICE
+    else:
+        default_voice = "科普声音"
+    resolved_voice = voice or default_voice
     if not valid_voice(tts_engine, resolved_voice):
         raise ValueError(f"{ident}: voice「{resolved_voice}」与引擎 {tts_engine} 不匹配")
 
@@ -157,12 +174,27 @@ def new(
         "fps": 60,
         "tts_engine": tts_engine,
         "voice": resolved_voice,
-        "audio_language": "en" if tts_engine == "gemini" else "zh",
+        "audio_language": eff_audio_lang,
         "subtitle_language": "zh",
         "on_screen_terms": "bilingual" if tts_engine == "gemini" else "zh",
         "source_mode": source_mode,
         "status": "draft",
     }
+    if tts_model and str(tts_model).strip():
+        brief["tts_model"] = str(tts_model).strip()
+    elif tts_engine == "gemini" and eff_audio_lang == "zh":
+        brief["tts_model"] = gemini_tts.MODEL_V38
+    if tts_backend and str(tts_backend).strip():
+        tb = str(tts_backend).strip().lower()
+        if tb not in TTS_BACKENDS:
+            raise ValueError(f"不支持的 tts_backend：{tts_backend!r}（可选：{', '.join(TTS_BACKENDS)}）")
+        brief["tts_backend"] = tb
+    elif tts_engine == "gemini" and gemini_tts.is_custom_voice_id(resolved_voice):
+        brief["tts_backend"] = "aistudio"
+    if tts_style and str(tts_style).strip():
+        brief["tts_style"] = str(tts_style).strip()
+    elif tts_engine == "gemini" and eff_audio_lang == "zh" and gemini_tts.is_v38_tts_model(brief.get("tts_model")):
+        brief["tts_style"] = gemini_tts.BASE_STYLE_ZH_V38
     if course_title and str(course_title).strip():
         brief["course_title"] = str(course_title).strip()
     if subject and str(subject).strip():
@@ -294,6 +326,18 @@ def check(ident, dir, draft_ok=False):
         raise ValueError(f"{ident}: 检查 brief 的讲次、片名、类型、60fps、tts_engine、source_mode 与音色")
     resolve_duration_bounds(b)
     _validate_structure_fields(ident, b)
+    if "audio_language" in b and b["audio_language"] is not None:
+        al = str(b["audio_language"]).strip().lower()
+        if al not in AUDIO_LANGUAGES:
+            raise ValueError(f"{ident}: 不支持的 audio_language={b['audio_language']!r}（可选：{', '.join(AUDIO_LANGUAGES)}）")
+    if "tts_backend" in b and b["tts_backend"] is not None:
+        tb = str(b["tts_backend"]).strip().lower()
+        if tb not in TTS_BACKENDS:
+            raise ValueError(f"{ident}: 不支持的 tts_backend={b['tts_backend']!r}（可选：{', '.join(TTS_BACKENDS)}）")
+    if "tts_model" in b and b["tts_model"] is not None and not str(b["tts_model"]).strip():
+        raise ValueError(f"{ident}: brief.tts_model 不能为空字符串")
+    if "tts_style" in b and b["tts_style"] is not None and not str(b["tts_style"]).strip():
+        raise ValueError(f"{ident}: brief.tts_style 不能为空字符串")
 
     required_files = ["narration.json", "storyboard.md", "sources.md", "music.json"]
     if source_mode == "transcript":
@@ -322,9 +366,9 @@ def check(ident, dir, draft_ok=False):
         isinstance(nar_rows, list) and len(nar_rows) > 0 and all(not str(r.get("sub") or "").strip() for r in nar_rows if isinstance(r, dict))
     )
     if external_subs:
-        script("prepare_narration.py", dir / "narration.json", "--allow-empty-sub")
+        script("prepare_narration.py", dir / "narration.json", "--allow-empty-sub", "--tts-engine", engine)
     else:
-        script("prepare_narration.py", dir / "narration.json")
+        script("prepare_narration.py", dir / "narration.json", "--tts-engine", engine)
     if b.get("act_scene_counts") is not None and sum(b["act_scene_counts"]) != len(nar_rows):
         raise ValueError(
             f"{ident}: brief.act_scene_counts 总和 ({sum(b['act_scene_counts'])}) 与 narration.json 条数 ({len(nar_rows)}) 不一致"
@@ -359,7 +403,9 @@ def check(ident, dir, draft_ok=False):
             wav = cue.get("wav")
             if isinstance(wav, str) and wav.startswith("/"):
                 raise ValueError(f"{ident}: intake/voice-manifest.json cue {cue.get('id')} 不得包含本机绝对路径：{wav}")
-    nar_errs, _ = check_guardrails.check_narration_completeness(dir)
+    nar_errs, nar_warns = check_guardrails.check_narration_completeness(dir)
+    for w in nar_warns:
+        print(f"[WARN] {w}", file=sys.stderr)
     if nar_errs:
         raise ValueError("; ".join(nar_errs))
     print(f"{ident}: 源稿准备完成")
@@ -419,6 +465,10 @@ def main(argv: list[str] | None = None):
             c.add_argument("--lecture", type=int, default=None, help="可选：覆盖讲次序号（默认从 slug 尾号解析，无尾号时默认 1）")
             c.add_argument("--duration-minutes", type=float, nargs=2, metavar=("MIN", "MAX"), default=None, help="可选：自定义目标成片时长区间 [min, max] 分钟")
             c.add_argument("--subtitle-mode", choices=("embedded", "external"), default=None, help="可选：字幕模式（external 为视频/字幕解耦后置外挂模式，无需预写 sub）")
+            c.add_argument("--audio-language", choices=AUDIO_LANGUAGES, default=None, help="可选：旁白口播语言（en 或 zh；zh 搭配 gemini 自动默认 voice_0w0cahydn4s5 + 3.8 speechMetadata.style）")
+            c.add_argument("--tts-model", default=None, help="可选：写入 brief.tts_model（如 gemini-3.8-flash-tts）")
+            c.add_argument("--tts-style", default=None, help="可选：写入 brief.tts_style（Gemini 3.8 speechMetadata.style）")
+            c.add_argument("--tts-backend", choices=TTS_BACKENDS, default=None, help="可选：写入 brief.tts_backend（aistudio 或 vertex）")
         if act == "voice-queue":
             c.add_argument("--out", required=True, type=Path)
         if act == "sync-manifest":
@@ -453,6 +503,10 @@ def main(argv: list[str] | None = None):
                 lecture=a.lecture,
                 duration_minutes=a.duration_minutes,
                 subtitle_mode=a.subtitle_mode,
+                audio_language=a.audio_language,
+                tts_model=a.tts_model,
+                tts_style=a.tts_style,
+                tts_backend=a.tts_backend,
             )
             return
         if a.action == "sync-manifest":

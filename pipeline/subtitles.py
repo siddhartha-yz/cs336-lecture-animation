@@ -51,6 +51,42 @@ _SOFT_BREAK_WORDS = frozenset({
 })
 _SENTENCE_END_PUNCT = frozenset(".!?")
 _CLAUSE_PUNCT = frozenset(";,:\u2014")
+DEFAULT_WORKERS = 3
+
+# Known platform cross-word / cross-line false-positive sensitive concatenations (GEMINI.md hygiene list).
+SENSITIVE_CROSS_WORD_PATTERNS: tuple[tuple[re.Pattern[str], str, str], ...] = (
+    (re.compile(r"机器学习\s*时代"), "机器学习时代", "机器学习早期阶段"),
+    (re.compile(r"加性\s*交叉项"), "加性交叉项", "相加交叉项"),
+    (re.compile(r"块中\s*共同"), "块中共同", "块内同时"),
+    (re.compile(r"8\s*台\s*独立"), "8 台独立", "8 台物理"),
+)
+
+
+def check_sensitive_cross_word_collisions(cues: list[dict], lang_key: str = "zh") -> list[str]:
+    """Scan intra-cue text and consecutive cue boundaries for known platform cross-word sensitive collisions."""
+    warnings: list[str] = []
+    texts: list[tuple[int, str, str]] = []
+    for idx, c in enumerate(cues, 1):
+        txt = str(c.get(lang_key) or "").strip()
+        if txt:
+            texts.append((idx, str(c.get("scene_id") or ""), txt))
+    for i, (cue_no, sid, txt) in enumerate(texts):
+        for rx, label, suggestion in SENSITIVE_CROSS_WORD_PATTERNS:
+            if rx.search(txt):
+                warnings.append(
+                    f"[SENSITIVE-PHRASE] cue #{cue_no} ({sid}): 命中平台敏感拼接「{label}」-> 建议改为「{suggestion}」（原文：{txt!r}）"
+                )
+        if i + 1 < len(texts):
+            nxt_no, nxt_sid, nxt_txt = texts[i + 1]
+            # Strip punctuation/spaces across cue seam to catch cross-line concatenations
+            seam = re.sub(r"[，。！？；：、,.!?;:\s]+", "", txt[-8:] + nxt_txt[:8])
+            for rx, label, suggestion in SENSITIVE_CROSS_WORD_PATTERNS:
+                if rx.search(seam) and not rx.search(txt) and not rx.search(nxt_txt):
+                    warnings.append(
+                        f"[SENSITIVE-CROSS-CUE] cue #{cue_no}({sid}) -> #{nxt_no}({nxt_sid}): "
+                        f"跨行拼接命中「{label}」-> 建议改写为「{suggestion}」（接缝：{txt[-8:]!r} + {nxt_txt[:8]!r}）"
+                    )
+    return warnings
 
 
 def _main_repo_root() -> Path:
@@ -590,6 +626,127 @@ def segment_en_spoken_units(
     return segments
 
 
+def segment_zh_spoken_units(
+    scene_id: str,
+    tts_text: str,
+    aligned_words: list[dict],
+    frames: int,
+    *,
+    scene_offset_frames: int = 0,
+    hold_frames: int = 0,
+    is_question: bool = False,
+    act: int = 1,
+    env: list[float] | None = None,
+    fps: int = DEFAULT_FPS,
+    max_chars: int = 25,
+) -> list[dict]:
+    """Partition spoken Mandarin text into 1080p single-line pause-aligned segments directly from tts + Mandarin STT."""
+    frames = max(1, int(frames))
+    hold_frames = max(0, int(hold_frames))
+    clean_tts = str(tts_text or "").strip()
+    if not clean_tts:
+        return []
+    tts_pairs = cloud_align.tokenize_tts_words_with_punct(clean_tts, lang="zh")
+    n = len(tts_pairs)
+    if n == 0:
+        return []
+
+    norm_words: list[dict] = []
+    if len(aligned_words) == n:
+        for idx, w in enumerate(aligned_words):
+            f0 = max(0, min(frames - 1, int(w.get("frame", 0))))
+            if "end_frame" in w:
+                f1 = max(f0, min(frames, int(w["end_frame"])))
+            elif idx + 1 < n:
+                f1 = max(f0, min(frames, int(aligned_words[idx + 1].get("frame", f0))))
+            else:
+                f1 = frames
+            norm_words.append({"word": tts_pairs[idx][0], "frame": f0, "end_frame": f1})
+    else:
+        for idx, (tok, _) in enumerate(tts_pairs):
+            f0 = int(round(frames * idx / float(n)))
+            f1 = int(round(frames * (idx + 1) / float(n)))
+            norm_words.append({"word": tok, "frame": f0, "end_frame": max(f0, f1)})
+
+    zh_chunks = cloud_align._split_zh_sub_chunks(clean_tts, max_chars=max_chars)
+    if not zh_chunks:
+        zh_chunks = [clean_tts]
+    word_spans = cloud_align.map_zh_chunks_to_zh_tokens(tts_pairs, zh_chunks)
+
+    acoustic_pauses = cloud_align.extract_acoustic_pauses(env, fps=fps, min_pause_s=0.14) if env else []
+    pause_mids_f = [int(round(sm * fps)) for _, _, sm in acoustic_pauses]
+    acoustic_onset_f = cloud_align.detect_speech_onset_frame(env, fps=fps) if env else 0
+    first_w_f = norm_words[0]["frame"]
+    if acoustic_onset_f > 0 and abs(first_w_f - acoustic_onset_f) > int(0.45 * fps):
+        onset_f = acoustic_onset_f
+    else:
+        onset_f = max(0, min(int(1.2 * fps), max(0, first_w_f - 2)))
+    onset_f = max(0, min(max(0, frames - len(word_spans)), onset_f))
+
+    snap_max_f = int(round(0.35 * fps))
+    used_pauses: set[int] = set()
+    local_bounds: list[tuple[int, int]] = []
+    cursor_f = onset_f
+    m = len(word_spans)
+
+    for k, (w0, w1) in enumerate(word_spans):
+        f0 = cursor_f
+        if k < m - 1:
+            next_w0 = word_spans[k + 1][0]
+            raw_end = (norm_words[w1]["end_frame"] + norm_words[next_w0]["frame"]) // 2
+            if pause_mids_f:
+                guard_lo = max(f0 + 12, norm_words[w1]["frame"])
+                guard_hi = min(frames - (m - 1 - k) * 12, max(raw_end + snap_max_f, norm_words[next_w0]["end_frame"]))
+                cands = [
+                    pf for pf in pause_mids_f
+                    if pf not in used_pauses and abs(pf - raw_end) <= snap_max_f and guard_lo <= pf <= guard_hi
+                ]
+                if cands:
+                    best_pf = min(cands, key=lambda pf: abs(pf - raw_end))
+                    raw_end = best_pf
+                    used_pauses.add(best_pf)
+            min_step = 12 if (frames - f0) >= (m - k) * 12 else 1
+            min_end = f0 + min_step
+            max_end = frames - (m - 1 - k) * min_step
+            if max_end < min_end:
+                min_end = f0 + 1
+                max_end = frames - (m - 1 - k)
+            f1 = max(min_end, min(max_end, raw_end))
+        else:
+            if is_question and hold_frames > 0:
+                f1 = frames + hold_frames
+            else:
+                last_end = norm_words[-1]["end_frame"]
+                f1 = frames if (frames - last_end) <= int(0.8 * fps) else min(frames, max(f0 + 18, last_end + int(0.45 * fps)))
+        local_bounds.append((f0, max(f0 + 1, f1)))
+        cursor_f = max(f0 + 1, f1)
+
+    segments: list[dict] = []
+    for k, ((w0, w1), (lf0, lf1), chunk) in enumerate(zip(word_spans, local_bounds, zh_chunks)):
+        g_f0 = scene_offset_frames + lf0
+        g_f1 = scene_offset_frames + lf1
+        start_ms = int(round(g_f0 * 1000.0 / fps))
+        end_ms = int(round(g_f1 * 1000.0 / fps))
+        if end_ms <= start_ms:
+            end_ms = start_ms + 100
+        zh_line = _sanitize_zh_line(chunk, is_question_scene=is_question)
+        segments.append({
+            "scene_id": scene_id,
+            "act": act,
+            "scene_seg_idx": k,
+            "start_frame": g_f0,
+            "end_frame": g_f1,
+            "start_ms": start_ms,
+            "end_ms": end_ms,
+            "duration_s": round((end_ms - start_ms) / 1000.0, 3),
+            "word_span": [w0, w1],
+            "zh": zh_line,
+            "is_question_scene": bool(is_question),
+            "is_question_tail": bool(is_question and k == m - 1),
+        })
+    return segments
+
+
 def extract_glossary(intake_dir: Path, explicit_glossary: Path | None = None) -> dict[str, str]:
     """Auto-extract terminology hints from explicit JSON, brief.json, sources.md, and existing narration.json."""
     glossary: dict[str, str] = {}
@@ -857,6 +1014,157 @@ def translate_en_segments_to_zh(
     return zh_out
 
 
+def translate_zh_segments_to_en(
+    scene_segments: list[dict],
+    *,
+    glossary: dict[str, str] | None = None,
+    backend: str = "vertex",
+    project: str | None = None,
+    location: str = gemini_tts.DEFAULT_VERTEX_LOCATION,
+    model: str | None = None,
+    api_key: str | None = None,
+    token_provider=None,
+    retries: int = 4,
+    cache_dir: Path | None = None,
+    text_call_fn=None,
+) -> list[str]:
+    """Translate one scene's time-locked Mandarin segments 1:1 sequentially into concise English subtitles."""
+    if not scene_segments:
+        return []
+    scene_id = scene_segments[0].get("scene_id", "scene")
+    is_q_scene = any(bool(s.get("is_question_scene")) for s in scene_segments)
+
+    gloss_items = sorted((k, v) for k, v in (glossary or {}).items() if not k.startswith("__"))
+    cache_path: Path | None = None
+    if cache_dir is not None:
+        sig_payload = json.dumps(
+            {
+                "dir": "zh2en",
+                "scene_id": scene_id,
+                "segs": [[s["start_ms"], s["end_ms"], s.get("zh", ""), bool(s.get("is_question_tail"))] for s in scene_segments],
+                "glossary": gloss_items,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        sig = hashlib.sha256(sig_payload.encode("utf-8")).hexdigest()[:16]
+        cache_path = Path(cache_dir) / f"{scene_id}_en_{sig}.json"
+        if cache_path.is_file():
+            try:
+                cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                if isinstance(cached, list) and len(cached) == len(scene_segments) and all(str(x).strip() for x in cached):
+                    return cached
+            except Exception:
+                pass
+
+    title_hint = (glossary or {}).get("__lecture_title__", "")
+    gloss_lines = "\n".join(f"  - {k} <-> {v}" for k, v in gloss_items[:45]) if gloss_items else "  (use standard academic English CS/ML terms)"
+    seg_lines = "\n".join(
+        f"  {i} ({s['duration_s']:.2f}s{' [QUESTION_TAIL]' if s.get('is_question_tail') else ''}): {s.get('zh', '')}"
+        for i, s in enumerate(scene_segments)
+    )
+    q_rule = (
+        "This IS a question scene: only the final [QUESTION_TAIL] segment should end with '?'."
+        if is_q_scene
+        else "This is NOT a question scene: NEVER use '?' anywhere."
+    )
+    prompt = (
+        "You are a senior 3Blue1Brown bilingual subtitle translator translating Mandarin lecture subtitles into concise, natural English.\n"
+        + (f"Lecture title: {title_hint}\n" if title_hint else "")
+        + f"Scene ID: {scene_id}\n"
+        f"Glossary & terminology consistency:\n{gloss_lines}\n\n"
+        f"Time-locked Mandarin segments (indices 0..{len(scene_segments) - 1}):\n{seg_lines}\n\n"
+        "STRICT RULES:\n"
+        f"1. Output STRICT JSON ONLY: {{\"translations\": [{{\"idx\": 0, \"en\": \"...\"}}, ...]}} with EVERY idx 0..{len(scene_segments) - 1}.\n"
+        "2. Translate each segment 1:1 sequentially in exact chronological order — NEVER move meaning across segment boundaries.\n"
+        "3. Keep every line concise for 1080p display, zero line breaks, zero leading/trailing spaces.\n"
+        f"4. {q_rule}\n"
+        "Output valid JSON only, no markdown fences."
+    )
+
+    eff_model = cloud_align.resolve_default_gemini_model(backend, model)
+    if text_call_fn is not None:
+        parsed = text_call_fn(prompt)
+    else:
+        url = gemini_tts.build_generate_content_url(eff_model, backend=backend, project=project, location=location)
+        gen_cfg: dict = {"responseMimeType": "application/json", "temperature": 0.0}
+        if str(eff_model or "").startswith("gemini-3"):
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": gen_cfg,
+        }
+        body = json.dumps(payload).encode("utf-8")
+        data = None
+        force_refresh = False
+        last_err = None
+        for attempt in range(1, retries + 1):
+            headers = gemini_tts.build_auth_headers(
+                backend=backend,
+                api_key=api_key,
+                token_provider=token_provider,
+                force_refresh=force_refresh,
+            )
+            force_refresh = False
+            req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=90) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                break
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+                last_err = e
+                detail = ""
+                wait_s = 1.5 * attempt
+                if isinstance(e, urllib.error.HTTPError):
+                    try:
+                        detail = e.read().decode("utf-8", errors="replace")[:400]
+                    except Exception:
+                        detail = ""
+                    if e.code == 401 and backend == "vertex" and token_provider is not None and attempt < retries:
+                        force_refresh = True
+                        wait_s = 0.5
+                    elif e.code in (400, 401, 402, 403, 404):
+                        raise RuntimeError(f"Subtitle ZH->EN translation API error ({e.code}): {detail}") from e
+                    elif e.code == 429:
+                        wait_s = gemini_tts.parse_retry_delay(detail)
+                if attempt < retries:
+                    time.sleep(wait_s)
+                else:
+                    raise RuntimeError(f"Subtitle ZH->EN translation failed after {retries} retries: {last_err} {detail}") from last_err
+        parts = data["candidates"][0]["content"].get("parts", [])
+        text_parts = [p.get("text", "") for p in parts if not p.get("thought") and p.get("text")]
+        raw_txt = (text_parts[-1] if text_parts else parts[0]["text"]).strip()
+        if raw_txt.startswith("```"):
+            raw_txt = re.sub(r"^```[a-zA-Z]*\n|\n```$", "", raw_txt).strip()
+        parsed = json.loads(raw_txt)
+
+    rows = parsed.get("translations") if isinstance(parsed, dict) else parsed
+    if not isinstance(rows, list):
+        raise ValueError(f"Unexpected ZH->EN translation payload: {type(parsed).__name__}")
+    by_idx: dict[int, str] = {}
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        try:
+            idx = int(item["idx"])
+            if 0 <= idx < len(scene_segments):
+                txt = re.sub(r"\s+", " ", str(item.get("en") or "").strip())
+                if not is_q_scene:
+                    txt = txt.replace("?", ".").replace("？", ".")
+                by_idx[idx] = txt.strip()
+        except (KeyError, TypeError, ValueError):
+            continue
+    en_out = [by_idx.get(i, "") for i in range(len(scene_segments))]
+    if any(not s for s in en_out):
+        raise ValueError(f"{scene_id}: ZH->EN 字幕翻译存在空条")
+    if cache_path is not None:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cache_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(en_out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(cache_path)
+    return en_out
+
+
 def normalize_monotonic_cues(cues: list[dict], *, min_dur_ms: int = 80) -> list[dict]:
     """Enforce strictly monotonic, zero-overlap [start_ms, end_ms] across the entire master timeline."""
     out: list[dict] = []
@@ -972,13 +1280,24 @@ def _obtain_scene_aligned_words(
     project: str | None = None,
     token_provider=None,
     force_stt: bool = False,
+    audio_language: str | None = None,
+    language_code: str | None = None,
     stt_call_fn=None,
 ) -> tuple[list[dict], list[float] | None, str]:
     """Return (aligned_words, env, word_clock_source) for a scene, reusing stt:gcp cache when valid."""
     wav_path: Path | None = scene.get("wav_path")
     frames = int(scene["frames"])
     tts_text = scene["tts"]
-    tts_pairs = cloud_align.tokenize_tts_words_with_punct(tts_text)
+    eff_lang = cloud_align.resolve_audio_language(
+        {"audio_language": audio_language} if audio_language else None,
+        tts_text,
+    )
+    eff_stt_lang = cloud_align.resolve_stt_language_code(
+        {"audio_language": eff_lang},
+        tts_text,
+        explicit_lang=language_code,
+    )
+    tts_pairs = cloud_align.tokenize_tts_words_with_punct(tts_text, lang=eff_lang)
     tts_words = [w for w, _ in tts_pairs]
     env = cloud_align.extract_speech_envelope(wav_path, fps=fps) if (wav_path and wav_path.is_file()) else None
 
@@ -1007,6 +1326,7 @@ def _obtain_scene_aligned_words(
                 window_s=22.0,
                 overlap_s=1.5,
                 workers=2,
+                language_code=eff_stt_lang,
             )
         else:
             stt_words = cloud_align.transcribe_wav_gcp_stt(
@@ -1016,6 +1336,7 @@ def _obtain_scene_aligned_words(
                 token_provider=token_provider,
                 env=env,
                 fps=fps,
+                language_code=eff_stt_lang,
                 stt_call_fn=stt_call_fn,
             )
         aligned = cloud_align.align_stt_words_to_tts(tts_words, stt_words, frames, env=env, fps=fps)
@@ -1096,7 +1417,7 @@ def build_subtitles(
     intake_dir: Path | None = None,
     voice_dir: Path | None = None,
     acts: list[int] | None = None,
-    langs: tuple[str, ...] = ("en", "zh"),
+    langs: tuple[str, ...] | None = None,
     formats: tuple[str, ...] = ("srt", "vtt", "ass"),
     glossary_path: Path | None = None,
     out_dir: Path | None = None,
@@ -1107,14 +1428,14 @@ def build_subtitles(
     project: str | None = None,
     location: str = gemini_tts.DEFAULT_VERTEX_LOCATION,
     model: str | None = None,
-    workers: int = 6,
+    workers: int = DEFAULT_WORKERS,
     force_stt: bool = False,
     skip_verify: bool = False,
     cache_dir: Path | None = None,
     stt_call_fn=None,
     text_call_fn=None,
 ) -> dict:
-    """End-to-end decoupled subtitle pipeline: clock -> real STT/pause EN segments -> post-hoc ZH -> SRT/VTT/ASS."""
+    """End-to-end decoupled subtitle pipeline supporting both English-source (EN->ZH) and Mandarin-source (direct ZH + optional EN)."""
     lec = slug.strip().lower()
     clock = build_global_scene_clock(
         lec,
@@ -1128,6 +1449,15 @@ def build_subtitles(
     scenes: list[dict] = clock["scenes"]
     if not scenes:
         raise ValueError(f"{lec}: 未找到任何分镜")
+
+    sample_tts = " ".join(str(s.get("tts") or "") for s in scenes[:3])
+    audio_lang = cloud_align.resolve_audio_language(clock["brief"], sample_tts)
+    stt_lang = cloud_align.resolve_stt_language_code(clock["brief"], sample_tts)
+    eff_langs: tuple[str, ...] = (
+        tuple(langs)
+        if langs is not None
+        else (("zh",) if audio_lang == "zh" else ("en", "zh"))
+    )
 
     # Load existing stt:gcp word-timings cache if available
     wt_by_id: dict[str, dict] = {}
@@ -1144,18 +1474,20 @@ def build_subtitles(
     vertex_project = None
     token_provider = None
     api_key = None
-    need_cloud_zh = ("zh" in langs) and text_call_fn is None
+    need_en_to_zh = (audio_lang == "en") and ("zh" in eff_langs)
+    need_zh_to_en = (audio_lang == "zh") and ("en" in eff_langs)
+    need_cloud_translate = (need_en_to_zh or need_zh_to_en) and text_call_fn is None
     need_cloud_stt = stt_call_fn is None and any(
         (force_stt or s["id"] not in wt_by_id) and s.get("wav_path") is not None
         for s in scenes
     )
-    if backend == "vertex" and (need_cloud_zh or need_cloud_stt):
+    if backend == "vertex" and (need_cloud_translate or need_cloud_stt):
         vertex_project = gemini_tts.resolve_vertex_project(project)
         token_provider = gemini_tts.VertexTokenProvider()
-    elif backend == "aistudio" and need_cloud_zh:
+    elif backend == "aistudio" and need_cloud_translate:
         api_key = cloud_align.load_dotenv_var("GEMINI_API_KEY", root=ROOT)
 
-    # Stage A+B: Build exact time-locked English pause segments per scene
+    # Stage A+B: Build exact time-locked pause segments per scene (direct ZH for Mandarin audio, EN for English audio)
     def _segment_scene(sc: dict) -> tuple[str, list[dict], str]:
         aligned, env, src_tag = _obtain_scene_aligned_words(
             sc,
@@ -1164,20 +1496,36 @@ def build_subtitles(
             project=vertex_project,
             token_provider=token_provider,
             force_stt=force_stt,
+            audio_language=audio_lang,
+            language_code=stt_lang,
             stt_call_fn=stt_call_fn,
         )
-        segs = segment_en_spoken_units(
-            sc["id"],
-            sc["tts"],
-            aligned,
-            sc["frames"],
-            scene_offset_frames=sc["start_frame"],
-            hold_frames=sc["hold_frames"],
-            is_question=(sc["kind"] == "question"),
-            act=sc["act"],
-            env=env,
-            fps=fps,
-        )
+        if audio_lang == "zh":
+            segs = segment_zh_spoken_units(
+                sc["id"],
+                sc["tts"],
+                aligned,
+                sc["frames"],
+                scene_offset_frames=sc["start_frame"],
+                hold_frames=sc["hold_frames"],
+                is_question=(sc["kind"] == "question"),
+                act=sc["act"],
+                env=env,
+                fps=fps,
+            )
+        else:
+            segs = segment_en_spoken_units(
+                sc["id"],
+                sc["tts"],
+                aligned,
+                sc["frames"],
+                scene_offset_frames=sc["start_frame"],
+                hold_frames=sc["hold_frames"],
+                is_question=(sc["kind"] == "question"),
+                act=sc["act"],
+                env=env,
+                fps=fps,
+            )
         return sc["id"], segs, src_tag
 
     stt_pool = max(1, min(int(workers or 1), len(scenes))) if (need_cloud_stt and stt_call_fn is None) else 1
@@ -1187,15 +1535,15 @@ def build_subtitles(
     else:
         seg_results = [_segment_scene(sc) for sc in scenes]
 
-    # Stage C: Post-hoc contextual 1:1 sequential EN -> ZH translation
+    # Stage C: Optional post-hoc 1:1 sequential translation (EN->ZH for EN audio; ZH->EN only if 'en' requested on ZH audio)
     glossary = extract_glossary(idir, explicit_glossary=glossary_path)
     eff_cache_dir = cache_dir if cache_dir is not None else (_main_repo_root() / "local" / "tmp" / f"{lec}-sub-cache")
 
     all_segments: list[dict] = []
     clock_sources: dict[str, int] = {}
 
-    if "zh" in langs:
-        def _translate_scene(item: tuple[str, list[dict], str]) -> tuple[str, list[dict], str]:
+    if need_en_to_zh:
+        def _translate_scene_en_zh(item: tuple[str, list[dict], str]) -> tuple[str, list[dict], str]:
             sid, segs, src_tag = item
             if not segs:
                 return sid, segs, src_tag
@@ -1221,9 +1569,39 @@ def build_subtitles(
         tr_pool = max(1, min(int(workers or 1), len(seg_results))) if (text_call_fn is None and (token_provider or api_key)) else 1
         if tr_pool > 1:
             with ThreadPoolExecutor(max_workers=tr_pool) as pool:
-                translated_results = list(pool.map(_translate_scene, seg_results))
+                translated_results = list(pool.map(_translate_scene_en_zh, seg_results))
         else:
-            translated_results = [_translate_scene(it) for it in seg_results]
+            translated_results = [_translate_scene_en_zh(it) for it in seg_results]
+    elif need_zh_to_en:
+        def _translate_scene_zh_en(item: tuple[str, list[dict], str]) -> tuple[str, list[dict], str]:
+            sid, segs, src_tag = item
+            if not segs:
+                return sid, segs, src_tag
+            en_lines = translate_zh_segments_to_en(
+                segs,
+                glossary=glossary,
+                backend=backend,
+                project=vertex_project,
+                location=location,
+                model=model,
+                api_key=api_key,
+                token_provider=token_provider,
+                cache_dir=eff_cache_dir if text_call_fn is None else None,
+                text_call_fn=text_call_fn,
+            )
+            enriched = []
+            for seg, en in zip(segs, en_lines):
+                rec = dict(seg)
+                rec["en"] = en
+                enriched.append(rec)
+            return sid, enriched, src_tag
+
+        tr_pool = max(1, min(int(workers or 1), len(seg_results))) if (text_call_fn is None and (token_provider or api_key)) else 1
+        if tr_pool > 1:
+            with ThreadPoolExecutor(max_workers=tr_pool) as pool:
+                translated_results = list(pool.map(_translate_scene_zh_en, seg_results))
+        else:
+            translated_results = [_translate_scene_zh_en(it) for it in seg_results]
     else:
         translated_results = seg_results
 
@@ -1232,6 +1610,12 @@ def build_subtitles(
         all_segments.extend(segs)
 
     all_segments = normalize_monotonic_cues(all_segments)
+
+    sensitive_warnings: list[str] = []
+    if "zh" in eff_langs:
+        sensitive_warnings = check_sensitive_cross_word_collisions(all_segments, lang_key="zh")
+        for sw in sensitive_warnings:
+            print(f"[WARN] {sw}", file=sys.stderr)
 
     # Stage D: Export standardized files to local/renders/<slug>/subtitles/ AND sibling master directory
     renders_dir = Path(out_dir).resolve() if out_dir is not None else (_main_repo_root() / "local" / "renders" / lec)
@@ -1252,7 +1636,7 @@ def build_subtitles(
     written_files: dict[str, str] = {}
     verify_errors: list[str] = []
 
-    for lang in langs:
+    for lang in eff_langs:
         for fmt in formats:
             if fmt == "srt":
                 content = render_srt(all_segments, lang)
@@ -1277,14 +1661,17 @@ def build_subtitles(
     meta_doc = {
         "lecture": lec,
         "fps": fps,
+        "audio_language": audio_lang,
+        "stt_language_code": stt_lang,
         "clock_source": clock["source"],
         "word_clock_sources": clock_sources,
         "total_scenes": len(scenes),
         "total_frames": clock["total_frames"],
         "total_ms": clock["total_ms"],
         "total_cues": len(all_segments),
-        "langs": list(langs),
+        "langs": list(eff_langs),
         "formats": list(formats),
+        "sensitive_warnings": sensitive_warnings,
         "glossary": {k: v for k, v in glossary.items() if not k.startswith("__")},
         "cues": all_segments,
     }
@@ -1303,11 +1690,14 @@ def build_subtitles(
 
     return {
         "lecture": lec,
+        "audio_language": audio_lang,
+        "stt_language_code": stt_lang,
         "total_scenes": len(scenes),
         "total_cues": len(all_segments),
         "total_frames": clock["total_frames"],
         "total_ms": clock["total_ms"],
         "word_clock_sources": clock_sources,
+        "sensitive_warnings": sensitive_warnings,
         "files": written_files,
         "soft_muxed_mp4": muxed_path,
     }
@@ -1318,12 +1708,12 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp_b = sub.add_parser("build", help="基于真实 STT 词钟与音频停顿切窗 + 后置逐窗顺译生成标准外挂字幕（SRT/VTT/ASS）")
-    sp_b.add_argument("slug", help="讲次 slug（如 minimax-m4-p1、l09、phys101-l01）")
+    sp_b.add_argument("slug", help="讲次 slug（如 minimax-m4-p1、cs229-l01、l09）")
     sp_b.add_argument("--worktree", type=Path, default=None, help="可选：worktree 根目录")
     sp_b.add_argument("--intake-dir", type=Path, default=None, help="可选：覆盖 intake/<slug> 目录")
     sp_b.add_argument("--voice-dir", type=Path, default=None, help="可选：覆盖 local/voice/<slug> 目录")
     sp_b.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅构建指定分幕（如 --acts 4）")
-    sp_b.add_argument("--langs", default="en,zh", help="逗号分隔语言列表（默认 en,zh）")
+    sp_b.add_argument("--langs", default=None, help="逗号分隔语言列表（默认：中文口播自动 zh；英文口播自动 en,zh；传 zh,en 可附加英文字幕）")
     sp_b.add_argument("--formats", default="srt,vtt,ass", help="逗号分隔导出格式（默认 srt,vtt,ass）")
     sp_b.add_argument("--glossary", type=Path, default=None, help="可选：显式术语表 JSON 文件")
     sp_b.add_argument("--out-dir", type=Path, default=None, help="可选：输出根目录（默认 local/renders/<slug>）")
@@ -1334,7 +1724,7 @@ def main(argv: list[str] | None = None) -> int:
     sp_b.add_argument("--project", default=None, help="GCP Project ID")
     sp_b.add_argument("--location", default=gemini_tts.DEFAULT_VERTEX_LOCATION)
     sp_b.add_argument("--model", default=None, help="Gemini 纯文本顺译模型")
-    sp_b.add_argument("--workers", type=int, default=6, help="并发线程数（默认 6）")
+    sp_b.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help=f"并发线程数（默认 {DEFAULT_WORKERS}，防 429 限流）")
     sp_b.add_argument("--force-stt", action="store_true", help="忽略 word-timings.json 缓存，强制重新调用 Cloud STT")
     sp_b.add_argument("--skip-verify", action="store_true", help="跳过 SRT 单调无重叠校验")
 
@@ -1346,7 +1736,7 @@ def main(argv: list[str] | None = None) -> int:
 
     a = p.parse_args(argv)
     if a.cmd == "build":
-        langs = tuple(x.strip().lower() for x in a.langs.split(",") if x.strip())
+        langs = tuple(x.strip().lower() for x in a.langs.split(",") if x.strip()) if a.langs else None
         formats = tuple(x.strip().lower() for x in a.formats.split(",") if x.strip())
         wt_root = lecture_mod._resolve_repo_root(a.worktree)
         res = build_subtitles(

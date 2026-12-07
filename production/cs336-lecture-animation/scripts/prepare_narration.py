@@ -25,6 +25,7 @@ RISK = {
 HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002ffff\U00030000-\U000323af]")
 EN_WORD = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
 NATIVE_HAN_PER_MIN = (230, 250)
+GEMINI_ZH_CPM = (240, 390)
 NATIVE_WORDS_PER_MIN = (145, 170)
 
 
@@ -34,7 +35,7 @@ def _is_english_tts(tts: str) -> bool:
     return en > zh * 2
 
 
-def prepare(rows, *, allow_empty_sub: bool = False):
+def prepare(rows, *, allow_empty_sub: bool = False, tts_engine: str | None = None):
     if not isinstance(rows,list) or not rows:
         raise ValueError("需要非空的意群数组")
     ids=set()
@@ -43,7 +44,8 @@ def prepare(rows, *, allow_empty_sub: bool = False):
         sub=str(r.get("sub") or "")
         kind=r.get("kind","prose")
         is_en=_is_english_tts(tts)
-        default_n=1 if is_en else (4 if kind in ("question","reveal") else 1)
+        is_gemini=(tts_engine == "gemini") or (tts_engine is None and is_en)
+        default_n=1 if is_gemini else (4 if kind in ("question","reveal") else 1)
         n=r.get("N",default_n)
         if not ID.fullmatch(name) or name in ids:
             raise ValueError(f"{name}: 意群 id 重复或不能用于文件名")
@@ -55,7 +57,7 @@ def prepare(rows, *, allow_empty_sub: bool = False):
             raise ValueError(f"{name}: 删除制作标签")
         if kind not in ("prose","number","question","reveal") or emotion not in DIRECTION:
             raise ValueError(f"{name}: 检查意群类型与 E1–E5")
-        if type(n) is not int or not 1<=n<=4 or (not is_en and kind in ("question","reveal") and n!=4):
+        if type(n) is not int or not 1<=n<=4 or (not is_gemini and kind in ("question","reveal") and n!=4):
             raise ValueError(f"{name}: 普通 1–4 遍；中文 Drama3 核心问句/大反转 4 遍后人工取")
         if kind=="question":
             if has_sub:
@@ -78,17 +80,17 @@ def prepare(rows, *, allow_empty_sub: bool = False):
             raise ValueError(f"{name}: G-V 拆成「G，V，」")
         if "前缀和" in tts and re.search(r"前缀和\s*(?:C U|cu)",tts,re.I):
             raise ValueError(f"{name}: 前缀和后补逗号和「也就是」")
-        seed=r.get("seed", 1000 + idx if is_en else None)
+        seed=r.get("seed", 1000 + idx if is_gemini else None)
         if type(seed) is not int or not 0<=seed<2**31-4:
             raise ValueError(f"{name}: 用明确的非负整数 seed 记录复选")
         for k in range(n):
             yield {
-                "id":f"{name}-t{k+1}","text":tts,"say":tts if is_en else f"[{DIRECTION[emotion]}。]{tts}",
+                "id":f"{name}-t{k+1}","text":tts,"say":tts if is_gemini else f"[{DIRECTION[emotion]}。]{tts}",
                 "seed":seed+k,"temperature":r.get("temperature",0.80),
                 "top_p":r.get("top_p",0.85),"sub":sub,"cue":name,"emotion":emotion,
             }
 
-def voice_budget(rows, max_minutes, reserved_seconds):
+def voice_budget(rows, max_minutes, reserved_seconds, *, tts_engine: str | None = None):
     limit = max_minutes * 60
     if not (math.isfinite(limit) and math.isfinite(reserved_seconds)
             and 0 <= reserved_seconds < limit):
@@ -98,6 +100,9 @@ def voice_budget(rows, max_minutes, reserved_seconds):
     if _is_english_tts(sample):
         count = sum(len(EN_WORD.findall(row["tts"])) for row in rows)
         slow, fast = NATIVE_WORDS_PER_MIN
+    elif tts_engine == "gemini":
+        count = sum(len(HAN.findall(row["tts"])) + 2 * len(EN_WORD.findall(row["tts"])) for row in rows)
+        slow, fast = GEMINI_ZH_CPM
     else:
         count = sum(len(HAN.findall(row["tts"])) for row in rows)
         slow, fast = NATIVE_HAN_PER_MIN
@@ -112,18 +117,20 @@ def main():
     p.add_argument("--max-minutes",type=float,help="按 v2 原生语速估算，输入成片时长上限（分钟）")
     p.add_argument("--reserve-seconds",type=float,help="其中留给片头、章门、净切、思考与片尾的非旁白秒数")
     p.add_argument("--allow-empty-sub",action="store_true",help="外挂字幕模式（subtitle_mode=external）：允许 narration.json 省略或留空 sub")
+    p.add_argument("--tts-engine",choices=("gemini","drama3"),default=None,help="TTS 引擎（gemini 放行中文直出，不强制 Drama3 四遍/seed）")
     a=p.parse_args()
     if (a.max_minutes is None) != (a.reserve_seconds is None):
         p.error("--max-minutes 与 --reserve-seconds 一起使用")
     narration=json.loads(a.script.read_text(encoding="utf-8"))
-    rows=list(prepare(narration, allow_empty_sub=a.allow_empty_sub))
+    rows=list(prepare(narration, allow_empty_sub=a.allow_empty_sub, tts_engine=a.tts_engine))
     if a.max_minutes is not None:
         try:
-            count, capacity, (fast, slow) = voice_budget(narration,a.max_minutes,a.reserve_seconds)
+            count, capacity, (fast, slow) = voice_budget(narration,a.max_minutes,a.reserve_seconds, tts_engine=a.tts_engine)
         except ValueError as e:
             p.error(str(e))
-        print(f"送读 {count} 汉字 · 预留 {a.reserve_seconds:g} 秒 · 230–250 字/分对应 {fast/60:.2f}–{slow/60:.2f} 分钟")
-        print(f"250 字/分时最多 {capacity} 汉字；"
+        lo_rate, hi_rate = GEMINI_ZH_CPM if a.tts_engine == "gemini" else NATIVE_HAN_PER_MIN
+        print(f"送读 {count} 汉字 · 预留 {a.reserve_seconds:g} 秒 · {lo_rate}–{hi_rate} 字/分对应 {fast/60:.2f}–{slow/60:.2f} 分钟")
+        print(f"{hi_rate} 字/分时最多 {capacity} 汉字；"
               + (f"需去掉至少 {count-capacity} 个汉字才合上限。" if count > capacity else "汉字账面在上限以内。")
               + "仅计送读汉字，数字请先展开；实录后重算。")
     if a.out:
