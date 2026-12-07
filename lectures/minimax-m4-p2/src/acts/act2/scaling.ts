@@ -1,7 +1,8 @@
-// Act 2 · Scenes 10–12 (Refined 3Blue1Brown Cinema):
-// 10. Fig 16 Pareto Frontier — Warm #F2F1EC .paper() Card #1 (Crisp & Archival, Sole paper card in Act 2)
+// Act 2 · Scenes 10–12 (True 3B1B v4 Pure-English Cinema):
+// 10. Fig 16 Pareto Frontier — 300gsm Archival Cotton Paper Card #1 (PAPER_INK + booktabsRule + watercolor)
 // 11. Multi-Harness Mixing, Verifiable Rewards, CUA Window & Partial Segments (Jewel Gradients)
 // 12. Fig 17 Four-Domain ~400-Step RL Scaling & 28-Thread Causal Convergence (Zero "Act 3" text)
+import {PAPER_INK} from '../../paper-texture';
 import {
   P, along, axes2D, bez, check, cite, clamp, cross, cycle, dimTo, fall, focalDot, gradBox, hPath,
   ink, matteBox, mix, mono, pulseDot, ramp, surround, trace,
@@ -56,27 +57,28 @@ function drawPaperPlot(
   lenT: number,
   jointT: number,
   gapOn: number,
+  seedBase: number,
 ) {
-  ink(g, title, ox, oy - ph - 38, 24, base, P.bg, 'left', 'anchor', 700);
+  ink(g, title, ox, oy - ph - 38, 24, base, PAPER_INK.carbon, 'left', 'anchor', 700);
 
-  // Subtle quiet museum-grade paper gridlines + crisp dark-ink axes
+  // Archival cotton-paper gridlines + carbon fountain-pen axes
   axes2D(g, ox, oy, pw, ph, base, {
     gridY: 4,
     gridX: 4,
-    axisColor: P.bg,
-    gridColor: P.axis,
-    gridAlpha: 0.20,
+    axisColor: PAPER_INK.carbon,
+    gridColor: PAPER_INK.faintRule,
+    gridAlpha: 0.28,
     arrow: true,
     main: true,
   });
 
-  ink(g, 'Pass@1', ox + 12, oy - ph - 12, 20, base, P.bg, 'left');
-  ink(g, 'Relative Total Output Tokens', ox + pw * 0.5, oy + 46, 20, base * 0.88, P.bg);
+  ink(g, 'Pass@1', ox + 12, oy - ph - 12, 20, base, PAPER_INK.carbon, 'left');
+  ink(g, 'Relative Output Tokens', ox + pw * 0.5, oy + 46, 20, base * 0.90, PAPER_INK.sepia);
 
   for (const tk of [0.4, 0.6, 0.8, 1.0]) {
     const tx = ox + pw * ((tk - 0.28) / 0.80);
-    g.line([tx, oy - 4, tx, oy + 5], P.bg, 1.5, base * 0.85);
-    mono(g, `${tk.toFixed(1)}×`, tx, oy + 22, 20, base * 0.82, P.bg);
+    g.line([tx, oy - 4, tx, oy + 5], PAPER_INK.carbon, 1.5, base * 0.85);
+    mono(g, `${tk.toFixed(1)}×`, tx, oy + 22, 20, base * 0.85, PAPER_INK.sepia);
   }
 
   const mapPt = ([tok, p1]: ParetoPt): XY => [
@@ -87,52 +89,65 @@ function drawPaperPlot(
   const lenXY = lenPts.map(mapPt);
   const jointXY = jointPts.map(mapPt);
 
-  // Subtle translucent emerald->cyan Pareto dominance wedge between curves (archival, zero glow)
+  // Subtle archival watercolor Pareto dominance wedge between curves
   if (gapOn > 0.01) {
     g.poly([...jointXY, ...[...lenXY].reverse()], {
-      fill: P.green,
-      fill2: P.cyan,
+      fill: PAPER_INK.emeraldWash,
+      fill2: PAPER_INK.prussianWash,
       a: base * gapOn,
-      fillAlpha: 0.15,
+      fillAlpha: 0.22,
       st: 0,
       main: false,
     });
   }
 
-  // Dashed Coral Length-Only baseline
+  // Dashed Vermilion Length-Only baseline
   if (lenT > 0.01) {
-    g.path(trace(lenXY, lenT), P.coral, 2.8, base * 0.92, true, true);
+    g.path(trace(lenXY, lenT), PAPER_INK.vermilion, 2.8, base * 0.92, true, true);
     lenXY.forEach(([x, y], idx) => {
       const da = clamp((lenT - idx * 0.15) / 0.24);
       if (da <= 0.01) return;
-      g.dot(x, y, 6, P.coral, base * da, true);
+      g.dot(x, y, 6, PAPER_INK.vermilion, base * da, true);
       g.dot(x, y, 2.5, P.paper, base * da);
       if (idx === 0 || idx === 4) {
-        ink(g, lenPts[idx][2], x + 10, y + 22, 20, base * da, P.coral, 'left');
+        ink(g, lenPts[idx][2], x + 10, y + 22, 20, base * da, PAPER_INK.vermilion, 'left');
       }
     });
   }
 
-  // Solid Cyan/Blue Joint Penalty frontier dominating above & left
+  // Solid Prussian-blue Joint Penalty frontier dominating above & left
   if (jointT > 0.01) {
-    g.path(trace(jointXY, jointT), P.blue, 3.6, base, true, false);
+    g.path(trace(jointXY, jointT), PAPER_INK.prussian, 3.6, base, true, false);
     jointXY.forEach(([x, y], idx) => {
       const da = clamp((jointT - idx * 0.15) / 0.24);
       if (da <= 0.01) return;
-      g.dot(x, y, 7.5, P.blue, base * da, true);
+      g.dot(x, y, 7.5, PAPER_INK.prussian, base * da, true);
       g.dot(x, y, 2.8, P.paper, base * da);
-      ink(g, jointPts[idx][2], x, y - 20, 20, base * da, P.bg, 'center', 'anchor', 700);
+      ink(g, jointPts[idx][2], x, y - 20, 20, base * da, PAPER_INK.carbon, 'center', 'anchor', 700);
     });
   }
 
-  // Crisp horizontal ~20% token-saving arrow at max effort tier
+  // Fountain-pen emerald ~20% token-saving arrow + soft watercolor wash at max effort tier
   if (gapOn > 0.02) {
     const [lx, ly] = lenXY[4];
     const [jx, jy] = jointXY[4];
     const arrowY = jy + 14;
-    g.line([lx, ly - 8, lx, arrowY], P.axis, 1.2, gapOn * 0.65, false, false, true);
-    g.line([lx - 4, arrowY, jx + 14, arrowY], P.green, 2.6, gapOn, true);
-    ink(g, '−20% Tokens', (lx + jx) * 0.5 + 12, arrowY + 26, 20, gapOn, P.green, 'center', 'number', 700);
+    const tagX = (lx + jx) * 0.5 + 12;
+    g.line([lx, ly - 8, lx, arrowY], PAPER_INK.faintRule, 1.2, gapOn * 0.72, false, false, true);
+    g.inkLine([lx - 4, arrowY, jx + 14, arrowY], PAPER_INK.emerald, {
+      st: 2.8,
+      a: gapOn,
+      t: gapOn,
+      arrow: true,
+      seed: seedBase + 1,
+    });
+    g.watercolor([tagX - 68, arrowY + 13, 136, 26], PAPER_INK.emeraldWash, {
+      a: gapOn * 0.34,
+      t: gapOn,
+      style: 'wash',
+      seed: seedBase + 2,
+    });
+    ink(g, '−20% Tokens', tagX, arrowY + 26, 20, gapOn, PAPER_INK.emerald, 'center', 'number', 700);
   }
 }
 
@@ -140,8 +155,8 @@ export const jointPenaltyParetoPaper: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
 
-  // Warm #F2F1EC paper card #1 (sole paper card in Act 2! Generous >= 64px margins)
-  g.paper([120, 96, 1680, 764], base);
+  // 300gsm archival warm cotton paper card #1 (sole paper card in Act 2! Generous >= 64px margins)
+  g.paper([120, 96, 1680, 764], base, 210);
 
   // Beat timings (stableFrames = [1020, 1847])
   const lenT = Math.max(base * 0.28, ramp(f, 380, 110)); // length-only@408
@@ -151,47 +166,70 @@ export const jointPenaltyParetoPaper: Draw = (g, b) => {
   const depthOn = ramp(f, 1392, 42); // tokens per turn@1440
   const saveOn = ramp(f, 1692, 44); // higher pass@1@1692 -> 20% fewer@1962
 
-  // Clean museum-grade paper title & inline legend
-  ink(g, 'Figure 16: DeepSWE v1.1 Pareto Frontier', 184, 152, 28, base, P.bg, 'left', 'anchor', 700);
+  // Archival cotton-paper header + watercolor title brush + inline fountain-pen legend
+  g.watercolor([180, 162, 518, 12], PAPER_INK.prussianWash, {
+    a: base * 0.42,
+    t: Math.max(base * 0.35, ramp(f, 8, 36)),
+    style: 'underline',
+    seed: 213,
+  });
+  ink(g, 'Figure 16: DeepSWE v1.1 Pareto Frontier', 184, 152, 28, base, PAPER_INK.carbon, 'left', 'anchor', 700);
 
-  g.line([1206, 152, 1260, 152], P.blue, 3.6, base);
-  g.dot(1233, 152, 5.5, P.blue, base);
-  ink(g, 'Joint Penalty', 1274, 152, 20, base, P.bg, 'left', 'anchor', 700);
+  g.line([1206, 152, 1260, 152], PAPER_INK.prussian, 3.6, base);
+  g.dot(1233, 152, 5.5, PAPER_INK.prussian, base);
+  ink(g, 'Joint Penalty', 1274, 152, 20, base, PAPER_INK.carbon, 'left', 'anchor', 700);
 
-  g.line([1470, 152, 1524, 152], P.coral, 2.8, base, false, false, true);
-  g.dot(1497, 152, 5, P.coral, base);
-  ink(g, 'Length-Only', 1538, 152, 20, base, P.coral, 'left', 'anchor', 700);
+  g.line([1470, 152, 1524, 152], PAPER_INK.vermilion, 2.8, base, false, false, true);
+  g.dot(1497, 152, 5, PAPER_INK.vermilion, base);
+  ink(g, 'Length-Only', 1538, 152, 20, base, PAPER_INK.vermilion, 'left', 'anchor', 700);
 
-  g.line([184, 184, 1736, 184], P.axis, 1.0, base * 0.38);
+  g.booktabsRule(184, 1736, 184, PAPER_INK.carbon, {
+    a: base * 0.85,
+    t: Math.max(base * 0.4, ramp(f, 6, 36)),
+    double: true,
+    seed: 211,
+  });
 
-  // Dual plots (generous spacing, zero clutter)
+  // Dual archival plots (generous spacing, zero clutter)
   const OY = 638, PW = 620, PH = 356;
-  drawPaperPlot(g, '(a) mini-SWE-agent', 228, OY, PW, PH, MINI_SWE_LEN, MINI_SWE_JOINT, base, lenT, jointT, gapOn);
-  drawPaperPlot(g, '(b) OpenCode', 1072, OY, PW, PH, OPENCODE_LEN, OPENCODE_JOINT, base, lenT, jointT, gapOn);
+  drawPaperPlot(g, '(a) mini-SWE-agent', 228, OY, PW, PH, MINI_SWE_LEN, MINI_SWE_JOINT, base, lenT, jointT, gapOn, 230);
+  drawPaperPlot(g, '(b) OpenCode', 1072, OY, PW, PH, OPENCODE_LEN, OPENCODE_JOINT, base, lenT, jointT, gapOn, 240);
 
-  // Clean unboxed typographic summary strip inside paper (y = 752..784)
-  g.line([184, 718, 1736, 718], P.axis, 1.0, base * 0.28);
+  // Archival booktabs midrule + pure-English watercolor summary strip (y = 750..784)
+  g.booktabsRule(184, 1736, 714, PAPER_INK.faintRule, {
+    a: base * 0.78,
+    t: Math.max(base * 0.4, ramp(f, 16, 36)),
+    double: false,
+    seed: 212,
+  });
 
-  const notes: readonly [string, string, Ink, number, number][] = [
-    ['Interaction Turns ↓', '交互轮数骤降', P.blue, turnsOn, 404],
-    ['Tokens / Turn ↑', '单轮深思更充实', P.purple, depthOn, 960],
-    ['Pass@1 ↑, ~20% Fewer Tokens', '全五档胜出且词元省约 20%', P.green, saveOn, 1506],
+  const notes: readonly [string, string, Ink, Ink, number, number, number, number][] = [
+    ['Interaction Turns ↓', 'Fewer Retries', PAPER_INK.prussian, PAPER_INK.prussianWash, turnsOn, 404, 212, 251],
+    ['Tokens / Turn ↑', 'Deeper Reasoning', PAPER_INK.iris, PAPER_INK.irisWash, depthOn, 960, 184, 252],
+    ['Pass@1 ↑, −20% Tokens', 'All 5 Effort Tiers', PAPER_INK.emerald, PAPER_INK.emeraldWash, saveOn, 1506, 246, 253],
   ];
-  for (const [en, zh, c, on, cx] of notes) {
+  for (const [en, sub, inkCol, washCol, on, cx, w, seed] of notes) {
     const na = Math.max(base * 0.35, on);
-    ink(g, en, cx, 750, 21, na, P.bg, 'center', 'anchor', 700);
-    ink(g, zh, cx, 780, 20, na * 0.9, c);
+    if (on > 0.02) {
+      g.watercolor([cx - w * 0.5, 756, w, 10], washCol, {
+        a: on * 0.46,
+        t: on,
+        style: 'underline',
+        seed,
+      });
+    }
+    ink(g, en, cx, 748, 21, na, PAPER_INK.carbon, 'center', 'anchor', 700);
+    ink(g, sub, cx, 782, 20, na * 0.92, inkCol);
   }
 
   // Quiet academic source line inside bottom-right of paper
-  ink(g, 'MiniMax-M4 §6.2.3, Fig 16', 1736, 834, 18, base * 0.72, P.bg, 'right', 'source');
+  ink(g, 'MiniMax-M4 §6.2.3, Fig 16', 1736, 834, 18, base * 0.78, PAPER_INK.sepia, 'right', 'source');
 };
 
 // ── Scene 11: Multi-Harness, Verifiable Rewards, CUA & Partial Segments ─────
 export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 640, 1200)), 0, 0, [960, 460]);
 
   // Beat timings (stableFrames = [1174, 2140]) — spotlight dimming across 4 floating vignettes!
   const v1Active = fall(f, 620, 42); // 0..640: multi-harness@312..582
@@ -248,7 +286,7 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   // Rule-based penalty line under domain checks
   const ruleOn = Math.max(0.3, ramp(f, 1590, 38));
   cross(g, 1034, 398, 14, P.coral, a2 * ruleOn);
-  ink(g, 'Rule Penalty: Invalid Calls / Redundant Scans', 1058, 398, 20, a2 * ruleOn, P.coral, 'left');
+  ink(g, 'Penalty: Invalid / Redundant Calls', 1058, 398, 20, a2 * ruleOn, P.coral, 'left');
 
   // Right side of Vignette 2: Correctness -> Speedup Gated Meter
   const gx = 1446;
@@ -284,7 +322,7 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
     });
   }
   ink(g, '2. Speedup Award', gx + 130, 319, 20, a2, P.white, 'center', 'anchor', 700);
-  ink(g, '先过正确性再计加速', gx + 130, 360, 20, a2 * Math.max(0.35, corrPass), P.gloss);
+  ink(g, 'Correctness Gates Speedup', gx + 130, 360, 20, a2 * Math.max(0.35, corrPass), P.gloss);
 
   // ── Vignette 3 (Bottom-Left): CUA Sliding Recent-Screenshot Window ──
   ink(g, 'CUA Visual Memory', 180, 520, 23, a3, P.purple, 'left', 'anchor', 700);
@@ -432,7 +470,6 @@ const THREAD_COLORS: readonly Ink[] = [
 export const fourDomainRlScalingFig17: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.012, ramp(f, 820, 1200)), 0, 0, [960, 460]);
 
   // Phase 1 (f = 0..1800): Four minimal dual-line plots directly on pure black
   const plotsA = base * fall(f, 1775, 56);
@@ -561,6 +598,6 @@ export const fourDomainRlScalingFig17: Draw = (g, b) => {
     focalDot(g, cx, cy, mix(6, 16, pullT), P.cyan, convA, {glow: 7 * pullT, main: false, core: true});
 
     ink(g, '28 Specialists → 1 Unified Model', cx, 118, 28, convA * ramp(f, 1980, 48), P.white, 'center', 'anchor', 700);
-    ink(g, '28 位领域专家归一融合', cx, 814, 22, convA * ramp(f, 2040, 48) * 0.9, P.gold);
+    ink(g, 'Scale-In Consolidation', cx, 814, 22, convA * ramp(f, 2040, 48) * 0.9, P.gold);
   }
 };

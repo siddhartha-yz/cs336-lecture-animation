@@ -14,24 +14,22 @@ import {
 // ── Scene 5: Effort-Conditioned Sampling & Exponential Weight (Eq 25–26) ────
 const EFFORTS: readonly {
   name: string;
-  zh: string;
   b: number;
   depth: number;
   color: Ink;
   color2: Ink;
   beat: number;
 }[] = [
-  {name: 'low', zh: '低', b: 0, depth: 0.24, color: P.coral, color2: P.orange, beat: 720},
-  {name: 'medium', zh: '中', b: 1, depth: 0.42, color: P.orange, color2: P.gold, beat: 768},
-  {name: 'high', zh: '高', b: 2, depth: 0.62, color: P.gold, color2: P.orange, beat: 804},
-  {name: 'xhigh', zh: '超高', b: 3, depth: 0.80, color: P.lightCyan, color2: P.blue, beat: 834},
-  {name: 'max', zh: '最大', b: 4, depth: 0.96, color: P.green, color2: P.cyan, beat: 912},
+  {name: 'low', b: 0, depth: 0.24, color: P.coral, color2: P.orange, beat: 720},
+  {name: 'medium', b: 1, depth: 0.42, color: P.orange, color2: P.gold, beat: 768},
+  {name: 'high', b: 2, depth: 0.62, color: P.gold, color2: P.orange, beat: 804},
+  {name: 'xhigh', b: 3, depth: 0.80, color: P.lightCyan, color2: P.blue, beat: 834},
+  {name: 'max', b: 4, depth: 0.96, color: P.green, color2: P.cyan, beat: 912},
 ];
 
 export const effortConditionedSampling: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 720, 1200)), 0, 0, [960, 450]);
 
   // Beat timings (stableFrames = [1031, 1865] — ZERO half-written tex on either!)
   const railOn = ramp(f, 540, 44);
@@ -74,10 +72,9 @@ export const effortConditionedSampling: Draw = (g, b) => {
     g.dot(nx, rY, mix(7, 10, lit), lv.color, nodeA, true);
     g.dot(nx, rY, 3.2, P.white, nodeA);
     ink(g, lv.name, nx, rY - 28, 20, nodeA, lv.color, 'center', 'anchor', 700);
-    ink(g, lv.zh, nx, rY + 26, 20, nodeA * 0.78, P.gloss);
 
     // Subtle vertical connector from notch down to its subgroup bars
-    g.line([nx, rY + 46, nx, 392], lv.color, 1.1, nodeA * 0.38, false, false, true);
+    g.line([nx, rY + 18, nx, 392], lv.color, 1.1, nodeA * 0.38, false, false, true);
 
     // 4 matte trajectory bars inside subgroup G_{x,b}
     const gW = 132;
@@ -181,7 +178,6 @@ export const effortConditionedSampling: Draw = (g, b) => {
 export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 740, 1000)), 0, 0, [960, 450]);
 
   // Beat timings (stableFrames = [896, 1636])
   const topOn = ramp(f, 120, 40);
@@ -203,7 +199,7 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   const topDim = dimTo(1 - explode * 0.45, 0.55);
   const ty = 228, th = 92;
   ink(g, 'Unconstrained', X0, ty - 28, 23, base * topDim, P.cyan, 'left', 'anchor', 700);
-  ink(g, '3 Deep Turns (连贯深思)', X0 + 178, ty - 28, 20, base * topDim * 0.85, P.gloss, 'left');
+  ink(g, '3 Deep Turns', X0 + 178, ty - 28, 20, base * topDim * 0.85, P.gloss, 'left');
   g.line([X0, ty + th + 8, RAIL_X1, ty + th + 8], P.axis, 1.3, base * topDim * 0.48, false, true);
 
   const deepW = 242, toolW = 40, gap = 14;
@@ -236,7 +232,7 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   const by = 516, bh = 92;
   const botA = Math.max(base * 0.45, botOn);
   ink(g, 'Length-Only Penalty', X0, by - 28, 23, botA, P.coral, 'left', 'anchor', 700);
-  ink(g, '12 Fragmented Turns (碎片试错)', X0 + 244, by - 28, 20, Math.max(botA * 0.4, explode), P.gloss, 'left');
+  ink(g, '12 Fragmented Turns', X0 + 244, by - 28, 20, Math.max(botA * 0.4, explode), P.gloss, 'left');
   g.line([X0, by + bh + 8, RAIL_X1, by + bh + 8], P.axis, 1.3, botA * 0.48, false, true);
 
   // First 3 blocks smoothly compress from 242px -> 76px and cross-fade blue->lightCyan into coral->orange!
@@ -334,10 +330,10 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   // Manim horizontal brace highlighting the massive overshoot past the Finish Line
   if (latOn > 0.01) {
     hBrace(g, FINISH_X, 1720, by + bh + 22, 1, P.coral, latOn, 14, 1.8);
-    ink(g, '+9 Retry Turns (Higher Latency & Overhead)', (FINISH_X + 1720) * 0.5, by + bh + 64, 21, latOn, P.coral, 'center', 'anchor', 700);
+    ink(g, '+9 Retry Turns · Higher Latency', (FINISH_X + 1720) * 0.5, by + bh + 64, 21, latOn, P.coral, 'center', 'anchor', 700);
   }
   if (xferOn > 0.01) {
-    ink(g, 'Fragmented Habits Transfer Poorly Across Harnesses', 960, 796, 22, xferOn, P.gold);
+    ink(g, 'Poor Cross-Harness Transfer', 960, 796, 22, xferOn, P.gold);
   }
 };
 
@@ -345,7 +341,6 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
 export const jointTurnPenalty: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 500, 1200)), 0, 0, [960, 460]);
 
   // Beat timings (stableFrames = [943, 1736] — ZERO half-written tex!)
   const eq27W = ramp(f, 220, 52); // done at f = 272 (far before 943!)
@@ -536,7 +531,6 @@ function heavyTailPdf(u: number): number {
 export const heavyTailQuantile: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 980, 900)), 0, 0, [960, 450]);
 
   // Beat timings (stableFrames = [922, 1679] — ZERO half-written tex!)
   const warnOn = ramp(f, 560, 44); // cap C_max@570..615 -> wiping out gradient@834
@@ -568,7 +562,7 @@ export const heavyTailQuantile: Draw = (g, b) => {
       `\\frac{[\\ell_{b,j} - q_{x,b}^{\\ell}]_+}{L_{\\mathrm{norm}}} + \\gamma\\frac{[n_{b,j} - q_{x,b}^{n}]_+}{N_{\\mathrm{norm}}}`,
       eq29Size,
     );
-    surround(g, [960 - w29 * 0.5 + wLead29 - 6, 174 - 38, wExcess + 12, 76], P.yellow, qSpot * 0.9, 1.5);
+    surround(g, [960 - w29 * 0.5 + wLead29 + 14, 174 - 38, wExcess + 4, 76], P.yellow, qSpot * 0.9, 1.5);
   }
 
   // ── Centerpiece: Heavy-Tail Distribution + Shifting Penalty Ramp ──
@@ -634,8 +628,7 @@ export const heavyTailQuantile: Draw = (g, b) => {
   // Phase 1 Callout: Zero slope = dead gradient (fades cleanly BEFORE quantile arrives)
   const deadA = warnOn * fall(f, 1185, 24);
   if (deadA > 0.01) {
-    ink(g, 'Zero Slope = Dead Upper-Tail Gradient', ox + pw * 0.65, capY - 46, 23, deadA, P.coral, 'center', 'anchor', 700);
-    ink(g, '上尾撞顶，相对梯度归零', ox + pw * 0.65, capY - 16, 20, deadA * 0.88, P.gloss);
+    ink(g, 'Zero Slope = Dead Upper-Tail Gradient', ox + pw * 0.65, capY - 34, 23, deadA, P.coral, 'center', 'anchor', 700);
   }
 
   // Phase 2 Emerald vertical quantile line + focal pivot bead + restored slope annotation cleanly above capY
@@ -658,7 +651,6 @@ export const heavyTailQuantile: Draw = (g, b) => {
 export const orderingPreservation: Draw = (g, b) => {
   const f = b.frame;
   const base = b.intro(0.42);
-  g.camera(mix(1, 1.01, ramp(f, 860, 900)), 0, 0, [960, 460]);
 
   // Beat timings (stableFrames = [934, 1694] — ZERO half-written tex!)
   const eq30W = ramp(f, 432, 48); // Equation 30@432, finishes at 480 (far before 934!)
@@ -699,8 +691,8 @@ export const orderingPreservation: Draw = (g, b) => {
     st: 1.4,
     main: true,
   });
-  ink(g, 'Success', bandX + 16, yPosTop + 26, 20, base, P.green, 'left', 'anchor', 700);
-  tex(g, 'R = 1', bandX + bandW - 14, yPosTop + 26, 20, {a: base, color: P.white, align: 'right'});
+  ink(g, 'Success', bandX, yPosTop - 18, 20, base, P.green, 'left', 'anchor', 700);
+  tex(g, 'R = 1', bandX + bandW, yPosTop - 18, 20, {a: base, color: P.white, align: 'right'});
 
   const posPens = [0.06, 0.15, 0.24, 0.34, 0.43, 0.51, 0.58];
   posPens.forEach((pen, i) => {
@@ -722,8 +714,8 @@ export const orderingPreservation: Draw = (g, b) => {
     st: 1.4,
     main: true,
   });
-  ink(g, 'Failure', bandX + 16, yNegBot - 24, 20, base, P.coral, 'left', 'anchor', 700);
-  tex(g, 'R = 0', bandX + bandW - 14, yNegBot - 24, 20, {a: base, color: P.white, align: 'right'});
+  ink(g, 'Failure', bandX, yNegBot + 24, 20, base, P.coral, 'left', 'anchor', 700);
+  tex(g, 'R = 0', bandX + bandW, yNegBot + 24, 20, {a: base, color: P.white, align: 'right'});
 
   const negPens = [0.05, 0.14, 0.22, 0.32, 0.42, 0.50, 0.58];
   negPens.forEach((pen, i) => {
@@ -780,8 +772,7 @@ export const orderingPreservation: Draw = (g, b) => {
   ink(g, 'Strict Gap', bx0 + segW + gapW * 0.5, by0 - 20, 20, barA, P.gold, 'center', 'anchor', 700);
   ink(g, 'All Successes', bx0 + segW + gapW + segW * 0.5, by0 - 20, 20, barA, P.green);
 
-  ink(g, 'Correctness First — Efficiency Breaks Ties Only Within Same Class', rx, 736, 22, Math.max(base * 0.3, ruleOn), P.white, 'center', 'anchor', 700);
-  ink(g, '正确率永远优先，绝不牺牲解题率换精简', rx, 772, 20, Math.max(base * 0.25, ruleOn) * 0.88, P.gloss);
+  ink(g, 'Correctness Always Comes First', rx, 748, 23, Math.max(base * 0.3, ruleOn), P.white, 'center', 'anchor', 700);
 
   cite(g, 'Eq 30–31, Ordering Invariant', base);
 };
