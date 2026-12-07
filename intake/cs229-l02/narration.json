@@ -2,7 +2,7 @@
   {
     "id": "l02_01_course_milestone",
     "sub": "",
-    "tts": "欢迎回到斯坦福 CS229 第二讲。今天我们要第一次真正深入剖析一个完整的机器学习算法，也就是线性回归。在接下来这段推导里，我们会从最基本的符号约定出发，依次推演出批量梯度下降、随机梯度下降，最后用矩阵求导工具推导出一步直达最优解的正规方程。今天建立的这套记号与建模框架，将一直贯穿本学期后面几乎所有核心算法。",
+    "tts": "Welcome back to Lecture 2 of Stanford CS229. Today marks our very first in-depth discussion of a complete machine learning algorithm, and we are starting with linear regression. Over the full arc of this derivation, we will build our core mathematical notation from the ground up, develop both batch gradient descent and stochastic gradient descent as general iterative methods for fitting linear models, and then introduce matrix calculus and the trace operator to derive the normal equations in closed form. Every symbol, workflow habit, and geometric lens we establish right here will lay the foundation for almost every algorithm we study throughout the rest of this quarter.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -11,7 +11,7 @@
   {
     "id": "l02_02_alvinn_to_regression",
     "sub": "",
-    "tts": "先回想一下第一讲展示过的 ALVINN 自动驾驶汽车视频。那是一个典型的监督学习任务：输入 x 是车载摄像头拍到的前方路况图像，学习算法需要把它映射到输出 y，也就是方向盘的转向角度。因为输出 y 是一个连续实数值，我们把这类问题称为回归问题。相反，如果目标 y 只能取有限个离散类别，那就属于接下来要讨论的分类问题。",
+    "tts": "To motivate linear regression, recall the ALVINN autonomous driving video we watched in Lecture 1 on Monday. That self-driving car was a classic supervised learning problem: the input x was a camera image of the road right in front of the car, and the learning algorithm had to map that image to an output y, which was the steering direction of the wheel. Because the target output y we want to predict is a continuous real value, we call this a regression problem. That stands in contrast to a classification problem, where y can take on only a small number of discrete categories, such as deciding whether a dwelling is a house or an apartment.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -20,7 +20,7 @@
   {
     "id": "l02_03_portland_dataset",
     "sub": "",
-    "tts": "自动驾驶图像维度太高，为了看清线性回归的骨架，我们换一个更直观的真实案例：预测俄勒冈州波特兰市的房屋售价。这份数据集采自当地真实挂牌信息，记录了每套房子的居住面积，单位平方英尺，以及标价，单位千美元。比如第一套房面积 2104 平方英尺，售价 400 千美元，另一套 1600 平方英尺售 330 千美元，1416 平方英尺售 232 千美元，3000 平方英尺售 540 千美元。把这些散点画在平面上，我们的目标就是为它们拟合一条直线。",
+    "tts": "Self-driving camera images are quite complicated, so we will build up our first supervised learning algorithm using a much cleaner real-world dataset collected off Craigslist from Portland, Oregon, where Andrew Ng's father-in-law lives and follows real estate closely. Each row records a home's living area in square feet and its asking price in thousands of dollars. The first house is 2,104 square feet listed at 400 thousand dollars. The next four rows record 1,600 square feet at 330 thousand, 2,400 at 369 thousand, 1,416 at 232 thousand, and 3,000 square feet at 540 thousand dollars. Plotting size against price on a two-dimensional plane, our goal today is to fit a straight line through this cloud of points.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -29,7 +29,7 @@
   {
     "id": "l02_04_supervised_workflow",
     "sub": "",
-    "tts": "把刚刚的直觉整理成监督学习的标准工作流。最上游是一份带标注的训练集，我们把它喂给学习算法，学习算法的职责是输出一个预测函数。按照机器学习领域的历史惯例，我们把这个函数叫作假设，记作小写字母 h。一旦学到假设 h，以后只要输入任何一套新房子的面积，h 就会吐出它估计的价格。即便你在别的课上见过线性回归，把这套工作流拆清楚，对理解后续复杂模型依然至关重要。",
+    "tts": "Let us organize that intuition into the standard supervised learning workflow. At the start sits a labeled training set, such as our Portland table of house sizes and prices, which we feed into a learning algorithm. The job of the learning algorithm is to output a function mapping the input space X to the output space Y. By historical convention in machine learning, we call that function a hypothesis and denote it by lowercase h. Once learned, h takes the living area of any brand-new, unseen house and outputs an estimated asking price. Even if you saw linear regression before in a linear algebra class, structuring this workflow clearly anchors every complex algorithm ahead.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -38,7 +38,7 @@
   {
     "id": "l02_05_affine_linear_line",
     "sub": "",
-    "tts": "设计一个学习算法，第一个关键抉择就是：在计算机里怎样表示假设函数 h。对于只有一个输入特征面积 x 的房价问题，我们先做出最简洁的假设，令 h of x 等于 theta 0 加上 theta 1 乘以 x。在座的数学系同学可能会立刻指出，因为带了常数截距项 theta 0，严格按线性代数定义这叫仿射函数而非齐次线性函数。这一点完全没错，不过机器学习社区习惯统一称它为线性函数。",
+    "tts": "When designing any supervised learning algorithm, the very first key decision is how to represent the hypothesis h inside a computer. For our single-feature housing dataset with living area x, we begin with the simplest possible functional form, approximating price as a straight line: h of x equals theta 0 plus theta 1 times x. Here theta 0 and theta 1 are the parameters, also called weights, that parameterize our family of lines. Any mathematician in the room will immediately point out that including a constant intercept term theta 0 technically makes this an affine function rather than a strictly linear one. That is completely right, though the machine learning community simply calls it a linear function.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -47,7 +47,7 @@
   {
     "id": "l02_06_multi_feature_plane",
     "sub": "",
-    "tts": "现实中的房子显然不止面积一个属性。如果我们在波特兰数据里再添一列卧室数量，比如 2104 平方英尺对应 3 间卧室，1416 平方英尺对应 2 间卧室，3000 平方英尺对应 4 间卧室，我们就有了两个输入特征：x 1 代表面积，x 2 代表卧室数。此时假设函数顺理成章地推广为 h of x 等于 theta 0 加上 theta 1 x 1 加上 theta 2 x 2。在几何上，原来的二维拟合直线就抬升成了三维空间里的一张预测平面。",
+    "tts": "In reality, you rarely judge a house by floor area alone, and when gathering data in Portland you might record features like fireplaces, bathrooms, or bedrooms. Suppose we enrich our table with a second column giving the number of bedrooms: our 2,104-square-foot home has 3 bedrooms, 1,600 has 3, 2,400 has 3, 1,416 has 2 bedrooms, and 3,000 has 4 bedrooms. Now each input x is a two-dimensional vector in R squared, with x 1 denoting living area and x 2 denoting bedrooms. Our hypothesis expands naturally to h of x equals theta 0 plus theta 1 x 1 plus theta 2 x 2, lifting our fitted straight line into a tilted plane in three-dimensional space.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -56,7 +56,7 @@
   {
     "id": "l02_07_dummy_feature_inner_product",
     "sub": "",
-    "tts": "随着特征越来越多，把每一项逐个写开会非常冗长。为了把记号压得极致紧凑，我们引入一个极其顺手的约定：人为定义一个恒等于 1 的哑特征 x 0 等于 1。只要补上这一维截距项，原本单独悬在外面的 theta 0 就和所有权重融为一体，假设函数可以统一写成从 j 等于 0 到 n 的 theta j x j 求和，也就是参数向量 theta 转置乘以特征向量 x。有 n 个原始特征时，theta 和 x 都是 n 加 1 维列向量。",
+    "tts": "Writing out every weighted feature one by one becomes unwieldy as soon as we have dozens or thousands of attributes. To make our notation clean and compact, we introduce one extremely convenient convention: define a dummy intercept feature x 0 that always takes on the constant value 1. With x 0 equal to 1 folded into the vector, the lone intercept theta 0 joins all the other weights in a single summation from j equals 0 to n of theta j x j, which we write even more concisely as the inner product theta transpose x. For two real features, theta and x are three-dimensional vectors, and for n original features, both live in R to the n plus 1.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -65,7 +65,7 @@
   {
     "id": "l02_08_notation_atlas",
     "sub": "",
-    "tts": "趁热打铁，我们把整学期通用的符号字典一次定下来。用小写 m 表示训练样本总数，也就是数据表的行数。用小写 n 表示原始输入特征数，不含哑特征 x 0。x 叫输入特征，y 叫目标变量。成对的 x 上标括号 i 与 y 上标括号 i 代表第 i 条训练样本。这里务必留意，括号里的上标 i 纯粹是样本行号索引，绝不是幂次运算，比如第一个样本的面积特征 x 1 上标 1 就等于 2104。至于为什么叫假设，纯粹是几十年前早期论文定下的称呼，沿用至今。",
+    "tts": "Let us nail down the standard CS229 notation dictionary we will use all quarter. Lowercase m denotes the number of training examples, meaning the number of rows in our data table, while lowercase n denotes the number of original input features, not counting x 0. We call x the input features or attributes, and y the output or target variable. The pair x superscript i, y superscript i denotes the i-th training example, where the superscript in parentheses is strictly a row index from 1 through m, never exponentiation, so x sub 1 superscript 1 equals 2,104. As for calling h a hypothesis, frankly it is not the greatest name, just legacy terminology from decades-old papers that stuck.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -74,7 +74,7 @@
   {
     "id": "l02_09_parameter_vector_space",
     "sub": "",
-    "tts": "再补上一处细微但有用的记号：有时我们把假设写作 h 下标 theta of x，用来强调预测结果同时取决于输入特征 x 和模型参数 theta。在训练阶段，训练集里那几十套房子的面积和售价都已经采集完毕、纹丝不动。整个学习算法唯一能拨动的旋钮，就是这组 n 加 1 维权重向量 theta。每改变一次 theta 的取值，数据空间里的直线或平面就会随之平移和倾斜。",
+    "tts": "One small but helpful notational refinement rounds out our setup. Sometimes we write our predictor with an explicit subscript as h sub theta of x to emphasize that the predicted price depends on both the model parameters theta and the input features x, while at other times we drop the subscript and write simply h of x whenever there is no risk of confusion. During training, our collected Portland housing dataset sits completely fixed in computer memory. The only knobs our learning algorithm can ever turn are the n plus 1 parameters inside theta, and every change to that parameter vector slides and tilts our line or plane across data space.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -83,7 +83,7 @@
   {
     "id": "l02_10_fit_closeness_setup",
     "sub": "",
-    "tts": "现在模型家族已经确定为线性函数 h theta of x 等于 theta 转置 x，数据表也摆在眼前。接下来的核心问题非常直白：我们究竟按什么数学标准来挑选参数 theta，才能让假设在已知房价的训练样本上尽可能贴近真实标价 y。为了把贴近二字精确量化，我们需要定义一个专门衡量全局误差的代价函数。",
+    "tts": "Now our hypothesis family is fixed as the linear model h sub theta of x equals theta transpose x, and our labeled training table sits right in front of us. The core learning problem is easy to state in plain English: given all the houses whose actual asking prices we already know, how should our algorithm pick values for the parameter vector theta so that h sub theta of x lands as close as possible to the true price y on the training examples. Visually, different candidate lines pass too low, tilt too steeply, or thread cleanly through the points. Turning closeness into an exact mathematical criterion brings us to the cost function.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -92,7 +92,7 @@
   {
     "id": "l02_11_residual_squares",
     "sub": "",
-    "tts": "我们一块一块把普通最小二乘的代价函数搭出来。对于第 i 套房子，模型给出的预测是 h theta of x 上标 i，真实售价是 y 上标 i，两者相减就是这条样本上的预测残差。如果直接把残差相加，正负误差会彼此抵消，所以我们把每一条残差取平方，让偏高和偏低都变成非负惩罚，并且重罚离谱的大偏差。接着对从 i 等于 1 到 m 的全部训练样本求和，就汇总出了整份数据集的总平方误差。",
+    "tts": "Let us construct the ordinary least squares cost function one piece at a time. Take the i-th training example: our hypothesis predicts h sub theta of x superscript i, while the actual asking price recorded in Portland is y superscript i. Subtracting the two gives the vertical prediction residual for that house. If we simply added raw signed residuals together, an overestimate on one house would cancel an underestimate on another. Squaring each residual instead turns every miss into a nonnegative geometric area and penalizes large errors far more heavily than small ones. Summing those squared residuals from i equals 1 through m aggregates the total squared error across our entire dataset.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -101,7 +101,7 @@
   {
     "id": "l02_12_half_factor_cost_function",
     "sub": "",
-    "tts": "最后，按惯例在总平方误差前面乘上一个常数二分之一，正式定义代价函数 J of theta 等于二分之一乘以从 i 等于 1 到 m 的 h theta of x 上标 i 减 y 上标 i 平方和。乘上二分之一丝毫不改变使 J 达到最小的最优参数 theta，纯粹是为了稍后求导时让平方落下来的 2 和二分之一干净相消。至于为什么选平方误差而不是绝对误差或四次方误差，下一讲当我们从高斯噪声的概率视角重新审视最小二乘时，会给出严密的数学理由。",
+    "tts": "Finally, by convention we place a constant factor of one-half in front of the sum, formally defining the cost function J of theta equals one-half times the sum from i equals 1 to m of the quantity h sub theta of x superscript i minus y superscript i, squared. Multiplying a function by one-half never changes which parameter vector theta achieves its minimum, and putting that one-half there makes the calculus cleaner in a moment because it cancels the exponent 2 when we differentiate. A natural question students often ask is why we use squared error rather than absolute error or errors to the fourth power. Next week, generalized linear models and Gaussian noise will give the exact probabilistic reason.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -110,7 +110,7 @@
   {
     "id": "l02_13_dual_space_bowl_link",
     "sub": "",
-    "tts": "这一刻最值得在脑海里建立双空间联动图景。以单特征为例，左边是波特兰房价的二维散点图，每条样本到当前拟合直线的竖直弹簧长度，就是这条房子的预测残差。右边则是三维参数空间，水平两轴分别是截距 theta 0 和斜率 theta 1，竖直高度正是代价函数 J of theta。左边直线每微调一次姿态，所有残差平方和就会精确决定右边三维二次碗上的一个高度点。寻找最佳拟合直线，在几何上完全等价于滑到这个三维大碗的最低碗底。",
+    "tts": "This moment is worth anchoring with a vivid dual-space picture. Even though our two-feature housing model has three parameters we cannot easily draw together, let us visualize a single-feature line parameterized by theta 0 and theta 1. On the left sits our Portland scatter plot, where vertical springs from each data point to the blue line measure every residual. On the right sits three-dimensional parameter space: the horizontal floor carries intercept theta 0 and slope theta 1, while the vertical height measures the cost J of theta. Every shift or tilt of the line on the left maps to one exact point on this quadratic bowl on the right, so best fit means sliding straight to the bowl floor.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -119,7 +119,7 @@
   {
     "id": "l02_14_gradient_descent_intuition",
     "sub": "",
-    "tts": "怎样让计算机自动找到代价函数 J of theta 的最低点呢，我们先引入整个机器学习最通用的优化引擎：梯度下降。第一步，随便挑一个初始参数向量 theta，比如把所有分量初始化为全零向量，或者随机撒点，其实差别不大。接着想象你正站在这片以 theta 0 和 theta 1 为底面、J 为海拔的山坡上，原地环顾 360 度，找到能让海拔下降最快的那条最陡下坡方向，迈出一小步。落脚后再环顾四周，再迈一步，循环往复直到抵达谷底。",
+    "tts": "To implement a search algorithm that finds the parameter vector theta minimizing J of theta automatically, we introduce gradient descent. First, initialize theta to some starting guess, such as the vector of all zeros written zero with an arrow on top, or random values, because initialization rarely matters much here. Now imagine standing at that starting cross on the surface where theta 0 and theta 1 form the ground and J of theta is your elevation. Turn around all 360 degrees, look all around you, and find the direction where taking a tiny baby step carries you downhill as fast as possible. Take that small step, look around again, and repeat until you reach a valley floor.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -128,7 +128,7 @@
   {
     "id": "l02_15_local_vs_global_minima",
     "sub": "",
-    "tts": "在写更新公式之前，先看清一般曲面与线性回归曲面的根本差异。在高低起伏的一般非凸三维地形上，梯度下降对起点非常敏感：刚才的起点滑进了左侧山谷，可要是把初始点稍微往右挪几步，一步步最陡下坡就会把你带进右边另一个完全不同的局部极小谷底。好消息是，线性回归的最小二乘代价函数是平方项之和，它天然构成一个开口向上的凸二次大碗，绝不存在多余的局部陷阱，唯一的局部极小点就是全局最优解。",
+    "tts": "Before we write the update equation, notice one fundamental property of gradient descent on general landscapes compared to linear regression. On a wavy, non-convex terrain with multiple hills and valleys, gradient descent is quite sensitive to where you start: initializing at one cross sends you stepping down into the left valley, whereas shifting your initial guess just a few steps to the right sends you rolling down the opposite slope into a completely different local minimum. The remarkable good news for linear regression is that our least-squares cost J of theta is a sum of squared linear terms, carving out one convex quadratic bowl with no extra local traps, so its only local optimum is the global minimum.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -137,7 +137,7 @@
   {
     "id": "l02_16_assignment_vs_equality",
     "sub": "",
-    "tts": "现在把刚才的几何直觉翻译成精确的数学更新式。在梯度下降的每一步里，我们对每个参数分量 theta j 执行更新：theta j 冒号等于 theta j 减去 alpha 乘以 J of theta 对 theta j 的偏导数，其中 j 遍历 0 到 n。这里特别交代一下冒号等号的记号：它表示程序里的赋值覆盖，比如 a 冒号等于 a 加 1 是把 a 自增 1。而普通等号则表示数学事实断言，我们当然绝不会写下 a 等于 a 加 1 这种荒谬断言。",
+    "tts": "Let us formalize one step of gradient descent in exact notation. Remember that the training set sits fixed in memory and J is a fixed function of theta, so only theta changes. On each iteration, for every coordinate j from 0 through n, we update theta j colon equals theta j minus alpha times the partial derivative of J of theta with respect to theta j. Notice the colon-equals symbol carefully: a colon equals a plus 1 denotes programmatic assignment, overwriting a with a plus 1. By contrast, a plain equals sign asserts a statement of mathematical fact, and we never want to assert the falsehood a equals a plus 1.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -146,7 +146,7 @@
   {
     "id": "l02_17_why_subtract_gradient_question",
     "sub": "",
-    "tts": "暂停几秒，来检验一下更新式里最关键的那个负号，这也是课堂上同学当场追问过的问题。设想把代价函数简化成最简单的一维抛物线 J of theta 等于 theta 的平方，最小值显然在原点 0。无论当前参数 theta 落在原点的右侧还是左侧，为什么更新规则都必须减去 alpha 乘以导数，而不是加上 alpha 乘以导数呢？",
+    "tts": "Pause right here to inspect the most important sign in that update formula, a sharp question a student asked directly in lecture. Recall from calculus that the derivative measures the local slope, pointing in the direction where the function increases. Suppose we strip the cost function down to the simplest possible one-dimensional parabola, J of theta equals theta squared, whose unique minimum sits right at the origin zero. Whether your current parameter theta stands to the right of zero on the positive side or to the left on the negative side, why must gradient descent always subtract alpha times the derivative rather than add alpha times the derivative?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -155,7 +155,7 @@
   {
     "id": "l02_18_sign_check_parabola_reveal",
     "sub": "",
-    "tts": "在抛物线 J 等于 theta 平方上挑两个点一试就一目了然。如果当前 theta 等于正 1，站在谷底右侧，这里的斜率导数 2 theta 等于正 2，指向右边上坡。为了往左滑回原点 0，必须从 theta 里减去一个正数，也就是减去 alpha 倍导数。反过来，如果 theta 落在左侧负半轴，比如负 1，此时斜率 2 theta 等于负 2。减去一个负数恰好等于加上一个正数，照样把 theta 往右推回原点。加上导数只会一路冲向无穷高处。",
+    "tts": "Testing two concrete points on the parabola J of theta equals theta squared settles the sign once and for all. First stand on the right slope at theta equals positive 1. Here the derivative 2 theta equals positive 2, pointing uphill to the right, whereas the minimum lies to our left at zero. To decrease theta and walk downhill toward zero, we must subtract a positive multiple of the derivative. Now flip to the left slope at theta equals negative 1. Here the slope 2 theta is negative 2. Subtracting a negative number adds a positive shift, still pushing theta right toward zero, whereas adding alpha times the gradient would climb uphill on both sides forever.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -164,7 +164,7 @@
   {
     "id": "l02_19_learning_rate_alpha_role",
     "sub": "",
-    "tts": "更新式里乘在偏导数前面的正数 alpha 叫作学习率，它决定了每一步下坡迈多大步子。课堂上立刻有同学发问：实战中到底怎么定 alpha。理论分析归理论，在真实工程里，如果先把所有特征缩放到负 1 到正 1 的量级，通常直接从 0.01 起步试跑，再按 0.01、0.02、0.04、0.08 这样的指数倍增网格做对比。alpha 太小迭代慢如蜗牛，太大则会一脚跨过碗底，导致代价函数不降反升。",
+    "tts": "The positive constant alpha multiplying the partial derivative is called the learning rate, and it controls how big a stride we take downhill on each step. Right here in class, a student immediately asked how you determine the learning rate. As Andrew Ng laughed and explained, there is theory and there is practice. In practice, once you scale your features roughly to the range between minus 1 and plus 1, a solid starting habit is to set alpha to 0.01 and then test values on an exponential doubling or tripling grid like 0.01, 0.02, 0.04, and 0.08 to see which drives J of theta down fastest without overshooting.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -173,7 +173,7 @@
   {
     "id": "l02_20_simultaneous_update_rule",
     "sub": "",
-    "tts": "还要注意一个实现细节：每轮迭代中，theta 0、theta 1 直到 theta n 这 n 加 1 个参数必须基于同一时刻的旧参数同步算出各自偏导，再同时更新，不能算完 theta 0 就立刻覆盖进去影响 theta 1 的偏导。方向框架已经就位，接下来只要把 J of theta 对 theta j 的偏导数用微积分老老实实算出来，整套梯度下降算法就能立刻写成可执行的代码。",
+    "tts": "Before computing the derivative, lock in one crucial implementation detail: on every iteration of gradient descent, the update is performed simultaneously for all j from 0 through n. That means you evaluate every partial derivative using the exact same frozen snapshot of the old parameter vector theta, store those updated values temporarily, and only then overwrite theta 0 through theta n together. If instead you updated theta 0 immediately and fed that new value into the derivative for theta 1, you would no longer be taking a true steepest-descent step on J. With the framework complete, basic calculus now turns gradient descent straight into executable code.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -182,7 +182,7 @@
   {
     "id": "l02_21_single_example_derivative_start",
     "sub": "",
-    "tts": "为了把微积分链式法则看得清清楚楚，我们先把问题简化到只有一条训练样本 x 和 y，暂时省去对 m 条样本的求和符号。此时单样本代价是二分之一乘以 h theta of x 减 y 的平方。对它关于 theta j 求偏导，外层平方的指数 2 落下来，恰好和前面的二分之一精准抵消，剩下残差项 h theta of x 减 y，再按链式法则乘上括号里面关于 theta j 的偏导数。",
+    "tts": "Let us work out the partial derivative carefully on the board. To keep the algebra completely transparent at first, suppose we have only a single training example x and y, temporarily dropping the sum over all m examples in our definition of J of theta. Our single-example cost is simply one-half times the quantity h sub theta of x minus y, squared. Applying the power rule and the chain rule of calculus with respect to parameter theta j, the outer exponent 2 drops down in front and cancels our factor of one-half cleanly. That leaves the residual h sub theta of x minus y multiplied by the partial derivative of what sits inside the parentheses with respect to theta j.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -191,7 +191,7 @@
   {
     "id": "l02_22_chain_rule_isolate_xj",
     "sub": "",
-    "tts": "现在把内层括号里的 h theta of x 减 y 彻底展开：它是 theta 0 x 0 加上 theta 1 x 1 一直加到 theta n x n 再减去常数 y。当我们专门对某一个分量 theta j 求偏导时，其他所有下标不等于 j 的项以及常数 y 都不含 theta j，它们的偏导统统瞬间归零。整条长求和里唯一存活下来的，只有 theta j x j 这一项，它对 theta j 的偏导干脆就是特征分量 x j。于是整条偏导数极其简洁地化作 h theta of x 减 y 乘以 x j。",
+    "tts": "Now substitute h sub theta of x inside that inner derivative, expanding it into theta 0 x 0 plus theta 1 x 1 through theta n x n, minus the constant target y. Picture j equal to 1 for a moment: the theta 0 term, the theta 2 term, every higher term, and y do not depend on theta 1 at all, so their derivatives vanish to zero, leaving only theta 1 x 1 with derivative x 1. In general for any coordinate j, only the lone term theta j x j survives, differentiating cleanly to x j, so the whole partial derivative simplifies to h sub theta of x minus y times x j.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -200,7 +200,7 @@
   {
     "id": "l02_23_lms_widrow_hoff_rule",
     "sub": "",
-    "tts": "把这个偏导数代回梯度下降的减法更新式，把负号吸进括号里调换顺序，就得到了经典的最小均方更新规则，英文简称 LMS，历史上也称作 Widrow Hoff 学习规则：theta j 冒号等于 theta j 加上 alpha 乘以真实值 y 减预测值 h theta of x，再乘以 x j。这条规则自带极其优雅的自适应直觉：如果当前预测几乎命中真实房价，残差接近 0，参数几乎不动。一旦预测严重偏离，大残差就会驱动参数大幅修正。",
+    "tts": "Plug that partial derivative right back into our gradient descent equation and pull the minus sign inside the parentheses to reverse the subtraction order. Out emerges the classic LMS update rule, standing for least mean squares, and historically celebrated as the Widrow-Hoff learning rule: theta j colon equals theta j plus alpha times the quantity y superscript i minus h sub theta of x superscript i, multiplied by x j superscript i. Notice how natural and self-regulating this rule feels: the magnitude of every update is directly proportional to the prediction error. When our prediction nearly matches the true price, theta barely moves, whereas a large miss triggers a vigorous corrective adjustment.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -209,7 +209,7 @@
   {
     "id": "l02_24_sum_over_m_examples",
     "sub": "",
-    "tts": "单样本推导完毕，现在把全部 m 条训练样本请回公式。根据微积分线性性质，求和的导数等于导数的和，所以完整代价函数 J of theta 关于 theta j 的偏导数，就是把刚刚的单样本导数从 i 等于 1 到 m 全部加总。代入梯度下降外循环，重复迭代直至收敛：对每个 j，theta j 更新为原值加上 alpha 乘以全部 m 条样本残差乘以对应特征 x j 的总和。写成紧凑向量形式，就是参数向量 theta 加上 alpha 乘以残差加权的特征向量之和。",
+    "tts": "We derived the LMS update for one single example, so now bring all m training examples back into the original cost function J of theta. Because calculus is linear, the derivative of a sum is simply the sum of the derivatives. Redoing the exact same calculation with the full sum from i equals 1 through m yields the complete partial derivative of J of theta with respect to theta j. Wrapping this into an outer loop that repeats until convergence, every coordinate updates as theta j colon equals theta j plus alpha times the sum over all m examples of the residual times x j superscript i, or compactly in vector form as theta plus alpha times the error-weighted sum of feature vectors.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -218,7 +218,7 @@
   {
     "id": "l02_25_convex_bowl_to_contours",
     "sub": "",
-    "tts": "推导落地之后，让我们用几何眼光俯瞰这个算法究竟怎么走。把线性回归的三维凸二次大碗 J of theta 0 theta 1 拿一叠等间距水平面横着切开，再把每一层截线垂直投影到底部参数平面上，得到的是一组套在一起的同心椭圆，也就是等高线图。同一条椭圆上任意两点的代价函数值完全相等，越往里圈海拔越低，正中央那个唯一的椭圆中心就是全局最优参数。",
+    "tts": "With the algebra completely nailed down, step back and watch what this algorithm looks like geometrically. Unlike the wavy multi-valley surface we pictured earlier, linear regression defines J of theta as a sum of squared linear terms, making it a convex quadratic function shaped like a giant smooth bowl with one global minimum and no competing local minima. Another revealing way to view this three-dimensional bowl is through its contour plot: take a stack of evenly spaced horizontal slices through the bowl and project their boundary curves straight down onto the theta 0, theta 1 plane. Those slices trace concentric ovals, or ellipses, of equal cost tightening inward around the unique global minimum at the center.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -227,7 +227,7 @@
   {
     "id": "l02_26_orthogonal_steepest_descent",
     "sub": "",
-    "tts": "来看课程笔记里的经典实算轨迹：把参数初始化在椭圆外围坐标 48 和 30 的位置，每运行一步梯度下降，参数点就向内跨越几圈等高线。这里藏着一条漂亮的几何事实：在每一个落脚点，负梯度指向的最陡下降方向，必然与穿过该点的等高线切线严格成 90 度正交。由于二次碗全局严格凸、毫无局部坑洼，这条步步正交的折线终将稳稳收敛到中心最低点。",
+    "tts": "Examine the classic worked trajectory drawn in the CS229 lecture notes. Initialize the parameter vector on the outer ellipses at coordinates 48 and 30, and trace each step of gradient descent as straight segments joining successive x-marks marching steadily inward. A crisp geometric property governs every single turn along that path: at any point on a smooth surface, the negative gradient pointing in the direction of steepest descent is always at 90 degrees, strictly orthogonal, to the tangent of the contour curve passing through that point. Because our convex quadratic bowl has only one valley, this sequence of orthogonal strides converges reliably straight to the global minimum at the center.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -236,7 +236,7 @@
   {
     "id": "l02_27_portland_49_iterations",
     "sub": "",
-    "tts": "再把视角拉回真实的波特兰房价数据，课堂展示的这份数据集共有 m 等于 49 个房子散点。如果我们把 theta 0 和 theta 1 都初始化为 0，初始假设就是贴着横轴的一条水平零线，对任何面积都预测 0 美元。第一轮迭代后直线迅速抬起，第二轮、第三轮、第四轮步步逼近散点主轴，最终收敛到课程笔记给出的单特征最优参数：截距 theta 0 等于 71.27，斜率 theta 1 等于 0.1345，也就是面积每增加 100 平方英尺，预测房价大约上涨 13.45 千美元。",
+    "tts": "Now visualize the exact same gradient descent iterations directly back on the real Portland housing scatter plot, which contains m equals 49 training houses in the lecture dataset. Initializing both theta 0 and theta 1 to zero places our starting hypothesis flat along the horizontal axis, predicting zero dollars for any house size. After just one iteration of gradient descent, the fitted line lifts sharply off the floor, tightening closer across iteration two, iteration three, iteration four, and onward as J of theta drops. From the CS229 lecture notes, this single-feature model converges to intercept theta 0 equals 71.27 and slope theta 1 equals 0.1345, meaning roughly 13.45 thousand dollars per hundred square feet.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -245,7 +245,7 @@
   {
     "id": "l02_28_two_feature_fitted_plane",
     "sub": "",
-    "tts": "如果把卧室数量 x 2 也一起放进特征向量，用完全相同的梯度下降跑完波特兰房价，收敛后的三维平面参数是 theta 0 等于 89.60，面积权重 theta 1 等于 0.1392，而卧室数权重 theta 2 竟然是负 8.738。这组真实数据里藏着很耐人寻味的几何含义：当房屋总面积保持不变时，强行隔出更多卧室反而让每个房间显得局促，因此在给定面积的前提下，多一间卧室对应的边际定价贡献反而是负值。",
+    "tts": "Next, watch what unfolds when we include the number of bedrooms x 2 as a second input feature alongside living area and run the exact same batch gradient descent on our Portland dataset. In three-dimensional feature space, our converged regression plane lands at the exact weights reported in the CS229 lecture notes: intercept theta 0 equals 89.60, living-area weight theta 1 equals 0.1392, and bedroom weight theta 2 equal to negative 8.738. Look closely at the compelling real-estate meaning inside that negative slope: holding total square footage constant along a slice of the plane, chopping the same floor area into extra bedrooms makes each individual room smaller and more cramped, lowering the marginal asking price.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -254,7 +254,7 @@
   {
     "id": "l02_29_alpha_overshoot_divergence",
     "sub": "",
-    "tts": "在三维损失碗和二维等高线上对比三种学习率 alpha，能瞬间看透调参直觉。alpha 过小时，参数点沿着椭圆法线挪动得极慢，耗费极多轮次。alpha 恰当时，步幅随斜率趋缓自然收缩，稳稳滑入谷底。而一旦 alpha 设得过大，第一步就跨过谷底撞上对面更高的碗壁，下一步受更陡斜率反弹得更远，代价函数 J of theta 不降反升一路发散。看到 J 上涨，就是学习率过大的最明确警报。",
+    "tts": "Placing three choices of the learning rate alpha side by side on the quadratic bowl and its cost curve makes tuning crystal clear. When alpha is too small, every stride along the contour normals is tiny, forcing huge numbers of iterations before approaching the valley floor. When alpha is well chosen, step sizes taper automatically as the slope flattens near the minimum, gliding smoothly into place. When alpha is set too large, a single step overshoots past the minimum onto the steeper opposite wall, rebounding even higher on the next iteration so J of theta actually increases instead of decreasing, which is the clearest diagnostic alarm that your learning rate is too big.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -263,7 +263,7 @@
   {
     "id": "l02_30_why_batch_name",
     "sub": "",
-    "tts": "至此你已经完整掌握了第一个真正能投入实用的机器学习算法。这个算法还有另一个正式名字，叫作批量梯度下降。所谓批量，意思就是你在每一步更新参数之前，都把整个训练集里的全部样本，比如刚刚那 49 套房子，打包成一个整批全部算完残差并求总和。数据量只有几十条时，这么算轻而易举。可一旦把数据规模放大一百万倍，整批求和的短板就会立刻暴露无遗。",
+    "tts": "At this point you have mastered your first complete, practical machine learning algorithm, and linear regression trained with gradient descent remains one of the most widely deployed algorithms in the world today. Because every single update computes the derivative by summing across your entire training set, treating all 49 Portland houses together as one complete batch of data, this version carries the formal name batch gradient descent. As Andrew Ng joked in class, our community invents names that are not always poetic, yet batch captures the exact behavior here. Summing 49 houses takes microseconds, but scaling up by a millionfold exposes a massive computational bottleneck.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -272,7 +272,7 @@
   {
     "id": "l02_31_hundred_million_bottleneck",
     "sub": "",
-    "tts": "设想把问题从波特兰扩展到全美范围，比如拿美国人口普查级别的巨型数据库预测全美房价，或者训练工业级语音识别系统。样本数 m 动辄达到 1000 万甚至 1 亿条，原始数据在磁盘上占到 10 到 100 TB。此时如果硬跑批量梯度下降，仅仅为了把参数往前挪动微不足道的一小步，你就必须把磁盘上整整 1 亿条记录从头到尾扫完并求和。要是收敛需要几百甚至上万步迭代，就得把 100 TB 数据重复扫描上万遍，时间开销完全无法承受。",
+    "tts": "Picture scaling our housing model from Portland to the entire United States by downloading something like the US Census database, or training an industrial speech recognition system. In these large-scale settings, the number of training examples m can climb to 10 million or even 100 million records, occupying 10 to 100 terabytes on disk. Even in the era of big data, 100 million examples is still genuinely massive. Under batch gradient descent, taking just one single tiny step of parameter improvement requires reading every one of those 100 million records from disk and summing them up. Needing hundreds, thousands, or tens of thousands of iterations means scanning 100 terabytes repeatedly, which quickly becomes prohibitively expensive.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -281,7 +281,7 @@
   {
     "id": "l02_32_sgd_single_example_loop",
     "sub": "",
-    "tts": "为了打破全库扫描的瓶颈，我们引入批量梯度下降的强力替代方案：随机梯度下降，又称增量梯度下降。它的代码结构只做了一个精妙改动：不再等看完一亿条样本才求和更新，而是在内层循环里让样本索引 i 从 1 走到 m，每扫到单独第 i 套房子，就立刻用这一条样本的局部导数更新所有参数 theta j，也就是 theta j 加上 alpha 乘以第 i 条残差乘以 x j 上标 i。刚看完第一套房子，参数就已经开始朝着好的方向迈步了。",
+    "tts": "To break free from that full-database scanning bottleneck, we turn to a powerful alternative called stochastic gradient descent, also known as incremental gradient descent. Instead of scanning through all 100 million examples before modifying theta even slightly, we place an inner loop over i from 1 through m around the parameter update. Every time the algorithm encounters a single training example i, it immediately updates every parameter theta j using the gradient of the error for that one house alone: theta j colon equals theta j plus alpha times the i-th residual times x j superscript i, or in vector form theta plus alpha times residual i times x superscript i. After seeing just one house, theta is already improving.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -290,7 +290,7 @@
   {
     "id": "l02_33_bgd_vs_sgd_contour_race",
     "sub": "",
-    "tts": "把批量梯度下降和随机梯度下降放到同一张椭圆等高线图里同场竞速，视觉反差极其鲜明。批量梯度下降像一位深思熟虑的测量员，每迈出一步前都要扫描全量 m 条数据，但每一步笔直正交、毫无抖动。随机梯度下降则只盯着眼前这一套房子修正直线，步伐弯弯曲曲、充满噪声，有时甚至稍微走偏。可就在批量版还在苦苦扫描第一遍全库时，随机版已经连迈了成千上万步，平均方向直指谷底，早就冲到了极小值附近。",
+    "tts": "Put batch gradient descent and stochastic gradient descent side by side on the exact same elliptical contour plot of theta 0 and theta 1, and watch them race. Batch gradient descent behaves like a methodical surveyor: it reads every single example in the database before taking one clean, orthogonal stride downhill. Stochastic gradient descent inspects house one and nudges theta to predict that house better, then inspects house two, house three, and house four, tracing a slightly noisy, jagged zigzag that occasionally steps sideways. Yet while batch is still grinding through its very first pass over the dataset, stochastic has taken thousands of updates, heading downhill on average and racing right into the neighborhood of the minimum.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -299,7 +299,7 @@
   {
     "id": "l02_34_sgd_oscillation_question",
     "sub": "",
-    "tts": "盯着两条轨迹在谷底附近的终点，一个极富启发性的数学问题浮现出来。批量梯度下降滑到全局极小点 theta 星号之后就会彻底停住不动。可随机梯度下降即便在严格凸的二次大碗上一直跑下去，也永远不会老老实实停死在谷底，而是围绕着 theta 星号持续来回振荡。从单条样本梯度的角度来看，为什么随机梯度下降即使刚好踩中了全局极小点 theta 星号，下一步依然会被拉偏呢？",
+    "tts": "Now zoom closely into the innermost ellipse right around the global minimum theta star, where a striking contrast between the two trajectories reveals a subtle mathematical puzzle. Batch gradient descent glides cleanly into theta star and comes to a complete halt. Stochastic gradient descent, by contrast, will actually never quite converge to a dead stop: even on our strictly convex quadratic bowl, its parameters keep wandering and oscillating around theta star indefinitely. Looking carefully through the lens of single-example gradients, why does stochastic gradient descent still get pulled away even on the exact step when it happens to land directly on the global minimum theta star?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -308,7 +308,7 @@
   {
     "id": "l02_35_individual_gradients_nonzero_reveal",
     "sub": "",
-    "tts": "把全局极小点 theta 星号处的各条样本梯度矢量全部画出来，谜底瞬间揭晓。全局极小点的必要条件是全部 m 条样本的梯度之和等于零向量，也就是所有房子的拉力在整体上恰好相互抵消。但是，因为真实数据点并不严格共线，几乎没有任何一套单独的房子精准落在最优直线上，所以每一条单样本残差都不为零，单样本梯度也不为零。随机梯度下降每次只听一套房子的拉力，这套往右上拽，下一套往左下扯，结果必然在谷底周围永不停歇地游荡。",
+    "tts": "Draw all the individual example gradient vectors radiating out from the global minimum theta star and the answer clicks instantly. Sitting at the global minimum guarantees only that the sum of all m single-example gradients equals the zero vector, meaning the competing pulls of all the houses cancel out when summed together as a closed polygon. Because real housing scatter points never align perfectly on one straight line, almost no individual house lies directly on the optimal line, so its individual residual and its single-example gradient remain strictly nonzero. Listening to just one house at a time tugs theta northeast on one step and southwest on the next, driving perpetual oscillation around the bowl floor.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -317,7 +317,7 @@
   {
     "id": "l02_36_near_minimum_good_enough",
     "sub": "",
-    "tts": "不过，随机梯度下降有一项巨大的工程救星。观察二次碗底的平坦曲率就会发现，即便最终停下的参数并没有严丝合缝地重合在全局极小点，而是落在谷底附近的一小片邻域内，它对应的拟合直线与真正最优直线的预测差距往往微乎其微。在真实机器学习系统里，这组略带微小偏差的近似参数，通常已经足以给出相当出色的预测精度。",
+    "tts": "Even with that perpetual wandering, stochastic gradient descent comes with one huge practical saving grace. Look closely at the gently curving, shallow geometry near the bottom of our three-dimensional quadratic bowl: every parameter vector hovering inside a tight neighborhood around the true global minimum incurs almost the exact same cost J of theta. Switch back to the Portland scatter plot and lay a line sampled from that near-minimum stochastic cloud right over the true optimal line, and the two lines are virtually indistinguishable. In real production machine learning systems, landing in that close neighborhood already yields perfectly reliable predictions without ever needing to hit the exact mathematical point.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -326,7 +326,7 @@
   {
     "id": "l02_37_decaying_learning_rate",
     "sub": "",
-    "tts": "当然，如果你想让随机梯度下降的振荡幅度越缩越小，实践中还有一个比切回批量法常用得多的妙招：随着迭代推进，缓慢衰减学习率 alpha，让它逐渐趋近于 0。步长越缩越小，每条单样本噪声能把参数拽偏的距离也就越来越短，原本松散的游荡云团就会层层向心收紧，最终把参数稳稳锁定在全局极小点极近的核心区域里。",
+    "tts": "Of course, if you want to tighten those oscillations and drive the parameters even closer to the exact global optimum, practitioners rely on a much simpler and more common technique than switching over to batch gradient descent: keep running stochastic gradient descent while slowly decreasing the learning rate alpha toward zero over time. As alpha gradually shrinks, each noisy single-example pull nudges theta by a smaller and smaller stride. On our elliptical contour plot, the wandering cloud contracts inward ring by ring, trapping the parameters inside an ever-smaller neighborhood right around theta star and ensuring asymptotic convergence to the global minimum.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -335,7 +335,7 @@
   {
     "id": "l02_38_minibatch_and_switching_qa",
     "sub": "",
-    "tts": "课堂上同学们连续抛出了几个极具实战价值的追问。第一个问题是能否先跑随机梯度下降，靠近谷底后再切回批量梯度下降。理论上完全可以，不过面对 TB 级语音数据集，扫一遍磁盘太贵，实战中大家甚至连一轮批量更新都不愿跑。顺带一提，在深度学习实战与 CS230 里更常用折中方案小批量梯度下降，每次取大约 100 条样本算平均梯度。至于学习率尺度，随机版的 alpha 通常远大于批量版除以 m，否则收敛速度会退化到跟批量法一样慢。",
+    "tts": "Three sharp engineering questions came straight from students right here in lecture. First, a student asked about starting with stochastic gradient descent and later switching to batch gradient descent. Although completely valid in theory, when training a speech recognition model on a terabyte of audio, scanning the entire disk is so costly that teams almost never run even a single batch iteration. Much more common in practice, and covered in CS230, is mini-batch gradient descent averaging roughly 100 examples per step. Another student asked whether stochastic alpha should equal batch alpha divided by m. In fact it is usually much larger, otherwise stochastic descent would crawl just as slowly as batch.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -344,7 +344,7 @@
   {
     "id": "l02_39_monitoring_convergence",
     "sub": "",
-    "tts": "另一个同学紧接着问：既然随机梯度下降一直在谷底晃动，实战中究竟怎么判断何时停训。最直接的办法就是把代价函数 J of theta 随迭代次数的变化曲线画出来，盯着它一路往下掉。当曲线明显走平、不再继续下降时，就可以果断停止训练。线性回归因为没有多余局部极小值，收敛调试相对省心。等到后面训练高度非线性的深度神经网络时，这类收敛诊断就会变得棘手得多。",
+    "tts": "Right after that, another student asked a practical question: if stochastic gradient descent keeps bouncing around near the bottom, how do you know when to stop training. The standard diagnostic is simply to plot the cost function J of theta over time and monitor it as it drops. Early on the curve plunges steeply, then edges lower with mild stochastic jitter, and once it visibly flattens into a plateau and stops going down, you stop training. One real gift of linear regression is that it has no spurious local minima, so convergence debugging stays clean here, whereas highly nonlinear deep neural networks later in CS229 make these convergence issues far more acute.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -353,7 +353,7 @@
   {
     "id": "l02_40_when_bgd_when_sgd",
     "sub": "",
-    "tts": "总结一下两种迭代法的实战取舍准则。如果你的数据集规模不大，比如只有几百上千条样本，批量梯度下降计算飞快，那我几乎总是直接选批量梯度下降，省去操心振荡和学习率衰减的麻烦。一旦数据庞大到单轮扫描都难以忍受，大家都会果断转向随机或小批量梯度下降。不过，到这里先别急着收工：两种梯度下降都需要一步步迭代逼近，针对线性回归这个特例，我们能不能干脆跳过所有迭代，一步直接算出精确的全局最优解。",
+    "tts": "That leaves a crisp practical rule of thumb between these two iterative algorithms. When your training set is relatively modest, say hundreds or a few thousand examples where full-batch passes run effortlessly, Andrew Ng almost always chooses batch gradient descent simply because it is one less thing to fiddle with, freeing you from worrying about oscillations or learning-rate decay schedules. Once your dataset grows so massive that batch gradient descent becomes prohibitively slow, practically everyone switches to stochastic or mini-batch gradient descent. Yet both methods still iterate step by step, pointing toward a remarkable analytical shortcut unique to linear regression: jumping directly to the exact global optimum in a single step.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -362,7 +362,7 @@
   {
     "id": "l02_41_one_step_jump_preview",
     "sub": "",
-    "tts": "答案是肯定的，这就是我们下半场的主角：正规方程。先打好预防针，后面要学的逻辑回归、广义线性模型和神经网络都必须依赖迭代优化，一步解析解只对线性回归这个特殊家族成立。传统线性代数课有时会写满好几黑板繁琐的分量求导，但只要掌握一套精炼的矩阵求导与迹算子记号，我们就能用短短四行干净利落的矩阵代数，一举跃迁到三维碗底的精确全局最优解。",
+    "tts": "That one-step analytical shortcut is the centerpiece of the second half of this lecture: the normal equations. Keep one strict boundary in mind from the very start: generalized linear models, logistic regression, and neural networks coming later this quarter all require iterative gradient descent, so this closed-form jump works exclusively for linear regression and nothing else. Some linear algebra courses derive it by filling blackboards with pages of tedious entrywise derivatives. In machine learning, however, the right notation changes everything: by introducing matrix derivatives and the trace operator, we can derive the normal equations in roughly four clean lines of linear algebra and leap straight to the bowl floor.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -371,7 +371,7 @@
   {
     "id": "l02_42_gradient_vector_definition",
     "sub": "",
-    "tts": "让我们先搭好矩阵微积分的脚手架。代价函数 J 把 n 加 1 维参数向量 theta 映射到一个实数标量。我们把 J 关于向量 theta 的梯度，记作 nabla 下标 theta J of theta，定义为一个同样是 n 加 1 维的列向量，它的每一个分量依次就是 J 关于 theta 0、theta 1 直到 theta n 的偏导数。回顾微积分求极值的基本思想：光滑函数的极小值点必然满足梯度等于零向量。所以整场推导的路线非常清晰：把 J 写成矩阵形式，算出梯度向量，令它等于零，直接解出 theta。",
+    "tts": "Let us lay down our matrix calculus notation carefully. Our cost function J maps an n plus 1 dimensional parameter vector theta — three-dimensional when we have two features — to a single real scalar. We define the gradient of J with respect to theta, written nabla sub theta J of theta, to be an n plus 1 by 1 column vector whose components are the partial derivatives of J with respect to theta 0, theta 1, down through theta n. Recall the core principle of calculus for minimizing a smooth function: take derivatives with respect to theta, set the gradient equal to the zero vector, and solve directly for theta. Every tool we build next serves that exact three-step blueprint.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -380,7 +380,7 @@
   {
     "id": "l02_43_matrix_derivative_definition",
     "sub": "",
-    "tts": "把列向量再往前推广一步，考虑任意把 m 行 n 列矩阵 A 映射到一个实数标量的函数 f of A。我们把 f 关于矩阵 A 的导数 nabla 下标 A f of A，定义为一个与 A 尺寸完全相同的 m 行 n 列矩阵，其第 i 行第 j 列的元素，恰好就是实值函数 f 对矩阵元素 A i j 的偏导数。记住这个形状守恒原则：输入矩阵有多大，求出来的矩阵导数就一模一样有多大。",
+    "tts": "Now generalize that vector gradient one step further from a column vector to an arbitrary m by n matrix A. Consider any real-valued function f of A that takes an m by n matrix as its input and outputs a single real number. We define the matrix derivative of f with respect to A, denoted nabla sub A f of A, to be another matrix with the exact same m by n dimensions as A itself, whose entry in row i and column j is simply the partial derivative of f with respect to the scalar entry A i j. Keep that shape-conservation principle front and center: whatever matrix dimensions go in, the exact same dimensions come back out.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -389,7 +389,7 @@
   {
     "id": "l02_44_matrix_derivative_worked_examples",
     "sub": "",
-    "tts": "拿两个具体的 2 乘 2 矩阵算例亲手验证一下。课堂板书例子里，令 f of A 等于 A 11 加 A 12 的平方，代入矩阵 5、6、7、8 得到标量 5 加 36 等于 41。逐项求偏导填入 2 乘 2 矩阵，第一行是 1 和 2 A 12，第二行全是 0。再看课程笔记里的稍复杂算例，f of A 等于二分之三 A 11 加 5 倍 A 12 平方加 A 21 乘 A 22，求导后立刻得到第一行二分之三与 10 A 12，第二行 A 22 与 A 21。有同学当场确认，列向量不过是 n 加 1 行 1 列的矩阵，两套定义完全自洽。",
+    "tts": "Test that definition on two concrete 2 by 2 examples. On the board, f of A equals A 1 1 plus A 1 2 squared: plugging in 5, 6, 7, 8 gives 5 plus 36, or 41, and taking entrywise derivatives produces top row 1, 2 A 1 2 and bottom row 0, 0. In the CS229 notes, f of A equals three-halves A 1 1 plus 5 A 1 2 squared plus A 2 1 A 2 2, giving top row three-halves, 10 A 1 2 and bottom row A 2 2, A 2 1. As a student confirmed in class, a column vector is just an n plus 1 by 1 matrix, so both definitions match seamlessly.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -398,7 +398,7 @@
   {
     "id": "l02_45_trace_operator_definition",
     "sub": "",
-    "tts": "接下来请出化繁为简的第二件利器：方阵的迹算子，记作 tr of A。对于任意 n 乘 n 方阵 A，它的迹就是主对角线上所有元素 A i i 的总和。顺便记住一个看似平淡却威力无穷的小事实：任何实数标量 a 本身可以看作 1 乘 1 方阵，因此它的迹就等于它自己，tr of a 等于 a。正是靠这一条，待会儿我们可以毫无负担地给实值代价函数 J of theta 套上一层迹算子，从而解锁矩阵迹的全部代数绝技。",
+    "tts": "Next comes our second algebraic tool: the trace operator. For any square n by n matrix A, where rows equal columns, we define the trace of A, denoted tr of A and often written without parentheses, as the sum of its main diagonal entries: A 1 1 plus A 2 2 through A n n. Keep one modest identity right at hand: any plain real scalar a can be viewed as a 1 by 1 square matrix, meaning trace of a equals a. That simple bridge lets us wrap our scalar cost J of theta inside a trace operator and unlock every trace rule below.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -407,7 +407,7 @@
   {
     "id": "l02_46_trace_transpose_invariance",
     "sub": "",
-    "tts": "迹算子的第一条黄金性质极其直观：任何方阵 A 的迹都严格等于它转置矩阵 A 转置的迹，也就是 tr of A 等于 tr of A 转置。为什么呢，把矩阵转置的几何动作想成沿着 45 度主对角线轴把矩阵整个对折翻转，非对角线上的元素两两互换位置，可稳稳压在主对角线轴上的每一个元素 A i i 丝毫没有挪动。主对角线一字不差，它们的和自然原封不动。",
+    "tts": "The first golden property of the trace operator is almost immediate once you picture the geometry: for any square matrix A, trace of A equals trace of A transpose. Imagine taking the transpose of a square matrix as physically flipping the entire grid across its 45-degree main diagonal axis. Every off-diagonal entry at row i, column j arcs across that mirror line to swap places with its partner at row j, column i, while every entry sitting squarely on the main diagonal never moves a millimeter. Since every single diagonal entry remains untouched in place, their sum cannot possibly change.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -416,7 +416,7 @@
   {
     "id": "l02_47_trace_cyclic_permutation",
     "sub": "",
-    "tts": "迹算子的第二条神技叫作循环置换不变性。只要矩阵乘积的维度匹配且结果为方阵，tr of A B 就等于 tr of B A，这可以直接展开双层求和 A i j B j i 立刻证实。推广到三个矩阵连乘，tr of A B C 等于 tr of C A B，也等于 tr of B C A。你可以把连乘的矩阵想象成串在圆环上的珠子，每次把最末尾的矩阵绕一圈挪到最前面，迹的值永远不变。但切记不能随意破坏环上顺序，tr of A C B 一般并不相等。",
+    "tts": "The second superpower of the trace is cyclic permutation. Whenever matrix dimensions conform so each product is square, trace of A B equals trace of B A, verified from first principles by expanding the double sum of A i j times B j i. For three matrices, trace of A B C equals trace of C A B and also equals trace of B C A. Picture the matrices strung like beads on a ring: you can slide the last matrix around to the front as often as you wish without changing the trace. Just never scramble cyclic order, because trace of A C B is generally not equal.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -425,7 +425,7 @@
   {
     "id": "l02_48_grad_trace_ab",
     "sub": "",
-    "tts": "有了迹的代数性质，我们立刻亮出三条核心矩阵迹求导公式。第一条是线性项求导：对于固定矩阵 B，tr of A B 关于矩阵 A 的导数恰好等于 B 的转置。证明只需要一行：展开 tr of A B 等于所有 i 和 j 上 A i j 乘以 B j i 的总和。对其中任意元素 A i j 求偏导，唯一留下的系数就是 B j i，它正好坐落在 B 转置的第 i 行第 j 列。这条结论干净得就像标量微积分里 a b 对 a 求导等于 b。",
+    "tts": "With those trace properties ready, we introduce three compact matrix derivative identities. First is the linear trace rule: for any fixed matrix B, define f of A equals trace of A B, multiplying A and B and summing the diagonal. Its matrix derivative nabla sub A trace of A B equals B transpose. A one-line proof makes this completely transparent: trace of A B expands into the double sum over i and j of A i j times B j i. Differentiating with respect to entry A i j isolates only its coefficient B j i, which sits at row i and column j of B transpose, giving the clean matrix twin of differentiating a b with respect to a.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -434,7 +434,7 @@
   {
     "id": "l02_49_grad_transpose_rule",
     "sub": "",
-    "tts": "第二条公式处理转置求导：函数 f of A 关于矩阵 A 转置的导数，等于它关于原矩阵 A 的导数整体再取一次转置，也就是 nabla 下标 A 转置 f of A 等于括号 nabla 下标 A f of A 的转置。原因非常朴素，把变量矩阵转置只是把每个偏导数槽位沿主对角线镜像摆了一遍。在后续推导里，参数向量 theta 和行向量 theta 转置常常同时现身，这条桥梁能让我们在两者之间自由转换。",
+    "tts": "Second is the transpose rule for matrix derivatives: the derivative of a scalar function f of A with respect to the transposed matrix A transpose equals the transpose of its derivative with respect to A, written nabla sub A transpose f of A equals the quantity nabla sub A f of A, all transposed. The underlying reason is just as straightforward as before: transposing the variable matrix mirrors every entry slot across the 45-degree main diagonal, so every corresponding partial derivative slot mirrors right along with it. Because both the column vector theta and the row vector theta transpose appear inside our expanded cost function, this identity bridges them effortlessly.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -443,7 +443,7 @@
   {
     "id": "l02_50_grad_trace_quadratic",
     "sub": "",
-    "tts": "第三条是重头戏二次项求导公式：tr of A B A 转置 C 关于矩阵 A 的导数，等于 C A B 加上 C 转置 A B 转置。看起来字母不少，其实不妨像课堂上那样类比最熟悉的标量公式：a 平方乘 c 对 a 求导等于 2 a c。因为矩阵乘法不满足交换律，导数裂成了左右对称的两项。当 B 取单位阵且 C 是对称矩阵时，它立刻退化成 C A 加 C A 等于 2 C A，与标量微积分遥相呼应。至此，四行推导正规方程的全部工具已经齐备。",
+    "tts": "Third is our workhorse quadratic trace identity: the derivative with respect to A of trace of A B A transpose C equals C A B plus C transpose A B transpose. Although the letters look dense at first glance, think of it exactly as Andrew Ng framed it on the board: in ordinary calculus we use d over da of a squared c equals 2 a c constantly without re-deriving it every time, and this is simply its matrix counterpart. Because matrix multiplication does not commute, the factor of 2 splits into two matching halves. When B is the identity and C is symmetric, C A plus C transpose A merges cleanly back into 2 C A. Our toolkit is complete.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -452,7 +452,7 @@
   {
     "id": "l02_51_design_matrix_and_y",
     "sub": "",
-    "tts": "现在回到线性回归，用矩阵把整份训练集一次打包。把 m 条训练样本的 n 加 1 维特征向量各自转置成行向量，自上而下整齐码放成一个 m 行 n 加 1 列的矩阵，记作大写字母 X，它有一个响亮的专用名：设计矩阵。注意它的第 0 列清一色都是哑特征 1。同时，把全部 m 套房子的真实售价纵向堆叠成一个 m 维列向量 y。整份波特兰房价数据表，就此浓缩成 X 和 y 两个几何对象。",
+    "tts": "Now return to linear regression and package the entire training set cleanly into two matrix objects. Take all m training feature vectors — each originally an n plus 1 dimensional column vector — transpose them into horizontal rows, and stack them from top to bottom into an m by n plus 1 matrix denoted capital X, known as the design matrix. Notice that column zero of X is an entire vertical column of ones coming from our dummy intercept feature x 0. Right alongside it, stack all m actual housing prices from our dataset into a single m-dimensional column vector y. Every number in our Portland table now lives inside X and y.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -461,7 +461,7 @@
   {
     "id": "l02_52_vectorized_residuals_cost",
     "sub": "",
-    "tts": "看看设计矩阵 X 乘以参数列向量 theta 会发生什么奇妙的合并。按照矩阵向量乘法规则，X 的第 i 行 x 上标 i 转置与列向量 theta 做内积，正好算出第 i 套房子的预测值 h theta of x 上标 i。于是单次矩阵乘法 X theta 就一口气算出全部 m 套房子的预测向量。再减去真实标签向量 y，X theta 减 y 就是包含全部误差的 m 维残差向量。再利用向量与自身内积 z 转置 z 等于分量平方和，代价函数瞬间化作二分之一乘以 X theta 减 y 的转置再乘以 X theta 减 y。",
+    "tts": "Watch how cleanly the design matrix X multiplies our parameter column vector theta. By the definition of matrix-vector multiplication, row i of X — which is x superscript i transpose — takes an inner product with theta, producing exactly the i-th prediction h sub theta of x superscript i. A single product X theta computes all m predictions simultaneously. Subtracting the target column vector y gives the m-dimensional residual vector X theta minus y, holding every error across all m houses. Finally, using the linear algebra fact that z transpose z sums the squared components of any vector z, our least-squares cost J of theta collapses immediately to one-half times X theta minus y transpose times X theta minus y.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -470,7 +470,7 @@
   {
     "id": "l02_53_expand_quadratic_four_terms",
     "sub": "",
-    "tts": "接下来对向量化代价函数求关于 theta 的梯度。先利用乘积转置反序法则，把括号 X theta 减 y 的转置拆成 theta 转置 X 转置减去 y 转置，再像展开初等代数里的 a x 减 b 平方那样把两对括号逐项乘开，得到整齐的四项：第一项二次型 theta 转置 X 转置 X theta，第二项负的 theta 转置 X 转置 y，第三项负的 y 转置 X theta，第四项常数 y 转置 y。注意第四项不含 theta，求导直接消失。而中间两项都是实数标量，互为转置因此完全相等。",
+    "tts": "Now we differentiate that vectorized cost function with respect to theta and set the gradient to zero. First distribute the transpose across the left factor, reversing product order to obtain theta transpose X transpose minus y transpose. Next multiply out the two parentheses just like expanding a x minus b times a x minus b in elementary algebra, producing four tidy terms: the quadratic term theta transpose X transpose X theta, minus theta transpose X transpose y, minus y transpose X theta, plus the constant y transpose y. Notice that y transpose y does not depend on theta and vanishes on differentiation, while the two middle terms are 1 by 1 real scalars that are transposes of each other and therefore strictly equal.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -479,7 +479,7 @@
   {
     "id": "l02_54_four_line_trace_derivative",
     "sub": "",
-    "tts": "最精彩的四行矩阵求导正式收官。因为每一项都是实数标量，给整条表达式套上迹算子值不变。先看二次项，由循环置换把 tr of theta 转置 X 转置 X theta 挪成 tr of theta theta 转置 X 转置 X，套用二次迹求导公式，由于矩阵 X 转置 X 天然对称，两项合并恰好给出 2 倍 X 转置 X theta。再看两项相等的线性项，同样循环置换为 tr of theta y 转置 X，套用 tr of A B 求导得 B 转置，每一项都给出负的 X 转置 y，合起来是负 2 倍 X 转置 y。最后外面的二分之一精准抵消因子 2，整条梯度瞬间凝结为 X 转置 X theta 减去 X 转置 y。",
+    "tts": "Now watch the four-line trace proof snap cleanly shut. Because every expanded term is a real scalar, wrapping the sum inside the trace operator changes nothing. On the quadratic term, cyclic permutation turns trace of theta transpose X transpose X theta into trace of theta theta transpose X transpose X, and our quadratic trace rule with symmetric X transpose X gives X transpose X theta plus X transpose X theta, or 2 X transpose X theta. On both equal linear terms, cyclic permutation yields trace of theta y transpose X, giving negative 2 X transpose y. The outer one-half cancels every 2, leaving nabla sub theta J of theta equals X transpose X theta minus X transpose y.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -488,7 +488,7 @@
   {
     "id": "l02_55_normal_equations_closed_form",
     "sub": "",
-    "tts": "令梯度向量 nabla theta J of theta 等于零向量，移项即刻得到著名的正规方程：X 转置 X 乘以 theta 等于 X 转置 y。只要左边这个 n 加 1 乘 n 加 1 的方阵 X 转置 X 可逆，左右两边同时左乘它的逆矩阵，最优参数向量便以闭式公式一举揭晓：theta 等于 X 转置 X 的逆乘以 X 转置 y。不需要初始猜测，不需要调学习率 alpha，也不需要几百轮迭代，几次矩阵乘法就能从任意起点一步跳进三维损失碗的精确最低点。",
+    "tts": "Setting the gradient vector nabla sub theta J of theta equal to the zero vector and moving the second term across immediately delivers the famous normal equations: X transpose X theta equals X transpose y. Whenever the n plus 1 by n plus 1 square matrix X transpose X is invertible, multiplying both sides on the left by its inverse reveals the exact closed-form optimum in one equation: theta equals X transpose X inverse times X transpose y. There is no initial guess to pick, no learning rate alpha to tune, and no iterative loop to wait through. With just a few matrix multiplications, you jump straight from anywhere to the exact bottom of the quadratic bowl in a single step.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -497,7 +497,7 @@
   {
     "id": "l02_56_column_space_projection_3d",
     "sub": "",
-    "tts": "可为什么这套方程偏偏叫作正规方程，英文 Normal Equations 呢，在三维空间里换个视角看就能豁然开朗。把全部可能预测向量 X theta 看作设计矩阵 X 的各列在 m 维数据空间里张成的子空间，也就是列空间 col of X。真实房价向量 y 通常悬在这张平面的上方，根本落不进去。把正规方程改写成 X 转置乘以括号 X theta 减 y 等于 0，它的几何翻译就是：残差向量 e 等于 y 减 X theta，必须与平面里的每一条列向量都严格垂直正交。最短距离一定是垂线，因此最优预测就是 y 在列空间上的正交投影，英文 Normal 正是法向垂直的意思。",
+    "tts": "Step back for one clarifying geometric insight explaining why these are called the normal equations. Picture all possible prediction vectors X theta as linear combinations of the columns of X inside m-dimensional space, spanning a flat subspace called the column space of X. The true target price vector y almost always floats outside that plane. Rewriting the normal equations as X transpose times the quantity X theta minus y equals zero says something pure: the residual vector e equals y minus X theta must be strictly perpendicular, or normal, to every column of X. Because the shortest path to a plane is the perpendicular drop, X theta is the orthogonal projection of y onto the column space.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -506,7 +506,7 @@
   {
     "id": "l02_57_singular_xtx_question",
     "sub": "",
-    "tts": "先别急着把闭式公式奉为万能解药，停下来审视其中最关键的一步求逆运算。我们写出 theta 等于 X 转置 X 的逆乘以 X 转置 y，暗含了一个硬前提，那就是方阵 X 转置 X 必须可逆。在真实建模时，究竟哪两种具体的数据状况会导致 X 转置 X 退化成奇异矩阵、根本不存在逆矩阵，而在三维损失碗的几何画面上，这又对应着怎样一种塌陷呢？",
+    "tts": "Before treating that closed-form equation as a universal silver bullet, pause and scrutinize its most fragile step, a classic question Andrew Ng addressed right at the end of lecture. Writing theta equals X transpose X inverse times X transpose y quietly rests on one strict algebraic assumption: that the n plus 1 by n plus 1 square matrix X transpose X is actually invertible. In real modeling problems, what are the two specific data conditions that make X transpose X singular so its inverse fails to exist, and geometrically, what happens to the shape of our three-dimensional quadratic cost bowl when that degeneracy strikes?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -515,7 +515,7 @@
   {
     "id": "l02_58_redundancy_and_pinv_reveal",
     "sub": "",
-    "tts": "课程笔记脚注与课堂答疑给出了两种典型病因。第一种是特征冗余导致线性相关，比如你把房子面积同时用平方英尺和平方米录成了两列特征，它们完全成比例。第二种是线性无关的训练样本数 m 少于参数个数 n 加 1，方程数少于未知数。在几何上，原本四面围拢的三维二次碗会沿冗余方向压平，塌成一条狭长的平底长槽，槽底有无穷多个不同的 theta 都给出完全相同的最小误差。数值计算上调用伪逆 pinv 仍能挑出一个合理解，但实战中更治本的做法，是查出并删掉重复冗余的特征。",
+    "tts": "Both Andrew Ng's lecture answer and footnote 3 of the CS229 notes pinpoint the two exact causes. First, redundant, linearly dependent features, such as accidentally recording a house's living area twice, once in square feet and again in square meters. Second, having fewer linearly independent training examples m than parameters n plus 1, leaving fewer equations than unknowns. Geometrically, our closed three-dimensional quadratic bowl flattens along the redundant direction into a flat-bottomed trough where infinitely many parameter vectors achieve the exact same minimum cost. Numerically, the pseudoinverse still returns a valid solution, yet as Andrew Ng emphasized, the even better fix is to track down and remove duplicate features.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -524,7 +524,7 @@
   {
     "id": "l02_59_gd_vs_normal_tradeoff",
     "sub": "",
-    "tts": "现在把今天收获的三把武器并排摆上工作台。正规方程免去了选择学习率 alpha 的烦恼，免去了迭代循环，一步算出解析最优解，但求 n 加 1 阶矩阵的逆计算复杂度高达特征数的三次方，特征上万时就会吃紧，而且它只适用于线性回归。相比之下，批量与随机梯度下降虽然需要调学习率并多轮迭代，但在超高维特征与海量样本上扩展极佳，更重要的是，它们将一路护送我们走向接下来的逻辑回归、广义线性模型与深度神经网络。",
+    "tts": "Place all three algorithms we built today side by side on the workbench to compare their trade-offs cleanly. The normal equations spare you from selecting a learning rate alpha and running iterative loops, landing directly on the exact global optimum in one step. Yet inverting an n plus 1 by n plus 1 matrix costs cubic time in the number of features, growing heavy once n climbs into the tens of thousands, and the closed-form trick works strictly for linear regression. Batch and stochastic gradient descent require choosing alpha and iterating, yet they scale smoothly to massive feature dimensions and huge datasets, and crucially they carry forward to logistic regression, generalized linear models, and neural networks.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -533,7 +533,7 @@
   {
     "id": "l02_60_lecture_synthesis_closing",
     "sub": "",
-    "tts": "回顾今天走过的整条数学长廊：我们从波特兰几十套房子的真实散点出发，立下线性假设 h theta of x 等于 theta 转置 x，用平方残差搭出三维凸二次损失碗，经链式法则导出最小均方规则，对比了批量正交下降与随机噪声振荡，最后借助迹算子与矩阵求导，以四行代数把线性回归归结为列空间上的正交投影。下课前还有同学追问学习率怎么选，答案依然坦诚：多半靠经验试几组挑最好的。下一讲，我们将揭开今天留下的伏笔：为什么平方误差背后站着高斯分布，并迈向局部加权回归与分类世界。",
+    "tts": "Step back across the entire mathematical corridor we walked today. Starting from 49 real Portland housing points, we posed the linear hypothesis h sub theta of x equals theta transpose x, built the convex quadratic bowl of ordinary least squares, derived the LMS rule via the chain rule, contrasted orthogonal batch descent against noisy stochastic trajectories, and then deployed the trace operator to compress linear regression into orthogonal projection onto the column space. When one final student asked at the bell about choosing the learning rate, Andrew Ng gave the most candid answer: it is quite empirical, so try several values and pick the best performer. Next lecture, we uncover why Gaussian noise stands behind squared error, and move into locally weighted regression and classification.",
     "emotion": "E5",
     "kind": "prose",
     "N": 1,
