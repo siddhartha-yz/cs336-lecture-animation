@@ -1,5 +1,5 @@
 {
-  "title": "感知机、指数族分布与广义线性模型：从统一框架到 Softmax 多分类",
+  "title": "Perceptron, Exponential Family & Generalized Linear Models",
   "lecture": 4,
   "fps": 60,
   "format": "master",
@@ -25,13 +25,13 @@
       ],
       "cues": {
         "softmaxTitle": 360,
-        "emailEx": 894,
-        "plane2d": 1464,
-        "triCloud": 1745,
-        "sqCloud": 1829,
-        "circCloud": 1895,
-        "scaleK": 2466,
-        "focus": 1329,
+        "emailEx": 1050,
+        "plane2d": 1494,
+        "circCloud": 1800,
+        "sqCloud": 1866,
+        "triCloud": 1944,
+        "scaleK": 2436,
+        "focus": 1494,
         "speechEnd": 2904
       },
       "beats": [
@@ -43,20 +43,20 @@
         },
         {
           "cue": "emailEx",
-          "word": "not-spam",
-          "wordFrame": 894,
+          "word": "three",
+          "wordFrame": 1050,
           "kind": "highlight"
         },
         {
           "cue": "plane2d",
-          "word": "in",
-          "wordFrame": 1464,
+          "word": "two-dimensional",
+          "wordFrame": 1494,
           "kind": "reveal"
         },
         {
           "cue": "scaleK",
-          "word": "classes",
-          "wordFrame": 2466,
+          "word": "k",
+          "wordFrame": 2436,
           "kind": "reveal"
         }
       ],
@@ -69,17 +69,17 @@
       "apparatus": "split",
       "frames": 2729,
       "stableFrames": [
-        2040,
+        1950,
         2611
       ],
       "cues": {
-        "introY": 106,
+        "introY": 102,
         "oneHot": 744,
-        "oneHotBits": 1055,
-        "threeVecs": 1477,
+        "oneHotBits": 1062,
+        "threeVecs": 1122,
         "multinomial": 1782,
-        "phiBars": 2205,
-        "sumOne": 2454,
+        "phiBars": 2028,
+        "sumOne": 2124,
         "focus": 1224,
         "speechEnd": 2729
       },
@@ -98,8 +98,8 @@
         },
         {
           "cue": "sumOne",
-          "word": "x",
-          "wordFrame": 2454,
+          "word": "summing",
+          "wordFrame": 2124,
           "kind": "highlight"
         }
       ],
@@ -112,16 +112,16 @@
       "apparatus": "matrix",
       "frames": 2729,
       "stableFrames": [
-        1580,
+        1680,
         2611
       ],
       "cues": {
         "binaryTheta": 384,
-        "binaryCut": 725,
-        "splitSoftmax": 1035,
-        "perClass": 1218,
+        "binaryCut": 660,
+        "splitSoftmax": 978,
+        "perClass": 1128,
         "matrixTheta": 1836,
-        "dotProducts": 2298,
+        "dotProducts": 2280,
         "focus": 1218,
         "speechEnd": 2729
       },
@@ -134,8 +134,8 @@
         },
         {
           "cue": "perClass",
-          "word": "R",
-          "wordFrame": 1218,
+          "word": "vector",
+          "wordFrame": 1128,
           "kind": "highlight"
         },
         {
@@ -146,8 +146,8 @@
         },
         {
           "cue": "dotProducts",
-          "word": "product",
-          "wordFrame": 2298,
+          "word": "dot",
+          "wordFrame": 2280,
           "kind": "reveal"
         }
       ],
@@ -160,16 +160,17 @@
       "apparatus": "voronoi3d",
       "frames": 2637,
       "stableFrames": [
-        1176,
-        2453
+        1520,
+        2540
       ],
       "cues": {
-        "tilt3d": 86,
+        "tilt3d": 90,
         "triPlane": 408,
-        "sqCircPlanes": 888,
-        "testPoint": 1296,
-        "voronoiFill": 1842,
-        "focus": 1188,
+        "sqPlane": 1008,
+        "circPlane": 1386,
+        "testPoint": 1644,
+        "voronoiFill": 2094,
+        "focus": 1386,
         "speechEnd": 2637
       },
       "beats": [
@@ -180,21 +181,27 @@
           "kind": "reveal"
         },
         {
-          "cue": "sqCircPlanes",
-          "word": "line",
-          "wordFrame": 888,
+          "cue": "sqPlane",
+          "word": "square",
+          "wordFrame": 1008,
+          "kind": "reveal"
+        },
+        {
+          "cue": "circPlane",
+          "word": "circle",
+          "wordFrame": 1386,
           "kind": "reveal"
         },
         {
           "cue": "testPoint",
-          "word": "across",
-          "wordFrame": 1296,
+          "word": "test",
+          "wordFrame": 1644,
           "kind": "highlight"
         },
         {
           "cue": "voronoiFill",
-          "word": "dot",
-          "wordFrame": 1842,
+          "word": "pairwise",
+          "wordFrame": 2094,
           "kind": "reveal"
         }
       ],
@@ -207,41 +214,41 @@
       "apparatus": "bars",
       "frames": 2436,
       "stableFrames": [
-        1294,
-        2319
+        1520,
+        2360
       ],
       "cues": {
-        "sendX": 81,
-        "logitsVal": 402,
-        "logitSpace": 1092,
-        "issue1": 1728,
-        "issue2": 2136,
-        "focus": 1092,
+        "sendX": 78,
+        "logitsVal": 372,
+        "logitSpace": 1314,
+        "issue1": 1926,
+        "issue2": 2238,
+        "focus": 1314,
         "speechEnd": 2436
       },
       "beats": [
         {
           "cue": "logitsVal",
-          "word": "t",
-          "wordFrame": 402,
+          "word": "scores",
+          "wordFrame": 372,
           "kind": "reveal"
         },
         {
           "cue": "logitSpace",
-          "word": "sits",
-          "wordFrame": 1092,
+          "word": "logits",
+          "wordFrame": 1314,
           "kind": "highlight"
         },
         {
           "cue": "issue1",
-          "word": "1",
-          "wordFrame": 1728,
+          "word": "First",
+          "wordFrame": 1926,
           "kind": "highlight"
         },
         {
           "cue": "issue2",
-          "word": "infinity",
-          "wordFrame": 2136,
+          "word": "Second",
+          "wordFrame": 2238,
           "kind": "highlight"
         }
       ],
@@ -254,36 +261,36 @@
       "apparatus": "simplex3d",
       "frames": 2853,
       "stableFrames": [
-        1199,
-        2592
+        1010,
+        2760
       ],
       "cues": {
-        "intro": 67,
-        "stepExp": 456,
-        "posSpread": 978,
-        "stepNorm": 1434,
-        "probVec": 1823,
-        "simplex3d": 2358,
-        "focus": 1279,
+        "intro": 48,
+        "stepExp": 312,
+        "posSpread": 852,
+        "stepNorm": 1122,
+        "probVec": 1668,
+        "simplex3d": 2418,
+        "focus": 1122,
         "speechEnd": 2853
       },
       "beats": [
         {
           "cue": "stepExp",
-          "word": "theta",
-          "wordFrame": 456,
+          "word": "exponentiate",
+          "wordFrame": 312,
           "kind": "reveal"
         },
         {
           "cue": "stepNorm",
-          "word": "across",
-          "wordFrame": 1434,
+          "word": "normalize",
+          "wordFrame": 1122,
           "kind": "reveal"
         },
         {
           "cue": "simplex3d",
-          "word": "outputs",
-          "wordFrame": 2358,
+          "word": "probability",
+          "wordFrame": 2418,
           "kind": "highlight"
         }
       ],
@@ -296,18 +303,18 @@
       "apparatus": "derivation",
       "frames": 2528,
       "stableFrames": [
-        1793,
+        1730,
         2419
       ],
       "cues": {
         "glmTitle": 414,
-        "phiK": 778,
-        "suffStat": 1026,
-        "baseB": 1374,
-        "natEta": 1536,
-        "invertSoftmax": 1962,
-        "logPart": 2178,
-        "focus": 1140,
+        "phiK": 792,
+        "suffStat": 1194,
+        "baseB": 1584,
+        "natEta": 1830,
+        "invertSoftmax": 2058,
+        "logPart": 2226,
+        "focus": 1194,
         "speechEnd": 2528
       },
       "beats": [
@@ -319,26 +326,26 @@
         },
         {
           "cue": "suffStat",
-          "word": "1",
-          "wordFrame": 1026,
+          "word": "indicator",
+          "wordFrame": 1194,
           "kind": "reveal"
         },
         {
           "cue": "natEta",
-          "word": "plus",
-          "wordFrame": 1536,
+          "word": "parameters",
+          "wordFrame": 1830,
           "kind": "highlight"
         },
         {
           "cue": "invertSoftmax",
-          "word": "of",
-          "wordFrame": 1962,
+          "word": "with",
+          "wordFrame": 2058,
           "kind": "reveal"
         },
         {
           "cue": "logPart",
-          "word": "and",
-          "wordFrame": 2178,
+          "word": "log",
+          "wordFrame": 2226,
           "kind": "reveal"
         }
       ],
@@ -351,17 +358,17 @@
       "apparatus": "question",
       "frames": 2601,
       "stableFrames": [
-        1318,
-        2462
+        1350,
+        2520
       ],
       "cues": {
-        "compare": 73,
+        "compare": 78,
         "symK": 390,
-        "glmK1": 756,
-        "inspectSoftmax": 1425,
-        "shiftC": 1812,
-        "questionAsk": 2330,
-        "focus": 1165,
+        "glmK1": 894,
+        "inspectSoftmax": 1428,
+        "shiftC": 1974,
+        "questionAsk": 2388,
+        "focus": 1428,
         "speechEnd": 2601
       },
       "beats": [
@@ -373,14 +380,14 @@
         },
         {
           "cue": "glmK1",
-          "word": "theta",
-          "wordFrame": 756,
+          "word": "multinomial",
+          "wordFrame": 894,
           "kind": "reveal"
         },
         {
           "cue": "shiftC",
-          "word": "j",
-          "wordFrame": 1812,
+          "word": "shift",
+          "wordFrame": 1974,
           "kind": "highlight"
         }
       ],
@@ -398,12 +405,12 @@
         2483
       ],
       "cues": {
-        "answerNo": 50,
+        "answerNo": 36,
         "factorOut": 354,
-        "cancelOut": 804,
-        "pickCk": 1380,
-        "specialK2": 1932,
-        "focus": 1192,
+        "cancelOut": 930,
+        "pickCk": 1572,
+        "specialK2": 2082,
+        "focus": 1269,
         "speechEnd": 2666
       },
       "beats": [
@@ -415,20 +422,20 @@
         },
         {
           "cue": "cancelOut",
-          "word": "x",
-          "wordFrame": 804,
+          "word": "factor",
+          "wordFrame": 930,
           "kind": "highlight"
         },
         {
           "cue": "pickCk",
-          "word": "model",
-          "wordFrame": 1380,
+          "word": "Setting",
+          "wordFrame": 1572,
           "kind": "reveal"
         },
         {
           "cue": "specialK2",
-          "word": "k",
-          "wordFrame": 1932,
+          "word": "Setting",
+          "wordFrame": 2082,
           "kind": "reveal"
         }
       ],
@@ -441,41 +448,41 @@
       "apparatus": "convergence",
       "frames": 2505,
       "stableFrames": [
-        1429,
-        2359
+        1390,
+        2380
       ],
       "cues": {
         "convergeIntro": 90,
-        "glmPath": 522,
-        "geomPath": 1038,
-        "oneEquation": 1554,
-        "nextLoss": 1998,
-        "focus": 1126,
+        "glmPath": 462,
+        "geomPath": 972,
+        "oneEquation": 1476,
+        "nextLoss": 2052,
+        "focus": 1476,
         "speechEnd": 2505
       },
       "beats": [
         {
           "cue": "glmPath",
-          "word": "multinomial",
-          "wordFrame": 522,
+          "word": "GLM",
+          "wordFrame": 462,
           "kind": "reveal"
         },
         {
           "cue": "geomPath",
-          "word": "per-class",
-          "wordFrame": 1038,
+          "word": "pipeline",
+          "wordFrame": 972,
           "kind": "reveal"
         },
         {
           "cue": "oneEquation",
-          "word": "predictions",
-          "wordFrame": 1554,
+          "word": "exact",
+          "wordFrame": 1476,
           "kind": "highlight"
         },
         {
           "cue": "nextLoss",
-          "word": "softmax",
-          "wordFrame": 1998,
+          "word": "built",
+          "wordFrame": 2052,
           "kind": "reveal"
         }
       ],

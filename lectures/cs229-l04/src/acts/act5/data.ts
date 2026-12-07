@@ -12,9 +12,7 @@ export type ClassStyle = {
   readonly color2: string;
   readonly texSym: string;
   readonly enMail: string;
-  readonly zhMail: string;
   readonly enShape: string;
-  readonly zhShape: string;
 };
 
 export const CLASS_STYLES: Readonly<Record<ClassKey, ClassStyle>> = {
@@ -24,9 +22,7 @@ export const CLASS_STYLES: Readonly<Record<ClassKey, ClassStyle>> = {
     color2: P.blue,
     texSym: '\\triangle',
     enMail: 'Spam',
-    zhMail: '垃圾邮件',
     enShape: 'Triangle',
-    zhShape: '三角形',
   },
   sq: {
     key: 'sq',
@@ -34,9 +30,7 @@ export const CLASS_STYLES: Readonly<Record<ClassKey, ClassStyle>> = {
     color2: P.magenta,
     texSym: '\\square',
     enMail: 'Personal',
-    zhMail: '个人邮件',
     enShape: 'Square',
-    zhShape: '正方形',
   },
   circ: {
     key: 'circ',
@@ -44,9 +38,7 @@ export const CLASS_STYLES: Readonly<Record<ClassKey, ClassStyle>> = {
     color2: P.lightCyan,
     texSym: '\\circ',
     enMail: 'Work',
-    zhMail: '工作邮件',
     enShape: 'Circle',
-    zhShape: '圆形',
   },
 };
 
