@@ -1,0 +1,258 @@
+{
+  "title": "感知机、指数族分布与广义线性模型：从统一框架到 Softmax 多分类",
+  "lecture": 4,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l04-40m-act1",
+  "scenes": [
+    {
+      "id": "l04_01_lecture_roadmap",
+      "kind": "body",
+      "title": "l04 01 lecture roadmap",
+      "apparatus": "lanes",
+      "frames": 1576,
+      "stableFrames": [
+        748,
+        1340
+      ],
+      "cues": {
+        "focus": 708,
+        "speechEnd": 1576
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "主",
+          "wordFrame": 708,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_02_sigmoid_to_step",
+      "kind": "body",
+      "title": "l04 02 sigmoid to step",
+      "apparatus": "lanes",
+      "frames": 1727,
+      "stableFrames": [
+        838,
+        1468
+      ],
+      "cues": {
+        "focus": 798,
+        "speechEnd": 1727
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "z",
+          "wordFrame": 798,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_03_perceptron_update_rule",
+      "kind": "body",
+      "title": "l04 03 perceptron update rule",
+      "apparatus": "lanes",
+      "frames": 1772,
+      "stableFrames": [
+        826,
+        1506
+      ],
+      "cues": {
+        "focus": 786,
+        "speechEnd": 1772
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "神",
+          "wordFrame": 786,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_04_three_error_cases",
+      "kind": "body",
+      "title": "l04 04 three error cases",
+      "apparatus": "lanes",
+      "frames": 1861,
+      "stableFrames": [
+        874,
+        1582
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1861
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "差",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_05_hyperplane_and_normal",
+      "kind": "body",
+      "title": "l04 05 hyperplane and normal",
+      "apparatus": "lanes",
+      "frames": 1733,
+      "stableFrames": [
+        820,
+        1473
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1733
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_06_vector_addition_rotation",
+      "kind": "body",
+      "title": "l04 06 vector addition rotation",
+      "apparatus": "lanes",
+      "frames": 1877,
+      "stableFrames": [
+        886,
+        1595
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1877
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "alpha",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_07_perceptron_nonseparable_question",
+      "kind": "question",
+      "title": "l04 07 perceptron nonseparable question",
+      "apparatus": "lanes",
+      "frames": 1749,
+      "stableFrames": [
+        832,
+        1487
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1749
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "果",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l04_08_minsky_xor_and_annealing",
+      "kind": "body",
+      "title": "l04 08 minsky xor and annealing",
+      "apparatus": "lanes",
+      "frames": 1850,
+      "stableFrames": [
+        874,
+        1572
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1850
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "任",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_09_why_not_in_practice",
+      "kind": "body",
+      "title": "l04 09 why not in practice",
+      "apparatus": "lanes",
+      "frames": 1748,
+      "stableFrames": [
+        832,
+        1486
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1748
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "极",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_10_mystery_of_shared_updates",
+      "kind": "body",
+      "title": "l04 10 mystery of shared updates",
+      "apparatus": "lanes",
+      "frames": 1685,
+      "stableFrames": [
+        796,
+        1432
+      ],
+      "cues": {
+        "focus": 756,
+        "speechEnd": 1685
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "回",
+          "wordFrame": 756,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

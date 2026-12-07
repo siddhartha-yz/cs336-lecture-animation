@@ -1,0 +1,1459 @@
+{
+  "title": "感知机、指数族分布与广义线性模型：从统一框架到 Softmax 多分类",
+  "lecture": 4,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "l04_01_lecture_roadmap",
+      "kind": "body",
+      "title": "l04 01 lecture roadmap",
+      "apparatus": "lanes",
+      "frames": 1576,
+      "stableFrames": [
+        748,
+        1340
+      ],
+      "cues": {
+        "focus": 708,
+        "speechEnd": 1576
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "主",
+          "wordFrame": 708,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_02_sigmoid_to_step",
+      "kind": "body",
+      "title": "l04 02 sigmoid to step",
+      "apparatus": "lanes",
+      "frames": 1727,
+      "stableFrames": [
+        838,
+        1468
+      ],
+      "cues": {
+        "focus": 798,
+        "speechEnd": 1727
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "z",
+          "wordFrame": 798,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_03_perceptron_update_rule",
+      "kind": "body",
+      "title": "l04 03 perceptron update rule",
+      "apparatus": "lanes",
+      "frames": 1772,
+      "stableFrames": [
+        826,
+        1506
+      ],
+      "cues": {
+        "focus": 786,
+        "speechEnd": 1772
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "神",
+          "wordFrame": 786,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_04_three_error_cases",
+      "kind": "body",
+      "title": "l04 04 three error cases",
+      "apparatus": "lanes",
+      "frames": 1861,
+      "stableFrames": [
+        874,
+        1582
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1861
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "差",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_05_hyperplane_and_normal",
+      "kind": "body",
+      "title": "l04 05 hyperplane and normal",
+      "apparatus": "lanes",
+      "frames": 1733,
+      "stableFrames": [
+        820,
+        1473
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1733
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_06_vector_addition_rotation",
+      "kind": "body",
+      "title": "l04 06 vector addition rotation",
+      "apparatus": "lanes",
+      "frames": 1877,
+      "stableFrames": [
+        886,
+        1595
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1877
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "alpha",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_07_perceptron_nonseparable_question",
+      "kind": "question",
+      "title": "l04 07 perceptron nonseparable question",
+      "apparatus": "lanes",
+      "frames": 1749,
+      "stableFrames": [
+        832,
+        1487
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1749
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "果",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l04_08_minsky_xor_and_annealing",
+      "kind": "body",
+      "title": "l04 08 minsky xor and annealing",
+      "apparatus": "lanes",
+      "frames": 1850,
+      "stableFrames": [
+        874,
+        1572
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1850
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "任",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_09_why_not_in_practice",
+      "kind": "body",
+      "title": "l04 09 why not in practice",
+      "apparatus": "lanes",
+      "frames": 1748,
+      "stableFrames": [
+        832,
+        1486
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1748
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "极",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_10_mystery_of_shared_updates",
+      "kind": "body",
+      "title": "l04 10 mystery of shared updates",
+      "apparatus": "lanes",
+      "frames": 1685,
+      "stableFrames": [
+        796,
+        1432
+      ],
+      "cues": {
+        "focus": 756,
+        "speechEnd": 1685
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "回",
+          "wordFrame": 756,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_11_exp_family_master_form",
+      "kind": "body",
+      "title": "l04 11 exp family master form",
+      "apparatus": "lanes",
+      "frames": 1778,
+      "stableFrames": [
+        838,
+        1511
+      ],
+      "cues": {
+        "focus": 798,
+        "speechEnd": 1778
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "分",
+          "wordFrame": 798,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_12_four_building_blocks",
+      "kind": "body",
+      "title": "l04 12 four building blocks",
+      "apparatus": "lanes",
+      "frames": 1780,
+      "stableFrames": [
+        844,
+        1513
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1780
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "而",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_13_log_partition_normalizer",
+      "kind": "body",
+      "title": "l04 13 log partition normalizer",
+      "apparatus": "lanes",
+      "frames": 1796,
+      "stableFrames": [
+        856,
+        1527
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1796
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "作",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_14_shape_matching_and_families",
+      "kind": "body",
+      "title": "l04 14 shape matching and families",
+      "apparatus": "lanes",
+      "frames": 1945,
+      "stableFrames": [
+        909,
+        1653
+      ],
+      "cues": {
+        "focus": 869,
+        "speechEnd": 1945
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "与",
+          "wordFrame": 869,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_15_bernoulli_if_else_pmf",
+      "kind": "body",
+      "title": "l04 15 bernoulli if else pmf",
+      "apparatus": "lanes",
+      "frames": 1710,
+      "stableFrames": [
+        808,
+        1454
+      ],
+      "cues": {
+        "focus": 768,
+        "speechEnd": 1710
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 768,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_16_bernoulli_exp_log_massage",
+      "kind": "body",
+      "title": "l04 16 bernoulli exp log massage",
+      "apparatus": "lanes",
+      "frames": 1661,
+      "stableFrames": [
+        784,
+        1412
+      ],
+      "cues": {
+        "focus": 744,
+        "speechEnd": 1661
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "幂",
+          "wordFrame": 744,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_17_bernoulli_pattern_match",
+      "kind": "body",
+      "title": "l04 17 bernoulli pattern match",
+      "apparatus": "lanes",
+      "frames": 1702,
+      "stableFrames": [
+        778,
+        1447
+      ],
+      "cues": {
+        "focus": 738,
+        "speechEnd": 1702
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "那",
+          "wordFrame": 738,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_18_sigmoid_emerges_from_bernoulli",
+      "kind": "body",
+      "title": "l04 18 sigmoid emerges from bernoulli",
+      "apparatus": "lanes",
+      "frames": 1830,
+      "stableFrames": [
+        869,
+        1556
+      ],
+      "cues": {
+        "focus": 829,
+        "speechEnd": 1830
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "除",
+          "wordFrame": 829,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_19_bernoulli_log_partition",
+      "kind": "body",
+      "title": "l04 19 bernoulli log partition",
+      "apparatus": "lanes",
+      "frames": 2063,
+      "stableFrames": [
+        976,
+        1754
+      ],
+      "cues": {
+        "focus": 936,
+        "speechEnd": 2063
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "log",
+          "wordFrame": 936,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_20_canonical_vs_natural_bridge",
+      "kind": "body",
+      "title": "l04 20 canonical vs natural bridge",
+      "apparatus": "lanes",
+      "frames": 1603,
+      "stableFrames": [
+        766,
+        1363
+      ],
+      "cues": {
+        "focus": 726,
+        "speechEnd": 1603
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "出",
+          "wordFrame": 726,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_21_gaussian_fixed_variance_setup",
+      "kind": "body",
+      "title": "l04 21 gaussian fixed variance setup",
+      "apparatus": "lanes",
+      "frames": 1798,
+      "stableFrames": [
+        856,
+        1528
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1798
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_22_gaussian_square_expansion",
+      "kind": "body",
+      "title": "l04 22 gaussian square expansion",
+      "apparatus": "lanes",
+      "frames": 1743,
+      "stableFrames": [
+        820,
+        1482
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1743
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "底",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_23_gaussian_pattern_match",
+      "kind": "body",
+      "title": "l04 23 gaussian pattern match",
+      "apparatus": "lanes",
+      "frames": 1701,
+      "stableFrames": [
+        802,
+        1446
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1701
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "含",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_24_bernoulli_gaussian_comparison",
+      "kind": "body",
+      "title": "l04 24 bernoulli gaussian comparison",
+      "apparatus": "lanes",
+      "frames": 1729,
+      "stableFrames": [
+        820,
+        1470
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1729
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "彼",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_25_exp_family_zoo_prism",
+      "kind": "body",
+      "title": "l04 25 exp family zoo prism",
+      "apparatus": "lanes",
+      "frames": 1857,
+      "stableFrames": [
+        874,
+        1578
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1857
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "或",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_26_mle_concavity_nll_convexity",
+      "kind": "body",
+      "title": "l04 26 mle concavity nll convexity",
+      "apparatus": "lanes",
+      "frames": 1914,
+      "stableFrames": [
+        916,
+        1627
+      ],
+      "cues": {
+        "focus": 876,
+        "speechEnd": 1914
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "它",
+          "wordFrame": 876,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_27_log_partition_moments_question",
+      "kind": "question",
+      "title": "l04 27 log partition moments question",
+      "apparatus": "lanes",
+      "frames": 1710,
+      "stableFrames": [
+        784,
+        1454
+      ],
+      "cues": {
+        "focus": 744,
+        "speechEnd": 1710
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "和",
+          "wordFrame": 744,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l04_28_derivatives_of_log_partition",
+      "kind": "body",
+      "title": "l04 28 derivatives of log partition",
+      "apparatus": "lanes",
+      "frames": 2035,
+      "stableFrames": [
+        982,
+        1730
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2035
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "斯",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_29_hessian_and_convexity_proof",
+      "kind": "body",
+      "title": "l04 29 hessian and convexity proof",
+      "apparatus": "lanes",
+      "frames": 1926,
+      "stableFrames": [
+        916,
+        1637
+      ],
+      "cues": {
+        "focus": 876,
+        "speechEnd": 1926
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "应",
+          "wordFrame": 876,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_30_from_y_alone_to_inputs_x",
+      "kind": "body",
+      "title": "l04 30 from y alone to inputs x",
+      "apparatus": "lanes",
+      "frames": 1739,
+      "stableFrames": [
+        838,
+        1478
+      ],
+      "cues": {
+        "focus": 798,
+        "speechEnd": 1739
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "旦",
+          "wordFrame": 798,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_31_glm_store_visitors_motivation",
+      "kind": "body",
+      "title": "l04 31 glm store visitors motivation",
+      "apparatus": "lanes",
+      "frames": 1614,
+      "stableFrames": [
+        766,
+        1372
+      ],
+      "cues": {
+        "focus": 726,
+        "speechEnd": 1614
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "客",
+          "wordFrame": 726,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_32_three_glm_assumptions",
+      "kind": "body",
+      "title": "l04 32 three glm assumptions",
+      "apparatus": "lanes",
+      "frames": 1690,
+      "stableFrames": [
+        796,
+        1436
+      ],
+      "cues": {
+        "focus": 756,
+        "speechEnd": 1690
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "假",
+          "wordFrame": 756,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_33_three_parameter_spaces",
+      "kind": "body",
+      "title": "l04 33 three parameter spaces",
+      "apparatus": "lanes",
+      "frames": 1664,
+      "stableFrames": [
+        772,
+        1414
+      ],
+      "cues": {
+        "focus": 732,
+        "speechEnd": 1664
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "量",
+          "wordFrame": 732,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_34_response_and_link_functions",
+      "kind": "body",
+      "title": "l04 34 response and link functions",
+      "apparatus": "lanes",
+      "frames": 1776,
+      "stableFrames": [
+        844,
+        1510
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1776
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "数",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_35_deriving_ols_from_glm",
+      "kind": "body",
+      "title": "l04 35 deriving ols from glm",
+      "apparatus": "lanes",
+      "frames": 2132,
+      "stableFrames": [
+        994,
+        1812
+      ],
+      "cues": {
+        "focus": 954,
+        "speechEnd": 2132
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "等",
+          "wordFrame": 954,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_36_deriving_logistic_from_glm",
+      "kind": "body",
+      "title": "l04 36 deriving logistic from glm",
+      "apparatus": "lanes",
+      "frames": 2062,
+      "stableFrames": [
+        970,
+        1753
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2062
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "指",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_37_glm_training_universal_rule",
+      "kind": "body",
+      "title": "l04 37 glm training universal rule",
+      "apparatus": "lanes",
+      "frames": 2141,
+      "stableFrames": [
+        1006,
+        1820
+      ],
+      "cues": {
+        "focus": 966,
+        "speechEnd": 2141
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "冗",
+          "wordFrame": 966,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_38_batch_gd_and_newton_qa",
+      "kind": "body",
+      "title": "l04 38 batch gd and newton qa",
+      "apparatus": "lanes",
+      "frames": 2065,
+      "stableFrames": [
+        970,
+        1755
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2065
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_39_visualizing_glm_regression_3d",
+      "kind": "body",
+      "title": "l04 39 visualizing glm regression 3d",
+      "apparatus": "lanes",
+      "frames": 1982,
+      "stableFrames": [
+        934,
+        1685
+      ],
+      "cues": {
+        "focus": 894,
+        "speechEnd": 1982
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "着",
+          "wordFrame": 894,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_40_visualizing_glm_classification_3d",
+      "kind": "body",
+      "title": "l04 40 visualizing glm classification 3d",
+      "apparatus": "lanes",
+      "frames": 1969,
+      "stableFrames": [
+        922,
+        1674
+      ],
+      "cues": {
+        "focus": 882,
+        "speechEnd": 1969
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "趋",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_41_multiclass_problem_setup",
+      "kind": "body",
+      "title": "l04 41 multiclass problem setup",
+      "apparatus": "lanes",
+      "frames": 1508,
+      "stableFrames": [
+        730,
+        1282
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1508
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "者",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_42_one_hot_and_multinomial",
+      "kind": "body",
+      "title": "l04 42 one hot and multinomial",
+      "apparatus": "lanes",
+      "frames": 1552,
+      "stableFrames": [
+        736,
+        1319
+      ],
+      "cues": {
+        "focus": 696,
+        "speechEnd": 1552
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "其",
+          "wordFrame": 696,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_43_per_class_parameters_matrix",
+      "kind": "body",
+      "title": "l04 43 per class parameters matrix",
+      "apparatus": "lanes",
+      "frames": 1693,
+      "stableFrames": [
+        802,
+        1439
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1693
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_44_class_halfplanes_voronoi",
+      "kind": "body",
+      "title": "l04 44 class halfplanes voronoi",
+      "apparatus": "lanes",
+      "frames": 1838,
+      "stableFrames": [
+        868,
+        1562
+      ],
+      "cues": {
+        "focus": 828,
+        "speechEnd": 1838
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "半",
+          "wordFrame": 828,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_45_two_issues_with_raw_logits",
+      "kind": "body",
+      "title": "l04 45 two issues with raw logits",
+      "apparatus": "lanes",
+      "frames": 1807,
+      "stableFrames": [
+        850,
+        1536
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1807
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "在",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_46_exp_and_normalize_softmax",
+      "kind": "body",
+      "title": "l04 46 exp and normalize softmax",
+      "apparatus": "lanes",
+      "frames": 2047,
+      "stableFrames": [
+        958,
+        1740
+      ],
+      "cues": {
+        "focus": 918,
+        "speechEnd": 2047
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "距",
+          "wordFrame": 918,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_47_multinomial_as_exp_family",
+      "kind": "body",
+      "title": "l04 47 multinomial as exp family",
+      "apparatus": "lanes",
+      "frames": 2341,
+      "stableFrames": [
+        1096,
+        1990
+      ],
+      "cues": {
+        "focus": 1056,
+        "speechEnd": 2341
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "示",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_48_softmax_overparam_question",
+      "kind": "question",
+      "title": "l04 48 softmax overparam question",
+      "apparatus": "lanes",
+      "frames": 1500,
+      "stableFrames": [
+        712,
+        1275
+      ],
+      "cues": {
+        "focus": 672,
+        "speechEnd": 1500
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "把",
+          "wordFrame": 672,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l04_49_shift_invariance_and_theta_k_zero",
+      "kind": "body",
+      "title": "l04 49 shift invariance and theta k zero",
+      "apparatus": "lanes",
+      "frames": 1933,
+      "stableFrames": [
+        904,
+        1643
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1933
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "的",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_50_dual_views_converge",
+      "kind": "body",
+      "title": "l04 50 dual views converge",
+      "apparatus": "lanes",
+      "frames": 1508,
+      "stableFrames": [
+        718,
+        1282
+      ],
+      "cues": {
+        "focus": 678,
+        "speechEnd": 1508
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "出",
+          "wordFrame": 678,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_51_true_vs_predicted_distribution",
+      "kind": "body",
+      "title": "l04 51 true vs predicted distribution",
+      "apparatus": "lanes",
+      "frames": 1858,
+      "stableFrames": [
+        880,
+        1579
+      ],
+      "cues": {
+        "focus": 840,
+        "speechEnd": 1858
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "实",
+          "wordFrame": 840,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_52_cross_entropy_definition",
+      "kind": "body",
+      "title": "l04 52 cross entropy definition",
+      "apparatus": "lanes",
+      "frames": 1694,
+      "stableFrames": [
+        796,
+        1440
+      ],
+      "cues": {
+        "focus": 756,
+        "speechEnd": 1694
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "log",
+          "wordFrame": 756,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_53_one_hot_collapse_to_nll",
+      "kind": "body",
+      "title": "l04 53 one hot collapse to nll",
+      "apparatus": "lanes",
+      "frames": 1817,
+      "stableFrames": [
+        859,
+        1544
+      ],
+      "cues": {
+        "focus": 819,
+        "speechEnd": 1817
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 819,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_54_dataset_nll_objective",
+      "kind": "body",
+      "title": "l04 54 dataset nll objective",
+      "apparatus": "lanes",
+      "frames": 1706,
+      "stableFrames": [
+        802,
+        1450
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1706
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "JAX",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_55_clean_logit_gradient",
+      "kind": "body",
+      "title": "l04 55 clean logit gradient",
+      "apparatus": "lanes",
+      "frames": 2006,
+      "stableFrames": [
+        934,
+        1705
+      ],
+      "cues": {
+        "focus": 894,
+        "speechEnd": 2006
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "数",
+          "wordFrame": 894,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_56_chain_rule_theta_gradient",
+      "kind": "body",
+      "title": "l04 56 chain rule theta gradient",
+      "apparatus": "lanes",
+      "frames": 1821,
+      "stableFrames": [
+        886,
+        1548
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1821
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "项",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_57_softmax_gd_in_action",
+      "kind": "body",
+      "title": "l04 57 softmax gd in action",
+      "apparatus": "lanes",
+      "frames": 1909,
+      "stableFrames": [
+        904,
+        1623
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1909
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "的",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_58_universal_update_echo",
+      "kind": "body",
+      "title": "l04 58 universal update echo",
+      "apparatus": "lanes",
+      "frames": 1888,
+      "stableFrames": [
+        886,
+        1605
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1888
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "四",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_59_unified_glm_atlas",
+      "kind": "body",
+      "title": "l04 59 unified glm atlas",
+      "apparatus": "lanes",
+      "frames": 1880,
+      "stableFrames": [
+        886,
+        1598
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1880
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "松",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l04_60_discriminative_to_generative_bridge",
+      "kind": "body",
+      "title": "l04 60 discriminative to generative bridge",
+      "apparatus": "lanes",
+      "frames": 1849,
+      "stableFrames": [
+        868,
+        1572
+      ],
+      "cues": {
+        "focus": 828,
+        "speechEnd": 1849
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "到",
+          "wordFrame": 828,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}
