@@ -17,23 +17,30 @@
       "id": "s21",
       "kind": "body",
       "title": "s21",
-      "apparatus": "lanes",
+      "apparatus": "value_iteration_strip",
       "frames": 2636,
       "stableFrames": [
-        1234,
-        2241
+        1450,
+        2400
       ],
       "cues": {
+        "mdp": 372,
+        "vi": 570,
+        "zero": 1002,
         "focus": 1194,
+        "sync": 1866,
+        "async": 2196,
+        "converge": 2490,
         "speechEnd": 2636
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "replace",
-          "wordFrame": 1194,
-          "kind": "highlight"
-        }
+        { "cue": "mdp", "word": "finite", "wordFrame": 372, "kind": "enter" },
+        { "cue": "vi", "word": "value", "wordFrame": 570, "kind": "highlight" },
+        { "cue": "zero", "word": "zero", "wordFrame": 1002, "kind": "reset" },
+        { "cue": "focus", "word": "replace", "wordFrame": 1194, "kind": "highlight" },
+        { "cue": "sync", "word": "Synchronous", "wordFrame": 1866, "kind": "compare" },
+        { "cue": "async", "word": "asynchronous", "wordFrame": 2196, "kind": "compare" },
+        { "cue": "converge", "word": "converges", "wordFrame": 2490, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -41,23 +48,32 @@
       "id": "s22",
       "kind": "body",
       "title": "s22",
-      "apparatus": "lanes",
+      "apparatus": "cotton_paper_plate_2",
       "frames": 2720,
       "stableFrames": [
-        1252,
-        2312
+        1480,
+        2500
       ],
       "cues": {
+        "plate": 234,
+        "vi": 402,
+        "asymp": 780,
+        "pi": 1074,
         "focus": 1212,
+        "eval": 1632,
+        "greedy": 1884,
+        "finite": 2388,
         "speechEnd": 2720
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "initializes",
-          "wordFrame": 1212,
-          "kind": "highlight"
-        }
+        { "cue": "plate", "word": "derivation", "wordFrame": 234, "kind": "enter" },
+        { "cue": "vi", "word": "Value", "wordFrame": 402, "kind": "highlight" },
+        { "cue": "asymp", "word": "asymptotically", "wordFrame": 780, "kind": "curve" },
+        { "cue": "pi", "word": "Policy", "wordFrame": 1074, "kind": "enter" },
+        { "cue": "focus", "word": "initializes", "wordFrame": 1212, "kind": "highlight" },
+        { "cue": "eval", "word": "evaluate", "wordFrame": 1632, "kind": "formula" },
+        { "cue": "greedy", "word": "greedily", "wordFrame": 1884, "kind": "formula" },
+        { "cue": "finite", "word": "finitely", "wordFrame": 2388, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -65,23 +81,28 @@
       "id": "s23",
       "kind": "body",
       "title": "s23",
-      "apparatus": "lanes",
+      "apparatus": "k_step_tradeoff",
       "frames": 2872,
       "stableFrames": [
-        1318,
-        2441
+        1480,
+        2420
       ],
       "cues": {
+        "small": 168,
+        "huge": 624,
         "focus": 1278,
+        "k1": 1950,
+        "kinf": 2166,
+        "sweet": 2628,
         "speechEnd": 2872
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "unifies",
-          "wordFrame": 1278,
-          "kind": "highlight"
-        }
+        { "cue": "small", "word": "small", "wordFrame": 168, "kind": "highlight" },
+        { "cue": "huge", "word": "huge", "wordFrame": 624, "kind": "highlight" },
+        { "cue": "focus", "word": "unifies", "wordFrame": 1278, "kind": "highlight" },
+        { "cue": "k1", "word": "one", "wordFrame": 1950, "kind": "sweep" },
+        { "cue": "kinf", "word": "infinity", "wordFrame": 2166, "kind": "sweep" },
+        { "cue": "sweet", "word": "one", "wordFrame": 2628, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -89,23 +110,30 @@
       "id": "s24",
       "kind": "body",
       "title": "s24",
-      "apparatus": "lanes",
+      "apparatus": "model_learning_counts",
       "frames": 2547,
       "stableFrames": [
-        1186,
-        2165
+        1360,
+        2240
       ],
       "cues": {
+        "pendulum": 456,
+        "model": 720,
+        "rollout": 978,
         "focus": 1146,
+        "zeroVisit": 1746,
+        "reward": 2166,
+        "loop": 2286,
         "speechEnd": 2547
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "estimates",
-          "wordFrame": 1146,
-          "kind": "highlight"
-        }
+        { "cue": "pendulum", "word": "pendulum", "wordFrame": 456, "kind": "enter" },
+        { "cue": "model", "word": "model", "wordFrame": 720, "kind": "highlight" },
+        { "cue": "rollout", "word": "trajectories", "wordFrame": 978, "kind": "flow" },
+        { "cue": "focus", "word": "estimates", "wordFrame": 1146, "kind": "highlight" },
+        { "cue": "zeroVisit", "word": "zero", "wordFrame": 1746, "kind": "highlight" },
+        { "cue": "reward", "word": "reward", "wordFrame": 2166, "kind": "enter" },
+        { "cue": "loop", "word": "warm-started", "wordFrame": 2286, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -113,23 +141,28 @@
       "id": "s25",
       "kind": "body",
       "title": "s25",
-      "apparatus": "lanes",
+      "apparatus": "continuous_states_3d",
       "frames": 2672,
       "stableFrames": [
-        1228,
-        2271
+        1560,
+        2480
       ],
       "cues": {
+        "drone": 234,
+        "scalar": 1044,
         "focus": 1188,
+        "car": 1632,
+        "pendulum": 2106,
+        "heli": 2286,
         "speechEnd": 2672
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "motor",
-          "wordFrame": 1188,
-          "kind": "highlight"
-        }
+        { "cue": "drone", "word": "drones", "wordFrame": 234, "kind": "enter" },
+        { "cue": "scalar", "word": "scalar", "wordFrame": 1044, "kind": "highlight" },
+        { "cue": "focus", "word": "motor", "wordFrame": 1188, "kind": "highlight" },
+        { "cue": "car", "word": "car", "wordFrame": 1632, "kind": "highlight" },
+        { "cue": "pendulum", "word": "pendulum", "wordFrame": 2106, "kind": "highlight" },
+        { "cue": "heli", "word": "helicopter", "wordFrame": 2286, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -137,23 +170,30 @@
       "id": "s26",
       "kind": "question",
       "title": "s26",
-      "apparatus": "lanes",
+      "apparatus": "curse_of_dimensionality",
       "frames": 2634,
       "stableFrames": [
-        1228,
-        2239
+        1350,
+        2400
       ],
       "cues": {
+        "grid": 372,
+        "walls": 822,
+        "stair": 936,
         "focus": 1188,
+        "second": 1446,
+        "exp": 1890,
+        "ask": 2160,
         "speechEnd": 2634
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "approximating",
-          "wordFrame": 1188,
-          "kind": "highlight"
-        }
+        { "cue": "grid", "word": "grid", "wordFrame": 372, "kind": "enter" },
+        { "cue": "walls", "word": "two", "wordFrame": 822, "kind": "highlight" },
+        { "cue": "stair", "word": "piecewise-constant", "wordFrame": 936, "kind": "curve" },
+        { "cue": "focus", "word": "approximating", "wordFrame": 1188, "kind": "highlight" },
+        { "cue": "second", "word": "Second", "wordFrame": 1446, "kind": "enter" },
+        { "cue": "exp", "word": "ten-dimensional", "wordFrame": 1890, "kind": "formula" },
+        { "cue": "ask", "word": "How", "wordFrame": 2160, "kind": "question" }
       ],
       "captions": [],
       "holdFrames": 180
@@ -162,23 +202,28 @@
       "id": "s27",
       "kind": "body",
       "title": "s27",
-      "apparatus": "lanes",
+      "apparatus": "physics_simulator_dynamics",
       "frames": 2553,
       "stableFrames": [
-        1180,
-        2170
+        1440,
+        2320
       ],
       "cues": {
+        "replace": 474,
+        "newton": 882,
         "focus": 1140,
+        "linear": 1320,
+        "noise": 1872,
+        "nonlin": 2112,
         "speechEnd": 2553
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "n",
-          "wordFrame": 1140,
-          "kind": "highlight"
-        }
+        { "cue": "replace", "word": "replaces", "wordFrame": 474, "kind": "transition" },
+        { "cue": "newton", "word": "Newtonian", "wordFrame": 882, "kind": "enter" },
+        { "cue": "focus", "word": "n", "wordFrame": 1140, "kind": "highlight" },
+        { "cue": "linear", "word": "linear", "wordFrame": 1320, "kind": "formula" },
+        { "cue": "noise", "word": "Gaussian", "wordFrame": 1872, "kind": "highlight" },
+        { "cue": "nonlin", "word": "nonlinear", "wordFrame": 2112, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -186,23 +231,26 @@
       "id": "s28",
       "kind": "body",
       "title": "s28",
-      "apparatus": "lanes",
+      "apparatus": "fitted_value_iteration_3d",
       "frames": 2658,
       "stableFrames": [
-        1228,
-        2259
+        1480,
+        2480
       ],
       "cues": {
+        "fvi": 180,
+        "sample": 714,
         "focus": 1188,
+        "target": 1884,
+        "regress": 2262,
         "speechEnd": 2658
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "action",
-          "wordFrame": 1188,
-          "kind": "highlight"
-        }
+        { "cue": "fvi", "word": "fitted", "wordFrame": 180, "kind": "formula" },
+        { "cue": "sample", "word": "sample", "wordFrame": 714, "kind": "enter" },
+        { "cue": "focus", "word": "action", "wordFrame": 1188, "kind": "highlight" },
+        { "cue": "target", "word": "target", "wordFrame": 1884, "kind": "highlight" },
+        { "cue": "regress", "word": "least-squares", "wordFrame": 2262, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -210,23 +258,26 @@
       "id": "s29",
       "kind": "body",
       "title": "s29",
-      "apparatus": "lanes",
+      "apparatus": "action_extraction_bottleneck",
       "frames": 2656,
       "stableFrames": [
-        1234,
-        2258
+        1360,
+        2420
       ],
       "cues": {
+        "det": 648,
+        "deploy": 1032,
         "focus": 1194,
+        "approx": 1740,
+        "bottleneck": 2268,
         "speechEnd": 2656
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "maximizing",
-          "wordFrame": 1194,
-          "kind": "highlight"
-        }
+        { "cue": "det", "word": "deterministic", "wordFrame": 648, "kind": "collapse" },
+        { "cue": "deploy", "word": "deployment", "wordFrame": 1032, "kind": "enter" },
+        { "cue": "focus", "word": "maximizing", "wordFrame": 1194, "kind": "highlight" },
+        { "cue": "approx", "word": "approximate", "wordFrame": 1740, "kind": "formula" },
+        { "cue": "bottleneck", "word": "enormous", "wordFrame": 2268, "kind": "resolve" }
       ],
       "captions": []
     },
@@ -234,23 +285,28 @@
       "id": "s30",
       "kind": "body",
       "title": "s30",
-      "apparatus": "lanes",
+      "apparatus": "reinforce_model_free_pivot",
       "frames": 2474,
       "stableFrames": [
-        1156,
-        2103
+        1280,
+        2320
       ],
       "cues": {
+        "classical": 336,
+        "llm": 900,
         "focus": 1116,
+        "pivot": 1464,
+        "pg": 2190,
+        "reinforce": 2400,
         "speechEnd": 2474
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "environments",
-          "wordFrame": 1116,
-          "kind": "highlight"
-        }
+        { "cue": "classical", "word": "Classical", "wordFrame": 336, "kind": "enter" },
+        { "cue": "llm", "word": "large", "wordFrame": 900, "kind": "highlight" },
+        { "cue": "focus", "word": "environments", "wordFrame": 1116, "kind": "highlight" },
+        { "cue": "pivot", "word": "pivot", "wordFrame": 1464, "kind": "transition" },
+        { "cue": "pg", "word": "policy", "wordFrame": 2190, "kind": "formula" },
+        { "cue": "reinforce", "word": "REINFORCE", "wordFrame": 2400, "kind": "resolve" }
       ],
       "captions": []
     }
