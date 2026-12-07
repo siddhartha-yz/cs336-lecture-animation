@@ -17,7 +17,6 @@ import {
   hash,
   heroPulse,
   ink,
-  lin,
   mix,
   ramp,
   spotlight,
@@ -33,7 +32,6 @@ import {
 export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
   const f = b.frame;
   const a0 = ramp(f, 0, 22);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
   // Hero centered LaTeX equation floating cleanly in pure black (zero header bar)
   const eqLatex = `\\mathcal{S}_{\\text{phys}}(t) \\;\\xrightarrow{\\;${col(P.cyan, '\\text{Code}')}\\;}\\; ${col(P.gold, '\\text{Live State}')}`;
@@ -43,7 +41,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
   const codeHi = ramp(f, 1380, 34);
   if (codeHi > 0.005) {
     const ew = texW(eqLatex, 44);
-    surround(g, [960 - ew * 0.14, 58, ew * 0.25, 62], P.gold, a0 * codeHi * 0.85, 1.5);
+    surround(g, [960 - ew * 0.145, 58, ew * 0.255, 74], P.gold, a0 * codeHi * 0.85, 1.5);
   }
 
   // Narration phase gates (aligned to word-timings)
@@ -64,14 +62,9 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
   const rightSpot = spotlight(mix(0.28, 1, pChain), 0.28);
 
   // Subtle top zone labels directly on pure black
-  ink(g, 'Observable References', 340, 206, 22, a0 * mix(0.35, 1, pRef) * leftSpot, P.gloss, 'center', 'anchor', 700);
-  ink(g, '真实物理参考', 340, 234, 20, a0 * mix(0.28, 0.8, pRef) * leftSpot, P.axis);
-
-  ink(g, 'Shared Simulation State', 960, 206, 22, a0 * midSpot, P.gold, 'center', 'anchor', 700);
-  ink(g, '共享物理仿真状态', 960, 234, 20, a0 * 0.85 * midSpot, P.gloss);
-
-  ink(g, 'Multi-Tool Chains', 1580, 206, 22, a0 * rightSpot, P.gloss, 'center', 'anchor', 700);
-  ink(g, '复合多工具链', 1580, 234, 20, a0 * 0.8 * rightSpot, P.axis);
+  ink(g, 'Observable References', 340, 216, 22, a0 * mix(0.35, 1, pRef) * leftSpot, P.gloss, 'center', 'anchor', 700);
+  ink(g, 'Shared Simulation State', 960, 216, 22, a0 * midSpot, P.gold, 'center', 'anchor', 700);
+  ink(g, 'Multi-Tool Chains', 1580, 216, 22, a0 * rightSpot, P.gloss, 'center', 'anchor', 700);
 
   // ── Left Floating Physical Geometry Sketches (x=210..470, NO boxes) ──
   const refYs = [342, 522, 702];
@@ -342,7 +335,6 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
 export function groundedArtifactsFig2931(g: Stage, b: Clock) {
   const f = b.frame;
   const a0 = ramp(f, 0, 22);
-  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
   // Quiet empirical citation only (no slide title, no pill!)
   cite(g, 'Fig 29–31, pp. 58–60', a0);
@@ -431,7 +423,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     g.line([cx - rOut, cy + 9, cx - rOut, cy + 23], P.white, 1.4, a * 0.85);
     g.line([cx + rOut, cy + 9, cx + rOut, cy + 23], P.white, 1.4, a * 0.85);
     ink(g, '5 m span, 0.38 m keystone', cx, cy + 52, 21, a, P.gold, 'center', 'number', 700);
-    ink(g, '自稳石拱桥', cx, cy + 84, 20, a * 0.85, P.gloss);
+    ink(g, 'Self-Supporting Arch', cx, cy + 84, 20, a * 0.85, P.gloss);
   }
 
   // ── 2) Jacquard Punched-Card Loom (cx=960, cy=255) ──
@@ -475,7 +467,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     const barX = mix(x0, x0 + cols * cw - 24, scroll);
     g.line([barX, y0 + rows * ch + 10, barX + 24, y0 + rows * ch + 10], P.gold, 2.4, a * 0.85);
     ink(g, '200 hooks, 80 cards', cx, cy + 108, 21, a, P.cyan, 'center', 'number', 700);
-    ink(g, '提花机纹板', cx, cy + 140, 20, a * 0.85, P.gloss);
+    ink(g, 'Jacquard Loom', cx, cy + 140, 20, a * 0.85, P.gloss);
   }
 
   // ── 3) Grey Tide ISO Containers (cx=1540, cy=255) ──
@@ -548,7 +540,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     drawBox(-1.45, -0.35, -0.35, 0.25, -0.25, 0.35, P.lightCyan, P.blue, P.purple);
     drawBox(-0.15, 1.65, -0.35, 0.25, -0.25, 0.35, P.gold, P.orange, P.coral);
     ink(g, '6.058 m & 12.192 m ISO', cx, cy + 103, 21, a, P.orange, 'center', 'number', 700);
-    ink(g, 'Grey Tide 标准集装箱', cx, cy + 135, 20, a * 0.85, P.gloss);
+    ink(g, 'Grey Tide ISO Containers', cx, cy + 135, 20, a * 0.85, P.gloss);
   }
 
   // ── 4) Mont Blanc 3D LiDAR Terrain (cx=380, cy=640) ──
@@ -601,7 +593,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
       if (pr.visible) g.dot(pr.x, pr.y, 2.6, P.gold, a * 0.92);
     }
     ink(g, '0.30 m median (2,002 pts)', cx, cy + 128, 21, a, P.cyan, 'center', 'number', 700);
-    ink(g, '勃朗峰 LiDAR (max 14.1 m)', cx, cy + 160, 20, a * 0.85, P.gloss);
+    ink(g, 'Mont Blanc LiDAR (14.1 m max)', cx, cy + 160, 20, a * 0.85, P.gloss);
   }
 
   // ── 5) Marina Bay 75 s 7-Style Wipe (cx=960, cy=640) ──
@@ -680,7 +672,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     // Subtle connector line from spring to curve origin
     g.line([bx + 48, cy - 36 + springY, tip[0], tip[1]], P.gold, 1.2, a * 0.55, false, false, true);
     ink(g, '1/8× Blender + Sim Overlay', cx, cy + 128, 21, a, P.green, 'center', 'number', 700);
-    ink(g, '铁路转向架同步仿真', cx, cy + 160, 20, a * 0.85, P.gloss);
+    ink(g, 'Railway Bogie Sim', cx, cy + 160, 20, a * 0.85, P.gloss);
     // Keep unused import check clean (arrowHead & trace used in other scenes or here)
     const dirVec = trace(curvePts, 0.99);
     if (dirVec.length >= 2) {

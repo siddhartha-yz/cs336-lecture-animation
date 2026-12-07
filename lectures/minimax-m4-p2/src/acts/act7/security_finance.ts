@@ -17,7 +17,6 @@ import {
   hash,
   heroPulse,
   ink,
-  lin,
   mix,
   packet,
   pieGauge,
@@ -34,10 +33,9 @@ import {
 export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
   const f = b.frame;
   const a0 = ramp(f, 0, 22);
-  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
   // Quiet thin centered footnote line at top (NOT a neon banner!)
-  footnote(g, 'Footnote 3: Internal Cybersecurity Checkpoint — Responsible Disclosure (No Production Crypto Affected)', a0, 42);
+  footnote(g, 'Footnote 3: Internal Security Checkpoint', a0, 42);
   hairline(g, 280, 62, 1640, 62, a0 * 0.22);
 
   // Word-timed beats
@@ -87,7 +85,7 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       barW: 145,
       texLabel: '\\mathrm{COLM}_0',
       metric: '2 queries',
-      sub: 'Forgery (2 次查询伪造)',
+      sub: '2-query forgery',
     },
     {
       y: 276,
@@ -135,7 +133,7 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       barW: 395,
       label: 'TII McEliece',
       metric: '94 Track-2 (6,180×–43,400×)',
-      sub: '55 first solves (首破 55 题)',
+      sub: '55 first solves',
     },
     {
       y: 732,
@@ -246,11 +244,10 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
       }
     }
     const tx = 1315;
-    check(g, tx + 16, gy + 24, 24, P.green, a);
-    ink(g, 'Lean 4 Formalized', tx + 48, gy + 24, 24, a, P.green, 'left', 'anchor', 700);
-    g.tex('f : \\mathbb{F}_2^n \\to \\mathbb{F}_2', tx + 8, gy + 74, 26, 'formula', {a, color: P.white, align: 'left'});
-    ink(g, '2 Tokareva Conjectures Disproved', tx + 8, gy + 118, 20, a * 0.92, P.white, 'left');
-    ink(g, '推翻 2 条猜想，形式化证明', tx + 8, gy + 148, 20, a * 0.78, P.gloss, 'left');
+    check(g, tx + 16, gy + 28, 24, P.green, a);
+    ink(g, 'Lean 4 Formalized', tx + 48, gy + 28, 24, a, P.green, 'left', 'anchor', 700);
+    g.tex('f : \\mathbb{F}_2^n \\to \\mathbb{F}_2', tx + 8, gy + 82, 26, 'formula', {a, color: P.white, align: 'left'});
+    ink(g, '2 Tokareva Conjectures Disproved', tx + 8, gy + 128, 20, a * 0.92, P.white, 'left');
   }
 }
 
@@ -258,10 +255,9 @@ export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
 export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
   const f = b.frame;
   const a0 = ramp(f, 0, 22);
-  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
   // Quiet footnote line
-  footnote(g, 'Footnote 3: Internal Cybersecurity Checkpoint — 10 Open-Source Repositories, 6 Ecosystems', a0, 42);
+  footnote(g, 'Footnote 3: 10 Open-Source Repos, 6 Ecosystems', a0, 42);
   hairline(g, 340, 62, 1580, 62, a0 * 0.22);
 
   // Word-timed beats
@@ -317,8 +313,7 @@ export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
     ],
     {fill: P.cyan, fill2: P.blue, line: P.lightCyan, st: 1.4, a: funnelA, fillAlpha: 0.28, main: true},
   );
-  ink(g, '24-Pass Sweep', fx, 468, 21, funnelA, P.white, 'center', 'anchor', 700);
-  ink(g, '24 轮深度扫描', fx, 498, 20, funnelA * 0.84, P.gloss);
+  ink(g, '24-Pass Sweep', fx, 482, 21, funnelA, P.white, 'center', 'anchor', 700);
 
   // Verified output luminous gradient stacked bars directly beneath funnel (198 + 358 = 556)
   const barX = 190;
@@ -353,7 +348,7 @@ export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
   // Fixed full-segment centers keep >=170px separation at every frame (zero early-frame overlap)
   ink(g, '198 Historical CVEs', barX + w198Full * 0.5, barY + barH + 34, 20, a0 * mix(0.35, 1, tHist) * leftSpot, P.blue, 'center', 'number', 700);
   ink(g, '358 Newly Confirmed', barX + w198Full + w358Full * 0.5, barY + barH + 34, 20, a0 * mix(0.35, 1, tNew) * leftSpot, P.cyan, 'center', 'number', 700);
-  ink(g, '556 实证漏洞收敛', fx, barY + barH + 74, 21, a0 * mix(0.3, 1, tSum) * leftSpot, P.gold);
+  ink(g, '556 Verified Flaws', fx, barY + barH + 74, 21, a0 * mix(0.3, 1, tSum) * leftSpot, P.gold);
 
   // Quiet vertical divider
   hairline(g, 1020, 195, 1020, 815, a0 * 0.22);
@@ -397,15 +392,13 @@ export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
   ink(g, 'Pass@3', g2x, gy - gr - 34, 24, aG2, P.white, 'center', 'anchor', 700);
   ink(g, '>70.9%', g2x, gy + gr + 42, 34, aG2, P.green, 'center', 'number', 700);
 
-  ink(g, 'Unguided Claude Code', (g1x + g2x) / 2, 756, 21, a0 * rightSpot, P.white, 'center', 'anchor', 700);
-  ink(g, '自主审计补丁', (g1x + g2x) / 2, 786, 20, a0 * rightSpot * 0.82, P.gloss);
+  ink(g, 'Unguided Claude Code', (g1x + g2x) / 2, 768, 21, a0 * rightSpot, P.white, 'center', 'anchor', 700);
 }
 
 // ── Scene 5: finance_last_exam_lbo_and_dd (frames=2626, stable=[1223, 2232]) ──
 export function financeLastExamLboAndDd(g: Stage, b: Clock) {
   const f = b.frame;
   const a0 = ramp(f, 0, 22);
-  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
   // Clean centered equation floating on pure black (finishes at 186 << 1223)
   tex(
@@ -456,7 +449,7 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
       grad2: P.blue,
       sp: spLbo,
       grow: tLbo,
-      title: 'LBO 杠杆交易',
+      title: 'LBO Transaction',
       time: '<2 hrs',
       line1: '3,846 live formulas, 0 errors',
       line2: '1,078 rows, 957 links (10/10 checks)',
@@ -471,7 +464,7 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
       grad2: P.orange,
       sp: spIpo,
       grow: tIpo,
-      title: 'IPO 尽调',
+      title: 'IPO Due Diligence',
       time: '<1 hr',
       line1: '45-page, 12-section report',
       line2: '51 verified tables, 0 errors',
@@ -486,7 +479,7 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
       grad2: P.blue,
       sp: spTp,
       grow: tTp,
-      title: 'Take-Private 私有化',
+      title: 'Take-Private Deal',
       time: '<30 min',
       line1: '587 raw data-room files',
       line2: 'End-to-end transaction pack',
@@ -550,7 +543,6 @@ export function financeLastExamLboAndDd(g: Stage, b: Clock) {
 export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
   const f = b.frame;
   const a0 = ramp(f, 0, 22);
-  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
   // Word-timed beats
   const tRaw = ramp(f, 180, 32);
@@ -574,7 +566,7 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
   const inA = a0 * mix(0.4, 1, tRaw) * leftSpot;
   gradBar(g, [sx - 245, 118, 490, 56], P.blue, P.lightCyan, inA * 0.9, {dir: 'x', line: P.white, st: 1.35, main: true});
   ink(g, '621,255 rows, CAD 485.5M (~3 hrs)', sx, 146, 22, inA, P.white, 'center', 'number', 700);
-  ink(g, '加拿大商用车险精算原始包', sx, 94, 20, inA * 0.82, P.gloss);
+  ink(g, 'Commercial Auto Actuarial Pack', sx, 94, 20, inA * 0.82, P.gloss);
 
   // Continuous falling data particles pouring through the two sieve planes
   const particleCount = 18;
@@ -587,13 +579,13 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     let colDot: string = P.cyan;
     if (lane === 0 && u > 0.32) {
       const d = (u - 0.32) / 0.68;
-      px = mix(px0, 210, d);
-      py = mix(326, 380, d);
+      px = mix(px0, 295, d);
+      py = mix(326, 368, d);
       colDot = P.coral;
     } else if (lane === 1 && u > 0.58) {
       const d = (u - 0.58) / 0.42;
-      px = mix(px0, 210, d);
-      py = mix(466, 520, d);
+      px = mix(px0, 295, d);
+      py = mix(466, 508, d);
       colDot = P.orange;
     } else if (lane === 2) {
       px = mix(px0, sx + (px0 - sx) * 0.55, u);
@@ -612,26 +604,26 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
   // Sieve Plane 1: Strips 244,805 decoy rows
   const s1A = a0 * leftSpot * spotlight(tDecoy * (1 - 0.4 * tDedup) + tMatch * 0.4, 0.35);
   g.line([sx - 230, 326, sx + 215, 304], P.coral, 2.6, s1A, false, true, true);
-  g.bezier([sx - 185, 326], [sx - 265, 336], [sx - 295, 355], [sx - 340, 376], P.coral, {
+  g.bezier([sx - 185, 326], [sx - 220, 336], [sx - 238, 350], [sx - 245, 366], P.coral, {
     st: 1.8,
     a: s1A * tDecoy,
     t: tDecoy,
     arrow: true,
   });
-  ink(g, '−244,805 decoys', 150, 366, 21, s1A * mix(0.3, 1, tDecoy), P.coral, 'left', 'number', 700);
-  ink(g, '剔除干扰项', 150, 396, 20, s1A * mix(0.25, 0.82, tDecoy), P.gloss, 'left');
+  ink(g, '−244,805 decoys', 274, 366, 21, s1A * mix(0.3, 1, tDecoy), P.coral, 'right', 'number', 700);
+  ink(g, 'Decoy rows stripped', 274, 396, 20, s1A * mix(0.25, 0.82, tDecoy), P.gloss, 'right');
 
   // Sieve Plane 2: Deduplicates 49,559 rows (avoid 3.9x inflation)
   const s2A = a0 * leftSpot * spotlight(tDedup * (1 - 0.35 * tComm) + tMatch * 0.4, 0.35);
   g.line([sx - 210, 466, sx + 195, 444], P.orange, 2.6, s2A, false, true, true);
-  g.bezier([sx - 165, 466], [sx - 255, 478], [sx - 285, 496], [sx - 340, 516], P.orange, {
+  g.bezier([sx - 165, 466], [sx - 210, 476], [sx - 235, 490], [sx - 245, 504], P.orange, {
     st: 1.8,
     a: s2A * tDedup,
     t: tDedup,
     arrow: true,
   });
-  ink(g, '−49,559 dupes', 150, 504, 21, s2A * mix(0.3, 1, tDedup), P.orange, 'left', 'number', 700);
-  ink(g, '避开 3.9× 虚增陷阱', 150, 534, 20, s2A * mix(0.25, 0.85, tDedup), P.gloss, 'left');
+  ink(g, '−49,559 dupes', 274, 504, 21, s2A * mix(0.3, 1, tDedup), P.orange, 'right', 'number', 700);
+  ink(g, 'Avoids 3.9× inflation', 274, 534, 20, s2A * mix(0.25, 0.85, tDedup), P.gloss, 'right');
 
   // Verified Output Basin: CAD 430.7M (Delta <= 0.05%) + 25 sheets, 557,450 rows, 20,815 formulas, 0 errors
   const outA = a0 * leftSpot * mix(0.35, 1, clamp(tOut * 0.6 + tMatch * 0.4));
@@ -643,7 +635,7 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
   });
   ink(g, 'CAD 430.7M Verified (0 Errors)', sx, 675, 23, outA, P.bg, 'center', 'number', 700);
   tex(g, `\\Delta \\le ${col(P.gold, '0.05\\%')}`, sx, 738, 28, {a: a0 * leftSpot * mix(0.25, 1, tMatch)});
-  ink(g, '25 sheets, 557,450 rows, 20,815 formulas, 10,300 links', sx, 784, 20, outA * 0.86, P.gloss);
+  ink(g, '25 sheets · 557,450 rows · 20,815 formulas', sx, 784, 20, outA * 0.86, P.gloss);
 
   // Commission Reveal Bars floating cleanly right of sieve (x=920..1210, y=280..540)
   {
@@ -672,7 +664,7 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     });
     surround(g, [1062, cBase - hTrue - 6, bw + 12, hTrue + 12], P.gold, ca * tComm * 0.85, 1.5);
     ink(g, '10.47%', 1068 + bw / 2, cBase - hTrue - 22, 23, ca, P.gold, 'center', 'number', 700);
-    ink(g, 'True 真实佣金', 1068 + bw / 2, cBase + 26, 20, ca, P.white);
+    ink(g, 'True Rate', 1068 + bw / 2, cBase + 26, 20, ca, P.white);
   }
 
   // Quiet vertical separator before Mutual Fund constraints
@@ -682,7 +674,7 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
   {
     const ra = a0 * rightSpot;
     const rx = 1540;
-    ink(g, 'Mutual Fund 共同基金', rx, 148, 24, ra, P.white, 'center', 'anchor', 700);
+    ink(g, 'Mutual Fund', rx, 148, 24, ra, P.white, 'center', 'anchor', 700);
     ink(g, '118 sheets, 18,100 rows, 0 errors', rx, 184, 20, ra * 0.88, P.cyan, 'center', 'number');
     ink(g, '13-page deleveraging plan', rx, 216, 20, ra * 0.78, P.gloss);
 
@@ -704,7 +696,7 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     // Crisp 65% floor threshold line
     g.line([eqX - 28, floorY, eqX + eqW + 28, floorY], P.gold, 2.4, ra * mix(0.45, 1, tFloor), false, false, true);
     ink(g, '65% Floor', eqX + eqW / 2, floorY - 22, 21, ra * mix(0.45, 1, tFloor), P.gold, 'center', 'number', 700);
-    ink(g, '权益底线', eqX + eqW / 2, eqBase + 34, 20, ra * 0.85, P.gloss);
+    ink(g, 'Equity Floor', eqX + eqW / 2, eqBase + 34, 20, ra * 0.85, P.gloss);
 
     // 2) ADV Liquidity Cap Gauge (sharp <= 10% ADV ceiling)
     const advX = 1605;
@@ -720,7 +712,7 @@ export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
     });
     g.line([advX - 28, capY, advX + eqW + 28, capY], P.cyan, 2.4, ra * mix(0.45, 1, tAdv), false, false, true);
     tex(g, `\\le ${col(P.cyan, '10\\%\\;\\text{ADV}')}`, advX + eqW / 2, capY - 28, 22, {a: ra * mix(0.45, 1, tAdv)});
-    ink(g, '流动性上限', advX + eqW / 2, eqBase + 34, 20, ra * 0.85, P.gloss);
+    ink(g, 'Liquidity Cap', advX + eqW / 2, eqBase + 34, 20, ra * 0.85, P.gloss);
 
     // Quiet brace unifying both regulatory constraints
     vBrace(g, 1742, capY, eqBase, 'right', P.gloss, ra * 0.55, 12);
