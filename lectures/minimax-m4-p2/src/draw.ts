@@ -4,8 +4,18 @@ import {plates} from './plates';
 import {H,W,type Shot} from './timeline';
 import {fontFaces} from './fonts.mjs';
 import {subtitleAt} from './captions';
-import {clamp, mix, type Point, type Pose, type Text} from './stage';
+import {clamp, mix, type Bounds, type Point, type Pose, type Text} from './stage';
 import {paintTex} from './tex';
+import {
+  createOffscreenCanvas,
+  paintBooktabsRule,
+  paintInkBezier,
+  paintInkLine,
+  paintPaperSheet,
+  paintPaperToothOverlay,
+  paintWatercolor,
+  resolvePaperInkColor,
+} from './paper-texture';
 
 const fonts={
   symbol:'"Film Symbol", "Film Globe", "Film Mono", sans-serif',
@@ -17,6 +27,77 @@ const images=new Map<string,CanvasImageSource>();
 export function setPlateImage(id:string,image:CanvasImageSource){images.set(id,image);}
 export function clearPlateImages(){images.clear();}
 const metricsCache=new Map<string,{width:number;y0:number;offsets?:number[]}>();
+const TEXT_BAKE_SIZE=128;
+const TEXT_SPRITE_CACHE_LIMIT=1024;
+type TextSprite={canvas:CanvasImageSource;w:number;h:number;originX:number;originY:number};
+const textSpriteCache=new Map<string,TextSprite>();
+export function clearTextSpriteCache(){textSpriteCache.clear();}
+
+function getCachedTextSprite(key:string):TextSprite|undefined{
+  const hit=textSpriteCache.get(key);
+  if(hit){
+    textSpriteCache.delete(key);
+    textSpriteCache.set(key,hit);
+  }
+  return hit;
+}
+
+function bakeTextSprite(
+  g:CanvasRenderingContext2D,
+  fontSpec:string,
+  resolvedColor:string,
+  str:string,
+):TextSprite|null{
+  if(!str.trim())return null;
+  const key=`${fontSpec}\0${resolvedColor}\0${str}`;
+  const hit=getCachedTextSprite(key);
+  if(hit)return hit;
+
+  g.font=fontSpec;
+  g.textAlign='left';
+  g.textBaseline='alphabetic';
+  const tm=g.measureText(str);
+  const rawLeft=Math.max(0,Number.isFinite(tm.actualBoundingBoxLeft)?tm.actualBoundingBoxLeft:0);
+  const rawRight=Math.max(tm.width,Number.isFinite(tm.actualBoundingBoxRight)?tm.actualBoundingBoxRight:tm.width);
+  const rawAscent=Math.max(
+    TEXT_BAKE_SIZE*.85,
+    Number.isFinite(tm.actualBoundingBoxAscent)?tm.actualBoundingBoxAscent:TEXT_BAKE_SIZE*.9,
+  );
+  const rawDescent=Math.max(
+    TEXT_BAKE_SIZE*.25,
+    Number.isFinite(tm.actualBoundingBoxDescent)?tm.actualBoundingBoxDescent:TEXT_BAKE_SIZE*.3,
+  );
+  // Generous padding in 128px bake space so italic/CJK/serif overhangs never clip and bilinear sampling has clean alpha edges.
+  const padX=Math.ceil(TEXT_BAKE_SIZE*.22);
+  const padY=Math.ceil(TEXT_BAKE_SIZE*.20);
+  const originX=Math.ceil(rawLeft)+padX;
+  const originY=Math.ceil(rawAscent)+padY;
+  const cw=Math.max(2,Math.ceil(rawLeft+rawRight)+padX*2);
+  const ch=Math.max(2,Math.ceil(rawAscent+rawDescent)+padY*2);
+
+  const oc=createOffscreenCanvas(cw,ch);
+  if(!oc)return null;
+  const octx=oc.getContext('2d');
+  octx.font=fontSpec;
+  octx.textAlign='left';
+  octx.textBaseline='alphabetic';
+  octx.fillStyle=resolvedColor;
+  octx.fillText(str,originX,originY);
+
+  const sprite:TextSprite={
+    canvas:oc as unknown as CanvasImageSource,
+    w:cw,
+    h:ch,
+    originX,
+    originY,
+  };
+  if(textSpriteCache.size>=TEXT_SPRITE_CACHE_LIMIT){
+    const oldest=textSpriteCache.keys().next().value;
+    if(oldest!==undefined)textSpriteCache.delete(oldest);
+  }
+  textSpriteCache.set(key,sprite);
+  return sprite;
+}
 let ready:Promise<unknown>|undefined;
 export function loadAssets(){
   return ready??=Promise.all([
@@ -35,15 +116,19 @@ export function loadAssets(){
   ]);
 }
 
-function text(g:CanvasRenderingContext2D,m:Text){
+function text(g:CanvasRenderingContext2D,m:Text,onPaper=false){
   const {value,x,y,size,align,font,a,rise,color}=m;
-  g.save();g.translate(x,y);g.scale(size/128,size/128);
-  const fontSpec=`${m.weight} 128px ${fonts[font]}`;
-  g.font=fontSpec;
-  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=color;
+  const alpha=g.globalAlpha*clamp(a);
+  if(alpha<=0||!value)return;
+  g.save();
+  if(onPaper)g.globalCompositeOperation='multiply';
+  const fontSpec=`${m.weight} ${TEXT_BAKE_SIZE}px ${fonts[font]}`;
+  const resolvedColor=resolvePaperInkColor(color,onPaper);
   const cacheKey=`${fontSpec}\0${value}`;
   let cached=metricsCache.get(cacheKey);
   if(!cached){
+    g.font=fontSpec;
+    g.textAlign='left';g.textBaseline='alphabetic';
     const line=g.measureText(value);
     cached={
       width:line.width,
@@ -54,13 +139,42 @@ function text(g:CanvasRenderingContext2D,m:Text){
   }
   const l=-cached.width*({left:0,center:.5,right:1}[align]);
   const y0=cached.y0;
-  const alpha=g.globalAlpha*clamp(a);
+  const sc=size/TEXT_BAKE_SIZE;
+
+  const paintPiece=(str:string,drawX:number,drawY:number,effAlpha:number)=>{
+    if(effAlpha<=0||!str.trim())return;
+    const sprite=bakeTextSprite(g,fontSpec,resolvedColor,str);
+    if(sprite){
+      g.globalAlpha=effAlpha;
+      g.imageSmoothingEnabled=true;
+      g.imageSmoothingQuality='high';
+      g.drawImage(
+        sprite.canvas,
+        x+(drawX-sprite.originX)*sc,
+        y+(drawY-sprite.originY)*sc,
+        sprite.w*sc,
+        sprite.h*sc,
+      );
+      return;
+    }
+    // Safe fallback when offscreen canvas factory is unavailable
+    g.save();
+    g.translate(x,y);g.scale(sc,sc);
+    g.font=fontSpec;
+    g.textAlign='left';g.textBaseline='alphabetic';
+    g.fillStyle=resolvedColor;
+    g.globalAlpha=effAlpha;
+    g.fillText(str,drawX,drawY);
+    g.restore();
+  };
+
   if(rise>=1){
-    g.globalAlpha=alpha;
-    g.fillText(value,l,y0);
+    paintPiece(value,l,y0,alpha);
   }else{
     const glyphs=Array.from(value),delay=Math.min(.47,.04*(glyphs.length-1));
     if(!cached.offsets){
+      g.font=fontSpec;
+      g.textAlign='left';g.textBaseline='alphabetic';
       const offs:number[]=new Array(glyphs.length);
       let prefix='';
       for(let i=0;i<glyphs.length;i++){
@@ -72,8 +186,7 @@ function text(g:CanvasRenderingContext2D,m:Text){
     const offs=cached.offsets;
     for(let i=0;i<glyphs.length;i++){
       const on=1-(1-clamp((rise-delay*i/Math.max(1,glyphs.length-1))/(1-delay)))**3;
-      g.globalAlpha=alpha*on;
-      if(on)g.fillText(glyphs[i],l+offs[i],y0+128*.15*(1-on));
+      if(on>0)paintPiece(glyphs[i],l+offs[i],y0+TEXT_BAKE_SIZE*.15*(1-on),alpha*on);
     }
   }
   g.restore();
@@ -109,9 +222,31 @@ export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,heigh
       const {scale,dx,dy,pivot:[x,y]}=p.camera;
       g.translate(x+dx,y+dy);g.scale(scale,scale);g.translate(-x,-y);
     }
+    let activePaper:{box:Bounds;cached:ReturnType<typeof paintPaperSheet>;a:number}|null=null;
     for(const m of p.marks){
-      if(m.kind==='text'){g.globalAlpha=1;text(g,m);continue;}
-      if(m.kind==='tex'){g.globalAlpha=1;paintTex(g,m);continue;}
+      const onPaper=Boolean(activePaper);
+      if(m.kind==='text'){g.globalAlpha=1;text(g,m,onPaper);continue;}
+      if(m.kind==='tex'){g.globalAlpha=1;paintTex(g,m,onPaper);continue;}
+      if(m.kind==='watercolor'){
+        g.globalAlpha=1;
+        paintWatercolor(g,{box:m.box,color:m.color,a:m.a,t:m.t,style:m.style,seed:m.seed,pooling:m.pooling});
+        continue;
+      }
+      if(m.kind==='inkLine'){
+        g.globalAlpha=1;
+        paintInkLine(g,{dots:m.dots,color:m.color,st:m.st,a:m.a,t:m.t,arrow:m.arrow,dashed:m.dashed,seed:m.seed,wobble:m.wobble,wetTip:m.wetTip});
+        continue;
+      }
+      if(m.kind==='inkBezier'){
+        g.globalAlpha=1;
+        paintInkBezier(g,{p0:m.p0,c1:m.c1,c2:m.c2,p1:m.p1,color:m.color,st:m.st,a:m.a,t:m.t,arrow:m.arrow,dashed:m.dashed,seed:m.seed,wobble:m.wobble,wetTip:m.wetTip});
+        continue;
+      }
+      if(m.kind==='booktabsRule'){
+        g.globalAlpha=1;
+        paintBooktabsRule(g,m.x0,m.x1,m.y,m.color,m.a,m.t,m.double!==false,m.seed??101);
+        continue;
+      }
       if(m.kind==='plate'){
         const image=images.get(m.id);
         if(!image)throw Error('Undeclared artwork: '+m.id);
@@ -132,6 +267,11 @@ export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,heigh
       }
       g.lineWidth=m.st;
       if(m.kind==='rect'){
+        if(m.material==='paper'){
+          const cached=paintPaperSheet(g,m.box,m.a,m.seed);
+          activePaper={box:m.box,cached,a:m.a};
+          continue;
+        }
         if(m.fill){
           if(m.fill2){
             const [rx,ry,rw,rh]=m.box;
@@ -238,6 +378,9 @@ export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,heigh
         g.stroke();
         resetGlow(g,m.glow);
       }
+    }
+    if(activePaper){
+      paintPaperToothOverlay(g,activePaper.box,activePaper.cached,activePaper.a);
     }
     g.restore();
   }
