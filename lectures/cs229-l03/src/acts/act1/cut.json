@@ -1,0 +1,257 @@
+{
+  "title": "局部加权回归、最小二乘的概率解释、逻辑回归与牛顿法",
+  "lecture": 3,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l03-40m-act1",
+  "scenes": [
+    {
+      "id": "l03_01_lecture_roadmap",
+      "kind": "body",
+      "title": "l03 01 lecture roadmap",
+      "apparatus": "lanes",
+      "frames": 1797,
+      "stableFrames": [
+        850,
+        1527
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1797
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "核",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_02_nonlinear_feature_dilemma",
+      "kind": "body",
+      "title": "l03 02 nonlinear feature dilemma",
+      "apparatus": "lanes",
+      "frames": 2486,
+      "stableFrames": [
+        1144,
+        2113
+      ],
+      "cues": {
+        "focus": 1104,
+        "speechEnd": 2486
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "积",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_03_underfit_overfit_polynomials",
+      "kind": "body",
+      "title": "l03 03 underfit overfit polynomials",
+      "apparatus": "lanes",
+      "frames": 2493,
+      "stableFrames": [
+        1150,
+        2119
+      ],
+      "cues": {
+        "focus": 1110,
+        "speechEnd": 2493
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "可",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_04_parametric_vs_nonparametric",
+      "kind": "body",
+      "title": "l03 04 parametric vs nonparametric",
+      "apparatus": "lanes",
+      "frames": 1940,
+      "stableFrames": [
+        910,
+        1649
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1940
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "算",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_05_local_neighborhood_intuition",
+      "kind": "body",
+      "title": "l03 05 local neighborhood intuition",
+      "apparatus": "lanes",
+      "frames": 1931,
+      "stableFrames": [
+        910,
+        1641
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1931
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "询",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_06_weighted_cost_and_kernel",
+      "kind": "body",
+      "title": "l03 06 weighted cost and kernel",
+      "apparatus": "lanes",
+      "frames": 1879,
+      "stableFrames": [
+        886,
+        1597
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1879
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "标",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_07_weight_decay_mechanics",
+      "kind": "body",
+      "title": "l03 07 weight decay mechanics",
+      "apparatus": "lanes",
+      "frames": 2124,
+      "stableFrames": [
+        988,
+        1805
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2124
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "反",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_08_bell_not_gaussian_pdf",
+      "kind": "body",
+      "title": "l03 08 bell not gaussian pdf",
+      "apparatus": "lanes",
+      "frames": 1801,
+      "stableFrames": [
+        844,
+        1531
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1801
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "概",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_09_bandwidth_tau_tradeoff",
+      "kind": "body",
+      "title": "l03 09 bandwidth tau tradeoff",
+      "apparatus": "lanes",
+      "frames": 1951,
+      "stableFrames": [
+        919,
+        1658
+      ],
+      "cues": {
+        "focus": 879,
+        "speechEnd": 1951
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "得",
+          "wordFrame": 879,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_10_lwr_scope_and_limits",
+      "kind": "body",
+      "title": "l03 10 lwr scope and limits",
+      "apparatus": "lanes",
+      "frames": 2224,
+      "stableFrames": [
+        1054,
+        1890
+      ],
+      "cues": {
+        "focus": 1014,
+        "speechEnd": 2224
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "换",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

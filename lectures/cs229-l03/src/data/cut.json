@@ -1,0 +1,1459 @@
+{
+  "title": "局部加权回归、最小二乘的概率解释、逻辑回归与牛顿法",
+  "lecture": 3,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "l03_01_lecture_roadmap",
+      "kind": "body",
+      "title": "l03 01 lecture roadmap",
+      "apparatus": "lanes",
+      "frames": 1797,
+      "stableFrames": [
+        850,
+        1527
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1797
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "核",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_02_nonlinear_feature_dilemma",
+      "kind": "body",
+      "title": "l03 02 nonlinear feature dilemma",
+      "apparatus": "lanes",
+      "frames": 2486,
+      "stableFrames": [
+        1144,
+        2113
+      ],
+      "cues": {
+        "focus": 1104,
+        "speechEnd": 2486
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "积",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_03_underfit_overfit_polynomials",
+      "kind": "body",
+      "title": "l03 03 underfit overfit polynomials",
+      "apparatus": "lanes",
+      "frames": 2493,
+      "stableFrames": [
+        1150,
+        2119
+      ],
+      "cues": {
+        "focus": 1110,
+        "speechEnd": 2493
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "可",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_04_parametric_vs_nonparametric",
+      "kind": "body",
+      "title": "l03 04 parametric vs nonparametric",
+      "apparatus": "lanes",
+      "frames": 1940,
+      "stableFrames": [
+        910,
+        1649
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1940
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "算",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_05_local_neighborhood_intuition",
+      "kind": "body",
+      "title": "l03 05 local neighborhood intuition",
+      "apparatus": "lanes",
+      "frames": 1931,
+      "stableFrames": [
+        910,
+        1641
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1931
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "询",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_06_weighted_cost_and_kernel",
+      "kind": "body",
+      "title": "l03 06 weighted cost and kernel",
+      "apparatus": "lanes",
+      "frames": 1879,
+      "stableFrames": [
+        886,
+        1597
+      ],
+      "cues": {
+        "focus": 846,
+        "speechEnd": 1879
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "标",
+          "wordFrame": 846,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_07_weight_decay_mechanics",
+      "kind": "body",
+      "title": "l03 07 weight decay mechanics",
+      "apparatus": "lanes",
+      "frames": 2124,
+      "stableFrames": [
+        988,
+        1805
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2124
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "反",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_08_bell_not_gaussian_pdf",
+      "kind": "body",
+      "title": "l03 08 bell not gaussian pdf",
+      "apparatus": "lanes",
+      "frames": 1801,
+      "stableFrames": [
+        844,
+        1531
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1801
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "概",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_09_bandwidth_tau_tradeoff",
+      "kind": "body",
+      "title": "l03 09 bandwidth tau tradeoff",
+      "apparatus": "lanes",
+      "frames": 1951,
+      "stableFrames": [
+        919,
+        1658
+      ],
+      "cues": {
+        "focus": 879,
+        "speechEnd": 1951
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "得",
+          "wordFrame": 879,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_10_lwr_scope_and_limits",
+      "kind": "body",
+      "title": "l03 10 lwr scope and limits",
+      "apparatus": "lanes",
+      "frames": 2224,
+      "stableFrames": [
+        1054,
+        1890
+      ],
+      "cues": {
+        "focus": 1014,
+        "speechEnd": 2224
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "换",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_11_why_squared_error_hook",
+      "kind": "body",
+      "title": "l03 11 why squared error hook",
+      "apparatus": "lanes",
+      "frames": 1873,
+      "stableFrames": [
+        880,
+        1592
+      ],
+      "cues": {
+        "focus": 840,
+        "speechEnd": 1873
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "次",
+          "wordFrame": 840,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_12_noise_generative_model",
+      "kind": "body",
+      "title": "l03 12 noise generative model",
+      "apparatus": "lanes",
+      "frames": 2060,
+      "stableFrames": [
+        965,
+        1751
+      ],
+      "cues": {
+        "focus": 925,
+        "speechEnd": 2060
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "实",
+          "wordFrame": 925,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_13_gaussian_iid_assumption",
+      "kind": "body",
+      "title": "l03 13 gaussian iid assumption",
+      "apparatus": "lanes",
+      "frames": 2354,
+      "stableFrames": [
+        1096,
+        2001
+      ],
+      "cues": {
+        "focus": 1056,
+        "speechEnd": 2354
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "平",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_14_conditional_density_tube",
+      "kind": "body",
+      "title": "l03 14 conditional density tube",
+      "apparatus": "lanes",
+      "frames": 2332,
+      "stableFrames": [
+        1090,
+        1982
+      ],
+      "cues": {
+        "focus": 1050,
+        "speechEnd": 2332
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "y",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_15_semicolon_frequentist_note",
+      "kind": "body",
+      "title": "l03 15 semicolon frequentist note",
+      "apparatus": "lanes",
+      "frames": 1709,
+      "stableFrames": [
+        820,
+        1453
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1709
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "频",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_16_likelihood_vs_probability",
+      "kind": "body",
+      "title": "l03 16 likelihood vs probability",
+      "apparatus": "lanes",
+      "frames": 2112,
+      "stableFrames": [
+        988,
+        1795
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2112
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "词",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_17_mle_and_log_transform",
+      "kind": "body",
+      "title": "l03 17 mle and log transform",
+      "apparatus": "lanes",
+      "frames": 1872,
+      "stableFrames": [
+        874,
+        1591
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1872
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "直",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_18_log_likelihood_algebra",
+      "kind": "body",
+      "title": "l03 18 log likelihood algebra",
+      "apparatus": "lanes",
+      "frames": 1838,
+      "stableFrames": [
+        862,
+        1562
+      ],
+      "cues": {
+        "focus": 822,
+        "speechEnd": 1838
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "指",
+          "wordFrame": 822,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_19_sigma_role_question",
+      "kind": "question",
+      "title": "l03 19 sigma role question",
+      "apparatus": "lanes",
+      "frames": 1597,
+      "stableFrames": [
+        760,
+        1357
+      ],
+      "cues": {
+        "focus": 720,
+        "speechEnd": 1597
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "里",
+          "wordFrame": 720,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l03_20_mle_equals_least_squares",
+      "kind": "body",
+      "title": "l03 20 mle equals least squares",
+      "apparatus": "lanes",
+      "frames": 2358,
+      "stableFrames": [
+        1107,
+        2004
+      ],
+      "cues": {
+        "focus": 1067,
+        "speechEnd": 2358
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "做",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_21_framework_to_classification",
+      "kind": "body",
+      "title": "l03 21 framework to classification",
+      "apparatus": "lanes",
+      "frames": 1450,
+      "stableFrames": [
+        694,
+        1232
+      ],
+      "cues": {
+        "focus": 654,
+        "speechEnd": 1450
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "计",
+          "wordFrame": 654,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_22_binary_classes_examples",
+      "kind": "body",
+      "title": "l03 22 binary classes examples",
+      "apparatus": "lanes",
+      "frames": 1360,
+      "stableFrames": [
+        658,
+        1156
+      ],
+      "cues": {
+        "focus": 618,
+        "speechEnd": 1360
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "标",
+          "wordFrame": 618,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_23_tempting_linear_threshold",
+      "kind": "body",
+      "title": "l03 23 tempting linear threshold",
+      "apparatus": "lanes",
+      "frames": 1238,
+      "stableFrames": [
+        598,
+        1052
+      ],
+      "cues": {
+        "focus": 558,
+        "speechEnd": 1238
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "等",
+          "wordFrame": 558,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_24_single_point_breaks_ols",
+      "kind": "body",
+      "title": "l03 24 single point breaks ols",
+      "apparatus": "lanes",
+      "frames": 1925,
+      "stableFrames": [
+        904,
+        1636
+      ],
+      "cues": {
+        "focus": 864,
+        "speechEnd": 1925
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 864,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_25_unbounded_output_absurdity",
+      "kind": "body",
+      "title": "l03 25 unbounded output absurdity",
+      "apparatus": "lanes",
+      "frames": 1701,
+      "stableFrames": [
+        802,
+        1446
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1701
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "左",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_26_sigmoid_definition",
+      "kind": "body",
+      "title": "l03 26 sigmoid definition",
+      "apparatus": "lanes",
+      "frames": 1838,
+      "stableFrames": [
+        868,
+        1562
+      ],
+      "cues": {
+        "focus": 828,
+        "speechEnd": 1838
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "逻",
+          "wordFrame": 828,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_27_classification_linear_failure",
+      "kind": "body",
+      "title": "l03 27 classification linear failure",
+      "apparatus": "lanes",
+      "frames": 1717,
+      "stableFrames": [
+        832,
+        1459
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1717
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "z",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_28_sigmoid_3d_probability_ramp",
+      "kind": "body",
+      "title": "l03 28 sigmoid 3d probability ramp",
+      "apparatus": "lanes",
+      "frames": 1931,
+      "stableFrames": [
+        910,
+        1641
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1931
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "套",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_29_sigmoid_derivative_proof",
+      "kind": "body",
+      "title": "l03 29 sigmoid derivative proof",
+      "apparatus": "lanes",
+      "frames": 2334,
+      "stableFrames": [
+        1084,
+        1984
+      ],
+      "cues": {
+        "focus": 1044,
+        "speechEnd": 2334
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "e",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_30_why_sigmoid_glm_preview",
+      "kind": "body",
+      "title": "l03 30 why sigmoid glm preview",
+      "apparatus": "lanes",
+      "frames": 1592,
+      "stableFrames": [
+        760,
+        1353
+      ],
+      "cues": {
+        "focus": 720,
+        "speechEnd": 1592
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "大",
+          "wordFrame": 720,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_31_bernoulli_prob_assumptions",
+      "kind": "body",
+      "title": "l03 31 bernoulli prob assumptions",
+      "apparatus": "lanes",
+      "frames": 1821,
+      "stableFrames": [
+        856,
+        1548
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1821
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "等",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_32_compact_exponent_trick",
+      "kind": "body",
+      "title": "l03 32 compact exponent trick",
+      "apparatus": "lanes",
+      "frames": 1928,
+      "stableFrames": [
+        910,
+        1639
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1928
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "方",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_33_logistic_likelihood_product",
+      "kind": "body",
+      "title": "l03 33 logistic likelihood product",
+      "apparatus": "lanes",
+      "frames": 1474,
+      "stableFrames": [
+        694,
+        1253
+      ],
+      "cues": {
+        "focus": 654,
+        "speechEnd": 1474
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "概",
+          "wordFrame": 654,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_34_logistic_log_likelihood",
+      "kind": "body",
+      "title": "l03 34 logistic log likelihood",
+      "apparatus": "lanes",
+      "frames": 1908,
+      "stableFrames": [
+        892,
+        1622
+      ],
+      "cues": {
+        "focus": 852,
+        "speechEnd": 1908
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "悬",
+          "wordFrame": 852,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_35_log_loss_penalty_geometry",
+      "kind": "body",
+      "title": "l03 35 log loss penalty geometry",
+      "apparatus": "lanes",
+      "frames": 1885,
+      "stableFrames": [
+        892,
+        1602
+      ],
+      "cues": {
+        "focus": 852,
+        "speechEnd": 1885
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "模",
+          "wordFrame": 852,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_36_predicting_new_patient",
+      "kind": "body",
+      "title": "l03 36 predicting new patient",
+      "apparatus": "lanes",
+      "frames": 1496,
+      "stableFrames": [
+        712,
+        1272
+      ],
+      "cues": {
+        "focus": 672,
+        "speechEnd": 1496
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "用",
+          "wordFrame": 672,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_37_ascent_vs_descent_sign",
+      "kind": "body",
+      "title": "l03 37 ascent vs descent sign",
+      "apparatus": "lanes",
+      "frames": 1854,
+      "stableFrames": [
+        874,
+        1576
+      ],
+      "cues": {
+        "focus": 834,
+        "speechEnd": 1854
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "量",
+          "wordFrame": 834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_38_3d_concave_likelihood_hill",
+      "kind": "body",
+      "title": "l03 38 3d concave likelihood hill",
+      "apparatus": "lanes",
+      "frames": 1804,
+      "stableFrames": [
+        850,
+        1533
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1804
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "最",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_39_no_local_maxima_concavity",
+      "kind": "body",
+      "title": "l03 39 no local maxima concavity",
+      "apparatus": "lanes",
+      "frames": 1626,
+      "stableFrames": [
+        772,
+        1382
+      ],
+      "cues": {
+        "focus": 732,
+        "speechEnd": 1626
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "辑",
+          "wordFrame": 732,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_40_negative_log_loss_logit_view",
+      "kind": "body",
+      "title": "l03 40 negative log loss logit view",
+      "apparatus": "lanes",
+      "frames": 1787,
+      "stableFrames": [
+        844,
+        1519
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1787
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "成",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_41_single_example_log_lik_deriv",
+      "kind": "body",
+      "title": "l03 41 single example log lik deriv",
+      "apparatus": "lanes",
+      "frames": 1587,
+      "stableFrames": [
+        748,
+        1349
+      ],
+      "cues": {
+        "focus": 708,
+        "speechEnd": 1587
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "此",
+          "wordFrame": 708,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_42_chain_rule_log_terms",
+      "kind": "body",
+      "title": "l03 42 chain rule log terms",
+      "apparatus": "lanes",
+      "frames": 1528,
+      "stableFrames": [
+        730,
+        1299
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1528
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "偏",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_43_sigmoid_cancellation_magic",
+      "kind": "body",
+      "title": "l03 43 sigmoid cancellation magic",
+      "apparatus": "lanes",
+      "frames": 1652,
+      "stableFrames": [
+        790,
+        1404
+      ],
+      "cues": {
+        "focus": 750,
+        "speechEnd": 1652
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "紧",
+          "wordFrame": 750,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_44_algebraic_collapse_to_residual",
+      "kind": "body",
+      "title": "l03 44 algebraic collapse to residual",
+      "apparatus": "lanes",
+      "frames": 1391,
+      "stableFrames": [
+        668,
+        1182
+      ],
+      "cues": {
+        "focus": 628,
+        "speechEnd": 1391
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "g",
+          "wordFrame": 628,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_45_stochastic_and_batch_ascent",
+      "kind": "body",
+      "title": "l03 45 stochastic and batch ascent",
+      "apparatus": "lanes",
+      "frames": 1938,
+      "stableFrames": [
+        910,
+        1647
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1938
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_46_compare_lms_and_logistic",
+      "kind": "body",
+      "title": "l03 46 compare lms and logistic",
+      "apparatus": "lanes",
+      "frames": 1535,
+      "stableFrames": [
+        736,
+        1305
+      ],
+      "cues": {
+        "focus": 696,
+        "speechEnd": 1535
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "是",
+          "wordFrame": 696,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_47_same_rule_paradox_question",
+      "kind": "question",
+      "title": "l03 47 same rule paradox question",
+      "apparatus": "lanes",
+      "frames": 1485,
+      "stableFrames": [
+        700,
+        1262
+      ],
+      "cues": {
+        "focus": 660,
+        "speechEnd": 1485
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Sigmoid",
+          "wordFrame": 660,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l03_48_nonlinear_h_and_history",
+      "kind": "body",
+      "title": "l03 48 nonlinear h and history",
+      "apparatus": "lanes",
+      "frames": 1871,
+      "stableFrames": [
+        898,
+        1590
+      ],
+      "cues": {
+        "focus": 858,
+        "speechEnd": 1871
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "除",
+          "wordFrame": 858,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_49_no_closed_form_normal_eq",
+      "kind": "body",
+      "title": "l03 49 no closed form normal eq",
+      "apparatus": "lanes",
+      "frames": 1486,
+      "stableFrames": [
+        712,
+        1263
+      ],
+      "cues": {
+        "focus": 672,
+        "speechEnd": 1486
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "然",
+          "wordFrame": 672,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_50_baby_steps_to_newton_bridge",
+      "kind": "body",
+      "title": "l03 50 baby steps to newton bridge",
+      "apparatus": "lanes",
+      "frames": 1331,
+      "stableFrames": [
+        640,
+        1131
+      ],
+      "cues": {
+        "focus": 600,
+        "speechEnd": 1331
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "迭",
+          "wordFrame": 600,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_51_root_finding_reformulation",
+      "kind": "body",
+      "title": "l03 51 root finding reformulation",
+      "apparatus": "lanes",
+      "frames": 1835,
+      "stableFrames": [
+        868,
+        1560
+      ],
+      "cues": {
+        "focus": 828,
+        "speechEnd": 1835
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "零",
+          "wordFrame": 828,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_52_1d_tangent_step_derivation",
+      "kind": "body",
+      "title": "l03 52 1d tangent step derivation",
+      "apparatus": "lanes",
+      "frames": 2160,
+      "stableFrames": [
+        994,
+        1836
+      ],
+      "cues": {
+        "focus": 954,
+        "speechEnd": 2160
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "这",
+          "wordFrame": 954,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_53_newton_tangent_geometry",
+      "kind": "body",
+      "title": "l03 53 newton tangent geometry",
+      "apparatus": "lanes",
+      "frames": 1751,
+      "stableFrames": [
+        820,
+        1488
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1751
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "拉",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_54_applying_to_log_likelihood",
+      "kind": "body",
+      "title": "l03 54 applying to log likelihood",
+      "apparatus": "lanes",
+      "frames": 1950,
+      "stableFrames": [
+        922,
+        1658
+      ],
+      "cues": {
+        "focus": 882,
+        "speechEnd": 1950
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "prime",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_55_quadratic_convergence_digits",
+      "kind": "body",
+      "title": "l03 55 quadratic convergence digits",
+      "apparatus": "lanes",
+      "frames": 1828,
+      "stableFrames": [
+        862,
+        1554
+      ],
+      "cues": {
+        "focus": 822,
+        "speechEnd": 1828
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "效",
+          "wordFrame": 822,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_56_multidim_newton_hessian",
+      "kind": "body",
+      "title": "l03 56 multidim newton hessian",
+      "apparatus": "lanes",
+      "frames": 2009,
+      "stableFrames": [
+        952,
+        1708
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2009
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "中",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_57_newton_cost_tradeoff_question",
+      "kind": "question",
+      "title": "l03 57 newton cost tradeoff question",
+      "apparatus": "lanes",
+      "frames": 1463,
+      "stableFrames": [
+        694,
+        1244
+      ],
+      "cues": {
+        "focus": 654,
+        "speechEnd": 1463
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "百",
+          "wordFrame": 654,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l03_58_hessian_cubic_wall",
+      "kind": "body",
+      "title": "l03 58 hessian cubic wall",
+      "apparatus": "lanes",
+      "frames": 2350,
+      "stableFrames": [
+        1096,
+        1998
+      ],
+      "cues": {
+        "focus": 1056,
+        "speechEnd": 2350
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "矩",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_59_lecture_unified_synthesis",
+      "kind": "body",
+      "title": "l03 59 lecture unified synthesis",
+      "apparatus": "lanes",
+      "frames": 2379,
+      "stableFrames": [
+        1096,
+        2022
+      ],
+      "cues": {
+        "focus": 1056,
+        "speechEnd": 2379
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "更",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l03_60_glm_bridge_outro",
+      "kind": "body",
+      "title": "l03 60 glm bridge outro",
+      "apparatus": "lanes",
+      "frames": 1715,
+      "stableFrames": [
+        814,
+        1458
+      ],
+      "cues": {
+        "focus": 774,
+        "speechEnd": 1715
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "新",
+          "wordFrame": 774,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}
