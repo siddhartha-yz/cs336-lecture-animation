@@ -17,23 +17,32 @@
       "id": "autonomous_helicopter_keys",
       "kind": "body",
       "title": "autonomous helicopter keys",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 1458,
       "stableFrames": [
-        676,
-        1239
+        740,
+        1280
       ],
       "cues": {
+        "rlPillar": 192,
+        "heliKeys": 336,
+        "office": 588,
         "focus": 636,
+        "program": 684,
+        "stuntLoop": 888,
+        "inverted": 1056,
+        "cameraMan": 1332,
         "speechEnd": 1458
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "后",
-          "wordFrame": 636,
-          "kind": "highlight"
-        }
+        { "cue": "rlPillar", "word": "强", "wordFrame": 192, "kind": "reveal" },
+        { "cue": "heliKeys", "word": "斯", "wordFrame": 336, "kind": "reveal" },
+        { "cue": "office", "word": "办", "wordFrame": 588, "kind": "highlight" },
+        { "cue": "focus", "word": "后", "wordFrame": 636, "kind": "highlight" },
+        { "cue": "program", "word": "写", "wordFrame": 684, "kind": "reveal" },
+        { "cue": "stuntLoop", "word": "实", "wordFrame": 888, "kind": "morph" },
+        { "cue": "inverted", "word": "倒", "wordFrame": 1056, "kind": "highlight" },
+        { "cue": "cameraMan", "word": "扛", "wordFrame": 1332, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -41,23 +50,34 @@
       "id": "why_no_step_supervision",
       "kind": "question",
       "title": "why no step supervision",
-      "apparatus": "lanes",
+      "apparatus": "question",
       "frames": 1831,
       "stableFrames": [
-        874,
-        1556
+        960,
+        1760
       ],
       "cues": {
+        "twoSticks": 150,
+        "nonlinear": 318,
+        "recallSup": 546,
+        "housingY": 582,
+        "cancerY": 690,
         "focus": 834,
+        "noLabels": 1182,
+        "missingY": 1584,
+        "question": 1668,
         "speechEnd": 1831
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "自",
-          "wordFrame": 834,
-          "kind": "highlight"
-        }
+        { "cue": "twoSticks", "word": "两", "wordFrame": 150, "kind": "reveal" },
+        { "cue": "nonlinear", "word": "非", "wordFrame": 318, "kind": "highlight" },
+        { "cue": "recallSup", "word": "监", "wordFrame": 546, "kind": "reveal" },
+        { "cue": "housingY", "word": "房", "wordFrame": 582, "kind": "reveal" },
+        { "cue": "cancerY", "word": "肿", "wordFrame": 690, "kind": "reveal" },
+        { "cue": "focus", "word": "自", "wordFrame": 834, "kind": "highlight" },
+        { "cue": "noLabels", "word": "没", "wordFrame": 1182, "kind": "highlight" },
+        { "cue": "missingY", "word": "标", "wordFrame": 1584, "kind": "formula" },
+        { "cue": "question", "word": "究", "wordFrame": 1668, "kind": "reveal" }
       ],
       "captions": [],
       "holdFrames": 180
@@ -66,23 +86,36 @@
       "id": "good_dog_reward_signal",
       "kind": "body",
       "title": "good dog reward signal",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 2153,
       "stableFrames": [
-        994,
-        1830
+        1050,
+        1960
       ],
       "cues": {
+        "petDog": 258,
+        "freeTry": 528,
+        "goodDog": 762,
         "focus": 954,
+        "convergeDog": 1116,
+        "rlMap": 1206,
+        "rewardFn": 1518,
+        "goodHeli": 1662,
+        "badHeli": 1824,
+        "cumReward": 2100,
         "speechEnd": 2153
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "坏",
-          "wordFrame": 954,
-          "kind": "highlight"
-        }
+        { "cue": "petDog", "word": "宠", "wordFrame": 258, "kind": "reveal" },
+        { "cue": "freeTry", "word": "放", "wordFrame": 528, "kind": "reveal" },
+        { "cue": "goodDog", "word": "好", "wordFrame": 762, "kind": "highlight" },
+        { "cue": "focus", "word": "坏", "wordFrame": 954, "kind": "highlight" },
+        { "cue": "convergeDog", "word": "多", "wordFrame": 1116, "kind": "morph" },
+        { "cue": "rlMap", "word": "强", "wordFrame": 1206, "kind": "reveal" },
+        { "cue": "rewardFn", "word": "奖", "wordFrame": 1518, "kind": "formula" },
+        { "cue": "goodHeli", "word": "正", "wordFrame": 1662, "kind": "highlight" },
+        { "cue": "badHeli", "word": "负", "wordFrame": 1824, "kind": "highlight" },
+        { "cue": "cumReward", "word": "累", "wordFrame": 2100, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -90,23 +123,42 @@
       "id": "mdp_formalism_and_robot_dog",
       "kind": "body",
       "title": "mdp formalism and robot dog",
-      "apparatus": "lanes",
+      "apparatus": "paper",
       "frames": 2198,
       "stableFrames": [
-        1024,
-        1868
+        1080,
+        1980
       ],
       "cues": {
+        "robotDog": 180,
+        "joints": 474,
+        "climb": 612,
+        "dogReward": 936,
         "focus": 984,
+        "steadyGait": 1164,
+        "ch19": 1356,
+        "mdpTuple": 1644,
+        "symS": 1818,
+        "symA": 1896,
+        "symP": 1974,
+        "symGamma": 2052,
+        "symR": 2142,
         "speechEnd": 2198
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "狗",
-          "wordFrame": 984,
-          "kind": "highlight"
-        }
+        { "cue": "robotDog", "word": "四", "wordFrame": 180, "kind": "reveal" },
+        { "cue": "joints", "word": "自", "wordFrame": 474, "kind": "highlight" },
+        { "cue": "climb", "word": "翻", "wordFrame": 612, "kind": "morph" },
+        { "cue": "dogReward", "word": "好", "wordFrame": 936, "kind": "highlight" },
+        { "cue": "focus", "word": "狗", "wordFrame": 984, "kind": "highlight" },
+        { "cue": "steadyGait", "word": "稳", "wordFrame": 1164, "kind": "morph" },
+        { "cue": "ch19", "word": "十", "wordFrame": 1356, "kind": "reveal" },
+        { "cue": "mdpTuple", "word": "MDP", "wordFrame": 1644, "kind": "formula" },
+        { "cue": "symS", "word": "S", "wordFrame": 1818, "kind": "highlight" },
+        { "cue": "symA", "word": "A", "wordFrame": 1896, "kind": "highlight" },
+        { "cue": "symP", "word": "P", "wordFrame": 1974, "kind": "highlight" },
+        { "cue": "symGamma", "word": "gamma", "wordFrame": 2052, "kind": "highlight" },
+        { "cue": "symR", "word": "R", "wordFrame": 2142, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -114,23 +166,38 @@
       "id": "games_to_robotics_logistics",
       "kind": "body",
       "title": "games to robotics logistics",
-      "apparatus": "lanes",
+      "apparatus": "constellation",
       "frames": 1944,
       "stableFrames": [
-        910,
-        1652
+        740,
+        1780
       ],
       "cues": {
+        "gamesLead": 216,
+        "atari": 348,
+        "alphago": 558,
         "focus": 870,
+        "realWorld": 948,
+        "robotics": 1158,
+        "logistics": 1206,
+        "telecom": 1380,
+        "marketing": 1440,
+        "factory": 1524,
+        "webIndex": 1644,
         "speechEnd": 1944
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "期",
-          "wordFrame": 870,
-          "kind": "highlight"
-        }
+        { "cue": "gamesLead", "word": "游", "wordFrame": 216, "kind": "reveal" },
+        { "cue": "atari", "word": "雅", "wordFrame": 348, "kind": "reveal" },
+        { "cue": "alphago", "word": "AlphaGo", "wordFrame": 558, "kind": "reveal" },
+        { "cue": "focus", "word": "期", "wordFrame": 870, "kind": "highlight" },
+        { "cue": "realWorld", "word": "真", "wordFrame": 948, "kind": "morph" },
+        { "cue": "robotics", "word": "机", "wordFrame": 1158, "kind": "reveal" },
+        { "cue": "logistics", "word": "物", "wordFrame": 1206, "kind": "reveal" },
+        { "cue": "telecom", "word": "蜂", "wordFrame": 1380, "kind": "reveal" },
+        { "cue": "marketing", "word": "营", "wordFrame": 1440, "kind": "reveal" },
+        { "cue": "factory", "word": "工", "wordFrame": 1524, "kind": "reveal" },
+        { "cue": "webIndex", "word": "网", "wordFrame": 1644, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -138,23 +205,32 @@
       "id": "five_pillars_unified_map",
       "kind": "body",
       "title": "five pillars unified map",
-      "apparatus": "lanes",
+      "apparatus": "constellation",
       "frames": 2075,
       "stableFrames": [
-        970,
-        1764
+        980,
+        1880
       ],
       "cues": {
+        "fivePillars": 174,
+        "p1Sup": 432,
+        "p2Theory": 768,
         "focus": 930,
+        "p3DL": 1056,
+        "p4Unsup": 1308,
+        "p5RL": 1566,
+        "unify": 1686,
         "speechEnd": 2075
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "深",
-          "wordFrame": 930,
-          "kind": "highlight"
-        }
+        { "cue": "fivePillars", "word": "五", "wordFrame": 174, "kind": "reveal" },
+        { "cue": "p1Sup", "word": "回", "wordFrame": 432, "kind": "reveal" },
+        { "cue": "p2Theory", "word": "学", "wordFrame": 768, "kind": "reveal" },
+        { "cue": "focus", "word": "深", "wordFrame": 930, "kind": "highlight" },
+        { "cue": "p3DL", "word": "深", "wordFrame": 1056, "kind": "reveal" },
+        { "cue": "p4Unsup", "word": "无", "wordFrame": 1308, "kind": "reveal" },
+        { "cue": "p5RL", "word": "强", "wordFrame": 1566, "kind": "reveal" },
+        { "cue": "unify", "word": "有", "wordFrame": 1686, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -162,23 +238,30 @@
       "id": "etp_returns_to_five_pillars",
       "kind": "body",
       "title": "etp returns to five pillars",
-      "apparatus": "lanes",
+      "apparatus": "mandala",
       "frames": 1730,
       "stableFrames": [
-        820,
-        1470
+        860,
+        1580
       ],
       "cues": {
+        "etp": 134,
+        "oneThread": 426,
+        "supData": 540,
         "focus": 780,
+        "unsupData": 798,
+        "rlData": 1074,
+        "theoryRing": 1398,
         "speechEnd": 1730
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "测",
-          "wordFrame": 780,
-          "kind": "highlight"
-        }
+        { "cue": "etp", "word": "E", "wordFrame": 134, "kind": "formula" },
+        { "cue": "oneThread", "word": "同", "wordFrame": 426, "kind": "highlight" },
+        { "cue": "supData", "word": "监", "wordFrame": 540, "kind": "reveal" },
+        { "cue": "focus", "word": "测", "wordFrame": 780, "kind": "highlight" },
+        { "cue": "unsupData", "word": "无", "wordFrame": 798, "kind": "reveal" },
+        { "cue": "rlData", "word": "强", "wordFrame": 1074, "kind": "reveal" },
+        { "cue": "theoryRing", "word": "学", "wordFrame": 1398, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -186,23 +269,34 @@
       "id": "bridge_to_linear_regression",
       "kind": "body",
       "title": "bridge to linear regression",
-      "apparatus": "lanes",
+      "apparatus": "cinema3d",
       "frames": 1589,
       "stableFrames": [
-        754,
-        1351
+        810,
+        1480
       ],
       "cues": {
+        "firstBattle": 144,
+        "portland47": 330,
+        "linearHyp": 570,
+        "costJ": 666,
         "focus": 714,
+        "gradDesc": 828,
+        "convexBowl": 1188,
+        "journey": 1344,
+        "welcome": 1440,
         "speechEnd": 1589
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "代",
-          "wordFrame": 714,
-          "kind": "highlight"
-        }
+        { "cue": "firstBattle", "word": "实", "wordFrame": 144, "kind": "reveal" },
+        { "cue": "portland47", "word": "波", "wordFrame": 330, "kind": "reveal" },
+        { "cue": "linearHyp", "word": "线", "wordFrame": 570, "kind": "formula" },
+        { "cue": "costJ", "word": "最", "wordFrame": 666, "kind": "formula" },
+        { "cue": "focus", "word": "代", "wordFrame": 714, "kind": "highlight" },
+        { "cue": "gradDesc", "word": "梯", "wordFrame": 828, "kind": "morph" },
+        { "cue": "convexBowl", "word": "凸", "wordFrame": 1188, "kind": "morph" },
+        { "cue": "journey", "word": "旅", "wordFrame": 1344, "kind": "highlight" },
+        { "cue": "welcome", "word": "欢", "wordFrame": 1440, "kind": "reveal" }
       ],
       "captions": [],
       "holdFrames": 90
