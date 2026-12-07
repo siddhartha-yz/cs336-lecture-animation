@@ -17,21 +17,49 @@
       "id": "s51",
       "kind": "body",
       "title": "s51",
-      "apparatus": "lanes",
+      "apparatus": "monte-carlo-rollouts",
       "frames": 2786,
       "stableFrames": [
-        1312,
-        2368
+        1420,
+        2480
       ],
       "cues": {
+        "expTree": 600,
         "focus": 1272,
+        "sample": 1632,
+        "mean": 1944,
+        "variance": 2364,
         "speechEnd": 2786
       },
       "beats": [
         {
+          "cue": "expTree",
+          "word": "exponentially",
+          "wordFrame": 600,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "never",
           "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1632,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mean",
+          "word": "empirical",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "gradient",
+          "wordFrame": 2364,
           "kind": "highlight"
         }
       ],
@@ -41,21 +69,49 @@
       "id": "s52",
       "kind": "body",
       "title": "s52",
-      "apparatus": "lanes",
+      "apparatus": "cotton-paper-plate-3",
       "frames": 2718,
       "stableFrames": [
-        1246,
-        2310
+        1360,
+        2600
       ],
       "cues": {
+        "step1": 690,
+        "step2": 1074,
         "focus": 1206,
+        "step3": 1800,
+        "step4": 2262,
         "speechEnd": 2718
       },
       "beats": [
         {
+          "cue": "step1",
+          "word": "log-derivative",
+          "wordFrame": 690,
+          "kind": "reveal"
+        },
+        {
+          "cue": "step2",
+          "word": "REINFORCE",
+          "wordFrame": 1074,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "Next",
           "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step3",
+          "word": "past",
+          "wordFrame": 1800,
+          "kind": "reveal"
+        },
+        {
+          "cue": "step4",
+          "word": "state-dependent",
+          "wordFrame": 2262,
           "kind": "highlight"
         }
       ],
@@ -65,22 +121,50 @@
       "id": "s53",
       "kind": "body",
       "title": "s53",
-      "apparatus": "lanes",
+      "apparatus": "zero-mean-score",
       "frames": 2480,
       "stableFrames": [
-        1156,
-        2108
+        1250,
+        2320
       ],
       "cues": {
+        "zeroId": 426,
+        "trivial": 960,
         "focus": 1116,
+        "lhsZero": 1440,
+        "condEq": 1920,
         "speechEnd": 2480
       },
       "beats": [
+        {
+          "cue": "zeroId",
+          "word": "expected",
+          "wordFrame": 426,
+          "kind": "reveal"
+        },
+        {
+          "cue": "trivial",
+          "word": "trivial",
+          "wordFrame": 960,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "always",
           "wordFrame": 1116,
           "kind": "highlight"
+        },
+        {
+          "cue": "lhsZero",
+          "word": "gradient",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "condEq",
+          "word": "every",
+          "wordFrame": 1920,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -89,22 +173,50 @@
       "id": "s54",
       "kind": "body",
       "title": "s54",
-      "apparatus": "lanes",
+      "apparatus": "causality-reward-to-go",
       "frames": 2373,
       "stableFrames": [
-        1096,
-        2017
+        1180,
+        2280
       ],
       "cues": {
+        "vanilla": 414,
         "focus": 1056,
+        "cond": 1344,
+        "vanish": 1830,
+        "finalEq": 2136,
         "speechEnd": 2373
       },
       "beats": [
+        {
+          "cue": "vanilla",
+          "word": "REINFORCE",
+          "wordFrame": 414,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "taken",
           "wordFrame": 1056,
           "kind": "highlight"
+        },
+        {
+          "cue": "cond",
+          "word": "condition",
+          "wordFrame": 1344,
+          "kind": "reveal"
+        },
+        {
+          "cue": "vanish",
+          "word": "pull",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finalEq",
+          "word": "leaving",
+          "wordFrame": 2136,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -113,21 +225,42 @@
       "id": "s55",
       "kind": "body",
       "title": "s55",
-      "apparatus": "lanes",
+      "apparatus": "state-baseline-unbiased",
       "frames": 2547,
       "stableFrames": [
-        1174,
-        2165
+        1360,
+        2380
       ],
       "cues": {
+        "baseline": 408,
         "focus": 1134,
+        "pullOut": 1236,
+        "unbiased": 1770,
         "speechEnd": 2547
       },
       "beats": [
         {
+          "cue": "baseline",
+          "word": "state-dependent",
+          "wordFrame": 408,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "up",
           "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pullOut",
+          "word": "B",
+          "wordFrame": 1236,
+          "kind": "reveal"
+        },
+        {
+          "cue": "unbiased",
+          "word": "subtracting",
+          "wordFrame": 1770,
           "kind": "highlight"
         }
       ],
@@ -137,21 +270,42 @@
       "id": "s56",
       "kind": "body",
       "title": "s56",
-      "apparatus": "lanes",
+      "apparatus": "variance-collapse-vectors",
       "frames": 2292,
       "stableFrames": [
-        1072,
-        1948
+        1560,
+        2180
       ],
       "cues": {
+        "setup": 522,
         "focus": 1032,
+        "wild": 1284,
+        "collapse": 1818,
         "speechEnd": 2292
       },
       "beats": [
         {
+          "cue": "setup",
+          "word": "future",
+          "wordFrame": 522,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "minus",
           "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wild",
+          "word": "swings",
+          "wordFrame": 1284,
+          "kind": "reveal"
+        },
+        {
+          "cue": "collapse",
+          "word": "baseline",
+          "wordFrame": 1818,
           "kind": "highlight"
         }
       ],
@@ -161,21 +315,42 @@
       "id": "s57",
       "kind": "body",
       "title": "s57",
-      "apparatus": "lanes",
+      "apparatus": "value-surface-baseline-3d",
       "frames": 2278,
       "stableFrames": [
-        1096,
-        1936
+        1420,
+        2120
       ],
       "cues": {
+        "scale": 432,
+        "advantage": 696,
         "focus": 1056,
+        "crude": 1836,
         "speechEnd": 2278
       },
       "beats": [
         {
+          "cue": "scale",
+          "word": "typical",
+          "wordFrame": 432,
+          "kind": "reveal"
+        },
+        {
+          "cue": "advantage",
+          "word": "advantage",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "a",
           "wordFrame": 1056,
+          "kind": "reveal"
+        },
+        {
+          "cue": "crude",
+          "word": "crude",
+          "wordFrame": 1836,
           "kind": "highlight"
         }
       ],
@@ -185,21 +360,35 @@
       "id": "s58",
       "kind": "body",
       "title": "s58",
-      "apparatus": "lanes",
+      "apparatus": "algorithm-7-loop",
       "frames": 2555,
       "stableFrames": [
-        1186,
-        2172
+        1420,
+        2320
       ],
       "cues": {
+        "rollout": 522,
         "focus": 1146,
+        "ascent": 1746,
         "speechEnd": 2555
       },
       "beats": [
         {
+          "cue": "rollout",
+          "word": "roll",
+          "wordFrame": 522,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "B",
           "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ascent",
+          "word": "update",
+          "wordFrame": 1746,
           "kind": "highlight"
         }
       ],
@@ -209,22 +398,43 @@
       "id": "s59",
       "kind": "body",
       "title": "s59",
-      "apparatus": "lanes",
+      "apparatus": "on-policy-bottleneck",
       "frames": 2532,
       "stableFrames": [
-        1180,
-        2152
+        1680,
+        2440
       ],
       "cues": {
+        "onPolicy": 606,
         "focus": 1140,
+        "discard": 1458,
+        "ppo": 2292,
         "speechEnd": 2532
       },
       "beats": [
+        {
+          "cue": "onPolicy",
+          "word": "strictly",
+          "wordFrame": 606,
+          "kind": "reveal"
+        },
         {
           "cue": "focus",
           "word": "moment",
           "wordFrame": 1140,
           "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "outdated",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppo",
+          "word": "motivating",
+          "wordFrame": 2292,
+          "kind": "reveal"
         }
       ],
       "captions": []
@@ -233,21 +443,49 @@
       "id": "s60",
       "kind": "body",
       "title": "s60",
-      "apparatus": "lanes",
+      "apparatus": "lecture-arc-constellation",
       "frames": 2685,
       "stableFrames": [
-        1270,
-        2282
+        1680,
+        2560
       ],
       "cues": {
+        "mdp": 456,
+        "bellman": 930,
         "focus": 1230,
+        "pg": 1506,
+        "bridge": 2190,
         "speechEnd": 2685
       },
       "beats": [
         {
+          "cue": "mdp",
+          "word": "Markov",
+          "wordFrame": 456,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bellman",
+          "word": "recursive",
+          "wordFrame": 930,
+          "kind": "reveal"
+        },
+        {
           "cue": "focus",
           "word": "fitted",
           "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pg",
+          "word": "stochastic",
+          "wordFrame": 1506,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bridge",
+          "word": "foundation",
+          "wordFrame": 2190,
           "kind": "highlight"
         }
       ],
