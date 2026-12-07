@@ -8,7 +8,6 @@ import {
 const SEL = [7, 16, 29, 38, 47, 58, 66, 75];
 export function gatherTile(g:Stage, b:Clock) {
   const f = b.frame;
-  g.camera(mix(1, 1.025, ramp(f, at(b, 'qouter'), 600)), 0, 0, [960, 450]);
 
   const SX = 160, SW = 1600, SY = 148, SH = 48, N = 80, CW = SW/N;
   const TX = 600, TW = 720, TY = 540, RH = 35;
@@ -23,22 +22,22 @@ export function gatherTile(g:Stage, b:Clock) {
   ink(g, '16-Token Logical Blocks', SX+SW, 112, 24, on(b, 'tiny', 30), P.cyan, 'right');
 
   const fine = on(b, 'finer', 30);
-  tex(g, '8\\times', SX, 242, 34, {align:'left', a:fine, write:on(b, 'finer', 36), color:P.cyan});
-  ink(g, '更细粒度选择', SX+texW('8\\times', 34)+18, 242, 24, fine, P.cyan, 'left');
+  const w8 = texW('8\\times', 30), fx = 960-(w8+14+154)/2;
+  tex(g, '8\\times', fx, 112, 30, {align:'left', a:fine, write:on(b, 'finer', 36), color:P.cyan});
+  ink(g, 'Finer Selection', fx+w8+14, 112, 24, fine, P.cyan, 'left');
 
   // Centered systems principle floating cleanly on black before the gather ribbons sweep in.
   const principleA = on(b, 'decouple', 34)*off(b, 'gather', 38);
-  ink(g, 'Logical Blocks ≠ Compute Tiles', 960, 366, 44, principleA, P.white);
-  ink(g, '逻辑选择块与硬件计算瓦片彻底解耦', 960, 424, 28, principleA, P.gloss);
+  ink(g, 'Logical Blocks ≠ Compute Tiles', 960, 386, 44, principleA, P.white);
 
   // Lower MMA compute tile: smooth dual-layer cross-fade from dashed wireframe to solid crisp green frame (zero threshold ternary!).
   const ghost = on(b, 'compute', 30), big = on(b, 'large', 40);
   g.rect([TX, TY, TW, 8*RH], P.green, 1.8, ghost*(1-big)*.55, true, true);
   g.rect([TX, TY, TW, 8*RH], P.green, 2, ghost*big, true, false);
   for (let c = 1; c < 16; c++) g.line([TX+c*TW/16, TY, TX+c*TW/16, TY+8*RH], P.axis, 1, .20*ghost);
-  ink(g, 'Large MMA Compute Tile', TX-24, TY+120, 24, big, P.green, 'right');
-  ink(g, 'Tensor Cores 大计算瓦片', TX-24, TY+156, 22, big, P.gloss, 'right');
-  ink(g, '跑满吞吐', TX+TW+24, TY+130, 24, on(b, 'saturate', 30), P.gloss, 'left');
+  ink(g, 'MMA Compute Tile', TX-24, TY+120, 24, big, P.green, 'right');
+  ink(g, 'Tensor Cores', TX-24, TY+154, 20, big, P.gloss, 'right');
+  ink(g, 'Saturated MMA', TX+TW+24, TY+130, 24, on(b, 'saturate', 30), P.gloss, 'left');
 
   // Sparse Gather: delicate luminous gold→orange funnel + thin white S-curves; each logical block flies down and fills one row!
   const fn = on(b, 'gather', 48);
@@ -122,8 +121,7 @@ export function pageFit(g:Stage, b:Clock) {
   braceH(g, KX, KX+KW, KY-12, -1, P.green, ann*dims, 14, 1.6);
   tex(g, `${vDh} = 256`, 960, KY-56, 30, {a:ann*on(b, 'dim256', 16), write:on(b, 'dim256', 34)});
 
-  ink(g, '8-bit KV (1 B)', KX+KW+24, KY+84, 26, ann*on(b, 'byte1', 28), P.gold, 'left');
-  ink(g, '每元素 1 字节', KX+KW+24, KY+124, 22, ann*on(b, 'eightbit', 28), P.gloss, 'left');
+  ink(g, '8-bit KV (1 B)', KX+KW+24, KY+104, 26, ann*on(b, 'byte1', 28), P.gold, 'left');
 
   // Target NVMe 4 KiB SSD Page slot (exact 1024×208px match!) + byte-address ruler ticks underneath.
   const lit = on(b, 'kib4', 30), click = on(b, 'aligns', 24);
@@ -144,7 +142,7 @@ export function pageFit(g:Stage, b:Clock) {
 
   check(g, KX+KW+36, PY+44, 22, P.green, click);
   ink(g, '1:1 Exact Fit', KX+KW+62, PY+44, 26, click, P.green, 'left');
-  ink(g, '单页整读', KX+KW+24, PY+86, 22, click, P.green, 'left');
+  ink(g, 'Single Page Read', KX+KW+24, PY+86, 20, click, P.green, 'left');
 
   // Luminous Read Amplification gauge (coral→orange gradient bar + focal glow = 6 moving bead).
   const m = on(b, 'eliminating', 30), done = ramp(f, at(b, 'amplification'), 85), v = 1-done;
@@ -158,7 +156,7 @@ export function pageFit(g:Stage, b:Clock) {
   g.dot(dx, GY+10, 3, P.white, m);
   ink(g, '1.0× Zero Waste', GX+GW, GY+48, 24, on(b, 'amplification', 30)*ramp(f, at(b, 'amplification')+50, 30), P.green, 'right');
 
-  ink(g, '显存与外置 SSD 同样对齐', 960, 862, 22, on(b, 'hbm', 30), P.gloss);
+  ink(g, 'HBM & SSD Aligned', 960, 862, 22, on(b, 'hbm', 30), P.gloss);
 }
 
 // ── 4.9: 65,536 Blocks = 2¹⁶ & 32-Bit Order-Preserving Packed Keys ──────────
@@ -173,7 +171,7 @@ export function packedKeys(g:Stage, b:Clock) {
   // Top floating concept → cleanly yields to exact 1,048,576 / 16 = 65,536 = 2¹⁶ division (no slide header!).
   const pre = off(b, 'dividing', 30);
   ink(g, '4× Key Compression', 960, 82, 28, on(b, 'compression', 30)*pre, P.gloss);
-  ink(g, 'TopK 仍需全量排序', 960, 126, 26, on(b, 'topk', 30)*pre, P.coral);
+  ink(g, 'Full TopK Sort', 960, 126, 26, on(b, 'topk', 30)*pre, P.coral);
 
   const parts = [
     {l:'\\frac{1{,}048{,}576}{16}', cue:'dividing'},
@@ -257,7 +255,7 @@ export function packedKeys(g:Stage, b:Clock) {
         }
       }
     });
-    ink(g, '32-bit 子组归约', 640, 842, 22, on(b, 'subgroup', 30)*tr, P.gloss, 'right');
+    ink(g, '32-bit Subgroup', 640, 842, 22, on(b, 'subgroup', 30)*tr, P.gloss, 'right');
     ink(g, 'TopK (Scores + IDs)', 1280, 842, 24, sortA, P.gold, 'left');
   }
 }
