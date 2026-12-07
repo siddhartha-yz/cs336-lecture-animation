@@ -33,13 +33,11 @@ export const between = (b:Clock, startCue:string, endCue:string) => {
 /** Spotlight envelope: full ink (1.0) while active, gracefully dimmed context (0.24) otherwise. */
 export const dimTo = (active:number, low=.24) => mix(low, 1, clamp(active));
 
-const HAN = /\p{Script=Han}/u;
-/** Clean serif/math ink (Latin Modern + Noto Serif SC; Han glyphs rise gently). */
+/** Clean serif/math ink (Latin Modern, pure-English v4 canvas). */
 export function ink(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center', role:TextRole='anchor', weight:400|700=400) {
   if (a <= .002) return;
-  g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight,
-    rise:HAN.test(s) ? clamp(4*a) : 1});
+  g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight, rise:1});
 }
 /** Crisp monospace for system paths (/dev/shm, py-spy, IDs). */
 export function mono(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,

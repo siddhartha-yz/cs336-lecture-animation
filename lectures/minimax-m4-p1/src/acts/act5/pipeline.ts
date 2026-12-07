@@ -30,9 +30,7 @@ export function schedule(g:Stage, b:Clock) {
   const epA = on(b, 'ep', 28);
   const cpA = on(b, 'cp', 28);
 
-  // Subtle breathing camera
-  g.camera(mix(1.0, 1.018, ease(f/2332)), 0, 0, [960, 470]);
-
+  // Locked 2D canvas (zero idle camera drift)
   // Quiet empirical citation (no pill, no border)
   cite(g, 'Fig 7a', figA);
 
@@ -82,7 +80,7 @@ export function schedule(g:Stage, b:Clock) {
   if (decA > .01) {
     const sx = 412;
     g.line([sx, Y0-28, sx, Y0+3*ROW_STEP+RH+14], P.gold, 1.5, decA*.72, false, false, true);
-    ink(g, '解耦边界', sx, Y0-46, 21, decA*.92, P.gold);
+    ink(g, 'Decouple Seam', sx, Y0-46, 21, decA*.92, P.gold);
   }
   // Global batch callout under ViT Fwd
   if (batA > .01 && intA < .95) {
@@ -130,7 +128,7 @@ export function schedule(g:Stage, b:Clock) {
   if (cmbA > .01) {
     const hiX = LX + 5*STEP, hiY = rankY(0);
     surround(g, [hiX-5, hiY-5, CW+10, RH+10], P.gold, cmbA*.95, 1.5);
-    ink(g, '合并 F&B', hiX+CW/2, Y0-46, 22, cmbA, P.gold);
+    ink(g, 'Combined F&B', hiX+CW/2, Y0-46, 22, cmbA, P.gold);
     g.line([hiX+CW/2, Y0-28, hiX+CW/2, hiY-8], P.gold, 1.4, cmbA*.85, true);
   }
 
@@ -171,7 +169,7 @@ export function schedule(g:Stage, b:Clock) {
   if (ovlA > .01) {
     const tailSpot = ovlA*(1-intA);
     if (tailSpot > .01) surround(g, [TX-5, rankY(0)-5, TW+10, RH+10], P.gold, tailSpot*.95, 1.5);
-    ink(g, 'DP 重叠通信', TX+TW/2, Y0-46, 21, ovlA*aTail, P.gold);
+    ink(g, 'DP Overlap', TX+TW/2, Y0-46, 21, ovlA*aTail, P.gold);
   }
 
   // Bottom clean LaTeX summary under LLM zone (PP=4, VPP=2, 8 micro-batches + EP, CP)
@@ -220,7 +218,7 @@ export function memory(g:Stage, b:Clock) {
   g.line([960, 175, 960, 815], P.axis, 1, intro*.35);
 
   // ── LEFT SIDE: Host Offload Fighting MoE RDMA on Shared PCIe/HBM ─────────
-  ink(g, '激活卸载', 520, 178, 28, aL, P.coral);
+  ink(g, 'Activation Offload', 520, 178, 28, aL, P.coral);
 
   // Three clean hollow vector nodes directly on pure black
   const hostBox:[number,number,number,number] = [235, 240, 210, 74];
@@ -265,7 +263,7 @@ export function memory(g:Stage, b:Clock) {
     g.line([jx-sz, jy-sz, jx+sz, jy+sz], P.coral, 3.2, aL*fightA);
     g.line([jx-sz, jy+sz, jx+sz, jy-sz], P.coral, 3.2, aL*fightA);
     surround(g, [jx-34, jy-34, 68, 68], P.coral, aL*fightA*.9, 1.5);
-    ink(g, '带宽争抢', 525, 365, 23, aL*fightA, P.coral);
+    ink(g, 'BW Contention', 525, 365, 23, aL*fightA, P.coral);
   }
   if (bwA > .01) {
     // Luminous adjacent-hue utilization choke bar beneath left diagram
@@ -273,11 +271,11 @@ export function memory(g:Stage, b:Clock) {
     cell(g, [bx, by, bw, bh], aL*bwA, {line:P.axis, st:1.2});
     gradBlock(g, [bx, by, bw*.52, bh], P.blue, P.lightCyan, aL*bwA, {fillAlpha:.90});
     gradBlock(g, [bx+bw*.52, by, bw*.48, bh], P.coral, P.orange, aL*bwA, {fillAlpha:.90});
-    ink(g, 'Shared Interconnect + HBM BW', bx+bw/2, by+52, 21, aL*bwA, P.gloss);
+    ink(g, 'Shared PCIe + HBM', bx+bw/2, by+52, 21, aL*bwA, P.gloss);
   }
 
   // ── RIGHT SIDE: Selective Recomputation + Immediate Free + Bounded Lookahead
-  ink(g, '选择性重算', 1410, 178, 28, aR, P.green);
+  ink(g, 'Selective Recompute', 1410, 178, 28, aR, P.green);
 
   // Live Peak HBM Curve directly on clean matte axes (x = 1055..1765, y = 235..465)
   const GX0 = 1055, GX1 = 1765, GY0 = 235, GY1 = 465;
@@ -331,7 +329,7 @@ export function memory(g:Stage, b:Clock) {
   ];
   const BX0 = 1295, BMAX = 445, BH = 36, BGAP = 62;
   if (relA > .01) {
-    ink(g, '用毕即释', GX0, 504, 23, aR*relA, P.white, 'left');
+    ink(g, 'Immediate Free', GX0, 504, 23, aR*relA, P.white, 'left');
     tensors.forEach(([label, tA, [c1, c2]], i) => {
       const y = 532 + i*BGAP;
       const al = aR*relA*dimTo(tA, .28);
@@ -471,8 +469,8 @@ export function ultra(g:Stage, b:Clock) {
     const wSpot = dimTo(wgtA*(1-chkA*.55) + chkA*.30, .36);
     const wx = X0, ww = BW;
     gradBlock(g, [wx, Y3, ww, H3], P.gold, P.orange, wgtA*wSpot, {fillAlpha:.94});
-    ink(g, 'Replica Weights', wx+ww/2, Y3+27, 21, wgtA*wSpot, P.bg, 'center', 'anchor', 700);
-    ink(g, '异步权重', wx+ww/2, Y3+57, 20, wgtA*wSpot, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Async Replica', wx+ww/2, Y3+27, 21, wgtA*wSpot, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Weights', wx+ww/2, Y3+57, 20, wgtA*wSpot, P.bg, 'center', 'anchor', 700);
 
     // Per-peer release/acquire curve from end of Replica Weights to start of Expert GEMM + hero gold focal pulse!
     if (peerA > .01) {
@@ -484,7 +482,7 @@ export function ultra(g:Stage, b:Clock) {
       const mid:XY = [801, 521];
       g.poly([[mid[0], mid[1]-9], [mid[0]+9, mid[1]], [mid[0], mid[1]+9], [mid[0]-9, mid[1]]],
         {fill:P.gold, fill2:P.orange, line:P.white, st:1.2, a:peerA*wSpot, main:false});
-      ink(g, 'Per-Peer Release / Acquire', mid[0]+18, mid[1]+16, 20, peerA*wSpot, P.gold, 'left');
+      ink(g, 'Release / Acquire', mid[0]+18, mid[1]+16, 20, peerA*wSpot, P.gold, 'left');
       streamDots(g, f, at(b, 'peer'), bezPts(p0, c1, c2, p1, 28), 64, 2, P.gold, peerA*wSpot, 6, 6.5);
     }
   }
@@ -504,8 +502,8 @@ export function ultra(g:Stage, b:Clock) {
     if (dmaA > .01) {
       surround(g, [dx0-5, Y3-5, totalW+10, H3+10], P.gold, dmaA*.9, 1.5);
       braceH(g, dx0, dx0+totalW, Y3+H3+10, 1, P.green, dmaA);
-      ink(g, 'GPU DMA Copy Engines', dx0+totalW/2, Y3+H3+52, 21, dmaA*delOut, P.green);
-      ink(g, 'Async Bulk-Copy (Delayed wgrad)', dx0+totalW/2, Y3+H3+52, 21, dmaA*delIn, P.green);
+      ink(g, 'DMA Copy Engines', dx0+totalW/2, Y3+H3+52, 21, dmaA*delOut, P.green);
+      ink(g, 'Delayed Bulk-Copy', dx0+totalW/2, Y3+H3+52, 21, dmaA*delIn, P.green);
     }
     if (bulkA > .01) {
       const tx = dx0 + totalW + 14;

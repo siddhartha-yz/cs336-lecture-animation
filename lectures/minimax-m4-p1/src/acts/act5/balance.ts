@@ -105,8 +105,8 @@ export function balance(g:Stage, b:Clock) {
     ],
   ];
   drawChart(205, 'Tier 1: DP Level', '', P.cyan, c1, a1);
-  ink(g, 'Metadata Sample Reassign', 205+(3*COL_STEP+COLW)/2, 212, 20, a1*.84*rotOut, P.gloss);
-  ink(g, '步间轮转重分', 205+(3*COL_STEP+COLW)/2, 212, 20, a1*.84*rotIn, P.gloss);
+  ink(g, 'Sample Reassign', 205+(3*COL_STEP+COLW)/2, 212, 20, a1*.84*rotOut, P.gloss);
+  ink(g, 'Step Rotation', 205+(3*COL_STEP+COLW)/2, 212, 20, a1*.84*rotIn, P.gloss);
 
   // Stall annotation on R0 before cascade starts
   if (stallA > .01 && dpA < .95) {
@@ -135,7 +135,7 @@ export function balance(g:Stage, b:Clock) {
       {h:mix(0, 62, t2), fill:G.blueCyan, label:'A3', fg:P.bg},
     ],
   ];
-  drawChart(765, 'Tier 2: Image LPT', '最小堆单图迁移', P.lightCyan, c2, a2);
+  drawChart(765, 'Tier 2: Image LPT', 'Min-Heap Split', P.lightCyan, c2, a2);
 
   // Curved transfer arcs showing images A2, A3 migrating from R1 -> R2, R3
   if (t2 > .05) {
@@ -170,7 +170,7 @@ export function balance(g:Stage, b:Clock) {
       {h:movedH, fill:G.blueGreen, label:'B2', fg:P.bg},
     ],
   ];
-  drawChart(1325, 'Tier 3: Token ViT-CP', '按需词元切分', P.green, c3, a3);
+  drawChart(1325, 'Tier 3: Token ViT-CP', 'On-Demand Split', P.green, c3, a3);
   const b1Y = Y_BASE - mix(0, 52, t3) - splitH/2;
   // Strictly separated B -> B1 swap (zero overlap!)
   ink(g, 'B', 1325+COLW/2, b1Y, 20, a3*cpOut, P.bg, 'center', 'anchor', 700);
@@ -193,7 +193,7 @@ export function balance(g:Stage, b:Clock) {
   // Quiet bottom brace under Tier 3 noting zero static CP overhead for balanced groups
   if (staA > .01) {
     braceH(g, 1325, 1325+3*COL_STEP+COLW, Y_BASE+46, 1, P.green, staA*.9);
-    ink(g, '均衡组无常驻 CP 开销', 1325+(3*COL_STEP+COLW)/2, Y_BASE+90, 21, staA, P.green);
+    ink(g, '0 Static CP Cost', 1325+(3*COL_STEP+COLW)/2, Y_BASE+90, 21, staA, P.green);
   }
 
   // Clean horizontal progression arrows connecting Tier 1 -> Tier 2 -> Tier 3
@@ -252,7 +252,7 @@ export function branchOverlap(g:Stage, b:Clock) {
       ink(g, `CP Rank ${r}`, (rx0+rx1)/2, SY+SH+50, 21, p1A*Math.max(.35, balA), paletteSeq[r]);
     }
     if (zeroA > .01) {
-      ink(g, '无填充负载均衡 (0 Padding)', 960, SY-36, 26, p1A*zeroA, P.green);
+      ink(g, '0-Padding Balance', 960, SY-36, 26, p1A*zeroA, P.green);
     }
 
     const stages:readonly [string, string, number, number][] = [
@@ -268,7 +268,7 @@ export function branchOverlap(g:Stage, b:Clock) {
     if (sprA > .05) g.line([642, 572, 795, 572], P.gloss, 1.8, p1A*sprA, true);
     if (klA > .05) g.line([1122, 572, 1275, 572], P.gloss, 1.8, p1A*klA, true);
     if (topoA > .01) {
-      ink(g, '拓扑感知通信', 960, 675, 24, p1A*topoA, P.lightCyan);
+      ink(g, 'Topology-Aware Comm', 960, 675, 24, p1A*topoA, P.lightCyan);
     }
   }
 
@@ -367,7 +367,7 @@ export function branchOverlap(g:Stage, b:Clock) {
     rail(g, X0, X1, YBT+BH+28, figA*.75, P.axis);
     if (ovlA > .01) {
       braceH(g, X0, X1, YBT+BH+36, 1, P.gold, ovlA*.9);
-      ink(g, '跨分支双向掩盖', (X0+X1)/2, YBT+BH+76, 23, ovlA, P.gold);
+      ink(g, 'Cross-Branch Overlap', (X0+X1)/2, YBT+BH+76, 23, ovlA, P.gold);
     }
   }
 }

@@ -68,7 +68,7 @@ export function stall(g:Stage, b:Clock) {
     const curW = mix(140, moeW, dispA);
     gradBlock(g, [X0, Y_MOE, curW, MH], P.coral, P.orange, dispA*Math.max(otherA, barA*.85), {fillAlpha:.92});
     if (curW > 360) {
-      ink(g, 'MoE Dispatch Backward (Inter-Node)', X0+curW/2, Y_MOE+MH/2, 22, dispA*Math.max(otherA, barA*.85), P.bg, 'center', 'anchor', 700);
+      ink(g, 'MoE Dispatch-Bwd', X0+curW/2, Y_MOE+MH/2, 22, dispA*Math.max(otherA, barA*.85), P.bg, 'center', 'anchor', 700);
     }
     const bx = X0 + moeW;
     g.line([bx, Y_COMP-20, bx, Y_MOE+MH], P.coral, 1.6, stalA*.85, false, false, true);
@@ -229,7 +229,7 @@ export function prefetch(g:Stage, b:Clock) {
   const moeX = mlpX;
   const moeW = 708;
   gradBlock(g, [moeX, Y_MOE, moeW, MH], P.coral, P.orange, intro, {fillAlpha:.90});
-  ink(g, 'MoE Dispatch Backward (Inter-Node)', moeX+moeW/2, Y_MOE+MH/2, 22, intro, P.bg, 'center', 'anchor', 700);
+  ink(g, 'MoE Dispatch-Bwd', moeX+moeW/2, Y_MOE+MH/2, 22, intro, P.bg, 'center', 'anchor', 700);
 
   // ── 4) Old Idle Gap smoothly collapses; label fades out cleanly before Sparse glides in!
   const gapCollapse = mKl;
@@ -289,14 +289,14 @@ export function prefetch(g:Stage, b:Clock) {
   if (dkA > .01) {
     const rW = X1 - mainX;
     gradBlock(g, [mainX, Y_KV, rW, KH], P.gold, P.orange, dkA, {fillAlpha:.94});
-    ink(g, 'dK + dKV Reduce (Overlapped)', mainX+rW/2, Y_KV+KH/2, 20, dkA, P.bg, 'center', 'anchor', 700);
+    ink(g, 'dK + dKV Reduce', mainX+rW/2, Y_KV+KH/2, 20, dkA, P.bg, 'center', 'anchor', 700);
     g.line([mainX, Y_COMP+BH, mainX, Y_KV], P.gold, 1.4, dkA*.75, false, false, true);
   }
 
   // Bottom payoff brace: Zero Exposed MoE / KV Stalls!
   if (ovlA > .01) {
     braceH(g, spTargetX, moeX+moeW, Y_MOE+MH+36, 1, P.green, ovlA);
-    ink(g, '空洞清零 (0 Exposed Stalls)', (spTargetX+moeX+moeW)/2, Y_MOE+MH+78, 23, ovlA, P.green, 'center', 'anchor', 700);
+    ink(g, '0 Exposed Stalls', (spTargetX+moeX+moeW)/2, Y_MOE+MH+78, 23, ovlA, P.green, 'center', 'anchor', 700);
   }
   if (preA > .01 && ovlA < .95) {
     ink(g, 'KL Backward Prefetch', (spTargetX+moeX+moeW)/2, Y_COMP-28, 22, preA*(1-ovlA*.5), P.gold);
