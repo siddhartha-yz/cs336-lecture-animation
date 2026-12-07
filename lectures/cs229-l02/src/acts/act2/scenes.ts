@@ -1,5 +1,6 @@
-// Stanford CS229 L02 · Act 2 (Least-Squares Cost, 3D Quadratic Bowl & Gradient Descent)
-// 10 Refined 3B1B Cinema v3 scenes (l02_11..l02_20) — 100% VISUAL_CONSTITUTION_v3 compliant.
+// Stanford CS229 L02 · Act 2 (Least-Squares Cost, 3D Quadratic Bowl, Gradient Descent & Learning Rate)
+// 10 True 3Blue1Brown v4 Pure-English Dark-Slate Cinema v3 scenes (l02_11..l02_20).
+// 100% VISUAL_CONSTITUTION_v4 compliant: ZERO CJK, ZERO bottom banners, ZERO idle camera drift, ZERO write-floor stalls.
 import {
   drawAxes3D,
   drawCurve3D,
@@ -10,10 +11,9 @@ import {
   type Vec3,
 } from '../../cinema3d';
 import {
-  bilingualAnchor,
-  breatheCam,
   createAxes2D,
   crossfade,
+  cueFrame,
   drawAxes2D,
   drawBracket,
   drawCross,
@@ -21,7 +21,6 @@ import {
   drawGlowDot,
   drawRing,
   on,
-  onAt,
   phaseSwap,
   safeText,
   type Axes2D,
@@ -50,10 +49,10 @@ import {
 type Draw = (g: Stage, b: Clock) => void;
 
 // ---------------------------------------------------------------------------
-// Shared Pure-Vector Helper Primitives (100% PALETTE compliant, zero glass)
+// Shared Pure-Vector Helper Primitives (100% PALETTE / PAPER_INK compliant)
 // ---------------------------------------------------------------------------
 
-/** Crisp vector checkmark `✓` drawn as a smooth 3-point polyline. */
+/** Crisp vector checkmark drawn as a smooth 3-point polyline. */
 function drawCheck(
   g: Stage,
   x: number,
@@ -161,7 +160,6 @@ function drawCenteredParabolaAxes(
 ): void {
   if (a <= 0) return;
   const xZero = ax.px(0);
-  // Subtle grid
   if (gridAlpha > 0) {
     for (const xt of xTicks) {
       const sx = ax.px(xt);
@@ -172,9 +170,7 @@ function drawCenteredParabolaAxes(
       g.line([ax.x0, sy, ax.x1, sy], P.axis, 1, a * gridAlpha, false, false);
     }
   }
-  // Horizontal theta axis
   g.line([ax.x0 - 16, ax.y0, ax.x1 + 24, ax.y0], P.gloss, 2.4, a, true, main);
-  // Centered vertical J(theta) axis at theta = 0
   g.line([xZero, ax.y0 + 10, xZero, ax.y1 - 20], P.gloss, 2.4, a, true, main);
 
   for (const xt of xTicks) {
@@ -213,22 +209,45 @@ function drawIsoRing3D(
   drawCurve3D(g, cam, pts, color, {st, a, dashed});
 }
 
+/** Draw a tilted 2D archival contour ellipse on cotton paper (fountain-pen aesthetic). */
+function drawTiltedEllipse(
+  g: Stage,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  tiltRad: number,
+  color: string,
+  {st = 1.4, a = 0.7, dashed = false, segs = 48}: {st?: number; a?: number; dashed?: boolean; segs?: number} = {},
+): void {
+  if (a <= 0) return;
+  const ct = Math.cos(tiltRad);
+  const stn = Math.sin(tiltRad);
+  const pts: Point[] = [];
+  for (let i = 0; i <= segs; i++) {
+    const th = (i / segs) * Math.PI * 2;
+    const lx = Math.cos(th) * rx;
+    const ly = Math.sin(th) * ry;
+    pts.push([cx + lx * ct - ly * stn, cy + lx * stn + ly * ct]);
+  }
+  g.path(pts, color, st, a, false, dashed);
+}
+
 // ===========================================================================
-// s01 · l02_11_residual_squares (1669f)
-// Left: Portland scatter + vertical coral residuals unfolding into glowing squares.
-// Right: Single-call color-coded LaTeX equations + quadratic penalty showcase + sum accumulator.
+// s01 · l02_11_residual_squares (2776f)
+// Left: Portland scatter + vertical coral residuals unfolding into glowing geometric squares.
+// Right: Pure-math floating equations + 1x vs 2x -> 4x penalty geometry + glowing sum accumulator.
 // ===========================================================================
 const RESID_AX = createAxes2D({
   x0: 108,
-  y0: 742,
-  x1: 1038,
-  y1: 162,
+  y0: 752,
+  x1: 1042,
+  y1: 152,
   xRange: [800, 3400],
   yRange: [120, 620],
 });
 
 function residualSquares(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.55);
   const tOls = on(b, 'ols', 42);
   const tPred = on(b, 'pred', 42);
@@ -236,13 +255,13 @@ function residualSquares(g: Stage, b: Clock) {
   const tResid = on(b, 'resid', 42);
   const wResid = on(b, 'resid', 48);
   const tCancel = on(b, 'focus', 44);
-  const tSq = on(b, 'square', 66);
-  const wSq = on(b, 'square', 48);
-  const tPen = on(b, 'penalty', 48);
-  const tSum = on(b, 'sum', 54);
-  const wSum = on(b, 'sum', 48);
+  const tSq = on(b, 'square', 68, 48);
+  const wSq = on(b, 'square', 48, 48);
+  const tPen = on(b, 'penalty', 54, 110);
+  const tSum = on(b, 'sum', 54, -84);
+  const wSum = on(b, 'sum', 48, -84);
 
-  // Slightly suboptimal line so residuals and their squares are vivid and dramatic
+  // Slightly suboptimal line so residuals and unfolding squares are vivid and dramatic
   const lineT0 = 42;
   const lineT1 = 0.146;
   const hLine = (x: number) => lineT0 + lineT1 * x;
@@ -258,7 +277,7 @@ function residualSquares(g: Stage, b: Clock) {
   });
 
   g.tex(`\\textcolor{${P.cyan}}{x}`, RESID_AX.x1 + 36, RESID_AX.y0, 28, 'formula', {a: intro * 0.9, align: 'left'});
-  safeText(g, '房屋面积 · ft²', (RESID_AX.x0 + RESID_AX.x1) * 0.5, RESID_AX.y0 + 58, 21, 'gloss', {
+  safeText(g, 'Living Area (ft²)', (RESID_AX.x0 + RESID_AX.x1) * 0.5, RESID_AX.y0 + 60, 20, 'gloss', {
     color: P.gloss,
     a: intro * 0.82,
   });
@@ -290,29 +309,27 @@ function residualSquares(g: Stage, b: Clock) {
     });
   }
 
-  // Spotlight house index 7: (1458, 465) -> huge positive residual, index 11: (2637, 300) -> huge negative residual
+  // Spotlight house index 7: (1458, 465) -> large positive miss, index 11: (2637, 300) -> large negative miss
   const spotIdx = 7;
   const negIdx = 11;
 
-  // Draw residual squares (unfolding smoothly horizontally from each vertical residual line at `square@966`)
+  // Draw residual squares (unfolding smoothly horizontally from each vertical residual line)
   PORTLAND_ACT2.forEach(([area, price], idx) => {
     const sx = RESID_AX.px(area);
     const syTrue = RESID_AX.py(price);
     const syPred = RESID_AX.py(hLine(area));
-    const dyPx = syPred - syTrue; // >0 means house above line
+    const dyPx = syPred - syTrue;
     const sidePx = Math.abs(dyPx);
 
     const isSpot = idx === spotIdx;
     const isNeg = idx === negIdx;
     const lineAppear = isSpot ? tResid : ease((tResid - 0.15 - (idx / PORTLAND_ACT2.length) * 0.35) / 0.4);
 
-    // Unfolding coral square of exact side = |residual|
     if (tSq > 0.01 && sidePx > 3) {
       const sqDelay = (idx / PORTLAND_ACT2.length) * 0.35;
       const uSq = ease((tSq - sqDelay) / 0.65);
       if (uSq > 0.005) {
         const wSqPx = sidePx * uSq;
-        // Expand leftward for right-edge points so squares never overflow right edge of plot
         const dir = sx + sidePx > RESID_AX.x1 - 8 ? -1 : 1;
         const rx = dir > 0 ? sx : sx - wSqPx;
         const ry = Math.min(syTrue, syPred);
@@ -339,15 +356,12 @@ function residualSquares(g: Stage, b: Clock) {
       }
     }
 
-    // Crisp vertical residual segment
     if (lineAppear > 0.005) {
       const segGlow = isSpot || (isNeg && tCancel > 0.1) ? 10 : 4;
       g.line([sx, syTrue, sx, syPred], P.coral, isSpot || isNeg ? 3.2 : 2.1, lineAppear * 0.92, false, false, false, segGlow);
-      // Small prediction dot on line
       g.dot(sx, syPred, isSpot ? 5.2 : 3.2, P.green, lineAppear * 0.9, false, isSpot ? 8 : 0);
     }
 
-    // True house data point
     const ptAppear = ease((intro - (idx / PORTLAND_ACT2.length) * 0.3) / 0.7);
     drawGlowDot(g, sx, syTrue, isSpot ? 6.4 : 4.8, P.cyan, {
       a: ptAppear * 0.95,
@@ -356,7 +370,7 @@ function residualSquares(g: Stage, b: Clock) {
     });
   });
 
-  // Spotlight callout labels on house (1458, 465) when pred & truth are introduced (fade cleanly when squares open)
+  // Spotlight callouts on house (1458, 465) before squares open
   const spotFade = 1 - ease((tSq - 0.1) / 0.5);
   if (tPred > 0.01 && spotFade > 0.01) {
     const [sArea, sPrice] = PORTLAND_ACT2[spotIdx];
@@ -375,7 +389,7 @@ function residualSquares(g: Stage, b: Clock) {
     });
   }
 
-  // Brief +/- sign cancellation badges on opposite-side outliers at `focus@750` (fades before squares)
+  // Opposite-sign residual markers before squaring
   const cancelWin = tCancel * (1 - tSq);
   if (cancelWin > 0.01) {
     const [a1, p1] = PORTLAND_ACT2[spotIdx];
@@ -390,7 +404,7 @@ function residualSquares(g: Stage, b: Clock) {
     });
   }
 
-  // Luminous coral aggregation streams flowing from left scatter into right sum equation at `sum@1452`
+  // Luminous coral aggregation streams flowing from residual squares into right sum formula
   if (tSum > 0.01) {
     const srcIndices = [7, 0, 11];
     srcIndices.forEach((sIdx, k) => {
@@ -399,25 +413,24 @@ function residualSquares(g: Stage, b: Clock) {
       const sy = (RESID_AX.py(pr) + RESID_AX.py(hLine(ar))) * 0.5;
       g.bezier(
         [sx + 20, sy],
-        [1035, sy],
-        [1080, 625 + (k - 1) * 18],
-        [1135, 625 + (k - 1) * 14],
+        [1045, sy],
+        [1086, 626 + (k - 1) * 18],
+        [1140, 626 + (k - 1) * 14],
         P.coral,
-        {st: 2.2, a: tSum * 0.52, t: tSum, arrow: k === 1, glow: 8},
+        {st: 2.2, a: tSum * 0.54, t: tSum, arrow: k === 1, glow: 8},
       );
     });
   }
 
-  // --- Right Floating Mathematical Stage (rx = 1465, pure velvet black, zero cards!) ---
-  const rx = 1465;
-  // Phase swap between residual formula (Phase A) and squared error formula (Phase B) at `square@966`
+  // --- Right Floating Mathematical Stage (rx = 1475, pure velvet black, zero banners) ---
+  const rx = 1475;
   const [resOutA, sqInA] = phaseSwap(tSq);
 
   if (wResid > 0.005 && resOutA > 0.005) {
-    bilingualAnchor(g, 'Vertical Residual', '竖直残差', rx, 198, tResid * resOutA * 0.92, {
-      size: 24,
-      enColor: P.coral,
-      zhColor: P.gloss,
+    safeText(g, 'Vertical Residual', rx, 198, 24, 'anchor', {
+      color: P.coral,
+      a: tResid * resOutA * 0.92,
+      weight: 700,
     });
     g.tex(`\\textcolor{${P.green}}{h_\\theta(x^{(i)})} - \\textcolor{${P.cyan}}{y^{(i)}}`, rx, 286, 44, 'formula', {
       a: clamp(wResid * 1.5) * resOutA,
@@ -425,23 +438,22 @@ function residualSquares(g: Stage, b: Clock) {
       glow: 8,
     });
     if (cancelWin > 0.01) {
-      safeText(g, '直接相加：正负误差彼此抵消', rx, 376, 24, 'gloss', {
+      safeText(g, 'Opposite Signs Cancel', rx, 378, 22, 'gloss', {
         color: P.orange,
         a: cancelWin * 0.92,
       });
-      // Minimalist opposing vectors cancelling to 0
-      const cy = 448;
-      g.line([rx - 150, cy, rx - 22, cy], P.orange, 3.2, cancelWin * 0.9, true, false, false, 8);
-      g.line([rx + 150, cy, rx + 22, cy], P.coral, 3.2, cancelWin * 0.9, true, false, false, 8);
+      const cy = 446;
+      g.line([rx - 154, cy, rx - 22, cy], P.orange, 3.2, cancelWin * 0.9, true, false, false, 8);
+      g.line([rx + 154, cy, rx + 22, cy], P.coral, 3.2, cancelWin * 0.9, true, false, false, 8);
       g.tex(`\\approx 0`, rx, cy + 44, 28, 'formula', {color: P.gloss, a: cancelWin * 0.9});
     }
   }
 
   if (sqInA > 0.005) {
-    bilingualAnchor(g, 'Squared Error', '误差平方', rx, 178, sqInA * 0.94, {
-      size: 24,
-      enColor: P.coral,
-      zhColor: P.gloss,
+    safeText(g, 'Squared Error', rx, 178, 24, 'anchor', {
+      color: P.coral,
+      a: sqInA * 0.94,
+      weight: 700,
     });
     g.tex(`\\left(\\textcolor{${P.green}}{h_\\theta(x^{(i)})} - \\textcolor{${P.cyan}}{y^{(i)}}\\right)^2`, rx, 268, 42, 'formula', {
       a: clamp(wSq * 1.5) * sqInA,
@@ -449,63 +461,61 @@ function residualSquares(g: Stage, b: Clock) {
       glow: 10,
     });
 
-    // Geometric 1x vs 2x -> 4x penalty square visual (pure geometry, ZERO glass cards!)
+    // Pure geometric 1x vs 2x -> 4x quadratic penalty visual
     if (tPen > 0.01) {
       const sqBaseY = 468;
       const smallS = 54;
       const bigS = 108;
-      // 1x square
-      g.gradRect([rx - 195, sqBaseY - smallS, smallS, smallS], P.orange, P.coral, {
+      g.gradRect([rx - 196, sqBaseY - smallS, smallS, smallS], P.orange, P.coral, {
         dir: 'y',
         line: P.orange,
         st: 2.0,
-        a: tPen * 0.55,
+        a: tPen * 0.58,
         main: false,
       });
-      safeText(g, '1× 偏差 → 1×', rx - 195 + smallS * 0.5, sqBaseY + 28, 20, 'number', {
+      g.tex(`1\\times \\to 1\\times`, rx - 196 + smallS * 0.5, sqBaseY + 30, 22, 'formula', {
         color: P.gloss,
-        a: tPen * 0.88,
+        a: tPen * 0.9,
       });
-      // Arrow
-      g.line([rx - 108, sqBaseY - 40, rx - 30, sqBaseY - 40], P.gold, 2.4, tPen * 0.85, true);
-      // 2x -> 4x square
+      g.line([rx - 106, sqBaseY - 40, rx - 28, sqBaseY - 40], P.gold, 2.4, tPen * 0.86, true);
       g.gradRect([rx + 12, sqBaseY - bigS, bigS, bigS], P.coral, P.magenta, {
         dir: 'y',
         line: P.coral,
         st: 2.4,
-        a: tPen * 0.68,
+        a: tPen * 0.72,
         glow: 10,
         main: true,
       });
-      // Crisp 2x2 interior subdivision lines proving 4x area!
-      g.line([rx + 12 + bigS * 0.5, sqBaseY - bigS, rx + 12 + bigS * 0.5, sqBaseY], P.white, 1.2, tPen * 0.5, false, false, true);
-      g.line([rx + 12, sqBaseY - bigS * 0.5, rx + 12 + bigS, sqBaseY - bigS * 0.5], P.white, 1.2, tPen * 0.5, false, false, true);
-      safeText(g, '2× 偏差 → 4× 重罚', rx + 12 + bigS * 0.5, sqBaseY + 28, 21, 'number', {
-        color: P.coral,
+      // 2x2 interior subdivision lines proving 4x area
+      g.line([rx + 12 + bigS * 0.5, sqBaseY - bigS, rx + 12 + bigS * 0.5, sqBaseY], P.white, 1.2, tPen * 0.52, false, false, true);
+      g.line([rx + 12, sqBaseY - bigS * 0.5, rx + 12 + bigS, sqBaseY - bigS * 0.5], P.white, 1.2, tPen * 0.52, false, false, true);
+      g.tex(`2\\times \\to \\textcolor{${P.coral}}{4\\times}`, rx + 12 + bigS * 0.5, sqBaseY + 30, 24, 'formula', {
+        color: P.white,
         a: tPen * 0.96,
+        glow: 6,
       });
     }
   }
 
-  // Total Sum of Squared Errors at `sum@1452`
+  // Total Sum of Squared Errors
   if (wSum > 0.005) {
     g.tex(`\\sum_{i=1}^{m} \\left(\\textcolor{${P.green}}{h_\\theta(x^{(i)})} - \\textcolor{${P.cyan}}{y^{(i)}}\\right)^2`, rx, 628, 40, 'formula', {
       a: clamp(wSum * 1.5),
       write: wSum,
       glow: 12,
     });
-    bilingualAnchor(g, 'Ordinary Least Squares', '最小二乘 · 总平方误差', rx, 718, tSum * 0.94, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Ordinary Least Squares', rx, 718, 22, 'anchor', {
+      color: P.gold,
+      a: tSum * 0.92,
+      weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s02 · l02_12_half_factor_cost_function (1734f)
+// s02 · l02_12_half_factor_cost_function (2644f)
 // Top hero J(theta) = 1/2 sum(...). Bottom-left: f(theta) vs 1/2 f(theta) sharing theta*.
-// Bottom-right: Phase 1 derivative 1/2 * 2 cancellation -> Phase 2 faint Gaussian bell foreshadowing.
+// Bottom-right: Phase 1 derivative 1/2 * 2 cancellation -> Phase 2 Gaussian bell foreshadowing.
 // ===========================================================================
 const HALF_AX = createAxes2D({
   x0: 155,
@@ -518,15 +528,14 @@ const HALF_AX = createAxes2D({
 
 const GAUSS_AX = createAxes2D({
   x0: 1090,
-  y0: 690,
+  y0: 696,
   x1: 1790,
-  y1: 390,
+  y1: 396,
   xRange: [-3.2, 3.2],
   yRange: [0, 1.15],
 });
 
 function halfFactorCostFunction(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
   const tHalf = on(b, 'half', 36);
   const wDefJ = on(b, 'defJ', 48);
@@ -538,19 +547,19 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
   const tGauss = on(b, 'gauss', 56);
   const wGauss = on(b, 'gauss', 48);
 
-  // Top centered hero Cost Function formula (unified single-call g.tex!)
-  if (tHalf > 0.01) {
-    bilingualAnchor(g, 'Cost Function', '代价函数', 960, 86, tHalf * 0.92, {
-      size: 25,
-      enColor: P.gold,
-      zhColor: P.gloss,
-    });
-  }
+  // Top centered hero Cost Function formula (floating pure math, zero header bar)
   if (wDefJ > 0.005) {
-    g.tex(`\\textcolor{${P.coral}}{J(\\theta)} = \\textcolor{${P.gold}}{\\frac{1}{2}} \\sum_{i=1}^{m} \\left(\\textcolor{${P.green}}{h_\\theta(x^{(i)})} - \\textcolor{${P.cyan}}{y^{(i)}}\\right)^2`, 960, 192, 50, 'formula', {
+    g.tex(`\\textcolor{${P.coral}}{J(\\theta)} = \\textcolor{${P.gold}}{\\frac{1}{2}} \\sum_{i=1}^{m} \\left(\\textcolor{${P.green}}{h_\\theta(x^{(i)})} - \\textcolor{${P.cyan}}{y^{(i)}}\\right)^2`, 960, 168, 52, 'formula', {
       a: clamp(wDefJ * 1.5),
       write: wDefJ,
       glow: 12,
+    });
+  }
+  if (tHalf > 0.01) {
+    safeText(g, 'Cost Function', 960, 82, 22, 'anchor', {
+      color: P.gold,
+      a: tHalf * 0.86,
+      weight: 700,
     });
   }
 
@@ -569,7 +578,6 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
   const fFull = (x: number) => 1.05 * (x - thStar) * (x - thStar) + 1.2;
   const fComp = (x: number) => mix(1, 0.5, tSame) * fFull(x);
 
-  // Original parabola f(theta)
   drawCurve2D(g, HALF_AX, fFull, {
     color: P.cyan,
     st: 3.2,
@@ -582,7 +590,6 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
     align: 'right',
   });
 
-  // Compressed parabola 1/2 f(theta) peeling smoothly downward from f(theta) at `focus@777`
   if (tSame > 0.01) {
     drawCurve2D(g, HALF_AX, fComp, {
       color: P.gold,
@@ -591,7 +598,6 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
       glow: 12,
       main: true,
     });
-    // Vertical halving compression arrows at two flanking x values
     for (const axX of [-0.95, 2.15]) {
       const sx = HALF_AX.px(axX);
       const yTop = HALF_AX.py(fFull(axX)) + 8;
@@ -607,7 +613,7 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
     });
   }
 
-  // Rock-solid invariant minimizer vertical line at theta*
+  // Rock-solid invariant minimizer line at theta*
   const sxStar = HALF_AX.px(thStar);
   const syFullMin = HALF_AX.py(fFull(thStar));
   const syHalfMin = HALF_AX.py(fComp(thStar));
@@ -620,10 +626,10 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
   }
   g.tex(`\\textcolor{${P.green}}{\\theta^*}`, sxStar, HALF_AX.y0 + 46, 26, 'formula', {a: minLineA, glow: 8});
   if (tSame > 0.15) {
-    bilingualAnchor(g, 'Same Minimizer', '极小点纹丝不动', (HALF_AX.x0 + HALF_AX.x1) * 0.5, 846, ease((tSame - 0.15) / 0.6), {
-      size: 22,
-      enColor: P.green,
-      zhColor: P.gloss,
+    safeText(g, 'Same Minimizer', (HALF_AX.x0 + HALF_AX.x1) * 0.5, 838, 22, 'anchor', {
+      color: P.green,
+      a: ease((tSame - 0.15) / 0.6) * 0.92,
+      weight: 700,
     });
   }
 
@@ -633,10 +639,10 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
 
   if (tDeriv > 0.005 && derivOutA > 0.005) {
     const da = derivOutA;
-    bilingualAnchor(g, 'Half Factor · Clean Derivative', '求导干净相消', rx, 378, tDeriv * da * 0.94, {
-      size: 24,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Clean Derivative', rx, 378, 23, 'anchor', {
+      color: P.gold,
+      a: tDeriv * da * 0.92,
+      weight: 700,
     });
     g.tex(`\\frac{d}{d\\theta}\\!\\left[\\,\\textcolor{${P.gold}}{\\frac{1}{2}}\\, u^2\\,\\right]`, rx, 476, 40, 'formula', {
       a: clamp(wDeriv * 1.5) * da,
@@ -655,19 +661,17 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
       if (slashA > 0.01) {
         g.line([rx - 144, 672, rx - 114, 618], P.coral, 2.8, slashA * 0.92, false, true, false, 8);
         g.line([rx - 90, 668, rx - 62, 622], P.coral, 2.8, slashA * 0.92, false, true, false, 8);
-        safeText(g, '指数 2 与 1/2 恰好相消', rx, 738, 22, 'gloss', {color: P.gold, a: slashA * 0.92});
+        g.tex(`\\frac{1}{2} \\cdot 2 = 1`, rx, 738, 28, 'formula', {color: P.gold, a: slashA * 0.92});
       }
     }
   }
 
-  // Phase 2: Ethereal translucent Gaussian noise bell curve foreshadowing next lecture
+  // Phase 2: Ethereal translucent Gaussian noise bell curve foreshadowing next week
   if (gaussInA > 0.005) {
     const ga = gaussInA;
-    // Baseline axis for Gaussian bell
     g.line([GAUSS_AX.x0, GAUSS_AX.y0, GAUSS_AX.x1, GAUSS_AX.y0], P.axis, 1.8, ga * 0.72, true);
     const bell = (z: number) => Math.exp(-0.5 * z * z);
 
-    // Translucent shaded Gaussian area polygon
     const bellPts: Point[] = [[GAUSS_AX.px(-3.0), GAUSS_AX.y0]];
     const steps = 64;
     for (let i = 0; i <= steps; i++) {
@@ -692,33 +696,32 @@ function halfFactorCostFunction(g: Stage, b: Clock) {
       xMax: 3.0,
       main: true,
     });
-    // Center symmetry dashed line
     g.line([GAUSS_AX.px(0), GAUSS_AX.y0, GAUSS_AX.px(0), GAUSS_AX.py(1.0)], P.lightCyan, 1.6, ga * 0.5, false, false, true);
     g.tex(`\\varepsilon^{(i)} \\sim \\textcolor{${P.purple}}{\\mathcal{N}(0, \\sigma^2)}`, rx, 365, 34, 'formula', {
       a: clamp(wGauss * 1.5) * ga,
       write: wGauss,
       glow: 8,
     });
-    bilingualAnchor(g, 'Gaussian Noise · Probability View', '高斯噪声 · 概率视角伏笔', rx, 762, ga * 0.92, {
-      size: 22,
-      enColor: P.purple,
-      zhColor: P.gloss,
+    safeText(g, 'Gaussian Noise', rx, 762, 22, 'anchor', {
+      color: P.purple,
+      a: ga * 0.92,
+      weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s03 · l02_13_dual_space_bowl_link (1813f) — FLAGSHIP SHOWCASE #1!
+// s03 · l02_13_dual_space_bowl_link (2768f) — FLAGSHIP 3D SHOWCASE #1
 // 50/50 Live-Coupled Dual Space:
 // Left: 2D Portland Scatter + Dynamic Regression Line + Live Elastic Coral Residual Springs.
 // Right: Rotating 3D Convex Paraboloid Cost Bowl J(theta_0, theta_1) (`cinema3d.ts`)
-// with a golden particle strictly coupled to the exact 2D line parameters gliding to green bottom!
+// with a golden particle strictly coupled to the 2D line gliding down to the green bowl floor!
 // ===========================================================================
 const DUAL_AX = createAxes2D({
   x0: 112,
-  y0: 745,
+  y0: 748,
   x1: 862,
-  y1: 185,
+  y1: 184,
   xRange: [800, 3400],
   yRange: [120, 620],
 });
@@ -733,32 +736,34 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
   const tCouple = on(b, 'couple', 48);
   const tBottom = on(b, 'bottom', 60);
 
-  // Continuous live-coupled parameter trajectory (u(f), v(f)) in normalized parameter space:
-  // Before `couple@1164`: gently breathes around an off-optimal rim pose (-1.05, 0.88).
-  // From `couple@1164` to `1765`: sweeps smoothly in a graceful damped spiral down into (0, 0)!
-  const descRaw = clamp((b.frame - 1164) / 595);
+  // Continuous live-coupled parameter trajectory (u(f), v(f)) synced strictly to English cues!
+  const coupleF = cueFrame(b, 'couple');
+  const bottomF = cueFrame(b, 'bottom');
+  const descStart = coupleF + 180;
+  const descDur = Math.max(120, bottomF + 90 - descStart);
+  const descRaw = clamp((b.frame - descStart) / descDur);
   const descT = ease(descRaw);
-  const idleWobble = (1 - descT) * 0.08 * Math.sin(b.frame * 0.025);
+  const preOrbit = (1 - descT) * 0.14 * Math.sin(b.frame * 0.018);
   const radius = mix(1.22, 0.0, descT);
-  const angle = 2.42 - descT * 4.15 + idleWobble;
+  const angle = 2.42 - descT * 4.15 + preOrbit;
   const curU = radius * Math.cos(angle);
   const curV = radius * Math.sin(angle);
   const [curT0, curT1] = uvToTheta(curU, curV);
   const curZ = bowlHeight(curU, curV);
 
-  // Subtle top math titles (floating pure math, ZERO PPT header bars!)
-  g.tex(`h_\\theta(x) = \\textcolor{${P.gold}}{\\theta_0} + \\textcolor{${P.gold}}{\\theta_1} x`, 488, 108, 34, 'formula', {
+  // Floating pure math expressions above each twin stage
+  g.tex(`h_\\theta(x) = \\textcolor{${P.gold}}{\\theta_0} + \\textcolor{${P.gold}}{\\theta_1} x`, 488, 104, 34, 'formula', {
     a: intro * mix(0.65, 1, tLeft),
     glow: 6,
   });
   if (tRight > 0.01) {
-    g.tex(`\\textcolor{${P.coral}}{J}(\\textcolor{${P.gold}}{\\theta_0}, \\textcolor{${P.gold}}{\\theta_1})`, 1410, 108, 34, 'formula', {
+    g.tex(`\\textcolor{${P.coral}}{J}(\\textcolor{${P.gold}}{\\theta_0}, \\textcolor{${P.gold}}{\\theta_1})`, 1410, 104, 34, 'formula', {
       a: tRight,
       glow: 8,
     });
   }
 
-  // --- LEFT STAGE: 2D Data Space (Portland Scatter + Live Line + Elastic Coral Residual Springs) ---
+  // --- LEFT STAGE: 2D Data Space ---
   drawAxes2D(g, DUAL_AX, {
     a: intro,
     xTicks: [1000, 1500, 2000, 2500, 3000],
@@ -771,7 +776,7 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
   g.tex(`\\textcolor{${P.cyan}}{x}`, DUAL_AX.x1 + 28, DUAL_AX.y0, 25, 'formula', {a: intro * 0.88, align: 'left'});
   g.tex(`\\textcolor{${P.green}}{y}`, DUAL_AX.x0, DUAL_AX.y1 - 36, 25, 'formula', {a: intro * 0.88});
 
-  // Live elastic coral residual springs stretching/compressing with (curT0, curT1)!
+  // Live elastic coral residual springs stretching/compressing with (curT0, curT1)
   for (const [area, price] of PORTLAND_ACT2) {
     const sx = DUAL_AX.px(area);
     const syTrue = DUAL_AX.py(price);
@@ -788,7 +793,7 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
     drawGlowDot(g, sx, syTrue, 4.9, P.cyan, {a: intro * 0.94, glow: 7});
   }
 
-  // Dynamic regression line (smooth crossfade from cyan -> luminous green as it locks onto optimal bottom!)
+  // Dynamic regression line (smooth crossfade cyan -> luminous green at optimum)
   const [lineCyanA, lineGreenA] = crossfade(tBottom);
   const lineFn = (x: number) => olsPredict(x, curT0, curT1);
   if (lineCyanA > 0.005) {
@@ -814,7 +819,7 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
     });
   }
 
-  // Live numeric parameter readout floating cleanly inside upper-left corner of plot
+  // Live numeric parameter readout floating cleanly inside upper-left of plot
   safeText(
     g,
     `θ₀ = ${curT0.toFixed(1)}   θ₁ = ${curT1.toFixed(4)}`,
@@ -825,13 +830,13 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
     {color: P.gold, a: intro * mix(0.65, 0.96, tCouple), align: 'left', font: 'mono'},
   );
 
-  bilingualAnchor(g, 'Data Space', '数据空间 · 残差弹簧', 488, 822, intro * 0.92, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  safeText(g, 'Data Space', 488, 822, 22, 'anchor', {
+    color: P.cyan,
+    a: intro * 0.92,
+    weight: 700,
   });
 
-  // --- CENTER LIVE COUPLING ENERGY ARC ---
+  // --- CENTER LIVE COUPLING ARCS ---
   if (tRight > 0.05) {
     const linkA = ease((tRight - 0.05) / 0.7) * mix(0.45, 0.92, tCouple);
     g.bezier([878, 468], [925, 428], [975, 428], [1022, 468], P.gold, {
@@ -849,9 +854,9 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
     });
   }
 
-  // --- RIGHT STAGE: Rotating 3D Convex Quadratic Paraboloid Bowl J(theta_0, theta_1) ---
+  // --- RIGHT STAGE: Rotating 3D Convex Quadratic Paraboloid Bowl ---
   if (tRight > 0.005) {
-    const orbitYaw = -0.66 + (b.frame / 1813) * 0.72;
+    const orbitYaw = -0.66 + (b.frame / b.row.frames) * 0.74;
     const cam = makeCam3D({
       yaw: orbitYaw,
       pitch: 0.42,
@@ -863,7 +868,6 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
       lightDir: [0.46, -0.54, 0.70],
     });
 
-    // Parameter floor grid (z = 0) & 3D axes
     drawGrid3D(g, cam, {
       xRange: [-1.42, 1.42],
       yRange: [-1.42, 1.42],
@@ -887,10 +891,10 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
       main: true,
     });
 
-    // Subtle concentric elliptical iso-cost contours on z = 0 floor
-    drawIsoRing3D(g, cam, 0.45, 0.42, 0.01, P.green, {st: 1.5, a: tRight * 0.42});
-    drawIsoRing3D(g, cam, 0.88, 0.82, 0.01, P.blue, {st: 1.4, a: tRight * 0.36});
-    drawIsoRing3D(g, cam, 1.28, 1.20, 0.01, P.purple, {st: 1.3, a: tRight * 0.30});
+    // Concentric elliptical iso-cost contours on z = 0 floor
+    drawIsoRing3D(g, cam, 0.45, 0.42, 0.01, P.green, {st: 1.5, a: tRight * 0.45});
+    drawIsoRing3D(g, cam, 0.88, 0.82, 0.01, P.blue, {st: 1.4, a: tRight * 0.38});
+    drawIsoRing3D(g, cam, 1.28, 1.20, 0.01, P.purple, {st: 1.3, a: tRight * 0.32});
 
     // Painter-sorted translucent 3D paraboloid cost bowl
     drawSurface3D(g, cam, bowlHeight, [-1.34, 1.34], [-1.34, 1.34], {
@@ -900,7 +904,7 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
       color2: P.purple,
       wireColor: P.lightCyan,
       wireSt: 0.62,
-      a: tRight * 0.40,
+      a: tRight * 0.42,
       shadeStrength: 0.52,
       zClip: [0, 2.02],
       yMaxScreen: 795,
@@ -913,7 +917,6 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
       main: true,
     });
 
-    // 3D Axis tip LaTeX labels (\theta_0, \theta_1, J(\theta))
     const pXTip = cam.project([1.66, -1.42, 0]);
     const pYTip = cam.project([-1.58, 1.76, 0]);
     const pZTip = cam.project([-1.42, -1.42, 2.22]);
@@ -930,7 +933,7 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
       });
     }
 
-    // Green global minimum beacon at exact bowl bottom (0, 0, bowlHeight(0, 0))
+    // Green global minimum beacon at exact bowl bottom
     const pOpt = cam.project([0, 0, bowlHeight(0, 0)]);
     if (pOpt.visible) {
       const optGlow = mix(8, 20, tBottom);
@@ -951,7 +954,7 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
       }
     }
 
-    // Glowing golden trail along the 3D bowl surface as particle spirals down
+    // Glowing golden spiral trail along the 3D bowl surface
     if (descT > 0.01) {
       const trailPts: Vec3[] = [];
       const segs = 44;
@@ -966,29 +969,28 @@ function dualSpaceBowlLink(g: Stage, b: Clock) {
       drawCurve3D(g, cam, trailPts, P.gold, {st: 3.4, a: tRight * 0.92, glow: 12, main: true});
     }
 
-    // Vertical drop-line from golden particle down to parameter plane (theta_0, theta_1, 0)
+    // Vertical drop-line from golden particle down to parameter floor
     const pCur = cam.project([curU, curV, curZ + 0.03]);
     const pFloor = cam.project([curU, curV, 0.01]);
     if (pCur.visible && pFloor.visible) {
       g.line([pFloor.x, pFloor.y, pCur.x, pCur.y], P.coral, 2.0, tRight * 0.72, false, false, true, 6);
       g.dot(pFloor.x, pFloor.y, 4.2, P.gold, tRight * 0.75);
-      // Radiant golden coupled particle on the 3D bowl surface
       drawRing(g, pCur.x, pCur.y, 14, P.gold, {st: 2.6, a: tRight * 0.9, glow: 14});
       drawGlowDot(g, pCur.x, pCur.y, 7.6, P.gold, {a: tRight, glow: 18, main: true});
     }
 
-    bilingualAnchor(g, 'Parameter Space · 3D Bowl', '参数空间 · 三维二次碗', 1410, 822, tRight * 0.94, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Parameter Space', 1410, 822, 22, 'anchor', {
+      color: P.gold,
+      a: tRight * 0.94,
+      weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s04 · l02_14_gradient_descent_intuition (1789f)
+// s04 · l02_14_gradient_descent_intuition (2395f)
 // Zoomed-in 3D convex hillside, golden particle at init, 360-deg cyan tangent compass ring
-// sweeping and locking onto bright green steepest-descent arrow, taking 4 crisp steps!
+// sweeping and locking onto bright green steepest-descent vector, taking 4 crisp steps!
 // ===========================================================================
 const GD_STEPS_4 = computeBowlGDSteps(-1.08, 0.86, 0.34, 4);
 
@@ -1001,11 +1003,11 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
   const tComp = on(b, 'compass', 48);
   const tSteep = on(b, 'steepest', 42);
   const tStep1 = on(b, 'step1', 64);
-  const tRep = on(b, 'repeat', 140);
+  const tRep = on(b, 'repeat', 175);
 
-  // Smooth zoom-in camera from overview -> intimate hillside perspective as we stand on the slope
-  const camZoom = ease((b.frame - 860) / 140);
-  const yaw = -0.62 + (b.frame / 1789) * 0.42;
+  // Smooth zoom-in 3D camera from overview -> intimate hillside perspective synced to `hill`
+  const camZoom = on(b, 'hill', 150, -40);
+  const yaw = -0.62 + (b.frame / b.row.frames) * 0.44;
   const cam = makeCam3D({
     yaw,
     pitch: mix(0.42, 0.36, camZoom),
@@ -1017,7 +1019,6 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     lightDir: [0.44, -0.56, 0.70],
   });
 
-  // 3D parameter floor grid & axes
   drawGrid3D(g, cam, {
     xRange: [-1.42, 1.42],
     yRange: [-1.42, 1.42],
@@ -1041,11 +1042,9 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Concentric contour ellipses on z = 0 floor
   drawIsoRing3D(g, cam, 0.45, 0.42, 0.01, P.green, {st: 1.5, a: intro * 0.38});
   drawIsoRing3D(g, cam, 0.90, 0.84, 0.01, P.blue, {st: 1.4, a: intro * 0.32});
 
-  // Translucent 3D cost bowl hillside
   drawSurface3D(g, cam, bowlHeight, [-1.34, 1.34], [-1.34, 1.34], {
     nu: 22,
     nv: 22,
@@ -1065,7 +1064,6 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Axis tips
   const pX = cam.project([1.66, -1.42, 0]);
   const pY = cam.project([-1.60, 1.74, 0]);
   const pZ = cam.project([-1.42, -1.42, 2.18]);
@@ -1073,14 +1071,13 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
   if (pY.visible && pY.y < 835) g.tex(`\\textcolor{${P.gold}}{\\theta_1}`, pY.x, pY.y, 24, 'formula', {a: intro * 0.88});
   if (pZ.visible && pZ.y > 60 && pZ.y < 835) g.tex(`\\textcolor{${P.coral}}{J(\\theta)}`, pZ.x, pZ.y - 8, 25, 'formula', {a: intro * 0.88});
 
-  // Valley floor green target beacon
   const pMin = cam.project([0, 0, bowlHeight(0, 0)]);
   if (pMin.visible) {
     drawRing(g, pMin.x, pMin.y, 13, P.green, {st: 2.2, a: intro * 0.72, glow: 10});
     drawGlowDot(g, pMin.x, pMin.y, 5.2, P.green, {a: intro * 0.9, glow: 10});
   }
 
-  // Brief faint alternate random starting dots at `zeroVec@696` (fading out before hill compass)
+  // Alternate random starting dots when speaker mentions random initialization
   const altA = tZero * (1 - tHill);
   if (altA > 0.01) {
     const alts: readonly [number, number][] = [
@@ -1097,9 +1094,8 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     }
   }
 
-  // Smooth continuous 4-step staircase progression:
-  // Step 0 -> 1 happens on `step1@1464`, Steps 1 -> 2 -> 3 -> 4 smoothly unfold on `repeat@1578`.
-  const stepFrac = clamp(tStep1) + 3 * ease(tRep); // 0 .. 4.0 continuous!
+  // Smooth continuous 4-step staircase progression
+  const stepFrac = clamp(tStep1) + 3 * ease(tRep);
   const stepIdx = Math.min(3, Math.floor(stepFrac));
   const localU = ease(stepFrac - stepIdx);
   const pStart = GD_STEPS_4[stepIdx];
@@ -1110,7 +1106,6 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     bowlHeight(mix(pStart[0], pEnd[0], localU), mix(pStart[1], pEnd[1], localU)) + 0.03,
   ];
 
-  // Draw completed golden staircase segments + landing footprint dots
   for (let k = 0; k < 4; k++) {
     const segProg = clamp(stepFrac - k);
     if (segProg <= 0.005) continue;
@@ -1131,7 +1126,7 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     }
   }
 
-  // 360-degree Cyan Tangent Compass Ring around current particle (`compass@1164`)
+  // 360-degree Cyan Tangent Compass Ring around current particle
   if (tComp > 0.01) {
     const [cu, cv] = curPos;
     const rRing = 0.34;
@@ -1145,10 +1140,12 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     }
     drawCurve3D(g, cam, ringPts, P.cyan, {st: 2.2, a: tComp * 0.78, dashed: true, glow: 8});
 
-    // Sweeping 360-degree probe radar arm before steepest lock (`compass@1164..steepest@1344`)
+    // Sweeping 360-degree probe radar arm between `compass` and `steepest`
     const sweepFade = tComp * (1 - tSteep);
+    const compF = cueFrame(b, 'compass');
+    const steepSpan = Math.max(90, cueFrame(b, 'steepest') - compF);
     if (sweepFade > 0.01) {
-      const sweepAng = ((b.frame - 1164) / 170) * Math.PI * 2;
+      const sweepAng = ((b.frame - compF) / steepSpan) * Math.PI * 2;
       const su = cu + Math.cos(sweepAng) * rRing;
       const sv = cv + Math.sin(sweepAng) * rRing;
       const pC = cam.project(curPos);
@@ -1183,32 +1180,29 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     }
   }
 
-  // --- Right Floating Mathematical Margin (rx = 1525, ZERO cards!) ---
-  const rx = 1525;
+  // --- Right Floating Mathematical Margin (rx = 1535, pure math + ultra-sparse labels) ---
+  const rx = 1535;
   if (tGd > 0.01) {
-    bilingualAnchor(g, 'Gradient Descent', '梯度下降', rx, 165, tGd * 0.95, {
-      size: 27,
-      enColor: P.gold,
-      zhColor: P.white,
+    safeText(g, 'Gradient Descent', rx, 162, 26, 'anchor', {
+      color: P.gold,
+      a: tGd * 0.95,
       weight: 700,
     });
   }
   if (tInit > 0.01) {
-    bilingualAnchor(g, 'Initialization', '初始起点', rx, 264, tInit * 0.88, {
-      size: 22,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    safeText(g, 'Initialize', rx, 258, 21, 'gloss', {
+      color: P.cyan,
+      a: tInit * 0.86,
     });
-    g.tex(`\\textcolor{${P.gold}}{\\theta^{(0)}} = \\vec{0}`, rx, 326, 36, 'formula', {
+    g.tex(`\\textcolor{${P.gold}}{\\theta^{(0)}} = \\vec{0}`, rx, 322, 36, 'formula', {
       a: tInit,
       glow: 8,
     });
   }
   if (tSteep > 0.01) {
-    bilingualAnchor(g, 'Steepest Descent', '最陡下坡方向', rx, 444, tSteep * 0.92, {
-      size: 22,
-      enColor: P.green,
-      zhColor: P.gloss,
+    safeText(g, 'Steepest Descent', rx, 442, 21, 'gloss', {
+      color: P.green,
+      a: tSteep * 0.9,
     });
     g.tex(`\\textcolor{${P.green}}{-\\nabla J(\\theta)}`, rx, 506, 38, 'formula', {
       a: tSteep,
@@ -1216,10 +1210,10 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     });
   }
 
-  // Sleek vertical live altitude gauge J(theta) dropping step-by-step across the 4 steps!
+  // Sleek vertical live altitude gauge J(theta) dropping step-by-step
   const gaugeA = Math.max(tHill * 0.75, tStep1);
   if (gaugeA > 0.01) {
-    const gx = 1480;
+    const gx = 1488;
     const gyTop = 612;
     const gyBot = 796;
     const gw = 34;
@@ -1227,7 +1221,6 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
     const jNorm = clamp((curPos[2] - 0.16) / 1.45);
     const barH = Math.max(12, jNorm * maxH);
 
-    // Subtle gauge frame outline
     g.rect([gx, gyTop, gw, maxH], P.axis, 1.5, gaugeA * 0.6);
     g.gradRect([gx + 2, gyBot - barH, gw - 4, barH], P.coral, P.green, {
       dir: 'y',
@@ -1238,7 +1231,7 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
       main: true,
     });
     g.tex(`\\textcolor{${P.coral}}{J(\\theta)}`, gx + gw * 0.5, gyTop - 24, 24, 'formula', {a: gaugeA * 0.92});
-    safeText(g, `海拔高度`, gx + gw + 22, gyBot - barH * 0.5, 21, 'gloss', {
+    safeText(g, 'Elevation', gx + gw + 22, gyBot - barH * 0.5, 20, 'gloss', {
       color: P.gloss,
       a: gaugeA * 0.88,
       align: 'left',
@@ -1247,44 +1240,41 @@ function gradientDescentIntuition(g: Stage, b: Clock) {
 }
 
 // ===========================================================================
-// s05 · l02_15_local_vs_global_minima (1958f) — FLAGSHIP SHOWCASE #2!
+// s05 · l02_15_local_vs_global_minima (2418f) — FLAGSHIP 3D SHOWCASE #2
 // Left: Non-Convex Double-Valley 3D Landscape with 2 nearby starts falling into DIFFERENT valleys.
 // Right: Linear Regression Strictly Convex Quadratic Bowl with 4 starts converging to 1 global min!
 // ===========================================================================
 function localVsGlobalMinima(g: Stage, b: Clock) {
   const intro = b.intro(0.5);
   const tNonCvx = on(b, 'nonconvex', 54);
-  const tLeftRoll = on(b, 'leftValley', 120);
+  const tLeftRoll = on(b, 'leftValley', 135);
   const tNudge = on(b, 'focus', 42);
-  const tRightRoll = on(b, 'rightValley', 130);
+  const tRightRoll = on(b, 'rightValley', 140);
   const tGood = on(b, 'goodNews', 54);
   const tCvxBowl = on(b, 'convexBowl', 66);
-  const tCvxRoll = on(b, 'convexBowl', 150);
+  const tCvxRoll = on(b, 'convexBowl', 165);
   const tGlobal = on(b, 'uniqueGlobal', 54);
 
-  // Subtle top formulas
   if (tNonCvx > 0.01) {
-    bilingualAnchor(g, 'Non-Convex Surface', '一般非凸曲面', 490, 96, tNonCvx * 0.94, {
-      size: 25,
-      enColor: P.coral,
-      zhColor: P.gloss,
+    safeText(g, 'Non-Convex Surface', 485, 96, 24, 'anchor', {
+      color: P.coral,
+      a: tNonCvx * 0.94,
       weight: 700,
     });
   }
   if (tGood > 0.01) {
-    g.tex(`J(\\theta) = \\frac{1}{2}\\sum_{i=1}^{m}\\left(h_\\theta(x^{(i)}) - y^{(i)}\\right)^2`, 1430, 98, 28, 'formula', {
+    g.tex(`J(\\theta) = \\frac{1}{2}\\sum_{i=1}^{m}\\left(h_\\theta(x^{(i)}) - y^{(i)}\\right)^2`, 1435, 98, 28, 'formula', {
       a: tGood * 0.94,
       glow: 6,
     });
   }
 
-  // Subtle central vertical divider once right side enters
   if (tGood > 0.01) {
     g.line([960, 132, 960, 775], P.axis, 1.5, tGood * 0.42, false, false, true);
   }
 
   // --- LEFT 3D STAGE: Non-Convex Double-Valley Landscape ---
-  const leftYaw = -0.52 + Math.sin(b.frame * 0.0012) * 0.24;
+  const leftYaw = -0.52 + Math.sin(b.frame * 0.0011) * 0.24;
   const camL = makeCam3D({
     yaw: leftYaw,
     pitch: 0.44,
@@ -1335,7 +1325,7 @@ function localVsGlobalMinima(g: Stage, b: Clock) {
     drawGlowDot(g, pHeadL.x, pHeadL.y, 6.8, P.cyan, {a: leftA, glow: 14, main: true});
   }
 
-  // Purple particle nudged slightly right across the ridge, rolling into RIGHT shallower local valley
+  // Purple particle nudged slightly right across the ridge into RIGHT shallower local valley
   if (tNudge > 0.01) {
     const {trail: trailR, head: headR} = sampleTrail3D(NC_TRAJ_RIGHT, tRightRoll);
     if (tRightRoll > 0.01) {
@@ -1346,33 +1336,32 @@ function localVsGlobalMinima(g: Stage, b: Clock) {
       drawRing(g, pHeadR.x, pHeadR.y, 12, P.purple, {st: 2.4, a: tNudge * 0.92, glow: 10});
       drawGlowDot(g, pHeadR.x, pHeadR.y, 6.8, P.purple, {a: tNudge, glow: 14, main: true});
     }
-    // Highlight the two distinct local minima basins once trails settle
     const settleL = ease((tLeftRoll - 0.72) / 0.28);
     const settleR = ease((tRightRoll - 0.72) / 0.28);
     if (settleL > 0.01) {
       const endL = camL.project(NC_TRAJ_LEFT[NC_TRAJ_LEFT.length - 1]);
       if (endL.visible) {
-        safeText(g, '局部极小 A', endL.x - 16, endL.y + 30, 20, 'gloss', {color: P.cyan, a: settleL * 0.94});
+        safeText(g, 'Local Min A', endL.x - 16, endL.y + 30, 20, 'gloss', {color: P.cyan, a: settleL * 0.94});
       }
     }
     if (settleR > 0.01) {
       const endR = camL.project(NC_TRAJ_RIGHT[NC_TRAJ_RIGHT.length - 1]);
       if (endR.visible) {
-        safeText(g, '局部极小 B', endR.x + 18, endR.y + 30, 20, 'gloss', {color: P.purple, a: settleR * 0.94});
+        safeText(g, 'Local Min B', endR.x + 18, endR.y + 30, 20, 'gloss', {color: P.purple, a: settleR * 0.94});
       }
     }
   }
 
-  bilingualAnchor(g, 'Local Optima · Start-Sensitive', '非凸局部极小 · 依赖起点', 485, 822, leftA * 0.92, {
-    size: 22,
-    enColor: P.coral,
-    zhColor: P.gloss,
+  safeText(g, 'Local Optima', 485, 822, 22, 'anchor', {
+    color: P.coral,
+    a: leftA * 0.92,
+    weight: 700,
   });
 
   // --- RIGHT 3D STAGE: Strictly Convex Quadratic Bowl (Linear Regression) ---
   if (tGood > 0.005) {
     const rightA = tGood;
-    const rightYaw = -0.68 + (b.frame / 1958) * 0.65;
+    const rightYaw = -0.68 + (b.frame / b.row.frames) * 0.65;
     const camR = makeCam3D({
       yaw: rightYaw,
       pitch: 0.42,
@@ -1418,7 +1407,6 @@ function localVsGlobalMinima(g: Stage, b: Clock) {
       main: true,
     });
 
-    // 4 particles released from 4 opposite rim directions all converging to the exact same green bottom!
     const colors4 = [P.gold, P.cyan, P.purple, P.lightCyan] as const;
     if (tCvxBowl > 0.01) {
       CVX_TRAJS.forEach((traj, idx) => {
@@ -1434,7 +1422,6 @@ function localVsGlobalMinima(g: Stage, b: Clock) {
       });
     }
 
-    // Unique Global Minimum green halo & theta* label
     const pGlob = camR.project([0, 0, convexBowlHeight(0, 0)]);
     if (pGlob.visible) {
       drawRing(g, pGlob.x, pGlob.y, mix(11, 20, tGlobal), P.green, {
@@ -1454,96 +1441,147 @@ function localVsGlobalMinima(g: Stage, b: Clock) {
       }
     }
 
-    bilingualAnchor(g, 'Convex Quadratic · Unique Global Min', '凸二次大碗 · 唯一全局最优', 1435, 822, rightA * 0.94, {
-      size: 22,
-      enColor: P.green,
-      zhColor: P.gloss,
+    safeText(g, 'Global Minimum', 1435, 822, 22, 'anchor', {
+      color: P.green,
+      a: rightA * 0.94,
+      weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s06 · l02_16_assignment_vs_equality (1917f)
-// Top: Single-call color-coded Gradient Descent Update Formula.
-// Bottom-Left: Assignment `a := a + 1` (live memory register overwrite 3 -> 4 + green checkmark).
-// Bottom-Right: Truth Assertion `a = a + 1` (tilting broken balance scale + coral cross).
+// s06 · l02_16_assignment_vs_equality (2383f) — PURE DARK-SLATE CINEMA v3
+// Top-Left: Single-call color-coded Gradient Descent Update Formula + partial derivative highlight.
+// Top-Right: Luminous elliptical iso-cost contour inset with glowing green steepest-descent steps.
+// Bottom-Left: Programmatic Assignment `a := a + 1` (live memory register overwrite 3 -> 4 + green check).
+// Bottom-Right: Mathematical Truth Assertion `a = a + 1` (tilting broken balance scale + coral cross).
 // ===========================================================================
 function assignmentVsEquality(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
+  const tTrans = on(b, 'translate', 42);
   const wUpd = on(b, 'update', 48);
-  const tUpd = on(b, 'update', 40);
+  const tUpd = on(b, 'update', 44);
   const tPart = on(b, 'focus', 44);
-  const tJ = on(b, 'jRange', 40);
+  const tJ = on(b, 'jRange', 42);
   const tColon = on(b, 'colonEq', 42);
   const tAssign = on(b, 'assignEx', 48);
-  const tOver = on(b, 'assignEx', 56, 78);
+  const tOver = on(b, 'assignEx', 58, 96);
   const tEq = on(b, 'equalEx', 48);
   const tAbsurd = on(b, 'absurd', 54);
 
-  // Top Hero Gradient Descent Update Formula (unified single-call color-coded g.tex!)
-  bilingualAnchor(g, 'Gradient Descent Update', '梯度下降更新规则', 960, 102, intro * mix(0.7, 0.95, tUpd), {
-    size: 25,
-    enColor: P.gold,
-    zhColor: P.gloss,
+  // --- UPPER-LEFT: Hero Floating Gradient Descent Update Rule (pure velvet black, zero banners) ---
+  const eqCx = 716;
+  const eqCy = 204;
+
+  safeText(g, 'Gradient Descent Update', eqCx, 96, 24, 'anchor', {
+    color: P.gold,
+    a: intro * mix(0.7, 0.96, tUpd),
+    weight: 700,
   });
 
   if (wUpd > 0.005) {
-    g.tex(`\\textcolor{${P.gold}}{\\theta_j} \\;\\textcolor{${P.gold}}{:=}\\; \\textcolor{${P.gold}}{\\theta_j} - \\textcolor{${P.cyan}}{\\alpha}\\,\\frac{\\partial}{\\partial \\textcolor{${P.gold}}{\\theta_j}} \\textcolor{${P.coral}}{J(\\theta)}`, 960, 212, 54, 'formula', {
+    g.tex(`\\textcolor{${P.gold}}{\\theta_j} \\;\\textcolor{${P.gold}}{:=}\\; \\textcolor{${P.gold}}{\\theta_j} - \\textcolor{${P.cyan}}{\\alpha}\\,\\frac{\\partial}{\\partial \\textcolor{${P.gold}}{\\theta_j}} \\textcolor{${P.coral}}{J(\\theta)}`, eqCx, eqCy, 54, 'formula', {
       a: clamp(wUpd * 1.5),
       write: wUpd,
       glow: 12,
     });
   }
 
-  // Highlight pulse beneath partial derivative (fades cleanly when colonEq takes spotlight)
+  // Highlight glow bar beneath partial derivative before colon-equals takes spotlight
   const partHalo = tPart * (1 - tColon);
   if (partHalo > 0.01) {
-    g.line([1048, 276, 1295, 276], P.coral, 2.8, partHalo * 0.9, false, false, false, 10);
-    bilingualAnchor(g, 'Partial Derivative', '偏导数 · 沿第 j 维斜率', 1172, 316, partHalo * 0.94, {
-      size: 21,
-      enColor: P.coral,
-      zhColor: P.gloss,
+    g.line([eqCx + 96, eqCy + 64, eqCx + 344, eqCy + 64], P.coral, 2.8, partHalo * 0.92, false, false, false, 10);
+    safeText(g, 'Partial Derivative', eqCx + 220, eqCy + 102, 21, 'gloss', {
+      color: P.coral,
+      a: partHalo * 0.94,
     });
   }
 
-  // Parameter index range j = 0, 1, ..., n floating cleanly centered below main equation
+  // Coordinate index range (j = 0, 1, ..., n) cleanly under right half, clear of `:=` guiding arc
   if (tJ > 0.01) {
-    g.tex(`(j = 0, 1, \\dots, n)`, 960, 318, 28, 'formula', {
+    g.tex(`(j = 0, 1, \\dots, n)`, eqCx + 158, eqCy + 104, 27, 'formula', {
       color: P.gloss,
       a: tJ * (1 - 0.65 * partHalo) * 0.92,
     });
   }
 
-  // Golden spotlight ring around `:=` when `colonEq@1140` fires
+  // Golden spotlight ring around `:=` + guiding dashed arc down to Assignment stage
   if (tColon > 0.01) {
-    drawRing(g, 796, 212, 34, P.gold, {st: 2.6, a: tColon * 0.88, glow: 14, main: true});
-    // Subtle downward guiding arc to left Assignment stage
-    g.bezier([776, 248], [685, 318], [565, 348], [520, 412], P.gold, {
-      st: 2.2,
-      a: tColon * 0.65,
-      t: tColon,
-      arrow: true,
-      dashed: true,
-      main: true,
-      glow: 6,
-    });
+    drawRing(g, eqCx - 166, eqCy, 34, P.gold, {st: 2.6, a: tColon * 0.9, glow: 14, main: true});
+    g.bezier(
+      [eqCx - 182, eqCy + 36],
+      [eqCx - 220, 326],
+      [564, 348],
+      [524, 412],
+      P.gold,
+      {st: 2.2, a: tColon * 0.72, t: tColon, arrow: true, dashed: true, main: true, glow: 8},
+    );
   }
 
-  // Subtle vertical divider between Left (:=) and Right (=)
-  if (tAssign > 0.01) {
-    g.line([960, 405, 960, 790], P.axis, 1.5, Math.max(tAssign, tEq) * 0.4, false, true, true);
+  // --- UPPER-RIGHT: Luminous Elliptical Iso-Cost Contours & Steepest-Descent Steps ---
+  const mapCx = 1496;
+  const mapCy = 216;
+  const mapA = Math.max(intro * 0.65, tTrans);
+  if (mapA > 0.01) {
+    g.line([mapCx - 186, mapCy + 82, mapCx + 194, mapCy + 82], P.gloss, 1.8, mapA * 0.72, true, true);
+    g.line([mapCx - 160, mapCy + 100, mapCx - 160, mapCy - 98], P.gloss, 1.8, mapA * 0.72, true, true);
+    g.tex(`\\textcolor{${P.gold}}{\\theta_0}`, mapCx + 212, mapCy + 82, 21, 'formula', {a: mapA * 0.9});
+    g.tex(`\\textcolor{${P.gold}}{\\theta_1}`, mapCx - 160, mapCy - 114, 21, 'formula', {a: mapA * 0.9});
+
+    const tilt = -0.34;
+    const rings: readonly [number, number, string, number][] = [
+      [162, 74, P.purple, 0.42],
+      [120, 55, P.blue, 0.52],
+      [80, 37, P.cyan, 0.64],
+      [40, 18, P.green, 0.78],
+    ];
+    for (const [rxE, ryE, col, al] of rings) {
+      drawTiltedEllipse(g, mapCx + 14, mapCy - 4, rxE, ryE, tilt, col, {st: 1.6, a: mapA * al});
+    }
+
+    drawRing(g, mapCx + 14, mapCy - 4, 10, P.green, {st: 2.0, a: mapA * 0.85, glow: 10});
+    drawGlowDot(g, mapCx + 14, mapCy - 4, 4.8, P.green, {a: mapA * 0.95, glow: 12});
+    g.tex(`\\textcolor{${P.green}}{\\theta^*}`, mapCx + 36, mapCy - 14, 21, 'formula', {a: mapA * 0.92, glow: 6});
+
+    const stepPts: readonly Point[] = [
+      [mapCx - 118, mapCy + 46],
+      [mapCx - 68, mapCy + 26],
+      [mapCx - 28, mapCy + 11],
+      [mapCx + 5, mapCy - 1],
+    ];
+    const stepT = Math.max(tUpd, tPart);
+    if (stepT > 0.01) {
+      for (let i = 0; i < stepPts.length - 1; i++) {
+        const segT = ease((stepT - i * 0.24) / 0.52);
+        if (segT <= 0.005) continue;
+        const p0 = stepPts[i];
+        const p1 = stepPts[i + 1];
+        const mid: Point = [(p0[0] + p1[0]) * 0.5 + 3, (p0[1] + p1[1]) * 0.5 - 8];
+        g.bezier(p0, mid, mid, p1, P.gold, {st: 2.6, a: segT * 0.95, t: segT, arrow: true, glow: 10});
+        drawGlowDot(g, p0[0], p0[1], 3.8, P.gold, {a: segT * 0.92, glow: 8});
+      }
+      g.tex(`\\textcolor{${P.gold}}{-\\alpha\\nabla J}`, mapCx - 102, mapCy - 56, 21, 'formula', {
+        a: ease((stepT - 0.3) / 0.6) * 0.92,
+        glow: 6,
+      });
+    }
   }
 
-  // --- LOWER-LEFT (cx = 520): Assignment `a := a + 1` (Memory Slot Overwrite 3 -> 4) ---
+  // Subtle horizontal & vertical separators for lower comparison stage
+  const lowerA = Math.max(tAssign, tEq);
+  if (lowerA > 0.01) {
+    g.line([160, 372, 1760, 372], P.axis, 1.4, lowerA * 0.36);
+    g.line([960, 404, 960, 796], P.axis, 1.5, lowerA * 0.42, false, true, true);
+  }
+
+  // --- LOWER-LEFT (cx = 524): Programmatic Assignment `a := a + 1` (Memory Slot Overwrite 3 -> 4) ---
   if (tAssign > 0.01) {
-    const lx = 520;
+    const lx = 524;
     g.tex(`\\textcolor{${P.green}}{a \\;:=\\; a + 1}`, lx, 456, 40, 'formula', {
       a: tAssign,
       glow: 8,
     });
 
-    // Clean vector memory slot (sharp 0px corners, NO glass!)
     const cellW = 196;
     const cellH = 98;
     const cellX = lx - cellW * 0.5;
@@ -1559,7 +1597,6 @@ function assignmentVsEquality(g: Stage, b: Clock) {
     g.rect([cellX, cellY, cellW, cellH], P.green, 2.4, tAssign * 0.92, true, false, 8);
     g.tex(`a`, cellX - 36, cellY + cellH * 0.5, 30, 'formula', {color: P.gloss, a: tAssign * 0.9});
 
-    // Strictly mutually exclusive phaseSwap from `3` -> `4` inside memory slot!
     const [val3A, val4A] = phaseSwap(tOver);
     if (val3A > 0.005) {
       g.text('3', lx, cellY + cellH * 0.5, 48, 'number', {color: P.cyan, a: tAssign * val3A, weight: 700});
@@ -1568,7 +1605,6 @@ function assignmentVsEquality(g: Stage, b: Clock) {
       g.text('4', lx, cellY + cellH * 0.5, 48, 'number', {color: P.green, a: tAssign * val4A, weight: 700});
     }
 
-    // Looping `+1` overwrite arc above the memory cell
     if (tOver > 0.01) {
       g.bezier(
         [lx + 42, cellY - 6],
@@ -1576,7 +1612,7 @@ function assignmentVsEquality(g: Stage, b: Clock) {
         [lx - 86, cellY - 68],
         [lx - 42, cellY - 8],
         P.gold,
-        {st: 2.8, a: tOver * 0.92, t: ease(tOver / 0.75), arrow: true, glow: 10},
+        {st: 2.8, a: tOver * 0.92, t: ease(tOver / 0.78), arrow: true, glow: 10},
       );
       g.tex(`\\textcolor{${P.gold}}{+1}`, lx, cellY - 76, 26, 'formula', {
         a: ease(tOver / 0.5),
@@ -1584,7 +1620,6 @@ function assignmentVsEquality(g: Stage, b: Clock) {
       });
     }
 
-    // Crisp green vector checkmark to the right of the cell
     drawCheck(g, cellX + cellW + 52, cellY + cellH * 0.5, 22, P.green, {
       st: 4.0,
       a: tAssign * mix(0.45, 1, tOver),
@@ -1592,14 +1627,14 @@ function assignmentVsEquality(g: Stage, b: Clock) {
       main: true,
     });
 
-    bilingualAnchor(g, 'Assignment :=', '赋值覆盖 · 内存写入', lx, 748, tAssign * 0.94, {
-      size: 23,
-      enColor: P.green,
-      zhColor: P.gloss,
+    safeText(g, 'Assignment :=', lx, 756, 23, 'anchor', {
+      color: P.green,
+      a: tAssign * 0.94,
+      weight: 700,
     });
   }
 
-  // --- LOWER-RIGHT (cx = 1400): Truth Assertion `a = a + 1` (Tilted Broken Balance Scale) ---
+  // --- LOWER-RIGHT (cx = 1400): Mathematical Truth Assertion `a = a + 1` (Tilted Broken Balance Scale) ---
   if (tEq > 0.01) {
     const rx = 1400;
     g.tex(`\\textcolor{${P.coral}}{a \\;=\\; a + 1}`, rx, 456, 40, 'formula', {
@@ -1607,17 +1642,15 @@ function assignmentVsEquality(g: Stage, b: Clock) {
       glow: 8,
     });
 
-    // Fulcrum triangle at (rx, 678)
     const fulX = rx;
     const fulY = 678;
-    const tilt = mix(0.0, 0.24, tAbsurd); // tilts sharply down-right when +1 makes right side heavier!
+    const tilt = mix(0.0, 0.24, tAbsurd);
     const arm = 148;
     const lxEnd = fulX - Math.cos(tilt) * arm;
     const lyEnd = fulY - 56 - Math.sin(tilt) * arm;
     const rxEnd = fulX + Math.cos(tilt) * arm;
     const ryEnd = fulY - 56 + Math.sin(tilt) * arm;
 
-    // Fulcrum pedestal triangle
     g.poly(
       [
         [fulX, fulY - 54],
@@ -1626,7 +1659,7 @@ function assignmentVsEquality(g: Stage, b: Clock) {
       ],
       {fill: P.axis, line: P.gloss, st: 1.8, a: tEq * 0.85, fillAlpha: 0.4, main: true},
     );
-    // Balance beam (smooth crossfade gloss -> coral as contradiction hits)
+
     const [beamGlossA, beamCoralA] = crossfade(tAbsurd);
     if (beamGlossA > 0.005) {
       g.line([lxEnd, lyEnd, rxEnd, ryEnd], P.gloss, 3.6, tEq * beamGlossA, false, true);
@@ -1634,14 +1667,12 @@ function assignmentVsEquality(g: Stage, b: Clock) {
     if (beamCoralA > 0.005) {
       g.line([lxEnd, lyEnd, rxEnd, ryEnd], P.coral, 4.0, tEq * beamCoralA, false, true, false, 12);
     }
-    // Left pan holding `a`
-    g.line([lxEnd - 34, lyEnd + 16, lxEnd + 34, lyEnd + 16], P.cyan, 2.8, tEq * 0.9);
-    g.tex(`\\textcolor{${P.cyan}}{a}`, lxEnd, lyEnd - 18, 28, 'formula', {a: tEq});
-    // Right pan holding `a + 1` (weighed down!)
-    g.line([rxEnd - 44, ryEnd + 16, rxEnd + 44, ryEnd + 16], P.coral, 2.8, tEq * 0.9);
-    g.tex(`\\textcolor{${P.coral}}{a + 1}`, rxEnd, ryEnd - 18, 28, 'formula', {a: tEq});
 
-    // Crisp glowing coral X contradiction mark at `absurd@1770`
+    g.line([lxEnd - 34, lyEnd + 16, lxEnd + 34, lyEnd + 16], P.cyan, 2.8, tEq * 0.9);
+    g.tex(`\\textcolor{${P.cyan}}{a}`, lxEnd, lyEnd - 22, 28, 'formula', {a: tEq});
+    g.line([rxEnd - 44, ryEnd + 16, rxEnd + 44, ryEnd + 16], P.coral, 2.8, tEq * 0.9);
+    g.tex(`\\textcolor{${P.coral}}{a + 1}`, rxEnd + 6, ryEnd - 28, 28, 'formula', {a: tEq});
+
     if (tAbsurd > 0.01) {
       drawCross(g, fulX + arm + 66, fulY - 46, 22, P.coral, {st: 4.0, a: tAbsurd, glow: 14, main: true});
       g.tex(`\\textcolor{${P.coral}}{0 \\neq 1}`, fulX, fulY + 34, 24, 'formula', {
@@ -1650,18 +1681,19 @@ function assignmentVsEquality(g: Stage, b: Clock) {
       });
     }
 
-    bilingualAnchor(g, 'Truth Assertion =', '数学事实断言', rx, 748, tEq * 0.94, {
-      size: 23,
-      enColor: P.coral,
-      zhColor: P.gloss,
+    safeText(g, 'Truth Assertion =', rx, 756, 23, 'anchor', {
+      color: P.coral,
+      a: tEq * 0.94,
+      weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s07 · l02_17_why_subtract_gradient_question (1470f + 180f hold) — QUESTION #1 & SHOWCASE #3!
+// s07 · l02_17_why_subtract_gradient_question (2105f + 180f hold) — QUESTION #1
 // Pure velvet black centered parabola J(theta) = theta^2.
-// Strictly keeps (960, 831) r=34 SPOTLESS (all graphics <= y=745) for the 180f #FFD43B countdown ring!
+// Rock-steady locked camera (60-frame static-shimmer = 0 during the entire 3.0s hold!).
+// Strictly keeps (960, 831) r=34 SPOTLESS (all graphics <= y=755) for the #FFD43B countdown ring!
 // ===========================================================================
 const Q1_AX = createAxes2D({
   x0: 420,
@@ -1673,7 +1705,6 @@ const Q1_AX = createAxes2D({
 });
 
 function whySubtractGradientQuestion(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.4});
   const intro = b.intro(0.5);
   const wSign = on(b, 'signQ', 48);
   const tSign = on(b, 'signQ', 40);
@@ -1683,18 +1714,15 @@ function whySubtractGradientQuestion(g: Stage, b: Clock) {
   const tSides = on(b, 'bothSides', 54);
   const tWhy = on(b, 'whySub', 48);
 
-  // Subtle golden pulse on the operator slot (frozen nicely during post-voice hold since b.frame clamps at 1469!)
-  const pulse = 0.78 + 0.22 * Math.sin(b.frame * 0.08);
-
-  // Top Hero Equation with visually highlighted operator brackets + hollow pulsing golden frame (NO bare `?`, NO solid box!)
+  // Top Hero Equation with visually highlighted operator brackets + hollow golden frame (NO bare `?`)
   if (wSign > 0.005) {
     g.tex(`\\textcolor{${P.gold}}{\\theta} \\;:=\\; \\textcolor{${P.gold}}{\\theta} \\;\\; \\textcolor{${P.gold}}{[\\,-\\;/\\;+\\,]} \\;\\; \\textcolor{${P.cyan}}{\\alpha}\\,\\frac{d\\textcolor{${P.coral}}{J}}{d\\textcolor{${P.gold}}{\\theta}}`, 960, 128, 48, 'formula', {
       a: clamp(wSign * 1.5),
       write: wSign,
-      glow: mix(8, 16 * pulse, tWhy),
+      glow: mix(8, 15, tWhy),
     });
     if (tWhy > 0.01) {
-      g.rect([888, 90, 176, 74], P.gold, 2.2, tWhy * 0.72 * pulse, false, true, 12);
+      g.rect([888, 90, 176, 74], P.gold, 2.2, tWhy * 0.8, false, true, 12);
     }
   }
 
@@ -1708,7 +1736,6 @@ function whySubtractGradientQuestion(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Smooth symmetric parabola J(theta) = theta^2 drawing outward from vertex
   const paraFn = (x: number) => x * x;
   if (tPara > 0.01) {
     drawCurve2D(g, Q1_AX, paraFn, {
@@ -1736,12 +1763,11 @@ function whySubtractGradientQuestion(g: Stage, b: Clock) {
     const oy = Q1_AX.py(0);
     drawRing(g, ox, oy, mix(18, 12, tOrig), P.green, {st: 2.6, a: tOrig * 0.92, glow: 12});
     drawGlowDot(g, ox, oy, 6.4, P.green, {a: tOrig, glow: 14, main: true});
-    safeText(g, '最小值', ox + 66, oy - 24, 20, 'gloss', {color: P.green, a: tOrig * 0.9});
+    safeText(g, 'Minimum', ox + 20, oy - 48, 20, 'gloss', {color: P.green, a: tOrig * 0.9, align: 'left'});
   }
 
-  // Right point theta = +1 (upward-right tangent slope) & Left point theta = -1 (downward-right tangent slope)
+  // Right point theta = +1 & Left point theta = -1 with tangent slopes
   if (tSides > 0.01) {
-    // Right branch: theta = +1, J = 1, slope = +2
     const rx = Q1_AX.px(1);
     const ry = Q1_AX.py(1);
     const rdx = 0.42;
@@ -1753,7 +1779,6 @@ function whySubtractGradientQuestion(g: Stage, b: Clock) {
     drawGlowDot(g, rx, ry, 7.2, P.gold, {a: tSides, glow: 16, main: true});
     g.tex(`\\textcolor{${P.gold}}{\\theta = +1}`, rx + 26, ry + 16, 25, 'formula', {a: tSides, align: 'left'});
 
-    // Left branch: theta = -1, J = 1, slope = -2
     const lx = Q1_AX.px(-1);
     const ly = Q1_AX.py(1);
     const tL0: Point = [Q1_AX.px(-1 - rdx), Q1_AX.py(1 + 2 * rdx)];
@@ -1764,41 +1789,38 @@ function whySubtractGradientQuestion(g: Stage, b: Clock) {
     drawGlowDot(g, lx, ly, 6.8, P.purple, {a: tSides, glow: 14, main: true});
     g.tex(`\\textcolor{${P.purple}}{\\theta = -1}`, lx - 26, ly + 16, 25, 'formula', {a: tSides, align: 'right'});
 
-    // Tentative opposing direction arrows along x-axis when `whySub` fires
     if (tWhy > 0.01) {
-      // Right point: left (green/gold) vs right (coral)
       g.line([rx - 14, Q1_AX.y0 - 24, rx - 88, Q1_AX.y0 - 24], P.gold, 3.0, tWhy * 0.92, true, false, false, 10);
       g.line([rx + 14, Q1_AX.y0 - 24, rx + 84, Q1_AX.y0 - 24], P.coral, 2.6, tWhy * 0.72, true, false, true, 6);
-      // Left point: right (gold) vs left (coral)
       g.line([lx + 14, Q1_AX.y0 - 24, lx + 88, Q1_AX.y0 - 24], P.gold, 3.0, tWhy * 0.92, true, false, false, 10);
       g.line([lx - 14, Q1_AX.y0 - 24, lx - 84, Q1_AX.y0 - 24], P.coral, 2.6, tWhy * 0.72, true, false, true, 6);
     }
   }
 
-  // Flanking anchors strictly away from center (960, 831) countdown ring!
+  // Flanking ultra-sparse labels strictly away from center (960, 831) countdown ring
   if (tSign > 0.01) {
-    bilingualAnchor(g, 'Tangent Slope', '切线斜率', 440, 742, tSign * 0.88, {
-      size: 22,
-      enColor: P.lightCyan,
-      zhColor: P.gloss,
+    safeText(g, 'Tangent Slope', 440, 742, 22, 'anchor', {
+      color: P.lightCyan,
+      a: tSign * 0.88,
+      weight: 700,
     });
-    bilingualAnchor(g, 'Update Sign', '减号 vs 加号', 1480, 742, tSign * 0.88, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Update Sign', 1480, 742, 22, 'anchor', {
+      color: P.gold,
+      a: tSign * 0.88,
+      weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s08 · l02_18_sign_check_parabola_reveal (1934f)
+// s08 · l02_18_sign_check_parabola_reveal (2440f)
 // Seamless continuation of s07's J(theta) = theta^2!
 // Right branch (+1, slope +2 -> subtract moves LEFT to 0), Left branch (-1, slope -2 -> subtract moves RIGHT to 0),
-// plus dashed coral arrow illustrating `+ gradient` exploding to infinity!
+// plus dashed coral arrows illustrating `+ gradient` climbing uphill on both sides!
 // ===========================================================================
 const REVEAL_AX = createAxes2D({
   x0: 460,
-  y0: 715,
+  y0: 718,
   x1: 1460,
   y1: 235,
   xRange: [-2.2, 2.2],
@@ -1806,7 +1828,6 @@ const REVEAL_AX = createAxes2D({
 });
 
 function signCheckParabolaReveal(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
   const tPos1 = on(b, 'posOne', 42);
   const tPosSlope = on(b, 'posSlope', 44);
@@ -1817,7 +1838,6 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
   const tSubNeg = on(b, 'subNeg', 60);
   const tAddExp = on(b, 'addExplode', 54);
 
-  // Top unified reveal equation (green minus sign locked in!)
   g.tex(`\\textcolor{${P.gold}}{\\theta} \\;:=\\; \\textcolor{${P.gold}}{\\theta} \\;\\textcolor{${P.green}}{-}\\; \\textcolor{${P.cyan}}{\\alpha}\\,\\frac{dJ}{d\\theta} \\qquad \\left(\\frac{dJ}{d\\theta} = 2\\theta\\right)`, 960, 108, 42, 'formula', {
     a: intro,
     glow: 10,
@@ -1843,7 +1863,6 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Origin minimum beacon
   const ox = REVEAL_AX.px(0);
   const oy = REVEAL_AX.py(0);
   drawRing(g, ox, oy, 12, P.green, {st: 2.4, a: intro * 0.9, glow: 10});
@@ -1857,7 +1876,6 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
     const rxCur = REVEAL_AX.px(rTheta);
     const ryCur = REVEAL_AX.py(rTheta * rTheta);
 
-    // Tangent at theta = +1 (slope = +2)
     if (tPosSlope > 0.01) {
       const d = 0.42;
       g.line(
@@ -1876,7 +1894,6 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
       });
     }
 
-    // Green descent arrow curving left down the parabola toward 0
     if (tMoveL > 0.01) {
       g.bezier(
         [rxStart - 8, ryStart + 18],
@@ -1890,14 +1907,13 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
         a: tSubPos,
         glow: 8,
       });
-      bilingualAnchor(g, 'Positive Slope → Left', '正斜率 · 减正数左移', 1650, 562, tSubPos * 0.92, {
-        size: 21,
-        enColor: P.green,
-        zhColor: P.gloss,
+      safeText(g, 'Moves Left', 1675, 558, 21, 'anchor', {
+        color: P.green,
+        a: tSubPos * 0.92,
+        weight: 700,
       });
     }
 
-    // Ghost ring at initial theta = +1 + sliding golden particle
     drawRing(g, rxStart, ryStart, 10, P.gold, {st: 1.8, a: tPos1 * 0.45});
     drawGlowDot(g, rxCur, ryCur, 7.6, P.gold, {a: tPos1, glow: 16, main: true});
   }
@@ -1910,7 +1926,6 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
     const lxCur = REVEAL_AX.px(lTheta);
     const lyCur = REVEAL_AX.py(lTheta * lTheta);
 
-    // Tangent at theta = -1 (slope = -2)
     if (tNegSlope > 0.01) {
       const d = 0.42;
       g.line(
@@ -1929,7 +1944,6 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
       });
     }
 
-    // Green descent arrow curving right down the parabola toward 0
     if (tSubNeg > 0.01) {
       g.bezier(
         [lxStart + 8, lyStart + 18],
@@ -1943,10 +1957,10 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
         a: tSubNeg,
         glow: 8,
       });
-      bilingualAnchor(g, 'Negative Slope → Right', '负斜率 · 负负得正右移', 265, 562, tSubNeg * 0.92, {
-        size: 21,
-        enColor: P.green,
-        zhColor: P.gloss,
+      safeText(g, 'Moves Right', 245, 558, 21, 'anchor', {
+        color: P.green,
+        a: tSubNeg * 0.92,
+        weight: 700,
       });
     }
 
@@ -1954,7 +1968,7 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
     drawGlowDot(g, lxCur, lyCur, 7.6, P.purple, {a: tNeg1, glow: 16, main: true});
   }
 
-  // --- WRONG SIGN EXPLOSION: Adding gradient shoots straight up toward infinity! ---
+  // --- WRONG SIGN EXPLOSION: Adding gradient climbs uphill on BOTH sides! ---
   if (tAddExp > 0.01) {
     g.bezier(
       [REVEAL_AX.px(1.06), REVEAL_AX.py(1.12)],
@@ -1964,25 +1978,33 @@ function signCheckParabolaReveal(g: Stage, b: Clock) {
       P.coral,
       {st: 3.4, a: tAddExp * 0.94, t: tAddExp, arrow: true, dashed: true, glow: 12},
     );
-    g.tex(`+\\alpha\\frac{dJ}{d\\theta} \\to +\\infty`, 1650, 245, 27, 'formula', {
+    g.bezier(
+      [REVEAL_AX.px(-1.06), REVEAL_AX.py(1.12)],
+      [REVEAL_AX.px(-1.45), REVEAL_AX.py(1.85)],
+      [REVEAL_AX.px(-1.75), REVEAL_AX.py(2.95)],
+      [REVEAL_AX.px(-1.98), REVEAL_AX.py(3.98)],
+      P.coral,
+      {st: 3.4, a: tAddExp * 0.86, t: tAddExp, arrow: true, dashed: true, glow: 10},
+    );
+    g.tex(`+\\alpha\\frac{dJ}{d\\theta} \\to +\\infty`, 1658, 244, 27, 'formula', {
       color: P.coral,
       a: tAddExp * 0.96,
       glow: 8,
     });
-    safeText(g, '若相加：冲向无穷高处', 1650, 290, 20, 'gloss', {color: P.coral, a: tAddExp * 0.92});
+    safeText(g, 'Climbs Uphill', 1658, 290, 20, 'gloss', {color: P.coral, a: tAddExp * 0.92});
   }
 
-  bilingualAnchor(g, 'Subtract Gradient · Always Downhill', '减去梯度 · 左右两侧皆回谷底', 960, 822, intro * 0.92, {
-    size: 23,
-    enColor: P.green,
-    zhColor: P.gloss,
+  safeText(g, 'Subtract Gradient', 960, 822, 22, 'anchor', {
+    color: P.green,
+    a: intro * 0.92,
+    weight: 700,
   });
 }
 
 // ===========================================================================
-// s09 · l02_19_learning_rate_alpha_role (1722f) — SHOWCASE #4!
+// s09 · l02_19_learning_rate_alpha_role (2472f)
 // 1D parabola with 3 learning-rate trajectories (cyan crawling small, green smooth optimal, coral overshooting)
-// + bottom exponential log-scale ruler 0.01 · 0.02 · 0.04 · 0.08 + feature scaling [-1, 1].
+// + bottom exponential doubling ruler 0.01 · 0.02 · 0.04 · 0.08 + feature scaling [-1, 1].
 // ===========================================================================
 const ALPHA_AX = createAxes2D({
   x0: 255,
@@ -2006,7 +2028,6 @@ function drawParabolaSteps(
   const nHops = thetas.length - 1;
   const totalU = clamp(progress) * nHops;
 
-  // Starting dot
   const sx0 = ax.px(thetas[0]);
   const sy0 = ax.py(thetas[0] * thetas[0]);
   drawGlowDot(g, sx0, sy0, 5.8, color, {a: a * 0.92, glow});
@@ -2039,13 +2060,12 @@ function drawParabolaSteps(
 }
 
 function learningRateAlphaRole(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
   const wAlpha = on(b, 'alphaDef', 48);
   const tStep = on(b, 'stepSize', 56);
   const tScale = on(b, 'focus', 44);
   const tStart001 = on(b, 'start001', 44);
-  const tGrid = on(b, 'grid', 88);
+  const tGrid = on(b, 'grid', 320, 160);
   const tSmall = on(b, 'tooSmall', 56);
   const tBig = on(b, 'tooBig', 64);
 
@@ -2058,20 +2078,18 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
     });
   }
 
-  // Top-right feature scaling indicator `x_j in [-1, 1]` at `focus@780`
+  // Top-right feature scaling indicator `x_j in [-1, 1]`
   if (tScale > 0.01) {
-    g.tex(`x_j \\in \\textcolor{${P.cyan}}{[-1,\\; 1]}`, 1585, 96, 32, 'formula', {
+    g.tex(`x_j \\in \\textcolor{${P.cyan}}{[-1,\\; 1]}`, 1585, 94, 32, 'formula', {
       a: tScale,
       glow: 8,
     });
-    bilingualAnchor(g, 'Feature Scaling', '特征缩放量级', 1585, 144, tScale * 0.9, {
-      size: 20,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    safeText(g, 'Feature Scaling', 1585, 142, 20, 'gloss', {
+      color: P.cyan,
+      a: tScale * 0.9,
     });
   }
 
-  // Clean centered parabola axes & muted backdrop curve
   drawCenteredParabolaAxes(g, ALPHA_AX, {
     a: intro,
     xTicks: [-2, -1, 1, 2],
@@ -2090,11 +2108,10 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Vertex green target
   drawRing(g, ALPHA_AX.px(0), ALPHA_AX.py(0), 11, P.green, {st: 2.2, a: intro * 0.85, glow: 10});
 
-  // 1) Good learning rate (green smooth convergence, appears at `stepSize@324`)
-  const goodProg = ease((b.frame - 324) / 140);
+  // 1) Good learning rate (green smooth convergence, synced to `stepSize`)
+  const goodProg = on(b, 'stepSize', 160);
   const goodDim = mix(1, 0.72, clamp(tSmall * 0.5 + tBig * 0.5));
   if (tStep > 0.01) {
     drawParabolaSteps(g, ALPHA_AX, TRAJ_GOOD, goodProg, P.green, {
@@ -2105,16 +2122,17 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
       main: true,
     });
     if (goodProg > 0.6) {
-      safeText(g, 'α 恰当 · 顺滑收敛', ALPHA_AX.px(1.18), ALPHA_AX.py(0.45), 21, 'anchor', {
+      safeText(g, 'Optimal α', ALPHA_AX.px(1.18), ALPHA_AX.py(0.45), 21, 'anchor', {
         color: P.green,
         a: ease((goodProg - 0.6) / 0.4) * goodDim,
+        weight: 700,
       });
     }
   }
 
-  // 2) Too small learning rate (cyan baby steps crawling down left rim, spotlights at `tooSmall@1404`)
-  const smallProg = ease((b.frame - 1180) / 240);
-  const smallA = Math.max(onAt(b, 1180, 48) * 0.65, tSmall);
+  // 2) Too small learning rate (cyan baby steps crawling down left wall)
+  const smallProg = on(b, 'start001', 260, 120);
+  const smallA = Math.max(on(b, 'start001', 48, 120) * 0.72, tSmall);
   if (smallA > 0.01) {
     drawParabolaSteps(g, ALPHA_AX, TRAJ_SMALL, smallProg, P.cyan, {
       a: smallA * 0.95,
@@ -2123,15 +2141,16 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
       arcLift: 12,
       main: true,
     });
-    safeText(g, 'α 过小 · 步幅微弱', 195, 376, 21, 'anchor', {
+    safeText(g, 'Small α', 180, 376, 21, 'anchor', {
       color: P.cyan,
       a: smallA * 0.95,
       align: 'left',
+      weight: 700,
     });
   }
 
-  // 3) Too large learning rate (coral overshoot climbing higher and higher across axis at `tooBig@1506`)
-  const bigProg = ease((b.frame - 1490) / 135);
+  // 3) Too large learning rate (coral overshoot climbing across axis at `tooBig`)
+  const bigProg = on(b, 'tooBig', 165);
   if (tBig > 0.01) {
     drawParabolaSteps(g, ALPHA_AX, TRAJ_DIVERGE, bigProg, P.coral, {
       a: tBig * 0.98,
@@ -2140,10 +2159,11 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
       arcLift: 34,
       main: true,
     });
-    safeText(g, 'α 过大 · 跨底发散', 1808, 286, 21, 'anchor', {
+    safeText(g, 'Overshoot', 1808, 286, 21, 'anchor', {
       color: P.coral,
       a: tBig * 0.96,
       align: 'right',
+      weight: 700,
     });
     g.tex(`\\textcolor{${P.coral}}{J(\\theta) \\uparrow}`, 1722, 336, 28, 'formula', {
       a: ease((tBig - 0.3) / 0.6),
@@ -2156,17 +2176,14 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
   if (rulerA > 0.01) {
     const rx0 = 420;
     const rx1 = 1500;
-    const ry = 746;
+    const ry = 748;
 
-    // Base ruler track
     g.line([rx0 - 30, ry, rx1 + 45, ry], P.axis, 2.4, rulerA * 0.85, true, true);
-    // Golden exponential sweep beam along the ruler as grid lights up
     const sweepEnd = mix(rx0, rx1, tGrid);
     if (tGrid > 0.01) {
       g.line([rx0, ry, sweepEnd, ry], P.gold, 3.6, rulerA * 0.95, false, false, false, 12);
     }
 
-    // Left scale label
     g.tex(`\\textcolor{${P.gold}}{\\alpha}`, rx0 - 66, ry, 30, 'formula', {a: rulerA});
 
     ALPHA_RULER_GRID.forEach((item, i) => {
@@ -2194,7 +2211,6 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
         });
       }
 
-      // Curved `×2` exponential doubling hop arcs between consecutive ruler stops
       if (i > 0) {
         const prevX = mix(rx0, rx1, (i - 1) / (ALPHA_RULER_GRID.length - 1));
         const arcT = ease((tGrid - (i - 1) / 3) / 0.35);
@@ -2211,45 +2227,42 @@ function learningRateAlphaRole(g: Stage, b: Clock) {
       }
     });
 
-    bilingualAnchor(g, 'Exponential Grid · Learning Rate', '指数倍增试探网格 · 学习率', 960, 826, rulerA * 0.94, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, 'Exponential Grid', 960, 826, 22, 'anchor', {
+      color: P.gold,
+      a: rulerA * 0.94,
+      weight: 700,
     });
   }
 }
 
 // ===========================================================================
-// s10 · l02_20_simultaneous_update_rule (1428f)
+// s10 · l02_20_simultaneous_update_rule (2429f)
 // Pure geometric vector timeline comparison (ZERO glass/dashboard cards!):
 // Left: Simultaneous Update (Frozen Snapshot -> Parallel temp_j -> Golden Sync Gate -> New theta).
 // Right: Serial Overwrite Bug (theta_0 new immediately polluting dJ/dtheta_1).
-// Bottom: Derivative equation bridging naturally into calculus derivation (zero "Next:" / "Act 3"!).
+// Bottom: Derivative equation bridging naturally into calculus derivation.
 // ===========================================================================
 function simultaneousUpdateRule(g: Stage, b: Clock) {
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8});
   const intro = b.intro(0.5);
   const tParams = on(b, 'params', 44);
   const tSame = on(b, 'sameTime', 54);
-  const tSync = on(b, 'syncWrite', 56);
-  const tWrong = on(b, 'focus', 54);
-  const tPollute = on(b, 'focus', 64, 72);
-  const tReady = on(b, 'ready', 48);
+  const tSync = on(b, 'focus', 58, 110);
+  const tWrong = on(b, 'ready', 54);
+  const tPollute = on(b, 'ready', 64, 90);
+  const tBridge = on(b, 'calcDeriv', 44);
   const wDeriv = on(b, 'calcDeriv', 48);
 
   const rowYs = [245, 395, 555] as const;
 
-  // --- LEFT STAGE (x = 95..925): SIMULTANEOUS UPDATE (CORRECT) ---
-  bilingualAnchor(g, 'Simultaneous Update', '同步更新', 475, 114, intro * 0.96, {
-    size: 25,
-    enColor: P.green,
-    zhColor: P.white,
+  // --- LEFT STAGE (x = 86..1034): SIMULTANEOUS UPDATE (CORRECT) ---
+  safeText(g, 'Simultaneous Update', 525, 114, 24, 'anchor', {
+    color: P.green,
+    a: intro * 0.96,
     weight: 700,
   });
-  drawCheck(g, 718, 114, 15, P.green, {st: 3.4, a: intro * 0.95, glow: 10});
+  drawCheck(g, 702, 114, 15, P.green, {st: 3.4, a: intro * 0.95, glow: 10});
 
-  // Column 1: Frozen Snapshot of Old Parameters theta_0, theta_1, ..., theta_n
-  const colOldX = 165;
+  const colOldX = 140;
   if (tParams > 0.01) {
     drawBracket(g, colOldX - 52, rowYs[0] - 46, rowYs[2] + 46, 'left', {
       color: P.cyan,
@@ -2267,7 +2280,7 @@ function simultaneousUpdateRule(g: Stage, b: Clock) {
       glow: 6,
       main: true,
     });
-    safeText(g, '冻结快照', colOldX, rowYs[2] + 78, 20, 'gloss', {color: P.cyan, a: tParams * 0.9});
+    safeText(g, 'Snapshot', colOldX, rowYs[2] + 78, 20, 'gloss', {color: P.cyan, a: tParams * 0.9});
   }
 
   const oldTex = [
@@ -2286,26 +2299,23 @@ function simultaneousUpdateRule(g: Stage, b: Clock) {
     {latex: `\\textcolor{${P.green}}{\\theta_n}`},
   ] as const;
 
-  // Vertical ellipsis between row 1 and row 2
+  const colTempX = 528;
+  const gateX = 824;
+  const colNewX = 1002;
+
   for (const dyDot of [-14, 0, 14]) {
     g.dot(colOldX, 475 + dyDot, 2.6, P.gloss, intro * tParams * 0.7);
-    if (tSame > 0.1) g.dot(475, 475 + dyDot, 2.6, P.gloss, tSame * 0.65);
-    if (tSync > 0.1) g.dot(845, 475 + dyDot, 2.6, P.gloss, tSync * 0.7);
+    if (tSame > 0.1) g.dot(colTempX, 475 + dyDot, 2.6, P.gloss, tSame * 0.65);
+    if (tSync > 0.1) g.dot(colNewX, 475 + dyDot, 2.6, P.gloss, tSync * 0.7);
   }
 
-  const colTempX = 475;
-  const gateX = 720;
-  const colNewX = 845;
-
   rowYs.forEach((ry, i) => {
-    // Old snapshot node
     const nodeA = intro * mix(0.4, 1, tParams);
     drawRing(g, colOldX, ry, 28, P.cyan, {st: 2.4, a: nodeA, glow: 8, main: i === 0 || i === 2});
     g.tex(oldTex[i].latex, colOldX, ry, 27, 'formula', {a: nodeA});
 
-    // Parallel frozen-snapshot arrows -> temp_j equations
     if (tSame > 0.01) {
-      g.bezier([colOldX + 58, ry], [colOldX + 100, ry], [260, ry], [292, ry], P.cyan, {
+      g.bezier([colOldX + 60, ry], [colOldX + 120, ry], [295, ry], [340, ry], P.cyan, {
         st: 2.4,
         a: tSame * 0.85,
         t: tSame,
@@ -2318,9 +2328,8 @@ function simultaneousUpdateRule(g: Stage, b: Clock) {
       });
     }
 
-    // Simultaneous write arrows crossing the Golden Sync Gate -> new theta_j
     if (tSync > 0.01) {
-      g.bezier([664, ry], [705, ry], [765, ry], [colNewX - 36, ry], P.green, {
+      g.bezier([720, ry], [780, ry], [890, ry], [colNewX - 36, ry], P.green, {
         st: 2.8,
         a: tSync * 0.95,
         t: tSync,
@@ -2332,69 +2341,59 @@ function simultaneousUpdateRule(g: Stage, b: Clock) {
     }
   });
 
-  // Glowing Vertical Golden Sync Gate (locks all updates to the exact same timestep!)
   if (tSame > 0.1) {
     const gateA = ease((tSame - 0.1) / 0.6);
     g.line([gateX, rowYs[0] - 58, gateX, rowYs[2] + 58], P.gold, mix(2.4, 3.8, tSync), gateA * mix(0.55, 0.96, tSync), false, true, false, mix(6, 16, tSync));
-    safeText(g, '同步闸门', gateX, rowYs[2] + 78, 20, 'gloss', {color: P.gold, a: gateA * 0.94});
+    safeText(g, 'Sync Gate', gateX, rowYs[2] + 78, 20, 'gloss', {color: P.gold, a: gateA * 0.94});
   }
   if (tSync > 0.2) {
-    safeText(g, '同步写入', colNewX, rowYs[2] + 78, 20, 'gloss', {color: P.green, a: ease((tSync - 0.2) / 0.6) * 0.94});
+    safeText(g, 'Commit', colNewX, rowYs[2] + 78, 20, 'gloss', {color: P.green, a: ease((tSync - 0.2) / 0.6) * 0.94});
   }
 
-  // Subtle vertical divider between Left (Correct Sync) and Right (Incorrect Serial)
   if (tWrong > 0.01) {
-    g.line([960, 128, 960, 648], P.axis, 1.5, tWrong * 0.42, false, false, true);
+    g.line([1072, 128, 1072, 648], P.axis, 1.5, tWrong * 0.42, false, false, true);
   }
 
-  // --- RIGHT STAGE (x = 1020..1830): INCORRECT SERIAL OVERWRITE (POLLUTED GRADIENT) ---
+  // --- RIGHT STAGE (x = 1105..1860): INCORRECT SERIAL OVERWRITE ---
   if (tWrong > 0.01) {
-    const rx = 1425;
-    bilingualAnchor(g, 'Serial Overwrite', '错误串行覆盖', rx - 24, 114, tWrong * 0.94, {
-      size: 25,
-      enColor: P.coral,
-      zhColor: P.gloss,
+    const rx = 1480;
+    safeText(g, 'Serial Overwrite', rx - 22, 114, 24, 'anchor', {
+      color: P.coral,
+      a: tWrong * 0.94,
       weight: 700,
     });
-    drawCross(g, rx + 218, 114, 14, P.coral, {st: 3.4, a: tWrong * 0.95, glow: 10});
+    drawCross(g, rx + 124, 114, 14, P.coral, {st: 3.4, a: tWrong * 0.95, glow: 10});
 
-    // Row 0: theta_0 immediately overwritten in-place!
-    g.tex(`\\textcolor{${P.coral}}{\\theta_0^{\\mathrm{new}}} \\;:=\\; \\theta_0 - \\alpha\\frac{\\partial J}{\\partial \\theta_0}`, rx, rowYs[0], 30, 'formula', {
+    g.tex(`\\textcolor{${P.coral}}{\\theta_0^{\\mathrm{new}}} \\;:=\\; \\theta_0 - \\alpha\\frac{\\partial J}{\\partial \\theta_0}`, rx, rowYs[0], 29, 'formula', {
       a: tWrong * 0.95,
       glow: 6,
     });
 
-    // Row 1: theta_1 gradient accidentally reads the ALREADY-OVERWRITTEN theta_0^new!
-    g.tex(`\\theta_1 \\;:=\\; \\theta_1 - \\alpha\\frac{\\partial J(\\textcolor{${P.coral}}{\\theta_0^{\\mathrm{new}}},\\, \\theta_1, \\dots)}{\\partial \\theta_1}`, rx, rowYs[1] + 22, 29, 'formula', {
+    g.tex(`\\theta_1 \\;:=\\; \\theta_1 - \\alpha\\frac{\\partial J(\\textcolor{${P.coral}}{\\theta_0^{\\mathrm{new}}},\\, \\theta_1, \\dots)}{\\partial \\theta_1}`, rx, rowYs[1] + 22, 28, 'formula', {
       a: tWrong * 0.95,
     });
 
-    // Dashed coral pollution arc plunging from theta_0^new directly into theta_1's partial derivative!
     if (tPollute > 0.01) {
       g.bezier(
-        [rx - 105, rowYs[0] + 24],
-        [rx - 125, rowYs[0] + 104],
-        [rx + 26, rowYs[1] - 68],
-        [rx + 46, rowYs[1] - 26],
+        [rx - 102, rowYs[0] + 24],
+        [rx - 122, rowYs[0] + 104],
+        [rx + 24, rowYs[1] - 68],
+        [rx + 46, rowYs[1] - 32],
         P.coral,
         {st: 3.2, a: tPollute * 0.95, t: tPollute, arrow: true, dashed: true, glow: 12, main: true},
       );
-      drawRing(g, rx + 54, rowYs[1] + 2, 34, P.coral, {st: 2.2, a: tPollute * 0.85, glow: 10});
-      safeText(g, '立刻覆盖 → 污染后续偏导！', rx, rowYs[2] - 24, 22, 'anchor', {
+      drawRing(g, rx + 50, rowYs[1] - 2, 30, P.coral, {st: 2.2, a: tPollute * 0.85, glow: 10});
+      safeText(g, 'Mixed Timesteps', rx, rowYs[2] - 10, 22, 'anchor', {
         color: P.coral,
         a: tPollute * 0.96,
-      });
-      bilingualAnchor(g, 'Mixed Timesteps', '新旧参数混用失真', rx, rowYs[2] + 36, tPollute * 0.88, {
-        size: 21,
-        enColor: P.coral,
-        zhColor: P.gloss,
+        weight: 700,
       });
     }
   }
 
-  // --- BOTTOM BRIDGE: Ready to Differentiate J(theta) (pure mathematical transition, ZERO "Next:"!) ---
-  if (tReady > 0.01) {
-    g.line([280, 682, 1640, 682], P.axis, 1.3, tReady * 0.42);
+  // --- BOTTOM BRIDGE: Ready to Differentiate J(theta) ---
+  if (tBridge > 0.01) {
+    g.line([280, 682, 1640, 682], P.axis, 1.3, tBridge * 0.42);
     if (wDeriv > 0.005) {
       g.tex(`\\frac{\\partial}{\\partial \\textcolor{${P.gold}}{\\theta_j}} \\textcolor{${P.coral}}{J(\\theta)} = \\frac{\\partial}{\\partial \\textcolor{${P.gold}}{\\theta_j}} \\!\\left[\\,\\frac{1}{2}\\sum_{i=1}^{m}\\left(\\textcolor{${P.green}}{h_\\theta(x^{(i)})} - \\textcolor{${P.cyan}}{y^{(i)}}\\right)^2\\,\\right]`, 960, 774, 34, 'formula', {
         a: clamp(wDeriv * 1.5),
