@@ -1,4 +1,4 @@
-// Deterministic mathematical models, curves, and constellations for CS229-L01 Act 3.
+// Deterministic mathematical models, curves, and constellations for CS229-L01 Act 3 (v4 Pure-English).
 import {clamp, ease, mix, type Point} from '../../stage';
 
 // ===========================================================================
@@ -27,9 +27,9 @@ export function blindTrajectory(m: number): number {
 
 /** Three systematic diagnostic pivot months on Team A's trajectory. */
 export const SYSTEMATIC_PIVOTS: readonly {month: number; label: string}[] = [
-  {month: 1.12, label: '误差诊断 #1'},
-  {month: 2.48, label: '特征校准 #2'},
-  {month: 4.18, label: '正则化调整 #3'},
+  {month: 1.12, label: 'Error Check'},
+  {month: 2.48, label: 'Features'},
+  {month: 4.18, label: 'Regularize'},
 ];
 
 /** Wasted circular trial-and-error loop centers along Team B's 6-month dead end. */
@@ -108,11 +108,11 @@ export const MAGIC_TO_GRID: readonly {chaos: Point; grid: Point; seed: number}[]
     for (let c = 0; c < cols; c++) {
       const idx = r * cols + c;
       const gx = mix(1420, 1790, c / (cols - 1));
-      const gy = mix(285, 655, r / (rows - 1));
+      const gy = mix(250, 620, r / (rows - 1));
       const ang = idx * 2.39996 + 0.4;
       const rad = 28 + 148 * Math.sqrt((idx + 0.5) / 36);
       const cx = 1605 + Math.cos(ang) * rad * 1.08;
-      const cy = 470 + Math.sin(ang) * rad * 1.05;
+      const cy = 435 + Math.sin(ang) * rad * 1.05;
       out.push({chaos: [cx, cy], grid: [gx, gy], seed: idx * 0.71});
     }
   }
@@ -154,10 +154,10 @@ export function sampleTestError(s: number): number {
 // ===========================================================================
 
 export const ERROR_PARETO: readonly {label: string; pct: number}[] = [
-  {label: '低光照模糊', pct: 48},
-  {label: '标签歧义', pct: 27},
-  {label: '罕见角度', pct: 16},
-  {label: '其他长尾', pct: 9},
+  {label: 'Low Light', pct: 48},
+  {label: 'Ambiguous', pct: 27},
+  {label: 'Rare Angle', pct: 16},
+  {label: 'Long Tail', pct: 9},
 ];
 
 // ===========================================================================
@@ -251,11 +251,11 @@ export type NebulaDot = {
 };
 
 /** 4 organic centers in the vast right-hand unlabeled nebula (News, Genomics, Social, Web Text). */
-export const NEBULA_CLUSTERS: readonly {cx: number; cy: number; rx: number; ry: number; en: string; zh: string}[] = [
-  {cx: 965, cy: 315, rx: 145, ry: 92, en: 'News Stream', zh: '海量新闻'},
-  {cx: 1515, cy: 315, rx: 155, ry: 95, en: 'Genomics', zh: '基因测序矩阵'},
-  {cx: 1020, cy: 615, rx: 155, ry: 96, en: 'Social Graph', zh: '社交关系图'},
-  {cx: 1545, cy: 615, rx: 155, ry: 96, en: 'Web Text', zh: '互联网文本'},
+export const NEBULA_CLUSTERS: readonly {cx: number; cy: number; rx: number; ry: number; en: string}[] = [
+  {cx: 965, cy: 310, rx: 145, ry: 92, en: 'News Stream'},
+  {cx: 1515, cy: 310, rx: 155, ry: 95, en: 'Genomics'},
+  {cx: 1020, cy: 605, rx: 155, ry: 96, en: 'Social Graph'},
+  {cx: 1545, cy: 605, rx: 155, ry: 96, en: 'Web Text'},
 ];
 
 /** 88 deterministic unlabeled particles breathing inside the vast right-hand {x} cosmos. */
