@@ -5,6 +5,7 @@ import {liteAdaptor} from 'mathjax-full/js/adaptors/liteAdaptor.js';
 import {RegisterHTMLHandler} from 'mathjax-full/js/handlers/html.js';
 import {AllPackages} from 'mathjax-full/js/input/tex/AllPackages.js';
 import {clamp, ease, type Tex} from './stage';
+import {drawWetInkGlint, resolvePaperInkColor} from './paper-texture';
 
 type Mat = [number, number, number, number, number, number];
 type PathGeom = {perimeter: number; minX: number; minY: number; maxX: number; maxY: number};
@@ -562,11 +563,16 @@ function getPath2D(gl: TexGlyph): Path2D {
   return gl.path2d;
 }
 
-export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
+function resolvePaperInk(ink: string, fountain: boolean): string {
+  return resolvePaperInkColor(ink, fountain);
+}
+
+export function paintTex(g: CanvasRenderingContext2D, m: Tex, onPaper = false): void {
   const alpha = g.globalAlpha * clamp(m.a);
   const write = clamp(m.write);
   if (alpha <= 0 || write <= 0 || !m.latex) return;
 
+  const fountain = m.ink === 'fountain' || onPaper;
   const compiled = compileTex(m.latex);
   const emScale = m.size / 1000;
   const alignFactor = m.align === 'left' ? 0 : m.align === 'right' ? 1 : 0.5;
@@ -574,6 +580,7 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
   const anchorY = compiled.vbY + compiled.vbH * 0.5;
 
   g.save();
+  if (fountain) g.globalCompositeOperation = 'multiply';
   g.translate(m.x, m.y);
   g.scale(emScale, emScale);
   g.translate(-anchorX, -anchorY);
@@ -581,10 +588,10 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
   if (write >= 1) {
     g.globalAlpha = alpha;
     for (const gl of compiled.glyphs) {
-      const ink = gl.color ?? m.color;
+      const ink = resolvePaperInk(gl.color ?? m.color, fountain);
       g.save();
       g.transform(gl.m[0], gl.m[1], gl.m[2], gl.m[3], gl.m[4], gl.m[5]);
-      if (m.glow && m.glow > 0) {
+      if (m.glow && m.glow > 0 && !fountain) {
         g.shadowColor = ink;
         g.shadowBlur = m.glow;
       }
@@ -594,17 +601,18 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
       } else {
         g.fill(getPath2D(gl));
       }
-      if (m.glow && m.glow > 0) g.shadowBlur = 0;
+      if (m.glow && m.glow > 0 && !fountain) g.shadowBlur = 0;
       g.restore();
     }
     g.restore();
     return;
   }
 
-  // 3Blue1Brown / Manim Write: staggered draw-border-then-fill per glyph.
+  // 3Blue1Brown / Manim Write (with fountain-pen wet-ink sheen when on archival paper)
   const n = compiled.glyphs.length;
   const lag = Math.min(0.66, Math.max(0, (n - 1) * 0.05));
   const span = Math.max(1e-4, 1 - lag);
+  let activeTip: {x: number; y: number; ink: string; k: number} | null = null;
 
   for (let i = 0; i < n; i++) {
     const start = n > 1 ? (lag * i) / (n - 1) : 0;
@@ -612,14 +620,24 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
     if (u <= 0) continue;
 
     const gl = compiled.glyphs[i];
-    const ink = gl.color ?? m.color;
+    const ink = resolvePaperInk(gl.color ?? m.color, fountain);
     g.save();
     g.transform(gl.m[0], gl.m[1], gl.m[2], gl.m[3], gl.m[4], gl.m[5]);
 
     if (gl.isBar) {
+      const barT = ease(u);
       g.globalAlpha = alpha;
       g.fillStyle = ink;
-      g.fillRect(gl.rx, gl.ry, gl.rw * ease(u), gl.rh);
+      g.fillRect(gl.rx, gl.ry, gl.rw * barT, gl.rh);
+      if (fountain && u > 0.05 && u < 0.92) {
+        const [bx, by] = applyMat(gl.m, gl.rx + gl.rw * barT, gl.ry + gl.rh * 0.5);
+        activeTip = {
+          x: m.x + (bx - anchorX) * emScale,
+          y: m.y + (by - anchorY) * emScale,
+          ink,
+          k: Math.sin(u * Math.PI) * alpha,
+        };
+      }
     } else {
       const p2d = getPath2D(gl);
       const det = Math.abs(gl.m[0] * gl.m[3] - gl.m[1] * gl.m[2]);
@@ -630,7 +648,7 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
         const strokeT = ease(clamp(u / 0.58));
         g.globalAlpha = alpha * strokeFade;
         g.strokeStyle = ink;
-        g.lineWidth = 1.65 / Math.max(1e-4, emScale * glyphScale);
+        g.lineWidth = (fountain ? 1.95 : 1.65) / Math.max(1e-4, emScale * glyphScale);
         g.lineCap = 'round';
         g.lineJoin = 'round';
         g.setLineDash([gl.perimeter * strokeT, gl.perimeter + 10]);
@@ -638,11 +656,20 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
         g.setLineDash([]);
       }
 
-      if (u > 0.45) {
-        const fillT = ease(clamp((u - 0.45) / 0.55));
+      if (u > 0.42) {
+        const fillT = ease(clamp((u - 0.42) / 0.58));
         g.globalAlpha = alpha * fillT;
         g.fillStyle = ink;
         g.fill(p2d);
+      }
+
+      if (fountain && u > 0.06 && u < 0.78) {
+        activeTip = {
+          x: m.x + (gl.cx - anchorX) * emScale,
+          y: m.y + (gl.cy - anchorY) * emScale,
+          ink,
+          k: Math.sin(clamp((u - 0.06) / 0.72) * Math.PI) * alpha,
+        };
       }
     }
 
@@ -651,4 +678,10 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex): void {
   }
 
   g.restore();
+
+  // Fleeting wet-ink specular glint at the moving fountain-pen frontier (screen space)
+  if (fountain && activeTip && write < 0.98) {
+    const endFade = clamp((0.98 - write) / 0.12);
+    drawWetInkGlint(g, activeTip.x, activeTip.y, activeTip.ink, activeTip.k * endFade, Math.max(5.5, m.size * 0.16));
+  }
 }
