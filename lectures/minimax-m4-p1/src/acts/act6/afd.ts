@@ -32,7 +32,7 @@ export const asymmetry:Draw = (g, b) => {
 
   // Crisp FP4 SwiGLU parameter line floating quietly beneath Eq 19 (no card!).
   if (fp4On > .005) {
-    ink(g, 'FP4 SwiGLU Routed Expert', 690, 194, 22, fp4On, P.gloss, 'right');
+    ink(g, 'FP4 SwiGLU', 690, 194, 22, fp4On, P.gloss, 'right');
     tex(g, 'h = 7{,}168', 740, 194, 24, {a:Math.max(fp4On*.4, hOn), color:P.white, align:'left'});
     tex(g, 'f = 5{,}120', 960, 194, 24, {a:Math.max(fp4On*.4, fOn), color:P.white, align:'left'});
     tex(g, `${vC} = ${vBeta} h + 2 ${vBeta} f + 2 h`, 1170, 194, 22, {a:Math.max(fp4On*.3, intOn), color:P.gloss, align:'left'});
@@ -72,7 +72,7 @@ export const asymmetry:Draw = (g, b) => {
     subPts.push([hx, OY]);
     g.poly(subPts, {fill:P.lightCyan, fill2:P.blue, a:belowOn, fillAlpha:.22, line:P.blue, st:0, main:true});
     ink(g, 'Weight-Bound', (OX+hx)/2, OY-76, 22, belowOn, P.lightCyan, 'center', 'anchor', 700);
-    ink(g, '延迟平直', (OX+hx)/2, OY-42, 20, belowOn, P.gloss);
+    ink(g, 'Flat Latency', (OX+hx)/2, OY-42, 20, belowOn, P.gloss);
   }
 
   // Luminous vertical gradient wash under the hyperbolic saturation curve + crisp purple trace.
@@ -106,7 +106,7 @@ export const asymmetry:Draw = (g, b) => {
     const tetherA = markerA*(1-largeOn*.35);
     g.line([ax, ay, fx, fy], P.coral, 2, .70*tetherA, false, false, true);
     if (oppOn > .05 && largeOn < .9) {
-      ink(g, '合置被迫共享批尺寸', (ax+fx)/2, Math.min(ay, fy)-46, 22,
+      ink(g, 'Shared Batch Size', (ax+fx)/2, Math.min(ay, fy)-46, 22,
         oppOn*(1-largeOn*.7), P.coral);
     }
 
@@ -115,8 +115,8 @@ export const asymmetry:Draw = (g, b) => {
     if (smallOn > .05 || oppOn > .1) {
       const sa = Math.max(oppOn*.7, smallOn);
       g.line([ax+14, ay-26, Math.max(OX+24, ax-46), ay-26], P.lightCyan, 2.4, sa, true);
-      ink(g, 'Attention', OX+24, ay-84, 22, sa, P.lightCyan, 'left', 'anchor', 700);
-      ink(g, '小微批低延迟', OX+24, ay-54, 20, sa*.9, P.gloss, 'left');
+      ink(g, 'Attention', OX+18, ay-92, 22, sa, P.lightCyan, 'left', 'anchor', 700);
+      ink(g, 'Low Latency', OX+18, ay-62, 20, sa*.9, P.gloss, 'left');
     }
 
     // Moving Hero Dot #2: MoE FFN operating point (restrained focal glow = 6).
@@ -124,8 +124,8 @@ export const asymmetry:Draw = (g, b) => {
     if (largeOn > .05 || oppOn > .1) {
       const la = Math.max(oppOn*.7, largeOn);
       g.line([fx-54, fy+36, fx+54, fy+36], P.purple, 2.4, la, true);
-      ink(g, 'MoE FFN (渴望大批量)', fx, fy+66, 22, la, P.purple, 'center', 'anchor', 700);
-      ink(g, 'Absorbs Larger Batches', fx, fy+96, 20, largeOn, P.gloss);
+      ink(g, 'MoE FFN', fx, fy+66, 22, la, P.purple, 'center', 'anchor', 700);
+      ink(g, 'Large Batches', fx, fy+96, 20, largeOn, P.gloss);
     }
   }
 };
@@ -162,7 +162,7 @@ export const aggregate:Draw = (g, b) => {
   // ── LEFT SIDE: Colocation (x=130..770) ──
   const LCX = 450;
   const la = Math.max(intro*.55, coOn)*leftFocus;
-  ink(g, 'Colocation (合置模式)', LCX, 106, 30, la, P.white, 'center', 'anchor', 700);
+  ink(g, 'Colocation', LCX, 106, 30, la, P.white, 'center', 'anchor', 700);
 
   const coLatex = `n_{e}^{\\mathrm{co}} = \\frac{s\\, K\\, ${vDD}\\, ${vBco}}{E}`;
   tex(g, coLatex, LCX, 198, 36, {a:leftFocus, write:meanOn});
@@ -186,25 +186,24 @@ export const aggregate:Draw = (g, b) => {
   if (sloOn > .005) {
     cross(g, 232, 574, 12, P.coral, sloOn*leftFocus);
     tex(g, `${vBco} \\uparrow`, 262, 574, 24, {a:sloOn*leftFocus, align:'left'});
-    ink(g, 'Breaks Latency SLO (撞破延迟红线)', 352, 574, 22, sloOn*leftFocus, P.coral, 'left');
+    ink(g, 'Breaks Latency SLO', 352, 574, 22, sloOn*leftFocus, P.coral, 'left');
   }
   if (fanOn > .005) {
     cross(g, 232, 636, 12, P.coral, fanOn*leftFocus);
     tex(g, `${vDD} \\uparrow`, 262, 636, 24, {a:fanOn*leftFocus, align:'left'});
-    ink(g, 'Dispatch / Combine Fan-Out Explodes', 340, 636, 22, fanOn*leftFocus, P.coral, 'left');
-    ink(g, '跨节点通信扇出爆炸', 340, 670, 20, fanOn*leftFocus*.85, P.gloss, 'left');
+    ink(g, 'Fan-Out Explodes', 340, 636, 22, fanOn*leftFocus, P.coral, 'left');
   }
 
   // ── RIGHT SIDE: AFD Disaggregated Pools & Eq (20) (x=880..1760) ──
   if (rightFocus > .005) {
     const RCX = 1320;
-    ink(g, 'AFD: Attention–FFN Disaggregation', RCX, 106, 30, rightFocus, P.white, 'center', 'anchor', 700);
+    ink(g, 'Disaggregated (AFD)', RCX, 106, 30, rightFocus, P.white, 'center', 'anchor', 700);
 
     // Floating Eq (20) with 3B1B Write animation + gold SurroundingRectangle around b R_A / 12 g!
     const eq20 = `n_{e}^{\\mathrm{AFD}} = \\frac{s\\, K\\, ${vBb}\\,(${vRA}/${vGg})}{E} \\approx \\frac{${vBb}\\,${vRA}}{12\\,${vGg}}`;
     tex(g, eq20, RCX, 198, 36, {a:rightFocus, write:eqOn});
     if (ratioOn > .005) {
-      surround(g, [RCX+182, 152, 146, 92], P.gold, ratioOn*rightFocus, {st:1.5});
+      surround(g, [RCX+146, 150, 114, 96], P.gold, ratioOn*rightFocus, {st:1.5});
     }
 
     // Left column: R_A Attention ranks (small micro-batch b).
@@ -228,7 +227,7 @@ export const aggregate:Draw = (g, b) => {
       grad(g, [fx, gy, fw, fh], P.purple, P.magenta, gA, {fillAlpha:.90, line:P.white, st:1, main:true});
       surround(g, [fx-4, gy-4, fw+8, fh+8], P.cyan, epOn*gA, {st:1.6});
       ink(g, `EP16 Group ${j+1}`, fx+fw/2, gy+fh/2-14, 22, gA, P.white, 'center', 'anchor', 700);
-      ink(g, '固定宽度 EP16', fx+fw/2, gy+fh/2+18, 20, Math.max(gA*.5, epOn), P.gold);
+      ink(g, 'Fixed Width', fx+fw/2, gy+fh/2+18, 20, Math.max(gA*.5, epOn), P.gold);
     });
     tex(g, `${vGg}\\text{ groups }\\times 16`, fx+fw/2, 622, 22, {a:gA, color:P.purple});
 
@@ -249,12 +248,11 @@ export const aggregate:Draw = (g, b) => {
         }
       });
       ink(g, 'Token Aggregation', (ax+aw+fx)/2, 304, 20, flowA, P.orange);
-      ink(g, '微批流水聚合', (ax+aw+fx)/2, 608, 20, flowA, P.gloss);
     }
 
     // Bottom steady-state pipeline cadence floating cleanly directly on black.
     if (steadyOn > .005) {
-      ink(g, 'Steady-State Interval (稳态流水节拍)', RCX, 706, 22, steadyOn, P.gloss);
+      ink(g, 'Steady-State Interval', RCX, 706, 22, steadyOn, P.gloss);
       tex(g, `\\Delta t = \\max(${vTA},\\; ${vTF},\\; ${vTC})`, RCX, 766, 36, {a:steadyOn, write:maxOn});
       if (maxOn > .4) {
         surround(g, [RCX-210, 734, 420, 64], P.gold, clamp((maxOn-.4)/.5)*steadyOn*.75, {st:1.5});
@@ -280,8 +278,7 @@ export const epQuestion:Draw = (g, b) => {
   const againOn = on(b, 'again', 34);
 
   // Floating centered prompt directly on pure black (zero header rule).
-  ink(g, 'Why Fix FFN Groups Strictly at EP16?', 960, 96, 36, Math.max(intro*.45, fixOn), P.white, 'center', 'anchor', 700);
-  ink(g, '既然 EP8 → EP16 耗时折半，为何不扩至 EP32？', 960, 146, 24, whyOn, P.gold);
+  ink(g, 'Why Stop at EP16?', 960, 108, 38, Math.max(intro*.45, fixOn), P.white, 'center', 'anchor', 700);
 
   // Clean horizontal reference gridlines & baseline (y=240..646, leaving y=730..890 100% open!).
   const OX = 280, OY = 646, PW = 1360, PH = 380;
@@ -317,9 +314,8 @@ export const epQuestion:Draw = (g, b) => {
   // Bar 1: EP8 (2x FFN weight read — luminous purple->magenta vertical gradient).
   grad(g, [x8, OY-h8, bw, h8], P.purple, P.magenta, a8, {dir:'y', fillAlpha:.84, line:P.white, st:1, main:true});
   ink(g, 'EP8', x8+bw/2, OY+36, 28, a8, P.purple, 'center', 'anchor', 700);
-  ink(g, '48 Experts / GPU', x8+bw/2, OY-h8+44, 22, a8, P.white, 'center', 'anchor', 700);
-  ink(g, '2× Weight Read', x8+bw/2, OY-h8+84, 24, Math.max(a8*.5, dblOn), P.gold, 'center', 'anchor', 700);
-  ink(g, '权重读取翻倍', x8+bw/2, OY-h8+120, 20, readOn*a8, P.white);
+  ink(g, '48 Experts / GPU', x8+bw/2, OY-h8+52, 22, a8, P.white, 'center', 'anchor', 700);
+  ink(g, '2× Weight Read', x8+bw/2, OY-h8+98, 24, Math.max(a8*.5, Math.max(dblOn, readOn)), P.gold, 'center', 'anchor', 700);
   if (ruleOn > .05) {
     cross(g, x8+bw-28, OY-h8+28, 14, P.gold, ruleOn);
   }
@@ -352,9 +348,9 @@ export const epQuestion:Draw = (g, b) => {
     ink(g, '÷ 2 ?', (x16+bw+x32)/2+16, OY-h16-14, 24, whyOn, P.gold, 'center', 'anchor', 700);
   }
 
-  // Large crisp matte gold question mark floating cleanly above EP32 bar (gentle sinusoidal hover).
+  // Large crisp matte gold question mark floating cleanly above EP32 bar (zero idle jitter).
   if (whyOn > .005) {
-    const hoverY = 398+6*Math.sin(f*.06);
+    const hoverY = 398;
     ink(g, '?', x32+bw/2, hoverY, 108, Math.max(whyOn*.8, ep32On), P.gold, 'center', 'question', 700);
     ink(g, 'Faster Serving?', x32+bw/2, hoverY+84, 24, Math.max(whyOn*.5, againOn), P.gold);
   }
