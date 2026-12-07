@@ -1,6 +1,7 @@
 // Stanford CS229 Lecture 5 (cs229-l05) — Act 6 (Scenes 51–60)
 // Laplace Smoothing, Bernoulli vs. Multinomial Event Models, Generative Panorama & SVM Bridge.
-// 100% Refined 3B1B Cinema v3 (VISUAL_CONSTITUTION_v3 compliant).
+// 100% True 3Blue1Brown v4 Pure-English Standard (VISUAL_CONSTITUTION_v4.md compliant):
+// Zero CJK on canvas, zero bottom banners, zero idle camera/sine jitter, 300gsm archival cotton-paper plate on #52.
 import {
   drawCurve3D,
   drawGrid3D,
@@ -9,10 +10,7 @@ import {
   makeCam3D,
   type Vec3,
 } from '../../cinema3d';
-import {texWithGloss} from '../../instruments';
 import {
-  bilingualAnchor,
-  breatheCam,
   crossfade,
   drawBracket,
   drawGlowDot,
@@ -22,6 +20,7 @@ import {
   phaseSwap,
   safeText,
 } from '../../kit';
+import {PAPER_INK} from '../../paper-texture';
 import {Clock, Stage, clamp, ease, mix, type Point} from '../../stage';
 import {PALETTE as P} from '../../theme/palette';
 import {
@@ -47,8 +46,8 @@ import {
 type Draw = (g: Stage, b: Clock) => void;
 
 // ---------------------------------------------------------------------------
-// Scene 51: l05_51_zero_over_zero_collapse (2203f)
-// 3D dual-track Naive Bayes probability chain crashing into the #35,000 Zero Wall -> 0 / 0
+// Scene 51: l05_51_zero_over_zero_collapse (2845f) — 3D Stage #4
+// Dual-track 3D Naive Bayes probability chain crashing into the #35,000 Zero Wall -> 0 / 0
 // ---------------------------------------------------------------------------
 function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 36);
@@ -59,15 +58,12 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
   const negCrashT = on(b, 'focus', 52);
   const [eq1Out, eq2In] = phaseSwap(on(b, 'bayesCrash', 62));
   const zeroGlowT = on(b, 'zeroOverZero', 44);
-  const [anchOut, anchIn] = phaseSwap(on(b, 'overfit', 56));
-
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 15});
 
   // Top unified LaTeX equation (strictly mutually exclusive phaseSwap)
   if (eq1Out > 0.01 && prodT > 0) {
     g.tex(`p(x \\mid y) = \\prod_{j=1}^{50000} p(x_j \\mid y) = \\cdots \\cdot \\textcolor{${P.cyan}}{p(x_{14210} \\mid y)} \\cdot \\textcolor{${P.coral}}{p(x_{35000} \\mid y)} \\cdots`,
       960,
-      112,
+      108,
       36,
       'formula',
       {a: eq1Out * clamp(prodT * 1.4), write: prodT, glow: zeroWallT * 4},
@@ -77,23 +73,23 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
     const w2 = on(b, 'bayesCrash', 48, 34);
     g.tex(`p(y=1 \\mid x) = \\frac{\\textcolor{${P.coral}}{0} \\cdot p(y=1)}{\\textcolor{${P.coral}}{0} \\cdot p(y=1) + \\textcolor{${P.coral}}{0} \\cdot p(y=0)} = \\frac{\\textcolor{${P.coral}}{0}}{\\textcolor{${P.coral}}{0 + 0}} = \\textcolor{${P.coral}}{\\frac{0}{0}}`,
       960,
-      116,
+      112,
       38,
       'formula',
       {a: eq2In, write: w2, glow: 6 + zeroGlowT * 10},
     );
   }
 
-  // 3D perspective stage: dual likelihood tracks (y=1 spam back, y=0 non-spam front)
-  const yaw = -0.34 + 0.06 * Math.sin((b.frame / 900) * Math.PI * 2);
+  // Deterministic ease-to-rest 3D perspective camera (zero idle oscillation; settles before stableFrames)
+  const yaw = mix(-0.40, -0.32, ease((b.frame - 220) / 560));
   const cam = makeCam3D({
     yaw,
-    pitch: 0.44,
-    dist: 6.4,
-    cx: 950,
-    cy: 515,
-    scale: 1020,
-    target: [0, 0, 0.35],
+    pitch: 0.43,
+    dist: 6.2,
+    cx: 956,
+    cy: 525,
+    scale: 1050,
+    target: [0, 0, 0.34],
   });
 
   drawGrid3D(g, cam, {
@@ -105,42 +101,41 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
     color: P.blue,
     borderColor: P.cyan,
     a: 0.24 * intro,
-    borderAlpha: 0.65 * intro,
+    borderAlpha: 0.68 * intro,
     main: true,
   });
 
-  // Track labels anchored cleanly on left edge of 3D stage
+  // Track formula labels anchored cleanly at left edge of 3D stage
   const spamLbl = cam.project([-3.12, 0.72, 0.14]);
   const hamLbl = cam.project([-3.12, -0.72, 0.14]);
   if (spamLbl.visible) {
-    g.tex('y = 1', Math.max(90, spamLbl.x - 14), spamLbl.y - 6, 26, 'formula', {
+    g.tex('y = 1', Math.max(96, spamLbl.x - 14), spamLbl.y - 6, 28, 'formula', {
       color: P.cyan,
-      a: intro * 0.92,
+      a: intro * 0.94,
       align: 'right',
     });
   }
   if (hamLbl.visible) {
-    g.tex('y = 0', Math.max(90, hamLbl.x - 14), hamLbl.y + 4, 26, 'formula', {
+    g.tex('y = 0', Math.max(96, hamLbl.x - 14), hamLbl.y + 4, 28, 'formula', {
       color: P.lightCyan,
-      a: intro * 0.92,
+      a: intro * 0.94,
       align: 'right',
     });
   }
 
-  // Build 3D probability pillars along both tracks
+  // 3D probability pillars along both likelihood tracks
   const pillars: Pillar3D[] = [];
   const xs = NEURIPS_CHAIN.map((_, i) => mix(-2.25, 2.25, i / (NEURIPS_CHAIN.length - 1)));
-  const neuripsIdx = 4; // #35000 "neurips"
+  const neuripsIdx = 4; // #35,000 "neurips"
   const xWall = xs[neuripsIdx];
 
   for (let i = 0; i < NEURIPS_CHAIN.length; i++) {
     const cw = NEURIPS_CHAIN[i];
     const x = xs[i];
     const afterWall = i > neuripsIdx;
-    const grow = onAt(b, 40 + i * 26, 40);
+    const grow = onAt(b, 48 + i * 28, 42);
 
-    // Spam track (y3 = +0.72)
-    const spamDim = afterWall ? mix(1, 0.22, posCrashT) : mix(1, 0.55, posCrashT * 0.5);
+    const spamDim = afterWall ? mix(1, 0.22, posCrashT) : mix(1, 0.58, posCrashT * 0.48);
     if (!cw.unseen) {
       pillars.push({
         cx: x,
@@ -148,18 +143,17 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
         w: 0.44,
         d: 0.42,
         z0: 0,
-        z1: cw.pSpam * 1.48 * grow * (afterWall ? mix(1, 0.12, posCrashT) : 1),
+        z1: cw.pSpam * 1.52 * grow * (afterWall ? mix(1, 0.12, posCrashT) : 1),
         fillTop: P.lightCyan,
         fillFront: P.cyan,
         fillSide: P.blue,
         line: P.white,
-        a: intro * spamDim * 0.92,
+        a: intro * spamDim * 0.94,
         main: true,
       });
     }
 
-    // Non-spam track (y3 = -0.72)
-    const hamDim = afterWall ? mix(1, 0.22, negCrashT) : mix(1, 0.55, negCrashT * 0.5);
+    const hamDim = afterWall ? mix(1, 0.22, negCrashT) : mix(1, 0.58, negCrashT * 0.48);
     if (!cw.unseen) {
       pillars.push({
         cx: x,
@@ -167,26 +161,26 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
         w: 0.44,
         d: 0.42,
         z0: 0,
-        z1: cw.pHam * 1.48 * grow * (afterWall ? mix(1, 0.12, negCrashT) : 1),
+        z1: cw.pHam * 1.52 * grow * (afterWall ? mix(1, 0.12, negCrashT) : 1),
         fillTop: P.cyan,
         fillFront: P.blue,
         fillSide: P.purple,
         line: P.lightCyan,
-        a: intro * hamDim * 0.92,
+        a: intro * hamDim * 0.94,
         main: true,
       });
     }
   }
   drawPillars3D(g, cam, pillars);
 
-  // Translucent glowing coral Zero Wall plane at x = xWall (#35000 "neurips")
+  // Translucent glowing coral Zero Wall at x = xWall (#35,000 "neurips")
   if (zeroWallT > 0.01) {
     drawSurface3D(
       g,
       cam,
       (u, v) => [xWall, u, v],
       [-1.32, 1.32],
-      [0, 1.55 * zeroWallT],
+      [0, 1.58 * zeroWallT],
       {
         nu: 12,
         nv: 10,
@@ -194,17 +188,16 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
         color2: P.orange,
         wireColor: P.coral,
         wireSt: 0.85,
-        a: 0.42 * zeroWallT,
+        a: 0.44 * zeroWallT,
         shadeStrength: 0.25,
         main: true,
       },
     );
 
-    // Highlight empty zero slots on floor at #35000
     for (const ty of [0.72, -0.72]) {
       const p0 = cam.project([xWall, ty, 0.02]);
       if (p0.visible) {
-        drawRing(g, p0.x, p0.y, 14 * zeroWallT, P.coral, {
+        drawRing(g, p0.x, p0.y, 15 * zeroWallT, P.coral, {
           st: 3.0,
           a: zeroWallT,
           glow: 12,
@@ -213,41 +206,40 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
     }
   }
 
-  // Flowing product energy ribbon racing left -> right, slamming into Zero Wall and flatlining at z=0
-  const racePos = mix(-2.75, 2.72, ease((b.frame - 280) / 560));
+  // Deterministic product signal racing rightward and flatlining into z = 0 past the Zero Wall
+  const racePos = mix(-2.75, 2.72, ease((b.frame - 420) / 560));
   const drawSignalTrack = (y3: number, col: string, crashT: number) => {
     const pts: Vec3[] = [];
     const steps = 44;
     for (let s = 0; s <= steps; s++) {
       const xv = mix(-2.75, racePos, s / steps);
       const pastWall = xv >= xWall;
-      let zv = 0.62 + 0.16 * Math.sin(xv * 2.4 + b.frame * 0.06);
+      let zv = 0.64 + 0.14 * Math.sin(xv * 2.3);
       if (pastWall) {
-        const drop = clamp((xv - xWall) / 0.28);
+        const drop = clamp((xv - xWall) / 0.26);
         zv = mix(zv, 0.02, clamp(drop * crashT));
       }
       pts.push([xv, y3, zv]);
     }
     const [okA, deadA] = crossfade(crashT);
     if (okA > 0.01 && cluesT > 0) {
-      drawCurve3D(g, cam, pts, col, {st: 3.4, a: cluesT * okA * 0.9, glow: 10});
+      drawCurve3D(g, cam, pts, col, {st: 3.6, a: cluesT * okA * 0.92, glow: 10});
     }
     if (deadA > 0.01) {
-      // Split into pre-wall healthy segment and post-wall collapsed coral zero line
       const prePts = pts.filter(p => p[0] <= xWall + 0.02);
       const postPts = pts.filter(p => p[0] >= xWall - 0.02);
       if (prePts.length >= 2) {
         drawCurve3D(g, cam, prePts, col, {st: 3.0, a: deadA * 0.72, glow: 6});
       }
       if (postPts.length >= 2) {
-        drawCurve3D(g, cam, postPts, P.coral, {st: 3.6, a: deadA * 0.95, glow: 12});
+        drawCurve3D(g, cam, postPts, P.coral, {st: 3.8, a: deadA * 0.96, glow: 12});
       }
     }
   };
   drawSignalTrack(0.72, P.cyan, posCrashT);
   drawSignalTrack(-0.72, P.lightCyan, negCrashT);
 
-  // Clean word labels below front edge of 3D grid (generous clearance below blue perimeter)
+  // Sparse word labels along front edge of 3D stage
   for (let i = 0; i < NEURIPS_CHAIN.length; i++) {
     const cw = NEURIPS_CHAIN[i];
     const lp = cam.project([xs[i], -1.78, 0]);
@@ -255,63 +247,53 @@ function s51_zero_over_zero_collapse(g: Stage, b: Clock) {
     const isZero = Boolean(cw.unseen);
     const [normA, alertA] = isZero ? crossfade(zeroWallT) : [1, 0];
     if (normA > 0.01) {
-      safeText(g, cw.word, lp.x, Math.min(790, lp.y + 18), 22, 'anchor', {
+      safeText(g, cw.word, lp.x, Math.min(812, lp.y + 18), 23, 'anchor', {
         color: P.gloss,
         a: intro * normA * 0.9,
       });
     }
     if (alertA > 0.01) {
-      safeText(g, '"neurips"', lp.x, Math.min(780, lp.y + 14), 24, 'anchor', {
+      safeText(g, '"neurips"', lp.x, Math.min(796, lp.y + 12), 25, 'anchor', {
         color: P.coral,
         a: intro * alertA,
         weight: 700,
       });
-      safeText(g, '#35,000  (= 0)', lp.x, Math.min(812, lp.y + 44), 20, 'number', {
+      safeText(g, '#35,000', lp.x, Math.min(830, lp.y + 44), 21, 'number', {
         color: P.coral,
-        a: intro * alertA * 0.95,
+        a: intro * alertA * 0.92,
       });
     }
   }
 
-  // Callout above the Zero Wall with crisp clearance
-  const wallTop = cam.project([xWall, 0, 1.72]);
+  // Callout directly above the coral Zero Wall
+  const wallTop = cam.project([xWall, 0, 1.76]);
   if (wallTop.visible && zeroWallT > 0.01) {
-    g.tex(`p(x_{35000}=1 \\mid y) = 0`, wallTop.x, Math.max(204, wallTop.y - 38), 28, 'formula', {
+    g.tex('p(x_{35000}=1 \\mid y) = 0', wallTop.x, Math.max(206, wallTop.y - 42), 29, 'formula', {
       color: P.coral,
       a: zeroWallT,
       glow: 6,
     });
   }
 
-  // Restrained bottom bilingual anchors (strictly y <= 845, well above y=890 subtitle band)
-  bilingualAnchor(g, 'Single Zero Annihilates Product', '一票否决', 470, 842, intro * 0.92, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
-  if (anchOut > 0.01) {
-    bilingualAnchor(g, '0 / 0 Singularity', '零除零崩溃', 1430, 842, zeroWallT * anchOut, {
-      size: 22,
-      enColor: P.coral,
-      zhColor: P.gloss,
-    });
-  }
-  if (anchIn > 0.01) {
-    bilingualAnchor(g, 'Finite-Sample Overfitting', '有限样本过拟合', 1430, 842, anchIn, {
-      size: 22,
-      enColor: P.gold,
-      zhColor: P.gloss,
+  // Sparse geometric label at right output end once collapsed
+  const outPt = cam.project([2.95, 0, 0.24]);
+  if (outPt.visible && zeroGlowT > 0.01) {
+    safeText(g, '0 / 0 Collapse', Math.min(1820, outPt.x + 18), outPt.y - 6, 24, 'anchor', {
+      color: P.coral,
+      a: zeroGlowT,
+      align: 'left',
+      weight: 700,
     });
   }
 }
 
 // ---------------------------------------------------------------------------
-// Scene 52: l05_52_laplace_smoothing_card (2143f) — Scholarly #F2F1EC Paper Card #3
-// SHOWCASE PNG #52: General k-class (+1/+k) & Binary Naive Bayes (+1/+2)
+// Scene 52: l05_52_laplace_smoothing_card (2745f) — 300gsm Archival Cotton-Paper Card #3
+// Pure-English museum-grade plate: General k-class (+1/+k) & Binary Naive Bayes (+1/+2)
 // ---------------------------------------------------------------------------
 function s52_laplace_smoothing_card(g: Stage, b: Clock) {
   const cardIn = onAt(b, 0, 40);
-  const titleT = on(b, 'titleIn', 36);
+  const titleT = on(b, 'titleIn', 38);
   const genT = on(b, 'general', 40);
   const mleT = on(b, 'mle', 42);
   const lapT = on(b, 'focus', 44);
@@ -321,108 +303,140 @@ function s52_laplace_smoothing_card(g: Stage, b: Clock) {
   const k2T = on(b, 'k2', 36);
   const nbT = on(b, 'nbFormulas', 48);
 
-  // Subtle camera stillness for scholarly manuscript plate
-  breatheCam(g, b, {ampScale: 0.0025, ampY: 1.2, periodSec: 18});
+  // 300gsm warm archival cotton-paper plate (y = 74..818 <= 860, height 83.6%, spotless y = 890..1080)
+  const px = 148;
+  const py = 74;
+  const pw = 1624;
+  const ph = 744;
+  g.paper([px, py, pw, ph], cardIn, 5201);
 
-  // #F2F1EC warm scholarly paper sheet: 84% width (1612px), 83.1% height (y = 76..816, spotless y=890..1080)
-  const px = 154;
-  const py = 76;
-  const pw = 1612;
-  const ph = 740;
-  g.paper([px, py, pw, ph], cardIn);
-
-  // Top scholarly epigraph & fine 1px hairline rule
-  const headA = cardIn * mix(0.25, 1, titleT);
-  bilingualAnchor(g, 'Laplace Smoothing', '拉普拉斯平滑', 960, 120, headA, {
-    size: 32,
-    enColor: P.bg,
-    zhColor: P.axis,
+  // Subtle archival watercolor underline under epigraph title + classic double booktabs rule
+  const headA = cardIn * mix(0.35, 1, titleT);
+  g.watercolor([740, 130, 440, 14], PAPER_INK.goldWash, {
+    a: headA * 0.42,
+    t: titleT,
+    style: 'underline',
+    seed: 5202,
+  });
+  safeText(g, 'Laplace Smoothing', 960, 116, 34, 'anchor', {
+    color: PAPER_INK.carbon,
+    a: headA,
     weight: 700,
   });
-  g.line([px + 68, 152, px + pw - 68, 152], P.axis, 1.2, cardIn * 0.42);
+  g.booktabsRule(px + 68, px + pw - 68, 152, PAPER_INK.faintRule, {
+    a: cardIn * 0.85,
+    t: cardIn,
+    double: true,
+    seed: 5203,
+  });
 
   // ---- UPPER SECTION: General k-Class Multinomial (+1 / +k) ----
   const sec1A = cardIn * genT;
   if (sec1A > 0.01) {
-    bilingualAnchor(g, 'Multinomial Variable', '通用多项随机变量', px + 72, 188, sec1A, {
-      size: 24,
-      enColor: P.bg,
-      zhColor: P.axis,
+    safeText(g, 'Laplace (+1 / +k)', px + 76, 192, 24, 'anchor', {
+      color: PAPER_INK.prussian,
+      a: sec1A,
       align: 'left',
       weight: 700,
     });
-    g.tex('z \\in \\{1, 2, \\dots, k\\}', px + pw - 72, 188, 28, 'formula', {
-      color: P.axis,
+    g.tex('z \\in \\{1, 2, \\dots, k\\}', px + pw - 76, 192, 28, 'formula', {
+      color: PAPER_INK.sepia,
       a: sec1A,
       align: 'right',
+      ink: 'fountain',
     });
   }
 
-  // Left: Unsmoothed MLE (dims smoothly to P.axis once Laplace smoothing arrives)
+  // Left: Unsmoothed MLE (dims smoothly to sepia once Laplace smoothing enters)
   if (mleT > 0.01) {
     const [freshA, dimA] = crossfade(lapT);
     const mleLatex = '\\phi_j = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{z^{(i)} = j\\}}{m}';
     if (freshA > 0.01) {
-      g.tex(mleLatex, 495, 316, 38, 'formula', {
-        color: P.bg,
+      g.tex(mleLatex, 488, 322, 38, 'formula', {
+        color: PAPER_INK.carbon,
         a: mleT * freshA,
         write: mleT,
+        ink: 'fountain',
       });
     }
     if (dimA > 0.01) {
-      g.tex(mleLatex, 495, 316, 38, 'formula', {
-        color: P.axis,
-        a: mleT * dimA * 0.85,
+      g.tex(mleLatex, 488, 322, 38, 'formula', {
+        color: PAPER_INK.sepia,
+        a: mleT * dimA * 0.78,
+        ink: 'fountain',
       });
     }
-    safeText(g, 'Standard MLE · 传统极大似然', 495, 408, 21, 'gloss', {
-      color: P.axis,
-      a: mleT * 0.85,
+    safeText(g, 'Standard MLE', 488, 412, 21, 'gloss', {
+      color: PAPER_INK.sepia,
+      a: mleT * 0.88,
     });
   }
 
-  // Horizontal transformation arrow (MLE -> Laplace Smoothed)
+  // Hand-drawn fountain-pen transformation arrow (+1 / +k)
   if (lapT > 0.01) {
-    const ax0 = 750;
-    const ax1 = mix(ax0, 882, lapT);
-    g.line([ax0, 316, ax1, 316], P.coral, 2.8, lapT, true, false);
-    safeText(g, '+1 / +k', 816, 288, 22, 'number', {
-      color: P.coral,
+    g.inkBezier([742, 322], [790, 316], [838, 316], [886, 322], PAPER_INK.vermilion, {
+      st: 2.8,
+      a: lapT * 0.92,
+      t: lapT,
+      arrow: true,
+      seed: 5204,
+      wobble: 0.75,
+    });
+    safeText(g, '+1 / +k', 814, 286, 23, 'number', {
+      color: PAPER_INK.vermilion,
       a: lapT,
       weight: 700,
     });
   }
 
-  // Right: Laplace-smoothed general k-class MLE
+  // Right: Laplace-smoothed general k-class MLE with delicate watercolor wash highlight
   if (lapT > 0.01) {
-    g.tex(`\\phi_j = \\frac{\\textcolor{${P.coral}}{1} + \\sum_{i=1}^{m} \\mathbf{1}\\{z^{(i)} = j\\}}{\\textcolor{${P.purple}}{k} + m}`,
-      1295,
-      316,
+    g.watercolor([966, 250, 676, 146], PAPER_INK.emeraldWash, {
+      a: lapT * 0.16,
+      t: lapT,
+      style: 'wash',
+      seed: 5205,
+    });
+    g.tex(`\\phi_j = \\frac{\\textcolor{${PAPER_INK.vermilion}}{1} + \\sum_{i=1}^{m} \\mathbf{1}\\{z^{(i)} = j\\}}{\\textcolor{${PAPER_INK.iris}}{k} + m}`,
+      1304,
+      322,
       44,
       'formula',
       {
-        color: P.bg,
+        color: PAPER_INK.carbon,
         a: lapT,
         write: lapT,
+        ink: 'fountain',
       },
     );
 
-    // Subtle scholarly callout lines highlighting +1 (numerator) and +k (denominator)
     if (addOneT > 0.01) {
-      g.line([1156, 256, 1112, 224], P.coral, 1.8, addOneT * 0.85);
-      g.dot(1156, 256, 4.2, P.coral, addOneT);
-      safeText(g, '+1 pseudo-count · 分子加 1', 1098, 222, 21, 'anchor', {
-        color: P.coral,
+      g.inkBezier([1166, 258], [1144, 240], [1124, 228], [1102, 224], PAPER_INK.vermilion, {
+        st: 1.9,
+        a: addOneT * 0.9,
+        t: addOneT,
+        seed: 5206,
+        wobble: 0.6,
+      });
+      g.dot(1166, 258, 4.0, PAPER_INK.vermilion, addOneT);
+      safeText(g, '+1 pseudo-count', 1086, 222, 21, 'anchor', {
+        color: PAPER_INK.vermilion,
         a: addOneT,
         align: 'right',
         weight: 700,
       });
     }
     if (addKT > 0.01) {
-      g.line([1294, 378, 1332, 412], P.purple, 1.8, addKT * 0.85);
-      g.dot(1294, 378, 4.2, P.purple, addKT);
-      safeText(g, '+k classes · 分母加类别数 k', 1346, 414, 21, 'anchor', {
-        color: P.purple,
+      g.inkBezier([1302, 384], [1318, 404], [1334, 414], [1356, 418], PAPER_INK.iris, {
+        st: 1.9,
+        a: addKT * 0.9,
+        t: addKT,
+        seed: 5207,
+        wobble: 0.6,
+      });
+      g.dot(1302, 384, 4.0, PAPER_INK.iris, addKT);
+      safeText(g, '+k outcomes', 1370, 418, 21, 'anchor', {
+        color: PAPER_INK.iris,
         a: addKT,
         align: 'left',
         weight: 700,
@@ -430,102 +444,119 @@ function s52_laplace_smoothing_card(g: Stage, b: Clock) {
     }
   }
 
-  // Center delicate horizontal hairline separator
-  g.line([px + 68, 460, px + pw - 68, 460], P.axis, 1.2, cardIn * mix(0.2, 0.55, binT));
+  // Mid-page archival booktabs rule
+  g.booktabsRule(px + 68, px + pw - 68, 466, PAPER_INK.faintRule, {
+    a: cardIn * mix(0.28, 0.78, binT),
+    t: clamp(cardIn * 0.6 + binT * 0.4),
+    double: false,
+    seed: 5208,
+  });
 
   // ---- LOWER SECTION: Binary Naive Bayes (k = 2, +1 / +2) ----
   const sec2A = cardIn * binT;
   if (sec2A > 0.01) {
-    bilingualAnchor(g, 'Binary Naive Bayes', '二值朴素贝叶斯', px + 72, 498, sec2A, {
-      size: 24,
-      enColor: P.bg,
-      zhColor: P.axis,
+    safeText(g, 'Binary (+1 / +2)', px + 76, 508, 24, 'anchor', {
+      color: PAPER_INK.emerald,
+      a: sec2A,
       align: 'left',
       weight: 700,
     });
-    g.tex(`k = \\textcolor{${P.purple}}{2} \\quad (x_j \\in \\{0, 1\\})`,
-      px + pw - 72,
-      498,
-      28,
-      'formula',
-      {
-        color: P.bg,
-        a: sec2A * mix(0.45, 1, k2T),
-        align: 'right',
-      },
-    );
+    g.tex(`k = \\textcolor{${PAPER_INK.iris}}{2} \\quad (x_j \\in \\{0, 1\\})`, px + pw - 76, 508, 28, 'formula', {
+      color: PAPER_INK.carbon,
+      a: sec2A * mix(0.45, 1, k2T),
+      align: 'right',
+      ink: 'fountain',
+    });
   }
 
-  // Two side-by-side binary Naive Bayes Laplace-smoothed MLE formulas
+  // Side-by-side binary Naive Bayes smoothed estimators
   if (nbT > 0.01) {
     // Left: Spam (y = 1)
-    safeText(g, 'Spam · y = 1', 562, 552, 22, 'anchor', {
-      color: P.blue,
+    g.watercolor([474, 548, 176, 32], PAPER_INK.prussianWash, {
+      a: nbT * 0.2,
+      t: nbT,
+      style: 'wash',
+      seed: 5209,
+    });
+    safeText(g, 'Spam (y = 1)', 562, 562, 22, 'anchor', {
+      color: PAPER_INK.prussian,
       a: nbT,
       weight: 700,
     });
-    g.tex(`\\phi_{j \\mid y=1} = \\frac{\\textcolor{${P.coral}}{1} + \\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)}=1 \\wedge y^{(i)}=1\\}}{\\textcolor{${P.purple}}{2} + \\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)}=1\\}}`,
+    g.tex(`\\phi_{j \\mid y=1} = \\frac{\\textcolor{${PAPER_INK.vermilion}}{1} + \\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)}=1 \\wedge y^{(i)}=1\\}}{\\textcolor{${PAPER_INK.iris}}{2} + \\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)}=1\\}}`,
       562,
-      648,
+      664,
       32,
       'formula',
       {
-        color: P.bg,
+        color: PAPER_INK.carbon,
         a: nbT,
         write: nbT,
+        ink: 'fountain',
       },
     );
 
-    // Subtle vertical divider between spam & non-spam estimators
-    g.line([960, 544, 960, 738], P.axis, 1.1, nbT * 0.4);
+    // Fountain-pen vertical divider
+    g.inkLine([960, 550, 960, 756], PAPER_INK.faintRule, {
+      st: 1.4,
+      a: nbT * 0.68,
+      t: nbT,
+      seed: 5210,
+      wobble: 0.45,
+    });
 
-    // Right: Non-spam (y = 0)
-    safeText(g, 'Non-Spam · y = 0', 1358, 552, 22, 'anchor', {
-      color: P.coral,
+    // Right: Non-Spam (y = 0)
+    g.watercolor([1252, 548, 212, 32], PAPER_INK.emeraldWash, {
+      a: nbT * 0.2,
+      t: nbT,
+      style: 'wash',
+      seed: 5211,
+    });
+    safeText(g, 'Non-Spam (y = 0)', 1358, 562, 22, 'anchor', {
+      color: PAPER_INK.emerald,
       a: nbT,
       weight: 700,
     });
-    g.tex(`\\phi_{j \\mid y=0} = \\frac{\\textcolor{${P.coral}}{1} + \\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)}=1 \\wedge y^{(i)}=0\\}}{\\textcolor{${P.purple}}{2} + \\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)}=0\\}}`,
+    g.tex(`\\phi_{j \\mid y=0} = \\frac{\\textcolor{${PAPER_INK.vermilion}}{1} + \\sum_{i=1}^{m} \\mathbf{1}\\{x_j^{(i)}=1 \\wedge y^{(i)}=0\\}}{\\textcolor{${PAPER_INK.iris}}{2} + \\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)}=0\\}}`,
       1358,
-      648,
+      664,
       32,
       'formula',
       {
-        color: P.bg,
+        color: PAPER_INK.carbon,
         a: nbT,
         write: nbT,
+        ink: 'fountain',
       },
     );
   }
 
-  // Bottom citation on paper card (scholarly Ma & Ng attribution, y = 792)
-  safeText(g, 'Ma & Ng, CS229 Notes §4.2.1, pp. 46–47', px + pw - 42, 792, 19, 'source', {
-    color: P.axis,
-    a: cardIn * 0.88,
+  // Bottom-right scholarly archival signature
+  safeText(g, 'Ma & Ng, CS229 Notes §4.2.1, pp. 46–47', px + pw - 48, 792, 19, 'source', {
+    color: PAPER_INK.sepia,
+    a: cardIn * 0.9,
     align: 'right',
   });
 }
 
 // ---------------------------------------------------------------------------
-// Scene 53: l05_53_laplace_properties_and_simplex (2050f)
-// 3D probability pillar array lifted by translucent emerald Laplace floor + live Sum = 1.00 gauge
+// Scene 53: l05_53_laplace_properties_and_simplex (2494f) — 3D Stage #4
+// 3D probability pillar array lifted by luminous emerald floor + live Sum = 1.00 Simplex gauge
 // ---------------------------------------------------------------------------
 function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 36);
-  const liftT = on(b, 'twoRules', 72); // smooth floor lift +1 / re-normalization by k+m
+  const liftT = on(b, 'twoRules', 84);
   const rule1W = on(b, 'rule1', 48);
   const sumHitT = on(b, 'focus', 44);
   const [eq1Out, eq2In] = phaseSwap(on(b, 'rule2', 56));
   const [eq2Out, eq3In] = phaseSwap(on(b, 'prior', 56));
-
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 15});
 
   // Top unified formula with clean 3-phase mutually exclusive handoff
   const eq1A = eq1Out * clamp(rule1W * 1.4);
   if (eq1A > 0.01 && rule1W > 0) {
     g.tex(`\\sum_{j=1}^{k} \\phi_j = \\frac{\\textcolor{${P.green}}{k} + \\textcolor{${P.cyan}}{m}}{\\textcolor{${P.purple}}{k} + \\textcolor{${P.cyan}}{m}} = \\textcolor{${P.gold}}{1.00}`,
       960,
-      108,
+      106,
       44,
       'formula',
       {a: eq1A, write: rule1W, glow: sumHitT * 10},
@@ -536,7 +567,7 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
     const w2 = on(b, 'rule2', 46, 32);
     g.tex(`\\forall j \\in \\{1, \\dots, k\\}, \\quad \\phi_j = \\frac{\\textcolor{${P.green}}{1} + c_j}{\\textcolor{${P.purple}}{k} + m} \\ge \\frac{1}{k + m} \\; \\textcolor{${P.green}}{> 0}`,
       960,
-      108,
+      106,
       38,
       'formula',
       {a: eq2A, write: w2, glow: 8},
@@ -546,22 +577,22 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
     const w3 = on(b, 'prior', 46, 32);
     g.tex(`\\phi_y = \\frac{\\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)}=1\\}}{m} \\approx \\frac{1 + \\sum_{i=1}^{m} \\mathbf{1}\\{y^{(i)}=1\\}}{2 + m}`,
       960,
-      108,
+      106,
       36,
       'formula',
       {a: eq3In, write: w3, glow: 5},
     );
   }
 
-  // Left-Center 3D Simplex Pillar Stage (k = 6 classes, m = 10 empirical counts)
-  const yaw = -0.36 + 0.07 * Math.sin((b.frame / 850) * Math.PI * 2);
+  // Deterministic ease-to-rest 3D camera (settles completely before stableFrames)
+  const yaw = mix(-0.42, -0.34, liftT);
   const cam = makeCam3D({
     yaw,
     pitch: 0.44,
-    dist: 6.2,
+    dist: 6.1,
     cx: 690,
-    cy: 535,
-    scale: 940,
+    cy: 545,
+    scale: 960,
     target: [0, 0, 0.52],
   });
 
@@ -574,16 +605,15 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
     color: P.blue,
     borderColor: P.cyan,
     a: 0.26 * intro,
-    borderAlpha: 0.65 * intro,
+    borderAlpha: 0.68 * intro,
     main: true,
   });
 
-  // Compute live probabilities as smoothT goes 0 -> 1
   const probs = simplexProbs(liftT);
   const denom = SIMPLEX_M + liftT * SIMPLEX_K;
-  const floorZ = (liftT / denom) * 3.6; // scaled height for crisp 3D readability
+  const floorZ = (liftT / denom) * 3.65;
 
-  // Translucent glowing emerald Laplace Floor sheet lifting all pillars
+  // Translucent emerald Laplace floor sheet lifting every category strictly above zero
   if (liftT > 0.01) {
     drawSurface3D(
       g,
@@ -598,25 +628,25 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
         color2: P.lightCyan,
         wireColor: P.green,
         wireSt: 0.75,
-        a: 0.28 * liftT,
+        a: 0.30 * liftT,
         shadeStrength: 0.22,
         main: false,
       },
     );
   }
 
-  // 3D stacked pillars: green Laplace +1 base slice [0..floorZ] + cyan empirical upper block [floorZ..totalZ]
+  // 3D stacked pillars: emerald Laplace +1 floor + cyan empirical block
   const pillars: Pillar3D[] = [];
   for (let j = 0; j < SIMPLEX_K; j++) {
     const x = mix(-2.05, 2.05, j / (SIMPLEX_K - 1));
-    const empH = (SIMPLEX_COUNTS[j] / denom) * 3.6;
+    const empH = (SIMPLEX_COUNTS[j] / denom) * 3.65;
     const isZeroBin = SIMPLEX_COUNTS[j] === 0;
 
     if (floorZ > 0.01) {
       pillars.push({
         cx: x,
         cy: 0,
-        w: 0.5,
+        w: 0.50,
         d: 0.56,
         z0: 0,
         z1: floorZ,
@@ -633,7 +663,7 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
       pillars.push({
         cx: x,
         cy: 0,
-        w: 0.5,
+        w: 0.50,
         d: 0.56,
         z0: floorZ,
         z1: floorZ + empH,
@@ -641,17 +671,17 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
         fillFront: P.cyan,
         fillSide: P.blue,
         line: P.white,
-        a: intro * 0.92,
+        a: intro * 0.94,
         main: true,
       });
     }
   }
   drawPillars3D(g, cam, pillars);
 
-  // Pillar labels & live probability readouts above tops
+  // Pillar category labels & live probability readouts
   for (let j = 0; j < SIMPLEX_K; j++) {
     const x = mix(-2.05, 2.05, j / (SIMPLEX_K - 1));
-    const totalZ = probs[j] * 3.6;
+    const totalZ = probs[j] * 3.65;
     const topP = cam.project([x, 0, totalZ + 0.16]);
     const botP = cam.project([x, -1.16, 0]);
     const isZeroBin = SIMPLEX_COUNTS[j] === 0;
@@ -670,21 +700,31 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
       }
     }
     if (botP.visible) {
-      g.tex(`z=${j + 1}`, botP.x, Math.min(776, botP.y + 8), 22, 'formula', {
+      g.tex(`z=${j + 1}`, botP.x, Math.min(804, botP.y + 10), 23, 'formula', {
         color: P.gloss,
-        a: intro * 0.9,
+        a: intro * 0.92,
       });
     }
   }
 
-  // Right Side: Live Simplex Conservation Bar (stacked probability column pinned to Sum = 1.00)
-  const bx = 1480;
-  const bw = 132;
-  const byBot = 744;
-  const byTop = 264;
+  // Sparse label anchored beside the lifted green floor
+  const floorEdge = cam.project([-2.68, -0.5, floorZ + 0.05]);
+  if (floorEdge.visible && liftT > 0.25) {
+    g.tex(`+1 \\text{ floor}`, Math.max(120, floorEdge.x - 16), floorEdge.y, 24, 'formula', {
+      color: P.green,
+      a: ease((liftT - 0.25) / 0.75),
+      align: 'right',
+      glow: 6 * eq2In,
+    });
+  }
+
+  // Right Side: Live Simplex Conservation Column pinned to Sum = 1.00
+  const bx = 1488;
+  const bw = 136;
+  const byBot = 772;
+  const byTop = 272;
   const bh = byBot - byTop;
 
-  // Gold ceiling line at 1.00 (ends cleanly before 1.00 label!) and baseline at 0.00
   g.line([bx - 36, byTop, bx + bw + 34, byTop], P.gold, 2.4, intro * 0.95, false, true, false, sumHitT * 10);
   g.line([bx - 36, byBot, bx + bw + 34, byBot], P.axis, 1.8, intro * 0.85, false, true);
   safeText(g, '1.00', bx + bw + 50, byTop, 26, 'number', {
@@ -693,7 +733,7 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
     align: 'left',
     weight: 700,
   });
-  safeText(g, '0.00', bx + bw + 50, byBot, 22, 'number', {color: P.gloss, a: intro * 0.8, align: 'left'});
+  safeText(g, '0.00', bx + bw + 50, byBot, 22, 'number', {color: P.gloss, a: intro * 0.82, align: 'left'});
 
   let accY = byBot;
   for (let j = 0; j < SIMPLEX_K; j++) {
@@ -711,41 +751,32 @@ function s53_laplace_properties_and_simplex(g: Stage, b: Clock) {
       if (segH >= 28) {
         g.tex(`\\phi_${j + 1}`, bx + bw * 0.5, accY - segH * 0.5, 22, 'formula', {
           color: P.bg,
-          a: intro * 0.92,
+          a: intro * 0.94,
         });
       }
     }
     accY -= segH;
   }
 
-  // Sum readout above conservation column
-  g.tex('\\sum \\phi_j = 1.00', bx + bw * 0.5, byTop - 36, 26, 'formula', {
+  g.tex('\\sum_{j=1}^{k} \\phi_j = 1.00', bx + bw * 0.5, byTop - 38, 26, 'formula', {
     color: P.gold,
     a: intro,
     glow: sumHitT * 8,
   });
 
-  // Bottom restrained bilingual anchors (y = 840, well clear of y = 890)
-  bilingualAnchor(g, 'Strictly Positive', '严格为正', 420, 840, intro * clamp(liftT * 1.4), {
-    size: 22,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, 'Sum Equals 1.00', '概率守恒', 1020, 840, intro * 0.92, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, 'Prior Safe', '先验远离零', 1545, 840, eq3In * 0.95, {
-    size: 22,
-    enColor: P.lightCyan,
-    zhColor: P.gloss,
-  });
+  // Sparse label under column only when class prior note enters
+  if (eq3In > 0.01) {
+    safeText(g, 'Safe Prior', bx + bw * 0.5, byBot + 42, 22, 'anchor', {
+      color: P.lightCyan,
+      a: eq3In * 0.95,
+      weight: 700,
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Scene 54: l05_54_neurips_rescued_walkthrough (1694f) — 3D Climax
-// SHOWCASE PNG #54: Zero Wall Dissolves, Laplace Floor Lifts #35,000, Posterior Restored
+// Scene 54: l05_54_neurips_rescued_walkthrough (2541f) — 3D Stage #4 Climax
+// Zero Wall Dissolves, Laplace Floor Lifts #35,000, Posterior Restored
 // ---------------------------------------------------------------------------
 function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 36);
@@ -754,16 +785,14 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
   const hamEqT = on(b, 'nonSpamProb', 40);
   const [eq1Out, eq2In] = phaseSwap(on(b, 'wallVanish', 56));
   const wallGoneT = on(b, 'wallVanish', 56);
-  const restoredT = on(b, 'restored', 56);
-
-  breatheCam(g, b, {ampScale: 0.004, ampY: 1.8, periodSec: 15});
+  const restoredT = on(b, 'restored', 44);
 
   // Top unified formula (phaseSwap between lifted +1/+2 estimates and restored Bayes posterior)
   const w1 = on(b, 'floorLift', 46);
   if (eq1Out > 0.01 && w1 > 0) {
     g.tex(`\\phi_{35000 \\mid y=1} = \\frac{\\textcolor{${P.green}}{1}}{\\textcolor{${P.gold}}{2} + m_1} > 0 \\qquad \\phi_{35000 \\mid y=0} = \\frac{\\textcolor{${P.green}}{1}}{\\textcolor{${P.gold}}{2} + m_0} > 0`,
       960,
-      108,
+      106,
       36,
       'formula',
       {a: eq1Out * clamp(w1 * 1.4), write: w1, glow: 4 + (spamEqT + hamEqT) * 3},
@@ -773,22 +802,22 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
     const w2 = on(b, 'wallVanish', 46, 32);
     g.tex(`p(y=1 \\mid x) = \\frac{\\textcolor{${P.cyan}}{\\prod p(x_j \\mid y=1)p(y=1)}}{\\textcolor{${P.cyan}}{\\prod p(x_j \\mid y=1)p(y=1)} + \\textcolor{${P.green}}{\\prod p(x_j \\mid y=0)p(y=0)}} \\in (0, 1)`,
       960,
-      110,
+      108,
       33,
       'formula',
       {a: eq2In, write: w2, glow: 6 + restoredT * 6},
     );
   }
 
-  // Left-Center 3D dual-track stage (callback to s51, now rescued!)
-  const yaw = -0.32 + 0.06 * Math.sin((b.frame / 800) * Math.PI * 2);
+  // Deterministic ease-to-rest 3D dual-track stage (callback to s51, now rescued)
+  const yaw = mix(-0.38, -0.30, floorT);
   const cam = makeCam3D({
     yaw,
     pitch: 0.44,
-    dist: 6.4,
+    dist: 6.3,
     cx: 745,
-    cy: 520,
-    scale: 940,
+    cy: 530,
+    scale: 960,
     target: [0, 0, 0.35],
   });
 
@@ -801,7 +830,7 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
     color: P.blue,
     borderColor: P.cyan,
     a: 0.24 * intro,
-    borderAlpha: 0.65 * intro,
+    borderAlpha: 0.66 * intro,
     main: true,
   });
 
@@ -821,7 +850,7 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
         color2: P.lightCyan,
         wireColor: P.green,
         wireSt: 0.7,
-        a: 0.25 * floorT,
+        a: 0.26 * floorT,
         shadeStrength: 0.22,
         main: false,
       },
@@ -832,39 +861,36 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
   const neuripsIdx = 4;
   const xWall = xs[neuripsIdx];
 
-  // Track labels
   const sLbl = cam.project([-3.0, 0.72, 0.16]);
   const hLbl = cam.project([-3.0, -0.72, 0.16]);
   if (sLbl.visible) {
-    g.tex('y=1', Math.max(84, sLbl.x - 10), sLbl.y - 4, 24, 'formula', {color: P.cyan, a: intro * 0.92, align: 'right'});
+    g.tex('y=1', Math.max(84, sLbl.x - 10), sLbl.y - 4, 25, 'formula', {color: P.cyan, a: intro * 0.94, align: 'right'});
   }
   if (hLbl.visible) {
-    g.tex('y=0', Math.max(84, hLbl.x - 10), hLbl.y + 4, 24, 'formula', {color: P.green, a: intro * 0.92, align: 'right'});
+    g.tex('y=0', Math.max(84, hLbl.x - 10), hLbl.y + 4, 25, 'formula', {color: P.green, a: intro * 0.94, align: 'right'});
   }
 
-  // Pillars: #35000 "neurips" rises cleanly out of zero into luminous emerald pedestals!
+  // 3D Pillars: #35,000 "neurips" rises smoothly into luminous emerald pedestals
   const pillars: Pillar3D[] = [];
   for (let i = 0; i < NEURIPS_CHAIN.length; i++) {
     const cw = NEURIPS_CHAIN[i];
     const x = xs[i];
     const isNeurips = Boolean(cw.unseen);
 
-    // Spam y=1 track
-    const sBase = liftZ;
-    const sTop = isNeurips ? liftZ + 0.08 * floorT : liftZ + cw.pSpam * 1.28;
+    const sTop = isNeurips ? liftZ + 0.08 * floorT : liftZ + cw.pSpam * 1.30;
     if (sTop > 0.02) {
       pillars.push({
         cx: x,
         cy: 0.72,
         w: 0.42,
-        d: 0.4,
-        z0: isNeurips ? 0 : sBase,
+        d: 0.40,
+        z0: isNeurips ? 0 : liftZ,
         z1: sTop,
         fillTop: isNeurips ? P.green : P.lightCyan,
         fillFront: isNeurips ? P.green : P.cyan,
         fillSide: P.blue,
         line: P.white,
-        a: intro * 0.92,
+        a: intro * 0.94,
         glow: isNeurips ? 12 * floorT : 0,
         main: true,
       });
@@ -874,7 +900,7 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
         cx: x,
         cy: 0.72,
         w: 0.42,
-        d: 0.4,
+        d: 0.40,
         z0: 0,
         z1: liftZ,
         fillTop: P.green,
@@ -885,21 +911,20 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
       });
     }
 
-    // Non-spam y=0 track
-    const hTop = isNeurips ? liftZ + 0.10 * floorT : liftZ + cw.pHam * 1.32;
+    const hTop = isNeurips ? liftZ + 0.10 * floorT : liftZ + cw.pHam * 1.34;
     if (hTop > 0.02) {
       pillars.push({
         cx: x,
         cy: -0.72,
         w: 0.42,
-        d: 0.4,
+        d: 0.40,
         z0: isNeurips ? 0 : liftZ,
         z1: hTop,
         fillTop: isNeurips ? P.green : P.cyan,
         fillFront: isNeurips ? P.green : P.blue,
         fillSide: P.purple,
         line: P.lightCyan,
-        a: intro * 0.92,
+        a: intro * 0.94,
         glow: isNeurips ? 12 * floorT : 0,
         main: true,
       });
@@ -909,7 +934,7 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
         cx: x,
         cy: -0.72,
         w: 0.42,
-        d: 0.4,
+        d: 0.40,
         z0: 0,
         z1: liftZ,
         fillTop: P.green,
@@ -922,7 +947,7 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
   }
   drawPillars3D(g, cam, pillars);
 
-  // Coral Zero Wall dissolving away smoothly as Laplace floor lifts & wallVanish hits
+  // Coral Zero Wall dissolving smoothly away
   const wallAlpha = intro * (1 - clamp(floorT * 0.55 + wallGoneT * 0.45));
   if (wallAlpha > 0.02) {
     drawSurface3D(
@@ -930,49 +955,49 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
       cam,
       (u, v) => [xWall, u, v],
       [-1.25, 1.25],
-      [0, 1.48 * wallAlpha],
+      [0, 1.50 * wallAlpha],
       {
         nu: 10,
         nv: 8,
         color: P.coral,
         wireColor: P.coral,
         wireSt: 0.8,
-        a: 0.4 * wallAlpha,
+        a: 0.40 * wallAlpha,
         shadeStrength: 0.25,
         main: false,
       },
     );
   }
 
-  // Smoothly flowing luminous evidence trajectories sailing cleanly over lifted #35000!
+  // Deterministic evidence trajectories sailing cleanly over lifted #35,000 + one-shot golden pulse
   const flowProg = clamp(mix(0.68, 1.0, wallGoneT));
+  const pulseT = on(b, 'wallVanish', 150, 12); // one-shot traversal 1974..2124, settles cleanly to 1
   const drawRescuedCurve = (y3: number, col: string) => {
     const pts: Vec3[] = [];
     const steps = 42;
-    const xEnd = mix(-2.65, 2.7, flowProg);
+    const xEnd = mix(-2.65, 2.70, flowProg);
     for (let s = 0; s <= steps; s++) {
       const xv = mix(-2.65, xEnd, s / steps);
       const dip = Math.exp(-Math.pow((xv - xWall) / 0.36, 2));
-      const baseZ = 0.68 + 0.14 * Math.sin(xv * 2.2 + b.frame * 0.06);
+      const baseZ = 0.68 + 0.14 * Math.sin(xv * 2.2);
       const zv = mix(baseZ, liftZ + 0.14, dip * mix(0.95, 0.45, floorT));
       pts.push([xv, y3, zv]);
     }
     drawCurve3D(g, cam, pts, col, {st: 3.4, a: intro * (0.45 + 0.52 * floorT), glow: 10});
-    if (wallGoneT > 0.05) {
-      const phase = (b.frame * 0.012) % 1;
-      const px3 = mix(-2.6, 2.65, phase);
+    if (pulseT > 0.01 && pulseT < 0.99) {
+      const px3 = mix(-2.6, 2.65, pulseT);
       const dip = Math.exp(-Math.pow((px3 - xWall) / 0.36, 2));
-      const pz3 = mix(0.68 + 0.14 * Math.sin(px3 * 2.2 + b.frame * 0.06), liftZ + 0.14, dip * 0.45);
+      const pz3 = mix(0.68 + 0.14 * Math.sin(px3 * 2.2), liftZ + 0.14, dip * 0.45);
       const pr = cam.project([px3, y3, pz3]);
       if (pr.visible) {
-        drawGlowDot(g, pr.x, pr.y, 7.5, P.gold, {a: wallGoneT, glow: 14});
+        drawGlowDot(g, pr.x, pr.y, 7.5, P.gold, {a: Math.sin(pulseT * Math.PI), glow: 14});
       }
     }
   };
   drawRescuedCurve(0.72, P.cyan);
   drawRescuedCurve(-0.72, P.green);
 
-  // Word labels along front edge (generous clearance below blue 3D perimeter)
+  // Word labels along front edge
   for (let i = 0; i < NEURIPS_CHAIN.length; i++) {
     const cw = NEURIPS_CHAIN[i];
     const lp = cam.project([xs[i], -1.78, 0]);
@@ -981,40 +1006,48 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
     if (isNeurips) {
       const [cOut, gIn] = crossfade(floorT);
       if (cOut > 0.01) {
-        safeText(g, '"neurips"', lp.x, Math.min(768, lp.y + 10), 23, 'anchor', {color: P.coral, a: intro * cOut, weight: 700});
+        safeText(g, '"neurips"', lp.x, Math.min(792, lp.y + 14), 24, 'anchor', {color: P.coral, a: intro * cOut, weight: 700});
       }
       if (gIn > 0.01) {
-        safeText(g, '"neurips"', lp.x, Math.min(768, lp.y + 10), 23, 'anchor', {color: P.green, a: intro * gIn, weight: 700});
-        safeText(g, '#35,000 (+1/+2)', lp.x, Math.min(800, lp.y + 40), 20, 'number', {color: P.green, a: intro * gIn * 0.92});
+        safeText(g, '"neurips"', lp.x, Math.min(792, lp.y + 14), 24, 'anchor', {color: P.green, a: intro * gIn, weight: 700});
+        safeText(g, '#35,000 (+1/+2)', lp.x, Math.min(828, lp.y + 46), 20, 'number', {color: P.green, a: intro * gIn * 0.94});
       }
     } else {
-      safeText(g, cw.word, lp.x, Math.min(768, lp.y + 10), 21, 'anchor', {color: P.gloss, a: intro * 0.88});
+      safeText(g, cw.word, lp.x, Math.min(792, lp.y + 14), 22, 'anchor', {color: P.gloss, a: intro * 0.9});
     }
   }
 
-  // Right Side: Restored Posterior Gauge (shows clean valid non-spam vs spam posterior in (0, 1))
-  const gx = 1430;
-  const gw = 340;
-  const gBaseY = 696;
-  const gMaxH = 380;
-  const gaugeA = intro * clamp(0.25 + 0.75 * floorT);
+  // Sparse label above lifted emerald pedestal
+  const floorCall = cam.project([xWall, 0.72, liftZ + 0.72]);
+  if (floorCall.visible && floorT > 0.3 && wallGoneT < 0.99) {
+    safeText(g, 'Floor Lifted', floorCall.x, Math.max(210, floorCall.y - 44), 22, 'anchor', {
+      color: P.green,
+      a: ease((floorT - 0.3) / 0.7) * (1 - wallGoneT * 0.45),
+      weight: 700,
+    });
+  }
 
-  // Delicate baseline & top reference line
+  // Right Side: Restored Posterior Gauge
+  const gx = 1438;
+  const gw = 340;
+  const gBaseY = 736;
+  const gMaxH = 400;
+  const gaugeA = intro * clamp(0.28 + 0.72 * floorT);
+
   g.line([gx, gBaseY, gx + gw, gBaseY], P.axis, 2, gaugeA, false, true);
   g.line([gx, gBaseY - gMaxH, gx + gw, gBaseY - gMaxH], P.axis, 1.2, gaugeA * 0.45, false, false, true);
-  safeText(g, 'Posterior · 后验概率', gx + gw * 0.5, gBaseY - gMaxH - 36, 24, 'anchor', {
+  safeText(g, 'Posterior', gx + gw * 0.5, gBaseY - gMaxH - 38, 25, 'anchor', {
     color: P.white,
     a: gaugeA,
     weight: 700,
   });
 
-  // Two bars: Spam (y=1) small valid positive vs Non-Spam (y=0) tall decisive posterior
-  const risePosterior = ease(wallGoneT * 0.85 + restoredT * 0.15);
+  const risePosterior = ease(wallGoneT * 0.82 + restoredT * 0.18);
   const spamH = gMaxH * mix(0.0, 0.14, risePosterior);
   const hamH = gMaxH * mix(0.0, 0.86, risePosterior);
-  const barW = 92;
+  const barW = 94;
   const xSpamBar = gx + 48;
-  const xHamBar = gx + 196;
+  const xHamBar = gx + 198;
 
   if (spamH > 2) {
     g.gradRect([xSpamBar, gBaseY - spamH, barW, spamH], P.cyan, P.blue, {
@@ -1036,11 +1069,9 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
     });
   }
 
-  // Labels under posterior bars
-  g.tex('p(y=1 \\mid x)', xSpamBar + barW * 0.5, gBaseY + 34, 22, 'formula', {color: P.cyan, a: gaugeA});
-  g.tex('p(y=0 \\mid x)', xHamBar + barW * 0.5, gBaseY + 34, 22, 'formula', {color: P.green, a: gaugeA});
+  g.tex('p(y=1 \\mid x)', xSpamBar + barW * 0.5, gBaseY + 38, 23, 'formula', {color: P.cyan, a: gaugeA});
+  g.tex('p(y=0 \\mid x)', xHamBar + barW * 0.5, gBaseY + 38, 23, 'formula', {color: P.green, a: gaugeA});
 
-  // Before wall vanishes, show soft "0/0" warning in gauge center; crossfade out cleanly!
   const crashWarnA = intro * (1 - clamp(floorT * 1.2));
   if (crashWarnA > 0.01) {
     g.tex('\\frac{0}{0}', gx + gw * 0.5, gBaseY - gMaxH * 0.5, 48, 'formula', {
@@ -1049,47 +1080,39 @@ function s54_neurips_rescued_walkthrough(g: Stage, b: Clock) {
       glow: 8,
     });
   }
-  if (wallGoneT > 0.1) {
-    safeText(g, 'Non-Spam · 正常投稿', xHamBar + barW * 0.5, gBaseY - hamH - 28, 21, 'anchor', {
+  if (wallGoneT > 0.15) {
+    safeText(g, 'Non-Spam', xHamBar + barW * 0.5, gBaseY - hamH - 30, 22, 'anchor', {
       color: P.green,
-      a: ease((wallGoneT - 0.1) / 0.9),
+      a: ease((wallGoneT - 0.15) / 0.85),
       weight: 700,
     });
   }
-
-  // Bottom bilingual anchors
-  bilingualAnchor(g, 'Zero Floor Lifted', '零地板抬升', 480, 842, intro * floorT, {
-    size: 22,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, 'Posterior Restored', '恢复稳健推断', 1420, 842, intro * wallGoneT, {
-    size: 22,
-    enColor: P.gold,
-    zhColor: P.gloss,
-  });
+  if (restoredT > 0.01) {
+    safeText(g, 'Posterior Restored', gx + gw * 0.5, gBaseY + 86, 22, 'anchor', {
+      color: P.gold,
+      a: restoredT,
+      weight: 700,
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Scene 55: l05_55_bernoulli_event_model_review (2104f)
+// Scene 55: l05_55_bernoulli_event_model_review (2237f)
 // Multivariate Bernoulli generative coin-flip vocabulary sweep + 5x "buy" crushed to single 1
 // ---------------------------------------------------------------------------
 function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 36);
   const priorT = on(b, 'priorCoin', 44);
-  const sweepProg = ease((b.frame - 948) / 420); // smooth floating-point scan across vocabulary!
+  const sweepProg = ease((b.frame - 1002) / 358); // smooth sweep across 1002..1360, settled before stableFrames[0]=1440
   const [topAncOut, topEqIn] = phaseSwap(on(b, 'jointFormula', 56));
   const blindT = on(b, 'blindspot', 46);
-  const fiveT = on(b, 'repeatFive', 42);
+  const fiveT = on(b, 'repeatFive', 46);
 
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.6, periodSec: 16});
-
-  // Top zone: understated title anchor cleanly swaps out before unified joint formula writes in
+  // Top zone: sparse pure-English model label cleanly swaps into unified joint formula
   if (topAncOut > 0.01) {
-    bilingualAnchor(g, 'Multivariate Bernoulli Event Model', '多元伯努利事件模型', 960, 102, intro * topAncOut, {
-      size: 32,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    safeText(g, 'Bernoulli Event Model', 960, 104, 34, 'anchor', {
+      color: P.cyan,
+      a: intro * topAncOut,
       weight: 700,
     });
   }
@@ -1104,16 +1127,15 @@ function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
     );
   }
 
-  // ---- UPPER-MIDDLE TIER: Generative Vocabulary Sweep (y = 205..470) ----
-  const coinX = 240;
-  const coinY = 326;
-  drawRing(g, coinX, coinY, 64, P.gold, {st: 3.4, a: intro * (0.35 + 0.65 * priorT), glow: 12 * priorT, main: true});
-  g.dot(coinX, coinY, 54, P.gold, intro * 0.14 * priorT);
-  g.tex('p(y)', coinX, coinY - 8, 34, 'formula', {color: P.gold, a: intro * (0.45 + 0.55 * priorT)});
-  safeText(g, 'y = 1 (Spam)', coinX, coinY + 90, 21, 'anchor', {color: P.gold, a: intro * priorT * 0.9});
+  // ---- UPPER-MIDDLE TIER: Generative Vocabulary Sweep (y = 225..470) ----
+  const coinX = 230;
+  const coinY = 336;
+  drawRing(g, coinX, coinY, 66, P.gold, {st: 3.4, a: intro * (0.35 + 0.65 * priorT), glow: 12 * priorT, main: true});
+  g.dot(coinX, coinY, 56, P.gold, intro * 0.14 * priorT);
+  g.tex('p(y)', coinX, coinY - 4, 34, 'formula', {color: P.gold, a: intro * (0.45 + 0.55 * priorT)});
+  safeText(g, 'Spam (y = 1)', coinX, coinY + 94, 21, 'anchor', {color: P.gold, a: intro * priorT * 0.92});
 
-  // Smooth bezier flow from prior coin into the vocabulary tape
-  g.bezier([coinX + 74, coinY], [360, coinY], [385, coinY], [442, coinY], P.gold, {
+  g.bezier([coinX + 76, coinY], [356, coinY], [382, coinY], [440, coinY], P.gold, {
     st: 2.8,
     a: intro * priorT * 0.85,
     t: priorT,
@@ -1122,18 +1144,17 @@ function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
   });
 
   // Horizontal dictionary slots (8 representative words across 1..50,000) + coin bias meters
-  const tapeX0 = 468;
-  const tapeW = 1320;
+  const tapeX0 = 466;
+  const tapeW = 1324;
   const slotStep = tapeW / VOCAB_SLOTS.length;
   const cellW = slotStep - 16;
-  const cellY = 232;
-  const cellH = 148;
+  const cellY = 240;
+  const cellH = 156;
   const coinBiases = [0.78, 0.04, 0.03, 0.86, 0.12, 0.02, 0.72, 0.03];
 
-  // Floating-point scanner beam sweeping smoothly across the vocabulary
   const scanX = mix(tapeX0, tapeX0 + tapeW - 16, sweepProg);
   if (sweepProg > 0.01 && sweepProg < 0.99) {
-    g.line([scanX, cellY - 22, scanX, cellY + cellH + 62], P.gold, 2.8, 0.85 * Math.sin(sweepProg * Math.PI), false, false, false, 12);
+    g.line([scanX, cellY - 22, scanX, cellY + cellH + 54], P.gold, 2.8, 0.85 * Math.sin(sweepProg * Math.PI), false, false, false, 12);
   }
 
   for (let i = 0; i < VOCAB_SLOTS.length; i++) {
@@ -1156,7 +1177,6 @@ function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
       g.rect([sx, cellY, cellW, cellH], P.axis, 1.5, intro * (0.35 + 0.35 * slotReached), true);
     }
 
-    // Mini coin-bias probability bar inside bottom of each vocab cell
     const barW = cellW - 22;
     const barH = 10;
     g.rect([sx + 11, cellY + cellH - 22, barW, barH], P.axis, 1.0, intro * 0.45);
@@ -1167,38 +1187,32 @@ function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
       main: false,
     });
 
-    safeText(g, `#${slot.idx}`, cx, cellY - 22, 20, 'number', {color: P.gloss, a: intro * 0.78});
-    safeText(g, slot.word, cx, cellY + 42, 22, 'anchor', {
+    safeText(g, `#${slot.idx}`, cx, cellY - 22, 20, 'number', {color: P.gloss, a: intro * 0.8});
+    safeText(g, slot.word, cx, cellY + 44, 22, 'anchor', {
       color: active ? P.white : P.gloss,
       a: intro * (active ? 0.98 : 0.72),
       weight: active ? 700 : 400,
     });
-    safeText(g, String(slot.bit), cx, cellY + 92, 34, 'number', {
+    safeText(g, String(slot.bit), cx, cellY + 96, 36, 'number', {
       color: active ? P.gold : P.axis,
       a: intro * (0.35 + 0.65 * slotReached),
       weight: 700,
     });
   }
 
-  safeText(g, 'Loop Over Vocabulary · 遍历整本词表 (j = 1 .. 50,000)', tapeX0 + tapeW * 0.5, cellY + cellH + 34, 22, 'gloss', {
+  safeText(g, 'Loop Vocabulary', tapeX0 + tapeW * 0.5, cellY + cellH + 36, 23, 'anchor', {
     color: P.gloss,
     a: intro * 0.88,
   });
 
-  // ---- LOWER TIER: Real Spam Email Strip (visible subtly from intro, spotlights 5x "buy" -> 1 at blindspot!) ----
+  // ---- LOWER TIER: 5x "buy" spam email compressed into a single binary 1 ----
   const stripA = intro * (0.42 + 0.58 * blindT);
   const lowA = intro * blindT;
   const stripX0 = 132;
   const tokW = 104;
   const tokGap = 12;
-  const stripY = 602;
-  const stripH = 74;
-
-  safeText(g, 'Spam Email · 垃圾邮件原文', stripX0 + (7 * (tokW + tokGap)) * 0.5 - 10, stripY - 34, 22, 'anchor', {
-    color: P.coral,
-    a: stripA,
-    weight: 700,
-  });
+  const stripY = 636;
+  const stripH = 82;
 
   for (let i = 0; i < SPAM_FIVE_BUYS.length; i++) {
     const tk = SPAM_FIVE_BUYS[i];
@@ -1238,7 +1252,7 @@ function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
         [fx1, fyMid + 14],
         [fx0, stripY + stripH + 12],
       ],
-      {fill: P.coral, fill2: P.orange, line: P.coral, st: 1.4, a: lowA * 0.36, fillAlpha: 0.72, main: true},
+      {fill: P.coral, fill2: P.orange, line: P.coral, st: 1.4, a: lowA * 0.38, fillAlpha: 0.72, main: true},
     );
     g.bezier([fx0, fyMid], [fx0 + 70, fyMid], [fx1 - 50, fyMid], [fx1 + 14, fyMid], P.coral, {
       st: 3.0,
@@ -1249,18 +1263,17 @@ function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
     });
   }
 
-  // Right: Single binary bit x_{2087} = 1 (softly linked from intro, spotlights at blindspot)
+  // Right: Single binary bit x_{2087} = 1
   const resX = 1184;
-  const resW = 590;
   g.gradRect([resX, stripY - 8, 128, stripH + 16], P.coral, P.magenta, {
     dir: 'y',
     line: P.white,
     st: 1.8,
-    a: stripA * 0.9,
+    a: stripA * 0.92,
     glow: 8 * fiveT,
     main: true,
   });
-  safeText(g, '1', resX + 64, fyMid, 42, 'number', {color: P.white, a: stripA, weight: 700});
+  safeText(g, '1', resX + 64, fyMid, 44, 'number', {color: P.white, a: stripA, weight: 700});
 
   if (fiveT > 0.01) {
     g.tex(`5 \\times \\text{"buy"} \\;\\longrightarrow\\; \\textcolor{${P.coral}}{x_{2087} = 1}`,
@@ -1270,35 +1283,22 @@ function s55_bernoulli_event_model_review(g: Stage, b: Clock) {
       'formula',
       {a: fiveT, align: 'left', write: fiveT},
     );
+    safeText(g, 'Ignores Counts', resX + 320, stripY + stripH + 46, 23, 'anchor', {
+      color: P.coral,
+      a: lowA * fiveT,
+      weight: 700,
+    });
   } else {
-    g.tex(`x_{2087} = 1`, resX + 158, fyMid, 30, 'formula', {
+    g.tex('x_{2087} = 1', resX + 158, fyMid, 30, 'formula', {
       color: P.gloss,
       a: intro * 0.72 * (1 - lowA),
       align: 'left',
     });
   }
-  if (lowA * fiveT > 0.01) {
-    safeText(g, 'Word Frequency Lost · 词频信息被压扁', resX + resW * 0.5, stripY + stripH + 44, 22, 'gloss', {
-      color: P.coral,
-      a: lowA * fiveT,
-    });
-  }
-
-  // Bottom restrained bilingual anchors
-  bilingualAnchor(g, 'Loop Over Vocabulary', '遍历词表', 490, 842, intro * 0.92, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, 'Ignores Word Counts', '忽略词频', 1430, 842, lowA * 0.95, {
-    size: 22,
-    enColor: P.coral,
-    zhColor: P.gloss,
-  });
 }
 
 // ---------------------------------------------------------------------------
-// Scene 56: l05_56_multinomial_event_model (2504f)
+// Scene 56: l05_56_multinomial_event_model (2722f)
 // Variable-length word index sequence (x_1=1, x_2=35000, ..., x_d) drawn from shared |V|-way multinomial
 // ---------------------------------------------------------------------------
 function s56_multinomial_event_model(g: Stage, b: Clock) {
@@ -1309,13 +1309,11 @@ function s56_multinomial_event_model(g: Stage, b: Clock) {
   const genT = on(b, 'genProcess', 54);
   const [eq1Out, eq2In] = phaseSwap(on(b, 'jointMult', 56));
 
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.6, periodSec: 16});
-
-  // Top unified formula: sequence representation -> joint multinomial formula
+  // Top unified formula: sequence representation -> joint multinomial product over d
   if (eq1Out > 0.01 && docLenW > 0) {
     g.tex(`x = (x_1, x_2, \\dots, x_{\\textcolor{${P.green}}{d}}), \\qquad x_j \\in \\{1, 2, \\dots, \\textcolor{${P.purple}}{|V|}\\}`,
       960,
-      106,
+      104,
       40,
       'formula',
       {a: eq1Out * clamp(docLenW * 1.4), write: docLenW, glow: 4},
@@ -1325,23 +1323,22 @@ function s56_multinomial_event_model(g: Stage, b: Clock) {
     const w2 = on(b, 'jointMult', 46, 32);
     g.tex(`p(x, y) = \\textcolor{${P.gold}}{p(y)} \\prod_{j=1}^{\\textcolor{${P.green}}{d}} \\textcolor{${P.purple}}{p(x_j \\mid y)}`,
       960,
-      106,
+      104,
       44,
       'formula',
       {a: eq2In, write: w2, glow: 8},
     );
   }
 
-  // ---- UPPER-CENTER: Variable-Length Document Token Sequence (y = 215..445) ----
+  // ---- UPPER-CENTER: Variable-Length Document Token Sequence (y = 266..406) ----
   const seqX0 = 156;
   const seqW = 1608;
   const nTok = MULT_EMAIL_TOKENS.length;
   const step = seqW / nTok;
   const boxW = step - 26;
-  const boxY = 264;
-  const boxH = 128;
+  const boxY = 266;
+  const boxH = 136;
 
-  // Crisp vector brackets framing the variable-length vector x = (x_1, ..., x_d)
   drawBracket(g, seqX0 - 24, boxY - 12, boxY + boxH + 12, 'left', {
     color: P.green,
     st: 2.8,
@@ -1376,51 +1373,46 @@ function s56_multinomial_event_model(g: Stage, b: Clock) {
       main: true,
     });
 
-    // Position formula above slot (x_1, x_2, ..., x_d)
     const posLatex = i === nTok - 1 ? 'x_d' : `x_${tk.pos}`;
-    g.tex(posLatex, cx, boxY - 30, 26, 'formula', {color: P.green, a: intro * appear});
+    g.tex(posLatex, cx, boxY - 30, 27, 'formula', {color: P.green, a: intro * appear});
 
-    // Real word inside block
-    safeText(g, `"${tk.word}"`, cx, boxY + 42, 26, 'anchor', {
+    safeText(g, `"${tk.word}"`, cx, boxY + 46, 27, 'anchor', {
       color: P.white,
       a: intro * appear,
       weight: 700,
     });
-    // Vocabulary integer ID inside block
-    safeText(g, `= ${tk.vocabId.toLocaleString('en-US')}`, cx, boxY + 90, 24, 'number', {
+    safeText(g, `= ${tk.vocabId.toLocaleString('en-US')}`, cx, boxY + 96, 25, 'number', {
       color: P.gold,
-      a: intro * appear * (isExFocus ? 0.5 + 0.5 * exT : 0.9),
+      a: intro * appear * (isExFocus ? 0.5 + 0.5 * exT : 0.92),
       weight: 700,
     });
   }
 
-  // Highlight bracket ABOVE x_4 & x_5 (zero overlap with sampling arrows below!)
+  // Highlight bar above x_4 & x_5 showing repeats preserved
   const repX0 = tokCenters[3] - boxW * 0.44;
   const repX1 = tokCenters[4] + boxW * 0.44;
   if (exT > 0.01) {
-    g.line([repX0, boxY - 54, repX1, boxY - 54], P.green, 2.4, exT * 0.95, false, false, false, 8);
-    safeText(g, 'Repeated "buy" kept twice · 重复词频完整保留', (repX0 + repX1) * 0.5, boxY - 76, 21, 'anchor', {
+    g.line([repX0, boxY - 56, repX1, boxY - 56], P.green, 2.6, exT * 0.95, false, false, false, 8);
+    safeText(g, 'Keeps Counts', (repX0 + repX1) * 0.5, boxY - 80, 22, 'anchor', {
       color: P.green,
       a: exT,
       weight: 700,
     });
   }
 
-  // ---- LOWER-CENTER: Shared |V|-Way Multinomial Distribution Spectrum (y = 535..775) ----
-  const specX0 = 260;
-  const specW = 1400;
-  const specBaseY = 768;
-  const specMaxH = 142;
+  // ---- LOWER-CENTER: Shared |V|-Way Multinomial Distribution Spectrum (y = 580..792) ----
+  const specX0 = 240;
+  const specW = 1440;
+  const specBaseY = 788;
+  const specMaxH = 160;
   const nBars = 32;
   const specStep = specW / nBars;
 
-  // Baseline for full |V| = 50,000 multinomial distribution
   g.line([specX0 - 18, specBaseY, specX0 + specW + 18, specBaseY], P.purple, 2.2, intro * (0.4 + 0.6 * genT), false, true);
 
   for (let k = 0; k < nBars; k++) {
     const bx = specX0 + k * specStep + 3;
     const bw = specStep - 6;
-    // Zipf-like visual spectrum across vocabulary 1..|V|
     const hFrac = 0.22 + 0.72 * Math.pow(Math.sin(((k + 1) * 1.37) % Math.PI), 2) * Math.exp(-k * 0.028);
     const bh = specMaxH * hFrac * (0.35 + 0.65 * genT);
     const isHighlight = k === 0 || k === 7 || k === 21;
@@ -1434,62 +1426,53 @@ function s56_multinomial_event_model(g: Stage, b: Clock) {
     });
   }
 
-  // Label beneath spectrum
-  texWithGloss(g, '共享全词表多项分布', 'p(x_j \\mid y), \\; |V| = 50,000', 960, 798, 22, {
-    texSize: 24,
-    glossColor: P.gloss,
-    texColor: P.purple,
+  // Pure math label beneath spectrum
+  g.tex('p(x_j \\mid y), \\quad |V| = 50{,}000', 960, 826, 26, 'formula', {
+    color: P.purple,
     a: intro * (0.5 + 0.5 * genT),
   });
 
   // Sampling bezier arcs rising from shared |V|-way multinomial into each token position
   if (genT > 0.01) {
-    const srcAnchors = [specX0 + 18, specX0 + 21 * specStep, specX0 + 14 * specStep, specX0 + 7 * specStep, specX0 + 7 * specStep, specX0 + 25 * specStep];
+    const srcAnchors = [
+      specX0 + 18,
+      specX0 + 21 * specStep,
+      specX0 + 14 * specStep,
+      specX0 + 7 * specStep,
+      specX0 + 7 * specStep,
+      specX0 + 25 * specStep,
+    ];
     for (let i = 0; i < nTok; i++) {
       const sx = srcAnchors[i];
       const tx = tokCenters[i];
       const arcT = ease((genT * 1.35 - i * 0.06) / 0.85);
       g.bezier(
-        [sx, specBaseY - specMaxH * 0.65],
-        [sx, 515],
-        [tx, 495],
-        [tx, boxY + boxH + 8],
+        [sx, specBaseY - specMaxH * 0.68],
+        [sx, 530],
+        [tx, 505],
+        [tx, boxY + boxH + 10],
         MULT_EMAIL_TOKENS[i].accent,
-        {st: 2.2, a: arcT * 0.76, t: arcT, arrow: true, glow: 6},
+        {st: 2.3, a: arcT * 0.8, t: arcT, arrow: true, glow: 6},
       );
     }
   }
-
-  // Bottom bilingual anchors
-  bilingualAnchor(g, 'Multinomial Event Model', '多项事件模型', 470, 845, intro * 0.92, {
-    size: 22,
-    enColor: P.purple,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, 'Variable Length d', '按文档长度连乘', 1450, 845, intro * seqT, {
-    size: 22,
-    enColor: P.green,
-    zhColor: P.gloss,
-  });
 }
 
 // ---------------------------------------------------------------------------
-// Scene 57: l05_57_multinomial_mle_and_laplace (2143f)
-// SHOWCASE PNG #57: Multinomial MLE + Laplace (+1 / +|V|) & Bernoulli +2 vs Multinomial +|V|
+// Scene 57: l05_57_multinomial_mle_and_laplace (2696f)
+// Multinomial MLE + Laplace (+1 / +|V|) & Bernoulli (+2) vs Multinomial (+|V|)
 // ---------------------------------------------------------------------------
 function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 36);
   const paramW = on(b, 'params', 44);
   const [eq1Out, eq2In] = phaseSwap(on(b, 'focus', 56));
-  const denomT = on(b, 'denom', 44);
   const numerT = on(b, 'numer', 44);
+  const denomT = on(b, 'denom', 44);
   const diffT = on(b, 'keyDiff', 52);
-
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.6, periodSec: 16});
 
   // ---- TOP HERO FORMULA ZONE (y = 85..325) ----
   if (eq1Out > 0.01 && paramW > 0) {
-    g.tex(`\\phi_{k \\mid y=1} = p(x_j = k \\mid y = 1), \\qquad \\phi_{k \\mid y=0} = p(x_j = k \\mid y = 0)`,
+    g.tex('\\phi_{k \\mid y=1} = p(x_j = k \\mid y = 1), \\qquad \\phi_{k \\mid y=0} = p(x_j = k \\mid y = 0)',
       960,
       192,
       38,
@@ -1504,19 +1487,18 @@ function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
       194,
       44,
       'formula',
-      {a: eq2In, write: w2, glow: 5},
+      {a: eq2In, write: w2, glow: 5 + denomT * 4},
     );
 
-    // Subtle luminous indicator tags for numerator (+1 + total hits) & denominator (+|V| + total length)
     if (numerT > 0.01) {
-      safeText(g, 'All occurrences of word k across spam docs (+1) · 词频总计 + 1', 1055, 92, 21, 'anchor', {
+      safeText(g, 'Token Counts (+1)', 1055, 92, 22, 'anchor', {
         color: P.green,
         a: eq2In * numerT,
         weight: 700,
       });
     }
     if (denomT > 0.01) {
-      safeText(g, 'Total words in all spam docs (+|V|) · 总词数之和 + 词表规模', 1055, 304, 21, 'anchor', {
+      safeText(g, 'Total Length (+|V|)', 1055, 304, 22, 'anchor', {
         color: P.purple,
         a: eq2In * denomT,
         weight: 700,
@@ -1524,11 +1506,9 @@ function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
     }
   }
 
-  // Delicate structural accent line under hero formula linking algebra to corpus & denominator panels
-  g.line([210, 344, 1710, 344], P.axis, 1.4, intro * 0.45, false, true);
+  g.line([200, 350, 1720, 350], P.axis, 1.4, intro * 0.45, false, true);
   if (eq2In > 0.01) {
-    // Luminous curves routed cleanly outside left/right flanks of equation (ZERO overlap with phi or captions!)
-    g.bezier([494, 200], [420, 246], [464, 326], [520, 378], P.green, {
+    g.bezier([494, 200], [420, 248], [464, 330], [520, 386], P.green, {
       st: 2.2,
       a: eq2In * (0.35 + 0.6 * numerT),
       t: clamp(0.45 + 0.55 * numerT),
@@ -1536,7 +1516,7 @@ function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
       glow: 6 * numerT,
       main: true,
     });
-    g.bezier([1308, 226], [1420, 260], [1425, 326], [1390, 378], P.purple, {
+    g.bezier([1308, 226], [1420, 262], [1425, 330], [1390, 386], P.purple, {
       st: 2.2,
       a: eq2In * (0.35 + 0.6 * denomT),
       t: clamp(0.45 + 0.55 * denomT),
@@ -1546,15 +1526,15 @@ function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
     });
   }
 
-  // ---- LOWER LEFT: Concrete Mini Spam Corpus Token Counting (x = 104..950, y = 415..780) ----
+  // ---- LOWER LEFT: Concrete Mini Spam Corpus Token Counting ----
   const cX0 = 110;
-  const cY0 = 438;
-  const rowGap = 100;
-  const tokW = 106;
-  const tokH = 60;
+  const cY0 = 452;
+  const rowGap = 104;
+  const tokW = 108;
+  const tokH = 64;
   const tokGap = 12;
 
-  safeText(g, 'Spam Corpus · 垃圾邮件语料词位计数 (k = "buy")', 520, 404, 23, 'anchor', {
+  safeText(g, 'Spam Corpus ("buy")', 520, 412, 24, 'anchor', {
     color: P.cyan,
     a: intro * 0.94,
     weight: 700,
@@ -1563,7 +1543,7 @@ function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
   for (let r = 0; r < MINI_SPAM_DOCS.length; r++) {
     const doc = MINI_SPAM_DOCS[r];
     const ry = cY0 + r * rowGap;
-    g.tex(`d_${doc.idx} = ${doc.len}`, cX0 + 56, ry + tokH * 0.5, 25, 'formula', {
+    g.tex(`d_${doc.idx} = ${doc.len}`, cX0 + 56, ry + tokH * 0.5, 26, 'formula', {
       color: P.gloss,
       a: intro * 0.92,
     });
@@ -1598,59 +1578,62 @@ function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
     }
   }
 
-  // Live counting readout right below the 3 spam docs
-  texWithGloss(g, '计数统计：', `\\frac{\\textcolor{${P.green}}{1} + 5}{\\textcolor{${P.purple}}{|V|} + (4 + 5 + 4)} = \\frac{6}{|V| + 13}`, 470, 774, 22, {
-    texSize: 28,
-    glossColor: P.gloss,
-    texColor: P.white,
-    a: intro * (0.45 + 0.55 * numerT),
-  });
+  g.tex(`\\frac{\\textcolor{${P.green}}{1} + 5}{\\textcolor{${P.purple}}{|V|} + (4 + 5 + 4)} = \\frac{6}{|V| + 13}`,
+    492,
+    802,
+    30,
+    'formula',
+    {
+      color: P.white,
+      a: intro * (0.45 + 0.55 * numerT),
+    },
+  );
 
-  // Vertical subtle divider
-  g.line([974, 404, 974, 782], P.axis, 1.3, intro * 0.42, false, true);
+  // Vertical divider
+  g.line([974, 412, 974, 818], P.axis, 1.3, intro * 0.42, false, true);
 
   // ---- LOWER RIGHT: Smoothing Denominator Contrast: Bernoulli (+2) vs Multinomial (+|V|) ----
   const rX0 = 1036;
-  const rBarMaxW = 640;
+  const rBarMaxW = 630;
   const rAlpha = intro * (0.35 + 0.65 * diffT);
 
-  safeText(g, 'Laplace Denominator · 平滑分母关键差异', rX0 + 360, 404, 23, 'anchor', {
+  safeText(g, '+1 / +|V| Laplace', rX0 + 360, 412, 24, 'anchor', {
     color: P.gold,
     a: rAlpha,
     weight: 700,
   });
 
-  // Top bar: Bernoulli (+2, two outcomes {0, 1})
-  const bY = 492;
-  safeText(g, 'Bernoulli · 二值事件模型', rX0, bY - 28, 22, 'anchor', {
+  // Top bar: Bernoulli (+2)
+  const bY = 504;
+  safeText(g, 'Bernoulli', rX0, bY - 30, 23, 'anchor', {
     color: P.cyan,
     a: rAlpha,
     align: 'left',
   });
-  g.gradRect([rX0, bY, 92, 64], P.gold, P.orange, {
+  g.gradRect([rX0, bY, 92, 66], P.gold, P.orange, {
     dir: 'x',
     line: P.white,
     st: 1.6,
     a: rAlpha * 0.92,
     main: true,
   });
-  g.tex('+2', rX0 + 114, bY + 32, 32, 'formula', {color: P.gold, a: rAlpha, align: 'left'});
-  safeText(g, '2 outcomes: {0, 1}', rX0 + 188, bY + 32, 21, 'gloss', {
+  g.tex('+2', rX0 + 114, bY + 33, 34, 'formula', {color: P.gold, a: rAlpha, align: 'left'});
+  safeText(g, '2 states', rX0 + 196, bY + 33, 22, 'gloss', {
     color: P.gloss,
-    a: rAlpha * 0.85,
+    a: rAlpha * 0.86,
     align: 'left',
   });
 
-  // Bottom bar: Multinomial (+|V|, full vocabulary 50,000 outcomes!)
-  const mY = 648;
-  safeText(g, 'Multinomial · 多项事件模型', rX0, mY - 28, 22, 'anchor', {
+  // Bottom bar: Multinomial (+|V|)
+  const mY = 668;
+  safeText(g, 'Multinomial', rX0, mY - 30, 23, 'anchor', {
     color: P.purple,
     a: rAlpha,
     align: 'left',
     weight: 700,
   });
   const multBarW = mix(140, rBarMaxW, diffT);
-  g.gradRect([rX0, mY, multBarW, 68], P.purple, P.magenta, {
+  g.gradRect([rX0, mY, multBarW, 70], P.purple, P.magenta, {
     dir: 'x',
     line: P.white,
     st: 1.8,
@@ -1658,34 +1641,22 @@ function s57_multinomial_mle_and_laplace(g: Stage, b: Clock) {
     glow: 12 * diffT,
     main: true,
   });
-  g.tex('+|V|', rX0 + multBarW + 18, mY + 34, 34, 'formula', {
+  g.tex('+|V|', rX0 + multBarW + 18, mY + 35, 34, 'formula', {
     color: P.purple,
     a: rAlpha,
     align: 'left',
     glow: 8 * diffT,
   });
-  safeText(g, '50,000 vocabulary words · 面对整本词表抽词', rX0, mY + 100, 21, 'gloss', {
+  safeText(g, '50,000 words', rX0, mY + 104, 22, 'gloss', {
     color: P.lightCyan,
     a: rAlpha * 0.92,
     align: 'left',
   });
-
-  // Bottom bilingual anchors
-  bilingualAnchor(g, 'Position-Invariant', '位置无关共享分布', 475, 845, intro * 0.92, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
-  });
-  bilingualAnchor(g, '+1 / +|V| Laplace', '词表级拉普拉斯平滑', 1435, 845, rAlpha, {
-    size: 22,
-    enColor: P.purple,
-    zhColor: P.gloss,
-  });
 }
 
 // ---------------------------------------------------------------------------
-// Scene 58: l05_58_bernoulli_vs_multinomial_text (2000f)
-// Ultra-clean borderless dual-track showdown (ZERO glass cards, fine golden spine & gradRect visuals)
+// Scene 58: l05_58_bernoulli_vs_multinomial_text (2616f)
+// Frameless dual-track showdown separated by thin gold hairline
 // ---------------------------------------------------------------------------
 function s58_bernoulli_vs_multinomial_text(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 36);
@@ -1694,36 +1665,30 @@ function s58_bernoulli_vs_multinomial_text(g: Stage, b: Clock) {
   const winT = on(b, 'winner', 52);
   const baseT = on(b, 'baseline', 48);
 
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.4, periodSec: 17});
-
-  // Spotlight dimming curve (smooth, never abrupt)
-  const leftA = intro * mix(0.95, 0.56, winT * 0.65);
+  const leftA = intro * mix(0.96, 0.56, winT * 0.65);
   const rightA = intro * mix(0.28, 1.0, clamp(multT * 1.1));
 
   // Central delicate golden vertical spine (x = 960)
-  g.line([960, 108, 960, 742], P.gold, 1.8, intro * 0.52, false, true);
+  g.line([960, 108, 960, 756], P.gold, 1.8, intro * 0.55, false, true);
 
-  // ---- COLUMN HEADINGS (y = 114, borderless with crisp accent rules) ----
-  bilingualAnchor(g, 'Multivariate Bernoulli', '多元伯努利', 510, 112, leftA, {
-    size: 30,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  // ---- COLUMN HEADINGS (borderless with crisp accent hairlines) ----
+  safeText(g, 'Bernoulli (+2)', 510, 114, 32, 'anchor', {
+    color: P.cyan,
+    a: leftA,
     weight: 700,
   });
-  g.line([130, 148, 890, 148], P.cyan, 2.2, leftA * 0.72, false, true);
+  g.line([130, 152, 890, 152], P.cyan, 2.2, leftA * 0.74, false, true);
 
-  bilingualAnchor(g, 'Multinomial Event Model', '多项事件模型', 1410, 112, rightA, {
-    size: 30,
-    enColor: P.green,
-    zhColor: P.gloss,
+  safeText(g, 'Multinomial (+|V|)', 1410, 114, 32, 'anchor', {
+    color: P.green,
+    a: rightA,
     weight: 700,
   });
-  g.line([1030, 148, 1790, 148], P.green, 2.8, rightA * 0.92, false, true, false, 10 * winT);
+  g.line([1030, 152, 1790, 152], P.green, 2.8, rightA * 0.94, false, true, false, 10 * winT);
 
-  // ---- ROW 1 (y = 228): Feature Representation ----
-  const r1Y = 232;
-  // Left: binary vector strip
-  g.tex(`x \\in \\{0, 1\\}^{|V|}`, 300, r1Y, 32, 'formula', {color: P.cyan, a: leftA});
+  // ---- ROW 1: Feature Representation ----
+  const r1Y = 238;
+  g.tex('x \\in \\{0, 1\\}^{|V|}', 296, r1Y, 32, 'formula', {color: P.cyan, a: leftA});
   const bits = [1, 0, 0, 1, 0, 1, 0, 0];
   for (let i = 0; i < bits.length; i++) {
     const bx = 468 + i * 48;
@@ -1735,8 +1700,7 @@ function s58_bernoulli_vs_multinomial_text(g: Stage, b: Clock) {
     safeText(g, String(bits[i]), bx + 19, r1Y, 22, 'number', {color: bits[i] ? P.white : P.axis, a: leftA});
   }
 
-  // Right: variable-length token ID sequence
-  g.tex(`x \\in \\{1,\\dots,|V|\\}^{d_i}`, 1210, r1Y, 32, 'formula', {color: P.green, a: rightA});
+  g.tex('x \\in \\{1,\\dots,|V|\\}^{d_i}', 1210, r1Y, 32, 'formula', {color: P.green, a: rightA});
   const ids = ['1', '35000', '2087', '2087'];
   for (let i = 0; i < ids.length; i++) {
     const bx = 1412 + i * 94;
@@ -1744,13 +1708,13 @@ function s58_bernoulli_vs_multinomial_text(g: Stage, b: Clock) {
     safeText(g, ids[i], bx + 42, r1Y, 20, 'number', {color: P.white, a: rightA, weight: 700});
   }
 
-  // ---- ROW 2 (y = 368): Repeated Word Weighting (5x "buy") ----
-  const r2Y = 368;
-  safeText(g, 'Presence Only · 只看有无', 310, r2Y, 24, 'anchor', {color: P.coral, a: leftA * (0.5 + 0.5 * bernT)});
+  // ---- ROW 2: Repeated Word Weighting (5x "buy") ----
+  const r2Y = 382;
+  safeText(g, 'Presence Only', 310, r2Y, 24, 'anchor', {color: P.coral, a: leftA * (0.5 + 0.5 * bernT)});
   g.gradRect([505, r2Y - 18, 84, 36], P.coral, P.orange, {dir: 'x', line: P.white, st: 1.2, a: leftA * 0.85, main: true});
   safeText(g, '5× "buy" → 1', 715, r2Y, 23, 'number', {color: P.coral, a: leftA});
 
-  safeText(g, 'Full Frequency · 保留词频', 1210, r2Y, 24, 'anchor', {color: P.green, a: rightA, weight: 700});
+  safeText(g, 'Keeps Counts', 1210, r2Y, 24, 'anchor', {color: P.green, a: rightA, weight: 700});
   for (let k = 0; k < 5; k++) {
     const h = 14 + k * 9;
     g.gradRect([1418 + k * 34, r2Y + 24 - h, 24, h], P.green, P.lightCyan, {
@@ -1764,19 +1728,19 @@ function s58_bernoulli_vs_multinomial_text(g: Stage, b: Clock) {
   }
   safeText(g, '5× "buy" → ×5', 1694, r2Y, 23, 'number', {color: P.green, a: rightA, weight: 700});
 
-  // ---- ROW 3 (y = 508): Joint Product Scope ----
-  const r3Y = 508;
+  // ---- ROW 3: Joint Product Scope ----
+  const r3Y = 526;
   g.tex(`p(y) \\prod_{j=1}^{\\textcolor{${P.cyan}}{|V|}} p(x_j \\mid y)`, 340, r3Y, 32, 'formula', {a: leftA});
-  safeText(g, 'Full dictionary · 整本词表', 700, r3Y, 22, 'gloss', {color: P.gloss, a: leftA * 0.9});
+  safeText(g, 'Fixed |V|', 700, r3Y, 23, 'gloss', {color: P.gloss, a: leftA * 0.9});
 
   g.tex(`p(y) \\prod_{j=1}^{\\textcolor{${P.green}}{d_i}} p(x_j \\mid y)`, 1240, r3Y, 32, 'formula', {a: rightA});
-  safeText(g, 'Document length · 实际词数', 1600, r3Y, 22, 'gloss', {color: P.lightCyan, a: rightA * 0.95});
+  g.tex('\\text{Variable } d_i', 1600, r3Y, 24, 'formula', {color: P.lightCyan, a: rightA * 0.95});
 
-  // ---- ROW 4 (y = 648): Laplace Smoothing Denominator ----
-  const r4Y = 648;
+  // ---- ROW 4: Laplace Smoothing Denominator ----
+  const r4Y = 670;
   g.tex(`\\frac{1 + \\text{count}}{\\textcolor{${P.gold}}{2} + m_y}`, 310, r4Y, 32, 'formula', {a: leftA});
   g.gradRect([505, r4Y - 22, 74, 44], P.gold, P.orange, {dir: 'x', line: P.white, st: 1.3, a: leftA * 0.9, main: true});
-  safeText(g, '+2 (binary)', 680, r4Y, 23, 'number', {color: P.gold, a: leftA});
+  safeText(g, '+2', 636, r4Y, 25, 'number', {color: P.gold, a: leftA, weight: 700});
 
   g.tex(`\\frac{1 + \\text{count}}{\\textcolor{${P.purple}}{|V|} + \\sum d_i}`, 1220, r4Y, 32, 'formula', {a: rightA});
   g.gradRect([1418, r4Y - 22, 240, 44], P.purple, P.green, {
@@ -1789,32 +1753,30 @@ function s58_bernoulli_vs_multinomial_text(g: Stage, b: Clock) {
   });
   safeText(g, '+|V|', 1712, r4Y, 26, 'number', {color: P.purple, a: rightA, weight: 700});
 
-  // Winner luminous emerald bracket under Right Track at `winner`
+  // Winner luminous emerald underline on right track
   if (winT > 0.01) {
-    g.line([1030, 728, 1790, 728], P.green, 3.0, winT * 0.95, false, false, false, 12);
-    bilingualAnchor(g, 'Higher Accuracy on Text', '真实文本分类更胜一筹', 1410, 760, winT, {
-      size: 24,
-      enColor: P.green,
-      zhColor: P.white,
+    g.line([1030, 748, 1790, 748], P.green, 3.0, winT * 0.95, false, false, false, 12);
+    safeText(g, 'Higher Text Accuracy', 1410, 782, 24, 'anchor', {
+      color: P.green,
+      a: winT,
       weight: 700,
     });
   }
 
-  // Closing golden takeaway line at `baseline` (y = 838)
+  // Closing sparse golden baseline callout
   if (baseT > 0.01) {
-    g.line([260, 804, 1660, 804], P.gold, 1.6, baseT * 0.65);
-    bilingualAnchor(g, 'Fast Counting · Best First Text Baseline', '极速计数 · 文本分类首选黄金基线', 960, 838, baseT, {
-      size: 24,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    g.line([620, 818, 1300, 818], P.gold, 1.6, baseT * 0.68);
+    safeText(g, 'First Thing to Try', 960, 846, 25, 'anchor', {
+      color: P.gold,
+      a: baseT,
       weight: 700,
     });
   }
 }
 
 // ---------------------------------------------------------------------------
-// Scene 59: l05_59_generative_vs_discriminative_panorama (2246f)
-// Complete star-chart panorama: Discriminative Wing <-> Golden Bayes' Bridge <-> Generative Wing (GDA + NB)
+// Scene 59: l05_59_generative_vs_discriminative_panorama (2797f)
+// Frameless constellation: Discriminative Wing <-> Golden Bayes' Bridge <-> Generative Wing (GDA + NB)
 // ---------------------------------------------------------------------------
 function s59_generative_vs_discriminative_panorama(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 38);
@@ -1826,59 +1788,51 @@ function s59_generative_vs_discriminative_panorama(g: Stage, b: Clock) {
   const nbT = on(b, 'nbBranch', 48);
   const effT = on(b, 'efficiency', 42);
 
-  breatheCam(g, b, {ampScale: 0.0035, ampY: 1.5, periodSec: 17});
-
-  // ---- LEFT WING: Discriminative Family (x = 120..740) ----
+  // ---- LEFT WING: Discriminative Family ----
   const lA = intro * (0.25 + 0.75 * discT);
-  bilingualAnchor(g, 'Discriminative', '判别式阵营', 420, 106, lA, {
-    size: 30,
-    enColor: P.coral,
-    zhColor: P.gloss,
+  safeText(g, 'Discriminative', 420, 108, 32, 'anchor', {
+    color: P.coral,
+    a: lA,
     weight: 700,
   });
-  g.tex('p(y \\mid x)', 420, 168, 42, 'formula', {color: P.coral, a: lA, glow: 8 * discT});
+  g.tex('p(y \\mid x)', 420, 168, 44, 'formula', {color: P.coral, a: lA, glow: 8 * discT});
 
-  // Live miniature Discriminative Classifier Diagram (scatter + linear boundary + sigmoid curve)
   const dX0 = 180;
-  const dY0 = 240;
+  const dY0 = 244;
   const dW = 480;
-  const dH = 290;
+  const dH = 300;
   g.line([dX0, dY0 + dH, dX0 + dW, dY0 + dH], P.axis, 1.8, lA * 0.75, true, true);
   g.line([dX0, dY0 + dH, dX0, dY0], P.axis, 1.8, lA * 0.75, true, true);
 
-  // Scattered positive (cyan) and negative (coral) samples cleanly split by golden boundary
-  const dPos: readonly Point[] = [[265, 310], [315, 282], [358, 336], [240, 360], [392, 290], [295, 382]];
-  const dNeg: readonly Point[] = [[478, 446], [532, 420], [568, 474], [446, 488], [600, 440], [516, 496]];
-  for (const [px, py] of dPos) drawGlowDot(g, px, py, 7, P.cyan, {a: lA, glow: 7});
-  for (const [px, py] of dNeg) drawGlowDot(g, px, py, 7, P.coral, {a: lA, glow: 7});
+  const dPos: readonly Point[] = [[265, 314], [315, 286], [358, 340], [240, 364], [392, 294], [295, 386]];
+  const dNeg: readonly Point[] = [[478, 454], [532, 428], [568, 482], [446, 496], [600, 448], [516, 504]];
+  for (const [px, py] of dPos) drawGlowDot(g, px, py, 7.5, P.cyan, {a: lA, glow: 7});
+  for (const [px, py] of dNeg) drawGlowDot(g, px, py, 7.5, P.coral, {a: lA, glow: 7});
 
-  // Direct golden linear decision boundary
-  g.line([230, 498, 608, 268], P.gold, 3.2, lA, false, true, false, 10 * discT);
+  g.line([230, 508, 608, 272], P.gold, 3.2, lA, false, true, false, 10 * discT);
 
-  // Miniature emerald Sigmoid curve tucked cleanly at right of scatter
   const sigPts: Point[] = [];
   for (let i = 0; i <= 32; i++) {
     const u = mix(-4.5, 4.5, i / 32);
     const sx = mix(220, 620, i / 32);
-    const sy = mix(512, 262, 1 / (1 + Math.exp(-u)));
+    const sy = mix(522, 266, 1 / (1 + Math.exp(-u)));
     sigPts.push([sx, sy]);
   }
-  g.path(sigPts, P.green, 2.2, lA * 0.55, false, true);
+  g.path(sigPts, P.green, 2.2, lA * 0.58, false, true);
 
-  safeText(g, 'Logistic Regression · Softmax · Perceptron', 420, 586, 22, 'anchor', {
+  safeText(g, 'Logistic · Softmax · Perceptron', 420, 598, 23, 'anchor', {
     color: P.white,
     a: lA,
     weight: 700,
   });
-  bilingualAnchor(g, 'Weaker Assumptions · Robust', '弱假设 · 非高斯与大样本稳健', 420, 636, lA * (0.35 + 0.65 * discPropT), {
-    size: 21,
-    enColor: P.orange,
-    zhColor: P.gloss,
+  safeText(g, 'Weaker Assumptions', 420, 646, 21, 'gloss', {
+    color: P.orange,
+    a: lA * (0.35 + 0.65 * discPropT),
   });
 
-  // ---- CENTRAL GOLDEN BAYES' BRIDGE (x = 720..1200, y = 310..520) ----
+  // ---- CENTRAL GOLDEN BAYES' BRIDGE ----
   if (bridgeT > 0.01) {
-    g.bezier([1165, 345], [1040, 290], [880, 290], [740, 345], P.gold, {
+    g.bezier([1165, 348], [1040, 292], [880, 292], [740, 348], P.gold, {
       st: 3.4,
       a: bridgeT * 0.95,
       t: bridgeT,
@@ -1886,57 +1840,56 @@ function s59_generative_vs_discriminative_panorama(g: Stage, b: Clock) {
       glow: 12,
       main: true,
     });
-    g.bezier([1165, 470], [1040, 520], [880, 520], [740, 470], P.gold, {
+    g.bezier([1165, 476], [1040, 526], [880, 526], [740, 476], P.gold, {
       st: 2.0,
       a: bridgeT * 0.52,
       t: bridgeT,
       dashed: true,
     });
 
-    // Traveling golden photon along the bridge
-    const ph = (b.frame * 0.01) % 1;
-    const bx = mix(1150, 755, ph);
-    const by = 345 - 42 * Math.sin(ph * Math.PI);
-    drawGlowDot(g, bx, by, 6.5, P.gold, {a: bridgeT * Math.sin(ph * Math.PI), glow: 14});
+    // One-shot golden photon gliding cleanly along Bayes' Bridge (settles to 0, zero idle shimmer)
+    const ph = on(b, 'bayesBridge', 120, 24);
+    if (ph > 0.01 && ph < 0.99) {
+      const bx = mix(1150, 755, ph);
+      const by = 348 - 42 * Math.sin(ph * Math.PI);
+      drawGlowDot(g, bx, by, 6.5, P.gold, {a: Math.sin(ph * Math.PI), glow: 14});
+    }
 
     g.tex(`p(y \\mid x) = \\frac{\\textcolor{${P.cyan}}{p(x \\mid y)}\\,\\textcolor{${P.gold}}{p(y)}}{\\textcolor{${P.purple}}{p(x)}}`,
       960,
-      406,
-      30,
+      412,
+      31,
       'formula',
       {a: bridgeT, write: bridgeT, glow: 6},
     );
-    bilingualAnchor(g, "Bayes' Bridge", '贝叶斯桥梁', 960, 470, bridgeT, {
-      size: 21,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    safeText(g, "Bayes' Bridge", 960, 476, 22, 'anchor', {
+      color: P.gold,
+      a: bridgeT,
       weight: 700,
     });
   }
 
-  // ---- RIGHT WING: Generative Family (x = 1180..1820) ----
+  // ---- RIGHT WING: Generative Family ----
   const rA = intro * (0.22 + 0.78 * genT);
-  bilingualAnchor(g, 'Generative', '生成式阵营', 1500, 106, rA, {
-    size: 30,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  safeText(g, 'Generative', 1500, 108, 32, 'anchor', {
+    color: P.cyan,
+    a: rA,
     weight: 700,
   });
-  g.tex('p(x \\mid y), \\; p(y)', 1500, 168, 40, 'formula', {color: P.cyan, a: rA, glow: 8 * genT});
+  g.tex('p(x \\mid y), \\; p(y)', 1500, 168, 42, 'formula', {color: P.cyan, a: rA, glow: 8 * genT});
 
-  // Two smooth branching curves routed cleanly in the open inner channel (ZERO overlap with GDA text!)
   g.bezier([1435, 206], [1345, 224], [1285, 250], [1258, 286], P.cyan, {
     st: 2.2,
     a: rA * gdaT * 0.85,
     t: gdaT,
   });
-  g.bezier([1408, 204], [1202, 232], [1198, 490], [1310, 548], P.purple, {
+  g.bezier([1408, 204], [1202, 232], [1198, 494], [1310, 554], P.purple, {
     st: 2.2,
     a: rA * nbT * 0.85,
     t: nbT,
   });
 
-  // Upper-Right Sub-branch: Continuous GDA (dual concentric Gaussian ellipses + linear bisector)
+  // Upper-Right Sub-branch: Continuous GDA
   const gA = rA * (0.25 + 0.75 * gdaT);
   const drawEllipse = (cx: number, cy: number, rx: number, ry: number, rot: number, col: string, alpha: number) => {
     const pts: Point[] = [];
@@ -1948,86 +1901,80 @@ function s59_generative_vs_discriminative_panorama(g: Stage, b: Clock) {
     }
     g.path(pts, col, 2.0, alpha, true);
   };
-  drawEllipse(1286, 336, 56, 30, -0.45, P.cyan, gA * 0.9);
-  drawEllipse(1286, 336, 30, 16, -0.45, P.lightCyan, gA * 0.7);
-  drawEllipse(1396, 406, 56, 30, -0.45, P.coral, gA * 0.9);
-  drawEllipse(1396, 406, 30, 16, -0.45, P.orange, gA * 0.7);
-  g.line([1248, 434, 1432, 308], P.green, 2.6, gA, false, false, false, 8 * gdaT);
+  drawEllipse(1286, 340, 58, 31, -0.45, P.cyan, gA * 0.92);
+  drawEllipse(1286, 340, 31, 17, -0.45, P.lightCyan, gA * 0.72);
+  drawEllipse(1396, 412, 58, 31, -0.45, P.coral, gA * 0.92);
+  drawEllipse(1396, 412, 31, 17, -0.45, P.orange, gA * 0.72);
+  g.line([1248, 440, 1432, 312], P.green, 2.6, gA, false, false, false, 8 * gdaT);
 
-  bilingualAnchor(g, 'GDA (Continuous)', '高斯判别分析', 1620, 322, gA, {
-    size: 22,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  safeText(g, 'GDA', 1620, 322, 25, 'anchor', {
+    color: P.cyan,
+    a: gA,
     weight: 700,
   });
-  g.tex('x \\mid y \\sim \\mathcal{N}(\\mu_y, \\Sigma)', 1620, 372, 26, 'formula', {color: P.lightCyan, a: gA});
-  safeText(g, 'Shared Σ → Sigmoid Cliff', 1620, 418, 20, 'gloss', {color: P.green, a: gA * 0.9});
+  g.tex('x \\mid y \\sim \\mathcal{N}(\\mu_y, \\Sigma)', 1620, 374, 27, 'formula', {color: P.lightCyan, a: gA});
+  g.tex('\\Sigma \\;\\to\\; \\text{Sigmoid}', 1620, 424, 22, 'formula', {color: P.green, a: gA * 0.92});
 
-  // Lower-Right Sub-branch: Discrete Naive Bayes (star graph y -> x_1..x_4 + emerald Laplace floor)
+  // Lower-Right Sub-branch: Discrete Naive Bayes
   const nA = rA * (0.2 + 0.8 * nbT);
   const hubX = 1340;
-  const hubY = 556;
-  const leaves: readonly [number, number][] = [[1244, 650], [1308, 650], [1372, 650], [1436, 650]];
+  const hubY = 562;
+  const leaves: readonly [number, number][] = [[1244, 656], [1308, 656], [1372, 656], [1436, 656]];
   for (const [lx, ly] of leaves) {
     g.line([hubX, hubY + 20, lx, ly - 18], P.purple, 2.0, nA * 0.85, true);
     drawRing(g, lx, ly, 16, P.purple, {st: 2.2, a: nA, glow: 4});
   }
   drawRing(g, hubX, hubY, 20, P.gold, {st: 2.6, a: nA, glow: 8, main: true});
   g.tex('y', hubX, hubY, 22, 'formula', {color: P.gold, a: nA});
-  g.line([1226, 678, 1454, 678], P.green, 2.8, nA * 0.95, false, false, false, 8);
+  g.line([1226, 686, 1454, 686], P.green, 2.8, nA * 0.95, false, false, false, 8);
 
-  bilingualAnchor(g, 'Naive Bayes (Text)', '朴素贝叶斯', 1626, 566, nA, {
-    size: 22,
-    enColor: P.purple,
-    zhColor: P.gloss,
+  safeText(g, 'Naive Bayes', 1626, 568, 25, 'anchor', {
+    color: P.purple,
+    a: nA,
     weight: 700,
   });
-  g.tex('p(x \\mid y) = \\prod_j p(x_j \\mid y)', 1626, 616, 25, 'formula', {color: P.purple, a: nA});
-  safeText(g, '+1 / +|V| Laplace Smoothing', 1626, 662, 20, 'gloss', {color: P.green, a: nA * 0.9});
+  g.tex('p(x \\mid y) = \\prod_j p(x_j \\mid y)', 1626, 622, 26, 'formula', {color: P.purple, a: nA});
+  safeText(g, '+1 / +|V| Laplace', 1626, 670, 21, 'gloss', {color: P.green, a: nA * 0.92});
 
-  // ---- BOTTOM UNIFYING TRADE-OFF SCALE (y = 770..845) ----
+  // ---- BOTTOM UNIFYING TRADE-OFF SCALE ----
   const scaleA = intro * (0.68 + 0.32 * effT);
-  g.line([210, 788, 1710, 788], P.gold, 2.0, scaleA * 0.72, false, true);
-  drawGlowDot(g, 210, 788, 7, P.coral, {a: scaleA, glow: 8});
-  drawGlowDot(g, 1710, 788, 7, P.cyan, {a: scaleA, glow: 8});
-  bilingualAnchor(g, 'Weak Assumptions · Large-m Robustness', '弱假设鲁棒性', 475, 838, scaleA, {
-    size: 21,
-    enColor: P.coral,
-    zhColor: P.gloss,
+  g.line([220, 796, 1700, 796], P.gold, 2.0, scaleA * 0.72, false, true);
+  drawGlowDot(g, 220, 796, 7, P.coral, {a: scaleA, glow: 8});
+  drawGlowDot(g, 1700, 796, 7, P.cyan, {a: scaleA, glow: 8});
+  safeText(g, 'Large-Data Robustness', 380, 838, 22, 'anchor', {
+    color: P.coral,
+    a: scaleA,
   });
-  bilingualAnchor(g, 'Closed-Form Speed · Small-m Efficiency', '闭式极速与小样本高效', 1430, 838, scaleA, {
-    size: 21,
-    enColor: P.cyan,
-    zhColor: P.gloss,
+  safeText(g, 'Closed-Form Speed', 1540, 838, 22, 'anchor', {
+    color: P.cyan,
+    a: scaleA,
   });
 }
 
 // ---------------------------------------------------------------------------
-// Scene 60: l05_60_closing_and_svm_preview (1637f + 90f hold)
-// SHOWCASE PNG #60: 3D GDA Gaussians & Sigmoid recede -> Pure Golden Maximum Margin & SVM Geometry
+// Scene 60: l05_60_closing_and_svm_preview (2614f + 90f hold = 2704f)
+// 3D GDA Gaussians & Sigmoid recede -> Pure Golden Maximum Margin & SVM Geometry
 // ---------------------------------------------------------------------------
 function s60_closing_and_svm_preview(g: Stage, b: Clock) {
   const intro = onAt(b, 0, 40);
   const boundaryT = on(b, 'focus', 52);
+  const farewellT = on(b, 'farewell', 80); // 3D density mist fades gracefully into velvet darkness
   const marginT = on(b, 'margin', 60);
-  const farewellT = on(b, 'farewell', 74); // 3D density mist fades cleanly away
-  const svmT = on(b, 'svm', 56);
-  const [ancOut, ancIn] = phaseSwap(on(b, 'farewell', 62));
+  const svmT = on(b, 'svm', 52);
+  const [ancOut, ancIn] = phaseSwap(on(b, 'farewell', 64));
 
-  breatheCam(g, b, {ampScale: 0.003, ampY: 1.4, periodSec: 18});
-
-  // ---- LAYER 1: Receding 3D Dual Gaussians + Sigmoid Cliff (fades out gracefully at `farewell`) ----
+  // ---- LAYER 1: Receding 3D Dual Gaussians + Sigmoid Cliff (settles cleanly before stableFrames[0]=1260) ----
   const surfA = intro * (1 - farewellT);
   if (surfA > 0.015) {
-    const yaw = -0.62 + 0.14 * ease(b.frame / 1200);
+    const yaw = mix(-0.62, -0.48, ease(b.frame / 900));
     const pitch = mix(0.46, 0.72, farewellT);
     const cam = makeCam3D({
       yaw,
       pitch,
-      dist: mix(6.5, 7.6, farewellT),
+      dist: mix(6.4, 7.6, farewellT),
       cx: 960,
-      cy: 432,
-      scale: 880,
+      cy: 440,
+      scale: 900,
       target: [0, 0, 0.38],
     });
 
@@ -2040,7 +1987,7 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
       color: P.blue,
       borderColor: P.cyan,
       a: 0.22 * surfA,
-      borderAlpha: 0.55 * surfA,
+      borderAlpha: 0.56 * surfA,
       main: true,
     });
 
@@ -2087,7 +2034,7 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
           color: P.green,
           wireColor: P.green,
           wireSt: 0.5,
-          a: 0.24 * surfA,
+          a: 0.25 * surfA,
           yMaxScreen: 830,
           main: false,
         },
@@ -2096,11 +2043,10 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
   }
 
   // ---- LAYER 2: Iconic Maximum-Margin Linear Boundary & Support Vectors ----
-  // Normalized coordinate box centered at (960, 442)
   const cx = 960;
-  const cy = 442;
+  const cy = 446;
   const spanX = 560;
-  const spanY = 310;
+  const spanY = 312;
   const toScreen = (u: number, v: number): Point => [cx + u * spanX, cy - v * spanY];
 
   const geomA = intro * clamp(0.18 + 0.82 * boundaryT);
@@ -2120,12 +2066,12 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
         }
       }
       if (pts.length >= 2) {
-        g.path(pts, P.purple, 1.5, svmT * (0.28 - ring * 0.06), false, true);
+        g.path(pts, P.purple, 1.6, svmT * (0.30 - ring * 0.06), false, true);
       }
     }
   }
 
-  // Soft emerald translucent margin street cleanly matching exact diagonal endpoints of margin lines
+  // Soft emerald translucent margin street cleanly matching parallel margin lines
   if (marginT > 0.01) {
     const halfOff = 0.52 * marginT;
     const uTopA = Math.max(-0.42, halfOff - 0.94);
@@ -2145,12 +2091,11 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
       main: true,
     });
 
-    // Two crisp parallel dashed emerald margin hyperplanes gliding smoothly outward!
     g.line([topA[0], topA[1], topB[0], topB[1]], P.green, 2.8, marginT * 0.92, false, true, true, 8);
     g.line([botA[0], botA[1], botB[0], botB[1]], P.green, 2.8, marginT * 0.92, false, true, true, 8);
   }
 
-  // Radiant central golden linear decision hyperplane (w^T x + b = 0)
+  // Radiant central golden linear decision hyperplane
   if (boundaryT > 0.01) {
     const pA = toScreen(-0.88, 0.88);
     const pB = toScreen(0.88, -0.88);
@@ -2159,7 +2104,7 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
     g.line([curA[0], curA[1], curB[0], curB[1]], P.gold, 4.0, boundaryT, false, true, false, 14);
   }
 
-  // Scattered class samples & ringed Support Vectors!
+  // Scattered class samples & ringed Support Vectors
   for (const pt of SVM_POS_PTS) {
     const [sx, sy] = toScreen(pt.u, pt.v);
     drawGlowDot(g, sx, sy, pt.sv ? 9.5 : 7.5, P.cyan, {
@@ -2183,15 +2128,14 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
     }
   }
 
-  // Perpendicular maximum-margin geometric gap arrow & unified LaTeX callouts
+  // Perpendicular maximum-margin geometric gap arrow (centered symmetrically between support vectors) & unified LaTeX callouts
   if (marginT > 0.01) {
-    const mCenter = toScreen(-0.22, 0.22);
-    const mPos = toScreen(-0.22 + 0.26 * marginT, 0.22 + 0.26 * marginT);
-    const mNeg = toScreen(-0.22 - 0.26 * marginT, 0.22 - 0.26 * marginT);
+    const mCenter = toScreen(0, 0);
+    const mPos = toScreen(0.26 * marginT, 0.26 * marginT);
+    const mNeg = toScreen(-0.26 * marginT, -0.26 * marginT);
     g.line([mCenter[0], mCenter[1], mPos[0], mPos[1]], P.gold, 2.8, marginT, true, false, false, 10);
     g.line([mCenter[0], mCenter[1], mNeg[0], mNeg[1]], P.gold, 2.8, marginT, true, false, false, 10);
 
-    // Top-left clean equation: Maximum Margin Hyperplane (generous clearance from margin lines)
     g.tex(`\\max_{w, b} \\; \\textcolor{${P.gold}}{\\gamma} \\qquad \\text{s.t. } y^{(i)}(w^T x^{(i)} + b) \\ge 1`,
       440,
       110,
@@ -2201,37 +2145,32 @@ function s60_closing_and_svm_preview(g: Stage, b: Clock) {
     );
   }
 
-  // Top-right Kernel Trick equation & cleanly placed Support Vectors label (open right velvet!)
+  // Top-right Kernel Trick equation & sparse Support Vectors label
   if (svmT > 0.01) {
-    g.tex(`K(x, z) = \\textcolor{${P.purple}}{\\phi(x)^T \\phi(z)}`,
-      1470,
-      110,
-      32,
-      'formula',
-      {a: svmT, write: on(b, 'svm', 44), glow: 8},
-    );
-    bilingualAnchor(g, 'Support Vectors', '支持向量', 1605, 488, svmT * 0.94, {
-      size: 23,
-      enColor: P.gold,
-      zhColor: P.gloss,
+    g.tex(`K(x, z) = \\textcolor{${P.purple}}{\\phi(x)^T \\phi(z)}`, 1470, 110, 32, 'formula', {
+      a: svmT,
+      write: on(b, 'svm', 44),
+      glow: 8,
+    });
+    safeText(g, 'Support Vectors', 1605, 492, 24, 'anchor', {
+      color: P.gold,
+      a: svmT * 0.94,
       weight: 700,
     });
   }
 
-  // Bottom poetic anchors (strictly phaseSwap, ZERO "Next:" or "Act N" signpost!)
+  // Sparse closing labels (strictly phaseSwap, zero meta signposts)
   if (ancOut > 0.01) {
-    bilingualAnchor(g, 'Both Probabilistic Views', '生成与判别闭环', 960, 838, intro * ancOut, {
-      size: 25,
-      enColor: P.cyan,
-      zhColor: P.gloss,
+    safeText(g, 'Probabilistic Closure', 960, 838, 25, 'anchor', {
+      color: P.cyan,
+      a: intro * ancOut,
       weight: 700,
     });
   }
   if (ancIn > 0.01) {
-    bilingualAnchor(g, 'Maximum Margin & Kernel Methods', '最大间隔与核方法', 960, 838, ancIn, {
-      size: 26,
-      enColor: P.gold,
-      zhColor: P.white,
+    safeText(g, 'Maximum Margin & SVMs', 960, 838, 26, 'anchor', {
+      color: P.gold,
+      a: ancIn,
       weight: 700,
     });
   }
