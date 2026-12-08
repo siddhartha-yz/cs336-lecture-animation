@@ -1,0 +1,542 @@
+[
+  {
+    "id": "l02_01_course_milestone",
+    "sub": "",
+    "tts": "Welcome back to Lecture 2 of Stanford CS229. Today marks our very first in-depth discussion of a complete machine learning algorithm, and we are starting with linear regression. Over the full arc of this derivation, we will build our core mathematical notation from the ground up, develop both batch gradient descent and stochastic gradient descent as general iterative methods for fitting linear models, and then introduce matrix calculus and the trace operator to derive the normal equations in closed form. Every symbol, workflow habit, and geometric lens we establish right here will lay the foundation for almost every algorithm we study throughout the rest of this quarter.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22010
+  },
+  {
+    "id": "l02_02_alvinn_to_regression",
+    "sub": "",
+    "tts": "To motivate linear regression, recall the ALVINN autonomous driving video we watched in Lecture 1 on Monday. That self-driving car was a classic supervised learning problem: the input x was a camera image of the road right in front of the car, and the learning algorithm had to map that image to an output y, which was the steering direction of the wheel. Because the target output y we want to predict is a continuous real value, we call this a regression problem. That stands in contrast to a classification problem, where y can take on only a small number of discrete categories, such as deciding whether a dwelling is a house or an apartment.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22020
+  },
+  {
+    "id": "l02_03_portland_dataset",
+    "sub": "",
+    "tts": "Self-driving camera images are quite complicated, so we will build up our first supervised learning algorithm using a much cleaner real-world dataset collected off Craigslist from Portland, Oregon, where Andrew Ng's father-in-law lives and follows real estate closely. Each row records a home's living area in square feet and its asking price in thousands of dollars. The first house is 2,104 square feet listed at 400 thousand dollars. The next four rows record 1,600 square feet at 330 thousand, 2,400 at 369 thousand, 1,416 at 232 thousand, and 3,000 square feet at 540 thousand dollars. Plotting size against price on a two-dimensional plane, our goal today is to fit a straight line through this cloud of points.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22030
+  },
+  {
+    "id": "l02_04_supervised_workflow",
+    "sub": "",
+    "tts": "Let us organize that intuition into the standard supervised learning workflow. At the start sits a labeled training set, such as our Portland table of house sizes and prices, which we feed into a learning algorithm. The job of the learning algorithm is to output a function mapping the input space X to the output space Y. By historical convention in machine learning, we call that function a hypothesis and denote it by lowercase h. Once learned, h takes the living area of any brand-new, unseen house and outputs an estimated asking price. Even if you saw linear regression before in a linear algebra class, structuring this workflow clearly anchors every complex algorithm ahead.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22040
+  },
+  {
+    "id": "l02_05_affine_linear_line",
+    "sub": "",
+    "tts": "When designing any supervised learning algorithm, the very first key decision is how to represent the hypothesis h inside a computer. For our single-feature housing dataset with living area x, we begin with the simplest possible functional form, approximating price as a straight line: h of x equals theta 0 plus theta 1 times x. Here theta 0 and theta 1 are the parameters, also called weights, that parameterize our family of lines. Any mathematician in the room will immediately point out that including a constant intercept term theta 0 technically makes this an affine function rather than a strictly linear one. That is completely right, though the machine learning community simply calls it a linear function.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22050
+  },
+  {
+    "id": "l02_06_multi_feature_plane",
+    "sub": "",
+    "tts": "In reality, you rarely judge a house by floor area alone, and when gathering data in Portland you might record features like fireplaces, bathrooms, or bedrooms. Suppose we enrich our table with a second column giving the number of bedrooms: our 2,104-square-foot home has 3 bedrooms, 1,600 has 3, 2,400 has 3, 1,416 has 2 bedrooms, and 3,000 has 4 bedrooms. Now each input x is a two-dimensional vector in R squared, with x 1 denoting living area and x 2 denoting bedrooms. Our hypothesis expands naturally to h of x equals theta 0 plus theta 1 x 1 plus theta 2 x 2, lifting our fitted straight line into a tilted plane in three-dimensional space.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22060
+  },
+  {
+    "id": "l02_07_dummy_feature_inner_product",
+    "sub": "",
+    "tts": "Writing out every weighted feature one by one becomes unwieldy as soon as we have dozens or thousands of attributes. To make our notation clean and compact, we introduce one extremely convenient convention: define a dummy intercept feature x 0 that always takes on the constant value 1. With x 0 equal to 1 folded into the vector, the lone intercept theta 0 joins all the other weights in a single summation from j equals 0 to n of theta j x j, which we write even more concisely as the inner product theta transpose x. For two real features, theta and x are three-dimensional vectors, and for n original features, both live in R to the n plus 1.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22070
+  },
+  {
+    "id": "l02_08_notation_atlas",
+    "sub": "",
+    "tts": "Let us nail down the standard CS229 notation dictionary we will use all quarter. Lowercase m denotes the number of training examples, meaning the number of rows in our data table, while lowercase n denotes the number of original input features, not counting x 0. We call x the input features or attributes, and y the output or target variable. The pair x superscript i, y superscript i denotes the i-th training example, where the superscript in parentheses is strictly a row index from 1 through m, never exponentiation, so x sub 1 superscript 1 equals 2,104. As for calling h a hypothesis, frankly it is not the greatest name, just legacy terminology from decades-old papers that stuck.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22080
+  },
+  {
+    "id": "l02_09_parameter_vector_space",
+    "sub": "",
+    "tts": "One small but helpful notational refinement rounds out our setup. Sometimes we write our predictor with an explicit subscript as h sub theta of x to emphasize that the predicted price depends on both the model parameters theta and the input features x, while at other times we drop the subscript and write simply h of x whenever there is no risk of confusion. During training, our collected Portland housing dataset sits completely fixed in computer memory. The only knobs our learning algorithm can ever turn are the n plus 1 parameters inside theta, and every change to that parameter vector slides and tilts our line or plane across data space.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22090
+  },
+  {
+    "id": "l02_10_fit_closeness_setup",
+    "sub": "",
+    "tts": "Now our hypothesis family is fixed as the linear model h sub theta of x equals theta transpose x, and our labeled training table sits right in front of us. The core learning problem is easy to state in plain English: given all the houses whose actual asking prices we already know, how should our algorithm pick values for the parameter vector theta so that h sub theta of x lands as close as possible to the true price y on the training examples. Visually, different candidate lines pass too low, tilt too steeply, or thread cleanly through the points. Turning closeness into an exact mathematical criterion brings us to the cost function.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22100
+  },
+  {
+    "id": "l02_11_residual_squares",
+    "sub": "",
+    "tts": "Let us construct the ordinary least squares cost function one piece at a time. Take the i-th training example: our hypothesis predicts h sub theta of x superscript i, while the actual asking price recorded in Portland is y superscript i. Subtracting the two gives the vertical prediction residual for that house. If we simply added raw signed residuals together, an overestimate on one house would cancel an underestimate on another. Squaring each residual instead turns every miss into a nonnegative geometric area and penalizes large errors far more heavily than small ones. Summing those squared residuals from i equals 1 through m aggregates the total squared error across our entire dataset.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22110
+  },
+  {
+    "id": "l02_12_half_factor_cost_function",
+    "sub": "",
+    "tts": "Finally, by convention we place a constant factor of one-half in front of the sum, formally defining the cost function J of theta equals one-half times the sum from i equals 1 to m of the quantity h sub theta of x superscript i minus y superscript i, squared. Multiplying a function by one-half never changes which parameter vector theta achieves its minimum, and putting that one-half there makes the calculus cleaner in a moment because it cancels the exponent 2 when we differentiate. A natural question students often ask is why we use squared error rather than absolute error or errors to the fourth power. Next week, generalized linear models and Gaussian noise will give the exact probabilistic reason.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22120
+  },
+  {
+    "id": "l02_13_dual_space_bowl_link",
+    "sub": "",
+    "tts": "This moment is worth anchoring with a vivid dual-space picture. Even though our two-feature housing model has three parameters we cannot easily draw together, let us visualize a single-feature line parameterized by theta 0 and theta 1. On the left sits our Portland scatter plot, where vertical springs from each data point to the blue line measure every residual. On the right sits three-dimensional parameter space: the horizontal floor carries intercept theta 0 and slope theta 1, while the vertical height measures the cost J of theta. Every shift or tilt of the line on the left maps to one exact point on this quadratic bowl on the right, so best fit means sliding straight to the bowl floor.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22130
+  },
+  {
+    "id": "l02_14_gradient_descent_intuition",
+    "sub": "",
+    "tts": "To implement a search algorithm that finds the parameter vector theta minimizing J of theta automatically, we introduce gradient descent. First, initialize theta to some starting guess, such as the vector of all zeros written zero with an arrow on top, or random values, because initialization rarely matters much here. Now imagine standing at that starting cross on the surface where theta 0 and theta 1 form the ground and J of theta is your elevation. Turn around all 360 degrees, look all around you, and find the direction where taking a tiny baby step carries you downhill as fast as possible. Take that small step, look around again, and repeat until you reach a valley floor.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22140
+  },
+  {
+    "id": "l02_15_local_vs_global_minima",
+    "sub": "",
+    "tts": "Before we write the update equation, notice one fundamental property of gradient descent on general landscapes compared to linear regression. On a wavy, non-convex terrain with multiple hills and valleys, gradient descent is quite sensitive to where you start: initializing at one cross sends you stepping down into the left valley, whereas shifting your initial guess just a few steps to the right sends you rolling down the opposite slope into a completely different local minimum. The remarkable good news for linear regression is that our least-squares cost J of theta is a sum of squared linear terms, carving out one convex quadratic bowl with no extra local traps, so its only local optimum is the global minimum.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22150
+  },
+  {
+    "id": "l02_16_assignment_vs_equality",
+    "sub": "",
+    "tts": "Let us formalize one step of gradient descent in exact notation. Remember that the training set sits fixed in memory and J is a fixed function of theta, so only theta changes. On each iteration, for every coordinate j from 0 through n, we update theta j colon equals theta j minus alpha times the partial derivative of J of theta with respect to theta j. Notice the colon-equals symbol carefully: a colon equals a plus 1 denotes programmatic assignment, overwriting a with a plus 1. By contrast, a plain equals sign asserts a statement of mathematical fact, and we never want to assert the falsehood a equals a plus 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22160
+  },
+  {
+    "id": "l02_17_why_subtract_gradient_question",
+    "sub": "",
+    "tts": "Pause right here to inspect the most important sign in that update formula, a sharp question a student asked directly in lecture. Recall from calculus that the derivative measures the local slope, pointing in the direction where the function increases. Suppose we strip the cost function down to the simplest possible one-dimensional parabola, J of theta equals theta squared, whose unique minimum sits right at the origin zero. Whether your current parameter theta stands to the right of zero on the positive side or to the left on the negative side, why must gradient descent always subtract alpha times the derivative rather than add alpha times the derivative?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22170
+  },
+  {
+    "id": "l02_18_sign_check_parabola_reveal",
+    "sub": "",
+    "tts": "Testing two concrete points on the parabola J of theta equals theta squared settles the sign once and for all. First stand on the right slope at theta equals positive 1. Here the derivative 2 theta equals positive 2, pointing uphill to the right, whereas the minimum lies to our left at zero. To decrease theta and walk downhill toward zero, we must subtract a positive multiple of the derivative. Now flip to the left slope at theta equals negative 1. Here the slope 2 theta is negative 2. Subtracting a negative number adds a positive shift, still pushing theta right toward zero, whereas adding alpha times the gradient would climb uphill on both sides forever.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22180
+  },
+  {
+    "id": "l02_19_learning_rate_alpha_role",
+    "sub": "",
+    "tts": "The positive constant alpha multiplying the partial derivative is called the learning rate, and it controls how big a stride we take downhill on each step. Right here in class, a student immediately asked how you determine the learning rate. As Andrew Ng laughed and explained, there is theory and there is practice. In practice, once you scale your features roughly to the range between minus 1 and plus 1, a solid starting habit is to set alpha to 0.01 and then test values on an exponential doubling or tripling grid like 0.01, 0.02, 0.04, and 0.08 to see which drives J of theta down fastest without overshooting.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22190
+  },
+  {
+    "id": "l02_20_simultaneous_update_rule",
+    "sub": "",
+    "tts": "Before computing the derivative, lock in one crucial implementation detail: on every iteration of gradient descent, the update is performed simultaneously for all j from 0 through n. That means you evaluate every partial derivative using the exact same frozen snapshot of the old parameter vector theta, store those updated values temporarily, and only then overwrite theta 0 through theta n together. If instead you updated theta 0 immediately and fed that new value into the derivative for theta 1, you would no longer be taking a true steepest-descent step on J. With the framework complete, basic calculus now turns gradient descent straight into executable code.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22200
+  },
+  {
+    "id": "l02_21_single_example_derivative_start",
+    "sub": "",
+    "tts": "Let us work out the partial derivative carefully on the board. To keep the algebra completely transparent at first, suppose we have only a single training example x and y, temporarily dropping the sum over all m examples in our definition of J of theta. Our single-example cost is simply one-half times the quantity h sub theta of x minus y, squared. Applying the power rule and the chain rule of calculus with respect to parameter theta j, the outer exponent 2 drops down in front and cancels our factor of one-half cleanly. That leaves the residual h sub theta of x minus y multiplied by the partial derivative of what sits inside the parentheses with respect to theta j.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22210
+  },
+  {
+    "id": "l02_22_chain_rule_isolate_xj",
+    "sub": "",
+    "tts": "Now substitute h sub theta of x inside that inner derivative, expanding it into theta 0 x 0 plus theta 1 x 1 through theta n x n, minus the constant target y. Picture j equal to 1 for a moment: the theta 0 term, the theta 2 term, every higher term, and y do not depend on theta 1 at all, so their derivatives vanish to zero, leaving only theta 1 x 1 with derivative x 1. In general for any coordinate j, only the lone term theta j x j survives, differentiating cleanly to x j, so the whole partial derivative simplifies to h sub theta of x minus y times x j.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22220
+  },
+  {
+    "id": "l02_23_lms_widrow_hoff_rule",
+    "sub": "",
+    "tts": "Plug that partial derivative right back into our gradient descent equation and pull the minus sign inside the parentheses to reverse the subtraction order. Out emerges the classic LMS update rule, standing for least mean squares, and historically celebrated as the Widrow-Hoff learning rule: theta j colon equals theta j plus alpha times the quantity y superscript i minus h sub theta of x superscript i, multiplied by x j superscript i. Notice how natural and self-regulating this rule feels: the magnitude of every update is directly proportional to the prediction error. When our prediction nearly matches the true price, theta barely moves, whereas a large miss triggers a vigorous corrective adjustment.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22230
+  },
+  {
+    "id": "l02_24_sum_over_m_examples",
+    "sub": "",
+    "tts": "We derived the LMS update for one single example, so now bring all m training examples back into the original cost function J of theta. Because calculus is linear, the derivative of a sum is simply the sum of the derivatives. Redoing the exact same calculation with the full sum from i equals 1 through m yields the complete partial derivative of J of theta with respect to theta j. Wrapping this into an outer loop that repeats until convergence, every coordinate updates as theta j colon equals theta j plus alpha times the sum over all m examples of the residual times x j superscript i, or compactly in vector form as theta plus alpha times the error-weighted sum of feature vectors.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22240
+  },
+  {
+    "id": "l02_25_convex_bowl_to_contours",
+    "sub": "",
+    "tts": "With the algebra completely nailed down, step back and watch what this algorithm looks like geometrically. Unlike the wavy multi-valley surface we pictured earlier, linear regression defines J of theta as a sum of squared linear terms, making it a convex quadratic function shaped like a giant smooth bowl with one global minimum and no competing local minima. Another revealing way to view this three-dimensional bowl is through its contour plot: take a stack of evenly spaced horizontal slices through the bowl and project their boundary curves straight down onto the theta 0, theta 1 plane. Those slices trace concentric ovals, or ellipses, of equal cost tightening inward around the unique global minimum at the center.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22250
+  },
+  {
+    "id": "l02_26_orthogonal_steepest_descent",
+    "sub": "",
+    "tts": "Examine the classic worked trajectory drawn in the CS229 lecture notes. Initialize the parameter vector on the outer ellipses at coordinates 48 and 30, and trace each step of gradient descent as straight segments joining successive x-marks marching steadily inward. A crisp geometric property governs every single turn along that path: at any point on a smooth surface, the negative gradient pointing in the direction of steepest descent is always at 90 degrees, strictly orthogonal, to the tangent of the contour curve passing through that point. Because our convex quadratic bowl has only one valley, this sequence of orthogonal strides converges reliably straight to the global minimum at the center.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22260
+  },
+  {
+    "id": "l02_27_portland_49_iterations",
+    "sub": "",
+    "tts": "Now visualize the exact same gradient descent iterations directly back on the real Portland housing scatter plot, which contains m equals 49 training houses in the lecture dataset. Initializing both theta 0 and theta 1 to zero places our starting hypothesis flat along the horizontal axis, predicting zero dollars for any house size. After just one iteration of gradient descent, the fitted line lifts sharply off the floor, tightening closer across iteration two, iteration three, iteration four, and onward as J of theta drops. From the CS229 lecture notes, this single-feature model converges to intercept theta 0 equals 71.27 and slope theta 1 equals 0.1345, meaning roughly 13.45 thousand dollars per hundred square feet.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22270
+  },
+  {
+    "id": "l02_28_two_feature_fitted_plane",
+    "sub": "",
+    "tts": "Next, watch what unfolds when we include the number of bedrooms x 2 as a second input feature alongside living area and run the exact same batch gradient descent on our Portland dataset. In three-dimensional feature space, our converged regression plane lands at the exact weights reported in the CS229 lecture notes: intercept theta 0 equals 89.60, living-area weight theta 1 equals 0.1392, and bedroom weight theta 2 equal to negative 8.738. Look closely at the compelling real-estate meaning inside that negative slope: holding total square footage constant along a slice of the plane, chopping the same floor area into extra bedrooms makes each individual room smaller and more cramped, lowering the marginal asking price.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22280
+  },
+  {
+    "id": "l02_29_alpha_overshoot_divergence",
+    "sub": "",
+    "tts": "Placing three choices of the learning rate alpha side by side on the quadratic bowl and its cost curve makes tuning crystal clear. When alpha is too small, every stride along the contour normals is tiny, forcing huge numbers of iterations before approaching the valley floor. When alpha is well chosen, step sizes taper automatically as the slope flattens near the minimum, gliding smoothly into place. When alpha is set too large, a single step overshoots past the minimum onto the steeper opposite wall, rebounding even higher on the next iteration so J of theta actually increases instead of decreasing, which is the clearest diagnostic alarm that your learning rate is too big.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22290
+  },
+  {
+    "id": "l02_30_why_batch_name",
+    "sub": "",
+    "tts": "At this point you have mastered your first complete, practical machine learning algorithm, and linear regression trained with gradient descent remains one of the most widely deployed algorithms in the world today. Because every single update computes the derivative by summing across your entire training set, treating all 49 Portland houses together as one complete batch of data, this version carries the formal name batch gradient descent. As Andrew Ng joked in class, our community invents names that are not always poetic, yet batch captures the exact behavior here. Summing 49 houses takes microseconds, but scaling up by a millionfold exposes a massive computational bottleneck.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22300
+  },
+  {
+    "id": "l02_31_hundred_million_bottleneck",
+    "sub": "",
+    "tts": "Picture scaling our housing model from Portland to the entire United States by downloading something like the US Census database, or training an industrial speech recognition system. In these large-scale settings, the number of training examples m can climb to 10 million or even 100 million records, occupying 10 to 100 terabytes on disk. Even in the era of big data, 100 million examples is still genuinely massive. Under batch gradient descent, taking just one single tiny step of parameter improvement requires reading every one of those 100 million records from disk and summing them up. Needing hundreds, thousands, or tens of thousands of iterations means scanning 100 terabytes repeatedly, which quickly becomes prohibitively expensive.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22310
+  },
+  {
+    "id": "l02_32_sgd_single_example_loop",
+    "sub": "",
+    "tts": "To break free from that full-database scanning bottleneck, we turn to a powerful alternative called stochastic gradient descent, also known as incremental gradient descent. Instead of scanning through all 100 million examples before modifying theta even slightly, we place an inner loop over i from 1 through m around the parameter update. Every time the algorithm encounters a single training example i, it immediately updates every parameter theta j using the gradient of the error for that one house alone: theta j colon equals theta j plus alpha times the i-th residual times x j superscript i, or in vector form theta plus alpha times residual i times x superscript i. After seeing just one house, theta is already improving.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22320
+  },
+  {
+    "id": "l02_33_bgd_vs_sgd_contour_race",
+    "sub": "",
+    "tts": "Put batch gradient descent and stochastic gradient descent side by side on the exact same elliptical contour plot of theta 0 and theta 1, and watch them race. Batch gradient descent behaves like a methodical surveyor: it reads every single example in the database before taking one clean, orthogonal stride downhill. Stochastic gradient descent inspects house one and nudges theta to predict that house better, then inspects house two, house three, and house four, tracing a slightly noisy, jagged zigzag that occasionally steps sideways. Yet while batch is still grinding through its very first pass over the dataset, stochastic has taken thousands of updates, heading downhill on average and racing right into the neighborhood of the minimum.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22330
+  },
+  {
+    "id": "l02_34_sgd_oscillation_question",
+    "sub": "",
+    "tts": "Now zoom closely into the innermost ellipse right around the global minimum theta star, where a striking contrast between the two trajectories reveals a subtle mathematical puzzle. Batch gradient descent glides cleanly into theta star and comes to a complete halt. Stochastic gradient descent, by contrast, will actually never quite converge to a dead stop: even on our strictly convex quadratic bowl, its parameters keep wandering and oscillating around theta star indefinitely. Looking carefully through the lens of single-example gradients, why does stochastic gradient descent still get pulled away even on the exact step when it happens to land directly on the global minimum theta star?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22340
+  },
+  {
+    "id": "l02_35_individual_gradients_nonzero_reveal",
+    "sub": "",
+    "tts": "Draw all the individual example gradient vectors radiating out from the global minimum theta star and the answer clicks instantly. Sitting at the global minimum guarantees only that the sum of all m single-example gradients equals the zero vector, meaning the competing pulls of all the houses cancel out when summed together as a closed polygon. Because real housing scatter points never align perfectly on one straight line, almost no individual house lies directly on the optimal line, so its individual residual and its single-example gradient remain strictly nonzero. Listening to just one house at a time tugs theta northeast on one step and southwest on the next, driving perpetual oscillation around the bowl floor.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22350
+  },
+  {
+    "id": "l02_36_near_minimum_good_enough",
+    "sub": "",
+    "tts": "Even with that perpetual wandering, stochastic gradient descent comes with one huge practical saving grace. Look closely at the gently curving, shallow geometry near the bottom of our three-dimensional quadratic bowl: every parameter vector hovering inside a tight neighborhood around the true global minimum incurs almost the exact same cost J of theta. Switch back to the Portland scatter plot and lay a line sampled from that near-minimum stochastic cloud right over the true optimal line, and the two lines are virtually indistinguishable. In real production machine learning systems, landing in that close neighborhood already yields perfectly reliable predictions without ever needing to hit the exact mathematical point.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22360
+  },
+  {
+    "id": "l02_37_decaying_learning_rate",
+    "sub": "",
+    "tts": "Of course, if you want to tighten those oscillations and drive the parameters even closer to the exact global optimum, practitioners rely on a much simpler and more common technique than switching over to batch gradient descent: keep running stochastic gradient descent while slowly decreasing the learning rate alpha toward zero over time. As alpha gradually shrinks, each noisy single-example pull nudges theta by a smaller and smaller stride. On our elliptical contour plot, the wandering cloud contracts inward ring by ring, trapping the parameters inside an ever-smaller neighborhood right around theta star and ensuring asymptotic convergence to the global minimum.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22370
+  },
+  {
+    "id": "l02_38_minibatch_and_switching_qa",
+    "sub": "",
+    "tts": "Three sharp engineering questions came straight from students right here in lecture. First, a student asked about starting with stochastic gradient descent and later switching to batch gradient descent. Although completely valid in theory, when training a speech recognition model on a terabyte of audio, scanning the entire disk is so costly that teams almost never run even a single batch iteration. Much more common in practice, and covered in CS230, is mini-batch gradient descent averaging roughly 100 examples per step. Another student asked whether stochastic alpha should equal batch alpha divided by m. In fact it is usually much larger, otherwise stochastic descent would crawl just as slowly as batch.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22380
+  },
+  {
+    "id": "l02_39_monitoring_convergence",
+    "sub": "",
+    "tts": "Right after that, another student asked a practical question: if stochastic gradient descent keeps bouncing around near the bottom, how do you know when to stop training. The standard diagnostic is simply to plot the cost function J of theta over time and monitor it as it drops. Early on the curve plunges steeply, then edges lower with mild stochastic jitter, and once it visibly flattens into a plateau and stops going down, you stop training. One real gift of linear regression is that it has no spurious local minima, so convergence debugging stays clean here, whereas highly nonlinear deep neural networks later in CS229 make these convergence issues far more acute.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22390
+  },
+  {
+    "id": "l02_40_when_bgd_when_sgd",
+    "sub": "",
+    "tts": "That leaves a crisp practical rule of thumb between these two iterative algorithms. When your training set is relatively modest, say hundreds or a few thousand examples where full-batch passes run effortlessly, Andrew Ng almost always chooses batch gradient descent simply because it is one less thing to fiddle with, freeing you from worrying about oscillations or learning-rate decay schedules. Once your dataset grows so massive that batch gradient descent becomes prohibitively slow, practically everyone switches to stochastic or mini-batch gradient descent. Yet both methods still iterate step by step, pointing toward a remarkable analytical shortcut unique to linear regression: jumping directly to the exact global optimum in a single step.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22400
+  },
+  {
+    "id": "l02_41_one_step_jump_preview",
+    "sub": "",
+    "tts": "That one-step analytical shortcut is the centerpiece of the second half of this lecture: the normal equations. Keep one strict boundary in mind from the very start: generalized linear models, logistic regression, and neural networks coming later this quarter all require iterative gradient descent, so this closed-form jump works exclusively for linear regression and nothing else. Some linear algebra courses derive it by filling blackboards with pages of tedious entrywise derivatives. In machine learning, however, the right notation changes everything: by introducing matrix derivatives and the trace operator, we can derive the normal equations in roughly four clean lines of linear algebra and leap straight to the bowl floor.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22410
+  },
+  {
+    "id": "l02_42_gradient_vector_definition",
+    "sub": "",
+    "tts": "Let us lay down our matrix calculus notation carefully. Our cost function J maps an n plus 1 dimensional parameter vector theta — three-dimensional when we have two features — to a single real scalar. We define the gradient of J with respect to theta, written nabla sub theta J of theta, to be an n plus 1 by 1 column vector whose components are the partial derivatives of J with respect to theta 0, theta 1, down through theta n. Recall the core principle of calculus for minimizing a smooth function: take derivatives with respect to theta, set the gradient equal to the zero vector, and solve directly for theta. Every tool we build next serves that exact three-step blueprint.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22420
+  },
+  {
+    "id": "l02_43_matrix_derivative_definition",
+    "sub": "",
+    "tts": "Now generalize that vector gradient one step further from a column vector to an arbitrary m by n matrix A. Consider any real-valued function f of A that takes an m by n matrix as its input and outputs a single real number. We define the matrix derivative of f with respect to A, denoted nabla sub A f of A, to be another matrix with the exact same m by n dimensions as A itself, whose entry in row i and column j is simply the partial derivative of f with respect to the scalar entry A i j. Keep that shape-conservation principle front and center: whatever matrix dimensions go in, the exact same dimensions come back out.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22430
+  },
+  {
+    "id": "l02_44_matrix_derivative_worked_examples",
+    "sub": "",
+    "tts": "Test that definition on two concrete 2 by 2 examples. On the board, f of A equals A 1 1 plus A 1 2 squared: plugging in 5, 6, 7, 8 gives 5 plus 36, or 41, and taking entrywise derivatives produces top row 1, 2 A 1 2 and bottom row 0, 0. In the CS229 notes, f of A equals three-halves A 1 1 plus 5 A 1 2 squared plus A 2 1 A 2 2, giving top row three-halves, 10 A 1 2 and bottom row A 2 2, A 2 1. As a student confirmed in class, a column vector is just an n plus 1 by 1 matrix, so both definitions match seamlessly.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22440
+  },
+  {
+    "id": "l02_45_trace_operator_definition",
+    "sub": "",
+    "tts": "Next comes our second algebraic tool: the trace operator. For any square n by n matrix A, where rows equal columns, we define the trace of A, denoted tr of A and often written without parentheses, as the sum of its main diagonal entries: A 1 1 plus A 2 2 through A n n. Keep one modest identity right at hand: any plain real scalar a can be viewed as a 1 by 1 square matrix, meaning trace of a equals a. That simple bridge lets us wrap our scalar cost J of theta inside a trace operator and unlock every trace rule below.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22450
+  },
+  {
+    "id": "l02_46_trace_transpose_invariance",
+    "sub": "",
+    "tts": "The first golden property of the trace operator is almost immediate once you picture the geometry: for any square matrix A, trace of A equals trace of A transpose. Imagine taking the transpose of a square matrix as physically flipping the entire grid across its 45-degree main diagonal axis. Every off-diagonal entry at row i, column j arcs across that mirror line to swap places with its partner at row j, column i, while every entry sitting squarely on the main diagonal never moves a millimeter. Since every single diagonal entry remains untouched in place, their sum cannot possibly change.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22460
+  },
+  {
+    "id": "l02_47_trace_cyclic_permutation",
+    "sub": "",
+    "tts": "The second superpower of the trace is cyclic permutation. Whenever matrix dimensions conform so each product is square, trace of A B equals trace of B A, verified from first principles by expanding the double sum of A i j times B j i. For three matrices, trace of A B C equals trace of C A B and also equals trace of B C A. Picture the matrices strung like beads on a ring: you can slide the last matrix around to the front as often as you wish without changing the trace. Just never scramble cyclic order, because trace of A C B is generally not equal.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22470
+  },
+  {
+    "id": "l02_48_grad_trace_ab",
+    "sub": "",
+    "tts": "With those trace properties ready, we introduce three compact matrix derivative identities. First is the linear trace rule: for any fixed matrix B, define f of A equals trace of A B, multiplying A and B and summing the diagonal. Its matrix derivative nabla sub A trace of A B equals B transpose. A one-line proof makes this completely transparent: trace of A B expands into the double sum over i and j of A i j times B j i. Differentiating with respect to entry A i j isolates only its coefficient B j i, which sits at row i and column j of B transpose, giving the clean matrix twin of differentiating a b with respect to a.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22480
+  },
+  {
+    "id": "l02_49_grad_transpose_rule",
+    "sub": "",
+    "tts": "Second is the transpose rule for matrix derivatives: the derivative of a scalar function f of A with respect to the transposed matrix A transpose equals the transpose of its derivative with respect to A, written nabla sub A transpose f of A equals the quantity nabla sub A f of A, all transposed. The underlying reason is just as straightforward as before: transposing the variable matrix mirrors every entry slot across the 45-degree main diagonal, so every corresponding partial derivative slot mirrors right along with it. Because both the column vector theta and the row vector theta transpose appear inside our expanded cost function, this identity bridges them effortlessly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22490
+  },
+  {
+    "id": "l02_50_grad_trace_quadratic",
+    "sub": "",
+    "tts": "Third is our workhorse quadratic trace identity: the derivative with respect to A of trace of A B A transpose C equals C A B plus C transpose A B transpose. Although the letters look dense at first glance, think of it exactly as Andrew Ng framed it on the board: in ordinary calculus we use d over da of a squared c equals 2 a c constantly without re-deriving it every time, and this is simply its matrix counterpart. Because matrix multiplication does not commute, the factor of 2 splits into two matching halves. When B is the identity and C is symmetric, C A plus C transpose A merges cleanly back into 2 C A. Our toolkit is complete.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22500
+  },
+  {
+    "id": "l02_51_design_matrix_and_y",
+    "sub": "",
+    "tts": "Now return to linear regression and package the entire training set cleanly into two matrix objects. Take all m training feature vectors — each originally an n plus 1 dimensional column vector — transpose them into horizontal rows, and stack them from top to bottom into an m by n plus 1 matrix denoted capital X, known as the design matrix. Notice that column zero of X is an entire vertical column of ones coming from our dummy intercept feature x 0. Right alongside it, stack all m actual housing prices from our dataset into a single m-dimensional column vector y. Every number in our Portland table now lives inside X and y.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22510
+  },
+  {
+    "id": "l02_52_vectorized_residuals_cost",
+    "sub": "",
+    "tts": "Watch how cleanly the design matrix X multiplies our parameter column vector theta. By the definition of matrix-vector multiplication, row i of X — which is x superscript i transpose — takes an inner product with theta, producing exactly the i-th prediction h sub theta of x superscript i. A single product X theta computes all m predictions simultaneously. Subtracting the target column vector y gives the m-dimensional residual vector X theta minus y, holding every error across all m houses. Finally, using the linear algebra fact that z transpose z sums the squared components of any vector z, our least-squares cost J of theta collapses immediately to one-half times X theta minus y transpose times X theta minus y.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22520
+  },
+  {
+    "id": "l02_53_expand_quadratic_four_terms",
+    "sub": "",
+    "tts": "Now we differentiate that vectorized cost function with respect to theta and set the gradient to zero. First distribute the transpose across the left factor, reversing product order to obtain theta transpose X transpose minus y transpose. Next multiply out the two parentheses just like expanding a x minus b times a x minus b in elementary algebra, producing four tidy terms: the quadratic term theta transpose X transpose X theta, minus theta transpose X transpose y, minus y transpose X theta, plus the constant y transpose y. Notice that y transpose y does not depend on theta and vanishes on differentiation, while the two middle terms are 1 by 1 real scalars that are transposes of each other and therefore strictly equal.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22530
+  },
+  {
+    "id": "l02_54_four_line_trace_derivative",
+    "sub": "",
+    "tts": "Now watch the four-line trace proof snap cleanly shut. Because every expanded term is a real scalar, wrapping the sum inside the trace operator changes nothing. On the quadratic term, cyclic permutation turns trace of theta transpose X transpose X theta into trace of theta theta transpose X transpose X, and our quadratic trace rule with symmetric X transpose X gives X transpose X theta plus X transpose X theta, or 2 X transpose X theta. On both equal linear terms, cyclic permutation yields trace of theta y transpose X, giving negative 2 X transpose y. The outer one-half cancels every 2, leaving nabla sub theta J of theta equals X transpose X theta minus X transpose y.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22540
+  },
+  {
+    "id": "l02_55_normal_equations_closed_form",
+    "sub": "",
+    "tts": "Setting the gradient vector nabla sub theta J of theta equal to the zero vector and moving the second term across immediately delivers the famous normal equations: X transpose X theta equals X transpose y. Whenever the n plus 1 by n plus 1 square matrix X transpose X is invertible, multiplying both sides on the left by its inverse reveals the exact closed-form optimum in one equation: theta equals X transpose X inverse times X transpose y. There is no initial guess to pick, no learning rate alpha to tune, and no iterative loop to wait through. With just a few matrix multiplications, you jump straight from anywhere to the exact bottom of the quadratic bowl in a single step.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22550
+  },
+  {
+    "id": "l02_56_column_space_projection_3d",
+    "sub": "",
+    "tts": "Step back for one clarifying geometric insight explaining why these are called the normal equations. Picture all possible prediction vectors X theta as linear combinations of the columns of X inside m-dimensional space, spanning a flat subspace called the column space of X. The true target price vector y almost always floats outside that plane. Rewriting the normal equations as X transpose times the quantity X theta minus y equals zero says something pure: the residual vector e equals y minus X theta must be strictly perpendicular, or normal, to every column of X. Because the shortest path to a plane is the perpendicular drop, X theta is the orthogonal projection of y onto the column space.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22560
+  },
+  {
+    "id": "l02_57_singular_xtx_question",
+    "sub": "",
+    "tts": "Before treating that closed-form equation as a universal silver bullet, pause and scrutinize its most fragile step, a classic question Andrew Ng addressed right at the end of lecture. Writing theta equals X transpose X inverse times X transpose y quietly rests on one strict algebraic assumption: that the n plus 1 by n plus 1 square matrix X transpose X is actually invertible. In real modeling problems, what are the two specific data conditions that make X transpose X singular so its inverse fails to exist, and geometrically, what happens to the shape of our three-dimensional quadratic cost bowl when that degeneracy strikes?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22570
+  },
+  {
+    "id": "l02_58_redundancy_and_pinv_reveal",
+    "sub": "",
+    "tts": "Both Andrew Ng's lecture answer and footnote 3 of the CS229 notes pinpoint the two exact causes. First, redundant, linearly dependent features, such as accidentally recording a house's living area twice, once in square feet and again in square meters. Second, having fewer linearly independent training examples m than parameters n plus 1, leaving fewer equations than unknowns. Geometrically, our closed three-dimensional quadratic bowl flattens along the redundant direction into a flat-bottomed trough where infinitely many parameter vectors achieve the exact same minimum cost. Numerically, the pseudoinverse still returns a valid solution, yet as Andrew Ng emphasized, the even better fix is to track down and remove duplicate features.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22580
+  },
+  {
+    "id": "l02_59_gd_vs_normal_tradeoff",
+    "sub": "",
+    "tts": "Place all three algorithms we built today side by side on the workbench to compare their trade-offs cleanly. The normal equations spare you from selecting a learning rate alpha and running iterative loops, landing directly on the exact global optimum in one step. Yet inverting an n plus 1 by n plus 1 matrix costs cubic time in the number of features, growing heavy once n climbs into the tens of thousands, and the closed-form trick works strictly for linear regression. Batch and stochastic gradient descent require choosing alpha and iterating, yet they scale smoothly to massive feature dimensions and huge datasets, and crucially they carry forward to logistic regression, generalized linear models, and neural networks.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22590
+  },
+  {
+    "id": "l02_60_lecture_synthesis_closing",
+    "sub": "",
+    "tts": "Step back across the entire mathematical corridor we walked today. Starting from 49 real Portland housing points, we posed the linear hypothesis h sub theta of x equals theta transpose x, built the convex quadratic bowl of ordinary least squares, derived the LMS rule via the chain rule, contrasted orthogonal batch descent against noisy stochastic trajectories, and then deployed the trace operator to compress linear regression into orthogonal projection onto the column space. When one final student asked at the bell about choosing the learning rate, Andrew Ng gave the most candid answer: it is quite empirical, so try several values and pick the best performer. Next lecture, we uncover why Gaussian noise stands behind squared error, and move into locally weighted regression and classification.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22600
+  }
+]

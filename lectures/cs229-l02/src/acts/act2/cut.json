@@ -1,0 +1,727 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l02-40m-act2",
+  "scenes": [
+    {
+      "id": "l02_11_residual_squares",
+      "kind": "body",
+      "title": "l02 11 residual squares",
+      "apparatus": "plot",
+      "frames": 2776,
+      "stableFrames": [
+        1156,
+        2561
+      ],
+      "cues": {
+        "ols": 144,
+        "pred": 462,
+        "truth": 738,
+        "resid": 1068,
+        "focus": 1230,
+        "square": 1608,
+        "penalty": 1938,
+        "sum": 2418,
+        "speechEnd": 2776
+      },
+      "beats": [
+        {
+          "cue": "ols",
+          "word": "squares",
+          "wordFrame": 144,
+          "kind": "enter"
+        },
+        {
+          "cue": "pred",
+          "word": "hypothesis",
+          "wordFrame": 462,
+          "kind": "enter"
+        },
+        {
+          "cue": "truth",
+          "word": "the",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resid",
+          "word": "the",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "If",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "an",
+          "wordFrame": 1608,
+          "kind": "reveal"
+        },
+        {
+          "cue": "penalty",
+          "word": "nonnegative",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "i",
+          "wordFrame": 2418,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_12_half_factor_cost_function",
+      "kind": "body",
+      "title": "l02 12 half factor cost function",
+      "apparatus": "plot",
+      "frames": 2644,
+      "stableFrames": [
+        1815,
+        2440
+      ],
+      "cues": {
+        "half": 324,
+        "defJ": 432,
+        "focus": 1188,
+        "deriv": 1548,
+        "cancel2": 1740,
+        "gauss": 2274,
+        "speechEnd": 2644
+      },
+      "beats": [
+        {
+          "cue": "half",
+          "word": "defining",
+          "wordFrame": 324,
+          "kind": "enter"
+        },
+        {
+          "cue": "defJ",
+          "word": "of",
+          "wordFrame": 432,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deriv",
+          "word": "makes",
+          "wordFrame": 1548,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cancel2",
+          "word": "2",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gauss",
+          "word": "Next",
+          "wordFrame": 2274,
+          "kind": "enter"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_13_dual_space_bowl_link",
+      "kind": "body",
+      "title": "l02 13 dual space bowl link",
+      "apparatus": "cinema3d",
+      "frames": 2768,
+      "stableFrames": [
+        1420,
+        2473
+      ],
+      "cues": {
+        "dual": 168,
+        "leftData": 408,
+        "springs": 822,
+        "right3D": 1110,
+        "focus": 1254,
+        "costZ": 1584,
+        "couple": 1788,
+        "bottom": 2568,
+        "speechEnd": 2768
+      },
+      "beats": [
+        {
+          "cue": "dual",
+          "word": "dual-space",
+          "wordFrame": 168,
+          "kind": "enter"
+        },
+        {
+          "cue": "leftData",
+          "word": "has",
+          "wordFrame": 408,
+          "kind": "enter"
+        },
+        {
+          "cue": "springs",
+          "word": "by",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right3D",
+          "word": "plot",
+          "wordFrame": 1110,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "data",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "costZ",
+          "word": "parameter",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "couple",
+          "word": "theta",
+          "wordFrame": 1788,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bottom",
+          "word": "best",
+          "wordFrame": 2568,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_14_gradient_descent_intuition",
+      "kind": "body",
+      "title": "l02 14 gradient descent intuition",
+      "apparatus": "cinema3d",
+      "frames": 2395,
+      "stableFrames": [
+        1366,
+        2222
+      ],
+      "cues": {
+        "gdIntro": 462,
+        "init": 696,
+        "zeroVec": 918,
+        "focus": 1080,
+        "hill": 1230,
+        "compass": 1554,
+        "steepest": 1794,
+        "step1": 1950,
+        "repeat": 2124,
+        "speechEnd": 2395
+      },
+      "beats": [
+        {
+          "cue": "gdIntro",
+          "word": "First",
+          "wordFrame": 462,
+          "kind": "enter"
+        },
+        {
+          "cue": "init",
+          "word": "vector",
+          "wordFrame": 696,
+          "kind": "enter"
+        },
+        {
+          "cue": "zeroVec",
+          "word": "values",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Now",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hill",
+          "word": "cross",
+          "wordFrame": 1230,
+          "kind": "enter"
+        },
+        {
+          "cue": "compass",
+          "word": "Turn",
+          "wordFrame": 1554,
+          "kind": "reveal"
+        },
+        {
+          "cue": "steepest",
+          "word": "find",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step1",
+          "word": "carries",
+          "wordFrame": 1950,
+          "kind": "reveal"
+        },
+        {
+          "cue": "repeat",
+          "word": "that",
+          "wordFrame": 2124,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_15_local_vs_global_minima",
+      "kind": "body",
+      "title": "l02 15 local vs global minima",
+      "apparatus": "cinema3d",
+      "frames": 2418,
+      "stableFrames": [
+        1828,
+        2297
+      ],
+      "cues": {
+        "compare": 156,
+        "nonconvex": 522,
+        "leftValley": 840,
+        "focus": 1068,
+        "rightValley": 1284,
+        "goodNews": 1554,
+        "convexBowl": 1968,
+        "uniqueGlobal": 2244,
+        "speechEnd": 2418
+      },
+      "beats": [
+        {
+          "cue": "compare",
+          "word": "fundamental",
+          "wordFrame": 156,
+          "kind": "enter"
+        },
+        {
+          "cue": "nonconvex",
+          "word": "non-convex",
+          "wordFrame": 522,
+          "kind": "enter"
+        },
+        {
+          "cue": "leftValley",
+          "word": "initializing",
+          "wordFrame": 840,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "whereas",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rightValley",
+          "word": "you",
+          "wordFrame": 1284,
+          "kind": "reveal"
+        },
+        {
+          "cue": "goodNews",
+          "word": "good",
+          "wordFrame": 1554,
+          "kind": "enter"
+        },
+        {
+          "cue": "convexBowl",
+          "word": "one",
+          "wordFrame": 1968,
+          "kind": "reveal"
+        },
+        {
+          "cue": "uniqueGlobal",
+          "word": "local",
+          "wordFrame": 2244,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_16_assignment_vs_equality",
+      "kind": "body",
+      "title": "l02 16 assignment vs equality",
+      "apparatus": "diagram",
+      "frames": 2383,
+      "stableFrames": [
+        2088,
+        2300
+      ],
+      "cues": {
+        "translate": 216,
+        "update": 564,
+        "focus": 1062,
+        "jRange": 1218,
+        "colonEq": 1410,
+        "assignEx": 1620,
+        "equalEx": 1938,
+        "absurd": 2262,
+        "speechEnd": 2383
+      },
+      "beats": [
+        {
+          "cue": "translate",
+          "word": "Remember",
+          "wordFrame": 216,
+          "kind": "enter"
+        },
+        {
+          "cue": "update",
+          "word": "theta",
+          "wordFrame": 564,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "j",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jRange",
+          "word": "J",
+          "wordFrame": 1218,
+          "kind": "enter"
+        },
+        {
+          "cue": "colonEq",
+          "word": "Notice",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assignEx",
+          "word": "a",
+          "wordFrame": 1620,
+          "kind": "reveal"
+        },
+        {
+          "cue": "equalEx",
+          "word": "a",
+          "wordFrame": 1938,
+          "kind": "enter"
+        },
+        {
+          "cue": "absurd",
+          "word": "a",
+          "wordFrame": 2262,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_17_why_subtract_gradient_question",
+      "kind": "question",
+      "title": "l02 17 why subtract gradient question",
+      "apparatus": "plot",
+      "frames": 2105,
+      "stableFrames": [
+        1332,
+        1990
+      ],
+      "cues": {
+        "signQ": 300,
+        "parabola": 840,
+        "focus": 1086,
+        "origin": 1200,
+        "bothSides": 1488,
+        "whySub": 1764,
+        "speechEnd": 2105
+      },
+      "beats": [
+        {
+          "cue": "signQ",
+          "word": "a",
+          "wordFrame": 300,
+          "kind": "enter"
+        },
+        {
+          "cue": "parabola",
+          "word": "function",
+          "wordFrame": 840,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "origin",
+          "word": "unique",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bothSides",
+          "word": "of",
+          "wordFrame": 1488,
+          "kind": "reveal"
+        },
+        {
+          "cue": "whySub",
+          "word": "descent",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l02_18_sign_check_parabola_reveal",
+      "kind": "body",
+      "title": "l02 18 sign check parabola reveal",
+      "apparatus": "plot",
+      "frames": 2440,
+      "stableFrames": [
+        1236,
+        2170
+      ],
+      "cues": {
+        "twoPts": 192,
+        "posOne": 498,
+        "posSlope": 666,
+        "moveLeft": 954,
+        "focus": 1086,
+        "negOne": 1494,
+        "negSlope": 1716,
+        "subNeg": 1866,
+        "addExplode": 2274,
+        "speechEnd": 2440
+      },
+      "beats": [
+        {
+          "cue": "twoPts",
+          "word": "equals",
+          "wordFrame": 192,
+          "kind": "enter"
+        },
+        {
+          "cue": "posOne",
+          "word": "theta",
+          "wordFrame": 498,
+          "kind": "enter"
+        },
+        {
+          "cue": "posSlope",
+          "word": "2",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moveLeft",
+          "word": "to",
+          "wordFrame": 954,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negOne",
+          "word": "theta",
+          "wordFrame": 1494,
+          "kind": "enter"
+        },
+        {
+          "cue": "negSlope",
+          "word": "2",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subNeg",
+          "word": "number",
+          "wordFrame": 1866,
+          "kind": "reveal"
+        },
+        {
+          "cue": "addExplode",
+          "word": "climb",
+          "wordFrame": 2274,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_19_learning_rate_alpha_role",
+      "kind": "body",
+      "title": "l02 19 learning rate alpha role",
+      "apparatus": "plot",
+      "frames": 2472,
+      "stableFrames": [
+        1837,
+        2369
+      ],
+      "cues": {
+        "alphaDef": 102,
+        "stepSize": 474,
+        "howChoose": 738,
+        "focus": 1122,
+        "start001": 1548,
+        "grid": 1548,
+        "tooSmall": 2028,
+        "tooBig": 2142,
+        "speechEnd": 2472
+      },
+      "beats": [
+        {
+          "cue": "alphaDef",
+          "word": "alpha",
+          "wordFrame": 102,
+          "kind": "enter"
+        },
+        {
+          "cue": "stepSize",
+          "word": "on",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "howChoose",
+          "word": "the",
+          "wordFrame": 738,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "once",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "start001",
+          "word": "0.01",
+          "wordFrame": 1548,
+          "kind": "reveal"
+        },
+        {
+          "cue": "grid",
+          "word": "0.01",
+          "wordFrame": 1548,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tooSmall",
+          "word": "0.04",
+          "wordFrame": 2028,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tooBig",
+          "word": "0.08",
+          "wordFrame": 2142,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_20_simultaneous_update_rule",
+      "kind": "body",
+      "title": "l02 20 simultaneous update rule",
+      "apparatus": "diagram",
+      "frames": 2429,
+      "stableFrames": [
+        1463,
+        2177
+      ],
+      "cues": {
+        "detail": 150,
+        "params": 426,
+        "sameTime": 684,
+        "syncWrite": 1014,
+        "focus": 1104,
+        "ready": 1560,
+        "calcDeriv": 2022,
+        "speechEnd": 2429
+      },
+      "beats": [
+        {
+          "cue": "detail",
+          "word": "in",
+          "wordFrame": 150,
+          "kind": "enter"
+        },
+        {
+          "cue": "params",
+          "word": "the",
+          "wordFrame": 426,
+          "kind": "enter"
+        },
+        {
+          "cue": "sameTime",
+          "word": "That",
+          "wordFrame": 684,
+          "kind": "reveal"
+        },
+        {
+          "cue": "syncWrite",
+          "word": "old",
+          "wordFrame": 1014,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "store",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ready",
+          "word": "updated",
+          "wordFrame": 1560,
+          "kind": "enter"
+        },
+        {
+          "cue": "calcDeriv",
+          "word": "J",
+          "wordFrame": 2022,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

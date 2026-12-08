@@ -1,0 +1,519 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "cs229-l02-40m-act4",
+  "scenes": [
+    {
+      "id": "l02_31_hundred_million_bottleneck",
+      "kind": "body",
+      "title": "l02 31 hundred million bottleneck",
+      "apparatus": "custom",
+      "frames": 2965,
+      "stableFrames": [
+        1800,
+        2785
+      ],
+      "cues": {
+        "scale": 876,
+        "tb": 1206,
+        "bgd": 1722,
+        "tinyStep": 1830,
+        "sumEnd": 2286,
+        "iters": 2382,
+        "rescan": 2658,
+        "focus": 1342,
+        "speechEnd": 2965
+      },
+      "beats": [
+        {
+          "cue": "scale",
+          "word": "m",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tb",
+          "word": "10",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bgd",
+          "word": "batch",
+          "wordFrame": 1722,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumEnd",
+          "word": "summing",
+          "wordFrame": 2286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescan",
+          "word": "100",
+          "wordFrame": 2658,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_32_sgd_single_example_loop",
+      "kind": "body",
+      "title": "l02 32 sgd single example loop",
+      "apparatus": "custom",
+      "frames": 2817,
+      "stableFrames": [
+        1560,
+        2580
+      ],
+      "cues": {
+        "sgdIntro": 336,
+        "swap": 732,
+        "noSum": 870,
+        "innerLoop": 978,
+        "singleEx": 1350,
+        "updateNow": 1452,
+        "eqWrite": 1824,
+        "vecForm": 2304,
+        "firstHouse": 2616,
+        "focus": 1262,
+        "speechEnd": 2817
+      },
+      "beats": [
+        {
+          "cue": "sgdIntro",
+          "word": "stochastic",
+          "wordFrame": 336,
+          "kind": "reveal"
+        },
+        {
+          "cue": "innerLoop",
+          "word": "inner",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eqWrite",
+          "word": "theta",
+          "wordFrame": 1824,
+          "kind": "reveal"
+        },
+        {
+          "cue": "firstHouse",
+          "word": "seeing",
+          "wordFrame": 2616,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_33_bgd_vs_sgd_contour_race",
+      "kind": "body",
+      "title": "l02 33 bgd vs sgd contour race",
+      "apparatus": "custom",
+      "frames": 2280,
+      "stableFrames": [
+        1180,
+        2080
+      ],
+      "cues": {
+        "race": 288,
+        "bgd": 510,
+        "scanAll": 714,
+        "bgdOrtho": 882,
+        "sgd": 1080,
+        "noisy": 1530,
+        "offCourse": 1620,
+        "passOne": 1788,
+        "nearMin": 2034,
+        "focus": 1056,
+        "speechEnd": 2280
+      },
+      "beats": [
+        {
+          "cue": "race",
+          "word": "elliptical",
+          "wordFrame": 288,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bgdOrtho",
+          "word": "clean",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sgd",
+          "word": "descent",
+          "wordFrame": 1080,
+          "kind": "reveal"
+        },
+        {
+          "cue": "passOne",
+          "word": "grinding",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_34_sgd_oscillation_question",
+      "kind": "question",
+      "title": "l02 34 sgd oscillation question",
+      "apparatus": "custom",
+      "frames": 1984,
+      "stableFrames": [
+        960,
+        1960
+      ],
+      "cues": {
+        "questionCue": 204,
+        "bgd": 510,
+        "bgdStop": 720,
+        "sgd": 768,
+        "neverStop": 954,
+        "oscillate": 1266,
+        "singleGrad": 1506,
+        "whyPulled": 1704,
+        "pulledAway": 1842,
+        "focus": 894,
+        "speechEnd": 1984
+      },
+      "beats": [
+        {
+          "cue": "bgdStop",
+          "word": "comes",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oscillate",
+          "word": "wandering",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whyPulled",
+          "word": "pulled",
+          "wordFrame": 1704,
+          "kind": "reveal"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l02_35_individual_gradients_nonzero_reveal",
+      "kind": "body",
+      "title": "l02 35 individual gradients nonzero reveal",
+      "apparatus": "custom",
+      "frames": 2370,
+      "stableFrames": [
+        1180,
+        2180
+      ],
+      "cues": {
+        "starBloom": 48,
+        "sumZero": 522,
+        "polyClose": 756,
+        "cancelOut": 876,
+        "notCollinear": 1062,
+        "offLine": 1320,
+        "residNonzero": 1524,
+        "gradNonzero": 1662,
+        "oneHouse": 1854,
+        "tugRight": 1962,
+        "tugLeft": 2082,
+        "wander": 2190,
+        "focus": 1074,
+        "speechEnd": 2370
+      },
+      "beats": [
+        {
+          "cue": "starBloom",
+          "word": "the",
+          "wordFrame": 48,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sumZero",
+          "word": "sum",
+          "wordFrame": 522,
+          "kind": "reveal"
+        },
+        {
+          "cue": "notCollinear",
+          "word": "scatter",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradNonzero",
+          "word": "gradient",
+          "wordFrame": 1662,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tugRight",
+          "word": "theta",
+          "wordFrame": 1962,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_36_near_minimum_good_enough",
+      "kind": "body",
+      "title": "l02 36 near minimum good enough",
+      "apparatus": "custom",
+      "frames": 2424,
+      "stableFrames": [
+        1160,
+        2200
+      ],
+      "cues": {
+        "savior": 324,
+        "flatBowl": 480,
+        "notExact": 840,
+        "neighbor": 912,
+        "fitCompare": 1368,
+        "tinyGap": 1746,
+        "approxGood": 2094,
+        "focus": 1083,
+        "speechEnd": 2424
+      },
+      "beats": [
+        {
+          "cue": "flatBowl",
+          "word": "curving",
+          "wordFrame": 480,
+          "kind": "reveal"
+        },
+        {
+          "cue": "neighbor",
+          "word": "tight",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fitCompare",
+          "word": "and",
+          "wordFrame": 1368,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_37_decaying_learning_rate",
+      "kind": "body",
+      "title": "l02 37 decaying learning rate",
+      "apparatus": "custom",
+      "frames": 2255,
+      "stableFrames": [
+        1180,
+        2070
+      ],
+      "cues": {
+        "shrinkAmp": 114,
+        "trick": 516,
+        "decayAlpha": 876,
+        "toZero": 1002,
+        "shorterPull": 1308,
+        "tighten": 1638,
+        "lockCore": 1980,
+        "focus": 1002,
+        "speechEnd": 2255
+      },
+      "beats": [
+        {
+          "cue": "decayAlpha",
+          "word": "decreasing",
+          "wordFrame": 876,
+          "kind": "reveal"
+        },
+        {
+          "cue": "toZero",
+          "word": "zero",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lockCore",
+          "word": "theta",
+          "wordFrame": 1980,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_38_minibatch_and_switching_qa",
+      "kind": "body",
+      "title": "l02 38 minibatch and switching qa",
+      "apparatus": "custom",
+      "frames": 2504,
+      "stableFrames": [
+        1280,
+        2280
+      ],
+      "cues": {
+        "qaStart": 210,
+        "switchAsk": 408,
+        "tbCost": 930,
+        "noOnePass": 1212,
+        "cs230": 1500,
+        "minibatch": 1584,
+        "b100": 1716,
+        "lrScale": 2148,
+        "focus": 1125,
+        "speechEnd": 2504
+      },
+      "beats": [
+        {
+          "cue": "switchAsk",
+          "word": "stochastic",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tbCost",
+          "word": "terabyte",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b100",
+          "word": "100",
+          "wordFrame": 1716,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lrScale",
+          "word": "In",
+          "wordFrame": 2148,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_39_monitoring_convergence",
+      "kind": "body",
+      "title": "l02 39 monitoring convergence",
+      "apparatus": "custom",
+      "frames": 2320,
+      "stableFrames": [
+        1490,
+        2140
+      ],
+      "cues": {
+        "whenStop": 450,
+        "plotJ": 678,
+        "drop": 984,
+        "plateau": 1308,
+        "stopTrain": 1422,
+        "convex": 1608,
+        "deepNet": 1962,
+        "tricky": 2220,
+        "focus": 1043,
+        "speechEnd": 2320
+      },
+      "beats": [
+        {
+          "cue": "plotJ",
+          "word": "cost",
+          "wordFrame": 678,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stopTrain",
+          "word": "you",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convex",
+          "word": "regression",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepNet",
+          "word": "nonlinear",
+          "wordFrame": 1962,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_40_when_bgd_when_sgd",
+      "kind": "body",
+      "title": "l02 40 when bgd when sgd",
+      "apparatus": "custom",
+      "frames": 2377,
+      "stableFrames": [
+        1640,
+        2240
+      ],
+      "cues": {
+        "summary": 120,
+        "smallData": 390,
+        "pickBgd": 738,
+        "noWorry": 1050,
+        "largeData": 1266,
+        "pickSgd": 1566,
+        "waitHold": 1680,
+        "bothIter": 1752,
+        "linReg": 1980,
+        "skipIter": 2016,
+        "oneStep": 2124,
+        "focus": 1068,
+        "speechEnd": 2377
+      },
+      "beats": [
+        {
+          "cue": "pickBgd",
+          "word": "chooses",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "largeData",
+          "word": "dataset",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skipIter",
+          "word": "shortcut",
+          "wordFrame": 2016,
+          "kind": "reveal"
+        },
+        {
+          "cue": "oneStep",
+          "word": "jumping",
+          "wordFrame": 2124,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

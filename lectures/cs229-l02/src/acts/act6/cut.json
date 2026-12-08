@@ -1,0 +1,552 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "cs229-l02-40m-act6",
+  "scenes": [
+    {
+      "id": "l02_51_design_matrix_and_y",
+      "kind": "body",
+      "title": "l02 51 design matrix and y",
+      "apparatus": "matrix-pack",
+      "frames": 2633,
+      "stableFrames": [
+        1304,
+        2369
+      ],
+      "cues": {
+        "pack": 143,
+        "rows": 624,
+        "stack": 820,
+        "focus": 1254,
+        "designName": 1374,
+        "col0": 1842,
+        "vecY": 2004,
+        "condense": 2290,
+        "speechEnd": 2633
+      },
+      "beats": [
+        {
+          "cue": "rows",
+          "word": "an",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "X",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "col0",
+          "word": "0",
+          "wordFrame": 1842,
+          "kind": "number"
+        },
+        {
+          "cue": "vecY",
+          "word": "m",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_52_vectorized_residuals_cost",
+      "kind": "body",
+      "title": "l02 52 vectorized residuals cost",
+      "apparatus": "matrix-vec-cost",
+      "frames": 2979,
+      "stableFrames": [
+        2167,
+        2822
+      ],
+      "cues": {
+        "xTheta": 114,
+        "rowDot": 660,
+        "predI": 1095,
+        "focus": 1350,
+        "subY": 1734,
+        "resid": 2053,
+        "ztz": 2406,
+        "costEq": 2634,
+        "speechEnd": 2979
+      },
+      "beats": [
+        {
+          "cue": "xTheta",
+          "word": "X",
+          "wordFrame": 114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowDot",
+          "word": "i",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "m",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subY",
+          "word": "vector",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ztz",
+          "word": "z",
+          "wordFrame": 2406,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_53_expand_quadratic_four_terms",
+      "kind": "body",
+      "title": "l02 53 expand quadratic four terms",
+      "apparatus": "quadratic-foil",
+      "frames": 2845,
+      "stableFrames": [
+        1406,
+        2691
+      ],
+      "cues": {
+        "gradGoal": 165,
+        "revRule": 386,
+        "transpose": 618,
+        "focus": 1254,
+        "term1": 1430,
+        "term2": 1703,
+        "term3": 1936,
+        "term4": 2145,
+        "vanish4": 2376,
+        "equalMid": 2556,
+        "speechEnd": 2845
+      },
+      "beats": [
+        {
+          "cue": "transpose",
+          "word": "theta",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "algebra",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vanish4",
+          "word": "on",
+          "wordFrame": 2376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equalMid",
+          "word": "1",
+          "wordFrame": 2556,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_54_four_line_trace_derivative",
+      "kind": "body",
+      "title": "l02 54 four line trace derivative",
+      "apparatus": "paper-derivation",
+      "frames": 2720,
+      "stableFrames": [
+        1463,
+        2630
+      ],
+      "paper": {
+        "source": "Ma & Ng, CS229 Notes §1.2.2",
+        "ref": "Normal Equations Matrix Derivation"
+      },
+      "cues": {
+        "line1": 354,
+        "cycQuad": 528,
+        "focus": 1224,
+        "linTerm": 1572,
+        "trAB": 1848,
+        "cancel2": 2312,
+        "finalGrad": 2514,
+        "speechEnd": 2720
+      },
+      "beats": [
+        {
+          "cue": "line1",
+          "word": "wrapping",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cycQuad",
+          "word": "On",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "with",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trAB",
+          "word": "permutation",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finalGrad",
+          "word": "transpose",
+          "wordFrame": 2514,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_55_normal_equations_closed_form",
+      "kind": "body",
+      "title": "l02 55 normal equations closed form",
+      "apparatus": "normal-bowl-3d",
+      "frames": 2409,
+      "stableFrames": [
+        1199,
+        2287
+      ],
+      "cues": {
+        "setZero": 149,
+        "normEq": 360,
+        "invertible": 860,
+        "focus": 1086,
+        "closedForm": 1374,
+        "noIter": 1720,
+        "oneLeap": 2166,
+        "speechEnd": 2409
+      },
+      "beats": [
+        {
+          "cue": "normEq",
+          "word": "immediately",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "both",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closedForm",
+          "word": "theta",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneLeap",
+          "word": "from",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_56_column_space_projection_3d",
+      "kind": "body",
+      "title": "l02 56 column space projection 3d",
+      "apparatus": "colspace-3d",
+      "frames": 2788,
+      "stableFrames": [
+        1347,
+        2495
+      ],
+      "cues": {
+        "whyNormal": 132,
+        "view3d": 364,
+        "colSpace": 684,
+        "colLabel": 1020,
+        "vecY": 1166,
+        "focus": 1248,
+        "rewriteEq": 1488,
+        "residE": 1758,
+        "perpMark": 2127,
+        "projOpt": 2166,
+        "normalMeaning": 2166,
+        "speechEnd": 2788
+      },
+      "beats": [
+        {
+          "cue": "colSpace",
+          "word": "X",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "outside",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewriteEq",
+          "word": "transpose",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residE",
+          "word": "pure",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalMeaning",
+          "word": "normal",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_57_singular_xtx_question",
+      "kind": "question",
+      "title": "l02 57 singular xtx question",
+      "apparatus": "singular-question",
+      "frames": 2384,
+      "stableFrames": [
+        1200,
+        2210
+      ],
+      "cues": {
+        "inspectInv": 325,
+        "formula": 558,
+        "focus": 840,
+        "twoCases": 1387,
+        "singular": 1734,
+        "bowlSuspense": 1998,
+        "speechEnd": 2384
+      },
+      "beats": [
+        {
+          "cue": "formula",
+          "word": "of",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "X",
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "singular",
+          "word": "that",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bowlSuspense",
+          "word": "geometrically",
+          "wordFrame": 1998,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l02_58_redundancy_and_pinv_reveal",
+      "kind": "body",
+      "title": "l02 58 redundancy and pinv reveal",
+      "apparatus": "singular-trough-3d",
+      "frames": 2639,
+      "stableFrames": [
+        1276,
+        2383
+      ],
+      "cues": {
+        "cause1": 324,
+        "units": 570,
+        "cause2": 882,
+        "focus": 1176,
+        "bowlStart": 1307,
+        "flatten": 1548,
+        "infLine": 1812,
+        "pinvNote": 2181,
+        "dropFeat": 2448,
+        "speechEnd": 2639
+      },
+      "beats": [
+        {
+          "cue": "cause1",
+          "word": "two",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cause2",
+          "word": "square",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "parameters",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flatten",
+          "word": "quadratic",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infLine",
+          "word": "where",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_59_gd_vs_normal_tradeoff",
+      "kind": "body",
+      "title": "l02 59 gd vs normal tradeoff",
+      "apparatus": "tradeoff-bench",
+      "frames": 2402,
+      "stableFrames": [
+        1174,
+        2225
+      ],
+      "cues": {
+        "bench": 178,
+        "normPros": 384,
+        "cubicCost": 996,
+        "focus": 1068,
+        "linearOnly": 1239,
+        "gdRows": 1446,
+        "gdScale": 1736,
+        "deepFuture": 2094,
+        "speechEnd": 2402
+      },
+      "beats": [
+        {
+          "cue": "normPros",
+          "word": "The",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubicCost",
+          "word": "n",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "matrix",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gdRows",
+          "word": "closed-form",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepFuture",
+          "word": "crucially",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_60_lecture_synthesis_closing",
+      "kind": "body",
+      "title": "l02 60 lecture synthesis closing",
+      "apparatus": "synthesis-closing",
+      "frames": 2666,
+      "stableFrames": [
+        1714,
+        2539
+      ],
+      "cues": {
+        "panel1": 240,
+        "panel2": 606,
+        "gdPaths": 1035,
+        "focus": 1200,
+        "panel3": 1292,
+        "panel4": 1566,
+        "alphaTip": 1813,
+        "dissolveFinal": 2070,
+        "gaussianBell": 2364,
+        "speechEnd": 2666
+      },
+      "beats": [
+        {
+          "cue": "panel1",
+          "word": "Starting",
+          "wordFrame": 240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "panel2",
+          "word": "equals",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "against",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "panel4",
+          "word": "projection",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaussianBell",
+          "word": "Gaussian",
+          "wordFrame": 2364,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}

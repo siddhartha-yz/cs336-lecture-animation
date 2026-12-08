@@ -1,0 +1,635 @@
+{
+  "title": "线性回归、梯度下降与正规方程：从最小均方到正交投影",
+  "lecture": 2,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l02-40m-act5",
+  "scenes": [
+    {
+      "id": "l02_41_one_step_jump_preview",
+      "kind": "body",
+      "title": "l02 41 one step jump preview",
+      "apparatus": "bowl3d",
+      "frames": 2744,
+      "stableFrames": [
+        1341,
+        2605
+      ],
+      "cues": {
+        "normalEq": 276,
+        "otherModels": 600,
+        "linearOnly": 1200,
+        "focus": 1248,
+        "oldWay": 1374,
+        "toolkit": 1974,
+        "fourLines": 2226,
+        "jump": 2484,
+        "speechEnd": 2744
+      },
+      "beats": [
+        {
+          "cue": "normalEq",
+          "word": "of",
+          "wordFrame": 276,
+          "kind": "formula"
+        },
+        {
+          "cue": "otherModels",
+          "word": "very",
+          "wordFrame": 600,
+          "kind": "reveal"
+        },
+        {
+          "cue": "linearOnly",
+          "word": "closed-form",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "jump",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oldWay",
+          "word": "regression",
+          "wordFrame": 1374,
+          "kind": "reveal"
+        },
+        {
+          "cue": "toolkit",
+          "word": "the",
+          "wordFrame": 1974,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fourLines",
+          "word": "derivatives",
+          "wordFrame": 2226,
+          "kind": "formula"
+        },
+        {
+          "cue": "jump",
+          "word": "four",
+          "wordFrame": 2484,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_42_gradient_vector_definition",
+      "kind": "body",
+      "title": "l02 42 gradient vector definition",
+      "apparatus": "gradient",
+      "frames": 2576,
+      "stableFrames": [
+        1264,
+        2383
+      ],
+      "cues": {
+        "mapping": 168,
+        "gradDef": 720,
+        "colVec": 1098,
+        "focus": 1128,
+        "partials": 1494,
+        "extremum": 1746,
+        "roadmap": 2088,
+        "speechEnd": 2576
+      },
+      "beats": [
+        {
+          "cue": "mapping",
+          "word": "carefully",
+          "wordFrame": 168,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gradDef",
+          "word": "real",
+          "wordFrame": 720,
+          "kind": "formula"
+        },
+        {
+          "cue": "colVec",
+          "word": "of",
+          "wordFrame": 1098,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "to",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partials",
+          "word": "respect",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extremum",
+          "word": "Recall",
+          "wordFrame": 1746,
+          "kind": "reveal"
+        },
+        {
+          "cue": "roadmap",
+          "word": "set",
+          "wordFrame": 2088,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_43_matrix_derivative_definition",
+      "kind": "body",
+      "title": "l02 43 matrix derivative definition",
+      "apparatus": "matrixGrad",
+      "frames": 2376,
+      "stableFrames": [
+        1286,
+        2140
+      ],
+      "cues": {
+        "matA": 306,
+        "gradA": 1134,
+        "focus": 1134,
+        "entryIJ": 1590,
+        "shapeLaw": 1974,
+        "speechEnd": 2376
+      },
+      "beats": [
+        {
+          "cue": "matA",
+          "word": "m",
+          "wordFrame": 306,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gradA",
+          "word": "nabla",
+          "wordFrame": 1134,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "nabla",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entryIJ",
+          "word": "i",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shapeLaw",
+          "word": "that",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_44_matrix_derivative_worked_examples",
+      "kind": "body",
+      "title": "l02 44 matrix derivative worked examples",
+      "apparatus": "worked2x2",
+      "frames": 2447,
+      "stableFrames": [
+        1158,
+        2255
+      ],
+      "cues": {
+        "ex1Func": 258,
+        "ex1Eval": 468,
+        "ex1Grad": 738,
+        "focus": 1086,
+        "ex2Func": 1290,
+        "ex2Grad": 1590,
+        "vecCase": 2130,
+        "speechEnd": 2447
+      },
+      "beats": [
+        {
+          "cue": "ex1Func",
+          "word": "f",
+          "wordFrame": 258,
+          "kind": "formula"
+        },
+        {
+          "cue": "ex1Eval",
+          "word": "squared",
+          "wordFrame": 468,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ex1Grad",
+          "word": "41",
+          "wordFrame": 738,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "bottom",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ex2Func",
+          "word": "f",
+          "wordFrame": 1290,
+          "kind": "formula"
+        },
+        {
+          "cue": "ex2Grad",
+          "word": "A",
+          "wordFrame": 1590,
+          "kind": "formula"
+        },
+        {
+          "cue": "vecCase",
+          "word": "column",
+          "wordFrame": 2130,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_45_trace_operator_definition",
+      "kind": "body",
+      "title": "l02 45 trace operator definition",
+      "apparatus": "tracePrism",
+      "frames": 1984,
+      "stableFrames": [
+        764,
+        1782
+      ],
+      "cues": {
+        "traceName": 234,
+        "diagSum": 564,
+        "focus": 889,
+        "scalarFact": 990,
+        "trScalar": 1284,
+        "wrapJ": 1626,
+        "speechEnd": 1984
+      },
+      "beats": [
+        {
+          "cue": "traceName",
+          "word": "For",
+          "wordFrame": 234,
+          "kind": "reveal"
+        },
+        {
+          "cue": "diagSum",
+          "word": "tr",
+          "wordFrame": 564,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 889,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalarFact",
+          "word": "A",
+          "wordFrame": 990,
+          "kind": "reveal"
+        },
+        {
+          "cue": "trScalar",
+          "word": "a",
+          "wordFrame": 1284,
+          "kind": "formula"
+        },
+        {
+          "cue": "wrapJ",
+          "word": "lets",
+          "wordFrame": 1626,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_46_trace_transpose_invariance",
+      "kind": "body",
+      "title": "l02 46 trace transpose invariance",
+      "apparatus": "traceFlip",
+      "frames": 2146,
+      "stableFrames": [
+        852,
+        1979
+      ],
+      "cues": {
+        "prop1": 30,
+        "eqTr": 606,
+        "focus": 960,
+        "axis45": 1032,
+        "offSwap": 1254,
+        "diagFixed": 1554,
+        "unchanged": 1884,
+        "speechEnd": 2146
+      },
+      "beats": [
+        {
+          "cue": "prop1",
+          "word": "first",
+          "wordFrame": 30,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eqTr",
+          "word": "the",
+          "wordFrame": 606,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "axis",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis45",
+          "word": "off-diagonal",
+          "wordFrame": 1032,
+          "kind": "reveal"
+        },
+        {
+          "cue": "offSwap",
+          "word": "across",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagFixed",
+          "word": "entry",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unchanged",
+          "word": "entry",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_47_trace_cyclic_permutation",
+      "kind": "body",
+      "title": "l02 47 trace cyclic permutation",
+      "apparatus": "cyclicRing",
+      "frames": 2252,
+      "stableFrames": [
+        860,
+        2094
+      ],
+      "cues": {
+        "cyclicTitle": 144,
+        "trAB": 462,
+        "sumProof": 720,
+        "focus": 1012,
+        "threeMat": 1068,
+        "ringBeads": 1542,
+        "counterEx": 1950,
+        "speechEnd": 2252
+      },
+      "beats": [
+        {
+          "cue": "cyclicTitle",
+          "word": "cyclic",
+          "wordFrame": 144,
+          "kind": "reveal"
+        },
+        {
+          "cue": "trAB",
+          "word": "trace",
+          "wordFrame": 462,
+          "kind": "formula"
+        },
+        {
+          "cue": "sumProof",
+          "word": "principles",
+          "wordFrame": 720,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "j",
+          "wordFrame": 1012,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threeMat",
+          "word": "For",
+          "wordFrame": 1068,
+          "kind": "formula"
+        },
+        {
+          "cue": "ringBeads",
+          "word": "strung",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counterEx",
+          "word": "never",
+          "wordFrame": 1950,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_48_grad_trace_ab",
+      "kind": "body",
+      "title": "l02 48 grad trace ab",
+      "apparatus": "traceGradAB",
+      "frames": 2541,
+      "stableFrames": [
+        1275,
+        2364
+      ],
+      "cues": {
+        "id1Intro": 606,
+        "proofSum": 1038,
+        "focus": 1152,
+        "partialIJ": 1506,
+        "slotBT": 1902,
+        "scalarAnalog": 2250,
+        "speechEnd": 2541
+      },
+      "beats": [
+        {
+          "cue": "id1Intro",
+          "word": "f",
+          "wordFrame": 606,
+          "kind": "formula"
+        },
+        {
+          "cue": "proofSum",
+          "word": "sub",
+          "wordFrame": 1038,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "B",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partialIJ",
+          "word": "into",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slotBT",
+          "word": "i",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalarAnalog",
+          "word": "transpose",
+          "wordFrame": 2250,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_49_grad_transpose_rule",
+      "kind": "body",
+      "title": "l02 49 grad transpose rule",
+      "apparatus": "transposeRule",
+      "frames": 2542,
+      "stableFrames": [
+        1049,
+        2243
+      ],
+      "cues": {
+        "id2Title": 186,
+        "eqRule": 738,
+        "focus": 1008,
+        "mirrorWhy": 1428,
+        "thetaBridge": 1932,
+        "speechEnd": 2542
+      },
+      "beats": [
+        {
+          "cue": "id2Title",
+          "word": "the",
+          "wordFrame": 186,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eqRule",
+          "word": "nabla",
+          "wordFrame": 738,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "f",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mirrorWhy",
+          "word": "matrix",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thetaBridge",
+          "word": "it",
+          "wordFrame": 1932,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l02_50_grad_trace_quadratic",
+      "kind": "body",
+      "title": "l02 50 grad trace quadratic",
+      "apparatus": "traceQuad",
+      "frames": 2640,
+      "stableFrames": [
+        1540,
+        2470
+      ],
+      "cues": {
+        "id3Intro": 192,
+        "scalarCmp": 996,
+        "focus": 1362,
+        "nonCommute": 1380,
+        "symCollapse": 1662,
+        "toolkitReady": 2286,
+        "speechEnd": 2640
+      },
+      "beats": [
+        {
+          "cue": "id3Intro",
+          "word": "the",
+          "wordFrame": 192,
+          "kind": "formula"
+        },
+        {
+          "cue": "scalarCmp",
+          "word": "as",
+          "wordFrame": 996,
+          "kind": "formula"
+        },
+        {
+          "cue": "focus",
+          "word": "c",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonCommute",
+          "word": "equals",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symCollapse",
+          "word": "simply",
+          "wordFrame": 1662,
+          "kind": "formula"
+        },
+        {
+          "cue": "toolkitReady",
+          "word": "A",
+          "wordFrame": 2286,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
