@@ -1,0 +1,3511 @@
+{
+  "title": "算力约束下的底层重构：MSA2、硬件 Roofline 与极限推理底座",
+  "lecture": 1,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "minimax-m4-p1-40m-act3",
+  "scenes": [
+    {
+      "id": "native_multimodal_dynamic_28px",
+      "kind": "body",
+      "title": "原生多模态：动态 28px 对齐与 631M ViT",
+      "apparatus": "vision-pathway",
+      "frames": 2536,
+      "stableFrames": [
+        1565,
+        2483
+      ],
+      "cues": {
+        "act": 30,
+        "fig": 240,
+        "bolt": 324,
+        "m4": 468,
+        "text": 594,
+        "images": 636,
+        "videos": 684,
+        "every": 834,
+        "resized": 978,
+        "aspect": 1050,
+        "budget": 1200,
+        "align": 1212,
+        "px28": 1374,
+        "p14": 1482,
+        "m22": 1572,
+        "patches": 1692,
+        "layers": 1770,
+        "params": 1788,
+        "vith": 2052,
+        "preln": 2178,
+        "gelu": 2202,
+        "biased": 2292,
+        "absolute": 2376,
+        "cls": 2454,
+        "speechEnd": 2536
+      },
+      "beats": [
+        {
+          "cue": "act",
+          "word": "let",
+          "wordFrame": 30,
+          "kind": "number"
+        },
+        {
+          "cue": "fig",
+          "word": "Figure",
+          "wordFrame": 240,
+          "kind": "number"
+        },
+        {
+          "cue": "bolt",
+          "word": "bolting",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m4",
+          "word": "M4",
+          "wordFrame": 468,
+          "kind": "number"
+        },
+        {
+          "cue": "text",
+          "word": "text",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "images",
+          "word": "images",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "videos",
+          "word": "videos",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "word": "Every",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resized",
+          "word": "resized",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aspect",
+          "word": "aspect",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "word": "aligning",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "px28",
+          "word": "28",
+          "wordFrame": 1374,
+          "kind": "number"
+        },
+        {
+          "cue": "p14",
+          "word": "14",
+          "wordFrame": 1482,
+          "kind": "number"
+        },
+        {
+          "cue": "m22",
+          "word": "2",
+          "wordFrame": 1572,
+          "kind": "number"
+        },
+        {
+          "cue": "patches",
+          "word": "Patches",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "32-layer",
+          "wordFrame": 1770,
+          "kind": "number"
+        },
+        {
+          "cue": "params",
+          "word": "631",
+          "wordFrame": 1788,
+          "kind": "number"
+        },
+        {
+          "cue": "vith",
+          "word": "ViT-H",
+          "wordFrame": 2052,
+          "kind": "highlight"
+        },
+        {
+          "cue": "preln",
+          "word": "pre-LayerNorm",
+          "wordFrame": 2178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "word": "GELU",
+          "wordFrame": 2202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biased",
+          "word": "biased",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "absolute",
+          "word": "absolute",
+          "wordFrame": 2376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cls",
+          "word": "class",
+          "wordFrame": 2454,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          258,
+          "进入我们先看第 2.2 节的原生多模态视觉通路。"
+        ],
+        [
+          258,
+          468,
+          "不同于先训纯文本再外挂视觉模块的拼装路线，"
+        ],
+        [
+          468,
+          660,
+          "M4 从预训练第一天起就在文本、"
+        ],
+        [
+          660,
+          823,
+          "图像与视频的统一时空框架下联合训练。"
+        ],
+        [
+          823,
+          936,
+          "如图 4 所示，"
+        ],
+        [
+          936,
+          1038,
+          "任意图像或采样视频帧都"
+        ],
+        [
+          1038,
+          1260,
+          "在近似保持原始长宽比与像素预算下，"
+        ],
+        [
+          1260,
+          1446,
+          "把宽高对齐到 28 像素的整数倍，"
+        ],
+        [
+          1446,
+          1676,
+          "正好匹配 14×14 图像块与 2×2 空域合并窗。"
+        ],
+        [
+          1676,
+          2038,
+          "随后进入 631M 参数、32 层的 ViT-H 骨干编码器，"
+        ],
+        [
+          2038,
+          2322,
+          "采用预归一化、GELU 与带偏置线性层，"
+        ],
+        [
+          2322,
+          2536,
+          "彻底省去绝对位置编码与分类词元 CLS。"
+        ]
+      ]
+    },
+    {
+      "id": "within_segment_bidirectional_attn",
+      "kind": "body",
+      "title": "段内跨帧双向注意与变长打包",
+      "apparatus": "segment-mask",
+      "frames": 1970,
+      "stableFrames": [
+        1541,
+        1941
+      ],
+      "cues": {
+        "combine": 18,
+        "vit": 234,
+        "within": 360,
+        "bidir": 420,
+        "static": 624,
+        "oneseg": 708,
+        "videos": 750,
+        "c4": 894,
+        "s8": 1020,
+        "never": 1104,
+        "patches": 1296,
+        "bidir2": 1392,
+        "space": 1470,
+        "explicit": 1542,
+        "block": 1644,
+        "cross": 1668,
+        "packed": 1776,
+        "varlen": 1812,
+        "zero": 1896,
+        "speechEnd": 1970
+      },
+      "beats": [
+        {
+          "cue": "combine",
+          "word": "To",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vit",
+          "word": "MiniMax",
+          "wordFrame": 234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "within",
+          "word": "within-segment",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bidir",
+          "word": "bidirectional",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "static",
+          "word": "Each",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneseg",
+          "word": "one",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "videos",
+          "word": "while",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "c4",
+          "word": "4",
+          "wordFrame": 894,
+          "kind": "number"
+        },
+        {
+          "cue": "s8",
+          "word": "8",
+          "wordFrame": 1020,
+          "kind": "number"
+        },
+        {
+          "cue": "never",
+          "word": "never",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "patches",
+          "word": "Patches",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bidir2",
+          "word": "bidirectionally",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "space",
+          "word": "space",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explicit",
+          "word": "while",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "cross-segment",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "packed",
+          "word": "packed",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "varlen",
+          "word": "variable-length",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          256,
+          "为了同时兼顾跨帧时空关联与多分辨率高效合批，"
+        ],
+        [
+          256,
+          611,
+          "MiniMax ViT 在图 4 右下角采用段内双向自注意力。"
+        ],
+        [
+          611,
+          766,
+          "每张静态图独立成段，"
+        ],
+        [
+          766,
+          984,
+          "视频则切分为每段最多 4 个压缩帧、"
+        ],
+        [
+          984,
+          1124,
+          "即至多 8 帧采样输入帧的视觉段，"
+        ],
+        [
+          1124,
+          1281,
+          "且绝不跨过文本或图像边界。"
+        ],
+        [
+          1281,
+          1374,
+          "在同一视觉段内，"
+        ],
+        [
+          1374,
+          1564,
+          "所有空间块与时间组执行完全双向的跨帧注意力；"
+        ],
+        [
+          1564,
+          1756,
+          "而在段边界之外严格零关注，"
+        ],
+        [
+          1756,
+          1890,
+          "并通过显式边界打包成无填充变长序列送入变长注意力核，"
+        ],
+        [
+          1890,
+          1970,
+          "让不同尺寸和帧数的样本无缝挤进同一训练批次。"
+        ]
+      ]
+    },
+    {
+      "id": "three_d_rope_26_26_26_2_eq7",
+      "kind": "body",
+      "title": "3D RoPE：26t + 26h + 26w + 2",
+      "apparatus": "rope-head-split",
+      "frames": 2157,
+      "stableFrames": [
+        1467,
+        2111
+      ],
+      "cues": {
+        "absolute": 36,
+        "d3": 282,
+        "rope": 306,
+        "eq": 342,
+        "each": 372,
+        "coord": 480,
+        "t": 492,
+        "h": 516,
+        "w": 564,
+        "zero": 654,
+        "images": 672,
+        "restart": 720,
+        "segment": 798,
+        "boundary": 822,
+        "d80": 936,
+        "head": 1020,
+        "n26t": 1044,
+        "time": 1206,
+        "n26h": 1224,
+        "height": 1290,
+        "n26w": 1314,
+        "width": 1368,
+        "leaving": 1386,
+        "two": 1422,
+        "unchanged": 1458,
+        "freq": 1506,
+        "base": 1560,
+        "j2": 1644,
+        "compute": 1788,
+        "coords": 1884,
+        "variable": 1944,
+        "interp": 2088,
+        "speechEnd": 2157
+      },
+      "beats": [
+        {
+          "cue": "absolute",
+          "word": "absolute",
+          "wordFrame": 36,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d3",
+          "word": "3D",
+          "wordFrame": 282,
+          "kind": "number"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq",
+          "word": "Equation",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "each",
+          "word": "Each",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coord",
+          "word": "coordinate",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "t",
+          "word": "t",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h",
+          "word": "h",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "w",
+          "word": "w",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "images",
+          "word": "images",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restart",
+          "word": "restarting",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "segment",
+          "word": "segment",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d80",
+          "word": "80-dimensional",
+          "wordFrame": 936,
+          "kind": "number"
+        },
+        {
+          "cue": "head",
+          "word": "head",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n26t",
+          "word": "26",
+          "wordFrame": 1044,
+          "kind": "number"
+        },
+        {
+          "cue": "time",
+          "word": "time",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n26h",
+          "word": "26",
+          "wordFrame": 1224,
+          "kind": "number"
+        },
+        {
+          "cue": "height",
+          "word": "height",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n26w",
+          "word": "26",
+          "wordFrame": 1314,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leaving",
+          "word": "leaving",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "2",
+          "wordFrame": 1422,
+          "kind": "number"
+        },
+        {
+          "cue": "unchanged",
+          "word": "unchanged",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freq",
+          "word": "frequencies",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "10",
+          "wordFrame": 1560,
+          "kind": "number"
+        },
+        {
+          "cue": "j2",
+          "word": "2j",
+          "wordFrame": 1644,
+          "kind": "number"
+        },
+        {
+          "cue": "compute",
+          "word": "Computing",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coords",
+          "word": "coordinates",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variable",
+          "word": "variable",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interp",
+          "word": "interpolation",
+          "wordFrame": 2088,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          143,
+          "去掉固定网格的绝对位置编码后，"
+        ],
+        [
+          143,
+          228,
+          "视觉编码器依靠公式 7 的"
+        ],
+        [
+          228,
+          372,
+          "三维旋转位置编码 3D RoPE 精准刻画时空坐标。"
+        ],
+        [
+          372,
+          715,
+          "每个图像块被赋予坐标 (t, h, w)，静图令 t = 0，"
+        ],
+        [
+          715,
+          866,
+          "视频段内时间索引从 0 连续递增并在段边界重启。"
+        ],
+        [
+          866,
+          1238,
+          "在每个 80 维注意力头里，团队工整地为时间、"
+        ],
+        [
+          1238,
+          1401,
+          "高度与宽度三轴各划出 26 维旋转通道，"
+        ],
+        [
+          1401,
+          1488,
+          "剩余 2 维保持不变，刚好构成 26+26+26+2 = 80 维，"
+        ],
+        [
+          1488,
+          1774,
+          "各轴共用频率 θ_j = 10000^{-2j/26}。"
+        ],
+        [
+          1774,
+          1920,
+          "由网格坐标直算相对旋转，"
+        ],
+        [
+          1920,
+          2157,
+          "原生支持任意分辨率与长宽比且无需粗暴插值。"
+        ]
+      ]
+    },
+    {
+      "id": "spatio_temporal_4x_8x_compression_eq8",
+      "kind": "body",
+      "title": "时空双压缩：图像 4× · 视频 8×",
+      "apparatus": "compression-funnel",
+      "frames": 2382,
+      "stableFrames": [
+        1846,
+        2334
+      ],
+      "cues": {
+        "prevent": 6,
+        "overwhelm": 108,
+        "m4": 222,
+        "compress": 288,
+        "ends": 342,
+        "input": 414,
+        "pair": 564,
+        "dup": 582,
+        "static": 630,
+        "odd": 702,
+        "flatten": 798,
+        "vol": 846,
+        "rgb": 954,
+        "biasfree": 1050,
+        "conv": 1080,
+        "cframes": 1176,
+        "output": 1230,
+        "eq8": 1308,
+        "projects": 1368,
+        "width": 1458,
+        "gelu": 1530,
+        "fuses": 1626,
+        "four": 1650,
+        "win": 1764,
+        "merge": 1872,
+        "achieves": 1914,
+        "x4": 1992,
+        "x8": 2118,
+        "pairs": 2166,
+        "interleave": 2226,
+        "rope1d": 2292,
+        "speechEnd": 2382
+      },
+      "beats": [
+        {
+          "cue": "prevent",
+          "word": "To",
+          "wordFrame": 6,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overwhelm",
+          "word": "overwhelming",
+          "wordFrame": 108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m4",
+          "word": "M4",
+          "wordFrame": 222,
+          "kind": "number"
+        },
+        {
+          "cue": "compress",
+          "word": "compresses",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ends",
+          "word": "both",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "At",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "pair",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dup",
+          "word": "duplicating",
+          "wordFrame": 582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "static",
+          "word": "static",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "odd",
+          "word": "final",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flatten",
+          "word": "flatten",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vol",
+          "word": "2",
+          "wordFrame": 846,
+          "kind": "number"
+        },
+        {
+          "cue": "rgb",
+          "word": "RGB",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biasfree",
+          "word": "bias-free",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conv",
+          "word": "3D",
+          "wordFrame": 1080,
+          "kind": "number"
+        },
+        {
+          "cue": "cframes",
+          "word": "compressed",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "At",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq8",
+          "word": "Equation",
+          "wordFrame": 1308,
+          "kind": "number"
+        },
+        {
+          "cue": "projects",
+          "word": "projects",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "backbone",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "word": "GELU",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fuses",
+          "word": "fuses",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "2",
+          "wordFrame": 1764,
+          "kind": "number"
+        },
+        {
+          "cue": "merge",
+          "word": "second",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "achieves",
+          "word": "That",
+          "wordFrame": 1914,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x4",
+          "word": "4",
+          "wordFrame": 1992,
+          "kind": "number"
+        },
+        {
+          "cue": "x8",
+          "word": "8",
+          "wordFrame": 2118,
+          "kind": "number"
+        },
+        {
+          "cue": "pairs",
+          "word": "video",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interleave",
+          "word": "interleaving",
+          "wordFrame": 2226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope1d",
+          "word": "1D-RoPE",
+          "wordFrame": 2292,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          242,
+          "为了不让高清图像与长视频词元挤爆语言主干，"
+        ],
+        [
+          242,
+          414,
+          "M4 在编码器进出口架起了时空双压缩流水线。"
+        ],
+        [
+          414,
+          684,
+          "输入端做时间压缩：相邻 2 帧配对（静图自复制、"
+        ],
+        [
+          684,
+          784,
+          "奇数帧补末帧），"
+        ],
+        [
+          784,
+          1080,
+          "把 2×14×14 RGB 体积展平经无偏置线性投影——"
+        ],
+        [
+          1080,
+          1230,
+          "等价于步长 2×14×14 的 3D 卷积，输出压缩帧。"
+        ],
+        [
+          1230,
+          1417,
+          "输出端按公式 8 做空间压缩："
+        ],
+        [
+          1417,
+          1530,
+          "将 2×2 合并窗内 4 个连续块先经"
+        ],
+        [
+          1530,
+          1619,
+          "逐块 GELU MLP 映射至语言宽度，"
+        ],
+        [
+          1619,
+          1914,
+          "再拼接经第二层合并 MLP 融合。"
+        ],
+        [
+          1914,
+          2112,
+          "相对每帧 14×14 块，实现图像 4×、"
+        ],
+        [
+          2112,
+          2382,
+          "视频 8× 词元缩减，随后交错并入统一 1D-RoPE 主干。"
+        ]
+      ]
+    },
+    {
+      "id": "muon_scaling_and_semantic_boundaries",
+      "kind": "body",
+      "title": "Muon 缩放与语义矩阵边界",
+      "apparatus": "optimizer-split",
+      "frames": 2502,
+      "stableFrames": [
+        1658,
+        2466
+      ],
+      "cues": {
+        "sec": 66,
+        "muon": 144,
+        "spike": 282,
+        "updates": 396,
+        "twod": 432,
+        "scaling": 540,
+        "mn": 600,
+        "p2": 750,
+        "sqrt": 822,
+        "max": 876,
+        "match": 966,
+        "adamw": 984,
+        "rms": 1026,
+        "perhead": 1158,
+        "qk": 1200,
+        "emb": 1284,
+        "lm": 1326,
+        "vit": 1392,
+        "stay": 1488,
+        "vital": 1524,
+        "semantic": 1614,
+        "bounds": 1644,
+        "split": 1704,
+        "qkv": 1740,
+        "byhead": 1788,
+        "fc1": 1818,
+        "gate": 1932,
+        "mtp": 1968,
+        "embed": 2064,
+        "hidden": 2100,
+        "msa2": 2166,
+        "idx": 2220,
+        "byhead2": 2274,
+        "eachblock": 2322,
+        "orth": 2358,
+        "speechEnd": 2502
+      },
+      "beats": [
+        {
+          "cue": "sec",
+          "word": "Section",
+          "wordFrame": 66,
+          "kind": "number"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spike",
+          "word": "zero-spike",
+          "wordFrame": 282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "updates",
+          "word": "updates",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twod",
+          "word": "two-dimensional",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mn",
+          "word": "m",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p2",
+          "word": "0.2",
+          "wordFrame": 750,
+          "kind": "number"
+        },
+        {
+          "cue": "sqrt",
+          "word": "square",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "max",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "match",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adamw",
+          "word": "AdamW's",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "0.2",
+          "wordFrame": 1026,
+          "kind": "number"
+        },
+        {
+          "cue": "perhead",
+          "word": "per-head",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qk",
+          "word": "QK-Norm",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emb",
+          "word": "embeddings",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lm",
+          "word": "LM",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vit",
+          "word": "pretrained",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stay",
+          "word": "AdamW",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vital",
+          "word": "Equally",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "semantic",
+          "word": "semantic",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bounds",
+          "word": "matrix",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splitting",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qkv",
+          "word": "QKV",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byhead",
+          "word": "by",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fc1",
+          "word": "MLP",
+          "wordFrame": 1818,
+          "kind": "number"
+        },
+        {
+          "cue": "gate",
+          "word": "gate",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mtp",
+          "word": "MTP",
+          "wordFrame": 1968,
+          "kind": "highlight"
+        },
+        {
+          "cue": "embed",
+          "word": "embedding",
+          "wordFrame": 2064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 2100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 2166,
+          "kind": "number"
+        },
+        {
+          "cue": "idx",
+          "word": "index",
+          "wordFrame": 2220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byhead2",
+          "word": "by",
+          "wordFrame": 2274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eachblock",
+          "word": "each",
+          "wordFrame": 2322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "orth",
+          "word": "orthogonalizes",
+          "wordFrame": 2358,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          339,
+          "接下来打开第 2.3 节支撑全程 0 次损失尖峰的优化器："
+        ],
+        [
+          339,
+          396,
+          "Muon。"
+        ],
+        [
+          396,
+          557,
+          "M4 用 Muon 更新主干全部二维权重矩阵，"
+        ],
+        [
+          557,
+          960,
+          "按 0.2 乘根号下行列较大值缩放正交更新，"
+        ],
+        [
+          960,
+          1128,
+          "精准对齐 AdamW 约 0.2 的更新 RMS，"
+        ],
+        [
+          1128,
+          1266,
+          "并搭配逐头 QK-Norm 稳住注意力幅值；词嵌入、"
+        ],
+        [
+          1266,
+          1547,
+          "输出头及沿用 AdamW 预训练的 ViT 则保留 AdamW，"
+        ],
+        [
+          1547,
+          1614,
+          "避免切到 Muon 损伤视觉精度。"
+        ],
+        [
+          1614,
+          1834,
+          "更关键的是语义矩阵边界切分：将 QKV 按头拆开、"
+        ],
+        [
+          1834,
+          1985,
+          "MLP 第一层拆成 gate 与 up、"
+        ],
+        [
+          1985,
+          2313,
+          "MTP 融合层拆成嵌入与隐藏、MSA2 索引查询按头拆开，"
+        ],
+        [
+          2313,
+          2502,
+          "逐块按各自维度正交化再拼回！"
+        ]
+      ]
+    },
+    {
+      "id": "newton_schulz_10_step_small_sv",
+      "kind": "body",
+      "title": "10 步 Newton–Schulz 拉起 10⁻⁵ 小奇异值",
+      "apparatus": "ns-fig5",
+      "frames": 2627,
+      "stableFrames": [
+        1856,
+        2599
+      ],
+      "cues": {
+        "tf32": 30,
+        "ten": 138,
+        "polar": 180,
+        "iters": 216,
+        "update": 270,
+        "rms": 300,
+        "below": 354,
+        "p2": 372,
+        "early": 456,
+        "layers": 510,
+        "tiny": 552,
+        "singular": 630,
+        "never": 672,
+        "reached": 690,
+        "mm": 726,
+        "custom": 846,
+        "step10": 852,
+        "quintic": 900,
+        "ns": 936,
+        "appendix": 1044,
+        "table": 1092,
+        "eq": 1140,
+        "eq37": 1170,
+        "c1": 1248,
+        "repeated": 1410,
+        "c4": 1422,
+        "c10": 1578,
+        "cb": 1656,
+        "cc": 1722,
+        "fig": 1824,
+        "polar2": 1896,
+        "ds": 1950,
+        "lifts": 2040,
+        "e5": 2178,
+        "close": 2196,
+        "preserve": 2274,
+        "acc": 2352,
+        "all": 2592,
+        "speechEnd": 2627
+      },
+      "beats": [
+        {
+          "cue": "tf32",
+          "word": "TF32",
+          "wordFrame": 30,
+          "kind": "number"
+        },
+        {
+          "cue": "ten",
+          "word": "10",
+          "wordFrame": 138,
+          "kind": "number"
+        },
+        {
+          "cue": "polar",
+          "word": "Polar",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iters",
+          "word": "iterations",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "update",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "RMS",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "below",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p2",
+          "word": "0.2",
+          "wordFrame": 372,
+          "kind": "number"
+        },
+        {
+          "cue": "early",
+          "word": "early",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "layers",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "singular",
+          "word": "singular",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "never",
+          "word": "never",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reached",
+          "word": "reached",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mm",
+          "word": "MiniMax",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "custom",
+          "word": "custom",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step10",
+          "word": "10-step",
+          "wordFrame": 852,
+          "kind": "number"
+        },
+        {
+          "cue": "quintic",
+          "word": "quintic",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ns",
+          "word": "Newton-Schulz",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "appendix",
+          "word": "Appendix",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "Table",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq",
+          "word": "Equation",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq37",
+          "word": "37",
+          "wordFrame": 1170,
+          "kind": "number"
+        },
+        {
+          "cue": "c1",
+          "word": "4.7325",
+          "wordFrame": 1248,
+          "kind": "number"
+        },
+        {
+          "cue": "repeated",
+          "word": "repeated",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "c4",
+          "word": "3.6404",
+          "wordFrame": 1422,
+          "kind": "number"
+        },
+        {
+          "cue": "c10",
+          "word": "2.0",
+          "wordFrame": 1578,
+          "kind": "number"
+        },
+        {
+          "cue": "cb",
+          "word": "1.5",
+          "wordFrame": 1656,
+          "kind": "number"
+        },
+        {
+          "cue": "cc",
+          "word": "0.5",
+          "wordFrame": 1722,
+          "kind": "number"
+        },
+        {
+          "cue": "fig",
+          "word": "Figure",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "polar2",
+          "word": "Polar",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ds",
+          "word": "DeepSeek",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lifts",
+          "word": "lifts",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "e5",
+          "word": "5",
+          "wordFrame": 2178,
+          "kind": "number"
+        },
+        {
+          "cue": "close",
+          "word": "close",
+          "wordFrame": 2196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "preserve",
+          "word": "preserving",
+          "wordFrame": 2274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "acc",
+          "word": "accuracy",
+          "wordFrame": 2352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "layers",
+          "wordFrame": 2592,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          123,
+          "实战中团队在 TF32 精度下还捕捉到了一个棘手细节："
+        ],
+        [
+          123,
+          252,
+          "即便完整跑满 10 步 Polar Express 迭代，"
+        ],
+        [
+          252,
+          539,
+          "少数浅层与深层动量矩阵的更新均方根仍远低于 0.2，"
+        ],
+        [
+          539,
+          552,
+          "根源在于矩阵里藏着"
+        ],
+        [
+          552,
+          752,
+          "常规多项式迭代根本拉不起来的极小归一化奇异值！"
+        ],
+        [
+          752,
+          846,
+          "为此团队专门研发了"
+        ],
+        [
+          846,
+          1009,
+          "一套 10 步五次 Newton–Schulz 系数调度，"
+        ],
+        [
+          1009,
+          1219,
+          "完整参数列表见附录 C 表 3 与公式 37，"
+        ],
+        [
+          1219,
+          1571,
+          "首步系数从 4.7325 起步、中段连续四步稳锁在 3.6404、"
+        ],
+        [
+          1571,
+          1764,
+          "末步精准收至 2.0、-1.5 与 0.5。"
+        ],
+        [
+          1764,
+          2032,
+          "如图 5 对比 Polar Express 与 DeepSeek-V4 调度所示，"
+        ],
+        [
+          2032,
+          2265,
+          "M4 新方案强力把低至 10⁻⁵ 的极小奇异值推近 1，"
+        ],
+        [
+          2265,
+          2432,
+          "同时守住 1 附近的 TF32 精度，"
+        ],
+        [
+          2432,
+          2627,
+          "令全部 Muon 参数层恢复 0.2 的健康更新尺度！"
+        ]
+      ]
+    },
+    {
+      "id": "text_routing_stateful_bias_eq9",
+      "kind": "body",
+      "title": "文本侧：Eq 9 有状态偏置路由",
+      "apparatus": "text-router",
+      "frames": 2045,
+      "stableFrames": [
+        1431,
+        2003
+      ],
+      "cues": {
+        "sec": 0,
+        "moe": 144,
+        "balance": 204,
+        "modality": 264,
+        "text": 330,
+        "eq9": 372,
+        "stateful": 438,
+        "biases": 528,
+        "each": 552,
+        "bfree": 642,
+        "sigmoid": 684,
+        "aff": 720,
+        "picks": 786,
+        "topk": 840,
+        "adjusted": 906,
+        "plus": 1026,
+        "renorm": 1098,
+        "bfree2": 1170,
+        "gating": 1236,
+        "bias": 1278,
+        "regulated": 1362,
+        "bounded": 1404,
+        "counter": 1500,
+        "persistent": 1512,
+        "skew": 1566,
+        "incr": 1620,
+        "grows": 1704,
+        "cap": 1794,
+        "reversal": 1854,
+        "nudge": 1938,
+        "resets": 1968,
+        "speechEnd": 2045
+      },
+      "beats": [
+        {
+          "cue": "sec",
+          "word": "Section",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "MoE",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "balancing",
+          "wordFrame": 204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modality",
+          "word": "modality",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "text",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq9",
+          "word": "Equation",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stateful",
+          "word": "stateful",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biases",
+          "word": "biases",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "each",
+          "word": "Each",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bfree",
+          "word": "bias-free",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aff",
+          "word": "affinities",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "picks",
+          "word": "picks",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "top-k",
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adjusted",
+          "word": "bias-adjusted",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plus",
+          "word": "plus",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "renorm",
+          "word": "renormalizes",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bfree2",
+          "word": "bias-free",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gating",
+          "word": "gating",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "Bias",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regulated",
+          "word": "regulated",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bounded",
+          "word": "bounded",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counter",
+          "word": "counter",
+          "wordFrame": 1500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "persistent",
+          "word": "persistent",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skew",
+          "word": "skew",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incr",
+          "word": "increments",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grows",
+          "word": "grows",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "cap",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reversal",
+          "word": "reversal",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nudge",
+          "word": "nudge",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resets",
+          "word": "resets",
+          "wordFrame": 1968,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          0,
+          314,
+          "再看第 2.4.1 节的模态分离 MoE 负载均衡。"
+        ],
+        [
+          314,
+          372,
+          "先看文本这一侧："
+        ],
+        [
+          372,
+          575,
+          "公式 9 采用无辅助损失的有状态偏置路由。"
+        ],
+        [
+          575,
+          805,
+          "每个词元经 Sigmoid 算出无偏置亲和力 s_{i,e}，"
+        ],
+        [
+          805,
+          1084,
+          "选专家时按加偏置后的 s_{i,e} + b_e 取 TopK，"
+        ],
+        [
+          1084,
+          1298,
+          "而最终门控权重则严格只用无偏置分数重新归一化。"
+        ],
+        [
+          1298,
+          1529,
+          "更精妙的是控制 b_e 步长的有界符号不平衡计数器："
+        ],
+        [
+          1529,
+          1695,
+          "如果负载失衡连续多步朝同一方向持续，计数器递增、"
+        ],
+        [
+          1695,
+          1884,
+          "修正步长逐步放大至上限；一旦方向反转，"
+        ],
+        [
+          1884,
+          2045,
+          "立刻施加反向修正并清零计数器，既灵敏又杜绝剧烈震荡。"
+        ]
+      ]
+    },
+    {
+      "id": "visual_hotspot_routing_question",
+      "kind": "question",
+      "title": "视觉热点：如何封顶负载且零泄漏？",
+      "apparatus": "hotspot-question",
+      "frames": 1796,
+      "stableFrames": [
+        1284,
+        1778
+      ],
+      "cues": {
+        "stateful": 24,
+        "smooth": 126,
+        "visual": 186,
+        "router": 264,
+        "balance": 318,
+        "patches": 348,
+        "alike": 516,
+        "tc": 564,
+        "hot": 690,
+        "severe": 762,
+        "hotspots": 792,
+        "corrupt": 924,
+        "biases": 54,
+        "switch": 1056,
+        "seqwide": 1122,
+        "ec": 1158,
+        "earlier": 1266,
+        "future": 1344,
+        "violate": 1380,
+        "causality": 1410,
+        "strictly": 1506,
+        "bound": 1524,
+        "load": 1632,
+        "guarantee": 1662,
+        "leakage": 1758,
+        "speechEnd": 1796
+      },
+      "beats": [
+        {
+          "cue": "stateful",
+          "word": "Stateful",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smooth",
+          "wordFrame": 126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "visual",
+          "word": "visual",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "balance",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "patches",
+          "word": "Patches",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alike",
+          "word": "alike",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tc",
+          "word": "token-choice",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hot",
+          "word": "hot",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "severe",
+          "word": "severe",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hotspots",
+          "word": "hotspots",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corrupt",
+          "word": "corrupting",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biases",
+          "word": "biases",
+          "wordFrame": 54,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "word": "Switching",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seqwide",
+          "word": "sequence-wide",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ec",
+          "word": "expert-choice",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "earlier",
+          "word": "earlier",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "future",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "violate",
+          "word": "violating",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causality",
+          "word": "causality",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strictly",
+          "word": "strictly",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bound",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "load",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guarantee",
+          "word": "guaranteeing",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leakage",
+          "word": "leakage",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          145,
+          "文本侧靠有状态偏置平稳运转，"
+        ],
+        [
+          145,
+          282,
+          "可一旦大批图像与视频词元涌入同一套路由器，"
+        ],
+        [
+          282,
+          367,
+          "麻烦立刻爆发。"
+        ],
+        [
+          367,
+          552,
+          "同一画面里的视觉词元彼此高度相似，"
+        ],
+        [
+          552,
+          741,
+          "常规词元选专家路由会把它们成群赶往寥寥几个热门专家，"
+        ],
+        [
+          741,
+          916,
+          "在长上下文训练里制造严重热点，"
+        ],
+        [
+          916,
+          1034,
+          "并逆向污染文本偏置状态 b_e！"
+        ],
+        [
+          1034,
+          1246,
+          "如果直接改用跨整条序列的专家选词元 Expert Choice，"
+        ],
+        [
+          1246,
+          1434,
+          "又会偷看未来位置导致因果泄漏。"
+        ],
+        [
+          1434,
+          1650,
+          "我们究竟怎样才能硬性封顶每个专家的视觉负载，"
+        ],
+        [
+          1650,
+          1796,
+          "同时确保绝对零因果泄漏呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "block_wise_expert_choice_eq10_reveal",
+      "kind": "body",
+      "title": "Eq 10 视觉块级专家选择",
+      "apparatus": "block-expert-choice",
+      "frames": 1992,
+      "stableFrames": [
+        1478,
+        1960
+      ],
+      "cues": {
+        "eq10": 12,
+        "bw": 108,
+        "choice": 168,
+        "maximal": 252,
+        "contig": 282,
+        "defines": 396,
+        "bb": 456,
+        "inside": 480,
+        "expert": 582,
+        "picks": 636,
+        "cb": 684,
+        "bfree": 762,
+        "capping": 822,
+        "ceiling": 924,
+        "k": 942,
+        "total": 1014,
+        "tokens": 1092,
+        "normalize": 1122,
+        "selecting": 1188,
+        "keeping": 1242,
+        "guarantees": 1416,
+        "leakage": 1500,
+        "hb": 1536,
+        "load": 1596,
+        "text": 1668,
+        "drive": 1710,
+        "be": 1770,
+        "aux": 1806,
+        "vision": 1860,
+        "perturbs": 1902,
+        "speechEnd": 1992
+      },
+      "beats": [
+        {
+          "cue": "eq10",
+          "word": "Equation",
+          "wordFrame": 12,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bw",
+          "word": "Block-Wise",
+          "wordFrame": 108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "Choice",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximal",
+          "word": "maximal",
+          "wordFrame": 252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contig",
+          "word": "contiguous",
+          "wordFrame": 282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "defines",
+          "word": "defines",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bb",
+          "word": "B",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inside",
+          "word": "Inside",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "expert",
+          "wordFrame": 582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "picks",
+          "word": "picks",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cb",
+          "word": "c",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bfree",
+          "word": "bias-free",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capping",
+          "word": "capping",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "word": "ceiling",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "k",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "normalize",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selecting",
+          "word": "selecting",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keeping",
+          "word": "Keeping",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guarantees",
+          "word": "guarantees",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leakage",
+          "word": "leakage",
+          "wordFrame": 1500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hb",
+          "word": "hard-bounding",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "load",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "text",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drive",
+          "word": "drive",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "be",
+          "word": "b",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aux",
+          "word": "auxiliary",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "word": "vision",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perturbs",
+          "word": "perturbs",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          108,
+          "公式 10 给出了拍案叫绝的解法："
+        ],
+        [
+          108,
+          227,
+          "视觉块级专家选择 Block-Wise Expert Choice！"
+        ],
+        [
+          227,
+          396,
+          "系统把序列里每一段最大连续视觉"
+        ],
+        [
+          396,
+          564,
+          "词元划定为一个独立视觉块 B；在块 B 内，"
+        ],
+        [
+          564,
+          684,
+          "每个专家独立反向挑选无偏置亲"
+        ],
+        [
+          684,
+          839,
+          "和力最高的 c_B 个视觉词元，"
+        ],
+        [
+          839,
+          1078,
+          "容量上限锁死在 k 乘块长除以专家总数向上取整，"
+        ],
+        [
+          1078,
+          1265,
+          "再按每个词元跨选中专家归一化门控权重！"
+        ],
+        [
+          1265,
+          1416,
+          "因为竞争严格封锁在单块视觉内部，"
+        ],
+        [
+          1416,
+          1639,
+          "天然零跨块因果泄漏且数学封顶视觉负载；更绝的是，"
+        ],
+        [
+          1639,
+          1854,
+          "只有文本词元参与更新偏置 b_e 与辅助损失，"
+        ],
+        [
+          1854,
+          1992,
+          "彻底隔绝两大模态干扰！"
+        ]
+      ]
+    },
+    {
+      "id": "qat_1m_fp4_fp8_precision_match",
+      "kind": "body",
+      "title": "1M 起全链路 QAT：FP4 / FP8 精度映射",
+      "apparatus": "qat-precision-map",
+      "frames": 2492,
+      "stableFrames": [
+        1499,
+        2459
+      ],
+      "cues": {
+        "sec": 12,
+        "unifies": 108,
+        "training": 144,
+        "rl": 162,
+        "serving": 240,
+        "qat": 294,
+        "m1": 360,
+        "moe": 432,
+        "block1d": 558,
+        "fp4": 612,
+        "rand": 672,
+        "had": 708,
+        "fusing": 762,
+        "pts": 810,
+        "pack": 870,
+        "bf16": 960,
+        "bwd": 1008,
+        "deq": 1062,
+        "attn": 1128,
+        "shared": 1242,
+        "fp8": 1302,
+        "sparse": 1374,
+        "unscaled": 1458,
+        "e4m3": 1500,
+        "replays": 1632,
+        "fscale": 1662,
+        "round": 1728,
+        "prob": 1836,
+        "indexer": 1950,
+        "keys": 2028,
+        "bs": 2076,
+        "fp4q": 2106,
+        "score": 2214,
+        "selection": 2322,
+        "adapts": 2346,
+        "qerr": 2400,
+        "speechEnd": 2492
+      },
+      "beats": [
+        {
+          "cue": "sec",
+          "word": "Section",
+          "wordFrame": 12,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unifies",
+          "word": "unifies",
+          "wordFrame": 108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "word": "RL",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serving",
+          "word": "serving",
+          "wordFrame": 240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qat",
+          "word": "QAT",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m1",
+          "word": "at",
+          "wordFrame": 360,
+          "kind": "number"
+        },
+        {
+          "cue": "moe",
+          "word": "Routed",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block1d",
+          "word": "1D",
+          "wordFrame": 558,
+          "kind": "number"
+        },
+        {
+          "cue": "fp4",
+          "word": "FP4",
+          "wordFrame": 612,
+          "kind": "number"
+        },
+        {
+          "cue": "rand",
+          "word": "randomized",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "had",
+          "word": "Hadamard",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusing",
+          "word": "fusing",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pts",
+          "word": "per-token",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pack",
+          "word": "FP4",
+          "wordFrame": 870,
+          "kind": "number"
+        },
+        {
+          "cue": "bf16",
+          "word": "BF16",
+          "wordFrame": 960,
+          "kind": "number"
+        },
+        {
+          "cue": "bwd",
+          "word": "backward",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deq",
+          "word": "dequantized",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "Attention",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 1302,
+          "kind": "number"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unscaled",
+          "word": "unscaled",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "e4m3",
+          "word": "FP8",
+          "wordFrame": 1500,
+          "kind": "number"
+        },
+        {
+          "cue": "replays",
+          "word": "replays",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fscale",
+          "word": "forward",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "round",
+          "word": "rounding",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prob",
+          "word": "probability",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "indexer",
+          "word": "indexer",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 2028,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bs",
+          "word": "block-scaled",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp4q",
+          "word": "FP4",
+          "wordFrame": 2106,
+          "kind": "number"
+        },
+        {
+          "cue": "score",
+          "word": "BF16",
+          "wordFrame": 2214,
+          "kind": "number"
+        },
+        {
+          "cue": "selection",
+          "word": "selection",
+          "wordFrame": 2322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adapts",
+          "word": "adapts",
+          "wordFrame": 2346,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qerr",
+          "word": "quantization",
+          "wordFrame": 2400,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          342,
+          "接着看第 2.4.2 节的量化感知训练 QAT。"
+        ],
+        [
+          342,
+          395,
+          "M4 从 1M 中训阶段起就开启全链路一致的量化方案，"
+        ],
+        [
+          395,
+          451,
+          "一路贯穿 SFT、RL 采样与线上推理："
+        ],
+        [
+          451,
+          672,
+          "路由 MoE 专家线性层走无"
+        ],
+        [
+          672,
+          773,
+          "随机 Hadamard 的一维块缩放 FP4，"
+        ],
+        [
+          773,
+          935,
+          "融合逐词元缩放与打包以省去中间访存，"
+        ],
+        [
+          935,
+          1142,
+          "反向用反量化前向操作数跑 BF16 矩阵乘；"
+        ],
+        [
+          1142,
+          1357,
+          "注意力投影与共享专家走 FP8，"
+        ],
+        [
+          1357,
+          1622,
+          "稀疏注意力采用无块缩放 FP8 E4M3 并"
+        ],
+        [
+          1622,
+          1924,
+          "在反向重放缩放与舍入重构概率 P；"
+        ],
+        [
+          1924,
+          2206,
+          "连索引器的查询与键也先做块缩放 FP4 量化"
+        ],
+        [
+          2206,
+          2309,
+          "再反量化进 BF16 打分，"
+        ],
+        [
+          2309,
+          2492,
+          "令稀疏选块在训练期就提前适应索引量化噪声！"
+        ]
+      ]
+    },
+    {
+      "id": "dspark_5layer_gradient_decoupled_draft",
+      "kind": "body",
+      "title": "5 层 DSpark 草稿与 YaRN 位置编码",
+      "apparatus": "dspark-yarn",
+      "frames": 2176,
+      "stableFrames": [
+        1291,
+        2134
+      ],
+      "cues": {
+        "two": 18,
+        "sec": 108,
+        "drafting": 138,
+        "positional": 204,
+        "pre": 318,
+        "single": 390,
+        "mtp": 396,
+        "jointly": 486,
+        "speed": 540,
+        "conv": 552,
+        "from": 624,
+        "m1": 642,
+        "post": 714,
+        "replaces": 804,
+        "five": 858,
+        "dspark": 924,
+        "grads": 1050,
+        "never": 1068,
+        "backprop": 1074,
+        "backbone": 1140,
+        "keeping": 1170,
+        "unpert": 1266,
+        "text": 1356,
+        "unified": 1452,
+        "rope": 1518,
+        "extended": 1530,
+        "yarn": 1584,
+        "main": 1650,
+        "index": 1686,
+        "omit": 1728,
+        "temp": 1830,
+        "because": 1872,
+        "msa2": 1902,
+        "n2048": 1920,
+        "never2": 2052,
+        "grow": 2082,
+        "length": 2136,
+        "speechEnd": 2176
+      },
+      "beats": [
+        {
+          "cue": "two",
+          "word": "Two",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sec",
+          "word": "Section",
+          "wordFrame": 108,
+          "kind": "number"
+        },
+        {
+          "cue": "drafting",
+          "word": "drafting",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positional",
+          "word": "positional",
+          "wordFrame": 204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "pre-training",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mtp",
+          "word": "MTP",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jointly",
+          "word": "jointly",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "speed",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conv",
+          "word": "convergence",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "from",
+          "word": "From",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m1",
+          "word": "1M-token",
+          "wordFrame": 642,
+          "kind": "number"
+        },
+        {
+          "cue": "post",
+          "word": "post-training",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replaces",
+          "word": "replaces",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "5-layer",
+          "wordFrame": 858,
+          "kind": "number"
+        },
+        {
+          "cue": "dspark",
+          "word": "DSpark",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grads",
+          "word": "gradients",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "never",
+          "word": "never",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backprop",
+          "word": "backpropagate",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backbone",
+          "word": "backbone",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keeping",
+          "word": "keeping",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unpert",
+          "word": "unperturbed",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "Text",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unified",
+          "word": "unified",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extended",
+          "word": "extended",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yarn",
+          "word": "YaRN",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "Main",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "Index",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "omit",
+          "word": "omitting",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "temp",
+          "word": "temperature",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "because",
+          "word": "because",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2's",
+          "wordFrame": 1902,
+          "kind": "number"
+        },
+        {
+          "cue": "n2048",
+          "word": "2",
+          "wordFrame": 1920,
+          "kind": "number"
+        },
+        {
+          "cue": "never2",
+          "word": "never",
+          "wordFrame": 2052,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
+          "word": "grow",
+          "wordFrame": 2082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "length",
+          "wordFrame": 2136,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          284,
+          "最后补齐架构篇的最后两块拼图：草稿模型与位置编码。"
+        ],
+        [
+          284,
+          369,
+          "预训练初期，"
+        ],
+        [
+          369,
+          432,
+          "M4 从零联合训练 1 个单步多"
+        ],
+        [
+          432,
+          615,
+          "词元预测模块 MTP 加快主干收敛；"
+        ],
+        [
+          615,
+          769,
+          "进入 1M 长上下文阶段后"
+        ],
+        [
+          769,
+          1015,
+          "替换为 5 层稠密 DSpark 草稿模型并贯穿全部后训练。"
+        ],
+        [
+          1015,
+          1068,
+          "遵循梯度隔离准则，"
+        ],
+        [
+          1068,
+          1181,
+          "DSpark 损失梯度绝不回传进主干模型，"
+        ],
+        [
+          1181,
+          1333,
+          "保证草稿独立优化而不扰动主模型表征。"
+        ],
+        [
+          1333,
+          1441,
+          "位置编码上，"
+        ],
+        [
+          1441,
+          1546,
+          "全序列共享统一 1D RoPE 并"
+        ],
+        [
+          1546,
+          1754,
+          "借 YaRN 缩放频率扩展长上下文，"
+        ],
+        [
+          1754,
+          1889,
+          "但省去 YaRN 注意力温度缩放——"
+        ],
+        [
+          1889,
+          2176,
+          "因为 MSA2 选中的 2,048 词元数并不随序列变长而增长！"
+        ]
+      ]
+    },
+    {
+      "id": "arch_to_hardware_roofline_bridge",
+      "kind": "body",
+      "title": "算得少 ≠ 跑得快：通往硬件 Roofline",
+      "apparatus": "silicon-bridge",
+      "frames": 1538,
+      "stableFrames": [
+        1114,
+        1511
+      ],
+      "cues": {
+        "full": 42,
+        "blueprint": 66,
+        "whiteboard": 162,
+        "yet": 222,
+        "flops": 240,
+        "paper": 288,
+        "ms": 384,
+        "silicon": 438,
+        "selecting": 492,
+        "fewer": 522,
+        "slow": 600,
+        "kernel": 642,
+        "three": 708,
+        "integers": 738,
+        "n128": 768,
+        "n256": 870,
+        "n16": 984,
+        "obey": 1044,
+        "register": 1104,
+        "atomic": 1128,
+        "kib": 1206,
+        "ssd": 1248,
+        "laws": 1290,
+        "let": 1356,
+        "act4": 1356,
+        "derive": 1380,
+        "s31": 1422,
+        "roofline": 1482,
+        "speechEnd": 1538
+      },
+      "beats": [
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 42,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blueprint",
+          "word": "blueprint",
+          "wordFrame": 66,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whiteboard",
+          "word": "whiteboard",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yet",
+          "word": "Yet",
+          "wordFrame": 222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "paper",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ms",
+          "word": "milliseconds",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "silicon",
+          "word": "silicon",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selecting",
+          "word": "Selecting",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fewer",
+          "word": "fewer",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "word": "slow",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "word": "kernel",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "integers",
+          "word": "integers",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n128",
+          "word": "128",
+          "wordFrame": 768,
+          "kind": "number"
+        },
+        {
+          "cue": "n256",
+          "word": "256",
+          "wordFrame": 870,
+          "kind": "number"
+        },
+        {
+          "cue": "n16",
+          "word": "16-token",
+          "wordFrame": 984,
+          "kind": "number"
+        },
+        {
+          "cue": "obey",
+          "word": "obey",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "register",
+          "word": "register",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atomic",
+          "word": "atomic-memory",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kib",
+          "word": "4",
+          "wordFrame": 1206,
+          "kind": "number"
+        },
+        {
+          "cue": "ssd",
+          "word": "SSD",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "laws",
+          "word": "laws",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "let",
+          "word": "Let",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act4",
+          "word": "Let",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derive",
+          "word": "them",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "s31",
+          "word": "3.1",
+          "wordFrame": 1422,
+          "kind": "number"
+        },
+        {
+          "cue": "roofline",
+          "word": "roofline",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          42,
+          "到此为止，"
+        ],
+        [
+          42,
+          90,
+          "MiniMax-M4 的整套算法"
+        ],
+        [
+          90,
+          206,
+          "与架构蓝图已经全部铺开在黑板上。"
+        ],
+        [
+          206,
+          300,
+          "然而纸面上省掉的浮点运算，"
+        ],
+        [
+          300,
+          479,
+          "从不自动等价于真实硅片上省掉的毫秒时间。"
+        ],
+        [
+          479,
+          680,
+          "选更少的词元有时反而把稀疏核函数拖得更慢，"
+        ],
+        [
+          680,
+          879,
+          "而 128 个查询头、"
+        ],
+        [
+          879,
+          1061,
+          "256 维头宽与 16 词元块这 3 个看似寻常的整数背后，"
+        ],
+        [
+          1061,
+          1142,
+          "藏着严密的 GPU 寄存器、"
+        ],
+        [
+          1142,
+          1340,
+          "原子写与 4 KiB 固态硬盘页对齐定律。"
+        ],
+        [
+          1340,
+          1538,
+          "接下来我们步入开启第 3.1 节的硬件 Roofline 推导。"
+        ]
+      ]
+    }
+  ]
+}

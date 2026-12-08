@@ -1,0 +1,1964 @@
+{
+  "title": "算力约束下的底层重构：MSA2、硬件 Roofline 与极限推理底座",
+  "lecture": 1,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "minimax-m4-p1-40m-act1",
+  "scenes": [
+    {
+      "id": "m4_compute_constraints_opening",
+      "kind": "body",
+      "title": "稀疏 2.74T 塔与双重目标",
+      "apparatus": "moe-tower-balance",
+      "frames": 2135,
+      "stableFrames": [
+        1121,
+        2089
+      ],
+      "cues": {
+        "report": 132,
+        "open": 360,
+        "multi": 396,
+        "moe": 480,
+        "total": 558,
+        "active": 720,
+        "ctx": 936,
+        "agents": 1092,
+        "dual": 1326,
+        "push": 1380,
+        "compute": 1506,
+        "codesign": 1842,
+        "model": 1896,
+        "system": 1920,
+        "hardware": 1974,
+        "speechEnd": 2135
+      },
+      "beats": [
+        {
+          "cue": "report",
+          "word": "MiniMax",
+          "wordFrame": 132,
+          "kind": "number"
+        },
+        {
+          "cue": "open",
+          "word": "open-weight",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multi",
+          "word": "natively",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "Mixture-of-Experts",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "2.74",
+          "wordFrame": 558,
+          "kind": "number"
+        },
+        {
+          "cue": "active",
+          "word": "66",
+          "wordFrame": 720,
+          "kind": "number"
+        },
+        {
+          "cue": "ctx",
+          "word": "1",
+          "wordFrame": 936,
+          "kind": "number"
+        },
+        {
+          "cue": "agents",
+          "word": "long-horizon",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dual",
+          "word": "dual",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "word": "pushing",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "maximizing",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "codesign",
+          "word": "demanded",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "system",
+          "word": "system",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "hardware",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          276,
+          "今天我们一起精读 MiniMax-M4 技术报告的上半部。"
+        ],
+        [
+          276,
+          403,
+          "MiniMax-M4 是一款开源权重、"
+        ],
+        [
+          403,
+          737,
+          "原生多模态的混合专家模型，总参数量达 2.74T，"
+        ],
+        [
+          737,
+          900,
+          "每个词元仅激活 66B 参数，"
+        ],
+        [
+          900,
+          1038,
+          "并原生支持 1M 词元上下文窗口。"
+        ],
+        [
+          1038,
+          1227,
+          "随着长程智能体成为前沿主力，"
+        ],
+        [
+          1227,
+          1394,
+          "大模型的竞争面对清晰的双重目标："
+        ],
+        [
+          1394,
+          1488,
+          "一边不断推高开源智能边界，"
+        ],
+        [
+          1488,
+          1796,
+          "一边在训练与推理两端榨取单位算力的最高智能收益。"
+        ],
+        [
+          1796,
+          1920,
+          "为了同时达成这两点，团队从底层硅片出发，对模型、"
+        ],
+        [
+          1920,
+          2135,
+          "系统与硬件展开了深度联合重构。"
+        ]
+      ]
+    },
+    {
+      "id": "long_horizon_agent_hbm_wall",
+      "kind": "body",
+      "title": "长程轨迹撑爆 HBM 容量",
+      "apparatus": "hbm-capacity-stack",
+      "frames": 1965,
+      "stableFrames": [
+        1654,
+        1936
+      ],
+      "cues": {
+        "agents": 210,
+        "hbm": 228,
+        "pools": 390,
+        "tight": 570,
+        "traj": 768,
+        "kv": 912,
+        "turns": 990,
+        "concurrent": 1080,
+        "weights": 1398,
+        "starving": 1512,
+        "serving": 1728,
+        "rollouts": 1860,
+        "speechEnd": 1965
+      },
+      "beats": [
+        {
+          "cue": "agents",
+          "word": "agents",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "high-bandwidth",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pools",
+          "word": "heterogeneous",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tight",
+          "word": "tight",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traj",
+          "word": "trajectory",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "key-value",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turns",
+          "word": "turns",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concurrent",
+          "word": "concurrent",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "starving",
+          "word": "starving",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serving",
+          "word": "serving",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rollouts",
+          "word": "rollouts",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          239,
+          "先看摆在长程智能体面前的第一道物理高墙："
+        ],
+        [
+          239,
+          360,
+          "高带宽显存 HBM 容量限制。"
+        ],
+        [
+          360,
+          669,
+          "在异构算力池中，许多加速卡的 HBM 容量本就相当有限。"
+        ],
+        [
+          669,
+          792,
+          "与此同时，长程智能体每推进几十上百个交互回合，"
+        ],
+        [
+          792,
+          972,
+          "每条活跃请求的键值缓存 KV Cache 都"
+        ],
+        [
+          972,
+          1028,
+          "会不断滚雪球般膨胀，"
+        ],
+        [
+          1028,
+          1226,
+          "持续压缩单卡能够容纳的并发请求数。"
+        ],
+        [
+          1226,
+          1350,
+          "模型越大，这一挤压就越尖锐："
+        ],
+        [
+          1350,
+          1512,
+          "庞大权重本身就要吃掉巨额显存，"
+        ],
+        [
+          1512,
+          1794,
+          "留给活跃会话的空间所剩无几，不仅扼住线上推理吞吐，"
+        ],
+        [
+          1794,
+          1965,
+          "更直接拖慢研发阶段的强化学习采样滚出。"
+        ]
+      ]
+    },
+    {
+      "id": "ascend_950dt_vs_gb300_specs",
+      "kind": "body",
+      "title": "950DT 对 GB300 规格差距",
+      "apparatus": "spec-ratio-bars",
+      "frames": 2292,
+      "stableFrames": [
+        2268
+      ],
+      "cues": {
+        "table": 276,
+        "huawei": 354,
+        "gb300": 564,
+        "memory": 666,
+        "cap": 774,
+        "cap2": 924,
+        "r1": 1086,
+        "bw": 1194,
+        "bw2": 1326,
+        "r2": 1380,
+        "peak": 1506,
+        "fp8": 1644,
+        "fp8b": 1740,
+        "r3": 1830,
+        "fp4": 1950,
+        "fp4b": 2010,
+        "r4": 2154,
+        "speechEnd": 2292
+      },
+      "beats": [
+        {
+          "cue": "table",
+          "word": "table",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "huawei",
+          "word": "Huawei",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gb300",
+          "word": "GB300",
+          "wordFrame": 564,
+          "kind": "number"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "144",
+          "wordFrame": 774,
+          "kind": "number"
+        },
+        {
+          "cue": "cap2",
+          "word": "288",
+          "wordFrame": 924,
+          "kind": "number"
+        },
+        {
+          "cue": "r1",
+          "word": "0.50",
+          "wordFrame": 1086,
+          "kind": "number"
+        },
+        {
+          "cue": "bw",
+          "word": "4",
+          "wordFrame": 1194,
+          "kind": "number"
+        },
+        {
+          "cue": "bw2",
+          "word": "8",
+          "wordFrame": 1326,
+          "kind": "number"
+        },
+        {
+          "cue": "r2",
+          "word": "0.50",
+          "wordFrame": 1380,
+          "kind": "number"
+        },
+        {
+          "cue": "peak",
+          "word": "peak",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp8",
+          "word": "1",
+          "wordFrame": 1644,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8b",
+          "word": "5",
+          "wordFrame": 1740,
+          "kind": "number"
+        },
+        {
+          "cue": "r3",
+          "word": "0.20",
+          "wordFrame": 1830,
+          "kind": "number"
+        },
+        {
+          "cue": "fp4",
+          "word": "2",
+          "wordFrame": 1950,
+          "kind": "number"
+        },
+        {
+          "cue": "fp4b",
+          "word": "15",
+          "wordFrame": 2010,
+          "kind": "number"
+        },
+        {
+          "cue": "r4",
+          "word": "0.13",
+          "wordFrame": 2154,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          157,
+          "为了感受这道硬件约束究竟有多残酷，"
+        ],
+        [
+          157,
+          338,
+          "我们把报告图 1b 右上角的实测规格对比表直接搬上黑板，"
+        ],
+        [
+          338,
+          564,
+          "逐项核对华为昇腾 950DT 与英伟达"
+        ],
+        [
+          564,
+          582,
+          "旗舰加速卡 GB300 的底层硬件差距。"
+        ],
+        [
+          582,
+          906,
+          "先看高带宽显存：昇腾 950DT 单卡容量仅为 144 GB，"
+        ],
+        [
+          906,
+          1184,
+          "刚好是 GB300 的 288 GB 的 0.50×；"
+        ],
+        [
+          1184,
+          1308,
+          "显存读写带宽为每秒 4 TB，"
+        ],
+        [
+          1308,
+          1485,
+          "同样只有 GB300 每秒 8 TB 的 0.50×。"
+        ],
+        [
+          1485,
+          1818,
+          "再看低精度矩阵峰值算力：950DT 的 FP8 峰值为 1 PF，"
+        ],
+        [
+          1818,
+          1930,
+          "仅为 GB300 的 5 PF 的 0.20×；到了 FP4 精度，"
+        ],
+        [
+          1930,
+          2004,
+          "950DT 的 2 PF 更"
+        ],
+        [
+          2004,
+          2238,
+          "只有 GB300 的 15 PF 的区区 0.13×，"
+        ],
+        [
+          2238,
+          2292,
+          "纸面硬件指标可谓悬殊至极。"
+        ]
+      ]
+    },
+    {
+      "id": "ascend_950dt_matches_gb300_question",
+      "kind": "question",
+      "title": "100 tps/user 处的帕累托谜题",
+      "apparatus": "pareto-question",
+      "frames": 1987,
+      "stableFrames": [
+        1290,
+        1967
+      ],
+      "cues": {
+        "striking": 228,
+        "emerges": 288,
+        "hbm": 468,
+        "bw": 570,
+        "fp4": 618,
+        "m4": 900,
+        "size": 1062,
+        "hundred": 1284,
+        "how": 1392,
+        "match": 1740,
+        "speechEnd": 1987
+      },
+      "beats": [
+        {
+          "cue": "striking",
+          "word": "striking",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emerges",
+          "word": "emerges",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bw",
+          "word": "bandwidth",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp4",
+          "word": "0.13",
+          "wordFrame": 618,
+          "kind": "number"
+        },
+        {
+          "cue": "m4",
+          "word": "MiniMax",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "trillion",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundred",
+          "word": "100",
+          "wordFrame": 1284,
+          "kind": "number"
+        },
+        {
+          "cue": "how",
+          "word": "how",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "match",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          191,
+          "把刚才那组悬殊的硬件规格与模型体量拼在一起，"
+        ],
+        [
+          191,
+          334,
+          "一个极其反直觉的系统谜题立刻浮现出来。"
+        ],
+        [
+          334,
+          600,
+          "昇腾 950DT 的显存容量与带宽都只有 GB300 的 0.50×，"
+        ],
+        [
+          600,
+          840,
+          "FP4 峰值算力更是只有对方的 0.13×，"
+        ],
+        [
+          840,
+          1168,
+          "而 MiniMax-M4 还是一座高达 2.74T 参数的庞然大物。"
+        ],
+        [
+          1168,
+          1408,
+          "在单用户每秒 100 词元的严格低延迟门槛下，"
+        ],
+        [
+          1408,
+          1702,
+          "这样一颗在纸面参数上全面落后的国产加速卡，"
+        ],
+        [
+          1702,
+          1794,
+          "究竟怎么可能跑出足以追平甚至超越运行"
+        ],
+        [
+          1794,
+          1987,
+          "在 GB300 上的较小开源模型的单卡解码吞吐呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "ascend_950dt_1589_tps_reveal",
+      "kind": "body",
+      "title": "1,589 tps/chip 追平 GB300",
+      "apparatus": "pareto-reveal",
+      "frames": 2218,
+      "stableFrames": [
+        1195,
+        2188
+      ],
+      "cues": {
+        "speed": 126,
+        "m4": 354,
+        "hits": 474,
+        "beats": 738,
+        "matches": 894,
+        "ds": 1206,
+        "glm": 1380,
+        "kimi": 1548,
+        "peak": 1674,
+        "util": 1926,
+        "speechEnd": 2218
+      },
+      "beats": [
+        {
+          "cue": "speed",
+          "word": "At",
+          "wordFrame": 126,
+          "kind": "number"
+        },
+        {
+          "cue": "m4",
+          "word": "MiniMax",
+          "wordFrame": 354,
+          "kind": "number"
+        },
+        {
+          "cue": "hits",
+          "word": "hits",
+          "wordFrame": 474,
+          "kind": "number"
+        },
+        {
+          "cue": "beats",
+          "word": "That",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matches",
+          "word": "and",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ds",
+          "word": "DS-V4-Pro",
+          "wordFrame": 1206,
+          "kind": "number"
+        },
+        {
+          "cue": "glm",
+          "word": "GLM-5.3",
+          "wordFrame": 1380,
+          "kind": "number"
+        },
+        {
+          "cue": "kimi",
+          "word": "Kimi",
+          "wordFrame": 1548,
+          "kind": "number"
+        },
+        {
+          "cue": "peak",
+          "word": "Peak",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "util",
+          "word": "utilization",
+          "wordFrame": 1926,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          142,
+          "答案就写在报告图 1b 的实测效率曲线里："
+        ],
+        [
+          142,
+          277,
+          "在单用户 100 词元每秒的速度线上，"
+        ],
+        [
+          277,
+          474,
+          "2.74T 的 MiniMax-M4 在昇腾 950DT 上"
+        ],
+        [
+          474,
+          757,
+          "硬生生跑出了单卡每秒 1,589 词元的解码吞吐！"
+        ],
+        [
+          757,
+          909,
+          "它全面击败了所有运行在英伟达 GB200 上的基线，"
+        ],
+        [
+          909,
+          1050,
+          "更直接追平了运行在 GB300 上的主流开源同行，"
+        ],
+        [
+          1050,
+          1404,
+          "包括更小的 1.6T DS-V4-Pro 和 0.75T GLM-5.3，"
+        ],
+        [
+          1404,
+          1656,
+          "以及体量达 2.8T 的 Kimi K3.1。"
+        ],
+        [
+          1656,
+          1871,
+          "事实胜于雄辩：真正决定推理天花板的并非纸面峰值算力，"
+        ],
+        [
+          1871,
+          2218,
+          "而是模型与系统深度协同榨出的有效硬件利用率！"
+        ]
+      ]
+    },
+    {
+      "id": "six_agentic_benchmarks_sota",
+      "kind": "body",
+      "title": "6 项智能体基准开源最佳",
+      "apparatus": "benchmark-grid",
+      "frames": 2128,
+      "stableFrames": [
+        1310,
+        2096
+      ],
+      "cues": {
+        "six": 258,
+        "fig": 384,
+        "sota": 552,
+        "fc": 786,
+        "code": 972,
+        "agent": 1140,
+        "post": 1284,
+        "fin": 1464,
+        "design": 1686,
+        "arch": 1830,
+        "speechEnd": 2128
+      },
+      "beats": [
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fig",
+          "word": "Figure",
+          "wordFrame": 384,
+          "kind": "number"
+        },
+        {
+          "cue": "sota",
+          "word": "state",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fc",
+          "word": "33.0",
+          "wordFrame": 786,
+          "kind": "number"
+        },
+        {
+          "cue": "code",
+          "word": "1",
+          "wordFrame": 972,
+          "kind": "number"
+        },
+        {
+          "cue": "agent",
+          "word": "1",
+          "wordFrame": 1140,
+          "kind": "number"
+        },
+        {
+          "cue": "post",
+          "word": "38.2",
+          "wordFrame": 1284,
+          "kind": "number"
+        },
+        {
+          "cue": "fin",
+          "word": "66.7",
+          "wordFrame": 1464,
+          "kind": "number"
+        },
+        {
+          "cue": "design",
+          "word": "1",
+          "wordFrame": 1686,
+          "kind": "number"
+        },
+        {
+          "cue": "arch",
+          "word": "Architectural",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          186,
+          "当然，高效绝不能以牺牲智能为代价。"
+        ],
+        [
+          186,
+          424,
+          "看图 1a 的 6 项核心智能体基准评估，"
+        ],
+        [
+          424,
+          486,
+          "MiniMax-M4 在全部 6 项指标上"
+        ],
+        [
+          486,
+          582,
+          "均刷新了开源权重模型的最佳纪录，"
+        ],
+        [
+          582,
+          752,
+          "并在多个垂直领域紧咬乃至逼近顶尖闭源旗舰："
+        ],
+        [
+          752,
+          985,
+          "其中 FrontierCode-AA 2.0 斩获 33.0 分，"
+        ],
+        [
+          985,
+          1151,
+          "WebDev 代码竞技场拿下了 1,725 分，"
+        ],
+        [
+          1151,
+          1295,
+          "智能体竞技场取得 1,194 分，"
+        ],
+        [
+          1295,
+          1484,
+          "Posttrain Bench v1.2 达到 38.2 分，"
+        ],
+        [
+          1484,
+          1678,
+          "金融智能体 v2.1 攀升至 66.7 分，"
+        ],
+        [
+          1678,
+          1830,
+          "HTML 设计竞技场获得 1,440 分。"
+        ],
+        [
+          1830,
+          1914,
+          "由此可见，"
+        ],
+        [
+          1914,
+          2034,
+          "极致架构效率与前沿智能表现完全可以双向促进、"
+        ],
+        [
+          2034,
+          2128,
+          "并行攀升。"
+        ]
+      ]
+    },
+    {
+      "id": "pillar_one_msa2_mflashkv",
+      "kind": "body",
+      "title": "支柱 1：MSA2 + MFlashKV",
+      "apparatus": "pillar-storage",
+      "frames": 1892,
+      "stableFrames": [
+        1677,
+        1864
+      ],
+      "cues": {
+        "first": 246,
+        "wall": 402,
+        "msa2": 540,
+        "mflash": 624,
+        "shrink": 720,
+        "prefetch": 996,
+        "kib": 1068,
+        "layers": 1194,
+        "offload": 1350,
+        "latency": 1608,
+        "freeing": 1638,
+        "speechEnd": 1892
+      },
+      "beats": [
+        {
+          "cue": "first",
+          "word": "The",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "wall",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 540,
+          "kind": "number"
+        },
+        {
+          "cue": "mflash",
+          "word": "MFlashKV",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrinking",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefetch",
+          "word": "prefetching",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kib",
+          "word": "4",
+          "wordFrame": 1068,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "two",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offload",
+          "word": "offloads",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeing",
+          "word": "freeing",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          222,
+          "支撑这套跨硬件高能效体系的，"
+        ],
+        [
+          222,
+          246,
+          "是贯穿全报告的三大联合设计支柱。"
+        ],
+        [
+          246,
+          426,
+          "第一大支柱专攻 HBM 容量墙："
+        ],
+        [
+          426,
+          604,
+          "团队联合设计了第二代稀疏注意力 MSA2 与"
+        ],
+        [
+          604,
+          660,
+          "存储引擎 MFlashKV。"
+        ],
+        [
+          660,
+          929,
+          "通过在算法侧大幅压缩键值表示、"
+        ],
+        [
+          929,
+          1242,
+          "在系统侧提前两层预判选块并"
+        ],
+        [
+          1242,
+          1315,
+          "以 4 KiB 固态硬盘页对齐异步预取，"
+        ],
+        [
+          1315,
+          1488,
+          "M4 得以把运行时 KV Cache 直接"
+        ],
+        [
+          1488,
+          1654,
+          "卸载到固态硬盘 SSD 上而不牺牲交互延迟，"
+        ],
+        [
+          1654,
+          1892,
+          "彻底将长上下文并发能力从昂贵的 HBM 容量上松绑出来。"
+        ]
+      ]
+    },
+    {
+      "id": "pillar_two_power_wall_stack",
+      "kind": "body",
+      "title": "支柱 2：逼近功耗墙全栈",
+      "apparatus": "pillar-power-stack",
+      "frames": 2167,
+      "stableFrames": [
+        1958,
+        2155
+      ],
+      "cues": {
+        "second": 24,
+        "compute": 90,
+        "sparse": 492,
+        "bf16": 840,
+        "fp8": 900,
+        "fp4": 984,
+        "magi": 1116,
+        "afd": 1194,
+        "tuning": 1332,
+        "mega": 1476,
+        "stalls": 1650,
+        "bubbles": 1710,
+        "push": 1842,
+        "hetero": 2040,
+        "domestic": 2094,
+        "speechEnd": 2167
+      },
+      "beats": [
+        {
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf16",
+          "word": "BF16",
+          "wordFrame": 840,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 900,
+          "kind": "number"
+        },
+        {
+          "cue": "fp4",
+          "word": "FP4",
+          "wordFrame": 984,
+          "kind": "number"
+        },
+        {
+          "cue": "magi",
+          "word": "MagiSparse",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "afd",
+          "word": "Attention-FFN",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuning",
+          "word": "power-aware",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mega",
+          "word": "MegaEngine",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stalls",
+          "word": "stalls",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "word": "push",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hetero",
+          "word": "heterogeneous",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domestic",
+          "word": "domestic",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          144,
+          "第二大支柱直面算力瓶颈："
+        ],
+        [
+          144,
+          393,
+          "打造面向硬件特性的模型架构与完整训练推理系统全栈。"
+        ],
+        [
+          393,
+          650,
+          "M4 采用高度稀疏、适配长上下文的骨干设计，"
+        ],
+        [
+          650,
+          900,
+          "全面兼顾 BF16、"
+        ],
+        [
+          900,
+          1074,
+          "FP8 与 FP4 等不同精度下的模块级算子效率。"
+        ],
+        [
+          1074,
+          1212,
+          "配合 MagiSparse 训练底座、"
+        ],
+        [
+          1212,
+          1353,
+          "注意力与前馈解耦框架 AFD、"
+        ],
+        [
+          1353,
+          1522,
+          "功耗感知内核调优以及 Fast MegaEngine 持久巨核链，"
+        ],
+        [
+          1522,
+          1746,
+          "整套运行时系统不断清除内存停顿与流水气泡，"
+        ],
+        [
+          1746,
+          1994,
+          "把绝大多数训练与推理场景一路推顶到芯片硬件功耗墙，"
+        ],
+        [
+          1994,
+          2167,
+          "将异构与国产算力池的每一份电力转化为有效计算。"
+        ]
+      ]
+    },
+    {
+      "id": "pillar_three_scale_out_scale_in",
+      "kind": "body",
+      "title": "支柱 3：先扩后收 RL",
+      "apparatus": "pillar-scale-out-in",
+      "frames": 1831,
+      "stableFrames": [
+        1528,
+        1818
+      ],
+      "cues": {
+        "third": 126,
+        "scales": 156,
+        "out": 486,
+        "clusters": 702,
+        "train": 756,
+        "n28": 768,
+        "seven": 996,
+        "coding": 1068,
+        "science": 1110,
+        "design": 1158,
+        "cu": 1212,
+        "agentd": 1224,
+        "scalein": 1284,
+        "mopd": 1500,
+        "all28": 1602,
+        "one": 1704,
+        "model": 1794,
+        "speechEnd": 1831
+      },
+      "beats": [
+        {
+          "cue": "third",
+          "word": "third",
+          "wordFrame": 126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scales",
+          "word": "scales",
+          "wordFrame": 156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out",
+          "word": "scale-out",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clusters",
+          "word": "clusters",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n28",
+          "word": "28",
+          "wordFrame": 768,
+          "kind": "number"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coding",
+          "word": "coding",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "science",
+          "word": "science",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "design",
+          "word": "design",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cu",
+          "word": "computer",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agentd",
+          "word": "use",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalein",
+          "word": "scale-in",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mopd",
+          "word": "MOPD",
+          "wordFrame": 1500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all28",
+          "word": "all",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          0,
+          115,
+          "有了底层效率底座，"
+        ],
+        [
+          115,
+          264,
+          "第三大支柱便能放开手脚扩展强化学习的算力规模，"
+        ],
+        [
+          264,
+          452,
+          "这正是图 2 左侧的先扩后收策略。"
+        ],
+        [
+          452,
+          746,
+          "在 Scale-Out 阶段，团队跨越多个异构集群，"
+        ],
+        [
+          746,
+          768,
+          "联手领域专家构建环境与验证器，"
+        ],
+        [
+          768,
+          1212,
+          "并行训练了 28 个覆盖编程、推理科学、设计、"
+        ],
+        [
+          1212,
+          1261,
+          "计算机操作、智能体等 7 个以上大类的专精 RL 专家；"
+        ],
+        [
+          1261,
+          1355,
+          "随后在 Scale-In 阶段，"
+        ],
+        [
+          1355,
+          1692,
+          "借多教师同策略蒸馏 MOPD 将全部 28 位专家的"
+        ],
+        [
+          1692,
+          1831,
+          "能力整合进唯一通用模型。"
+        ]
+      ]
+    },
+    {
+      "id": "compute_budget_20_21_percent",
+      "kind": "body",
+      "title": "算力账本：中训 20% · 后训 21%",
+      "apparatus": "compute-ledger",
+      "frames": 1829,
+      "stableFrames": [
+        1822
+      ],
+      "cues": {
+        "ledger": 120,
+        "pre": 234,
+        "k24": 420,
+        "mid": 624,
+        "stages": 738,
+        "k192": 828,
+        "m1": 912,
+        "sft": 1188,
+        "p20": 1248,
+        "post": 1374,
+        "p21": 1650,
+        "zero": 1734,
+        "speechEnd": 1829
+      },
+      "beats": [
+        {
+          "cue": "ledger",
+          "word": "ledger",
+          "wordFrame": 120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "Pre-training",
+          "wordFrame": 234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k24",
+          "word": "24K",
+          "wordFrame": 420,
+          "kind": "number"
+        },
+        {
+          "cue": "mid",
+          "word": "Mid-training",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stages",
+          "word": "stages",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k192",
+          "word": "192K",
+          "wordFrame": 828,
+          "kind": "number"
+        },
+        {
+          "cue": "m1",
+          "word": "1M",
+          "wordFrame": 912,
+          "kind": "number"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p20",
+          "word": "20",
+          "wordFrame": 1248,
+          "kind": "number"
+        },
+        {
+          "cue": "post",
+          "word": "Post-training",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p21",
+          "word": "21",
+          "wordFrame": 1650,
+          "kind": "number"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          253,
+          "再把整套训练流程的算力账单摊开来看，分配极其克制。"
+        ],
+        [
+          253,
+          348,
+          "预训练从零起步，"
+        ],
+        [
+          348,
+          503,
+          "直接采用 24K 上下文稀疏注意力"
+        ],
+        [
+          503,
+          643,
+          "在海量多模态语料上训练。"
+        ],
+        [
+          643,
+          756,
+          "随后的中训分 3 个阶段推进："
+        ],
+        [
+          756,
+          1076,
+          "依次把上下文扩到 192K 与 1M 并融入大规模智能体轨迹，"
+        ],
+        [
+          1076,
+          1237,
+          "再经轨迹主导的监督微调 SFT 完成冷启动，"
+        ],
+        [
+          1237,
+          1397,
+          "整套中训仅耗预训练算力的 20%。"
+        ],
+        [
+          1397,
+          1618,
+          "涵盖全部 28 个专家与 MOPD 的后训练 RL 也"
+        ],
+        [
+          1618,
+          1724,
+          "只占预训练算力的 21%。"
+        ],
+        [
+          1724,
+          1829,
+          "整个过程极度稳健，全程 0 次损失尖峰。"
+        ]
+      ]
+    },
+    {
+      "id": "non_saturating_rl_scaling_curve",
+      "kind": "body",
+      "title": "RL 算力非饱和扩展",
+      "apparatus": "rl-scaling-curve",
+      "frames": 1895,
+      "stableFrames": [
+        1880
+      ],
+      "cues": {
+        "rel": 306,
+        "x1": 420,
+        "x20": 486,
+        "x40": 534,
+        "x60": 582,
+        "x100": 726,
+        "index": 798,
+        "past60": 1014,
+        "sat": 1152,
+        "dashed": 1224,
+        "unexplored": 1374,
+        "serving": 1530,
+        "synth": 1632,
+        "extra": 1680,
+        "buying": 1806,
+        "speechEnd": 1895
+      },
+      "beats": [
+        {
+          "cue": "rel",
+          "word": "relative",
+          "wordFrame": 306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x1",
+          "word": "1",
+          "wordFrame": 420,
+          "kind": "number"
+        },
+        {
+          "cue": "x20",
+          "word": "20",
+          "wordFrame": 486,
+          "kind": "number"
+        },
+        {
+          "cue": "x40",
+          "word": "40",
+          "wordFrame": 534,
+          "kind": "number"
+        },
+        {
+          "cue": "x60",
+          "word": "60",
+          "wordFrame": 582,
+          "kind": "number"
+        },
+        {
+          "cue": "x100",
+          "word": "100",
+          "wordFrame": 726,
+          "kind": "number"
+        },
+        {
+          "cue": "index",
+          "word": "Composite",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "past60",
+          "word": "past",
+          "wordFrame": 1014,
+          "kind": "number"
+        },
+        {
+          "cue": "sat",
+          "word": "saturation",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dashed",
+          "word": "dashed",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unexplored",
+          "word": "unexplored",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serving",
+          "word": "serving",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synth",
+          "word": "synthesis",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "extra",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buying",
+          "word": "buying",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          0,
+          291,
+          "更令研究者振奋的是图 2 右侧的强化学习扩展曲线。"
+        ],
+        [
+          291,
+          534,
+          "随着相对 RL 算力从小规模 1× 一路攀升到 20×、"
+        ],
+        [
+          534,
+          793,
+          "40×、60× 乃至持续推进的 100×，"
+        ],
+        [
+          793,
+          942,
+          "综合基准指数稳步上扬，"
+        ],
+        [
+          942,
+          1090,
+          "从 53 左右一路跨越 60 迈向 65，"
+        ],
+        [
+          1090,
+          1212,
+          "在已探索阶段看不到明显饱和迹象。"
+        ],
+        [
+          1212,
+          1484,
+          "右侧虚线箭头与光带指向更广阔的未探索算力区，"
+        ],
+        [
+          1484,
+          1699,
+          "说明只要打通底层推理效率与可验证任务供给，"
+        ],
+        [
+          1699,
+          1895,
+          "追加 RL 算力就能持续换取前沿智能跃迁。"
+        ]
+      ]
+    },
+    {
+      "id": "part1_roadmap_five_layers",
+      "kind": "body",
+      "title": "上集 7 幕路线图",
+      "apparatus": "roadmap-staircase",
+      "frames": 2074,
+      "stableFrames": [
+        1834,
+        1965
+      ],
+      "cues": {
+        "report": 66,
+        "part1": 294,
+        "sections": 378,
+        "a2": 432,
+        "a3": 540,
+        "a4": 918,
+        "a5": 1170,
+        "a67": 1338,
+        "part2": 1842,
+        "enter": 1986,
+        "speechEnd": 2074
+      },
+      "beats": [
+        {
+          "cue": "report",
+          "word": "to",
+          "wordFrame": 66,
+          "kind": "number"
+        },
+        {
+          "cue": "part1",
+          "word": "Part",
+          "wordFrame": 294,
+          "kind": "number"
+        },
+        {
+          "cue": "sections",
+          "word": "Sections",
+          "wordFrame": 378,
+          "kind": "number"
+        },
+        {
+          "cue": "a2",
+          "word": "through",
+          "wordFrame": 432,
+          "kind": "number"
+        },
+        {
+          "cue": "a3",
+          "word": "MSA2",
+          "wordFrame": 540,
+          "kind": "number"
+        },
+        {
+          "cue": "a4",
+          "word": "next",
+          "wordFrame": 918,
+          "kind": "number"
+        },
+        {
+          "cue": "a5",
+          "word": "before",
+          "wordFrame": 1170,
+          "kind": "number"
+        },
+        {
+          "cue": "a67",
+          "word": "domestic",
+          "wordFrame": 1338,
+          "kind": "number"
+        },
+        {
+          "cue": "part2",
+          "word": "Part",
+          "wordFrame": 1842,
+          "kind": "number"
+        },
+        {
+          "cue": "enter",
+          "word": "attention",
+          "wordFrame": 1986,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          172,
+          "为了讲透这份 78 页的硬核技术报告，"
+        ],
+        [
+          172,
+          314,
+          "我们分成上下两集精讲。"
+        ],
+        [
+          314,
+          478,
+          "今天的上集聚焦第 1 至第 5 章底层全栈重构："
+        ],
+        [
+          478,
+          773,
+          "解剖 MSA2 四大机制，拆解原生多模态、10 步 Muon、"
+        ],
+        [
+          773,
+          938,
+          "视觉路由与 FP4 量化感知训练，"
+        ],
+        [
+          938,
+          1183,
+          "推导硬件 Roofline 与 4 KiB 固态硬盘页对齐，"
+        ],
+        [
+          1183,
+          1467,
+          "走进大规模训练底座，第六与攻克国产超节点、MFlashKV、"
+        ],
+        [
+          1467,
+          1611,
+          "AFD 解耦、功耗墙物理、"
+        ],
+        [
+          1611,
+          1806,
+          "Fast MegaEngine 与 24K 到 1M 演进，"
+        ],
+        [
+          1806,
+          1866,
+          "再自然交棒下集。"
+        ],
+        [
+          1866,
+          2074,
+          "现在步入。"
+        ]
+      ]
+    }
+  ]
+}
