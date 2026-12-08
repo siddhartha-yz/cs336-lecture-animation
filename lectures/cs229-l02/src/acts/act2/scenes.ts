@@ -302,7 +302,7 @@ function residualSquares(g: Stage, b: Clock) {
     main: true,
   });
   if (tPred > 0.01) {
-    g.tex(`\\textcolor{${P.green}}{h_\\theta(x)}`, RESID_AX.px(1160), RESID_AX.py(hLine(1160)) - 38, 27, 'formula', {
+    g.tex(`\\textcolor{${P.green}}{h_\\theta(x)}`, RESID_AX.px(3190), RESID_AX.py(hLine(3190)) + 34, 27, 'formula', {
       a: tPred * 0.95,
       align: 'center',
       glow: 6,
@@ -383,7 +383,7 @@ function residualSquares(g: Stage, b: Clock) {
       align: 'right',
     });
     drawRing(g, sx, syP, 11, P.green, {st: 2.2, a: tPred * spotFade * 0.9, glow: 8});
-    g.tex(`\\textcolor{${P.green}}{h_\\theta(x^{(i)})}`, sx - 24, syP + 20, 24, 'formula', {
+    g.tex(`\\textcolor{${P.green}}{h_\\theta(x^{(i)})}`, sx - 18, syP - 26, 24, 'formula', {
       a: tPred * spotFade,
       align: 'right',
     });
@@ -1487,8 +1487,9 @@ function assignmentVsEquality(g: Stage, b: Clock) {
     });
   }
 
-  // Highlight glow bar beneath partial derivative before colon-equals takes spotlight
-  const partHalo = tPart * (1 - tColon);
+  // Highlight glow bar beneath partial derivative; cleanly phase-swaps out before (j = 0, 1, ..., n) enters
+  const [partOutA, jInA] = phaseSwap(tJ);
+  const partHalo = tPart * partOutA * (1 - tColon);
   if (partHalo > 0.01) {
     g.line([eqCx + 96, eqCy + 64, eqCx + 344, eqCy + 64], P.coral, 2.8, partHalo * 0.92, false, false, false, 10);
     safeText(g, 'Partial Derivative', eqCx + 220, eqCy + 102, 21, 'gloss', {
@@ -1498,10 +1499,10 @@ function assignmentVsEquality(g: Stage, b: Clock) {
   }
 
   // Coordinate index range (j = 0, 1, ..., n) cleanly under right half, clear of `:=` guiding arc
-  if (tJ > 0.01) {
+  if (jInA > 0.01) {
     g.tex(`(j = 0, 1, \\dots, n)`, eqCx + 158, eqCy + 104, 27, 'formula', {
       color: P.gloss,
-      a: tJ * (1 - 0.65 * partHalo) * 0.92,
+      a: jInA * 0.92,
     });
   }
 
