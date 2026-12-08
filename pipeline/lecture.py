@@ -128,6 +128,7 @@ def new(
     lecture=None,
     duration_minutes=None,
     subtitle_mode=None,
+    on_screen_terms=None,
 ):
     inferred_course, inferred_k = parse_slug(ident)
     resolved_course = course_code(ident, course)
@@ -148,6 +149,15 @@ def new(
     if not valid_voice(tts_engine, resolved_voice):
         raise ValueError(f"{ident}: voice「{resolved_voice}」与引擎 {tts_engine} 不匹配")
 
+    default_on_screen = (
+        ("bilingual" if resolved_course == "cs336" else "en")
+        if tts_engine == "gemini"
+        else "zh"
+    )
+    resolved_on_screen = str(on_screen_terms or default_on_screen).strip().lower()
+    if resolved_on_screen not in ("en", "bilingual", "zh"):
+        raise ValueError(f"不支持的 on_screen_terms：{on_screen_terms!r}（可选：en / bilingual / zh）")
+
     brief = {
         "id": ident,
         "course": resolved_course,
@@ -159,7 +169,7 @@ def new(
         "voice": resolved_voice,
         "audio_language": "en" if tts_engine == "gemini" else "zh",
         "subtitle_language": "zh",
-        "on_screen_terms": "bilingual" if tts_engine == "gemini" else "zh",
+        "on_screen_terms": resolved_on_screen,
         "source_mode": source_mode,
         "status": "draft",
     }
@@ -185,6 +195,8 @@ def new(
         if sm not in ("embedded", "external"):
             raise ValueError(f"不支持的 subtitle_mode：{subtitle_mode!r}（可选：embedded / external）")
         brief["subtitle_mode"] = sm
+    elif resolved_course != "cs336":
+        brief["subtitle_mode"] = "external"
 
     dir.mkdir(exist_ok=False)
     put(dir, "brief.json", brief)
@@ -418,7 +430,8 @@ def main(argv: list[str] | None = None):
             c.add_argument("--scenes-per-act", type=int, default=None, help="可选：每幕镜数（默认 12，支持任意正整数如 6 或 8）")
             c.add_argument("--lecture", type=int, default=None, help="可选：覆盖讲次序号（默认从 slug 尾号解析，无尾号时默认 1）")
             c.add_argument("--duration-minutes", type=float, nargs=2, metavar=("MIN", "MAX"), default=None, help="可选：自定义目标成片时长区间 [min, max] 分钟")
-            c.add_argument("--subtitle-mode", choices=("embedded", "external"), default=None, help="可选：字幕模式（external 为视频/字幕解耦后置外挂模式，无需预写 sub）")
+            c.add_argument("--subtitle-mode", choices=("embedded", "external"), default=None, help="可选：字幕模式（external 为 True 3B1B v4 默认，无硬字幕母片 + 后置外挂顺译字幕）")
+            c.add_argument("--on-screen-terms", choices=("en", "bilingual", "zh"), default=None, help="可选：画面语言（en 为 True 3B1B v4 默认，零画内中文；cs336 保持 bilingual）")
         if act == "voice-queue":
             c.add_argument("--out", required=True, type=Path)
         if act == "sync-manifest":
@@ -453,6 +466,7 @@ def main(argv: list[str] | None = None):
                 lecture=a.lecture,
                 duration_minutes=a.duration_minutes,
                 subtitle_mode=a.subtitle_mode,
+                on_screen_terms=a.on_screen_terms,
             )
             return
         if a.action == "sync-manifest":

@@ -151,6 +151,7 @@ async function runWorkerJob(){
   const canvasPkg=require('@napi-rs/canvas');
   const {createCanvas,GlobalFonts,loadImage}=canvasPkg;
   if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
+  globalThis.__skiaCreateCanvas=createCanvas;
   const rt=require(bundlePath);
 
   // Register all bundled project fonts

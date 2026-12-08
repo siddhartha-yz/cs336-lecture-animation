@@ -6,7 +6,7 @@
 
 - 讲次 ID（`<slug>`）：
 - 实现范围（Pilot 首幕样板 / Act k 分幕 / 整集总装 / 一次过审返工 / 规范与工具更新）：
-- 声音配置（英文 `Orus` / CS229 中文 `C_young_faculty` `voice_0w0cahydn4s5` / N/A）：
+- 声音配置（英文 `Orus` / CS229 中文 Vertex AI `Algieba` `gemini:Algieba` / N/A）：
 - 本次新增或修改的主要场景、组件或流水线脚本：
 
 ## 确定性门禁自检（提交前必填）

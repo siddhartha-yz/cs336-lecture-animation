@@ -1,0 +1,362 @@
+[
+  {
+    "id": "ai_new_electricity",
+    "sub": "",
+    "tts": "Welcome to Stanford CS229 Machine Learning. This class has been taught at Stanford for a long time, helping several generations of students become machine learning experts and build products, services, and startups used around the world. You have almost certainly heard the phrase that AI is the new electricity. About one hundred years ago, the rise of electricity transformed every major industry. Today, what researchers call machine learning and the wider world calls AI is doing the exact same thing. It is no longer limited to elite tech companies like Google, Facebook, Baidu, and Microsoft. Across healthcare, transportation, self-driving cars, manufacturing, logistics, even campus English professors studying history and lawyers processing legal documents, learning algorithms are reshaping modern work.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291010
+  },
+  {
+    "id": "why_now_and_math_scope",
+    "sub": "",
+    "tts": "Look at the trend on a factual basis: far more people are doing valuable machine learning projects today than six months ago, and six months ago than twelve months ago. Rising data volumes combined with new machine learning tools mean society will not run out of opportunities soon. Just as twenty years ago was a remarkable moment to jump into the internet and build a career, today you can walk into a logistics or manufacturing company where nobody else holds these skills. Within Stanford's curriculum, AI is bigger than machine learning, and machine learning is bigger than deep learning. Alongside applied CS229a and deep-learning-focused CS230, CS229 is the most mathematical core course, covering broad algorithms and preparing you to read frontier research papers.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291020
+  },
+  {
+    "id": "three_math_pillars",
+    "sub": "",
+    "tts": "Because CS229 dives into the mathematical derivations behind learning algorithms, it builds on three solid prerequisite pillars, supported by Friday review sections if any topic feels rusty. First, basic computer science principles: Big O notation, queues, stacks, and binary trees. Second, probability and statistics: knowing clearly what a random variable, its expected value, and its variance represent. Third, linear algebra: matrices, vectors, multiplying two matrices, matrix-vector multiplication, and ideally eigenvectors. Alongside the mathematics, we also modernize our software workflow. While CS229 historically used MATLAB and Octave, and Andrew still occasionally prototypes in Octave for its clean syntax, the machine learning world is migrating decisively to Python and NumPy, so our programming assignments make that exact shift.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291030
+  },
+  {
+    "id": "meaningful_superpowers",
+    "sub": "",
+    "tts": "Before launching into technical definitions, Andrew Ng pauses to share a personal perspective. You read plenty of headlines about people making enormous fortunes building learning algorithms, and if you go build a company and earn great success, that is wonderful too. Yet what gives Andrew far deeper satisfaction is the meaningful work these tools unlock. Every major technological disruption gives society a rare opening to remake large parts of the world. Acting ethically and in a principled way, we can channel these superpowers to improve healthcare systems, give every child a personalized tutor, and even help democracy run better rather than worse. Setting all the excitement aside for a moment, let us ground the entire field with a crisp scientific definition.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291040
+  },
+  {
+    "id": "arthur_samuel_checkers",
+    "sub": "",
+    "tts": "One of the earliest and most widely cited definitions of machine learning comes from Arthur Samuel, whose lasting claim to fame was building a checkers-playing program in 1959. Samuel defined machine learning as the field of study that gives computers the ability to learn without being explicitly programmed. Back in Samuel's era, scientists fiercely debated a fundamental question: could a computer ever perform something it was not explicitly instructed to do. Instead of hand-coding every board rule, Samuel built a program that played thousands of games against itself, learning through self-play which checkerboard patterns are more likely to lead to a win versus a loss. Remarkably, the software eventually played checkers even better than Arthur Samuel, the very programmer who wrote it.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291050
+  },
+  {
+    "id": "narrow_tasks_to_go",
+    "sub": "",
+    "tts": "Back in the late 1950s, watching a human programmer write a piece of software that learned to outperform its own creator at a strategic game was viewed as an astonishing breakthrough, one of the very first such milestones in the history of computing. Decades later, we have grown accustomed to machine learning algorithms surpassing human-level performance on many benchmarks. Whenever you focus on a clearly bounded narrow task, whether a specific speech recognition domain or the ancient board game of Go, combining massive computational power with self-play lets a computer reach extraordinary mastery. Arthur Samuel's checkers program stands right at the origin of that entire historical trajectory, proving software can discover strategies its author never knew.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291060
+  },
+  {
+    "id": "tom_mitchell_etp",
+    "sub": "",
+    "tts": "While Samuel's definition captures the intuition beautifully, Andrew's friend Tom Mitchell proposed a more formal modern framing in his 1997 textbook, naming it a well-posed learning problem. A computer program is said to learn from experience E with respect to task T and some performance measure P, if its performance on T, as measured by P, improves with experience E. Andrew laughs in lecture recalling that he once asked Tom directly whether he phrased the definition that way just so E, T, and P would rhyme. Tom did not say yes, though Andrew remains playfully unconvinced. Either way, those three letters turn learning into a rigorous, measurable scientific yardstick that anchors every algorithm we study.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2291070
+  },
+  {
+    "id": "checkers_through_etp",
+    "sub": "",
+    "tts": "Plugging Samuel's checkers program into Mitchell's framework makes every single symbol immediately concrete. Experience E is the computer's boundless patience, sitting tirelessly for days playing enormous numbers of checkers games against itself. Task T is the task of playing checkers. Performance measure P is the probability that the program wins its next game of checkers against a new opponent. Because that win probability P rises steadily as self-play experience E accumulates, learning checkers satisfies the formal definition cleanly. Within this unified framework, CS229 spends the next ten weeks building five major pillars of machine learning tools, beginning today with the first and most widely deployed category in practice: supervised learning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291080
+  },
+  {
+    "id": "housing_price_mapping",
+    "sub": "",
+    "tts": "Let us open supervised learning at the whiteboard with housing price prediction. In lecture Andrew sketches Palo Alto houses at 500, 1,000, and 1,500 square feet, asking how to price a 1,250-square-foot home. Our lecture notes ground this in 47 real houses from Portland, Oregon: 2,104 square feet sells for 400,000 dollars, 1,600 for 330,000, 2,400 for 369,000, 1,416 for 232,000, and 3,000 for 540,000. We establish core notation: x superscript i denotes input living area and y superscript i denotes target price, where the superscript i is purely a training index, never exponentiation. Given n training pairs, our goal is learning a hypothesis function h mapping inputs X to outputs Y.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2292010
+  },
+  {
+    "id": "line_curve_and_regression",
+    "sub": "",
+    "tts": "Once those housing scatter points sit on the board, fitting a straight line is perhaps the simplest learning algorithm imaginable: locate 1,250 square feet on the horizontal axis, move up to the line, and read the predicted price straight off the vertical axis. Yet a straight line is only one candidate model. Fitting a quadratic curve might capture the curvature of the market even better, raising a central question we will tackle both manually and automatically: how to select among competing models. First, we name this problem type. Because the target value y we are trying to predict is continuous, we call this a regression problem. Technically prices round to dollars and cents rather than pi times one million, yet practically we treat them as continuous real numbers.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2292020
+  },
+  {
+    "id": "breast_cancer_classification",
+    "sub": "",
+    "tts": "Now contrast continuous regression with a medical diagnosis problem Andrew's friends worked on: determining whether a breast tumor is benign or malignant. A lump in a patient's breast can be benign, meaning roughly harmless, or malignant, meaning cancerous and harmful. Plotting tumor size horizontally as input x, the vertical target y takes only two discrete values: zero for benign and one for malignant. When a new patient walks into the doctor's office with a measured tumor size, the algorithm estimates from historical records the probability that her tumor is malignant. Whenever output y takes a small finite set of discrete values, whether binary zero and one, five distinct cancer types, or K discrete categories, we call it a classification problem.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2292030
+  },
+  {
+    "id": "collapse_to_1d_symbols",
+    "sub": "",
+    "tts": "Before introducing additional input features, Andrew pauses on the whiteboard for a clean geometric shift. Look closely at our one-dimensional tumor scatter plot: every single training example sits at one of just two heights on the vertical axis, either zero for negative benign tumors or one for positive malignant tumors. Spending an entire spatial dimension solely to separate zero from one wastes valuable canvas room. Instead, we project every single data point vertically onto one horizontal number line and distinguish the two discrete labels with two symbols: open circles O denote negative examples where y equals zero, and crosses denote positive examples where y equals one. That collapses the exact same dataset onto one line, freeing the entire vertical axis for a second feature.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2292040
+  },
+  {
+    "id": "multi_features_boundary",
+    "sub": "",
+    "tts": "In both examples so far, input x was a single scalar real number, yet real machine learning applications almost always use multi-dimensional feature vectors. Assigning tumor size to the horizontal axis and patient age to our newly freed vertical axis places every patient as a circle or cross on a two-dimensional plane in R squared. Next week, logistic regression will draw a straight decision boundary separating circles from crosses, allowing a doctor to see immediately when a new patient lands inside the benign circle region. In actual breast cancer studies, clinicians add many more features: clump thickness, uniformity of cell size, uniformity of cell shape, and cell adhesion. Once dimension passes three or four, humans can no longer plot the data on a board.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2292050
+  },
+  {
+    "id": "infinite_features_question",
+    "sub": "",
+    "tts": "Now comes one of the most astonishing twists in all of CS229. We stepped from one scalar feature for tumor size, to two features adding age, to five or six medical measurements that already exceed human plotting intuition. Later this quarter, we will study a remarkably effective algorithm called the Support Vector Machine, which represents a single patient using not one, two, ten, a hundred, or even a million features, but an infinite number of input features packed inside an infinite-dimensional vector. Stop and confront the computational paradox right here. Real computers possess strictly finite memory and finite processor speed: you can store one real number or two, never an infinite list in RAM. How can a finite computer possibly learn with an infinite-dimensional feature vector?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2292060
+  },
+  {
+    "id": "kernel_trick_reveal",
+    "sub": "",
+    "tts": "The mathematical key that unlocks this paradox is a technical method called kernels, famously known as the kernel trick, which we derive carefully in chapters five and six of the lecture notes. A support vector machine never needs to expand or store that infinitely long feature vector phi of x in memory at all. Instead, once the optimization is cast in dual form, the algorithm touches the data exclusively through inner products between high-dimensional feature mappings phi of x and phi of z. A kernel function K of x and z evaluates that exact inner product directly from the original low-dimensional inputs in closed form. You gain the rich expressive geometry of infinite features while keeping both memory and compute strictly finite.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2292070
+  },
+  {
+    "id": "alvinn_autonomous_driving",
+    "sub": "",
+    "tts": "To see supervised learning controlling a physical machine, Andrew plays Dean Pomerleau's classic Carnegie Mellon demonstration ALVINN, an Autonomous Land Vehicle in a Neural Network. While a human drives, a front-facing camera digitizes the road ahead ten times per second into a low-resolution grayscale image x, paired with a white bar showing the human's steering direction as label y. Initially, the neural network has no idea whether to steer left, center, or right, emitting a uniform gray blur across every direction. As backpropagation and gradient descent iterate, that fuzzy smear sharpens into a crisp peak mimicking the human driver. Pushing a button, the driver lifts his hands off the wheel, a motor steers autonomously, and an arbitrator switches cleanly between one-lane and two-lane road models.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2292080
+  },
+  {
+    "id": "same_algo_different_fate",
+    "sub": "",
+    "tts": "Knowing supervised learning algorithms is still far from shipping a dependable system. Turning to the second major pillar of CS229, machine learning strategy and learning theory, Andrew shares a striking pattern from visiting machine learning teams at leading tech companies whose apps live on everyone's phone. Two teams can apply the exact same learning algorithm and experience dramatically different effectiveness. Sadly, even inside top AI organizations, a talented team will often spend six full months pushing an approach that still fails to work properly. Yet a seasoned practitioner can glance at their data and workflow for just a few minutes and tell immediately that the direction was never going to work, saving six months of wasted effort right on day one.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2293010
+  },
+  {
+    "id": "practitioner_decision_tree",
+    "sub": "",
+    "tts": "That massive gulf in effectiveness comes down to strategic decision making. Whenever you build a real machine learning project, you stand before a dense branching tree of engineering choices. When system accuracy falls short of your target, you must decide whether to collect more training data, and if so exactly what type of data will help, whether to try a completely different learning algorithm, whether to rent faster GPUs to train the model for longer, or how to choose among neural networks, support vector machines, and logistic regression. What sets elite machine learning practitioners apart is not guesswork, it is a disciplined, systematic process for diagnosing what hurts performance and picking the highest-leverage next step cleanly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2293020
+  },
+  {
+    "id": "delete_syntax_errors_analogy",
+    "sub": "",
+    "tts": "Andrew illustrates the danger of blind trial and error with a memorable story from software engineering. Many years ago, a friend of his debugged C++ programs by compiling the source file, reading every syntax error printed by the compiler, and deciding that the fastest way to eliminate all errors was simply to delete every line of code flagged with a syntax error. Unsurprisingly, that first heuristic went terribly, and it took Andrew a long while to persuade his friend to stop doing it. In machine learning, when you run a learning algorithm for the very first time, it almost never works right away. That is simply life, and how systematically you diagnose and debug what broke determines how quickly you build effective systems.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2293030
+  },
+  {
+    "id": "profiler_not_assembly",
+    "sub": "",
+    "tts": "Consider a second familiar analogy from software engineering: speeding up slow code. Less experienced programmers dive straight into a codebase and start hand-rewriting C++ functions into assembly language, pouring weeks into routines that barely touch total execution time. Seasoned engineers always run a profiler first to measure exactly which narrow piece of code forms the true runtime bottleneck, then focus their optimization strictly there. For far too long, making learning algorithms perform well felt like black magic or tribal knowledge held only by veterans with decades of experience. A defining ambition of CS229 is evolving machine learning from ad-hoc tribal intuition into a rigorous, repeatable systematic engineering process that any trained practitioner can execute.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2293040
+  },
+  {
+    "id": "train_loss_vs_test_error",
+    "sub": "",
+    "tts": "The mathematical backbone powering this engineering discipline is learning theory and generalization analysis. Chapter eight of the lecture notes opens with equation eight point one, drawing the sharpest distinction in all of machine learning. Given a training set of n examples, we fit parameters theta by minimizing the empirical training loss J of theta, such as the average squared error across all seen training points. Yet minimizing training loss is purely a stepping stone, never our ultimate objective. What truly defines model quality is the expected test error L of theta on unseen examples drawn from the population test distribution D, equal to the expected squared difference between y and h sub theta of x. That gap explains both underfitting and overfitting.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2293050
+  },
+  {
+    "id": "ml_yearning_systematic_craft",
+    "sub": "",
+    "tts": "Standing on that generalization foundation, the second half of CS229 develops the bias-variance tradeoff, sample complexity bounds, regularization, cross-validation, and structured error analysis, converting scattered veteran intuition into transparent diagnostic steps. In lecture, Andrew shares that in his spare time he has been writing a free online draft book, Machine Learning Yearning, specifically to codify these systematic engineering principles and distribute them openly to practitioners everywhere. Mastering how to read bias, variance, and validation curves systematically empowers you not only to move swiftly on your own research projects, but also to lead engineering teams cleanly around six-month dead ends before they burn half a year pursuing an unpromising direction.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2293060
+  },
+  {
+    "id": "deep_learning_in_toolkit",
+    "sub": "",
+    "tts": "After supervised learning and learning theory, our third major pillar in CS229 is deep learning and neural networks. Deep learning is the hottest, fastest-advancing subset of machine learning today, driving rapid breakthroughs across vision, speech, and language, so chapter seven and our lectures carefully build neural architectures, modular layers, and backpropagation from mathematical first principles. Yet Andrew pairs that enthusiasm with a clear-eyed engineering reminder: deep learning is one luminous instrument inside a much broader toolbox. Real-world problems across industry and research still reward deep mastery of linear models, generalized linear models, generative classifiers, kernel methods, and learning theory, which is why CS229 maintains a far broader algorithmic scope than deep-learning-focused CS230.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2293070
+  },
+  {
+    "id": "beyond_labels_transition",
+    "sub": "",
+    "tts": "Pause for a moment and glance back across everything covered in the first three pillars: Portland housing regression, breast tumor classification, ALVINN autonomous steering, generalization bounds, and deep neural networks. Every single one of those methods relies on one strict premise: during training, a human annotator or measurement pipeline provides the unambiguous target label y paired alongside every input x. Out in the real world, however, the overwhelming majority of data arrives completely unlabeled, from daily news streams and genetic microarrays to sprawling social graphs and vast archives of raw web text. Strip away all target labels y and challenge an algorithm to learn from raw inputs x alone, and we enter our fourth major pillar: unsupervised learning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2293080
+  },
+  {
+    "id": "unlabeled_data_kmeans",
+    "sub": "",
+    "tts": "Place our two-dimensional scatter plot back on the whiteboard, and now erase every circle and every cross, leaving behind nothing but plain unlabeled input points x superscript one through x superscript n in R to the d. No teacher labels which example belongs to zero and which belongs to one. You simply hand the dataset to the algorithm and ask it to discover something interesting in the data. Even at a glance, these points appear to gather into two natural clusters. In chapter ten, we derive K-means clustering, which initializes k centroids mu sub one through mu sub k, then repeatedly assigns each point to its nearest centroid and moves every centroid to the mean of its assigned points.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2294010
+  },
+  {
+    "id": "google_news_clustering",
+    "sub": "",
+    "tts": "Unsupervised clustering already operates quietly behind products used by millions of people every single day. Andrew points to Google News as a vivid real-world illustration: every day it crawls tens of thousands of fresh news articles across the internet and automatically groups related stories together without human editors manually tagging every headline. During the BP Macondo oil well spill, for instance, a clustering algorithm scanned articles written by completely different reporters and grouped coverage from CNN, The Guardian, and dozens of other outlets into one cohesive story cluster. With zero manual labels, the algorithm figured out that all of those articles described the exact same unfolding event, letting readers inspect multiple journalistic perspectives side by side.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2294020
+  },
+  {
+    "id": "genes_and_clusters",
+    "sub": "",
+    "tts": "That exact same clustering principle uncovers hidden structure across both modern genomics and large-scale computing infrastructure. In biological research, scientists collect dense genetic microarray datasets measuring expression levels across thousands of genes across many individuals. By feeding those completely unlabeled expression matrices into clustering algorithms, researchers automatically group individuals sharing similar gene expression profiles into distinct biological subtypes, illuminating patterns that manual inspection could never spot. Meanwhile, inside giant data centers running vast fleets of machines, systems engineers apply the very same clustering techniques to organize computing clusters, automatically discovering which machines execute closely correlated workloads over time so servers can be grouped, colocated, and scheduled far more intelligently and reliably.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2294030
+  },
+  {
+    "id": "social_market_galaxies",
+    "sub": "",
+    "tts": "The reach of clustering stretches across social graphs, commerce, and even astrophysics. On social networks such as LinkedIn and Facebook, clustering scans dense friendship and professional connection graphs to uncover cohesive communities and tight-knit friend circles automatically. Across industry, countless companies Andrew has worked with run clustering over customer databases for market segmentation, uncovering distinct groups such as four clear customer types, from young professionals striving to develop themselves to busy soccer moms and soccer dads, so outreach can be tailored thoughtfully to each segment. Andrew even recalls his friend Andrew Moore applying clustering years ago to astronomical survey data to organize vast populations of distant galaxies into coherent families.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2294040
+  },
+  {
+    "id": "not_just_clustering",
+    "sub": "",
+    "tts": "Right at this moment in the lecture, a student in the audience raises a sharp, insightful question about whether unsupervised learning is simply the exact same thing as clustering. Andrew Ng answers immediately with a firm no. Broadly defined, unsupervised learning is the entire paradigm of taking unlabeled inputs x with no target labels y and uncovering any meaningful hidden structure inside the data. Clustering happens to be the most famous and widely recognized family of unsupervised algorithms, yet it represents only one slice of a much deeper mathematical territory. To prove just how different and astonishing unsupervised learning can be, Andrew introduces a completely different real-world audio puzzle: the cocktail party problem.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2294050
+  },
+  {
+    "id": "cocktail_party_setup",
+    "sub": "",
+    "tts": "Imagine standing inside a lively, noisy cocktail party where several guests are talking at the exact same time. Suppose you place an array of microphones at different locations around the room. Because every microphone sits at a slightly different physical distance from each speaker, every single recording captures a tangled overlapping mixture of everyone's voices combined at different relative volumes, with zero isolated labeled speech tracks anywhere. That makes it a pure unsupervised learning problem: no ground-truth labels exist. In one of the CS229 programming exercises later this quarter, you receive microphone recordings of five people speaking simultaneously, and your algorithm must untangle those five overlapping mixtures back into five crystal-clear recordings of just one individual voice at a time.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2294060
+  },
+  {
+    "id": "ica_unmixing_matrix",
+    "sub": "",
+    "tts": "The classic unsupervised algorithm solving the cocktail party problem is called Independent Components Analysis, or ICA, which we derive in chapter thirteen of the lecture notes. The underlying linear algebra is remarkably compact. Suppose d independent speakers produce a true source vector s in R to the d at each moment in time, while our d microphones observe a linear mixture x equals A times s, where A is an unknown square mixing matrix. ICA's mission is to infer the inverse, called the unmixing matrix W equal to A inverse, strictly from the unlabeled microphone recordings x superscript i. Computing s superscript i equals W times x superscript i then recovers every pure voice cleanly, up to harmless permutation and volume scaling.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2294070
+  },
+  {
+    "id": "unlabeled_text_and_value",
+    "sub": "",
+    "tts": "Unsupervised learning pushes into human language just as impressively. Simply downloading enormous volumes of unlabeled text straight from the internet, with zero human labels anywhere, lets algorithms uncover striking geometric word analogies entirely on their own: man is to woman as king is to queen, and Tokyo is to Japan as Washington D C is to the United States. Before moving on from unsupervised learning, Andrew offers a candid, grounded perspective from his work across industry: most of the recent wave of economic value created by machine learning still comes from supervised learning. Even so, unsupervised learning powers important real-world use cases he applies in practice and stands squarely at the bleeding edge of exciting research.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2294080
+  },
+  {
+    "id": "autonomous_helicopter_keys",
+    "sub": "",
+    "tts": "That brings us to the fifth and final pillar of CS229: reinforcement learning. Imagine Andrew hands you the keys to the Stanford autonomous helicopter, a real helicopter literally sitting in his office that he jokes about trying to find space for, and asks you to write a program making it fly. In the lecture footage, the camera zooms out to show the autonomous helicopter soaring high against the open sky, executing sustained inverted flight and demanding aerobatic maneuvers completely on its own. Andrew laughs as he mentions that he was the cameraman filming on the field that day, showing firsthand how far learning algorithms can push autonomous physical robotic control.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2295010
+  },
+  {
+    "id": "why_no_step_supervision",
+    "sub": "",
+    "tts": "Pause and examine why supervised learning breaks down on aerobatic helicopter flight. Controlling an autonomous helicopter means continuously coordinating two sensitive control sticks through chaotic, nonlinear aerodynamics where even a brief miscalculation ends in a crash. Look back at our supervised examples: Portland houses had sale prices, breast tumors had benign or malignant diagnoses, and even ALVINN had a human driver demonstrating every steering angle ten times per second. For extreme inverted aerobatic flight, however, nobody actually knows the mathematically optimal control stick deflection at every single millisecond across a complex maneuver. Without a teacher supplying the unambiguous right label y at each step, how can we ever teach a helicopter to fly itself?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2295020
+  },
+  {
+    "id": "good_dog_reward_signal",
+    "sub": "",
+    "tts": "The breakthrough comes from an everyday intuition almost anyone recognizes: training a pet dog. Andrew recalls his family making it his job to train their pet dog when he was a kid. You cannot demonstrate to a dog how to flex every muscle in sequence. Instead, you let the dog explore freely. Whenever it behaves well, you praise it with good dog, and whenever it misbehaves, you scold it with bad dog. Over time, the dog learns to do more good-dog actions and fewer bad-dog actions. Reinforcement learning works the exact same way: award a positive reward for smooth accurate flight, good helicopter, and a harsh negative penalty whenever it crashes, bad helicopter, letting the algorithm discover optimal control over time itself.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2295030
+  },
+  {
+    "id": "mdp_formalism_and_robot_dog",
+    "sub": "",
+    "tts": "Apply that exact same reward-driven principle to Andrew's second video: a multi-jointed four-legged robot dog built to climb across rugged terrain. With so many actuated joints, nobody can hand-code every joint trajectory over jagged steps, so you literally deliver good dog and bad dog reward signals until the learning algorithm discovers a robust climbing gait on its own. In chapter nineteen of the lecture notes, we formalize sequential decision making as a Markov decision process, or MDP: a five-tuple consisting of a state space S, an action space A, state transition probabilities P sub s a, a discount factor gamma between zero and one, and a reward function R governing total expected discounted payoff.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2295040
+  },
+  {
+    "id": "games_to_robotics_logistics",
+    "sub": "",
+    "tts": "In recent years, the splashiest headlines in reinforcement learning have come from games, mastering classic Atari video games straight from pixels and defeating world champions at the ancient game of Go with AlphaGo. While game playing generates remarkable technical demonstrations and tremendous publicity, Andrew stresses that he is equally excited, perhaps even more excited, about reinforcement learning making real, measurable traction in physical robotics and real-world logistics optimization. Chapter nineteen of the official lecture notes widens that horizon even further, documenting successful deployments across autonomous helicopter flight, legged robot locomotion, cell-phone network routing, marketing strategy selection, factory control, and efficient web-page indexing across complex sequential engineering systems.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2295050
+  },
+  {
+    "id": "five_pillars_unified_map",
+    "sub": "",
+    "tts": "Stepping back, all five major pillars of our ten-week CS229 curriculum now stand illuminated side by side on one unified map. First, supervised learning, spanning linear regression, classification, logistic regression, and infinite-dimensional kernel methods. Second, learning theory and machine learning strategy to replace tribal guesswork with disciplined bias, variance, and error diagnosis. Third, deep learning and modular neural networks trained via backpropagation. Fourth, unsupervised learning, stretching from K-means clustering across web news and galaxies to ICA blind source separation. And fifth, reinforcement learning for long-horizon sequential control driven by delayed reward signals. Spanning full labels to unlabeled structure and single-step predictions to sequential control, these five pillars form one coherent mathematical landscape.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2295060
+  },
+  {
+    "id": "etp_returns_to_five_pillars",
+    "sub": "",
+    "tts": "Circle back now to Tom Mitchell's compact opening formula of experience E, task T, and performance measure P, and every single pillar on our map snaps into a unified mathematical lens. Supervised learning distills predictive hypotheses h from labeled experience pairs x and y. Unsupervised learning uncovers latent clusters, semantic word analogies, and independent acoustic sources from raw unlabeled inputs x alone. Reinforcement learning forges optimal sequential control policies from interactive trajectories of states, actions, and delayed scalar rewards. Standing watch over every branch, learning theory and generalization bounds govern the ultimate scientific test: turning finite training experience E into reliable performance P on the unseen world.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2295070
+  },
+  {
+    "id": "bridge_to_linear_regression",
+    "sub": "",
+    "tts": "With the bird's-eye map of CS229 complete, we are ready to step up to the whiteboard for our very first mathematical derivation. Next, we return directly to those 47 Portland, Oregon houses from chapter one of the lecture notes, pairing living area with number of bedrooms inside a linear hypothesis h sub theta of x equals theta transpose x with intercept feature x sub zero equal to one. We will write down the least-squares cost function J of theta and derive both batch and stochastic gradient descent alongside the closed-form normal equations step by step. From a scatter plot of points to the clean geometry of convex optimization, our mathematical journey begins now. Welcome to CS229.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2295080
+  }
+]
