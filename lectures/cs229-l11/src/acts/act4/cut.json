@@ -1,0 +1,258 @@
+{
+  "title": "Unsupervised Learning II: EM Algorithm, ELBO / VAE & Principal Components Analysis",
+  "lecture": 11,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "cs229-l11-40m-act4",
+  "scenes": [
+    {
+      "id": "s31_pca_workhorse_intro",
+      "kind": "body",
+      "title": "s31 pca workhorse intro",
+      "apparatus": "lanes",
+      "frames": 2683,
+      "stableFrames": [
+        1240,
+        2281
+      ],
+      "cues": {
+        "focus": 1200,
+        "speechEnd": 2683
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "graduate",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s32_cars_city_highway_mpg",
+      "kind": "body",
+      "title": "s32 cars city highway mpg",
+      "apparatus": "lanes",
+      "frames": 2375,
+      "stableFrames": [
+        1114,
+        2019
+      ],
+      "cues": {
+        "focus": 1074,
+        "speechEnd": 2375
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "in",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s33_redundant_features_and_pilots",
+      "kind": "body",
+      "title": "s33 redundant features and pilots",
+      "apparatus": "lanes",
+      "frames": 2936,
+      "stableFrames": [
+        1372,
+        2496
+      ],
+      "cues": {
+        "focus": 1332,
+        "speechEnd": 2936
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "lives",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s34_principal_axes_u1_u2",
+      "kind": "body",
+      "title": "s34 principal axes u1 u2",
+      "apparatus": "lanes",
+      "frames": 2338,
+      "stableFrames": [
+        1096,
+        1987
+      ],
+      "cues": {
+        "focus": 1056,
+        "speechEnd": 2338
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "unit",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s35_centering_to_origin",
+      "kind": "body",
+      "title": "s35 centering to origin",
+      "apparatus": "lanes",
+      "frames": 2379,
+      "stableFrames": [
+        1114,
+        2022
+      ],
+      "cues": {
+        "focus": 1074,
+        "speechEnd": 2379
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "over",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s36_uncentered_pca_question",
+      "kind": "question",
+      "title": "s36 uncentered pca question",
+      "apparatus": "lanes",
+      "frames": 2459,
+      "stableFrames": [
+        1156,
+        2090
+      ],
+      "cues": {
+        "focus": 1116,
+        "speechEnd": 2459
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "variance",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s37_centering_and_scaling_pitfalls",
+      "kind": "body",
+      "title": "s37 centering and scaling pitfalls",
+      "apparatus": "lanes",
+      "frames": 2482,
+      "stableFrames": [
+        1138,
+        2110
+      ],
+      "cues": {
+        "focus": 1098,
+        "speechEnd": 2482
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "multiplying",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s38_closest_point_on_line",
+      "kind": "body",
+      "title": "s38 closest point on line",
+      "apparatus": "lanes",
+      "frames": 2437,
+      "stableFrames": [
+        1156,
+        2071
+      ],
+      "cues": {
+        "focus": 1116,
+        "speechEnd": 2437
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "u",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s39_subspace_projection_and_residuals",
+      "kind": "body",
+      "title": "s39 subspace projection and residuals",
+      "apparatus": "lanes",
+      "frames": 2527,
+      "stableFrames": [
+        1174,
+        2148
+      ],
+      "cues": {
+        "focus": 1134,
+        "speechEnd": 2527
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "every",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s40_variance_equals_residual_duality",
+      "kind": "body",
+      "title": "s40 variance equals residual duality",
+      "apparatus": "lanes",
+      "frames": 2496,
+      "stableFrames": [
+        1162,
+        2122
+      ],
+      "cues": {
+        "focus": 1122,
+        "speechEnd": 2496
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "length",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
