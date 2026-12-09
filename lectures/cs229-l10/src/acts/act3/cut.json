@@ -1,0 +1,663 @@
+{
+  "title": "Unsupervised Learning I: K-Means Clustering & Gaussian Mixture Models",
+  "lecture": 10,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l10-40m-act3",
+  "scenes": [
+    {
+      "id": "s21",
+      "kind": "body",
+      "title": "s21",
+      "apparatus": "slow_tail",
+      "frames": 2764,
+      "stableFrames": [
+        1340,
+        2480
+      ],
+      "cues": {
+        "twoCases": 186,
+        "monotone": 426,
+        "rate": 660,
+        "heavyMasses": 750,
+        "fringe": 906,
+        "shift1": 1116,
+        "focus": 1260,
+        "flip2": 1428,
+        "crawl": 1740,
+        "maxIter": 1998,
+        "tieCase": 2286,
+        "realData": 2646,
+        "speechEnd": 2764
+      },
+      "beats": [
+        {
+          "cue": "monotone",
+          "word": "monotonic",
+          "wordFrame": 426,
+          "kind": "reveal"
+        },
+        {
+          "cue": "heavyMasses",
+          "word": "Imagine",
+          "wordFrame": 750,
+          "kind": "reveal"
+        },
+        {
+          "cue": "shift1",
+          "word": "shifts",
+          "wordFrame": 1116,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "nudging",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flip2",
+          "word": "flips",
+          "wordFrame": 1428,
+          "kind": "morph"
+        },
+        {
+          "cue": "maxIter",
+          "word": "stop",
+          "wordFrame": 1998,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tieCase",
+          "word": "Second",
+          "wordFrame": 2286,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s22",
+      "kind": "body",
+      "title": "s22",
+      "apparatus": "cotton_plate",
+      "frames": 2791,
+      "stableFrames": [
+        1180,
+        2620
+      ],
+      "cues": {
+        "notesRef": 426,
+        "distObj": 750,
+        "sumNorms": 882,
+        "focus": 1254,
+        "stepC": 1416,
+        "ineq1": 1644,
+        "stepMu": 2154,
+        "bounded": 2382,
+        "speechEnd": 2791
+      },
+      "beats": [
+        {
+          "cue": "notesRef",
+          "word": "pages",
+          "wordFrame": 426,
+          "kind": "reveal"
+        },
+        {
+          "cue": "distObj",
+          "word": "distortion",
+          "wordFrame": 750,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "k-means",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stepC",
+          "word": "Updating",
+          "wordFrame": 1416,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ineq1",
+          "word": "J",
+          "wordFrame": 1644,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stepMu",
+          "word": "Updating",
+          "wordFrame": 2154,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bounded",
+          "word": "That",
+          "wordFrame": 2382,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s23",
+      "kind": "body",
+      "title": "s23",
+      "apparatus": "hypersphere_3d",
+      "frames": 2659,
+      "stableFrames": [
+        1260,
+        2440
+      ],
+      "cues": {
+        "highDim": 642,
+        "euclidStr": 906,
+        "focus": 1194,
+        "nearFar": 1338,
+        "ballVol": 1686,
+        "shell": 1884,
+        "loseContrast": 2088,
+        "speechEnd": 2659
+      },
+      "beats": [
+        {
+          "cue": "highDim",
+          "word": "high",
+          "wordFrame": 642,
+          "kind": "reveal"
+        },
+        {
+          "cue": "euclidStr",
+          "word": "strangely",
+          "wordFrame": 906,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "random",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nearFar",
+          "word": "nearest",
+          "wordFrame": 1338,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ballVol",
+          "word": "high-dimensional",
+          "wordFrame": 1686,
+          "kind": "morph"
+        },
+        {
+          "cue": "shell",
+          "word": "thin",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loseContrast",
+          "word": "Euclidean",
+          "wordFrame": 2088,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s24",
+      "kind": "body",
+      "title": "s24",
+      "apparatus": "uniform_voronoi",
+      "frames": 2342,
+      "stableFrames": [
+        1300,
+        2120
+      ],
+      "cues": {
+        "scatter": 174,
+        "uniform": 414,
+        "k3": 612,
+        "noWarn": 744,
+        "focus": 1062,
+        "centroids": 1212,
+        "artifact": 1440,
+        "fadeLines": 1722,
+        "thinAir": 2190,
+        "speechEnd": 2342
+      },
+      "beats": [
+        {
+          "cue": "uniform",
+          "word": "uniform",
+          "wordFrame": 414,
+          "kind": "reveal"
+        },
+        {
+          "cue": "k3",
+          "word": "k",
+          "wordFrame": 612,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "three",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "artifact",
+          "word": "pure",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fadeLines",
+          "word": "designed",
+          "wordFrame": 1722,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s25",
+      "kind": "body",
+      "title": "s25",
+      "apparatus": "science_panels",
+      "frames": 2627,
+      "stableFrames": [
+        1300,
+        2510
+      ],
+      "cues": {
+        "realStruct": 156,
+        "twoEx": 366,
+        "geneStart": 618,
+        "homologs": 954,
+        "focus": 1188,
+        "astroStart": 1512,
+        "spectra": 1860,
+        "validate": 2130,
+        "extDomain": 2448,
+        "speechEnd": 2627
+      },
+      "beats": [
+        {
+          "cue": "geneStart",
+          "word": "biology",
+          "wordFrame": 618,
+          "kind": "reveal"
+        },
+        {
+          "cue": "homologs",
+          "word": "gene",
+          "wordFrame": 954,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "so",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "astroStart",
+          "word": "astronomy",
+          "wordFrame": 1512,
+          "kind": "reveal"
+        },
+        {
+          "cue": "spectra",
+          "word": "distinct",
+          "wordFrame": 1860,
+          "kind": "reveal"
+        },
+        {
+          "cue": "validate",
+          "word": "k-means",
+          "wordFrame": 2130,
+          "kind": "reveal"
+        },
+        {
+          "cue": "extDomain",
+          "word": "validate",
+          "wordFrame": 2448,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s26",
+      "kind": "question",
+      "title": "s26",
+      "apparatus": "four_blobs_question",
+      "frames": 2562,
+      "stableFrames": [
+        1240,
+        2400
+      ],
+      "cues": {
+        "pickK": 372,
+        "fourBlobs": 552,
+        "k2": 906,
+        "focus": 1140,
+        "k3": 1368,
+        "studentIdea": 1740,
+        "questionAsk": 2190,
+        "speechEnd": 2562
+      },
+      "beats": [
+        {
+          "cue": "fourBlobs",
+          "word": "Picture",
+          "wordFrame": 552,
+          "kind": "reveal"
+        },
+        {
+          "cue": "k2",
+          "word": "two",
+          "wordFrame": 906,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "four",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k3",
+          "word": "k",
+          "wordFrame": 1368,
+          "kind": "morph"
+        },
+        {
+          "cue": "studentIdea",
+          "word": "student",
+          "wordFrame": 1740,
+          "kind": "reveal"
+        },
+        {
+          "cue": "questionAsk",
+          "word": "Why",
+          "wordFrame": 2190,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s27",
+      "kind": "body",
+      "title": "s27",
+      "apparatus": "distortion_collapse",
+      "frames": 2406,
+      "stableFrames": [
+        1200,
+        2220
+      ],
+      "cues": {
+        "plotTrap": 108,
+        "addOne": 324,
+        "placeTop": 744,
+        "focus": 1104,
+        "pushN": 1278,
+        "ownCenter": 1524,
+        "zeroJ": 1716,
+        "alwaysN": 1968,
+        "speechEnd": 2406
+      },
+      "beats": [
+        {
+          "cue": "plotTrap",
+          "word": "plot",
+          "wordFrame": 108,
+          "kind": "reveal"
+        },
+        {
+          "cue": "addOne",
+          "word": "Adding",
+          "wordFrame": 324,
+          "kind": "morph"
+        },
+        {
+          "cue": "placeTop",
+          "word": "place",
+          "wordFrame": 744,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "decreases",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pushN",
+          "word": "Keep",
+          "wordFrame": 1278,
+          "kind": "morph"
+        },
+        {
+          "cue": "zeroJ",
+          "word": "J",
+          "wordFrame": 1716,
+          "kind": "reveal"
+        },
+        {
+          "cue": "alwaysN",
+          "word": "choose",
+          "wordFrame": 1968,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s28",
+      "kind": "body",
+      "title": "s28",
+      "apparatus": "hypothesis_tree",
+      "frames": 2531,
+      "stableFrames": [
+        1210,
+        2320
+      ],
+      "cues": {
+        "modelingChoice": 468,
+        "chrisAgrees": 732,
+        "k2Hyp": 858,
+        "focus": 1128,
+        "k5Hyp": 1392,
+        "fiveSources": 1536,
+        "multiK": 1824,
+        "assumptions": 2196,
+        "speechEnd": 2531
+      },
+      "beats": [
+        {
+          "cue": "modelingChoice",
+          "word": "modeling",
+          "wordFrame": 468,
+          "kind": "reveal"
+        },
+        {
+          "cue": "k2Hyp",
+          "word": "k",
+          "wordFrame": 858,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "separating",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k5Hyp",
+          "word": "k",
+          "wordFrame": 1392,
+          "kind": "reveal"
+        },
+        {
+          "cue": "multiK",
+          "word": "explore",
+          "wordFrame": 1824,
+          "kind": "reveal"
+        },
+        {
+          "cue": "assumptions",
+          "word": "under",
+          "wordFrame": 2196,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s29",
+      "kind": "body",
+      "title": "s29",
+      "apparatus": "crescent_pca_shift",
+      "frames": 2772,
+      "stableFrames": [
+        1200,
+        2600
+      ],
+      "cues": {
+        "elbowQ": 144,
+        "rawLimits": 810,
+        "focus": 1242,
+        "auxKnow": 1410,
+        "crescents": 1656,
+        "pcaNext": 1974,
+        "eigenSpec": 2178,
+        "probModel": 2532,
+        "speechEnd": 2772
+      },
+      "beats": [
+        {
+          "cue": "elbowQ",
+          "word": "elbow",
+          "wordFrame": 144,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "carries",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "auxKnow",
+          "word": "Auxiliary",
+          "wordFrame": 1410,
+          "kind": "morph"
+        },
+        {
+          "cue": "crescents",
+          "word": "crescents",
+          "wordFrame": 1656,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pcaNext",
+          "word": "Principal",
+          "wordFrame": 1974,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eigenSpec",
+          "word": "eigenvalue",
+          "wordFrame": 2178,
+          "kind": "reveal"
+        },
+        {
+          "cue": "probModel",
+          "word": "enrich",
+          "wordFrame": 2532,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s30",
+      "kind": "body",
+      "title": "s30",
+      "apparatus": "kmeans_to_gmm_morph",
+      "frames": 2762,
+      "stableFrames": [
+        1300,
+        2540
+      ],
+      "cues": {
+        "diagnose": 84,
+        "isoSphere": 636,
+        "voronoi": 822,
+        "hardBinary": 1062,
+        "focus": 1242,
+        "escape": 1566,
+        "likelihood": 1902,
+        "liftGMM": 2202,
+        "bayesRule": 2676,
+        "speechEnd": 2762
+      },
+      "beats": [
+        {
+          "cue": "isoSphere",
+          "word": "isotropic",
+          "wordFrame": 636,
+          "kind": "reveal"
+        },
+        {
+          "cue": "voronoi",
+          "word": "perpendicular",
+          "wordFrame": 822,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "from",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "escape",
+          "word": "escape",
+          "wordFrame": 1566,
+          "kind": "morph"
+        },
+        {
+          "cue": "likelihood",
+          "word": "likelihood",
+          "wordFrame": 1902,
+          "kind": "reveal"
+        },
+        {
+          "cue": "liftGMM",
+          "word": "lift",
+          "wordFrame": 2202,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
