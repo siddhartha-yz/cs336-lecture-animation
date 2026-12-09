@@ -1,0 +1,380 @@
+{
+  "title": "深度学习 II：反向传播、计算图与批量向量化",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "cs229-l09-40m-act4",
+  "scenes": [
+    {
+      "id": "mm_module_forward_setup",
+      "kind": "body",
+      "title": "mm module forward setup",
+      "apparatus": "linear-module-flow",
+      "frames": 2770,
+      "stableFrames": [
+        1790,
+        2700
+      ],
+      "cues": {
+        "modList": 480,
+        "affineEq": 846,
+        "focus": 1242,
+        "dimW": 1350,
+        "dimB": 1530,
+        "dimU": 1692,
+        "lossJ": 1890,
+        "threeInputs": 2154,
+        "backV": 2448,
+        "threeQueries": 2622,
+        "speechEnd": 2770
+      },
+      "beats": [
+        { "cue": "modList", "word": "matrix", "wordFrame": 480, "kind": "highlight" },
+        { "cue": "affineEq", "word": "u", "wordFrame": 846, "kind": "highlight" },
+        { "cue": "focus", "word": "z", "wordFrame": 1242, "kind": "highlight" },
+        { "cue": "dimW", "word": "weight", "wordFrame": 1350, "kind": "highlight" },
+        { "cue": "dimB", "word": "bias", "wordFrame": 1530, "kind": "highlight" },
+        { "cue": "dimU", "word": "output", "wordFrame": 1692, "kind": "highlight" },
+        { "cue": "lossJ", "word": "J", "wordFrame": 1890, "kind": "highlight" },
+        { "cue": "threeInputs", "word": "inputs", "wordFrame": 2154, "kind": "number" },
+        { "cue": "backV", "word": "gradient", "wordFrame": 2448, "kind": "highlight" },
+        { "cue": "threeQueries", "word": "back", "wordFrame": 2622, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "mm_backward_input_derivation",
+      "kind": "body",
+      "title": "mm backward input derivation",
+      "apparatus": "term-strip-jacobian",
+      "frames": 2490,
+      "stableFrames": [
+        1520,
+        2440
+      ],
+      "cues": {
+        "targetMap": 156,
+        "eq763": 516,
+        "jacGrid": 684,
+        "focus": 1116,
+        "expand": 1230,
+        "sumTerms": 1422,
+        "diffZi": 1686,
+        "vanish": 1848,
+        "survive": 2160,
+        "coeffWji": 2340,
+        "speechEnd": 2490
+      },
+      "beats": [
+        { "cue": "targetMap", "word": "derive", "wordFrame": 156, "kind": "highlight" },
+        { "cue": "eq763", "word": "7.63", "wordFrame": 516, "kind": "number" },
+        { "cue": "jacGrid", "word": "transpose", "wordFrame": 684, "kind": "highlight" },
+        { "cue": "focus", "word": "z", "wordFrame": 1116, "kind": "highlight" },
+        { "cue": "expand", "word": "j-th", "wordFrame": 1230, "kind": "highlight" },
+        { "cue": "sumTerms", "word": "sum", "wordFrame": 1422, "kind": "highlight" },
+        { "cue": "diffZi", "word": "differentiate", "wordFrame": 1686, "kind": "highlight" },
+        { "cue": "vanish", "word": "b", "wordFrame": 1848, "kind": "highlight" },
+        { "cue": "survive", "word": "single", "wordFrame": 2160, "kind": "highlight" },
+        { "cue": "coeffWji", "word": "constant", "wordFrame": 2340, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "mm_backward_transpose_reveal",
+      "kind": "body",
+      "title": "mm backward transpose reveal",
+      "apparatus": "transpose-flip-stage",
+      "frames": 2854,
+      "stableFrames": [
+        1380,
+        2760
+      ],
+      "cues": {
+        "eq766": 180,
+        "entryWji": 330,
+        "flipStart": 594,
+        "eq767": 936,
+        "focus": 1284,
+        "chainForm": 1482,
+        "dimCheck": 1860,
+        "fwdMap": 1956,
+        "bwdMap": 2202,
+        "summaryGlow": 2568,
+        "speechEnd": 2854
+      },
+      "beats": [
+        { "cue": "eq766", "word": "equation", "wordFrame": 180, "kind": "number" },
+        { "cue": "entryWji", "word": "i", "wordFrame": 330, "kind": "highlight" },
+        { "cue": "flipStart", "word": "transposed", "wordFrame": 594, "kind": "highlight" },
+        { "cue": "eq767", "word": "equation", "wordFrame": 936, "kind": "number" },
+        { "cue": "focus", "word": "W", "wordFrame": 1284, "kind": "highlight" },
+        { "cue": "chainForm", "word": "partial", "wordFrame": 1482, "kind": "highlight" },
+        { "cue": "dimCheck", "word": "dimensions", "wordFrame": 1860, "kind": "highlight" },
+        { "cue": "fwdMap", "word": "W", "wordFrame": 1956, "kind": "highlight" },
+        { "cue": "bwdMap", "word": "W", "wordFrame": 2202, "kind": "highlight" },
+        { "cue": "summaryGlow", "word": "Backward", "wordFrame": 2568, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "mm_backward_bias_identity",
+      "kind": "body",
+      "title": "mm backward bias identity",
+      "apparatus": "identity-jacobian-grid",
+      "frames": 2696,
+      "stableFrames": [
+        1300,
+        2600
+      ],
+      "cues": {
+        "eq770": 390,
+        "holdFixed": 528,
+        "jacBuild": 906,
+        "focus": 1218,
+        "wzZero": 1434,
+        "diagOnes": 1614,
+        "offZeros": 1752,
+        "idMat": 1986,
+        "mulV": 2118,
+        "eqFinal": 2436,
+        "speechEnd": 2696
+      },
+      "beats": [
+        { "cue": "eq770", "word": "equation", "wordFrame": 390, "kind": "number" },
+        { "cue": "holdFixed", "word": "W", "wordFrame": 528, "kind": "highlight" },
+        { "cue": "jacBuild", "word": "n", "wordFrame": 906, "kind": "highlight" },
+        { "cue": "focus", "word": "W", "wordFrame": 1218, "kind": "highlight" },
+        { "cue": "wzZero", "word": "W", "wordFrame": 1434, "kind": "highlight" },
+        { "cue": "diagOnes", "word": "derivative", "wordFrame": 1614, "kind": "number" },
+        { "cue": "offZeros", "word": "0", "wordFrame": 1752, "kind": "number" },
+        { "cue": "idMat", "word": "identity", "wordFrame": 1986, "kind": "highlight" },
+        { "cue": "mulV", "word": "identity", "wordFrame": 2118, "kind": "highlight" },
+        { "cue": "eqFinal", "word": "partial", "wordFrame": 2436, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "mm_weight_tensor_question",
+      "kind": "question",
+      "title": "mm weight tensor question",
+      "apparatus": "cinema3d-tensor-question",
+      "frames": 2540,
+      "stableFrames": [
+        1390,
+        2480
+      ],
+      "cues": {
+        "paramW": 180,
+        "eq763Awkward": 564,
+        "focus": 1146,
+        "tensor3D": 1236,
+        "dropBack": 1470,
+        "eq762": 1578,
+        "entryWij": 1722,
+        "expandK": 1986,
+        "questionBeat": 2292,
+        "speechEnd": 2540
+      },
+      "beats": [
+        { "cue": "paramW", "word": "partial", "wordFrame": 180, "kind": "highlight" },
+        { "cue": "eq763Awkward", "word": "equation", "wordFrame": 564, "kind": "number" },
+        { "cue": "focus", "word": "to", "wordFrame": 1146, "kind": "highlight" },
+        { "cue": "tensor3D", "word": "operator", "wordFrame": 1236, "kind": "highlight" },
+        { "cue": "dropBack", "word": "drop", "wordFrame": 1470, "kind": "highlight" },
+        { "cue": "eq762", "word": "equation", "wordFrame": 1578, "kind": "number" },
+        { "cue": "entryWij", "word": "entry", "wordFrame": 1722, "kind": "highlight" },
+        { "cue": "expandK", "word": "expand", "wordFrame": 1986, "kind": "highlight" },
+        { "cue": "questionBeat", "word": "how", "wordFrame": 2292, "kind": "highlight" }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "mm_weight_outer_product",
+      "kind": "body",
+      "title": "mm weight outer product",
+      "apparatus": "double-sum-outer-product",
+      "frames": 2828,
+      "stableFrames": [
+        1430,
+        2750
+      ],
+      "cues": {
+        "eq768": 66,
+        "expandInner": 396,
+        "diffWij": 864,
+        "focus": 1272,
+        "coeffZj": 1356,
+        "outerCollapse": 1470,
+        "entryViZj": 1794,
+        "eq769": 2160,
+        "outerScan": 2340,
+        "speechEnd": 2828
+      },
+      "beats": [
+        { "cue": "eq768", "word": "7.68", "wordFrame": 66, "kind": "number" },
+        { "cue": "expandInner", "word": "expand", "wordFrame": 396, "kind": "highlight" },
+        { "cue": "diffWij", "word": "Differentiating", "wordFrame": 864, "kind": "highlight" },
+        { "cue": "focus", "word": "equals", "wordFrame": 1272, "kind": "highlight" },
+        { "cue": "coeffZj", "word": "coefficient", "wordFrame": 1356, "kind": "highlight" },
+        { "cue": "outerCollapse", "word": "collapses", "wordFrame": 1470, "kind": "highlight" },
+        { "cue": "entryViZj", "word": "entry", "wordFrame": 1794, "kind": "highlight" },
+        { "cue": "eq769", "word": "equation", "wordFrame": 2160, "kind": "number" },
+        { "cue": "outerScan", "word": "outer", "wordFrame": 2340, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "hebbian_synapse_and_rank_one",
+      "kind": "body",
+      "title": "hebbian synapse and rank one",
+      "apparatus": "bipartite-cinema3d-rank1",
+      "frames": 2893,
+      "stableFrames": [
+        1890,
+        2810
+      ],
+      "cues": {
+        "formulaTop": 204,
+        "bipartite": 756,
+        "edgeWij": 1128,
+        "focus": 1308,
+        "pulseMeet": 1506,
+        "hebbian": 1842,
+        "outer3d": 1986,
+        "rankOne": 2286,
+        "batchAvg": 2400,
+        "speechEnd": 2893
+      },
+      "beats": [
+        { "cue": "formulaTop", "word": "formula", "wordFrame": 204, "kind": "highlight" },
+        { "cue": "bipartite", "word": "bipartite", "wordFrame": 756, "kind": "highlight" },
+        { "cue": "edgeWij", "word": "edge", "wordFrame": 1128, "kind": "highlight" },
+        { "cue": "focus", "word": "i", "wordFrame": 1308, "kind": "highlight" },
+        { "cue": "pulseMeet", "word": "error", "wordFrame": 1506, "kind": "highlight" },
+        { "cue": "hebbian", "word": "Hebbian", "wordFrame": 1842, "kind": "highlight" },
+        { "cue": "outer3d", "word": "outer", "wordFrame": 1986, "kind": "highlight" },
+        { "cue": "rankOne", "word": "rank-one", "wordFrame": 2286, "kind": "number" },
+        { "cue": "batchAvg", "word": "average", "wordFrame": 2400, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "activation_diagonal_jacobian",
+      "kind": "body",
+      "title": "activation diagonal jacobian",
+      "apparatus": "diagonal-collapse-hadamard",
+      "frames": 3010,
+      "stableFrames": [
+        1790,
+        2940
+      ],
+      "cues": {
+        "actEq": 240,
+        "eq771": 732,
+        "offDiagZero": 1236,
+        "focus": 1362,
+        "mainDiag": 1512,
+        "diagDerivs": 1668,
+        "collapseDiag": 1986,
+        "eq773": 2334,
+        "hadamard": 2628,
+        "vectorOut": 2856,
+        "speechEnd": 3010
+      },
+      "beats": [
+        { "cue": "actEq", "word": "u", "wordFrame": 240, "kind": "highlight" },
+        { "cue": "eq771", "word": "7.71", "wordFrame": 732, "kind": "number" },
+        { "cue": "offDiagZero", "word": "differs", "wordFrame": 1236, "kind": "highlight" },
+        { "cue": "focus", "word": "entry", "wordFrame": 1362, "kind": "highlight" },
+        { "cue": "mainDiag", "word": "main", "wordFrame": 1512, "kind": "highlight" },
+        { "cue": "diagDerivs", "word": "derivatives", "wordFrame": 1668, "kind": "highlight" },
+        { "cue": "collapseDiag", "word": "diagonal", "wordFrame": 1986, "kind": "highlight" },
+        { "cue": "eq773", "word": "7.73", "wordFrame": 2334, "kind": "number" },
+        { "cue": "hadamard", "word": "Hadamard", "wordFrame": 2628, "kind": "highlight" },
+        { "cue": "vectorOut", "word": "vector", "wordFrame": 2856, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "complexity_check_and_modern_activations",
+      "kind": "body",
+      "title": "complexity check and modern activations",
+      "apparatus": "complexity-bars-gated-flow",
+      "frames": 2777,
+      "stableFrames": [
+        1290,
+        2720
+      ],
+      "cues": {
+        "thmAudit": 150,
+        "mmFwd": 486,
+        "mmBwdZ": 780,
+        "mmBwdW": 1008,
+        "focus": 1254,
+        "actNaive": 1494,
+        "actDrop": 1692,
+        "actOm": 1956,
+        "modernGate": 2262,
+        "gatedProd": 2466,
+        "omParity": 2664,
+        "speechEnd": 2777
+      },
+      "beats": [
+        { "cue": "thmAudit", "word": "Theorem", "wordFrame": 150, "kind": "number" },
+        { "cue": "mmFwd", "word": "pass", "wordFrame": 486, "kind": "highlight" },
+        { "cue": "mmBwdZ", "word": "W", "wordFrame": 780, "kind": "highlight" },
+        { "cue": "mmBwdW", "word": "product", "wordFrame": 1008, "kind": "highlight" },
+        { "cue": "focus", "word": "time", "wordFrame": 1254, "kind": "highlight" },
+        { "cue": "actNaive", "word": "7.71", "wordFrame": 1494, "kind": "number" },
+        { "cue": "actDrop", "word": "Hadamard", "wordFrame": 1692, "kind": "highlight" },
+        { "cue": "actOm", "word": "O", "wordFrame": 1956, "kind": "highlight" },
+        { "cue": "modernGate", "word": "networks", "wordFrame": 2262, "kind": "highlight" },
+        { "cue": "gatedProd", "word": "gated", "wordFrame": 2466, "kind": "highlight" },
+        { "cue": "omParity", "word": "preserving", "wordFrame": 2664, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "loss_module_backward_functions",
+      "kind": "body",
+      "title": "loss module backward functions",
+      "apparatus": "scalar-loss-triptych",
+      "frames": 2699,
+      "stableFrames": [
+        1300,
+        2650
+      ],
+      "cues": {
+        "scalarRule": 486,
+        "mseIntro": 1026,
+        "focus": 1224,
+        "logIntro": 1374,
+        "logEq": 1758,
+        "ceIntro": 2070,
+        "ceEq": 2406,
+        "softmaxNote": 2580,
+        "speechEnd": 2699
+      },
+      "beats": [
+        { "cue": "scalarRule", "word": "maps", "wordFrame": 486, "kind": "highlight" },
+        { "cue": "mseIntro", "word": "squared", "wordFrame": 1026, "kind": "highlight" },
+        { "cue": "focus", "word": "gives", "wordFrame": 1224, "kind": "highlight" },
+        { "cue": "logIntro", "word": "logistic", "wordFrame": 1374, "kind": "highlight" },
+        { "cue": "logEq", "word": "gives", "wordFrame": 1758, "kind": "highlight" },
+        { "cue": "ceIntro", "word": "multi-class", "wordFrame": 2070, "kind": "highlight" },
+        { "cue": "ceEq", "word": "yields", "wordFrame": 2406, "kind": "highlight" },
+        { "cue": "softmaxNote", "word": "phi", "wordFrame": 2580, "kind": "highlight" }
+      ],
+      "captions": []
+    }
+  ]
+}
