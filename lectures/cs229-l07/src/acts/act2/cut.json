@@ -1,0 +1,657 @@
+{
+  "title": "泛化理论、偏差-方差权衡、双重下降、正则化与模型选择",
+  "lecture": 7,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l07-40m-act2",
+  "scenes": [
+    {
+      "id": "s11_thought_experiment_protocol",
+      "kind": "body",
+      "title": "s11 thought experiment protocol",
+      "apparatus": "protocol-pipeline",
+      "frames": 2966,
+      "stableFrames": [
+        1860,
+        2870
+      ],
+      "cues": {
+        "fourStep": 294,
+        "fixX": 462,
+        "drawS": 804,
+        "fitHs": 1440,
+        "freshY": 2178,
+        "sqLoss": 2646,
+        "speechEnd": 2966
+      },
+      "beats": [
+        {
+          "cue": "fourStep",
+          "word": "four-step",
+          "wordFrame": 294,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fixX",
+          "word": "First",
+          "wordFrame": 462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drawS",
+          "word": "Second",
+          "wordFrame": 804,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fitHs",
+          "word": "Third",
+          "wordFrame": 1440,
+          "kind": "reveal"
+        },
+        {
+          "cue": "freshY",
+          "word": "Fourth",
+          "wordFrame": 2178,
+          "kind": "formula"
+        },
+        {
+          "cue": "sqLoss",
+          "word": "squared",
+          "wordFrame": 2646,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s12_two_independent_randomness_sources",
+      "kind": "body",
+      "title": "s12 two independent randomness sources",
+      "apparatus": "dual-random-sources",
+      "frames": 2711,
+      "stableFrames": [
+        1560,
+        2620
+      ],
+      "cues": {
+        "mseDef": 276,
+        "twoSrc": 516,
+        "srcS": 684,
+        "optFlow": 960,
+        "complexHs": 1356,
+        "srcEps": 1620,
+        "gauss": 1914,
+        "indep": 2472,
+        "speechEnd": 2711
+      },
+      "beats": [
+        {
+          "cue": "mseDef",
+          "word": "test",
+          "wordFrame": 276,
+          "kind": "formula"
+        },
+        {
+          "cue": "twoSrc",
+          "word": "two",
+          "wordFrame": 516,
+          "kind": "reveal"
+        },
+        {
+          "cue": "srcS",
+          "word": "First",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optFlow",
+          "word": "through",
+          "wordFrame": 960,
+          "kind": "reveal"
+        },
+        {
+          "cue": "complexHs",
+          "word": "predictor",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "srcEps",
+          "word": "Second",
+          "wordFrame": 1620,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gauss",
+          "word": "zero-mean",
+          "wordFrame": 1914,
+          "kind": "formula"
+        },
+        {
+          "cue": "indep",
+          "word": "epsilon",
+          "wordFrame": 2472,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s13_no_realizability_assumption_needed",
+      "kind": "body",
+      "title": "s13 no realizability assumption needed",
+      "apparatus": "function-space",
+      "frames": 2415,
+      "stableFrames": [
+        1060,
+        2355
+      ],
+      "cues": {
+        "q1": 288,
+        "q2": 660,
+        "ansNo": 1116,
+        "ignoreCoords": 1308,
+        "misspec": 1530,
+        "exist": 1812,
+        "biasBill": 2256,
+        "speechEnd": 2415
+      },
+      "beats": [
+        {
+          "cue": "q1",
+          "word": "First",
+          "wordFrame": 288,
+          "kind": "reveal"
+        },
+        {
+          "cue": "q2",
+          "word": "Second",
+          "wordFrame": 660,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ansNo",
+          "word": "questions",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ignoreCoords",
+          "word": "freely",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "misspec",
+          "word": "misspecified",
+          "wordFrame": 1530,
+          "kind": "reveal"
+        },
+        {
+          "cue": "exist",
+          "word": "expectation",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biasBill",
+          "word": "automatically",
+          "wordFrame": 2256,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s14_irreducible_noise_question",
+      "kind": "question",
+      "title": "s14 irreducible noise question",
+      "apparatus": "area-square-question",
+      "frames": 2222,
+      "stableFrames": [
+        1510,
+        2175
+      ],
+      "cues": {
+        "whyNoise": 222,
+        "sensors": 756,
+        "subY": 954,
+        "mseExp": 1242,
+        "zeroIndep": 1596,
+        "crossQ": 1818,
+        "floorQ": 2034,
+        "speechEnd": 2222
+      },
+      "beats": [
+        {
+          "cue": "whyNoise",
+          "word": "Why",
+          "wordFrame": 222,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sensors",
+          "word": "exact",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subY",
+          "word": "substitute",
+          "wordFrame": 954,
+          "kind": "formula"
+        },
+        {
+          "cue": "mseExp",
+          "word": "E",
+          "wordFrame": 1242,
+          "kind": "formula"
+        },
+        {
+          "cue": "zeroIndep",
+          "word": "epsilon",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crossQ",
+          "word": "to",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floorQ",
+          "word": "drive",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s15_peeling_off_sigma_squared",
+      "kind": "body",
+      "title": "s15 peeling off sigma squared",
+      "apparatus": "area-square-peel",
+      "frames": 2084,
+      "stableFrames": [
+        1085,
+        2010
+      ],
+      "cues": {
+        "claim": 156,
+        "indepAB": 330,
+        "eqAB": 642,
+        "vanish": 900,
+        "setAB": 1134,
+        "peel": 1530,
+        "noBeat": 1920,
+        "speechEnd": 2084
+      },
+      "beats": [
+        {
+          "cue": "claim",
+          "word": "Claim",
+          "wordFrame": 156,
+          "kind": "reveal"
+        },
+        {
+          "cue": "indepAB",
+          "word": "independent",
+          "wordFrame": 330,
+          "kind": "formula"
+        },
+        {
+          "cue": "eqAB",
+          "word": "E",
+          "wordFrame": 642,
+          "kind": "formula"
+        },
+        {
+          "cue": "vanish",
+          "word": "cross-term",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "setAB",
+          "word": "Setting",
+          "wordFrame": 1134,
+          "kind": "reveal"
+        },
+        {
+          "cue": "peel",
+          "word": "expected",
+          "wordFrame": 1530,
+          "kind": "formula"
+        },
+        {
+          "cue": "noBeat",
+          "word": "No",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s16_long_run_average_predictor",
+      "kind": "body",
+      "title": "s16 long run average predictor",
+      "apparatus": "ensemble-curves",
+      "frames": 2304,
+      "stableFrames": [
+        1060,
+        2200
+      ],
+      "cues": {
+        "onlyS": 192,
+        "defHbar": 546,
+        "eqHbar": 924,
+        "ensemble": 1158,
+        "avgAtX": 1512,
+        "clarify": 1776,
+        "speechEnd": 2304
+      },
+      "beats": [
+        {
+          "cue": "onlyS",
+          "word": "expectation",
+          "wordFrame": 192,
+          "kind": "reveal"
+        },
+        {
+          "cue": "defHbar",
+          "word": "define",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eqHbar",
+          "word": "to",
+          "wordFrame": 924,
+          "kind": "formula"
+        },
+        {
+          "cue": "ensemble",
+          "word": "drawing",
+          "wordFrame": 1158,
+          "kind": "reveal"
+        },
+        {
+          "cue": "avgAtX",
+          "word": "averaging",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clarify",
+          "word": "h",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s17_add_and_subtract_hbar",
+      "kind": "body",
+      "title": "s17 add and subtract hbar",
+      "apparatus": "vertical-ruler-split",
+      "frames": 2342,
+      "stableFrames": [
+        1020,
+        2260
+      ],
+      "cues": {
+        "maneuver": 84,
+        "rewrite": 342,
+        "twoPieces": 594,
+        "constC": 1320,
+        "zeroMean": 1680,
+        "killCross": 2112,
+        "speechEnd": 2342
+      },
+      "beats": [
+        {
+          "cue": "maneuver",
+          "word": "add-and-subtract",
+          "wordFrame": 84,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rewrite",
+          "word": "h",
+          "wordFrame": 342,
+          "kind": "formula"
+        },
+        {
+          "cue": "twoPieces",
+          "word": "h",
+          "wordFrame": 594,
+          "kind": "formula"
+        },
+        {
+          "cue": "constC",
+          "word": "the",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroMean",
+          "word": "second",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "killCross",
+          "word": "of",
+          "wordFrame": 2112,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s18_three_term_identity",
+      "kind": "body",
+      "title": "s18 three term identity",
+      "apparatus": "three-term-triptych",
+      "frames": 2361,
+      "stableFrames": [
+        1020,
+        2270
+      ],
+      "cues": {
+        "eq87": 48,
+        "identity": 396,
+        "matchOne": 954,
+        "noiseTerm": 1152,
+        "biasTerm": 1356,
+        "parabola": 1662,
+        "varTerm": 2058,
+        "speechEnd": 2361
+      },
+      "beats": [
+        {
+          "cue": "eq87",
+          "word": "Equation",
+          "wordFrame": 48,
+          "kind": "reveal"
+        },
+        {
+          "cue": "identity",
+          "word": "M",
+          "wordFrame": 396,
+          "kind": "formula"
+        },
+        {
+          "cue": "matchOne",
+          "word": "Every",
+          "wordFrame": 954,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noiseTerm",
+          "word": "Sigma",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biasTerm",
+          "word": "gap",
+          "wordFrame": 1356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parabola",
+          "word": "straight",
+          "wordFrame": 1662,
+          "kind": "reveal"
+        },
+        {
+          "cue": "varTerm",
+          "word": "Variance",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s19_changing_procedure_changes_hbar",
+      "kind": "body",
+      "title": "s19 changing procedure changes hbar",
+      "apparatus": "mse-bowl-3d",
+      "frames": 2330,
+      "stableFrames": [
+        1280,
+        2240
+      ],
+      "cues": {
+        "twoQ": 54,
+        "qOpt": 264,
+        "procDet": 678,
+        "newProc": 954,
+        "qReg": 1458,
+        "bargain": 1842,
+        "speechEnd": 2330
+      },
+      "beats": [
+        {
+          "cue": "twoQ",
+          "word": "sharp",
+          "wordFrame": 54,
+          "kind": "reveal"
+        },
+        {
+          "cue": "qOpt",
+          "word": "whether",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "procDet",
+          "word": "h",
+          "wordFrame": 678,
+          "kind": "reveal"
+        },
+        {
+          "cue": "newProc",
+          "word": "a",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qReg",
+          "word": "whether",
+          "wordFrame": 1458,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bargain",
+          "word": "exact",
+          "wordFrame": 1842,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s20_dev_set_and_bridge_to_regularization",
+      "kind": "body",
+      "title": "s20 dev set and bridge to regularization",
+      "apparatus": "dev-split-bridge",
+      "frames": 2621,
+      "stableFrames": [
+        1550,
+        2510
+      ],
+      "cues": {
+        "unobs": 150,
+        "twoWeap": 630,
+        "noTouch": 1044,
+        "devCarve": 1176,
+        "tune": 1398,
+        "regWeap": 1908,
+        "lambdaSlide": 2286,
+        "speechEnd": 2621
+      },
+      "beats": [
+        {
+          "cue": "unobs",
+          "word": "hypothetical",
+          "wordFrame": 150,
+          "kind": "reveal"
+        },
+        {
+          "cue": "twoWeap",
+          "word": "two",
+          "wordFrame": 630,
+          "kind": "reveal"
+        },
+        {
+          "cue": "noTouch",
+          "word": "without",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "devCarve",
+          "word": "carve",
+          "wordFrame": 1176,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tune",
+          "word": "evaluate",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regWeap",
+          "word": "variance",
+          "wordFrame": 1908,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lambdaSlide",
+          "word": "dissect",
+          "wordFrame": 2286,
+          "kind": "formula"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
