@@ -1,0 +1,542 @@
+[
+  {
+    "id": "deep_learning_roadmap",
+    "sub": "",
+    "tts": "Welcome to our introduction to deep learning in Stanford CS229. Over the coming weeks we will see deep learning power diffusion models and large language models, so these two lectures build the core mathematical foundations inside supervised learning. First, we extend the linear-model framework Chris covered into general nonlinear models. Second, we define neural networks, the most widely used family of nonlinear architectures, together with the modern building blocks that make them deep and stable. Finally, next lecture tackles backpropagation, computing loss gradients efficiently for training. Tengyu Ma teaches this material across six wide whiteboards rather than single slides, preserving visual memory across boards and pacing each derivation deliberately so every symbol stays anchored.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298010
+  },
+  {
+    "id": "linear_vs_nonlinear_params",
+    "sub": "",
+    "tts": "Let us anchor our notation carefully before departing from linear models. Recall that a linear hypothesis h sub theta of x takes a d-dimensional input vector x in R to the d and a d-dimensional parameter vector theta in R to the d, forming the inner product theta one times x one plus theta two times x two all the way through theta d times x d. When we generalize to nonlinear models, an important distinction immediately arises. We do not mean mere nonlinearity in the raw input coordinates x, because fixed feature maps phi of x already achieved that while remaining completely linear in theta. Here, genuine nonlinearity means nonlinearity in the learnable parameters theta themselves.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298020
+  },
+  {
+    "id": "feature_substitution_trap",
+    "sub": "",
+    "tts": "To see why parameter nonlinearity is the true dividing line, consider a model that writes theta one times x one squared plus theta two times x two squared up to theta d times x d squared. Even though x is squared, a student asks whether this counts as nonlinear, and the answer from a learning perspective is no. You can simply define a preprocessed input vector z with z one equal to x one squared and z two equal to x two squared. Because we learn theta rather than z, every linear-model algorithm still applies unchanged. By contrast, a model like theta one squared times x one squared plus theta two squared times x two squared cannot be reduced to linear form.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298030
+  },
+  {
+    "id": "dataset_index_conventions",
+    "sub": "",
+    "tts": "Before designing neural architectures, we can already set up the entire supervised learning machinery for any abstract nonlinear function h sub theta of x. We start with a supervised training dataset consisting of n input-output pairs, x superscript i and y superscript i, for i running from one to n, where each input vector x superscript i lives in R to the d. Throughout CS229, we follow one strict indexing convention so equations never collide: a parenthesized superscript i indexes a particular training example in the dataset, while a subscript j indexes the j-th coordinate of a vector. Whenever we analyze a single generic pair, we can safely drop the superscript i and write simply x and y.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298040
+  },
+  {
+    "id": "nonlinear_mse_and_gaussian",
+    "sub": "",
+    "tts": "Start with regression, where each target label y superscript i is a real number and our nonlinear model h sub theta maps R to the d into R. For example i, we measure squared error J superscript i of theta equals one half of h sub theta of x superscript i minus y superscript i, squared, and define dataset cost J of theta as the average over all n examples. Loss, cost, and error mean the same thing here. Answering a student question, Tengyu derives this from maximum likelihood: assuming y equals h sub theta of x plus zero-mean Gaussian noise of variance sigma squared, negative log-likelihood drops constants and recovers the exact squared loss.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298050
+  },
+  {
+    "id": "binary_logits_to_probs",
+    "sub": "",
+    "tts": "The exact same probabilistic template carries straight into binary classification, where labels take values zero or one. In the lecture notes, we separate the raw nonlinear architecture from the probability link by introducing h bar sub theta, mapping R to the d to a single real scalar called the logit, playing the nonlinear analog of theta transpose x in logistic regression. Passing that logit through the logistic sigmoid g of z equals one over one plus exponential of minus z produces a valid probability h sub theta of x between zero and one. Setting the conditional probability of y equal to one given x and theta to h sub theta of x yields the familiar negative log-likelihood logistic loss.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298060
+  },
+  {
+    "id": "multiclass_logits_softmax",
+    "sub": "",
+    "tts": "Now generalize to multi-class classification, such as labeling an image into one of k discrete categories from one through k. Here our nonlinear model h bar sub theta maps an input vector x in R to the d into a k-dimensional vector of real numbers in R to the k, once again called logits, one score for every class. To convert those unconstrained real scores into a valid categorical probability distribution whose entries are positive and sum to one, we apply the softmax function. The predicted probability that y equals class j given x is exponential of the j-th logit divided by the sum of exponentials over all k coordinates of h bar sub theta of x.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298070
+  },
+  {
+    "id": "cross_entropy_nll_plate",
+    "sub": "",
+    "tts": "Stepping back onto a clean derivation sheet from Chapter 7.1 of the lecture notes, all three supervised objectives snap into one unified negative log-likelihood law. Given a single pair x and y in multi-class classification, plugging the observed discrete label y into our softmax model and taking minus log yields the cross-entropy loss: minus log of exponential of the y-th logit divided by the sum of all k exponentials. In software libraries such as PyTorch, you hand the raw logit vector h bar sub theta of x and label y straight to CrossEntropyLoss, and the library evaluates this exact formula. The same blueprint extends to any exponential family distribution whose natural parameter eta equals h bar sub theta of x.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2298080
+  },
+  {
+    "id": "why_called_cross_entropy",
+    "sub": "",
+    "tts": "Two sharp classroom questions immediately clarify the notation behind this loss. First, a student asks where entropy actually appears inside the cross-entropy formula. Tengyu explains that if you take the expectation of this single-example loss over labels y drawn from the true conditional distribution P star, you obtain the exact information-theoretic cross-entropy between P star and the model distribution P sub theta, summing minus P star times log P sub theta. Second, another student asks about one-hot vectors. In our notation, y is simply a discrete integer between one and k that indexes the y-th coordinate of the logit vector, whereas encoding y as a one-hot vector computes the exact same entry through an inner product.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298090
+  },
+  {
+    "id": "average_loss_nonconvex_bridge",
+    "sub": "",
+    "tts": "With the per-example loss defined cleanly for regression, binary classification, and multi-class classification, the training objective across the entire dataset is simply their empirical average: J of theta equals one over n times the sum from i equals one to n of J superscript i of theta. Because every single term depends on the model parameters theta while the dataset pairs remain fixed, J of theta is a smooth scalar objective over parameter space. Yet unlike linear or logistic regression, a nonlinear hypothesis makes J of theta fundamentally non-convex. Second-order tools like Newton's method lose their global convergence guarantees here, pushing us directly toward first-order gradient methods and stochastic optimization.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298100
+  },
+  {
+    "id": "full_gradient_descent_rule",
+    "sub": "",
+    "tts": "To minimize our average loss J of theta without assuming convexity, let us start with full gradient descent. Abstracting away whether each per-example term came from squared error or cross-entropy, we write J of theta as one over n times the sum of J superscript i of theta. At each iteration, gradient descent overwrites the parameter vector using the computer-science assignment operator colon-equals: theta gets theta minus alpha times the gradient of J of theta, where alpha is a positive learning rate or step size. By linearity of differentiation, evaluating that full gradient requires computing the parameter gradient on every single one of the n training examples and averaging all n gradient vectors together.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298110
+  },
+  {
+    "id": "sgd_single_example_update",
+    "sub": "",
+    "tts": "Stochastic gradient descent replaces that expensive full-dataset pass with a radically cheaper randomized step. In Algorithm 1 of the lecture notes, we initialize theta randomly and loop for n iter iterations. On every step, instead of scanning all n data points, we sample a single index j uniformly at random from one through n, evaluate the gradient of just that one example's loss J superscript j of theta, and update theta by stepping minus alpha times that single-example gradient. At first glance, updating an entire deep neural network using only one noisy training pair sounds reckless, because one isolated example rarely points straight toward the true downhill direction of the full dataset.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298120
+  },
+  {
+    "id": "unbiased_gradient_expectation",
+    "sub": "",
+    "tts": "The mathematical justification for stochastic gradient descent rests on a remarkably clean identity of expectation. Because the index j is drawn uniformly from one to n, the expected value of the per-example gradient nabla J superscript j of theta equals one over n times the sum of all n gradients, which is identically the exact full gradient nabla J of theta. Picture the full gradient as a single black arrow pointing downhill, while individual stochastic gradients are blue arrows fanning out across many angles, occasionally even pointing backward. In expectation every blue arrow averages to the black arrow, so over many small steps the jagged stochastic trajectory reliably tracks full gradient descent.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2298130
+  },
+  {
+    "id": "trillion_tokens_scale_cost",
+    "sub": "",
+    "tts": "Stochastic gradient descent is not merely an optional shortcut, it is an absolute necessity in modern deep learning. Look at dataset scale. Back in 2015, standard benchmarks held roughly 1 million training examples, and by 2026 frontier language models train on 1 trillion tokens. Computing a single full-dataset gradient across 1 trillion tokens before making one parameter update is completely impossible. Furthermore, computing all n gradients is often inherently wasteful because per-example gradients across similar data points are heavily correlated, all pointing roughly the same way. Even when individual steps contain small random perturbations, the shared downhill signal steadily washes those errors out over time.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2298140
+  },
+  {
+    "id": "why_sgd_high_dim_question",
+    "sub": "",
+    "tts": "At this moment in lecture, a student raises a classic question about non-convex optimization. Draw a bumpy one-dimensional non-convex loss curve on the whiteboard. Because steepest descent always moves locally downhill, once your iterate slides into a shallow valley where the gradient vanishes, deterministic gradient descent is trapped forever in that suboptimal local minimum. Many people intuitively assume stochastic gradient noise rescues deep networks by kicking iterates uphill over barriers into deeper basins, yet modern optimization researchers largely reject that picture as the main mechanism. Pause and think about geometry in millions of dimensions: why do deep neural networks rarely get trapped in bad local minima at all?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2298150
+  },
+  {
+    "id": "hessian_saddle_geometry",
+    "sub": "",
+    "tts": "The surprise lives in high-dimensional curvature geometry. For a point in d-dimensional parameter space to be a local minimum, two severe conditions must hold simultaneously: first, all d coordinates of the gradient must vanish, and second, the d-by-d Hessian matrix must be positive semi-definite, curving upward in every single direction. In high dimensions, satisfying that across millions of directions at a high loss value is extraordinarily rare, as researchers have even counted explicitly using the Kac-Rice formula from differential geometry. Almost every high-loss critical point is a saddle point with at least one negative-curvature escape valley. Like skiing down a vast mountain range, you almost always find some valley descending toward the bottom.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2298160
+  },
+  {
+    "id": "minibatch_variance_gpu_tradeoff",
+    "sub": "",
+    "tts": "In real training runs, practitioners rarely live at either extreme of full-batch gradient descent or batch size one. Full-batch updates are prohibitively slow, whereas single-example updates suffer high gradient variance and starve modern hardware. Imagine running a cluster of 10,000 GPUs while computing the gradient for just one example at a time: almost every GPU sits completely idle. Algorithm 2 of the lecture notes resolves both bottlenecks with mini-batch stochastic gradient descent. At each iteration, we sample B examples without replacement uniformly from one through n, compute their B gradients simultaneously in parallel across GPU cores, average those B vectors, and take one cleaner, hardware-saturated step.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298170
+  },
+  {
+    "id": "general_loss_optimizer_loop",
+    "sub": "",
+    "tts": "Notice how remarkably general this optimization blueprint turns out to be. Once you commit to a differentiable model family and a per-example loss function, minimizing the empirical average by mini-batch stochastic gradient descent or its adaptive variants applies almost unchanged across the entire field. Even when we move later in the quarter to unsupervised learning and self-supervised models where explicit labels y disappear altogether, the computational loop stays identical: define a scalar loss on each unlabeled example x superscript i, average over mini-batches, differentiate with respect to theta, and update. Every supervised and unsupervised deep learning system rides on this exact same engine.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298180
+  },
+  {
+    "id": "two_fundamental_questions",
+    "sub": "",
+    "tts": "With the loss functions and mini-batch stochastic gradient descent locked in place, the entire subject of deep learning splits cleanly into just two fundamental questions. Question one asks how we should actually design and parameterize the nonlinear function h bar sub theta of x so that it can represent complex real-world patterns without collapsing or exploding. Question two asks how we can compute the exact per-example gradient nabla J superscript i of theta efficiently for deeply composed functions, because averaging gradients over a batch is trivial once a single example's gradient is known. Question two is backpropagation, which anchors our next lecture, while today we devote our full energy to Question one.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298190
+  },
+  {
+    "id": "architecture_bridge_to_neurons",
+    "sub": "",
+    "tts": "Answering Question one means constructing the concrete neural architectures that real machine learning systems deploy every day. We will not jump straight into massive black-box diagrams. Following Chapter 7.2 and Chapter 7.3 of the notes, we start from the smallest nonlinear building block imaginable, a single rectified linear neuron on a one-dimensional housing curve, and grow it step by step into vectorized multi-layer perceptrons, modern smooth and gated activation functions, residual connections, layer normalization, RMSNorm, and convolutional layers. Even more specialized sequence modules like self-attention in Transformers build directly on top of these exact primitives, which we will assemble cleanly from first principles right now.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298200
+  },
+  {
+    "id": "housing_kink_motivation",
+    "sub": "",
+    "tts": "Let us open Chapter 7.2 by revisiting our classic twenty-year-old housing price prediction example, plotting house size horizontally against selling price vertically. In real housing markets, price cannot drop below zero, and very small areas may stay flat near a baseline before climbing roughly linearly with square footage. A single straight line cannot bend to match that sharp corner, producing inaccurate predictions on both ends. To allow our model to produce a curve with a single kink, we clamp an affine line at zero: h bar sub theta of x equals max of w times x plus b and zero, optionally plus a vertical shift c, parameterized by w and b.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298210
+  },
+  {
+    "id": "relu_and_bio_inspiration",
+    "sub": "",
+    "tts": "That clamping operation introduces one of the most famous primitives in all of deep learning: ReLU of t equals max of t and zero, short for rectified linear unit. On the negative half-line its output stays identically zero, while on the positive half-line it is a straight line with slope one. Any one-dimensional nonlinear function mapping R to R like ReLU is called an activation function, borrowing terminology from biological neuroscience where a neuron stays silent below a stimulus threshold and fires once input crosses it, with parameters analogous to synapses. Still, Tengyu cautions against pushing the analogy too far: modern networks stack 1,000 layers, and whether human brains perform backpropagation remains an open scientific question.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298220
+  },
+  {
+    "id": "high_dim_single_neuron",
+    "sub": "",
+    "tts": "Our clamped housing curve already constitutes a genuine one-dimensional neural network with a single neuron and a handful of parameters. Generalizing that single neuron to multi-dimensional inputs x in R to the d takes only one clean inner product. We pair the input vector x with a d-dimensional parameter vector w in R to the d, called the weight vector, plus a single scalar parameter b in R, called the bias. Computing the inner product w transpose x yields a scalar, adding b shifts the firing threshold, and applying ReLU produces a single scalar output: h bar sub theta of x equals ReLU of w transpose x plus b, defining a one-layer, single-neuron network.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298230
+  },
+  {
+    "id": "stacking_housing_hidden_units",
+    "sub": "",
+    "tts": "Building deep networks works just like stacking Lego bricks: feed the outputs of simple neurons as inputs into the next layer. Return to housing prices with four raw features: x one for size, x two for number of bedrooms, x three for zip code, and x four for neighborhood wealth. Rather than predicting price directly, imagine three meaningful intermediate concepts called hidden units: family size a one computed by a ReLU neuron over size and bedrooms, walkability a two from zip code, and school quality a three from zip code and wealth. Finally, we combine a one, a two, and a three linearly into price without a final ReLU, allowing unconstrained real predictions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298240
+  },
+  {
+    "id": "fully_connected_two_layer",
+    "sub": "",
+    "tts": "Wiring family size solely to size and bedrooms relied on hand-crafted prior beliefs rarely available for raw images or text. A fully-connected two-layer network removes manual wiring and lets every hidden unit a sub j depend on all d inputs. For j from one to m, each neuron forms z sub j equals w sub j bracket one transpose x plus b sub j bracket one, then applies ReLU to produce a sub j. Collecting all m activations into column vector a in R to the m, the second layer computes h bar sub theta of x equals w bracket two transpose a plus b bracket two, using bracketed superscripts to separate layers cleanly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298250
+  },
+  {
+    "id": "vectorization_and_blas",
+    "sub": "",
+    "tts": "Running separate inner products in a for-loop is both notationally messy and painfully slow at modern dimensions. Vectorization solves both issues by stacking all m row vectors w sub j bracket one transpose into an m-by-d weight matrix W bracket one and biases into column vector b bracket one. The hidden layer compresses to z equals W bracket one x plus b bracket one and a equals ReLU of z entrywise, unlocking fast BLAS libraries on GPUs. Stacking r weight matrices yields the recursion a bracket k equals ReLU of W bracket k a bracket k minus one plus b bracket k, totaling d plus one times m one through m r minus one plus one times m r parameters.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2298260
+  },
+  {
+    "id": "why_not_identity_question",
+    "sub": "",
+    "tts": "We now have an elegant recursive definition of an r-layer fully-connected neural network, alternating matrix multiplications W bracket k a bracket k minus one plus b bracket k with entrywise nonlinear activations sigma. Before we survey the full zoo of modern activation functions used in vision and language models, pause and stress-test why that tiny scalar function sigma sitting between matrices is indispensable. Suppose for the sake of argument that we drop all biases to zero and replace ReLU with the simplest possible activation function, the identity map sigma of z equals z. If you stack two layers, or even a hundred layers, with linear activations, what happens to the expressive power of the entire network?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2298270
+  },
+  {
+    "id": "identity_collapse_proof",
+    "sub": "",
+    "tts": "On our second archival derivation plate from Chapter 7.2, the algebra delivers an immediate verdict. With zero biases and sigma of z equal to z, a two-layer network computes W bracket two times z bracket one, which equals W bracket two times W bracket one times x. By matrix associativity, W bracket two W bracket one collapses into one matrix W tilde, reducing the entire deep stack back to linear regression. Restoring nonlinearity unlocks the deep link to kernels: bundling all earlier weights into beta defines a learned feature map phi sub beta of x equals a bracket r minus one, so h bar sub theta of x equals W bracket r phi sub beta of x plus b bracket r learns features automatically.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2298280
+  },
+  {
+    "id": "modern_activation_zoo",
+    "sub": "",
+    "tts": "Because nonlinearity is essential, researchers have explored a rich family of scalar activations sigma mapping R to R, plotted in Figure 7.3 of the notes. Classical sigmoid and hyperbolic tangent saturate at both ends, causing their gradients to vanish for large positive or negative inputs, though sigmoid remains vital as a gating nonlinearity inside mixture-of-experts routers and gated attention. ReLU avoided positive-side saturation, yet its sharp corner at zero is not smooth. Modern architectures therefore adopt smoother or higher-order relatives: Leaky ReLU and Softplus, Swish or SiLU used in EfficientNet, squared ReLU improving sparsity in sparse LLMs, and GELU, which dips slightly below zero before rising and powers BERT and diffusion Transformers.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298290
+  },
+  {
+    "id": "gated_activations_and_dims",
+    "sub": "",
+    "tts": "Beyond scalar entrywise maps, modern sequence models rely heavily on gated activations. A gated linear unit, or GLU, computes two parallel affine transforms of the same vector h and multiplies them element-wise: W one h plus b one times g of W two h plus b two, where g is typically sigmoid, or Swish in the SwiGLU variant powering LLaMA and Qwen feed-forward blocks. Answering a student question on how hidden dimensions evolve across layers, Tengyu notes that raw inputs are typically huge, such as a 250,000-token language vocabulary or a 256-by-256 three-channel RGB image. Architectures first project down into a compact working width like 2,000, then maintain compatible dimensions across many interior layers.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298300
+  },
+  {
+    "id": "matrix_mult_building_block",
+    "sub": "",
+    "tts": "Now we enter Chapter 7.3 and raise our level of abstraction, moving from individual neuron coordinates to modular architecture design. Carrying bracketed superscripts W bracket k and b bracket k through every equation becomes exhausting once networks grow complex. Instead, define a clean parameterized building block called MM sub W, b acting on any compatible vector z by returning W times z plus b. Whenever the parameters are clear from context, we even drop the subscripts and simply write MM of z, remembering the crucial convention of the lecture notes: every separate occurrence of MM inside an architecture owns its own distinct weight matrix and bias vector, sized so consecutive shapes match.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298310
+  },
+  {
+    "id": "mlp_functional_composition",
+    "sub": "",
+    "tts": "With MM and the activation module sigma defined as standalone components, an entire r-layer fully-connected network, universally called a multi-layer perceptron or MLP today, condenses into one crisp nested expression: MLP of x equals MM of sigma of MM of sigma all the way down to MM of x. Notice how modern architecture papers stop drawing dense webs of individual neuron dots and arrows. Instead, as in the left half of Figure 7.4, they draw clean vertical dependency graphs of named blocks—Input x feeding MM, feeding sigma, feeding the next MM—and often package one matrix multiplication plus one activation together as a single layer, or bundle two of them as an MLP block.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298320
+  },
+  {
+    "id": "depth_bottleneck_plain_nets",
+    "sub": "",
+    "tts": "Plain multi-layer perceptrons demonstrate the core rhythm of deep learning, alternating linear mixing with nonlinear activation, yet simply stacking fifty or a hundred plain layers on top of one another runs into serious practical trouble. Signals distort as they pass through dozens of consecutive transformations, and gradients struggle to propagate cleanly from the final loss all the way back to early weights. Breaking through that depth barrier required inventing specialized architectural modules that reshape how information flows from layer to layer. Three of those modern modules—residual connections, normalization layers, and convolutional layers—transformed computer vision and still form the structural spine of today's largest language models.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298330
+  },
+  {
+    "id": "residual_block_definition",
+    "sub": "",
+    "tts": "The first breakthrough module is the residual connection, introduced in the landmark 2015 ResNet paper by Kaiming He and collaborators and now embedded in nearly every large-scale neural architecture. Using our compact module notation, a simplified residual block acting on an intermediate vector z is defined as Res of z equals z plus sigma of MM of sigma of MM of z. Look closely at what happens inside: the input z splits along two parallel paths. One branch applies two consecutive matrix multiplications with distinct weights and two nonlinear activations, while the bypass wire carries z untouched straight around the block and adds it back element-wise, requiring input and output dimensions to match exactly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298340
+  },
+  {
+    "id": "resnet_s_stacking_pipeline",
+    "sub": "",
+    "tts": "Because every residual block preserves vector dimension, you can chain dozens or even hundreds of them in sequence effortlessly. In Equation 7.42 and the right panel of Figure 7.4, we define a simplified residual network called ResNet-S as MM applied after composing many residual blocks on x: ResNet-S of x equals MM of Res of Res all the way down to Res of x. In practical pipelines where the raw input dimension differs from the interior hidden width, you place one initial projection layer at the front to map raw inputs into the working hidden space, run a deep stack of constant-width residual blocks, and finish with a final linear layer projecting onto target predictions or logits.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298350
+  },
+  {
+    "id": "why_add_identity_skip_question",
+    "sub": "",
+    "tts": "Look closely at the residual block equation Res of z equals z plus sigma of MM of sigma of MM of z. At first glance, adding z back on the outside seems almost redundant from a pure expressivity standpoint. After all, a sufficiently wide two-layer nonlinear block can already approximate the identity function whenever needed, so in principle a plain deep network can represent the exact same input-output mappings as a residual network of the same depth. Yet empirically, inserting that simple identity addition unlocks training networks ten times deeper with dramatically lower error. Why does explicitly adding the input z back to the block output make learning so much easier?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2298360
+  },
+  {
+    "id": "modeling_the_difference_story",
+    "sub": "",
+    "tts": "Tengyu shares the original intuition behind ResNet directly on the whiteboard, along with a clarifying student question. Suppose by some intermediate layer, your representation z is already reasonably close to the desired target y. Asking a fresh two-layer network to reconstruct the entire target y from scratch is hard, whereas predicting only the small leftover difference, the residual y minus z, is a much simpler task. If you model y minus z as a two-layer nonlinear block sigma of MM of sigma of MM of z and move z to the right-hand side, you recover y equals z plus that nonlinear correction. Setting the branch weights near zero immediately defaults cleanly to the identity map.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2298370
+  },
+  {
+    "id": "two_or_three_layers_empirical",
+    "sub": "",
+    "tts": "Tengyu adds an honest scientific caveat about that clean residual narrative: it is an inspiring design story rather than a formal theorem. After all, if modeling the difference were the entire story, nothing in that intuition strictly dictates choosing two layers inside each residual branch over one layer, three layers, or ten layers. Around seven to ten years ago, researchers systematically experimented with different branch depths inside each skip connection and discovered empirically that two or three layers per residual block work noticeably better than one or many, for reasons theory still does not fully pin down. Deep learning progresses through this constant interplay between crisp mathematical intuition and disciplined empirical testing.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298380
+  },
+  {
+    "id": "optimization_conditioning_view",
+    "sub": "",
+    "tts": "Alongside the residual-difference intuition, optimization theory offers a deeper complementary explanation—one that Tengyu Ma's own research papers have helped formalize. Comparing a plain deep composition against a residual composition reveals that adding the identity term z fundamentally improves the conditioning of the optimization problem. During gradient-based training, that direct additive highway guarantees a clean, unimpeded path for signals forward and gradients backward without forcing every derivative through a long product of arbitrary weight matrices. Just as in many corners of deep learning, multiple mathematical explanations capture partial facets of why residual connections work so remarkably well, and both the difference view and conditioning view reinforce the same architectural lesson.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298390
+  },
+  {
+    "id": "resnet_to_transformers_bridge",
+    "sub": "",
+    "tts": "Notice carefully how our simplified ResNet-S connects to the landmark architectures of modern AI. The original ResNet paper for computer vision by He and colleagues in 2016 swapped plain dense matrix multiplications for convolutional layers and inserted batch normalization between convolutions and activations. Meanwhile, strip away convolutions and pair our exact ResNet-S skip structure with layer normalization and attention blocks, and you have the core architectural skeleton of modern Transformer large language models. Before we can see that full modern block in action, we need the second crucial stabilizer that keeps signals from blowing up across deep residual stacks: normalization layers.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298400
+  },
+  {
+    "id": "exploding_activations_problem",
+    "sub": "",
+    "tts": "Imagine sending an input vector through dozens or hundreds of stacked matrix multiplications and activations. Even if each layer amplifies vector norms by a modest factor slightly larger than one, multiplying those factors repeatedly across depth causes intermediate activations to snowball exponentially, reaching astronomical magnitudes like 10 to the 20 until floating-point arithmetic overflows and training collapses. Conversely, factors slightly below one crush activations to zero. In early deep learning, practitioners had to tune weight initialization scales with surgical fragility just to keep forward activations alive. Normalization layers solve this instability directly inside the architecture by rescaling intermediate feature vectors back onto a controlled magnitude at every single block.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298410
+  },
+  {
+    "id": "layernorm_standardize_step",
+    "sub": "",
+    "tts": "Enter Layer Normalization, denoted LN, a workhorse module widely deployed in language models and Transformers, typically placed around nonlinear or linear sublayers. Given an m-dimensional vector z in R to the m, we first define a parameter-free standardization step called LN-S of z. Compute the empirical mean mu hat as one over m times the sum of z sub i, and empirical standard deviation sigma hat as the square root of one over m times the sum of z sub i minus mu hat squared. Subtracting mu hat and dividing by sigma hat yields mean zero and variance one, dividing by m rather than m minus one so the sum of squares equals m.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298420
+  },
+  {
+    "id": "layernorm_learnable_affine",
+    "sub": "",
+    "tts": "Forcing every hidden vector to live rigidly at mean zero and standard deviation one can sometimes restrict the expressive capacity of a network. Layer Normalization therefore adds a gentle second step with two learnable parameters, beta and gamma, defining LN of z equals beta plus gamma times LN-S of z. In effect, the layer first strips away arbitrary raw drift by standardizing z to mean zero and standard deviation one, and then lets gradient descent choose whatever mean beta and standard deviation gamma best serve the task. Two details matter mathematically: unlike activation functions, LayerNorm is a parameterized module carrying beta and gamma, and because mu hat and sigma hat depend on z, they must never be treated as constants when differentiating.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298430
+  },
+  {
+    "id": "rmsnorm_modern_llms",
+    "sub": "",
+    "tts": "While early Transformers predominantly used full Layer Normalization, researchers later discovered an even leaner variant that now powers modern decoder-only large language models such as LLaMA and Qwen: Root Mean Square Layer Normalization, or RMSNorm, introduced by Zhang and Sennrich in 2019. RMSNorm drops both the mean-centering subtraction mu hat and the shift parameter beta altogether. Instead, it computes the root mean square of the coordinates, square root of one over m times the sum of z sub i squared, divides z directly by that scalar norm, and multiplies by a single learnable scale parameter gamma. Empirically, skipping mean subtraction saves compute while keeping the crucial norm-controlling flexibility intact.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298440
+  },
+  {
+    "id": "batchnorm_groupnorm_contrast",
+    "sub": "",
+    "tts": "LayerNorm and RMSNorm belong to a broader family of normalization modules designed to hold intermediate layer scales in a controllable range across different data modalities. In computer vision, Batch Normalization, introduced by Ioffe and Szegedy in 2015, normalizes each feature channel across the examples inside a training mini-batch rather than across the coordinates of a single example, while Group Normalization by Wu and He in 2018 partitions channels into groups to avoid batch-size sensitivity. As a practical rule highlighted in the lecture notes, BatchNorm and GroupNorm are more prevalent in convolutional vision pipelines, whereas LayerNorm and RMSNorm dominate sequential language models where token lengths vary and per-token normalization is natural.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298450
+  },
+  {
+    "id": "scale_invariance_forward_and_grad",
+    "sub": "",
+    "tts": "The profound mathematical property that makes LayerNorm and RMSNorm stabilize deep training so effectively is scale invariance. Multiply any vector z by a positive scalar alpha, and both z minus mu hat and sigma hat pick up an identical factor of alpha that cancels cleanly, leaving LN of alpha z equal to LN of z. Consequently, composing LayerNorm after matrix multiplication gives LN of MM sub alpha W, alpha b of z equal to LN of MM sub W, b of z for all positive alpha. Scaling all hidden weights except the unnormalized last layer W last leaves forward outputs untouched, though Tengyu warns that gradients are not scale-invariant, pushing scale effects into optimization.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298460
+  },
+  {
+    "id": "conv1d_sliding_filter",
+    "sub": "",
+    "tts": "Now turn to our third architectural pillar in Chapter 7.3: convolutional layers, the historical engine of computer vision and signal processing. To expose the linear algebra cleanly, we begin with one-dimensional convolution, denoted Conv1D-S. Instead of an unconstrained dense matrix, Conv1D-S owns a compact filter vector w in R to the k, also called a kernel though unrelated to kernel methods, with odd filter size k equals two l plus one, much smaller than input length m. After padding l zeros onto both ends of input z, each output entry i forms the local weighted sum from w one times z sub i minus l through w sub two l plus one times z sub i plus l.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298470
+  },
+  {
+    "id": "conv_vs_dense_params_question",
+    "sub": "",
+    "tts": "Pause and compare this sliding local filter against a standard fully-connected matrix multiplication MM mapping an m-dimensional signal vector z into an m-dimensional output vector. A generic dense m-by-m matrix assigns an independent learnable weight to every single pair of input and output coordinates, demanding m squared parameters and O of m squared arithmetic operations on every forward pass. When inputs are long audio sequences or high-resolution images, that quadratic blowup quickly becomes unmanageable. How can we view one-dimensional convolution as a special structured matrix multiplication that collapses both parameter count and computational cost from quadratic in m down to linear in m while baking in shift invariance?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2298480
+  },
+  {
+    "id": "toeplitz_matrix_sharing",
+    "sub": "",
+    "tts": "Writing out this linear map reveals the hidden gem: Conv1D-S of z equals Q times z, where Q is an m-by-m banded Toeplitz matrix satisfying Q sub i, j equals Q sub i minus one, j minus one along every diagonal. Every entry outside a narrow band of width k is zero, and every row contains the exact same k filter weights w one through w sub two l plus one shifted one column right. That parameter sharing slashes weights from m squared down to k and cuts runtime from O of m squared down to O of k times m, applying the same shift-invariant local detector uniformly across every signal position.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2298490
+  },
+  {
+    "id": "multichannel_conv1d_and_conv2d",
+    "sub": "",
+    "tts": "Real convolutional layers operate across multiple feature channels. Full Conv1D takes C input channels, an m-by-C matrix, and outputs C prime channels by summing C separate single-channel convolutions per output channel, requiring k C C prime weights in a 3D k-by-C-by-C-prime tensor instead of m squared C C prime dense weights. Extending to images, Conv2D takes C matrices of size m by m, an m-by-m-by-C tensor, and slides k-by-k filters across every channel pair, forming a 4D C-by-C-prime-by-k-by-k tensor with C C prime k squared weights. As Tengyu notes at lecture's close, while CNNs remain foundational for vision, modern vision systems increasingly adopt Transformers too.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2298500
+  },
+  {
+    "id": "end_to_end_pipeline_assembly",
+    "sub": "",
+    "tts": "Let us step back and assemble the entire architecture we have built across Chapter 7.1 through Chapter 7.3 into one coherent end-to-end pipeline. A raw input tensor x—whether housing attributes, a high-resolution RGB image, or an embedded token—enters a sequence of compatible parameterized modules that progressively transform it into a logit vector h bar sub theta of x. From there, the task chooses the probabilistic link: identity for Gaussian regression, logistic sigmoid for binary classification, or softmax for k-way classification. Comparing the resulting distribution against true label y yields a negative log-likelihood loss J superscript i of theta, averaged over mini-batches of size B and minimized iteratively by stochastic gradient descent.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298510
+  },
+  {
+    "id": "feature_learning_vs_handcrafted",
+    "sub": "",
+    "tts": "Zooming out reveals why neural networks fundamentally reshaped machine learning compared with the linear and kernel models of earlier lectures. In kernel methods, domain experts handcrafted a fixed feature map phi of x, and training only tuned linear weights theta on top of those frozen coordinates. In an r-layer neural network, every layer up to the penultimate activation a bracket r minus one acts as a parameterized representation phi sub beta of x that is optimized jointly with the final linear head W bracket r. Deep learning thus automates feature engineering, often discovering rich internal features that transfer cleanly across datasets—even though those learned coordinates can be difficult for humans to interpret directly, earning neural networks their black-box reputation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298520
+  },
+  {
+    "id": "anatomy_of_modern_block",
+    "sub": "",
+    "tts": "Look at how cleanly the modular blocks of Chapter 7.3 lock together into the repeating unit of modern deep learning. Start with a hidden vector z of constant interior width. Pass it through a normalization layer—LayerNorm or RMSNorm—to anchor its numerical scale regardless of upstream weight drift. Apply structured linear mixing and smooth or gated nonlinearities such as GELU or SwiGLU to extract rich interactions. Then add the original vector z right back across a residual skip connection, ensuring the block only needs to learn a refined update while keeping optimization well conditioned. Repeating that exact modular pattern dozens of times carries us straight from ResNet-S to frontier Transformer language models.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298530
+  },
+  {
+    "id": "inductive_bias_matrix_spectrum",
+    "sub": "",
+    "tts": "Comparing dense matrix multiplication against convolution also illuminates one of the central trade-offs in architecture design: structural inductive bias versus raw flexibility. A dense layer MM places zero structural restrictions on its m-by-m matrix, allowing any coordinate to interact with any other coordinate at the cost of m squared parameters. A convolutional layer constrains that exact same matrix to be sparse, banded, and Toeplitz, sharing just k parameters across every spatial location. Whenever the underlying data obeys locality and shift invariance, that restriction delivers huge gains in both compute speed and statistical efficiency—provided the imposed structure never prevents the model from fitting true long-range patterns in the data.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298540
+  },
+  {
+    "id": "layernorm_scale_invariance_proof",
+    "sub": "",
+    "tts": "On our third and final archival derivation plate from Chapter 7.3 of the lecture notes, we crystallize two cornerstone identities side by side. First, the four-line proof of LayerNorm scale invariance: scaling W and b by any positive alpha pulls alpha out of MM, scaling z inside LN-S, where alpha cancels identically between numerator and standard deviation, proving LN of MM sub alpha W, alpha b of z equals LN of MM sub W, b of z, with RMSNorm preserving the exact same invariance via root mean square division. Second, the parameter-sharing ledger contrasting generic dense linear maps at m squared C C prime parameters against Conv1D at k C C prime and Conv2D at k squared C C prime.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2298550
+  },
+  {
+    "id": "gradient_scale_subtlety_recap",
+    "sub": "",
+    "tts": "Before leaving normalization behind, keep Tengyu Ma's closing warning sharp in mind, because it illustrates why deep learning theory stays genuinely subtle. Forward scale invariance protects deep networks from catastrophic 10 to the 20 activation explosions and makes initialization far more forgiving across all layers preceding the final linear head W last. Yet invariance of the forward function f sub W last, alpha W of x does not imply invariance of its derivatives. By the chain rule, rescaling weights by alpha rescales their gradients inversely by one over alpha. Thus normalization does not erase scale from training completely—instead, it transfers scale sensitivity from exploding forward activations into effective learning-rate dynamics during optimization.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298560
+  },
+  {
+    "id": "high_dim_landscape_recap",
+    "sub": "",
+    "tts": "Now step back and see how the optimization mysteries from earlier in the lecture interlock with the architectural modules we just assembled. Deep neural networks produce wildly non-convex loss landscapes where classic convex guarantees vanish completely. Yet three reinforcing pillars make training them work at massive scale. First, in high-dimensional parameter space, positive semi-definite bad local minima are rare while saddle points leave abundant downhill escape valleys. Second, mini-batch stochastic gradient descent supplies unbiased gradient estimates while saturating thousands of parallel GPUs. Third, architectural stabilizers including residual connections, smooth activations, and normalization layers keep the loss geometry well conditioned and signals bounded from layer one through layer one hundred.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298570
+  },
+  {
+    "id": "depth_width_and_compute_budget",
+    "sub": "",
+    "tts": "Every architectural choice we studied today translates directly into concrete matrix shapes, parameter counts, and parallel hardware throughput. An r-layer MLP maps a d-dimensional input through hidden widths m one through m r minus one, storing d plus one times m one plus m one plus one times m two up to m r minus one plus one times m r scalar weights, with vectors treated as column matrices so BLAS routines execute full layers without Python loops. High-dimensional raw inputs—250,000-way vocabularies or 256-by-256 three-channel images—funnel cleanly into constant hidden widths where residual blocks and normalization layers can repeat uniformly, trading raw dimension for deep compositional representation power.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2298580
+  },
+  {
+    "id": "remaining_question_gradients",
+    "sub": "",
+    "tts": "Return now to the two fundamental questions Tengyu wrote on the whiteboard right after introducing mini-batch stochastic gradient descent. Across these six parts we have completely answered Question one, building the mathematical vocabulary of modern neural architectures from a single rectified linear neuron up through multi-layer perceptrons, smooth and gated activations, residual connections, LayerNorm, RMSNorm, and Toeplitz convolutions. Yet one massive computational hurdle still stands between writing down a neural network and actually training it on data. Every single step of stochastic gradient descent demands the exact gradient nabla J superscript i of theta with respect to millions or billions of parameters buried deep inside nested compositions of modules.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298590
+  },
+  {
+    "id": "bridge_to_backpropagation",
+    "sub": "",
+    "tts": "Computing those partial derivatives naively one weight at a time would require millions of separate forward passes per training step, rendering deep learning completely impossible. Next lecture, entering Chapter 7.4 of the lecture notes, we unlock the algorithm that makes training deep architectures feasible: backpropagation, also known as reverse-mode automatic differentiation. Its guiding theorem is astonishingly powerful: whenever a real-valued loss function is computed by a differentiable circuit of size S composed of arithmetic operations and elementary functions like ReLU, exponential, and logarithm, its exact gradient with respect to every single parameter can be evaluated in time proportional to S—essentially the cost of a single forward pass.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2298600
+  }
+]
