@@ -1,59 +1,64 @@
-# cs336-lecture-animation
+# True 3B1B Studio & Lecture Animation Pipeline (`cs336-lecture-animation`)
 
-通用多学科 **3Blue1Brown 电影级（Cinema v3）课程与论文精讲动画生产流水线**——忠实于一手课堂原录或经典教材/论文，采用 **英文学术原声 + 解耦外挂中英双语字幕 + 画面双语锚点 + 3D/MathJax 矢量 LaTeX `Write` 书写动画**，所有源稿、帧钟与 Remotion 代码完全可复剪。
-
-> **里程碑**：**Stanford CS336 全 17 讲（`L01–L17`，共 1,428 镜 / ~13 小时正片）已全部完成 LaTeX 升级、全系列过审并合入 `main`！** 当前流水线已全面升级至 **v5 Gold（全原生多 Agent Cinema v3 协作流，已正式弃用 Codex）**。
-
----
-
-## v5 全原生多 Agent GitHub 协作流
-
-| 角色 | 负责内容 | 规范入口 |
-| :--- | :--- | :--- |
-| **主控导演与审片 Agent** | 一手原录/论文全深度精编、跨学科 Vertex Gemini TTS（`Orus`）、Cloud STT `0.05s` 强制词钟对齐、Lyria 3 克制配乐、单幕简报切片（`slice_act_brief.py`）、后置外挂双语字幕与**实拍 PNG + 实耳多模态终审** | [GEMINI.md](GEMINI.md) |
-| **Cinema v3 动画实现 Agent**（高审美样板定调 + `gemini-4-neon-high` 并行分幕） | 严格在独立 worktree 分支承接单幕简报，基于 Cinema v3（`cinema3d.ts`、`gradRect`、`zoomRibbon`、`glow`、分色 MathJax `g.tex` `Write`）实现 60fps 精确动画，跑通全量确定性门禁与实拍抽帧精修 | [AGENTS.md](AGENTS.md) |
-
-详细流程与指南：[制作流程 v5](docs/production-flow.md) · [新课程快速上手指南](docs/new-course-quickstart.md) · [全库实时状态快照](PIPELINE_STATE.md) · [视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) · [已验证镜头做法](production/cs336-lecture-animation/references/shot-study.md)。
+一个面向多学科的 **True 3Blue1Brown v4 数学与课程动画开源框架（[`studio/`](studio/)）** 与 **全栈课程制作流水线**：
+- **可复用的 Agent-Agnostic 动画框架（[`studio/`](studio/)）**：自包含、无 Remotion/Chromium 依赖、开箱即用的原生 Skia `1080p60` 渲染引擎与硬性质量门禁（`0.25s` 全片碰撞 X 光、像素净空与 `60f` 零抖动校验），任何新开的 Coding Agent（Neon / Claude Code / Codex / Gemini CLI）只需把工作区指向 `studio/` 即可 **zero-shot 稳定复现 True 3B1B v4 视觉品质**。
+- **全长课程生产流水线（`pipeline/` + `lectures/` + `intake/`）**：忠实于一手课堂原录与官方讲义（LLM 不参与文字创作），支持纯英文极简画布、3D 数学舞台、300gsm 档案棉纸推导卡、可插拔配音与离线零云费中英双语软字幕封装。
 
 ---
 
-## 快速开始（新课程 / 论文精讲 4 步出片）
+## 1. 快速开始：使用独立的 `studio/` 可复用框架（推荐）
+
+如果你想在任意新题材（3–15 分钟数学/物理/CS 科普或论文精讲）上直接复现 True 3B1B v4 风格，**无需阅读整个仓库的历史文件**，直接进入 [`studio/`](studio/) 即可：
 
 ```bash
-export TMPDIR=/home/yang-zhi/cs336-lecture-animation/local/tmp
-
-# 1. 立项并精编一手源稿（支持任意学科、可变幕数、transcript 实录或 curated 论文/教材模式）
-python3 pipeline/lecture.py new <slug> --course <course> --subject <subject> --title '<标题>' --format master --acts 7 --scenes-per-act 12
-python3 pipeline/lecture.py check <slug>
-
-# 2. 声音全链路：整幕连录 TTS + Cloud STT 0.05s 词钟锁帧 + #449 边界核验 + Lyria 3 克制配乐
-python3 pipeline/act_audio.py synth-acts <slug> --voice Orus --model gemini-3.8-flash-tts --backend vertex --use-stt
-python3 pipeline/act_audio.py verify-boundaries <slug> --verify-stt
-python3 pipeline/lecture.py sync-manifest <slug>
-python3 pipeline/cloud_align.py <slug> --mode stt --backend vertex
-python3 pipeline/gemini_music.py --intake intake/<slug> --out local/music/<slug> --backend vertex
-
-# 3. 隔离 worktree 生成脚手架 + 单幕简报切片，由原生 Cinema v3 多 Agent 并行实现与门禁校验
-git worktree add -b feat/<slug>-40m-scaffold local/worktrees/feat__<slug>-40m-scaffold origin/main
-python3 pipeline/scaffold_40m.py scaffold <slug> --worktree local/worktrees/feat__<slug>-40m-scaffold
-python3 pipeline/slice_act_brief.py <slug> --worktree local/worktrees/feat__<slug>-40m-scaffold
-python3 pipeline/check_palette.py local/worktrees/feat__<slug>-40m-scaffold/lectures/<slug>
-python3 pipeline/check_guardrails.py --strict-sub-coverage --strict-gold local/worktrees/feat__<slug>-40m-scaffold/lectures/<slug>
-
-# 4. 宿主机单路原生 Skia 无字幕渲染 + 后置外挂双语字幕软封装 + Google Drive 课程目录交付
-python3 pipeline/render_host.py <slug> --script render:full --worktree local/worktrees/feat__<slug>-40m-scaffold --engine native --no-subtitles
-python3 pipeline/subtitles.py build <slug> --worktree local/worktrees/feat__<slug>-40m-scaffold --backend vertex --soft-mux local/renders/<slug>/<slug>-40m-full-bgm.mp4 --soft-mux-out local/renders/<slug>/<slug>-40m-full-bgm.mp4
-python3 pipeline/drive_folder.py <slug> --upload local/renders/<slug>/<slug>-40m-full-bgm.mp4 --sidecars local/renders/<slug>/<slug>-40m-full-bgm.{zh.srt,en.srt,zh.vtt}
+cd studio
+npm ci
 ```
+
+- **单入口协议**：[studio/README.md](studio/README.md) · [studio/AGENTS.md](studio/AGENTS.md) · [studio/SKILL.md](studio/SKILL.md) · [studio/VISUAL_CONSTITUTION.md](studio/VISUAL_CONSTITUTION.md)
+- **4 个金标样板代码**：[`studio/patterns/`](studio/patterns/)（3D 曲面、300gsm 棉纸推导卡、思考题倒计时净空、`phaseSwap` 公式接力）
+- **纯净会话 Zero-Shot 盲测基准**：将全新 Agent 会话的工作区根目录直接设为 `studio/`，粘贴 [studio/benchmarks/eigenvalues-geometry/PROMPT.md](studio/benchmarks/eigenvalues-geometry/PROMPT.md) 即可端到端生成 5 镜 `1080p60` 动画与离线双语软字幕。
+
+```bash
+# 核心 6 步工作流（在 studio/ 目录下执行）
+./bin/studio init <slug> --source <source.md> --title "<Title>" --acts 1
+./bin/studio clock <slug> --mode synthetic     # 零成本 60fps 词钟；真实配音用 web-export / web-import
+./bin/studio scaffold <slug>
+./bin/studio check <slug>                      # 静态护栏 + tsc + 0.25s 碰撞 X 光 + Skia 像素/抖动硬门禁
+./bin/studio preview <slug>                    # 强制 1080p 抽帧自审（未审禁止出片）
+./bin/studio render <slug> --workers 1         # 零拷贝 Skia + systemd 4G 内存硬限 + 离线 EN/ZH 软字幕
+./bin/studio qa <slug>                         # ffprobe 容器硬核验 + 5 帧终审抽帧
+```
+
+### True 3B1B v4 核心视觉与工程标准
+| 维度 | 工程落地 |
+| :--- | :--- |
+| **画布美学** | 纯黑丝绒舞台 (`#000000`) + 纯英文极简几何画布（零画内中文、零 PPT 标题栏/底部总结条）、单条分色 MathJax `g.tex` 公式 |
+| **文字与排版** | `draw.ts` 4× 超采样无 Hinting 精灵文字渲染 + 比例衬线字体 `Latin Modern Roman` |
+| **3D 与档案棉纸** | `cinema3d.ts` 3D 透视数学舞台 + `paper-texture.ts` 300gsm 档案棉纸、钢笔水彩原语与 `PAPER_INK` 色板 |
+| **防崩与确定性门禁** | 零拷贝 `cv.data()` + Linux `systemd-run` (`MemoryMax=4G`, `MemorySwapMax=0`) + `60f` 静态零抖动 (`static-shimmer = 0`) + 全片 `0.25s` 碰撞 X 光 (`0 overlaps`) |
+| **可插拔声音与字幕** | 支持 `synthetic` 确定性时钟、Web TTS 文本块导出/WAV 导入，以及零云端费用的离线中英 `.srt`/`.vtt`/`.ass` + `mov_text` 无损软封装 |
 
 ---
 
-## 已合入与进行中系列
+## 2. 多学科全长课程实战流水线（v6 · True 3B1B v4 Gold）
+
+本仓库同时沉淀了多套 30–60 分钟全长高校课程的端到端生产流水线与源码归档：
 
 | 系列 / 讲次 | 状态 | 入口 |
 | :--- | :--- | :--- |
-| **Stanford CS336 全 17 讲（`L01–L17`）** | **已全系列过审并合入 `main`** | `lectures/l01/` … `lectures/l17/` · `intake/l01/` … `intake/l17/` · `reviews/` |
-| **MiniMax-M4 论文精讲（上集 §1–§5）** | **Cinema v3 7/7 幕完工 · OPEN PR `#198`** | 分支 `feat/minimax-m4-p1-40m-scaffold` · [状态快照](PIPELINE_STATE.md) |
-| **历史早期归档（L12 Cairo / L15 上）** | **只读封存** | [LECTURE12.md](LECTURE12.md) · [lectures/l15-upper/](lectures/l15-upper/) |
+| **True 3B1B Studio（可复用独立框架）** | **已发布并合入 `main`** | [`studio/`](studio/) · [studio/README.md](studio/README.md) |
+| **Stanford CS336 全 17 讲（`L01–L17`）** | **已全系列过审并合入 `main`**（1,428 镜 / ~13h） | `lectures/l01/` … `lectures/l17/` · `intake/l01/` … `intake/l17/` · `reviews/` |
+| **Stanford CS229 机器学习（`L01–L18`）** | **`L01–L02` 已合入 `main`；`L03–L18` 全部出片待逐讲审片** | `lectures/cs229-l01/` · `lectures/cs229-l02/` · [CS229 路线图](docs/cs229-roadmap.md) |
+| **MiniMax-M4 论文精讲（上集 §1–§5）** | **7/7 幕完工 · OPEN PR `#198`** | [全库状态快照](PIPELINE_STATE.md) |
+| **历史早期归档（L12 Cairo / L15 上）** | **只读封存** | [LECTURE12.md](LECTURE12.md) · [`lectures/l15-upper/`](lectures/l15-upper/) |
 
-GitHub 公共仓库与 Actions 只存放文本源稿、Remotion 代码、审片归档、时钟与金标门禁校验；API 密钥、音视频与渲染母片均留在 `local/`，绝不进入 Git。
+### 全长课程协作规范与文档
+- **导演、声音与终审规范**：[GEMINI.md](GEMINI.md)
+- **分幕动画实现规范**：[AGENTS.md](AGENTS.md)
+- **视觉宪法 v4（True 3B1B v4 Gold）**：[VISUAL_CONSTITUTION_v4.md](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v4.md)
+- **流程与指南**：[制作流程 v6](docs/production-flow.md) · [新课程快速上手指南](docs/new-course-quickstart.md) · [全库实时状态快照](PIPELINE_STATE.md)
+
+---
+
+> **仓库卫生声明**：GitHub 仅存放文本源稿、动画引擎与场景代码、字体与开源许可、门禁脚本与审片归档；所有 API 密钥、配音母带与渲染成品 MP4 均留在本地 `local/` 或 `studio/projects/`（已 gitignore），绝不进入 Git。

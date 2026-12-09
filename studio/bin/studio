@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""True 3B1B Studio — Unified Agent-Agnostic CLI.
+
+Commands:
+  studio init     <slug> --source <path> [--title "..."] [--acts 1]
+  studio clock    <slug> [--mode synthetic|web-export|web-import]
+  studio scaffold <slug>
+  studio check    <slug>
+  studio preview  <slug> [--act N]
+  studio render   <slug> [--workers 1] [--allow-unreviewed]
+  studio qa       <slug>
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+STUDIO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(STUDIO_ROOT))
+
+from audio.clock import build_synthetic_clock, export_web_tts_blocks, import_web_tts  # noqa: E402
+from audio.subtitles import build_offline_subtitles, soft_mux_subtitles  # noqa: E402
+from checks.check_static import check_project_static  # noqa: E402
+
+
+def project_path(slug: str) -> Path:
+    return STUDIO_ROOT / "projects" / slug
+
+
+def hash_acts(project_dir: Path) -> str:
+    h = hashlib.sha256()
+    acts_dir = project_dir / "acts"
+    files = sorted(p for p in acts_dir.rglob("*") if p.is_file() and p.suffix in (".ts", ".json"))
+    for p in files:
+        h.update(str(p.relative_to(acts_dir)).encode("utf-8"))
+        h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def ensure_tmp_env() -> dict[str, str]:
+    env = os.environ.copy()
+    tmp = STUDIO_ROOT / ".tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    env["TMPDIR"] = str(tmp)
+    return env
+
+
+def cmd_init(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    intake = pdir / "intake"
+    intake.mkdir(parents=True, exist_ok=True)
+    if args.source:
+        src = Path(args.source).resolve()
+        if not src.exists():
+            raise SystemExit(f"Source file not found: {src}")
+        shutil.copy2(src, intake / "source.md")
+    brief = {
+        "slug": args.slug,
+        "title": args.title or args.slug.replace("-", " ").title(),
+        "acts": args.acts,
+        "fps": 60,
+        "audio_language": "en",
+        "subtitle_languages": ["en", "zh"],
+        "subtitle_mode": "external_and_soft_mux",
+        "on_screen_terms": "en",
+        "visual_constitution": "true-3b1b-v4",
+    }
+    (intake / "brief.json").write_text(json.dumps(brief, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if not (intake / "narration.json").exists():
+        (intake / "narration.json").write_text("[]\n", encoding="utf-8")
+    if not (intake / "storyboard.md").exists():
+        (intake / "storyboard.md").write_text(f"# Storyboard · {brief['title']}\n\n", encoding="utf-8")
+    print(f"[init] Ready: {pdir}")
+    print(f"  Next: Author grounded {intake / 'narration.json'} and {intake / 'storyboard.md'}, then run `studio clock {args.slug}`.")
+
+
+def cmd_clock(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    if args.mode == "synthetic":
+        m = build_synthetic_clock(pdir)
+        print(f"[clock:synthetic] {m['total_scenes']} scenes, {m['total_frames']} frames ({m['total_sec']/60:.2f} min @ 60fps)")
+    elif args.mode == "web-export":
+        pack = export_web_tts_blocks(pdir)
+        print(f"[clock:web-export] Wrote Web TTS speech pack: {pack}")
+    elif args.mode == "web-import":
+        m = import_web_tts(pdir)
+        print(f"[clock:web-import] Imported {m['total_scenes']} scenes, {m['total_frames']} frames ({m['total_sec']/60:.2f} min @ 60fps)")
+
+
+def cmd_scaffold(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    intake = pdir / "intake"
+    brief = json.loads((intake / "brief.json").read_text(encoding="utf-8"))
+    manifest = json.loads((intake / "voice-manifest.json").read_text(encoding="utf-8"))
+    word_timings = json.loads((intake / "word-timings.json").read_text(encoding="utf-8"))
+    narration = json.loads((intake / "narration.json").read_text(encoding="utf-8"))
+    narr_by_id = {n["id"]: n for n in narration}
+
+    acts_dir = pdir / "acts"
+    acts_dir.mkdir(parents=True, exist_ok=True)
+
+    by_act: dict[int, list[dict]] = {}
+    for c in manifest["cues"]:
+        by_act.setdefault(int(c["act"]), []).append(c)
+
+    act_nums = sorted(by_act.keys())
+    for act_no in act_nums:
+        adir = acts_dir / f"act{act_no}"
+        adir.mkdir(parents=True, exist_ok=True)
+        scenes = []
+        for c in by_act[act_no]:
+            cid = c["id"]
+            frames = int(c["frames"])
+            hold = int(c.get("holdFrames", 0))
+            words = word_timings.get(cid, {}).get("words", [])
+            n_w = len(words)
+            cues = {
+                "intro": 0,
+                "focus": words[n_w // 3]["frame"] if n_w >= 3 else frames // 3,
+                "climax": words[(2 * n_w) // 3]["frame"] if n_w >= 3 else (2 * frames) // 3,
+                "speechEnd": frames,
+            }
+            scenes.append(
+                {
+                    "id": cid,
+                    "kind": c["kind"],
+                    "frames": frames,
+                    "holdFrames": hold,
+                    "title": narr_by_id.get(cid, {}).get("title", cid),
+                    "captions": [],
+                    "cues": cues,
+                }
+            )
+        cut = {"act": act_no, "title": f"{brief['title']} — Act {act_no}", "fps": 60, "scenes": scenes}
+        (adir / "cut.json").write_text(json.dumps(cut, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        scenes_ts = adir / "scenes.ts"
+        if not scenes_ts.exists() or args.force:
+            fn_lines = [
+                "import {Clock, PALETTE as P, Stage, safeText, type Shot, type Table} from '../../../../core';",
+                "",
+                "type Draw = (g: Stage, b: Clock, row: Shot, table: Table) => void;",
+                "",
+                "const SCENES: Record<string, Draw> = {",
+            ]
+            for s in scenes:
+                fn_lines.append(f"  {s['id']}: (g, b) => {{")
+                fn_lines.append(f"    safeText(g, {json.dumps(s['title'])}, 960, 440, 42, 'anchor', {{color: P.cyan, a: b.intro(0.5)}});")
+                fn_lines.append("  },")
+            fn_lines.extend(
+                [
+                    "};",
+                    "",
+                    "export function paintAct(g: Stage, b: Clock, row: Shot, table: Table): void {",
+                    "  const fn = SCENES[row.id];",
+                    "  if (!fn) throw new Error(`Missing painter for scene ${row.id}`);",
+                    "  fn(g, b, row, table);",
+                    "}",
+                    "",
+                ]
+            )
+            scenes_ts.write_text("\n".join(fn_lines), encoding="utf-8")
+
+    # Write acts/index.ts
+    idx_lines = ["import type {Cut, ScenePainter} from '../../../core';"]
+    for a in act_nums:
+        idx_lines.append(f"import cut{a} from './act{a}/cut.json';")
+        idx_lines.append(f"import {{paintAct as paintAct{a}}} from './act{a}/scenes';")
+    idx_lines.append("")
+    idx_lines.append(f"export const actCuts: Cut[] = [{', '.join(f'cut{a} as unknown as Cut' for a in act_nums)}];")
+    idx_lines.append("export const actPainters: Record<number, ScenePainter> = {")
+    for a in act_nums:
+        idx_lines.append(f"  {a}: paintAct{a},")
+    idx_lines.append("};")
+    idx_lines.append("")
+    (acts_dir / "index.ts").write_text("\n".join(idx_lines), encoding="utf-8")
+    print(f"[scaffold] Generated {len(act_nums)} act(s) under {acts_dir}")
+
+
+def cmd_check(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    errs = check_project_static(pdir)
+    if errs:
+        print(f"STATIC CHECK FAILED ({len(errs)} error(s)):")
+        for e in errs:
+            print("  -", e)
+        raise SystemExit(1)
+    print("[0/4] Static intake, palette & True 3B1B v4 guardrails: PASS")
+    res = subprocess.run(
+        ["node", str(STUDIO_ROOT / "checks" / "check_runtime.mjs"), str(pdir)],
+        env=ensure_tmp_env(),
+    )
+    if res.returncode != 0:
+        raise SystemExit(res.returncode)
+    print(f"ALL HARD GATES PASSED for '{args.slug}'!")
+
+
+def cmd_preview(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    cmd = ["node", str(STUDIO_ROOT / "core" / "render_native.mjs"), "--preview", str(pdir)]
+    if args.act:
+        cmd.extend(["--act", str(args.act)])
+    res = subprocess.run(cmd, env=ensure_tmp_env())
+    if res.returncode != 0:
+        raise SystemExit(res.returncode)
+
+
+def cmd_render(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    # 1. Hard-block unless check passes
+    cmd_check(args)
+
+    # 2. Enforce preview-before-render visual self-review contract
+    stamp_path = pdir / ".cache" / "preview-stamp.json"
+    if not args.allow_unreviewed:
+        cur_hash = hash_acts(pdir)
+        if not stamp_path.exists():
+            raise SystemExit(
+                f"RENDER BLOCKED: Run `studio preview {args.slug}` and visually inspect all exported 1080p PNGs first!"
+            )
+        stamp = json.loads(stamp_path.read_text(encoding="utf-8"))
+        if stamp.get("actsHash") != cur_hash:
+            raise SystemExit(
+                f"RENDER BLOCKED: acts/ changed since last preview. Re-run `studio preview {args.slug}` and inspect PNGs first!"
+            )
+
+    # 3. Render video + mux audio (auto-wrapped in Linux systemd cgroup hard memory cap to prevent OOM!)
+    render_cmd = [
+        "node",
+        "--max-old-space-size=1536",
+        str(STUDIO_ROOT / "core" / "render_native.mjs"),
+        "--render",
+        str(pdir),
+        "--workers",
+        str(args.workers),
+    ]
+    if sys.platform == "linux" and shutil.which("systemd-run"):
+        render_cmd = [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-p", "CPUWeight=10",
+            "-p", "IOWeight=10",
+            "-p", "MemorySwapMax=0",
+            "-p", "MemoryHigh=3G",
+            "-p", "MemoryMax=4G",
+            "--",
+            "nice", "-n", "19",
+            "ionice", "-c", "3",
+            *render_cmd,
+        ]
+    res = subprocess.run(render_cmd, env=ensure_tmp_env())
+    if res.returncode != 0:
+        raise SystemExit(res.returncode)
+
+    # 4. Build Zero-GCP offline bilingual subtitles + lossless mov_text soft-mux
+    out_dir = pdir / "out"
+    sub_meta = build_offline_subtitles(pdir, out_dir, args.slug)
+    mp4_path = out_dir / f"{args.slug}-1080p60.mp4"
+    soft_mux_subtitles(mp4_path, Path(sub_meta["files"]["zh.srt"]), Path(sub_meta["files"]["en.srt"]))
+    print(
+        f"[subtitles] Built {sub_meta['total_cues']} offline EN/ZH cues (gcp_api_calls=0) & soft-muxed into {mp4_path}"
+    )
+
+
+def cmd_qa(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    out_dir = pdir / "out"
+    mp4 = out_dir / f"{args.slug}-1080p60.mp4"
+    if not mp4.exists():
+        raise SystemExit(f"QA FAILED: Missing {mp4}")
+
+    probe = json.loads(
+        subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration,size:stream=index,codec_type,codec_name,width,height,r_frame_rate,start_time,duration:stream_tags=language",
+                "-of",
+                "json",
+                str(mp4),
+            ],
+            text=True,
+        )
+    )
+    streams = probe["streams"]
+    v = next((s for s in streams if s["codec_type"] == "video"), None)
+    a = next((s for s in streams if s["codec_type"] == "audio"), None)
+    subs = [s for s in streams if s["codec_type"] == "subtitle"]
+
+    errs = []
+    if not v or v.get("width") != 1920 or v.get("height") != 1080 or v.get("r_frame_rate") != "60/1":
+        errs.append(f"Video stream mismatch: {v}")
+    if not a:
+        errs.append("Missing audio stream")
+    if v and a:
+        av_delta_ms = abs(float(v["duration"]) - float(a["duration"])) * 1000.0
+        if av_delta_ms > 50.0:
+            errs.append(f"AV duration delta too large: {av_delta_ms:.1f} ms")
+        if abs(float(v.get("start_time", 0))) > 0.001 or abs(float(a.get("start_time", 0))) > 0.001:
+            errs.append(f"Non-zero start_time: v={v.get('start_time')}, a={a.get('start_time')}")
+    sub_langs = sorted(s.get("tags", {}).get("language", "") for s in subs)
+    if sub_langs != ["eng", "zho"]:
+        errs.append(f"Expected soft subtitle tracks ['eng', 'zho'], got {sub_langs}")
+
+    for ext in (".en.srt", ".en.vtt", ".en.ass", ".zh.srt", ".zh.vtt", ".zh.ass"):
+        if not (out_dir / f"{args.slug}-1080p60{ext}").exists():
+            errs.append(f"Missing subtitle sidecar {ext}")
+
+    if errs:
+        print("QA FAILED:")
+        for e in errs:
+            print("  -", e)
+        raise SystemExit(1)
+
+    dur = float(probe["format"]["duration"])
+    size_mib = int(probe["format"]["size"]) / (1024 * 1024)
+    av_ms = abs(float(v["duration"]) - float(a["duration"])) * 1000.0
+
+    # Extract 5 QA audit frames directly from the final MP4
+    qa_dir = pdir / "previews" / "qa"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    qa_frames = []
+    for idx, frac in enumerate((0.12, 0.32, 0.52, 0.74, 0.90), 1):
+        ts = max(0.5, dur * frac)
+        out_png = qa_dir / f"qa_{idx:02d}_t{int(ts)}s.png"
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-ss", f"{ts:.2f}", "-i", str(mp4), "-frames:v", "1", str(out_png)],
+            check=True,
+        )
+        qa_frames.append(out_png)
+
+    print(
+        f"QA CONTAINER PASS: {mp4.name} | 1920x1080@60fps | {dur:.2f}s ({dur/60:.2f}m) | "
+        f"{size_mib:.2f} MiB | AV Δ={av_ms:.2f}ms | subs={sub_langs}"
+    )
+    print("QA FRAMES FOR FINAL VISUAL AUDIT:")
+    for f in qa_frames:
+        print(f"  - {f}")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="studio", description="True 3B1B v4 Animation Studio CLI")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    p_init = sub.add_parser("init", help="Initialize a new project from source.md")
+    p_init.add_argument("slug")
+    p_init.add_argument("--source", help="Path to grounded source markdown/text file")
+    p_init.add_argument("--title", help="Project title")
+    p_init.add_argument("--acts", type=int, default=1)
+    p_init.set_defaults(func=cmd_init)
+
+    p_clock = sub.add_parser("clock", help="Build 60fps locked manifest & word-timings")
+    p_clock.add_argument("slug")
+    p_clock.add_argument("--mode", choices=["synthetic", "web-export", "web-import"], default="synthetic")
+    p_clock.set_defaults(func=cmd_clock)
+
+    p_scaf = sub.add_parser("scaffold", help="Scaffold act cut.json & scenes.ts wired to studio/core")
+    p_scaf.add_argument("slug")
+    p_scaf.add_argument("--force", action="store_true")
+    p_scaf.set_defaults(func=cmd_scaffold)
+
+    p_chk = sub.add_parser("check", help="Run ALL hard-blocking gates (static + TS + collision X-ray + Skia pixels)")
+    p_chk.add_argument("slug")
+    p_chk.set_defaults(func=cmd_check)
+
+    p_prev = sub.add_parser("preview", help="Export 4 representative 1080p PNGs per act for mandatory visual review")
+    p_prev.add_argument("slug")
+    p_prev.add_argument("--act", type=int)
+    p_prev.set_defaults(func=cmd_preview)
+
+    p_ren = sub.add_parser("render", help="Render 1080p60 MP4 + offline EN/ZH soft-muxed subtitles")
+    p_ren.add_argument("slug")
+    p_ren.add_argument("--workers", type=int, default=1)
+    p_ren.add_argument("--allow-unreviewed", action="store_true")
+    p_ren.set_defaults(func=cmd_render)
+
+    p_qa = sub.add_parser("qa", help="Verify final MP4 container, soft subtitles & extract final QA frames")
+    p_qa.add_argument("slug")
+    p_qa.set_defaults(func=cmd_qa)
+
+    args = p.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
