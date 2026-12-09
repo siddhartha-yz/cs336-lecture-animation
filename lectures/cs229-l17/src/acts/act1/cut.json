@@ -1,0 +1,349 @@
+{
+  "title": "Reinforcement Learning I: MDPs, Bellman Optimality & Policy Gradient Foundations",
+  "lecture": 17,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l17-40m-act1",
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "body",
+      "title": "s01",
+      "apparatus": "lanes",
+      "frames": 2708,
+      "stableFrames": [
+        1264,
+        2302
+      ],
+      "cues": {
+        "rl": 240,
+        "seq": 414,
+        "robotics": 810,
+        "nav": 888,
+        "focus": 1224,
+        "llm": 1242,
+        "cot": 1434,
+        "sep": 1572,
+        "mdp": 2112,
+        "bellman": 2214,
+        "pg": 2322,
+        "speechEnd": 2708
+      },
+      "beats": [
+        { "cue": "rl", "word": "reinforcement", "wordFrame": 240, "kind": "appear" },
+        { "cue": "robotics", "word": "robotics", "wordFrame": 810, "kind": "highlight" },
+        { "cue": "focus", "word": "to", "wordFrame": 1224, "kind": "highlight" },
+        { "cue": "cot", "word": "long", "wordFrame": 1434, "kind": "highlight" },
+        { "cue": "mdp", "word": "Markov", "wordFrame": 2112, "kind": "appear" },
+        { "cue": "pg", "word": "policy", "wordFrame": 2322, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s02",
+      "kind": "body",
+      "title": "s02",
+      "apparatus": "lanes",
+      "frames": 2438,
+      "stableFrames": [
+        1126,
+        2072
+      ],
+      "cues": {
+        "unpack": 288,
+        "decision": 498,
+        "passive": 660,
+        "action": 846,
+        "focus": 1086,
+        "arm": 1134,
+        "sequential": 1362,
+        "steps": 1650,
+        "reshape": 1998,
+        "myopic": 2106,
+        "fail": 2340,
+        "speechEnd": 2438
+      },
+      "beats": [
+        { "cue": "passive", "word": "passive", "wordFrame": 660, "kind": "appear" },
+        { "cue": "action", "word": "action", "wordFrame": 846, "kind": "highlight" },
+        { "cue": "focus", "word": "operating", "wordFrame": 1086, "kind": "highlight" },
+        { "cue": "sequential", "word": "sequential", "wordFrame": 1362, "kind": "reveal" },
+        { "cue": "myopic", "word": "greedy", "wordFrame": 2106, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s03",
+      "kind": "body",
+      "title": "s03",
+      "apparatus": "lanes",
+      "frames": 2733,
+      "stableFrames": [
+        1270,
+        2323
+      ],
+      "cues": {
+        "balance": 312,
+        "tradeoff": 468,
+        "city": 750,
+        "exploit": 828,
+        "focus": 1230,
+        "explore": 1230,
+        "gather": 1578,
+        "months": 1752,
+        "theory": 1866,
+        "modern": 2106,
+        "longHorizon": 2586,
+        "speechEnd": 2733
+      },
+      "beats": [
+        { "cue": "city", "word": "city", "wordFrame": 750, "kind": "appear" },
+        { "cue": "exploit", "word": "Exploitation", "wordFrame": 828, "kind": "highlight" },
+        { "cue": "focus", "word": "Exploration", "wordFrame": 1230, "kind": "highlight" },
+        { "cue": "months", "word": "coming", "wordFrame": 1752, "kind": "reveal" },
+        { "cue": "longHorizon", "word": "long-horizon", "wordFrame": 2586, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s04",
+      "kind": "body",
+      "title": "s04",
+      "apparatus": "lanes",
+      "frames": 2532,
+      "stableFrames": [
+        1192,
+        2152
+      ],
+      "cues": {
+        "noSup": 264,
+        "sup": 390,
+        "robot": 852,
+        "torques": 1044,
+        "focus": 1152,
+        "noLabels": 1278,
+        "reward": 1524,
+        "pos": 1656,
+        "neg": 1764,
+        "trial": 2070,
+        "reinforce": 2232,
+        "speechEnd": 2532
+      },
+      "beats": [
+        { "cue": "sup", "word": "supervised", "wordFrame": 390, "kind": "appear" },
+        { "cue": "robot", "word": "four-legged", "wordFrame": 852, "kind": "reveal" },
+        { "cue": "focus", "word": "that", "wordFrame": 1152, "kind": "highlight" },
+        { "cue": "reward", "word": "scalar", "wordFrame": 1524, "kind": "highlight" },
+        { "cue": "reinforce", "word": "reinforcing", "wordFrame": 2232, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s05",
+      "kind": "body",
+      "title": "s05",
+      "apparatus": "lanes",
+      "frames": 2500,
+      "stableFrames": [
+        1138,
+        2125
+      ],
+      "cues": {
+        "mdp": 372,
+        "tape": 828,
+        "goal": 1032,
+        "focus": 1098,
+        "stateS": 1236,
+        "tapeS": 1524,
+        "robotS": 1764,
+        "goS": 2112,
+        "goSize": 2250,
+        "speechEnd": 2500
+      },
+      "beats": [
+        { "cue": "tape", "word": "one-dimensional", "wordFrame": 828, "kind": "appear" },
+        { "cue": "focus", "word": "nine", "wordFrame": 1098, "kind": "highlight" },
+        { "cue": "stateS", "word": "state", "wordFrame": 1236, "kind": "highlight" },
+        { "cue": "robotS", "word": "physical", "wordFrame": 1764, "kind": "appear" },
+        { "cue": "goSize", "word": "three", "wordFrame": 2250, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s06",
+      "kind": "body",
+      "title": "s06",
+      "apparatus": "lanes",
+      "frames": 2598,
+      "stableFrames": [
+        1204,
+        2208
+      ],
+      "cues": {
+        "actionA": 90,
+        "lr": 228,
+        "trans": 696,
+        "psa": 804,
+        "prob": 954,
+        "focus": 1164,
+        "noise": 1422,
+        "cell7": 1698,
+        "p09": 1854,
+        "p01": 2058,
+        "p00": 2226,
+        "sum1": 2472,
+        "speechEnd": 2598
+      },
+      "beats": [
+        { "cue": "actionA", "word": "action", "wordFrame": 90, "kind": "appear" },
+        { "cue": "psa", "word": "P", "wordFrame": 804, "kind": "reveal" },
+        { "cue": "focus", "word": "execute", "wordFrame": 1164, "kind": "highlight" },
+        { "cue": "p09", "word": "six", "wordFrame": 1854, "kind": "highlight" },
+        { "cue": "p01", "word": "seven", "wordFrame": 2058, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s07",
+      "kind": "body",
+      "title": "s07",
+      "apparatus": "lanes",
+      "frames": 2681,
+      "stableFrames": [
+        1228,
+        2279
+      ],
+      "cues": {
+        "tuple": 186,
+        "setS": 492,
+        "setA": 546,
+        "transP": 624,
+        "gamma": 780,
+        "rewardR": 1032,
+        "focus": 1188,
+        "s0": 1416,
+        "a0": 1530,
+        "s1": 1686,
+        "a1": 1878,
+        "cycle": 1956,
+        "payoff": 2178,
+        "sumExpr": 2274,
+        "speechEnd": 2681
+      },
+      "beats": [
+        { "cue": "tuple", "word": "Markov", "wordFrame": 186, "kind": "reveal" },
+        { "cue": "gamma", "word": "discount", "wordFrame": 780, "kind": "highlight" },
+        { "cue": "focus", "word": "state-action", "wordFrame": 1188, "kind": "highlight" },
+        { "cue": "s0", "word": "state", "wordFrame": 1416, "kind": "appear" },
+        { "cue": "payoff", "word": "discounted", "wordFrame": 2178, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s08",
+      "kind": "body",
+      "title": "s08",
+      "apparatus": "lanes",
+      "frames": 2521,
+      "stableFrames": [
+        1174,
+        2143
+      ],
+      "cues": {
+        "design": 48,
+        "rPlus": 510,
+        "rMinus": 630,
+        "focus": 1134,
+        "shaping": 1344,
+        "smooth": 1464,
+        "risks": 1614,
+        "tunnel": 1740,
+        "obstacle": 1992,
+        "misguide": 2274,
+        "speechEnd": 2521
+      },
+      "beats": [
+        { "cue": "rPlus", "word": "positive", "wordFrame": 510, "kind": "highlight" },
+        { "cue": "focus", "word": "the", "wordFrame": 1134, "kind": "highlight" },
+        { "cue": "shaping", "word": "reward", "wordFrame": 1344, "kind": "reveal" },
+        { "cue": "tunnel", "word": "teleporting", "wordFrame": 1740, "kind": "reveal" },
+        { "cue": "obstacle", "word": "obstacle", "wordFrame": 1992, "kind": "appear" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s09",
+      "kind": "body",
+      "title": "s09",
+      "apparatus": "lanes",
+      "frames": 2494,
+      "stableFrames": [
+        1156,
+        2120
+      ],
+      "cues": {
+        "gammaIntro": 90,
+        "g99": 276,
+        "econ": 468,
+        "today": 714,
+        "focus": 1116,
+        "shortPath": 1134,
+        "math": 1320,
+        "finite": 1548,
+        "boundM": 1782,
+        "geom": 2196,
+        "formula": 2286,
+        "speechEnd": 2494
+      },
+      "beats": [
+        { "cue": "gammaIntro", "word": "discount", "wordFrame": 90, "kind": "appear" },
+        { "cue": "today", "word": "dollar", "wordFrame": 714, "kind": "highlight" },
+        { "cue": "focus", "word": "a", "wordFrame": 1116, "kind": "highlight" },
+        { "cue": "boundM", "word": "bounded", "wordFrame": 1782, "kind": "reveal" },
+        { "cue": "formula", "word": "strictly", "wordFrame": 2286, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s10",
+      "kind": "body",
+      "title": "s10",
+      "apparatus": "lanes",
+      "frames": 2504,
+      "stableFrames": [
+        1168,
+        2128
+      ],
+      "cues": {
+        "obj": 132,
+        "markov": 480,
+        "nextS": 744,
+        "focus": 1128,
+        "past": 1134,
+        "irrel": 1272,
+        "currOnly": 1590,
+        "policy": 1758,
+        "tapePol": 2046,
+        "rightL": 2286,
+        "leftR": 2406,
+        "speechEnd": 2504
+      },
+      "beats": [
+        { "cue": "markov", "word": "Markov", "wordFrame": 480, "kind": "reveal" },
+        { "cue": "focus", "word": "never", "wordFrame": 1128, "kind": "highlight" },
+        { "cue": "irrel", "word": "irrelevant", "wordFrame": 1272, "kind": "highlight" },
+        { "cue": "policy", "word": "mapping", "wordFrame": 1758, "kind": "reveal" },
+        { "cue": "rightL", "word": "moves", "wordFrame": 2286, "kind": "highlight" }
+      ],
+      "captions": []
+    }
+  ]
+}
