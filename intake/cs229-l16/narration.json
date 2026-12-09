@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01_lecture_roadmap_and_codesign",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome back to Stanford CS229. Last Wednesday we built the core Transformer self-attention mechanism from scratch, and on Friday Simran gave a systems machine learning overview showing how neural architectures interact with modern graphics hardware. Today we examine how engineers co-design large language model architectures alongside physical GPU properties to improve memory efficiency, compute scaling, and training stability. After covering modern attention variants and Mixture-of-Experts layers, we pivot to the second half of the lecture: adapting pretrained language models to downstream tasks through few-shot in-context learning, zero-shot prompting, and supervised finetuning. Let us begin with a brisk five-minute visual review of standard attention.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916010
+  },
+  {
+    "id": "s02_single_head_qkv_recap",
+    "act": 1,
+    "sub": "",
+    "tts": "Redrawing our core diagram from last week anchors everything ahead. Inside one single attention head of an autoregressive Transformer, each time step from 1 up to T produces three projected vectors: a query q 1 through q T, a key k 1 through k T, and a value v 1 through v T. Intuitively, each query asks what information it needs, each key advertises what its position holds, and each value carries the payload to pass forward. Because the model is strictly autoregressive, no token ever attends to future positions. Query q 1 attends solely to k 1, q 2 attends to k 1 and k 2, and q T attends across all keys through T.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916020
+  },
+  {
+    "id": "s03_causal_triangle_and_matrix_form",
+    "act": 1,
+    "sub": "",
+    "tts": "Visualize those causal attention edges as a T-by-T grid of pairwise interactions. Because every position looks strictly at itself and earlier tokens on the left, only the lower triangle of the matrix is active, leaving roughly half of all possible token-to-token edges. In matrix form, stack the row vectors into matrices Q, K, and V, each of shape T by d sub h. We form all pairwise inner products via Q times K transpose, divide by normalizing constant c, and add a causal mask matrix M whose invalid future entries equal minus infinity. Applying row-wise softmax zeros out every future position completely, and multiplying by V produces the mixed output sequence.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916030
+  },
+  {
+    "id": "s04_multi_head_parallel_replicas",
+    "act": 1,
+    "sub": "",
+    "tts": "That compact formula describes one single attention head, yet real Transformers never stop at one. In multi-head self-attention, we instantiate n sub h parallel heads sharing the exact same mathematical structure while owning completely distinct learned projection weights. Head one generates its own streams of queries, keys, and values across steps 1 through T. Head two generates an independent second set, continuing all the way through head n sub h. Running many heads in parallel lets different representation subspaces specialize in distinct token interactions before concatenating every head output along the feature axis and projecting back through W superscript O into the model dimension d.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916040
+  },
+  {
+    "id": "s05_quadratic_compute_linear_memory",
+    "act": 1,
+    "sub": "",
+    "tts": "With multi-head attention back on the board, two fundamental systems costs immediately stand out: compute and memory. First, consider compute. Multiplying Q of shape T by d sub h against K transpose produces a T-by-T score grid per head, so attention arithmetic scales quadratically in sequence length as big O of T squared d sub h n sub h. Once context length T exceeds ten thousand or nears one million tokens, that T squared term dominates the linear output projection completely. Second, consider decoding memory. Even with streaming methods like FlashAttention during training, autoregressive generation must still remember past history across all T time steps, forcing memory to grow linearly in T.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916050
+  },
+  {
+    "id": "s06_why_kv_cache_drops_queries",
+    "act": 1,
+    "sub": "",
+    "tts": "Look closely at what actually lives in GPU memory while generating text token by token. Suppose the model has already processed positions 1 through t minus 1 and now generates token t. Because autoregressive prefixes overlap at every step, recomputing keys and values for the entire history from scratch would waste huge work. Instead, we cache running matrices K 1 through t and V 1 through t for every head, appending just one new row k sub t and v sub t each step. Crucially, we never cache old queries. Once earlier steps finish, their query vectors drop away, leaving only the latest query q sub t to attend over the cached KV history.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916060
+  },
+  {
+    "id": "s07_batch_size_bottleneck",
+    "act": 1,
+    "sub": "",
+    "tts": "Storing all past keys and values for every attention head across every Transformer layer adds up to a massive GPU memory footprint. In standard multi-head attention, a single length-T sequence costs big O of T times d sub h memory per head, multiplied across all n sub h heads and all layers. For long contexts, saving the KV cache for even one single sequence can consume much of GPU memory, or allow only ten to one hundred concurrent sequences at once. Offloading part of that cache to CPU memory is far too slow for real-time decoding. Consequently, KV cache size imposes a strict hard ceiling on inference batch size.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916070
+  },
+  {
+    "id": "s08_arithmetic_intensity_and_mfu",
+    "act": 1,
+    "sub": "",
+    "tts": "That cramped batch size directly punishes serving speed through the exact systems principles from Simran's guest lecture: arithmetic intensity and Model FLOPs Utilization, or MFU. Modern GPUs pack immense parallel compute engines, yet hauling huge weight matrices and KV caches out of GPU memory consumes scarce bandwidth. When a bloated KV cache restricts you to a tiny batch of sequences, you cannot amortize memory reads across enough parallel examples. The GPU becomes severely memory-bound: memory bandwidth saturates completely while floating-point compute cores sit idle waiting for work, crushing throughput and MFU. Shrinking the KV cache is therefore a top priority in modern LLM architecture design.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916080
+  },
+  {
+    "id": "s09_kv_cache_wall_plate",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us pause on our first archival derivation plate to lock in the multi-head attention and KV-cache equations from Section 17.3 of the CS229 notes. In parallel training and prefilling, each head computes softmax row of Q times K transpose over c plus causal mask M, multiplied by V, incurring quadratic compute big O of T squared d sub h n sub h. During token-by-token decoding at step t, each head maintains running caches K 1 through t and V 1 through t, computing softmax of q sub t K transpose over c times V. Saving all n sub h key-value pairs in GPU memory builds the exact memory wall capping batch size and MFU.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22916090
+  },
+  {
+    "id": "s10_motivating_kv_compression",
+    "act": 1,
+    "sub": "",
+    "tts": "Seeing that exact hardware bottleneck makes the architectural goal unmistakable. Across the time dimension T, standard full attention offers very little room to discard older tokens without risking lost long-range context. Across the head dimension, however, standard multi-head attention insists on storing an entirely private sequence of keys and an entirely private sequence of values for every single query head in every layer. That rigid one-to-one pairing between query heads and key-value heads was simply the original 2017 Transformer default, never a law of nature. Relaxing that one-to-one pairing leads directly to the first major attention variant deployed across frontier open-weight models today: Grouped-Query Attention.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916100
+  },
+  {
+    "id": "s11_gqa_shared_kv_idea",
+    "act": 2,
+    "sub": "",
+    "tts": "Grouped-Query Attention, known as GQA and introduced by Ainslie and collaborators in 2023, sits inside leading open-weight model families including Qwen and DeepSeek. The geometric idea is remarkably clean. Instead of pairing every one of our n sub h query heads with its own private sequence of keys and values, we keep all n sub h distinct query heads intact while slashing the number of key sequences and value sequences down to a smaller number n sub g of groups, where n sub g divides n sub h evenly. Query heads are partitioned into groups, and every query head inside the same group attends to one shared key sequence and one shared value sequence.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916110
+  },
+  {
+    "id": "s12_why_shrink_kv_not_q_question",
+    "act": 2,
+    "sub": "",
+    "tts": "Wait a moment, and listen to a sharp question a student immediately raised right here in lecture. Look at the asymmetric diagram we just drew on the whiteboard: we kept all n sub h sequences of query vectors completely untouched, while compressing both the keys and the values down to just n sub g shared groups. At first glance, queries, keys, and values all enter the exact same matrix equation for self-attention. So why do modern language model architectures specifically target and shrink the number of key and value heads, rather than shrinking the number of query heads right alongside them?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22916120
+  },
+  {
+    "id": "s13_asymmetric_kv_memory_answer",
+    "act": 2,
+    "sub": "",
+    "tts": "The answer comes straight from the asymmetry of autoregressive generation we just saw. During training or prompt prefilling, all queries run together in parallel, yet the acute serving bottleneck strikes during token-by-token decoding. At decoding step t, you only hold the single current query vector q sub t in memory, because every earlier query has finished its lookup and been discarded. Keys and values behave completely differently: you must preserve the entire length-T history of keys and values inside the GPU KV cache. Shrinking keys and values cuts that giant memory footprint directly, whereas shrinking queries saves negligible cache memory while simply lowering the total number of attention heads.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22916130
+  },
+  {
+    "id": "s14_gqa_group_ratio_examples",
+    "act": 2,
+    "sub": "",
+    "tts": "To make the group wiring concrete, define the sharing ratio tau equal to n sub h over n sub g, giving how many query heads map to each key-value group. Because n sub g divides n sub h evenly, every group serves exactly tau query heads. On the whiteboard, setting n sub g equal to 2 and n sub h equal to 4 yields tau equal to 2, so two query heads share the first key-value stream and two share the second. Scaling to Tengyu Ma's classroom example with 100 heads and 2 groups yields tau equal to 50: every 50 query heads share one key-value sequence, cutting KV cache memory fifty-fold.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916140
+  },
+  {
+    "id": "s15_gqa_matrix_formalization",
+    "act": 2,
+    "sub": "",
+    "tts": "Now formalize GQA in matrix notation following Section 17.4 of the notes. Stack queries of head j into matrix Q sub j for j from 1 to n sub h, and shared keys and values of group s into K sub s and V sub s for s from 1 to n sub g. Equation 17.32 maps head j to group index g of j equal to floor of j minus 1 over tau, plus 1. Equation 17.34 then computes output H sub j out as softmax row of Q sub j K sub g of j transpose over c plus M, times V sub g of j—producing n sub h outputs from n sub g caches.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916150
+  },
+  {
+    "id": "s16_mha_gqa_mqa_spectrum",
+    "act": 2,
+    "sub": "",
+    "tts": "That clean formulation unifies three famous architectures along one continuous spectrum controlled by n sub g. Setting n sub g equal to n sub h gives tau equal to 1, recovering standard multi-head self-attention with maximum KV cache size. Setting n sub g equal to 1 gives tau equal to n sub h, forcing every query head to share one single key head and one single value head. That extreme is Multi-Query Attention, or MQA, pioneered by Noam Shazeer in 2019 for minimum possible KV memory. Historically, MQA proved a bit too aggressive because one key-value stream can store too little past history, motivating modern labs to adopt GQA's tunable middle ground.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916160
+  },
+  {
+    "id": "s17_static_grouping_and_gpu_locality",
+    "act": 2,
+    "sub": "",
+    "tts": "Two perceptive student questions in class examined the wiring of g of j: whether the ordering of query-to-key assignments matters, and whether queries could attend across overlapping key groups dynamically. Because every query, key, and value projection matrix is learned during training, permuting which query indices pair with which group is completely equivalent up to relabeling. Yet keeping a rigid, static, contiguous tree—one key-value group feeding tau adjacent query heads—delivers major GPU systems advantages. Compilers can hard-code high-speed kernels, maximize memory locality, and co-locate a shared key-value group alongside its assigned query heads on one GPU card to minimize inter-GPU communication.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916170
+  },
+  {
+    "id": "s18_sqrt_dh_scaling_derivation",
+    "act": 2,
+    "sub": "",
+    "tts": "Before leaving Equation 17.34, Tengyu revisits a crucial detail present in both standard attention and GQA: the scaling constant c in Q times K transpose over c. Every entry of Q times K transpose is the inner product of two vectors a and b of head dimension d sub h. If their coordinates at initialization act like independent zero-mean random variables of order plus or minus 1 with unit variance, summing d sub h products produces mean zero and variance d sub h, so the dot product scales like square root of d sub h. Dividing by c equal to square root of d sub h cancels that growth, keeping logits order 1 so softmax avoids saturation across head widths.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916180
+  },
+  {
+    "id": "s19_scaling_as_empirical_heuristic",
+    "act": 2,
+    "sub": "",
+    "tts": "Notice the candid engineering judgment Tengyu emphasizes right after deriving square root of d sub h. That variance argument assumes query and key coordinates behave like independent random variables. Inside a real trained Transformer, learned queries and keys are not independent at all—they frequently align along shared semantic directions, which competing theoretical analyses predict could require slightly different normalizing constants with head dimension. In large-scale neural architecture design, mathematical heuristics like square root of d sub h give us principled intuition for why scale matters and where to start, while empirical experiments at scale ultimately confirm which working choice keeps optimization stable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916190
+  },
+  {
+    "id": "s20_contextual_qkv_and_compute_pivot",
+    "act": 2,
+    "sub": "",
+    "tts": "One closing student question wraps up our GQA discussion by asking whether queries and keys depend solely on each individual word in isolation when measuring token relevance. At the bottom embedding layer, representations indeed start at the single-token level, yet as activations ascend through alternating attention and feedforward blocks, every hidden state absorbs rich context from neighboring words as well. Inside deeper layers, queries and keys therefore summarize contextualized phrases rather than isolated words alone. Having addressed the KV-cache memory wall across heads through GQA, we now confront the second major systems bottleneck of full self-attention: quadratic T-squared compute over ultra-long sequences.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916200
+  },
+  {
+    "id": "s21_million_token_quadratic_wall",
+    "act": 3,
+    "sub": "",
+    "tts": "GQA saves dramatic KV-cache memory by reducing key-value groups, yet it still multiplies every query head against every past key across the full sequence length T. That leaves compute stubbornly quadratic in T. For short prompts of a few hundred tokens, T squared completes effortlessly on modern accelerators. Push context length T up to ten thousand, one hundred thousand, or one million tokens, however, and squaring one million explodes into one trillion pairwise dot products per head per layer. While frontier labs keep their exact long-context recipes proprietary, open-source models attack this quadratic wall with a clean geometric restriction: Sliding-Window Attention.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916210
+  },
+  {
+    "id": "s22_sliding_window_local_mask",
+    "act": 3,
+    "sub": "",
+    "tts": "The mechanism behind Sliding-Window Attention is beautifully direct. Choose a fixed window hyperparameter w, such as 1,000 tokens. Rather than letting query q sub t attend across the entire history from position 1 through t, we restrict q sub t strictly to its w most recent positions, from maximum of 1 and t minus w plus 1 up through t. Query q sub T looks back w steps, query q sub T minus 1 shifts that window one step earlier, and every position slides its own local horizon forward. Equation 17.35 encodes this purely via the mask: M sub t comma j equals 0 inside that local causal window and minus infinity everywhere else.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916220
+  },
+  {
+    "id": "s23_window_receptive_field_question",
+    "act": 3,
+    "sub": "",
+    "tts": "Pause right here and inspect the narrow diagonal band we just carved out of the lower-triangular causal attention matrix. Inside any single sliding-window layer, every query is strictly forbidden from attending to any key sitting more than w steps behind it, because the local mask forces all older softmax probabilities to zero. Now suppose we stack L identical sliding-window Transformer layers on top of one another to form a deep language model. If every individual layer can only look back w positions, does the top layer's output truly depend only on the most recent w tokens of the input sequence?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22916230
+  },
+  {
+    "id": "s24_multilayer_receptive_cone",
+    "act": 3,
+    "sub": "",
+    "tts": "Not at all, and tracing information flow upward through the layers immediately reveals why. At the top layer, query q sub t attends directly to the w most recent key vectors, reaching back to position t minus w plus 1. That key vector, however, is projected from a hidden state computed by the layer immediately below, and that lower layer already attended w tokens further back into the past. Follow that expanding dependency cone downward layer by layer through all L blocks: each successive layer extends reach by another w tokens, so an L-layer stack can theoretically look back across L times w tokens.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22916240
+  },
+  {
+    "id": "s25_linear_compute_and_kv_eviction",
+    "act": 3,
+    "sub": "",
+    "tts": "Now tally the double efficiency payoff of sliding-window attention across both compute and memory. On the compute side, each of the T queries attends only to w keys instead of all T keys, reducing pairwise work from T squared down to T times w. Whenever window size w stays fixed—say 1,000 tokens—compute scales strictly linearly in sequence length T rather than quadratically, turning one million squared into one million times one thousand. On the memory side, as Section 17.4 notes, once a key and value drift older than the window edge, they can never affect future outputs in that layer again and can be evicted from the active KV cache.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916250
+  },
+  {
+    "id": "s26_long_context_forgetting_limit",
+    "act": 3,
+    "sub": "",
+    "tts": "Yet that exact theoretical horizon of L times w tokens also exposes the hard ceiling of pure sliding-window attention. Beyond L times w tokens into the past, zero causal pathways connect early tokens to the current position, creating strict mathematical amnesia for anything older than the multi-layer cone. Whenever total sequence length T exceeds L times w, the model inevitably forgets the opening of the document. Consequently, modern systems cannot rely on pure sliding-window attention alone. Instead, researchers pair local windows with periodic full-attention layers or other sparse attention designs that preserve long-range memory without paying full quadratic cost everywhere.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916260
+  },
+  {
+    "id": "s27_logit_drift_and_softmax_saturation",
+    "act": 3,
+    "sub": "",
+    "tts": "Before shifting from attention to the feedforward half of the Transformer, Tengyu highlights one more compact refinement tied directly back to our scaling constant c. Recall the fragile premise behind c equal to square root of d sub h: we assumed coordinates of query and key vectors stay roughly around plus or minus 1. Over prolonged training on massive datasets, nothing guarantees that premise holds. As weights evolve, the Euclidean norms of query and key vectors can grow large. Once those norms drift upward, dot products q sub t times k sub j transpose over c blow up, pushing softmax into sharp saturation with tiny gradients and unstable training.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916270
+  },
+  {
+    "id": "s28_qknorm_rmsnorm_stability",
+    "act": 3,
+    "sub": "",
+    "tts": "The remedy is wonderfully clean: Query-Key Normalization, or QK-Norm, introduced by Henry and collaborators in 2020. Right before computing the dot product between query q sub t and key k sub j, we normalize each vector using RMSNorm—defined in Equation 7.51 by dividing a vector z by the root mean square of its entries and scaling by learnable parameter gamma without mean-centering. Replacing raw dot products with RMSNorm of q sub t times RMSNorm of k sub j transpose turns attention logits into learnable scaled cosine similarities. Logit scale stays cleanly controlled while preserving learned sharpness, explaining why modern open-weight models like Qwen 3 and OLMo 2 adopt QK-Norm.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916280
+  },
+  {
+    "id": "s29_attention_variants_plate",
+    "act": 3,
+    "sub": "",
+    "tts": "Let us pause on our second archival derivation plate to unify all three attention refinements from Section 17.4 onto one clean mathematical sheet. First, Grouped-Query Attention maps n sub h query heads onto n sub g shared key-value groups via g of j equal to floor of j minus 1 over tau plus 1, smoothly spanning standard multi-head attention and MQA to cut KV memory. Second, Sliding-Window Attention restricts causal visibility through mask M sub t comma j equal to 0 across the last w steps and minus infinity outside, lowering compute to T times w with an L-by-w receptive field. Third, QK-Norm applies RMSNorm to queries and keys before their inner product to prevent softmax saturation.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22916290
+  },
+  {
+    "id": "s30_from_attention_to_mlp_blocks",
+    "act": 3,
+    "sub": "",
+    "tts": "Now step back and view the full Transformer block from last week. Every layer alternates two computational modules: self-attention, which mixes context horizontally across token positions, followed by an independent Multi-Layer Perceptron—interchangeably called a feed-forward network, or FFN—applied separately to each individual token position with shared weights. So far today we have upgraded the attention half to tame KV-cache memory, quadratic compute, and logit drift. Yet inside modern giant Transformers, the dense MLP layers hold the overwhelming majority of model parameters and consume most matrix-multiply FLOPs. That leads directly to the defining sparse scaling innovation of modern LLMs: Mixture-of-Experts layers.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916300
+  },
+  {
+    "id": "s31_dense_mlp_scaling_coupling",
+    "act": 4,
+    "sub": "",
+    "tts": "Examine what happens when you try to scale up a standard dense Transformer MLP. In an ordinary block, every single token vector v multiplies the exact same large d-by-d weight matrices, touching every parameter and incurring the exact same arithmetic cost on every step. Suppose you double the hidden dimension d to give the model richer representational capacity. Because dense matrix multiplication scales quadratically with width, doubling dimension d quadruples your compute cost by 4x while doubling memory demands by 2x. In a dense Transformer, parameter capacity and per-token compute remain rigidly locked together: buying more stored knowledge always forces proportionally more floating-point operations on every token generated.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916310
+  },
+  {
+    "id": "s32_sparse_moe_disentanglement",
+    "act": 4,
+    "sub": "",
+    "tts": "Mixture-of-Experts, or MoE, breaks that rigid coupling by replacing a single monolithic dense MLP with a parallel collection of m smaller MLP subnetworks called experts, E 1 through E sub m. Sitting ahead of those experts is a compact routing module. When a token's hidden vector arrives, the router selects only a sparse subset of active experts—for instance, activating just 8 out of 128 experts sitting in memory—while all remaining experts stay idle for that token. By running only a fraction of experts per step, MoE disentangles total parameter capacity from active per-token compute, allowing massive models to serve remarkably fast.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916320
+  },
+  {
+    "id": "s33_active_vs_total_parameters",
+    "act": 4,
+    "sub": "",
+    "tts": "That clean disentanglement explains the parameter notation seen across modern open-weight releases. Rather than labeling a model simply as a 7B dense checkpoint, teams write designations like 30B-A3B: 30 billion total parameters stored across all experts in memory, yet only 3 billion active parameters executing for any single token. Consider frontier serving economics. Serving a full dense one-trillion-parameter model in real life is virtually unworkable: latency stretches too long and API costs climb so high nobody can use it. With MoE, however, a one-trillion-parameter model activating only 30 billion parameters per token runs at 30B-class latency while still reaping trillion-parameter capacity.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916330
+  },
+  {
+    "id": "s34_per_token_per_layer_routing",
+    "act": 4,
+    "sub": "",
+    "tts": "Before writing the routing equations, Tengyu underlines a vital architectural distinction that prevents a very common misconception. A Mixture-of-Experts Transformer does NOT read an entire prompt once and route that whole sequence to a single math expert or coding expert. Instead, routing happens independently for every individual token position from 1 through T, and is freshly re-evaluated at every single MoE layer in the stack. Token three in layer one might activate experts 4 and 19, token four in the very same sentence might activate experts 7 and 42, and at layer two both tokens pick brand-new expert subsets based on their updated hidden states.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916340
+  },
+  {
+    "id": "s35_router_equations_and_topk",
+    "act": 4,
+    "sub": "",
+    "tts": "Let us formalize that routing step cleanly following Section 17.5 of the notes. Suppose an MoE layer holds m expert MLPs E 1 through E sub m and receives the hidden vector h sub t of token t. A lightweight routing matrix W superscript R projects h sub t into m expert scores, followed by a routing nonlinearity sigma—commonly softmax over experts or elementwise sigmoid—producing routing weights r sub t equal to sigma of h sub t W superscript R in R to the m. To keep compute sparse, we pick set S sub t containing the indices of the k largest entries of r sub t, such as k equal to 8 out of 128.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916350
+  },
+  {
+    "id": "s36_renormalized_convex_aggregation",
+    "act": 4,
+    "sub": "",
+    "tts": "Once the router selects top-k index set S sub t, we evaluate only those k active experts E sub s of h sub t and skip all remaining m minus k networks completely. We then combine the active expert outputs as a weighted sum: MoE of h sub t equals the sum over s in S sub t of alpha sub t comma s times E sub s of h sub t. Each mixing weight alpha sub t comma s is obtained by renormalizing the selected routing scores, dividing r sub t comma s by the sum of r sub t comma j over j in S sub t. Because these alpha weights sum strictly to 1, the output stays a scale-preserving convex combination.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916360
+  },
+  {
+    "id": "s37_shared_experts_and_specialization",
+    "act": 4,
+    "sub": "",
+    "tts": "Frontier MoE models add one notable refinement: shared experts. As noted in Section 17.5, DeepSeek-V3 maintains 256 routed experts per MoE layer, activating the top 8 for every token, alongside 1 dedicated shared expert applied unconditionally at every position. That shared path handles common English and general world knowledge needed everywhere, freeing routed experts to specialize. And as Tengyu clarified during student Q&A, nobody manually trains expert one strictly on math and expert two strictly on physics—partitioning 256 datasets by hand is impractical and starves data. Instead, end-to-end training induces natural specialization, though per-token per-layer routing keeps that specialization softer than rigid domain silos.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916370
+  },
+  {
+    "id": "s38_routing_collapse_question",
+    "act": 4,
+    "sub": "",
+    "tts": "Now pause and think like both a machine learning theorist and a distributed systems engineer. Because the router weights W superscript R are trained end to end by gradient descent with no manual expert labels, nothing initially stops a rich-get-richer feedback loop where two experts improve slightly faster early on, attract more tokens, improve faster still, and monopolize the router. Suppose you spread 128 experts across multiple GPU cards in your cluster, yet your trained router funnels almost every single token into just two favorite experts. What goes wrong on both the modeling side and the GPU systems side when routing collapses like that?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22916380
+  },
+  {
+    "id": "s39_load_balancing_and_dynamic_gpus",
+    "act": 4,
+    "sub": "",
+    "tts": "Both model capacity and hardware efficiency collapse together. On the modeling side, storing 126 dormant experts wastes enormous GPU memory while shrinking effective capacity down to just two subnetworks, defeating the entire point of MoE. On the systems side, experts are sharded across different GPU cards: heavy skew overloads two hot GPUs while other cards sit idle, wrecking serving throughput. Training therefore adds load-balancing regularization losses encouraging roughly uniform expert utilization. Even better, Tengyu notes a striking serving strategy reported by DeepSeek: operators dynamically adjust how many GPUs serve each expert across US daytime versus China daytime as user languages and workloads shift.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22916390
+  },
+  {
+    "id": "s40_architecture_to_adaptation_bridge",
+    "act": 4,
+    "sub": "",
+    "tts": "Step back and survey the complete architectural blueprint we have just assembled. Starting from vanilla multi-head self-attention, hardware-aware co-design upgraded every core component of the modern Transformer: Grouped-Query Attention slashes KV-cache memory to restore batch size and MFU, Sliding-Window Attention turns quadratic long-context compute into linear T-by-w windows, QK-Norm stabilizes attention logits through RMSNorm, and Mixture-of-Experts unlocks trillion-parameter representational capacity at sparse active per-token compute. With twenty minutes remaining in lecture, we now shift gears completely. Assume you already hold a strong pretrained large language model, and examine how to adapt that general model cleanly to concrete downstream tasks.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916400
+  },
+  {
+    "id": "s41_downstream_adaptation_problem",
+    "act": 5,
+    "sub": "",
+    "tts": "Frame the downstream adaptation problem cleanly. You already have an autoregressive large language model pretrained on massive internet text, and now you need it to solve a specific downstream task—such as sentiment analysis, customer-support message routing, or extracting structured data. Suppose you hold a small labeled dataset of input-output pairs x task 1 comma y task 1 through x task n comma y task n, plus a new test input x test. Our goal is coaxing this pretrained next-token predictor to predict the correct target y given x, using three progressively deeper methods: in-context learning, zero-shot prompting, and supervised finetuning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916410
+  },
+  {
+    "id": "s42_in_context_concatenation",
+    "act": 5,
+    "sub": "",
+    "tts": "The first method is in-context learning, used primarily in few-shot settings where only a handful of labeled examples exist. At first glance the recipe feels almost startlingly simple: you attach no new classification head and run zero steps of gradient descent. Instead, you format and concatenate your labeled demonstrations together with your final test query x test into one continuous string of text, forming a single prompt sequence x 1 through x T. You prefill that entire concatenated string into the pretrained language model and simply ask it to autocomplete the most likely continuation tokens x T plus 1, x T plus 2, and onward.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916420
+  },
+  {
+    "id": "s43_mystery_tilde_addition_example",
+    "act": 5,
+    "sub": "",
+    "tts": "Consider Tengyu Ma's crisp whiteboard example from Section 17.6 of the notes to see why this genuinely earns the name learning. Construct a prompt containing an unfamiliar operator, the tilde symbol. Line one states Q colon 2 tilde 3 equals question mark, followed by A colon 5. Line two states Q colon 6 tilde 7 equals question mark, followed by A colon 13. Finally we append the test query, Q colon 15 tilde 2 equals question mark, followed by A colon, leaving the answer blank. Any human immediately infers from two examples that tilde means addition and writes 17, and remarkably a pretrained language model infers that exact rule and completes A colon 17.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 22916430
+  },
+  {
+    "id": "s44_opaque_abc_to_support_triage",
+    "act": 5,
+    "sub": "",
+    "tts": "Now move from toy arithmetic to a realistic enterprise task from lecture: routing incoming customer-support emails into billing, technical support, and account categories. To show how powerfully in-context examples work, Tengyu first makes the task intentionally harder by hiding the semantic names completely, instructing the model only to classify messages into opaque labels A, B, and C. Prepending a few example messages labeled A and a few labeled B before the test message and a blank Output slot lets the language model deduce from context alone that A means billing and B means technical support, then emit the right label for the unseen message.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916440
+  },
+  {
+    "id": "s45_structured_json_demonstrations",
+    "act": 5,
+    "sub": "",
+    "tts": "In real deployments we make the model's job easier by pairing explicit category names with a fixed machine-readable schema, matching Section 17.6 of the notes. Our prompt instructs: classify each message as billing, technical, or account, and return JSON. Example one maps I was charged twice for my subscription to JSON label billing. Example two maps The app crashes when I upload a file to JSON label technical. Example three maps Please change the email address on my profile to JSON label account. Given I cannot reset my password, the model outputs JSON label account. As Brown et al., Min et al., and Wei et al. showed, demonstrations simultaneously teach task boundaries, output format, and multi-step workflows.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916450
+  },
+  {
+    "id": "s46_teaching_by_subtle_examples",
+    "act": 5,
+    "sub": "",
+    "tts": "Notice why concrete worked examples stay valuable even when category names look transparent at first glance. Inside a real business, the exact boundary separating a billing email from a general customer-service inquiry is often subtle and packed with company-specific edge cases. Writing down every single nuance abstractly in prose can be surprisingly awkward, whereas displaying three or five real borderline tickets immediately pins down the desired definition. Conceptually, few-shot in-context learning closely mirrors teaching a new human teammate through worked examples: show them representative inputs and outputs, and they generalize the pattern cleanly. Watching that flexibility prompted a student in lecture to wonder whether prompting replaces training altogether.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916460
+  },
+  {
+    "id": "s47_icl_without_gradients_question",
+    "act": 5,
+    "sub": "",
+    "tts": "That student's reaction reaches the core of the entire prompting paradigm. Watching a language model decipher an unseen tilde operator, infer hidden classes A, B, and C, and generate strict JSON straight from a short prompt makes it look as though you could teach a pretrained Transformer almost anything without ever running gradient descent again. Hold on, though, and look closely at the weights theta inside the model during in-context learning: not one single floating-point parameter ever updates. If every parameter stays completely frozen during prompting, what kinds of adaptation can in-context learning genuinely achieve, and where does it hit a fundamental wall?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22916470
+  },
+  {
+    "id": "s48_frozen_weights_and_biomedical_limit",
+    "act": 5,
+    "sub": "",
+    "tts": "Because the weights theta never receive a single gradient update during in-context learning, prompting cannot create deep domain intelligence absent from pretraining. All demonstrations live strictly inside the prefilled context string, steering style, output formatting, and light task definitions by activating knowledge already stored inside the frozen parameters. As Tengyu illustrates with a clear boundary example, imagine passing specialized biomedical scans and asking a model to classify whether a patient has cancer from just a few in-context examples. For genuinely hard, specialized, or out-of-distribution domains like medical cancer imaging, showing a handful of prompt examples falls short—you still must tune model weights.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22916480
+  },
+  {
+    "id": "s49_zero_shot_prompting_and_gpt3_shift",
+    "act": 5,
+    "sub": "",
+    "tts": "Strip away every demonstration and supply only a natural-language task description plus desired format: that is zero-shot prompting in Section 17.7. For example, asking whether the speed of light is a universal constant and requesting a yes or no answer, then decoding straight from p sub theta given x task. When GPT-3 demonstrated strong few-shot and zero-shot competence with zero weight updates, it shocked researchers and reshaped industry deployment. Previously, every insurance company had to collect labeled data, build train and dev splits, tune hyperparameters, and serve its own custom checkpoint. Today, one off-the-shelf model handles countless workflows through written prompts, onboarding documents, and agentic scaffolding.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916490
+  },
+  {
+    "id": "s50_emergence_distillation_segue",
+    "act": 5,
+    "sub": "",
+    "tts": "A natural student question followed right after that GPT-3 milestone, asking how large a model must be before few-shot and zero-shot prompting start to work. Three or four years ago, researchers called these emergent properties because they appeared only past steep scale and data thresholds. Scale still matters greatly, yet today even much smaller models exhibit strong prompting competence for two clear reasons. First, once a giant frontier model unlocks a capability, engineers can distill that behavior into smaller checkpoints. Second, modern training pipelines go far beyond raw scraped web text by explicitly incorporating instruction-following data, leading directly into Supervised Finetuning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916500
+  },
+  {
+    "id": "s51_reinforcing_prompting_with_sft",
+    "act": 6,
+    "sub": "",
+    "tts": "Early in the LLM era, zero-shot and in-context abilities emerged as a genuine surprise from raw web pretraining—nobody had explicitly trained models for prompt following, yet it worked anyway. Naturally, researchers asked how to deliberately strengthen and reinforce those abilities. The answer is Supervised Finetuning, or SFT, presented in Section 17.8 of the notes. Unlike prompting, SFT actively updates model parameters theta by initializing at the pretrained checkpoint theta hat and continuing gradient training on supervised prompt-completion pairs x superscript i comma y superscript i. Because an autoregressive language model already outputs arbitrary text, we never need to attach a new task-specific prediction head.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916510
+  },
+  {
+    "id": "s52_conditional_nll_objective",
+    "act": 6,
+    "sub": "",
+    "tts": "Let us inspect the exact SFT objective in Equation 17.36. Each example i from 1 to n pairs an input instruction x superscript i of L sub i tokens with a target answer y superscript i of T sub i tokens. Notice the strict role split: x superscript i is treated purely as given context rather than something the model must predict. Instead, we minimize the average negative log-likelihood of generating completion y superscript i conditioned on x superscript i. By the chain rule, Equation 17.36 decomposes cleanly into summing minus log p sub theta of y sub t superscript i given x superscript i and y less than t superscript i across all answer positions t from 1 to T sub i.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916520
+  },
+  {
+    "id": "s53_concatenation_and_loss_mask",
+    "act": 6,
+    "sub": "",
+    "tts": "Engineers implement that conditional objective cleanly inside an ordinary causal Transformer loop. Following Section 17.8, concatenate each prompt and its desired answer into one token sequence z superscript i equal to x 1 through x L sub i followed immediately by y 1 through y T sub i. Alongside z superscript i, define a binary loss mask m sub r: set m sub r equal to 0 on every prompt token and 1 on every answer token. Equation 17.37 then averages minus m sub r log p sub theta of z sub r given z less than r across all active answer tokens inside minibatch B, updating weights strictly from answer predictions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916530
+  },
+  {
+    "id": "s54_loss_mask_vs_attention_mask",
+    "act": 6,
+    "sub": "",
+    "tts": "Pause to appreciate a crucial distinction highlighted right beneath Equation 17.37 in the CS229 notes: the binary SFT loss mask is completely separate from the causal attention mask. Inside every self-attention layer, the standard lower-triangular causal attention mask remains fully active across the entire concatenated sequence z superscript i. That guarantees every answer token attends freely backward to every single token in the prompt x superscript i as well as all earlier answer tokens. The loss mask never restricts forward information flow—it purely zeroes out cross-entropy loss on prompt positions so gradients optimize solely the quality of the model's generated responses.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916540
+  },
+  {
+    "id": "s55_sft_loss_mask_plate",
+    "act": 6,
+    "sub": "",
+    "tts": "Let us pause on our third and final archival derivation plate to lock in the complete Supervised Finetuning equations from Section 17.8 of the CS229 notes. Initialized at pretrained checkpoint theta hat, Equation 17.36 minimizes conditional negative log-likelihood over pairs x superscript i comma y superscript i, summing minus log p sub theta of y sub t given x and y less than t strictly across answer tokens. Equivalently, Equation 17.37 concatenates z superscript i equal to x followed by y and multiplies each token log-probability by binary loss mask m sub r—zero on prompts, one on answers—averaging over active answer tokens in minibatch B while preserving causal attention everywhere.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22916550
+  },
+  {
+    "id": "s56_instruction_tuning_convention",
+    "act": 6,
+    "sub": "",
+    "tts": "While SFT can target a single downstream task, its flagship special case is instruction tuning, pioneered by Wei et al. in 2021 and Ouyang et al. in 2022. Here we collect a diverse mixture of tasks written as natural-language instructions paired with ideal responses—summarizing a paragraph in one sentence, classifying a customer message as billing, technical, or account-related, or writing a Python function that sorts a list. Crucially, the goal extends beyond memorizing those specific training tasks. Instruction tuning teaches the broad convention that prompt instructions are executable commands, transforming a base predictor into a responsive zero-shot assistant on unseen tasks at test time.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916560
+  },
+  {
+    "id": "s57_training_vs_inference_clarification",
+    "act": 6,
+    "sub": "",
+    "tts": "Two crisp student questions near the end of lecture clarify exactly when and where these weight updates occur. First, yes: instruction tuning definitely modifies the network weights theta, and it runs offline during the training pipeline before the finished model ever reaches end users. When you open ChatGPT and type a prompt, you converse with a checkpoint that has already completed instruction tuning, and your live chat messages do not immediately retrain its weights. Second, regarding overall training stages, SFT classically forms a distinct second post-training phase right after web pretraining, although frontier labs increasingly blur that boundary by mixing instruction-formatted examples into earlier training phases as well.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916570
+  },
+  {
+    "id": "s58_cot_micromanagement_tension",
+    "act": 6,
+    "sub": "",
+    "tts": "An even deeper student question probed a subtle limitation built right into the SFT objective: forcing a model to match human-written targets y can discourage it from discovering valid alternative ways to solve a problem. Tengyu confirms that tension is genuine. For high-level instructions defining a task or output format, SFT works cleanly because the internal math strategy stays unconstrained. Once long step-by-step chain-of-thought reasoning traces enter target y, however, hand-written human rationales can become excessive micromanagement clashing with how the model naturally solves math. Model-generated reasoning traces and reinforcement learning directly resolve that bottleneck, letting models discover stronger reasoning strategies themselves.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916580
+  },
+  {
+    "id": "s59_finetuning_moe_and_peft_note",
+    "act": 6,
+    "sub": "",
+    "tts": "Just before time ran out, one final student question united both halves of today's lecture by asking whether small downstream finetuning datasets should update only a chosen subset of MoE experts or the entire model. Tengyu notes that selectively freezing and tuning an arbitrary subset of experts is rarely seen in practice. Generally it remains better to fine-tune across all experts together so the routing network and expert representations stay synchronized. Whenever downstream labeled data is small and updating every weight risks overfitting or excess memory overhead, practitioners instead rely on parameter-efficient finetuning techniques like low-rank adaptation rather than carving up individual experts.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916590
+  },
+  {
+    "id": "s60_unified_llm_stack_and_rl_bridge",
+    "act": 6,
+    "sub": "",
+    "tts": "Step back and view today's entire lecture as one unified engineering stack from hardware silicon up to user alignment. At the architecture layer, Grouped-Query Attention shrinks KV-cache memory, Sliding-Window Attention curbs quadratic long-context compute, QK-Norm keeps attention logits stable, and Mixture-of-Experts decouples massive parameter capacity from active per-token FLOPs. Above that pretrained engine, in-context learning and zero-shot prompting unlock lightweight downstream adaptation with frozen weights, while Supervised Finetuning and instruction tuning update weights via masked conditional log-likelihood to forge reliable assistants. And that closing insight on chain-of-thought micromanagement points straight toward our next frontier: the reinforcement learning foundations behind modern reasoning models.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22916600
+  }
+]
