@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01_diffusion_to_foundation_arc",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome to Lecture Thirteen of Stanford CS229. Today marks a pivotal turning point in the quarter. In the first half, we finish our complete mathematical treatment of diffusion models, closing the discrete variational objective and unlocking the continuous-time reverse diffusion theorem that explains why Gaussian reverse transitions arise naturally. Then we launch a four-to-five lecture sequence on foundation models and large language models. We begin with the pre-ChatGPT paradigm shift, linear probing, finetuning, and low-rank adaptation, before upcoming lectures cover autoregressive LLM training, reinforcement learning fundamentals, post-training RL alongside robotics examples, and a dedicated guest lecture on GPU systems for massive-scale machine learning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913010
+  },
+  {
+    "id": "s02_forward_reverse_chain_recap",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us recall the two chains we built for diffusion models last week. In the forward direction, we start from a clean example x zero and apply a fixed sequence of Gaussian noising transitions, producing x one, x two, all the way out to x capital T, which converges to an isotropic standard normal Gaussian with zero mean and identity covariance. In the reverse direction, we parameterize a learned Markov chain p theta of x t minus one given x t using a neural network. Specifically, each reverse transition is modeled as a Gaussian with learned mean mu theta of x t and t and fixed spherical covariance beta tilde t times the identity.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913020
+  },
+  {
+    "id": "s03_elbo_three_parts_decomposition",
+    "act": 1,
+    "sub": "",
+    "tts": "Our ultimate goal is to maximize the marginal log likelihood log p theta of x zero over the network parameters theta, obtained by integrating out the entire latent trajectory x one through x capital T. Because that high-dimensional integral is intractable, we maximize the evidence lower bound, or ELBO, using the fixed forward posterior q of x one through capital T given x zero as our variational distribution. Applying the chain rule for KL divergence splits the lower bound into three clean pieces: a prior-matching term L capital T at the noisy end, a sum of denoising KL terms L t minus one for t from two to capital T, and a final reconstruction term L zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913030
+  },
+  {
+    "id": "s04_prior_kl_vanishes",
+    "act": 1,
+    "sub": "",
+    "tts": "Before tackling the denoising sum, examine the terminal prior term L capital T, measuring the KL divergence between the forward distribution q of x capital T given x zero and the reverse prior p theta of x capital T. Two decisive facts simplify it immediately. First, p theta of x capital T is fixed to the standard normal distribution with mean zero and identity covariance, so L capital T has zero dependence on theta and drops out of optimization. Second, as capital T grows large and alpha bar capital T approaches zero, cumulative noise washes out x zero completely, making q of x capital T given x zero standard normal too, so the KL converges to zero.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913040
+  },
+  {
+    "id": "s05_joint_gaussian_posterior",
+    "act": 1,
+    "sub": "",
+    "tts": "Now turn to the core denoising terms L t minus one, each comparing the true posterior q of x t minus one given x t and x zero against our model p theta of x t minus one given x t. To see why that true one-step reverse posterior q is guaranteed to be Gaussian, notice what happens once we condition on a fixed clean datapoint x zero. Every step of the forward chain merely scales the previous vector and adds independent Gaussian noise. Consequently, x t minus one and x t are jointly Gaussian given x zero, and whenever two random variables are jointly Gaussian, every conditional distribution between them is automatically Gaussian as well.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913050
+  },
+  {
+    "id": "s06_equal_variance_kl_means",
+    "act": 1,
+    "sub": "",
+    "tts": "Applying the conditional Gaussian formula gives q of x t minus one given x t and x zero as a Gaussian with mean mu tilde t of x t and x zero and covariance beta tilde t times the identity. Here mu tilde t is an explicit linear combination of x zero and x t, while beta tilde t equals one minus alpha bar t minus one divided by one minus alpha bar t times beta t. Because we choose our model variance sigma t squared equal to beta tilde t, both Gaussians share the same covariance, so their KL divergence collapses to one over two beta tilde t times the squared Euclidean distance between mu tilde t and mu theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913060
+  },
+  {
+    "id": "s07_reparameterize_to_noise",
+    "act": 1,
+    "sub": "",
+    "tts": "A striking algebraic simplification follows immediately. From our closed-form forward roll-out, x t equals square root alpha bar t times x zero plus square root one minus alpha bar t times epsilon hat t. Solving for x zero and substituting into the posterior mean eliminates x zero completely, leaving mu tilde t equal to one over square root alpha t times x t minus beta t over square root one minus alpha bar t times epsilon hat t. Since x t is already known to the network at step t, we hardcode that exact known structure inside mu theta and train a neural network epsilon theta to predict only the unknown noise epsilon hat t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913070
+  },
+  {
+    "id": "s08_boundary_l0_unification_plate",
+    "act": 1,
+    "sub": "",
+    "tts": "Consider now the boundary reconstruction term L zero at step t equals one, which initially looks different from the KL sum for t at least two. By the Markov property, p theta of x zero given x one through capital T simplifies straight to p theta of x zero given x one. Modeling that step as a Gaussian with mean mu theta of x one and one and variance sigma one squared times the identity turns its negative log density into one over two sigma one squared times the squared norm of x zero minus mu theta plus a constant. Defining mu tilde one equal to x zero and expanding x zero in terms of x one and epsilon hat one recovers the exact same noise-prediction form.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913080
+  },
+  {
+    "id": "s09_dropping_weights_marginal_noise",
+    "act": 1,
+    "sub": "",
+    "tts": "Subtracting our noise-parameterized mean mu theta from the true posterior mean mu tilde t cancels every known x t term cleanly. Each loss L t minus one becomes a scalar weight beta t squared over two beta tilde t alpha t times one minus alpha bar t times the expected squared error between epsilon hat t and epsilon theta of x t and t. In practice, people drop those complicated prefactors and train with the unweighted squared error. Moreover, although epsilon hat t are correlated across timesteps, training at one sampled step uses only the marginal fact that epsilon hat t is standard normal, so textbooks drop the subscript and simply write epsilon.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913090
+  },
+  {
+    "id": "s10_denoising_is_generation_bridge",
+    "act": 1,
+    "sub": "",
+    "tts": "Pause to appreciate the probabilistic bridge we just completed. We started with an intimidating marginal log likelihood over a chain of one thousand latent variables, applied the variational evidence lower bound, matched covariances so KL divergences simplified to mean regression, eliminated x zero through the closed-form forward roll-out, and unified even the final boundary term L zero into the same template. Maximizing the entire generative lower bound has reduced to one remarkably concrete task: given a corrupted example x t and its timestamp t, predict the exact Gaussian noise epsilon that was injected to produce it. If every reverse step matches its true posterior, chaining those steps yields a faithful generative model.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913100
+  },
+  {
+    "id": "s11_training_loop_five_steps",
+    "act": 2,
+    "sub": "",
+    "tts": "This simplified objective yields a five-step training loop ready for immediate PyTorch implementation. First, sample a clean training example x zero from the dataset. Second, instead of summing all capital T terms at once, sample one timestep t uniformly from one through capital T as a stochastic estimate of the full sum. Third, draw a standard normal noise vector epsilon with zero mean and identity covariance. Fourth, construct the noisy input directly as square root alpha bar t times x zero plus square root one minus alpha bar t times epsilon. Fifth, run epsilon theta on x t and t, evaluate the squared L two error against epsilon, and take one gradient update.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913110
+  },
+  {
+    "id": "s12_sampling_loop_reverse_time",
+    "act": 2,
+    "sub": "",
+    "tts": "Once training finishes and we hold a learned noise predictor epsilon theta, generating a new sample simply runs the Markov chain p theta backward from right to left. First, sample pure white Gaussian noise x capital T from the standard normal prior. Then iterate backward for t from capital T down to one. At each step, evaluate the network epsilon theta of x t and t, and plug that prediction into our closed-form linear combination to compute the reverse mean mu theta of x t and t. Finally, sample the next less-noisy state x t minus one as mu theta plus sigma t times xi, where xi is fresh standard normal noise and sigma t equals square root beta tilde t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913120
+  },
+  {
+    "id": "s13_why_add_noise_in_reverse",
+    "act": 2,
+    "sub": "",
+    "tts": "Look closely at that final line of the sampling loop: x t minus one equals mu theta of x t and t plus sigma t times xi for every step t greater than one, with xi set to zero only on the very last step to x zero. Even though we are denoising, the reverse process is still genuinely stochastic. Setting the step variance to zero too early would collapse every reverse trajectory onto conditional expectations rather than true draws from the conditional distribution p theta of x t minus one given x t. Injecting properly scaled Gaussian noise square root beta tilde t times xi preserves the exact reverse-chain variance until the final clean output emerges.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913130
+  },
+  {
+    "id": "s14_loss_architecture_optimizer_stack",
+    "act": 2,
+    "sub": "",
+    "tts": "In lecture, students asked how the parameters theta are actually updated once we write down the squared noise-prediction loss. That highlights how modern machine learning separates into a clean modular stack. At the top sit the data, the neural architecture, the loss function, and the training procedure, which are specific to diffusion or to language modeling. Underneath sit universal engines: automatic differentiation and backpropagation compute the gradient of any differentiable loss automatically, while optimizers such as stochastic gradient descent or Adam execute the parameter step. Innovating at the optimizer layer transfers across linear regression, diffusion models, and large language models alike, so once a computable loss is defined, optimization follows directly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913140
+  },
+  {
+    "id": "s15_why_thousand_steps_question",
+    "act": 2,
+    "sub": "",
+    "tts": "Before leaving discrete diffusion, pause on a deep empirical puzzle that Tengyu Ma raises in lecture. Earlier generative models tried to learn neural networks on both the encoding and decoding sides across just one or a few latent transitions. Diffusion models instead stretch the timeline out to capital T equals one thousand tiny noising steps, forcing test-time generation to run a neural network sequentially one thousand times. At first glance, that long chain looks painfully slow, expensive, and roundabout. Why would stretching a single generative problem across one thousand tiny fixed corruption steps make the learning problem dramatically easier and yield far stronger generated samples?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22913150
+  },
+  {
+    "id": "s16_fixed_forward_halves_burden",
+    "act": 2,
+    "sub": "",
+    "tts": "Although there is not yet a single theorem proving every empirical advantage, two complementary intuitions explain why diffusion models work so well. The first intuition is structural: one entire direction of the process is completely fixed and known. We choose the forward Gaussian corruption schedule ourselves rather than parameterizing it with a second neural network. Because the forward encoder never moves during training, optimization never has to chase a moving target or balance two coupled networks simultaneously. All of the statistical and optimization budget focuses strictly on one well-posed task: learning how to invert a simple corruption process that we already understand in closed form.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913160
+  },
+  {
+    "id": "s17_local_easy_coarse_to_fine",
+    "act": 2,
+    "sub": "",
+    "tts": "The second intuition explains the payoff of stretching the timeline out to one thousand steps. When each step is tiny, local reconstruction becomes remarkably easy. At the noisy end near capital T, the input is pure white noise, so the network only needs to nudge it slightly to outline the roughest global contour and broad layout of the image. Across intermediate timesteps, the model sketches coherent shapes and object structure. Near the clean end, the network sharpens fine textures and crisp edges. Decomposing one daunting leap from white noise to a photorealistic image into a sequence of coarse-to-fine local refinements makes every individual step far easier to learn.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913170
+  },
+  {
+    "id": "s18_representation_and_learnability",
+    "act": 2,
+    "sub": "",
+    "tts": "Notice the broader machine learning lesson sitting underneath that coarse-to-fine decomposition. In principle, a sufficiently large neural network is a universal function approximator, capable of representing almost any mapping from Gaussian noise to complex images in a single forward pass. Yet theoretical expressivity alone is never enough. How you represent a generative process, and how you factor a global mapping into learnable local subproblems, determines whether gradient descent can actually discover a strong solution from finite data and compute. Diffusion succeeds not because a one-step map cannot exist, but because multi-step local denoising turns an intractable global optimization into an easy sequence of supervised regression targets.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913180
+  },
+  {
+    "id": "s19_gaussian_reverse_assumption_puzzle",
+    "act": 2,
+    "sub": "",
+    "tts": "One crucial mathematical thread remains open from our discrete derivation. Remember that in Section Fourteen Point Two, we simply assumed each reverse conditional distribution p theta of x t minus one given x t could be modeled as a Gaussian with learned mean mu theta and fixed variance sigma t squared times the identity. On the surface, that feels like a convenient guess. After all, the true data density p data of x zero is wildly multimodal and non-Gaussian, and while q of x t minus one given x t and x zero is Gaussian, the marginal reverse transition q of x t minus one given x t without knowing x zero need not look Gaussian for large steps.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913190
+  },
+  {
+    "id": "s20_bridge_to_continuous_time",
+    "act": 2,
+    "sub": "",
+    "tts": "To see why that Gaussian reverse parameterization is actually mathematically justified, we follow Section Fourteen Point Four of the lecture notes and pass from discrete steps to continuous time. Imagine shrinking every noise increment beta t toward zero while letting the number of steps capital T grow to infinity, holding the total elapsed diffusion time fixed. The discrete Markov chain melts into a smooth trajectory governed by a stochastic differential equation. In that continuous-time limit, a landmark theorem from nineteen eighty-two proves that reversing a diffusion produces another diffusion whose infinitesimal reverse transitions are automatically Gaussian, governed by the score function of the marginal density.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913200
+  },
+  {
+    "id": "s21_forward_sde_wiener",
+    "act": 3,
+    "sub": "",
+    "tts": "In the continuous-time view of reverse diffusion, we replace the discrete Markov chain x zero through x capital T with a continuous-time stochastic process capital X t indexed by real time t running from zero to capital T. Its forward noising dynamics satisfy the stochastic differential equation d capital X t equals f of capital X t and t times d t plus g of t times d capital W t. Here capital W t denotes a Wiener process, also known as standard Brownian motion, whose infinitesimal increments d capital W t inject independent zero-mean Gaussian randomness with variance d t across every tiny slice of time.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913210
+  },
+  {
+    "id": "s22_drift_and_diffusion_dictionary",
+    "act": 3,
+    "sub": "",
+    "tts": "Every piece of this continuous stochastic differential equation maps directly onto the discrete forward chain we already derived. The first term, f of capital X t and t times d t, is the deterministic drift over an infinitesimal time interval, playing the exact role of the discrete mean shrinkage increment square root alpha t minus one multiplied by x t minus one. The second term, g of t times d capital W t, injects isotropic Gaussian noise with infinitesimal variance g of t squared times d t, matching the discrete variance beta t at each step. Together, deterministic drift and Brownian noise smoothly dissolve the clean data density p zero into a simple Gaussian distribution p capital T.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913220
+  },
+  {
+    "id": "s23_defining_reverse_time_tau",
+    "act": 3,
+    "sub": "",
+    "tts": "Now let p t denote the marginal probability density of the forward state capital X t at time t. To study what happens when we run this noising movie backward from noise to clean data, we introduce a reversed clock tau running forward from zero to capital T, and define the reverse-time process capital Y tau equal to capital X at time capital T minus tau. As tau increases smoothly from zero to capital T, the original time capital T minus tau runs backward from capital T down to zero, carrying pure noise at tau equals zero back to clean data at tau equals capital T.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913230
+  },
+  {
+    "id": "s24_reverse_drift_not_enough_question",
+    "act": 3,
+    "sub": "",
+    "tts": "Pause here and think geometrically about reversing a noisy differential equation. For an ordinary deterministic differential equation with no noise at all, running time backward is straightforward: you simply negate the velocity vector field, replacing f with minus f, and every particle retraces its exact path back to its starting point. Now restore the Brownian motion term g of t times d capital W t. When particles have diffused outward from a complex data distribution into a wide isotropic Gaussian cloud, why is simply negating the deterministic drift to minus f and running Brownian noise backward completely insufficient to reconstruct the original data distribution?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22913240
+  },
+  {
+    "id": "s25_anderson_theorem_score_reveal",
+    "act": 3,
+    "sub": "",
+    "tts": "Brian Anderson's nineteen eighty-two Reverse-Time Diffusion Theorem, Theorem Fourteen Point Four Point One, gives the exact answer. Under suitable regularity conditions, the reversed process capital Y tau equals capital X at time capital T minus tau is itself a diffusion process. Its dynamics obey d capital Y tau equals the sum of minus f of capital Y tau and capital T minus tau plus g of capital T minus tau squared times grad x log p at capital T minus tau of capital Y tau, times d tau, plus g of capital T minus tau times reverse Brownian increment d capital W bar tau. That extra score term pulls trajectories toward higher-density prior states.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913250
+  },
+  {
+    "id": "s26_original_time_sde_equivalent",
+    "act": 3,
+    "sub": "",
+    "tts": "In research papers, Anderson's theorem is often written directly in the original time variable t, integrated backward from capital T down to zero. Writing capital X bar t for that same reversed process with negative time increment d t gives d capital X bar t equals f of capital X bar t and t minus g of t squared times grad x log p t of capital X bar t, all times d t, plus g of t times reverse Wiener increment d capital W bar t. Because d t is negative when integrating downward from capital T to zero, setting t equal to capital T minus tau flips every sign inside the bracket and recovers our tau form identically.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913260
+  },
+  {
+    "id": "s27_oned_bayes_taylor_plate",
+    "act": 3,
+    "sub": "",
+    "tts": "To see where both the score function and local Gaussianity emerge, follow the one-dimensional informal derivation on pages one hundred eighty-nine and one hundred ninety. Consider the unit-noise case d capital X t equals f of capital X t and t times d t plus d capital W t, where g equals one. Over a small step h, the forward step from capital T minus tau minus h to capital T minus tau starting at z is approximately Gaussian with mean z plus h f and variance h. Conditioning on capital Y tau equals y, Bayes' rule states that the reverse density at z is proportional to that forward Gaussian likelihood times the marginal density p at capital T minus tau minus h of z.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913270
+  },
+  {
+    "id": "s28_completing_the_square_gaussian",
+    "act": 3,
+    "sub": "",
+    "tts": "Now track the displacement u equal to z minus y. Because the forward Gaussian likelihood has variance h, its exponent keeps u of order square root h with high probability. That square root h locality justifies a first-order Taylor expansion of the log density around y: log p at capital T minus tau minus h of z equals log p at capital T minus tau of y plus partial x log p at capital T minus tau of y times u, up to order h error. Adding the forward log likelihood minus u squared over two h minus f u and completing the square in u collects all linear terms into a single quadratic centered at h times minus f plus the score.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913280
+  },
+  {
+    "id": "s29_why_reverse_kernels_are_gaussian",
+    "act": 3,
+    "sub": "",
+    "tts": "Read off that completed square directly: given capital Y tau equals y, the next reverse state capital Y at tau plus h is approximately Gaussian with mean y plus h times minus f of y and capital T minus tau plus partial x log p at capital T minus tau of y, and variance h. That is the exact small-step form of Anderson's reverse SDE when g equals one. In general dimensions with infinitesimal variance g squared times h, the score term scales by g squared times grad x log p. The Section Fourteen Point Two mystery is solved: for small steps, Bayes' rule and local Taylor expansion force the true reverse transition to be locally Gaussian.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913290
+  },
+  {
+    "id": "s30_diffusion_complete_paradigm_shift",
+    "act": 3,
+    "sub": "",
+    "tts": "With Anderson's theorem and its one-dimensional Bayes derivation in hand, our entire arc on diffusion models locks together seamlessly. In discrete time, maximizing the variational lower bound reduces to predicting the Gaussian noise injected by a fixed forward chain. In continuous time, that same denoising mechanism traces a reverse stochastic differential equation steered by the score function of the noisy marginals, proving why Gaussian reverse kernels are exact in the small-step limit. Now we close the generative modeling chapter and turn to the second major pillar of today's lecture: the rise of foundation models, where scale, massive unlabeled pretraining, and lightweight adaptation reshaped the entire discipline of machine learning.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913300
+  },
+  {
+    "id": "s31_summer_2020_playground_origin",
+    "act": 4,
+    "sub": "",
+    "tts": "Tengyu Ma opens the foundation models unit with a vivid Stanford memory from the summer of twenty twenty, right after GPT-3 was released. Long before ChatGPT existed, several Stanford AI Lab faculty members crowded together into one room, experimenting live with the original OpenAI Playground. There was no chat interface at all, just a single plain text box where whatever you typed and whatever the model generated appeared together in one continuous stream, alongside a right-hand panel for tuning temperature and selecting models from a dropdown menu. Watching that single interface solve wildly different tasks convinced the faculty that they were witnessing a profound shift beyond the standard deep learning wave.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913310
+  },
+  {
+    "id": "s32_coining_foundation_models",
+    "act": 4,
+    "sub": "",
+    "tts": "Sparked by that summer of twenty twenty excitement, Percy Liang organized a large multidisciplinary Stanford group, including Tengyu Ma, to study this transformation, publishing the landmark twenty twenty-one survey paper On the Opportunities and Risks of Foundation Models, which coined the term foundation models. Tengyu notes with amusement that the abstract of that paper and his own earlier lecture notes called this an emergent paradigm, yet a few years later it is no longer merely emergent, it is simply the new paradigm of machine learning. While models like BERT in twenty nineteen and GPT-3 in twenty twenty launched the shift, today we first master the nineteen-to-twenty-twenty-two adaptation toolkit before later lectures dive into modern post-twenty-twenty-two autoregressive LLMs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913320
+  },
+  {
+    "id": "s33_two_phases_massive_unlabeled",
+    "act": 4,
+    "sub": "",
+    "tts": "Classical supervised deep learning depended on costly labeled datasets built one task at a time. The foundation model paradigm replaces that workflow with two phases: pretraining and adaptation. In Phase One, pretraining fits a massive model on diverse, mostly unlabeled data, orders of magnitude larger than historical labeled corpora. Early crawls simply downloaded everything from the internet, raw HTML files full of tags, Word documents, even messy pages containing one hundred consecutive newlines, gradually cleaning the data across versions. Formally, pretraining minimizes an average self-supervised loss L pre of theta equals one over n times the sum of ell pre of x i and theta via SGD or Adam, producing pretrained weights theta hat.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913330
+  },
+  {
+    "id": "s34_unlimited_downstream_tasks",
+    "act": 4,
+    "sub": "",
+    "tts": "The name foundation model captures Phase Two directly: you begin with one broad, powerful foundation trained on web-scale self-supervised data, and then adapt that single base to a virtually unlimited range of downstream tasks. Contrast this with the older paradigm. Previously, if you needed image classification, you trained exclusively on image classification, and if you needed object detection, you trained a separate detector. Even multitask learning typically bundled just two or three tasks, such as classification, object detection, and bounding boxes. By GPT-3, evaluation already spanned a hundred tasks, and today the sheer breadth of applications has blurred even the traditional boundary between a task and a domain.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913340
+  },
+  {
+    "id": "s35_few_shot_and_zero_shot",
+    "act": 4,
+    "sub": "",
+    "tts": "To formalize adaptation cleanly, we separate two axes: how much downstream data we have, and whether we update model parameters. In the classic supervised adaptation setting, we receive a labeled downstream dataset of pairs x task i and y task i of size n task, where n task is far smaller than the pretraining corpus size n. When n task is tiny, say five to ten labeled examples for sentiment classification, we call it few-shot learning. When n task equals zero, meaning you collect no downstream labels at all and simply describe the task in natural language, we call it zero-shot learning. Today we examine methods that update parameters on labeled data, deferring zero-shot prompting to later lectures.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22913350
+  },
+  {
+    "id": "s36_representation_learning_phi",
+    "act": 4,
+    "sub": "",
+    "tts": "To make parameter-updating adaptation concrete, we introduce representation learning, a major class of pretraining methods that remains widely useful today. Rather than pretraining a conversational chatbot directly, you pretrain a representation model phi theta, parameterized by theta, that maps each raw input x into an m-dimensional vector phi theta of x in R to the m. Depending on the subfield, this output vector is called a representation, a feature vector, or an embedding. As Tengyu clarifies for a student in lecture, you fix the neural architecture first, minimize the pretraining objective L pre to obtain concrete numerical weights theta hat, and deliver that trained representation function phi sub theta hat tied to the same architecture.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913360
+  },
+  {
+    "id": "s37_domain_specific_to_omni",
+    "act": 4,
+    "sub": "",
+    "tts": "A student in lecture asks whether foundation models are built separately for each domain or unified across modalities. Tengyu explains how rapidly the field has shifted. Three or four years ago, vision and language used distinctly different pretraining recipes, and representation learning still shines in specialized domains like medical imaging, where you pretrain one strong visual encoder and train small linear classifiers across many diagnostic imaging tasks with scarce labeled scans. By twenty twenty-six, however, frontier labs increasingly unify vision, language, audio, and video inside single multimodal or omni models. For the next couple of lectures, we still study clean domain-specific representation frameworks before moving to unified multimodal architectures.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913370
+  },
+  {
+    "id": "s38_linear_probing_formulation",
+    "act": 4,
+    "sub": "",
+    "tts": "Once you hold a pretrained representation phi sub theta hat, the simplest adaptation method is linear probing. You freeze theta hat completely and attach a single trainable linear head w in R to the m, predicting w transpose phi sub theta hat of x, followed by a softmax for classification. For regression, Equation Fifteen Point Two minimizes average squared error between y task i and w transpose phi sub theta hat of x task i strictly over w. Linear dependence on phi is reasonable because pretraining losses actively shape representations to expose semantic structure linearly. Even for modern large language models, linear probing remains an indispensable tool for mechanistic interpretability.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913380
+  },
+  {
+    "id": "s39_finetuning_same_loss_question",
+    "act": 4,
+    "sub": "",
+    "tts": "A natural step beyond linear probing is full finetuning. Using the exact same prediction model w transpose phi theta of x, you unfreeze theta and jointly minimize the downstream task loss in Equation Fifteen Point Three over both w and theta, initializing w randomly and initializing theta at the pretrained weights theta hat. Now pause and notice something genuinely startling about that objective function. The finetuning loss formula itself contains zero terms from pretraining. You could optimize that identical loss starting from random theta and random w from scratch, and on a small downstream dataset both runs easily drive training error down to zero. Why, then, does starting from theta hat produce dramatically better test performance?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22913390
+  },
+  {
+    "id": "s40_millions_of_global_minima",
+    "act": 4,
+    "sub": "",
+    "tts": "Tengyu Ma emphasizes that this observation is direct proof of a deep geometric truth about overparameterized neural networks: the downstream finetuning loss landscape contains millions of distinct global minima. Because the pretrained network is gigantic while the downstream dataset is tiny, virtually every global minimum achieves near-zero training loss, yet their test-time generalization varies enormously. Training from random initialization drops gradient descent into a poorly generalizing zero-loss basin, whereas initializing at theta hat starts optimization inside a basin shaped by web-scale pretraining, guiding it to a vastly superior minimum. The same principle governs continued pretraining, where starting from theta hat and running the pretraining loss on closer-domain unlabeled data shifts the model gently toward the target distribution.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913400
+  },
+  {
+    "id": "s41_joint_optimization_nonlinearity",
+    "act": 5,
+    "sub": "",
+    "tts": "In lecture, a student asks sharply about the optimization mechanics of linear probing versus full finetuning, checking whether joint minimization breaks linearity. That intuition is spot on. In linear probing, theta hat is completely frozen, so w is the sole optimization variable and the squared or logistic objective stays a clean convex linear problem with no alternating needed. Once you switch to full finetuning, you optimize w and theta jointly via backpropagation through both the linear head and the entire deep backbone. Because w multiplies the nonlinear representation phi theta of x, the joint objective is no longer linear, and the early interplay between a fresh head and the pretrained backbone becomes delicate.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913410
+  },
+  {
+    "id": "s42_random_head_distorts_features",
+    "act": 5,
+    "sub": "",
+    "tts": "Look closely at what happens on the very first gradient steps of standard full finetuning. Your pretrained backbone theta hat already encodes rich, well-organized semantic representations learned from millions or billions of examples, yet the newly attached linear head w is initialized to a completely random vector. At step zero, w points in an arbitrary meaningless direction, creating huge downstream prediction errors. When backpropagation sends those large initial error signals down into theta, the misdirected gradients aggressively push and warp the pretrained features simply to compensate for a random head. That phenomenon, known as feature distortion, can damage valuable pretrained structure, especially on out-of-distribution inputs that were underrepresented in the small downstream training set.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913420
+  },
+  {
+    "id": "s43_lp_ft_two_stage_protocol",
+    "act": 5,
+    "sub": "",
+    "tts": "To fix random-head feature distortion cleanly, Kumar, Raghunathan, Jones, Tengyu Ma, and Percy Liang proposed a simple two-stage method in twenty twenty-two called LP-FT, short for linear probing then finetuning. Let L of w and theta denote the downstream task loss. In Stage One, the linear probing stage, you freeze theta at the pretrained weights theta hat and minimize L of w and theta hat strictly over w, producing an aligned linear head w zero while leaving theta hat completely untouched. In Stage Two, the finetuning stage, you unfreeze both w and theta and minimize L of w and theta jointly, but initialized cleanly at the pair w zero and theta hat instead of a random head.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913430
+  },
+  {
+    "id": "s44_why_lp_ft_preserves_ood",
+    "act": 5,
+    "sub": "",
+    "tts": "There is a clear geometric reason this modest two-stage schedule works so reliably and has become a dominant recipe when adapting representation models. First, Stage One lets the linear head w zero align cleanly with the useful semantic directions that phi sub theta hat already exposes, driving down gross mismatch error without disturbing a single backbone weight. Then, when Stage Two unlocks theta, the backbone receives small, well-aligned gradients rather than noisy shocks from a random vector. The representation still adapts to nuances of the downstream task, yet its overall drift away from theta hat stays much smaller, preserving broad pretrained geometry and strengthening out-of-distribution accuracy.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913440
+  },
+  {
+    "id": "s45_why_change_billions_overkill",
+    "act": 5,
+    "sub": "",
+    "tts": "Now we pivot to a second, completely general adaptation strategy that works with virtually any loss function whenever adaptation updates parameters rather than doing zero-shot prompting. Consider the mismatch of scale in full finetuning. Your pretrained foundation model may contain billions of parameters, already encoding immense world knowledge and general skill, whereas your downstream adaptation dataset may contain only a small handful of examples, and your target task may not lie far from the pretraining distribution. Updating all billions of parameters feels like massive overkill: if the desired adapted model sits close to the pretrained model, modifying every single degree of freedom wastes capacity and makes the model far more vulnerable to overfitting.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913450
+  },
+  {
+    "id": "s46_choosing_subset_vs_low_rank",
+    "act": 5,
+    "sub": "",
+    "tts": "If updating every single parameter feels like overkill, a natural first thought is to freeze almost the entire network and update only a tiny subset of individual weights. Yet inside dense neural weight matrices, choosing which specific matrix entries to unfreeze is nearly impossible: no one knows in advance which coordinates matter most for an unseen downstream task. Low-rank adaptation solves that dilemma with a far cleaner linear-algebraic idea. Rather than restricting which matrix coordinates are allowed to move, let every single entry of the weight matrix change if needed, while restricting the overall degrees of freedom of the update matrix itself to have low rank.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913460
+  },
+  {
+    "id": "s47_lora_matrix_factorization",
+    "act": 5,
+    "sub": "",
+    "tts": "This parameter-efficient finetuning method, introduced by Edward Hu and collaborators in twenty twenty-two, is called LoRA, short for low-rank adaptation. Focus on one pretrained linear layer W zero of shape d out by d in computing h equals W zero x. Full finetuning learns an unconstrained dense update delta W, yielding h equals W zero plus delta W times x. LoRA freezes W zero completely and constrains delta W to factor as B times A, where B is d out by r, A is r by d in, and rank r is much smaller than both dimensions. Adding the scaling factor alpha over r gives Equation Fifteen Point Seven: h equals W zero x plus alpha over r times B A x.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913470
+  },
+  {
+    "id": "s48_lora_parameter_count_50x",
+    "act": 5,
+    "sub": "",
+    "tts": "Let us count the trainable degrees of freedom exactly, following Equation Fifteen Point Eight and Tengyu Ma's whiteboard arithmetic. An unconstrained dense update delta W of shape d out by d in carries d out times d in trainable parameters. Factoring delta W into B of size d out by r and A of size r by d in drops the trainable count to r times the sum d out plus d in. Take Tengyu's classroom example of a square d by d weight matrix with d equal to one thousand and rank r equal to ten. Full finetuning optimizes d squared, or one million parameters, whereas LoRA trains only two d r, or twenty thousand, a fiftyfold reduction.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22913480
+  },
+  {
+    "id": "s49_lora_zero_init_full_rank",
+    "act": 5,
+    "sub": "",
+    "tts": "Three subtle mathematical details keep LoRA clean and prevent common misconceptions. First, initialization: we set one low-rank factor to zero, such as B equal to zero with A random, so B A equals zero at step zero and the adapted layer initially computes the exact pretrained map W zero x. Second, final matrix rank: adding a low-rank update to a full-rank base W zero yields a final matrix W zero plus alpha over r times B A that remains full rank, because only the change is low rank. Third, answering a student question from lecture, since A and B are distinct matrices, LoRA imposes a low-rank inductive bias rather than any symmetry bias.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913490
+  },
+  {
+    "id": "s50_lora_compute_myth_question",
+    "act": 5,
+    "sub": "",
+    "tts": "Now we reach one of the sharpest systems questions of the entire lecture, where intuition and reality often diverge. We just saw that for a one-thousand-by-one-thousand layer with rank ten, LoRA shrinks the number of trainable parameters fiftyfold, from one million down to twenty thousand, and leaves the massive pretrained matrix W zero completely frozen. Many newcomers immediately assume that cutting trainable parameters by fiftyfold must make training fifty times faster and slash GPU memory by fiftyfold as well. Pause and trace the forward and backward passes carefully: does freezing W zero and training only low-rank matrices A and B actually give you huge savings in training compute?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22913500
+  },
+  {
+    "id": "s51_lora_forward_backward_compute",
+    "act": 6,
+    "sub": "",
+    "tts": "Surprisingly, the answer is no: LoRA yields very little compute savings during training. Trace the matrix multiplications layer by layer. In every forward pass, you compute h equals W zero x plus alpha over r times B A x. Even though B A x is cheap, you must still run the giant dense multiplication W zero x at every layer, which remains the bottleneck. Now trace backpropagation, which splits into derivatives with respect to weights and derivatives with respect to activations. Weight gradients for tiny A and B are cheaper than for dense W zero, yet passing activation gradients backward still multiplies by the giant frozen matrix W zero transpose, so total FLOPs barely shrink.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913510
+  },
+  {
+    "id": "s52_optimizer_states_and_activations",
+    "act": 6,
+    "sub": "",
+    "tts": "Next audit GPU memory during training with the exact same systems rigor. Consider everything that occupies GPU memory during gradient descent with Adam. First, you must still store the frozen base weights W zero in memory to execute forward and backward passes. Second, you must still cache intermediate activations for backpropagation, which low-rank updates do not shrink at all. Where LoRA genuinely saves memory is on gradients and optimizer states, such as momentum and second-moment buffers, which typically cost a large multiple of the trainable parameter count, roughly six to twelve times the weights. Freezing W zero eliminates gradients and optimizer states for W zero, retaining them only for the tiny factors A and B.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913520
+  },
+  {
+    "id": "s53_fsdp_sharding_and_edge_case",
+    "act": 6,
+    "sub": "",
+    "tts": "Even those optimizer-state memory savings come with an important distributed-systems caveat. In multi-GPU training at large scale, frameworks such as fully sharded data parallelism, or FSDP, already shard gradients and optimizer momentum states across GPUs rather than duplicating full copies on every device. When weights and activations dominate per-GPU memory or optimizer states are already sharded across many GPUs, LoRA's single-job memory reduction is modest rather than night-and-day. Still, Tengyu points out one crucial practical scenario where every byte counts: when you are operating on a very tight hardware budget with limited GPUs, shaving even ten percent off peak memory can be the difference between fitting a finetuning run onto one GPU versus needing two.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913530
+  },
+  {
+    "id": "s54_lora_architecture_and_scaling_plate",
+    "act": 6,
+    "sub": "",
+    "tts": "Let us assemble the complete mathematical specification of LoRA from Section Fifteen Point Two onto one archival derivation plate. Starting from any pretrained linear layer h equals W zero x with frozen W zero in R d out by d in, we constrain the update to delta W equals B A with inner rank r much smaller than min of d out and d in, computing h equals W zero x plus alpha over r times B A x. Rank r governs the update's subspace dimension, LoRA alpha scales its magnitude relative to W zero, and setting B to zero guarantees exact initialization at W zero while dropping trainable parameters from d out d in to r times d out plus d in.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913540
+  },
+  {
+    "id": "s55_multi_tenant_serving_killer_app",
+    "act": 6,
+    "sub": "",
+    "tts": "Given minimal compute savings and only modest single-job memory savings at large scale, one may wonder why commercial finetuning APIs from OpenAI and Google Gemini rely on LoRA as their default finetuning offering. Tengyu Ma identifies the true killer application: multi-tenant serving. Imagine serving customized finetuned models built on one massive base model W zero to thousands of independent users. With full finetuning, every single customer requires storing and loading a separate full copy of W zero, which quickly explodes GPU memory. With LoRA, every user shares one single copy of the frozen base weights W zero in GPU memory, while each user keeps only their own lightweight low-rank adapter pair A k and B k.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22913550
+  },
+  {
+    "id": "s56_thousand_users_memory_math",
+    "act": 6,
+    "sub": "",
+    "tts": "Put concrete numbers on that multi-tenant memory advantage. Suppose a frontier base model has hundreds of billions of parameters, while each customer's LoRA adapter contains only a tiny fraction, say ten million trainable parameters across adapted layers. Storing one thousand distinct customized models on the same cluster then requires just one shared copy of W zero plus ten billion total parameters across all one thousand adapters combined. Storing one thousand full-finetuned copies of the base model would demand orders of magnitude more memory and dedicated machines sitting mostly idle whenever individual users send requests only occasionally. Sharing W zero keeps expensive GPU clusters heavily utilized while delivering low latency to every tenant.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22913560
+  },
+  {
+    "id": "s57_fast_adapter_swapping_and_training",
+    "act": 6,
+    "sub": "",
+    "tts": "That shared-base geometry unlocks remarkable operational agility for both inference and training. At inference time, a server can preload a large fraction of active user adapters directly inside GPU memory. When a request arrives for user one, the engine routes activations through W zero alongside A one and B one, and milliseconds later, when user two arrives, it switches instantaneously to A two and B two with zero model reload delay. Even for adapters stored off-GPU, streaming a small low-rank matrix from CPU RAM is vastly faster than transferring full base matrices. Likewise, multi-tenant training systems batch separate customer jobs through shared base-weight compute while updating independent LoRA adapters concurrently.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913570
+  },
+  {
+    "id": "s58_lora_expressivity_tradeoff",
+    "act": 6,
+    "sub": "",
+    "tts": "Like every strong inductive bias in machine learning, LoRA carries a clear expressivity tradeoff highlighted at the end of Chapter Fifteen. Constraining every weight update delta W to lie inside a low-rank family works wonderfully when the downstream task or domain stays relatively close to the pretraining distribution, where only subtle behavioral, formatting, or stylistic adjustments are needed. However, when facing a large distribution shift, injecting substantial new domain knowledge, or adapting across distant tasks and modalities, the low-rank bottleneck can cap performance. In those high-capacity regimes, full-parameter finetuning remains preferable whenever compute, memory, and deployment constraints permit storing dedicated model weights.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913580
+  },
+  {
+    "id": "s59_four_adaptation_methods_atlas",
+    "act": 6,
+    "sub": "",
+    "tts": "Bring together Figure Fifteen Point One from the lecture notes to compare all four adaptation pathways side by side. Start from one pretrained foundation model obtained by minimizing L pre of theta. Linear probing freezes the entire backbone and learns only a lightweight linear head, giving speed, zero feature distortion, and a crisp interpretability probe. Full finetuning unfreezes both head and backbone, unlocking full capacity inside a pretrained basin of the loss landscape. LP-FT runs linear probing first to align the head before unfreezing the backbone, curbing feature distortion and strengthening out-of-distribution generalization. Finally, LoRA freezes W zero and learns a low-rank update B A, enabling fast multi-tenant serving across thousands of users on shared hardware.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913590
+  },
+  {
+    "id": "s60_bridge_to_representation_pretraining",
+    "act": 6,
+    "sub": "",
+    "tts": "Look back at the full arc we traveled today. We completed diffusion models from both discrete and continuous angles, connecting variational noise prediction to Anderson's reverse-time stochastic differential equation and proving why local reverse steps are Gaussian. Then we launched the foundation models paradigm, tracing how web-scale pretraining pairs with linear probing, full finetuning, LP-FT, and LoRA. One vital question posed by a student in the middle of lecture remains wide open: how we actually design the pretraining loss ell pre so that a neural network learns semantically rich, linearly accessible representations phi sub theta hat from raw data. Next lecture answers that directly with supervised pretraining and contrastive learning.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22913600
+  }
+]
