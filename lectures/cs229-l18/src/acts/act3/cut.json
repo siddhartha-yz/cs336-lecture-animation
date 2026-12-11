@@ -1,0 +1,312 @@
+{
+  "title": "Reinforcement Learning II & Reasoning in LLMs: PPO, Long Chain-of-Thought & RLVR",
+  "lecture": 18,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l18-40m-act3",
+  "scenes": [
+    {
+      "id": "s21_naive_old_policy_trap",
+      "kind": "body",
+      "title": "s21 naive old policy trap",
+      "apparatus": "lanes",
+      "frames": 2677,
+      "stableFrames": [
+        1180,
+        2280
+      ],
+      "cues": {
+        "thetaOld": 120,
+        "thetaNew": 684,
+        "focus": 1182,
+        "trap": 1428,
+        "biased": 1806,
+        "bridge": 2160,
+        "speechEnd": 2677
+      },
+      "beats": [
+        { "cue": "thetaOld", "word": "frozen", "wordFrame": 120, "kind": "highlight" },
+        { "cue": "thetaNew", "word": "theta", "wordFrame": 684, "kind": "highlight" },
+        { "cue": "focus", "word": "old", "wordFrame": 1182, "kind": "highlight" },
+        { "cue": "trap", "word": "fails", "wordFrame": 1428, "kind": "highlight" },
+        { "cue": "biased", "word": "eta", "wordFrame": 1806, "kind": "highlight" },
+        { "cue": "bridge", "word": "Bridging", "wordFrame": 2160, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s22_importance_sampling_identity",
+      "kind": "body",
+      "title": "s22 importance sampling identity",
+      "apparatus": "lanes",
+      "frames": 2636,
+      "stableFrames": [
+        1160,
+        2320
+      ],
+      "cues": {
+        "twoDist": 174,
+        "target": 552,
+        "integral": 1014,
+        "focus": 1176,
+        "ratio": 1302,
+        "reweight": 1728,
+        "identity": 2076,
+        "speechEnd": 2636
+      },
+      "beats": [
+        { "cue": "twoDist", "word": "distributions", "wordFrame": 174, "kind": "highlight" },
+        { "cue": "target", "word": "target", "wordFrame": 552, "kind": "highlight" },
+        { "cue": "integral", "word": "integral", "wordFrame": 1014, "kind": "highlight" },
+        { "cue": "focus", "word": "f", "wordFrame": 1176, "kind": "highlight" },
+        { "cue": "ratio", "word": "Multiply", "wordFrame": 1302, "kind": "highlight" },
+        { "cue": "reweight", "word": "ratio", "wordFrame": 1728, "kind": "highlight" },
+        { "cue": "identity", "word": "exact", "wordFrame": 2076, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s23_action_vs_state_decomposition",
+      "kind": "body",
+      "title": "s23 action vs state decomposition",
+      "apparatus": "lanes",
+      "frames": 2292,
+      "stableFrames": [
+        1100,
+        1960
+      ],
+      "cues": {
+        "nested": 528,
+        "outerState": 756,
+        "focus": 1014,
+        "innerAction": 1284,
+        "ratio": 1734,
+        "intractable": 2052,
+        "speechEnd": 2292
+      },
+      "beats": [
+        { "cue": "nested", "word": "nested", "wordFrame": 528, "kind": "highlight" },
+        { "cue": "outerState", "word": "visitation", "wordFrame": 756, "kind": "highlight" },
+        { "cue": "focus", "word": "pi", "wordFrame": 1014, "kind": "highlight" },
+        { "cue": "innerAction", "word": "action", "wordFrame": 1284, "kind": "highlight" },
+        { "cue": "ratio", "word": "likelihood", "wordFrame": 1734, "kind": "highlight" },
+        { "cue": "intractable", "word": "Reweighting", "wordFrame": 2052, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s24_local_surrogate_approximation",
+      "kind": "body",
+      "title": "s24 local surrogate approximation",
+      "apparatus": "lanes",
+      "frames": 2514,
+      "stableFrames": [
+        1140,
+        2180
+      ],
+      "cues": {
+        "approx": 336,
+        "keepRatio": 486,
+        "swapState": 816,
+        "focus": 1116,
+        "surrogate": 1332,
+        "contract": 1932,
+        "speechEnd": 2514
+      },
+      "beats": [
+        { "cue": "approx", "word": "pragmatic", "wordFrame": 336, "kind": "highlight" },
+        { "cue": "keepRatio", "word": "exact", "wordFrame": 486, "kind": "highlight" },
+        { "cue": "swapState", "word": "substituting", "wordFrame": 816, "kind": "highlight" },
+        { "cue": "focus", "word": "stored", "wordFrame": 1116, "kind": "highlight" },
+        { "cue": "surrogate", "word": "surrogate", "wordFrame": 1332, "kind": "highlight" },
+        { "cue": "contract", "word": "contract", "wordFrame": 1932, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s25_advantage_and_kl_anchor",
+      "kind": "body",
+      "title": "s25 advantage and kl anchor",
+      "apparatus": "lanes",
+      "frames": 2268,
+      "stableFrames": [
+        1120,
+        2140
+      ],
+      "cues": {
+        "baseline": 624,
+        "advantage": 840,
+        "focus": 1020,
+        "posBranch": 1212,
+        "negBranch": 1392,
+        "sharpen": 1764,
+        "kl": 1998,
+        "speechEnd": 2268
+      },
+      "beats": [
+        { "cue": "baseline", "word": "subtracting", "wordFrame": 624, "kind": "highlight" },
+        { "cue": "advantage", "word": "advantage", "wordFrame": 840, "kind": "highlight" },
+        { "cue": "focus", "word": "than", "wordFrame": 1020, "kind": "highlight" },
+        { "cue": "posBranch", "word": "Positive", "wordFrame": 1212, "kind": "highlight" },
+        { "cue": "negBranch", "word": "negative", "wordFrame": 1392, "kind": "highlight" },
+        { "cue": "sharpen", "word": "sharpen", "wordFrame": 1764, "kind": "highlight" },
+        { "cue": "kl", "word": "KL-divergence", "wordFrame": 1998, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s26_unclipped_ratio_explosion_question",
+      "kind": "question",
+      "title": "s26 unclipped ratio explosion question",
+      "apparatus": "lanes",
+      "frames": 2513,
+      "stableFrames": [
+        1120,
+        2360
+      ],
+      "cues": {
+        "setup": 912,
+        "focus": 1146,
+        "posClimb": 1242,
+        "negPlunge": 1800,
+        "question": 2088,
+        "speechEnd": 2513
+      },
+      "beats": [
+        { "cue": "setup", "word": "unclipped", "wordFrame": 912, "kind": "highlight" },
+        { "cue": "focus", "word": "Suppose", "wordFrame": 1146, "kind": "highlight" },
+        { "cue": "posClimb", "word": "positive", "wordFrame": 1242, "kind": "highlight" },
+        { "cue": "negPlunge", "word": "negative-advantage", "wordFrame": 1800, "kind": "highlight" },
+        { "cue": "question", "word": "Why", "wordFrame": 2088, "kind": "highlight" }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s27_ppo_four_cases_plate",
+      "kind": "body",
+      "title": "s27 ppo four cases plate",
+      "apparatus": "lanes",
+      "frames": 2479,
+      "stableFrames": [
+        1240,
+        2280
+      ],
+      "cues": {
+        "overshoot": 558,
+        "fourRegimes": 684,
+        "posCap": 786,
+        "focus": 1110,
+        "negCap": 1362,
+        "compactEq": 2022,
+        "speechEnd": 2479
+      },
+      "beats": [
+        { "cue": "overshoot", "word": "overshooting", "wordFrame": 558, "kind": "highlight" },
+        { "cue": "fourRegimes", "word": "four", "wordFrame": 684, "kind": "highlight" },
+        { "cue": "posCap", "word": "positive", "wordFrame": 786, "kind": "highlight" },
+        { "cue": "focus", "word": "flat", "wordFrame": 1110, "kind": "highlight" },
+        { "cue": "negCap", "word": "negative", "wordFrame": 1362, "kind": "highlight" },
+        { "cue": "compactEq", "word": "expression", "wordFrame": 2022, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s28_concrete_min_clip_walkthrough",
+      "kind": "body",
+      "title": "s28 concrete min clip walkthrough",
+      "apparatus": "lanes",
+      "frames": 2417,
+      "stableFrames": [
+        1590,
+        2320
+      ],
+      "cues": {
+        "params": 426,
+        "case1": 972,
+        "focus": 1098,
+        "min1": 1526,
+        "case2": 1680,
+        "min2": 2142,
+        "speechEnd": 2417
+      },
+      "beats": [
+        { "cue": "params", "word": "positive", "wordFrame": 426, "kind": "highlight" },
+        { "cue": "case1", "word": "jumps", "wordFrame": 972, "kind": "highlight" },
+        { "cue": "focus", "word": "times", "wordFrame": 1098, "kind": "highlight" },
+        { "cue": "min1", "word": "minimum", "wordFrame": 1526, "kind": "highlight" },
+        { "cue": "case2", "word": "Second", "wordFrame": 1680, "kind": "highlight" },
+        { "cue": "min2", "word": "selects", "wordFrame": 2142, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s29_negative_advantage_mirror_logic",
+      "kind": "body",
+      "title": "s29 negative advantage mirror logic",
+      "apparatus": "lanes",
+      "frames": 2658,
+      "stableFrames": [
+        1880,
+        2520
+      ],
+      "cues": {
+        "flip": 162,
+        "ineq": 738,
+        "case1": 948,
+        "focus": 1194,
+        "min1": 1746,
+        "case2": 2082,
+        "speechEnd": 2658
+      },
+      "beats": [
+        { "cue": "flip", "word": "flips", "wordFrame": 162, "kind": "highlight" },
+        { "cue": "ineq", "word": "reverses", "wordFrame": 738, "kind": "highlight" },
+        { "cue": "case1", "word": "0.5", "wordFrame": 948, "kind": "highlight" },
+        { "cue": "focus", "word": "unclipped", "wordFrame": 1194, "kind": "highlight" },
+        { "cue": "min1", "word": "picks", "wordFrame": 1746, "kind": "highlight" },
+        { "cue": "case2", "word": "Conversely", "wordFrame": 2082, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s30_asymmetric_clipping_and_diversity",
+      "kind": "body",
+      "title": "s30 asymmetric clipping and diversity",
+      "apparatus": "lanes",
+      "frames": 2418,
+      "stableFrames": [
+        1280,
+        2180
+      ],
+      "cues": {
+        "slowdown": 330,
+        "proximal": 552,
+        "asym": 912,
+        "focus": 1068,
+        "upper": 1326,
+        "lower": 1626,
+        "explore": 2238,
+        "speechEnd": 2418
+      },
+      "beats": [
+        { "cue": "slowdown", "word": "slows", "wordFrame": 330, "kind": "highlight" },
+        { "cue": "proximal", "word": "proximal", "wordFrame": 552, "kind": "highlight" },
+        { "cue": "asym", "word": "asymmetric", "wordFrame": 912, "kind": "highlight" },
+        { "cue": "focus", "word": "0.2", "wordFrame": 1068, "kind": "highlight" },
+        { "cue": "upper", "word": "upper", "wordFrame": 1326, "kind": "highlight" },
+        { "cue": "lower", "word": "lower", "wordFrame": 1626, "kind": "highlight" },
+        { "cue": "explore", "word": "preserves", "wordFrame": 2238, "kind": "highlight" }
+      ],
+      "captions": []
+    }
+  ]
+}
