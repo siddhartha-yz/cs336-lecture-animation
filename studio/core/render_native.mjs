@@ -159,8 +159,18 @@ async function runWorker() {
     const tmpMp4 = outMp4 + '.tmp.mp4';
 
     const encArgs = useNvenc
-      ? ['-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '8M']
-      : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-threads', '2'];
+      ? [
+          '-c:v', 'h264_nvenc',
+          '-preset', 'p6',
+          '-rc', 'vbr',
+          '-cq', '16',
+          '-b:v', '0',
+          '-maxrate', '25M',
+          '-bufsize', '30M',
+          '-profile:v', 'high',
+          '-spatial-aq', '1',
+        ]
+      : ['-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-threads', '2'];
 
     const ff = spawn(
       'ffmpeg',
@@ -313,6 +323,15 @@ async function runRender(projectDir, workers) {
   const runtime = createStoryRuntime(mod.proj.actCuts, mod.proj.actPainters);
 
   const useNvenc = detectNvenc();
+  const engineSalt = crypto
+    .createHash('sha256')
+    .update('v4-2x-text-cq16')
+    .update(useNvenc ? 'nvenc-p6-cq16-aq' : 'x264-crf16')
+    .update(fs.readFileSync(path.join(STUDIO_ROOT, 'core', 'draw.ts')))
+    .update(fs.readFileSync(path.join(STUDIO_ROOT, 'core', 'tex.ts')))
+    .update(fs.readFileSync(path.join(STUDIO_ROOT, 'core', 'paper-texture.ts')))
+    .digest('hex')
+    .slice(0, 12);
   const cacheDir = path.join(projectDir, '.cache', 'scenes');
   fs.mkdirSync(cacheDir, {recursive: true});
 
@@ -326,6 +345,7 @@ async function runRender(projectDir, workers) {
       const shot = cut.scenes[sIdx];
       const total = pictureFrames(shot);
       const h = crypto.createHash('sha256');
+      h.update(engineSalt);
       h.update(JSON.stringify({act, id: shot.id, frames: shot.frames, hold: shot.holdFrames ?? 0}));
       for (const f of [0, 15, Math.floor(shot.frames * 0.3), Math.floor(shot.frames * 0.7), Math.max(0, shot.frames - 1), total - 1]) {
         h.update(JSON.stringify(runtime.posesFor(shot, f, table, true, act)));
@@ -382,10 +402,12 @@ async function runRender(projectDir, workers) {
 
   let muxArgs;
   if (bgmCand) {
+    // L08 restrained documentary bed: normalize BGM to quiet -41 dB bed + gentle sidechain ducking under narration
     muxArgs = [
       '-y', '-v', 'error',
       '-i', videoOnly, '-i', fullWav, '-stream_loop', '-1', '-i', bgmCand,
-      '-filter_complex', '[2:a]volume=0.14[bg];[1:a][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]',
+      '-filter_complex',
+      '[1:a]asplit=2[sp][sc];[2:a]loudnorm=I=-24:TP=-2:LRA=11,volume=0.125,lowpass=f=5500,afade=t=in:st=0:d=2.0[bg0];[bg0][sc]sidechaincompress=threshold=0.03:ratio=4:attack=25:release=350[bg];[sp][bg]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95[aout]',
       '-map', '0:v:0', '-map', '[aout]',
       '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
       '-shortest', '-movflags', '+faststart', finalMp4,

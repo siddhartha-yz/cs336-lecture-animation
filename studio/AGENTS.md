@@ -1,18 +1,18 @@
-# True 3B1B Studio — Agent Execution Protocol
+# True 3B1B Studio — Agent Execution Protocol (v5 · Zero-Oversight Edition)
 
-You are building **True 3Blue1Brown v4** mathematical animations (`1920×1080 @ 60fps`) inside this self-contained `studio/` workspace. Follow this 6-step loop strictly — every quality rule is enforced by hard-blocking gates.
+You are building **True 3Blue1Brown v4** mathematical animations (`1920×1080 @ 60fps`) inside this self-contained `studio/` workspace. Follow this **7-step ironclad loop** strictly — every quality rule (including adaptive 2× text sharpness, explicit 1:1 subtitles, 50ms WAV RMS alignment, frame-locked `onAt()` animation sync, and **Mandatory Independent Read-Only Adversarial Reviewer Sign-Off**) is structurally enforced by hard-blocking CLI & GitHub CI gates.
 
-## 1. The 6-Step Workflow (Single-Agent Default for 3–15 min Videos)
+## 1. The 7-Step Zero-Oversight Workflow
 
 Run all commands from `studio/` (use `./bin/studio ...`):
 
-1. **Initialize from primary source**
+1. **Initialize from grounded primary source (STRICT: 1 real lecture = 1 full episode)**
    ```bash
-   ./bin/studio init <slug> --source <path/to/source.md> --title "<Title>" --acts 1
+   ./bin/studio init <slug> --source <path/to/source.md> --title "<Title>" --acts <N>
    ```
-2. **Author grounded intake** (`projects/<slug>/intake/narration.json` + `storyboard.md`)
-   - **Strict Source Grounding**: Every theorem, matrix, equation, and number MUST trace directly to `intake/source.md`. Never fabricate formulas or filler metaphors.
-   - `narration.json` is a JSON array of scene objects:
+2. **Author grounded intake WITH MANDATORY explicit 1:1 `segments`** (`projects/<slug>/intake/narration.json` + `storyboard.md`)
+   - **Strict Source Grounding**: Every theorem, proof step, numerical example, and notation MUST trace directly to `intake/source.md` (and real lecture transcript via `yt-dlp` when available). Never fabricate filler metaphors or cram an entire textbook chapter into 15 minutes.
+   - **MANDATORY Explicit 1:1 `"segments"` (`[SUB-SEGMENTS-MISSING]` / `[SUB-SEGMENTS-DRIFT]`)**: Every scene object in `narration.json` MUST author exact 1:1 `{"en": ..., "zh": ...}` subtitle cues from day one — NEVER rely on heuristic Gale–Church splitting!
      ```json
      [
        {
@@ -21,51 +21,85 @@ Run all commands from `studio/` (use `./bin/studio ...`):
          "kind": "body",
          "title": "Linear Transformations",
          "tts": "Natural spoken English with zero raw LaTeX backslashes and zero question marks unless kind is question.",
-         "zh": "准确、自然的学术中文字幕（与英文口播逐句对应）。"
+         "zh": "准确、自然的学术中文字幕（与英文口播逐句对应）。",
+         "segments": [
+           {"en": "Natural spoken English with zero raw LaTeX backslashes", "zh": "自然口语化英文，不含原始 LaTeX 反斜杠，"},
+           {"en": "and zero question marks unless kind is question.", "zh": "且非提问镜头严禁出现问号。"}
+         ]
        }
      ]
      ```
+   - **Segment rules**: Concatenating EN tokens (`[A-Za-z0-9']+`) across `segments` MUST match `tts` (and `word-timings.json`) 100% verbatim; keep each cue ~7–24 EN words / ~10–44 ZH chars; ZERO orphan `< 5`-char Chinese stubs paired with `>= 7` EN words (never split `"由定义，"` or `"确实，"` alone).
    - `kind`: `"body"` or `"question"` (`kind: "question"` automatically gets a `180f / 3.0s` `#FFD43B` countdown hold; NEVER put `?` in non-question `tts`).
-   - Plan at least: 1 `cinema3d` 3D mathematical stage, 1 archival 300gsm cotton-paper derivation plate (`g.paper`), and 1 `kind: "question"` pause scene (for >= 5 scenes).
-3. **Lock 60fps clock & scaffold**
+   - Plan at least: 1 `cinema3d` 3D mathematical stage, 1 archival 300gsm cotton-paper derivation plate (`g.paper`, 1 per 15–20 min), and 1–3 `kind: "question"` pause scenes.
+3. **Lock 60fps Audio Clock (+ Natural Breathing Gaps) & Local `faster-whisper` 0.05s Word Alignment**
    ```bash
-   ./bin/studio clock <slug> --mode synthetic     # Zero-cost deterministic 155 wpm clock (or web-export / web-import)
+   # For real narrated episodes (Zero-GCP Web TTS + local faster-whisper):
+   ./bin/studio clock <slug> --mode web-export
+   # Drop WAVs into projects/<slug>/audio/web-tts/raw/ + optional audio/bgm.wav, then:
+   ./bin/studio clock <slug> --mode web-import    # Adds +0.65s mid-act / +1.60s act / +1.50s finale breathing gaps!
+   ./bin/studio align <slug>                      # Runs local faster-whisper + auto 50ms WAV-RMS collapse healer!
    ./bin/studio scaffold <slug>
    ```
-   > **Pluggable Audio**: Use `--mode synthetic` for benchmarks and pure-visual iteration. For real narrated delivery, run `--mode web-export`, generate WAVs in AI Studio Speech (or any TTS), save `<scene_id>.wav` under `projects/<slug>/audio/web-tts/raw/`, optionally drop `projects/<slug>/audio/bgm.wav`, and run `--mode web-import`.
-4. **Implement scenes** (`projects/<slug>/acts/act<k>/scenes.ts` + refine cue timings in `cut.json`)
+   > **Pluggable Audio**: Use `--mode synthetic` ONLY for clean-room visual benchmarks. For real episodes, ALWAYS run `studio align <slug>` BEFORE authoring `acts/act*/scenes.ts` so every animation trigger is anchored to REAL spoken word frames from the very first draft!
+4. **Implement Frame-Locked Scenes (`projects/<slug>/acts/act<k>/scenes.ts`)**
    - **Read all 4 Golden Patterns first**: `patterns/01_3d_surface.ts`, `patterns/02_cotton_paper_plate.ts`, `patterns/03_question_hold.ts`, `patterns/04_phase_swap_derivation.ts`.
-   - NEVER modify locked `id`, `kind`, `frames`, or `holdFrames` in `cut.json`. You MAY add/adjust named cue frames inside `cues: {}` aligned to `intake/word-timings.json` so visual reveals track spoken words.
-5. **Run ALL Hard Gates & Mandatory Visual Self-Review**
+   - **STRICT TIMING SYNC (`[V4-NO-BT-TIMING]` — NEVER ahead of narration!)**:
+     - Normalized `b.t` and `b.frame / row.frames` triggers are **HARD-BANNED**.
+     - Anchor EVERY formula write-on, highlight, morph, answer reveal, and phase transition via `onAt(b, exactWordFrame, dur)` directly from `intake/word-timings.json` so visuals land **ON or slightly AFTER (`-6f..+15f`)** the narrator speaks that concept — NEVER spoiling early!
+     - Finish all scene animations strictly `<= speechFrames - 15` so trailing breath silence holds calmly.
+     - On `kind: "question"`, set `const freezeF = row.frames - 15;` (NEVER `row.frames - holdFrames`), finish final question reveal strictly before `freezeF`, and keep `(880..1040, 770..885)` spotless `#000000`.
+     - On 300gsm paper plates, settle ALL animations strictly `< Math.floor(frames * 0.67)` (`60-frame static-shimmer = 0`).
+   - NEVER modify locked `id`, `kind`, `frames`, or `holdFrames` in `cut.json`.
+5. **Run ALL 6 Deterministic Hard Gates & Visual Preview Inspection**
    ```bash
    ./bin/studio check <slug>
    ./bin/studio preview <slug>
    ```
-   - `check` hard-blocks on: intake contract, 16+1/`PAPER_INK` palette, v4 guardrails (0 CJK, 0 camera jitter, 0 clutter), `tsc --noEmit`, 60fps hard cuts, **0.25s `g.tex`/`g.text` collision X-ray**, **60f static shimmer = 0**, and **subtitle-band (`y=890..1080`) + question-timer (`880..1040, 770..885`) pixel clearance**.
-   - **Mandatory Visual Review**: Open EVERY exported PNG from `preview` with your image-reading tool (`read_file`). Inspect composition, spacing, visual hierarchy, mathematical clarity, and 3B1B beauty. Fix any visual flaw, re-run `check` + `preview`, and re-inspect before rendering.
-6. **Render 1080p60 MP4 + Offline Bilingual Subtitles + Final QA**
+   - `check` hard-blocks on:
+     - `[0/5]` Static intake (mandatory 1:1 `segments`, token parity vs `tts` + `word-timings.json`, zero `b.t`, zero `g.rect()` box-slop, 16+1/`PAPER_INK` palette, zero CJK, zero camera jitter, zero clutter);
+     - `[1/5]` **Acoustic 50ms WAV-RMS Subtitle & Word-Clock Gate** (`0` Whisper collapses, `0` sentence transitions in loud speech near real silence valleys, `0` overlaps/outliers);
+     - `[2/5]` Strict `tsc --noEmit`;
+     - `[3/5]` Strict 60fps Hard-Cut (`>=1` label / `>=2400 px²` / `STEP_ALPHA=0.28`), bounds & `write:` stall gate;
+     - `[4/5]` **0.25s Full-Film `g.tex`/`g.text` Collision X-Ray** (`0` overlaps);
+     - `[5/5]` **Native Skia Pixel Gate** (spotless `y=890..1080` subtitle band, spotless question countdown zone, `60-frame static-shimmer = 0` on paper plates & question holds).
+   - **Mandatory Visual Self-Review**: Open EVERY exported 1080p PNG from `preview` via `read_file`.
+6. **MANDATORY Independent Read-Only Adversarial Reviewer Sign-Off (Structurally Enforced!)**
+   - **NO SELF-APPROVAL**: Before rendering, spawn a fresh **read-only adversarial reviewer subagent** (must NOT edit files) that independently audits ALL 4 pillars:
+     1. All subtitle cues vs. `narration.json`, `word-timings.json`, and 50ms WAV RMS across every scene WAV;
+     2. Animation triggers (`onAt`) in all acts vs. real spoken frames in `word-timings.json` (zero premature spoilers);
+     3. Fresh 1080p preview PNGs + 3× zoomed English `g.text` sharpness crop across all acts;
+     4. `draw.ts` (adaptive 2× text supersampling) & `render_native.mjs` (NVENC `p6 vbr cq 16 spatial-aq` + full cache salt).
+   - Fix EVERY blocker returned (`HOLD`) and re-verify with the independent reviewer until it explicitly signs off **`PASS`**.
+   - Record its tamper-evident cryptographic sign-off (binds 4 SHA-256 hashes of `acts/`, `narration.json`, `word-timings.json`, `draw.ts`; editing even 1 byte later auto-invalidates sign-off!):
+     ```bash
+     ./bin/studio signoff <slug> --record --reviewer-session <subagent-conversation-id> --notes "<summary>"
+     ./bin/studio signoff <slug>
+     ```
+7. **Zero-Swap Render 1080p60 MP4 + Offline Bilingual Soft-Mux + Decoded-MP4 QA**
    ```bash
    ./bin/studio render <slug> --workers 1
    ./bin/studio qa <slug>
    ```
-   - Open all 5 QA frames printed by `studio qa` to verify the final encoded MP4 before reporting completion.
+   - `render` runs inside Linux `systemd-run --user --scope` (`MemoryMax=4G`, `MemorySwapMax=0`, `CPUWeight=10`, `IOWeight=10`, `--workers 1`) with NVENC `p6 vbr cq 16 spatial-aq` and automatically refuses to start unless `check`, `preview`, AND cryptographic `signoff` all pass!
+   - Open the decoded-MP4 QA frames from `studio qa` (plus a 3× English font crop & embedded `mov_text` spot-check) before delivering to the user.
 
-## 2. True 3B1B v4 Non-Negotiable Visual Rules (Summary — full spec in `VISUAL_CONSTITUTION.md`)
+## 2. True 3B1B v4 Non-Negotiable Visual & Engine Rules (Full spec in `VISUAL_CONSTITUTION.md`)
 
-- **Pure-English Minimalist Canvas**: ZERO Chinese characters anywhere on canvas (including inside cotton-paper plates). Chinese lives exclusively in external/soft-muxed subtitles.
-- **Zero Camera Jitter**: Never pass non-zero `ampScale`/`ampY` to `breatheCam()` and never oscillate `g.camera()` with `Math.sin`/`Math.cos`. Settled plates & question holds must have `60-frame static-shimmer = 0`.
-- **Zero PPT Clutter**: No top title banners, no bottom summary bars, no `bilingualAnchor()`, no `g.glass()`, no `"Act N"`/`"Next:"` bumpers, no prose sentences `> 48` chars outside citations. Let **large geometry, 3D surfaces, single color-coded `g.tex` equations, and 1–3 word English labels** carry the screen.
-- **Zero Overlap**: Whenever two formulas or labels share a region sequentially, ALWAYS use `const [outA, inA] = phaseSwap(t)` so the first hits `0` before the second rises.
-- **Safe Clearance**: Keep all elements in `x ∈ [48, 1872]`, `y <= 880` (`y = 890..1080` spotless `#000000` for subtitles). On `kind: "question"`, keep `(880..1040, 770..885)` spotless `#000000` and NEVER draw your own timer arc.
+- **Adaptive 2× Text Supersampling (`core/draw.ts`)**: Never hardcode `TEXT_BAKE_SIZE = 128` (causes 6×–8× downscale aliasing on `16–22px` thin serif labels). Always bake at `~2×` target size (`sc = 0.50` for all even sizes).
+- **High-Fidelity Constant-Quality Encoding (`core/render_native.mjs`)**: NVENC `-preset p6 -rc vbr -cq 16 -b:v 0 -maxrate 25M -bufsize 30M -profile:v high -spatial-aq 1` (CPU fallback `libx264 -crf 16`), with `engineSalt` hashing `draw.ts` + `tex.ts` + `paper-texture.ts`.
+- **Pure-English Minimalist Canvas**: ZERO Chinese characters anywhere on canvas or inside paper plates.
+- **Zero Camera Jitter & Zero PPT Clutter**: Locked 2D camera (`60f static-shimmer = 0`), zero `g.glass()`, zero `bilingualAnchor()`, zero `"Act N"`/`"Next:"` bumpers, zero flowchart `g.rect()` box-slop (`[V4-NO-BOX-SLOP]`, max 4 per act, prefer `0` using `core/visuals.ts` living metaphors!).
+- **Zero Overlap & Safe Clearance**: Always use `const [outA, inA] = phaseSwap(t)` for same-spot replacements; keep all marks in `x ∈ [48, 1872]`, `y <= 880` (`y = 890..1080` spotless `#000000`).
 
 ## 3. Core API Cheat-Sheet (`import { ... } from '../../../../core'`)
 
-- **Palette**: `PALETTE as P` (`bg, paper, white, axis, gloss, cyan, blue, lightCyan, gold, yellow, green, orange, coral, magenta, pink, purple`); inside `g.paper(...)` ONLY use `PAPER_INK as INK` (`carbon, sepia, faintRule, prussian, vermilion, ochre, emerald, iris, prussianWash, ochreWash, vermilionWash, emeraldWash, irisWash, goldWash`).
-- **Timing**: `b.intro(sec)`, `on(b, 'cueName', durFrames, offsetFrames?)`, `phaseSwap(t) -> [outA, inA]`, `ease(u)`, `mix(a, b, u)`, `clamp(u)`.
-- **2D Primitives**: `createAxes2D({x0,y0,x1,y1,xRange,yRange})`, `drawAxes2D(g, ax, opts)`, `drawCurve2D(g, ax, fn, opts)`, `drawGlowDot(g, x, y, r, color, opts)`, `drawRing(g, x, y, r, color, opts)`, `safeText(g, str, x, y, size, role, opts)`, `g.tex(latex, x, y, size, 'formula', {a, write, align, color, glow})`, `g.line([x0,y0,x1,y1], color, st, a, arrow?, main?, dashed?, glow?)`, `g.bezier(p0, c1, c2, p1, color, opts)`, `g.zoomRibbon([x0,x1,y0], [X0,X1,y1], color, opts)`.
-- **3D Primitives (`cinema3d`)**: `const cam = makeCam3D({cx, cy, scale, yaw, pitch})`, `cam.project([x,y,z]) -> {x, y, depth, visible}`, `drawGrid3D(g, cam, {xRange, yRange, z, stepX, stepY, a, color})`, `drawAxes3D(g, cam, {xRange, yRange, zRange, a, main})`, `drawSurface3D(g, cam, (u,v)=>z, uRange, vRange, {nu, nv, color, color2, wireColor, a, main})`, `drawCurve3D(g, cam, pts3D, color, {st, a, dashed, glow})`.
-- **300gsm Archival Paper**: `g.paper([x, y, w, h], a)`, `g.booktabsRule(x0, x1, y, INK.carbon, {a, double})`, `g.watercolor([x, y, w, h], INK.goldWash, {a, seed})`, `g.inkLine([x0, y0, x1, y1], INK.prussian, {st, a, arrow})`.
+- **Palette**: `PALETTE as P` (`bg, paper, white, axis, gloss, cyan, blue, lightCyan, gold, yellow, green, orange, coral, magenta, pink, purple`); inside `g.paper(...)` ONLY use `PAPER_INK as INK`.
+- **Timing (Frame-Locked Only)**: `b.intro(sec)`, `onAt(b, startFrame, durFrames)`, `phaseSwap(t) -> [outA, inA]`, `crossfade(t)`, `ease(u)`, `mix(a, b, u)`, `clamp(u)`.
+- **2D & 3D Primitives**: `createAxes2D`, `drawAxes2D`, `drawCurve2D`, `drawGlowDot`, `drawRing`, `safeText`, `g.tex`, `g.line`, `g.bezier`, `g.zoomRibbon`, `makeCam3D`, `drawGrid3D`, `drawAxes3D`, `drawSurface3D`, `drawCurve3D`.
+- **3B1B Living Visual Metaphors (`core/visuals.ts`)**: `drawBrace`, `drawCalloutArc`, `drawMagneticPlatter`, `drawPlatterStack`, `drawSignalWave`, `drawChannelStream`, `drawHypercubeR3`, `drawBayesAreaSquare`, `drawBitMosaic`, `drawHistogram`, `drawCodewordConstellation`.
+- **300gsm Archival Paper**: `g.paper`, `g.booktabsRule`, `g.watercolor`, `g.inkLine`, `g.inkBezier`.
 
-## 4. Scaling to >15 min Multi-Act Courses (Optional)
+## 4. Scaling to 45–60 min Multi-Act Lectures
 
-For multi-act courses (`--acts 4..6`), run Steps 1–3 once as Coordinator, then assign each `acts/act<k>/` to a parallel worker (max 3 concurrent builders; each runs `check` + `preview` on its act and returns 4 PNGs for Coordinator review) before running a single host `studio render` + `studio qa`.
+Run Steps 1–3 once as Coordinator (`web-import` + `studio align` BEFORE coding scenes!), then build `acts/act<k>/` in batches of **at most 3 concurrent workers** (kill each batch immediately upon completion to protect host RAM), run Steps 5–6 (`studio check`, `studio preview`, and **Mandatory Independent Read-Only Adversarial Reviewer** + `studio signoff`), and finish with single-worker `studio render <slug> --workers 1` + `studio qa <slug>`.

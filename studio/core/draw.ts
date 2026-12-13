@@ -27,11 +27,17 @@ const images=new Map<string,CanvasImageSource>();
 export function setPlateImage(id:string,image:CanvasImageSource){images.set(id,image);}
 export function clearPlateImages(){images.clear();}
 const metricsCache=new Map<string,{width:number;y0:number;offsets?:number[]}>();
-const TEXT_BAKE_SIZE=128;
-const TEXT_SPRITE_CACHE_LIMIT=1024;
+const TEXT_SPRITE_CACHE_LIMIT=2048;
 type TextSprite={canvas:CanvasImageSource;w:number;h:number;originX:number;originY:number};
 const textSpriteCache=new Map<string,TextSprite>();
 export function clearTextSpriteCache(){textSpriteCache.clear();}
+
+function pickTextBakeSize(size:number):number{
+  // Bake at ~2x target font size (exact 0.5x downscale for all even sizes) so Skia covers
+  // every source texel without decimating thin serif hairlines (avoiding 128px -> 16px 8x aliasing)
+  // while retaining smooth subpixel motion without hinting snap.
+  return Math.min(256,Math.max(24,Math.ceil((Math.max(8,size)*2)/4)*4));
+}
 
 function getCachedTextSprite(key:string):TextSprite|undefined{
   const hit=textSpriteCache.get(key);
@@ -44,6 +50,7 @@ function getCachedTextSprite(key:string):TextSprite|undefined{
 
 function bakeTextSprite(
   g:CanvasRenderingContext2D,
+  bakeSize:number,
   fontSpec:string,
   resolvedColor:string,
   str:string,
@@ -60,16 +67,16 @@ function bakeTextSprite(
   const rawLeft=Math.max(0,Number.isFinite(tm.actualBoundingBoxLeft)?tm.actualBoundingBoxLeft:0);
   const rawRight=Math.max(tm.width,Number.isFinite(tm.actualBoundingBoxRight)?tm.actualBoundingBoxRight:tm.width);
   const rawAscent=Math.max(
-    TEXT_BAKE_SIZE*.85,
-    Number.isFinite(tm.actualBoundingBoxAscent)?tm.actualBoundingBoxAscent:TEXT_BAKE_SIZE*.9,
+    bakeSize*.85,
+    Number.isFinite(tm.actualBoundingBoxAscent)?tm.actualBoundingBoxAscent:bakeSize*.9,
   );
   const rawDescent=Math.max(
-    TEXT_BAKE_SIZE*.25,
-    Number.isFinite(tm.actualBoundingBoxDescent)?tm.actualBoundingBoxDescent:TEXT_BAKE_SIZE*.3,
+    bakeSize*.25,
+    Number.isFinite(tm.actualBoundingBoxDescent)?tm.actualBoundingBoxDescent:bakeSize*.3,
   );
-  // Generous padding in 128px bake space so italic/CJK/serif overhangs never clip and bilinear sampling has clean alpha edges.
-  const padX=Math.ceil(TEXT_BAKE_SIZE*.22);
-  const padY=Math.ceil(TEXT_BAKE_SIZE*.20);
+  // Generous padding in 2x bake space so italic/serif overhangs never clip and bilinear sampling has clean alpha edges.
+  const padX=Math.max(4,Math.ceil(bakeSize*.22));
+  const padY=Math.max(4,Math.ceil(bakeSize*.20));
   const originX=Math.ceil(rawLeft)+padX;
   const originY=Math.ceil(rawAscent)+padY;
   const cw=Math.max(2,Math.ceil(rawLeft+rawRight)+padX*2);
@@ -122,7 +129,8 @@ function text(g:CanvasRenderingContext2D,m:Text,onPaper=false){
   if(alpha<=0||!value)return;
   g.save();
   if(onPaper)g.globalCompositeOperation='multiply';
-  const fontSpec=`${m.weight} ${TEXT_BAKE_SIZE}px ${fonts[font]}`;
+  const bakeSize=pickTextBakeSize(size);
+  const fontSpec=`${m.weight} ${bakeSize}px ${fonts[font]}`;
   const resolvedColor=resolvePaperInkColor(color,onPaper);
   const cacheKey=`${fontSpec}\0${value}`;
   let cached=metricsCache.get(cacheKey);
@@ -139,11 +147,11 @@ function text(g:CanvasRenderingContext2D,m:Text,onPaper=false){
   }
   const l=-cached.width*({left:0,center:.5,right:1}[align]);
   const y0=cached.y0;
-  const sc=size/TEXT_BAKE_SIZE;
+  const sc=size/bakeSize;
 
   const paintPiece=(str:string,drawX:number,drawY:number,effAlpha:number)=>{
     if(effAlpha<=0||!str.trim())return;
-    const sprite=bakeTextSprite(g,fontSpec,resolvedColor,str);
+    const sprite=bakeTextSprite(g,bakeSize,fontSpec,resolvedColor,str);
     if(sprite){
       g.globalAlpha=effAlpha;
       g.imageSmoothingEnabled=true;
@@ -186,7 +194,7 @@ function text(g:CanvasRenderingContext2D,m:Text,onPaper=false){
     const offs=cached.offsets;
     for(let i=0;i<glyphs.length;i++){
       const on=1-(1-clamp((rise-delay*i/Math.max(1,glyphs.length-1))/(1-delay)))**3;
-      if(on>0)paintPiece(glyphs[i],l+offs[i],y0+TEXT_BAKE_SIZE*.15*(1-on),alpha*on);
+      if(on>0)paintPiece(glyphs[i],l+offs[i],y0+bakeSize*.15*(1-on),alpha*on);
     }
   }
   g.restore();

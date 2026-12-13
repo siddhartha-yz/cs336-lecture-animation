@@ -4,6 +4,7 @@ export * from './timeline';
 export * from './stage';
 export * from './kit';
 export * from './cinema3d';
+export * from './visuals';
 export * from './tex';
 export * from './draw';
 export * from './hard-cuts';

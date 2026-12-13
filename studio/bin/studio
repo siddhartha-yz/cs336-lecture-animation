@@ -4,10 +4,12 @@
 Commands:
   studio init     <slug> --source <path> [--title "..."] [--acts 1]
   studio clock    <slug> [--mode synthetic|web-export|web-import]
+  studio align    <slug> [--model small.en]
   studio scaffold <slug>
   studio check    <slug>
   studio preview  <slug> [--act N]
-  studio render   <slug> [--workers 1] [--allow-unreviewed]
+  studio signoff  <slug> [--verify | --record --reviewer-session <id> --notes "..."]
+  studio render   <slug> [--workers 1] [--synthetic-benchmark]
   studio qa       <slug>
 """
 from __future__ import annotations
@@ -26,7 +28,9 @@ sys.path.insert(0, str(STUDIO_ROOT))
 
 from audio.clock import build_synthetic_clock, export_web_tts_blocks, import_web_tts  # noqa: E402
 from audio.subtitles import build_offline_subtitles, soft_mux_subtitles  # noqa: E402
+from checks.check_review_signoff import record_review_signoff, verify_review_signoff  # noqa: E402
 from checks.check_static import check_project_static  # noqa: E402
+from checks.check_subtitles_wav import check_subtitles_and_wav  # noqa: E402
 
 
 def project_path(slug: str) -> Path:
@@ -183,6 +187,18 @@ def cmd_scaffold(args: argparse.Namespace) -> None:
     print(f"[scaffold] Generated {len(act_nums)} act(s) under {acts_dir}")
 
 
+def cmd_align(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    venv_py = STUDIO_ROOT / ".venv" / "bin" / "python"
+    py_exe = str(venv_py) if venv_py.exists() else sys.executable
+    res = subprocess.run(
+        [py_exe, str(STUDIO_ROOT / "audio" / "align_local.py"), str(pdir), args.model],
+        env=ensure_tmp_env(),
+    )
+    if res.returncode != 0:
+        raise SystemExit(res.returncode)
+
+
 def cmd_check(args: argparse.Namespace) -> None:
     pdir = project_path(args.slug)
     errs = check_project_static(pdir)
@@ -191,7 +207,16 @@ def cmd_check(args: argparse.Namespace) -> None:
         for e in errs:
             print("  -", e)
         raise SystemExit(1)
-    print("[0/4] Static intake, palette & True 3B1B v4 guardrails: PASS")
+    print("[0/5] Static intake (1:1 segments, zero b.t), palette & True 3B1B v4 guardrails: PASS")
+
+    wav_errs, wav_summary = check_subtitles_and_wav(pdir)
+    if wav_errs:
+        print(f"SUBTITLE WAV-RMS CHECK FAILED ({len(wav_errs)} error(s)):")
+        for e in wav_errs:
+            print("  -", e)
+        raise SystemExit(1)
+    print(f"[1/5] Acoustic 50ms WAV-RMS subtitle & word-clock collapse gate: {wav_summary}")
+
     res = subprocess.run(
         ["node", str(STUDIO_ROOT / "checks" / "check_runtime.mjs"), str(pdir)],
         env=ensure_tmp_env(),
@@ -211,14 +236,37 @@ def cmd_preview(args: argparse.Namespace) -> None:
         raise SystemExit(res.returncode)
 
 
+def cmd_signoff(args: argparse.Namespace) -> None:
+    pdir = project_path(args.slug)
+    if args.record:
+        if not args.reviewer_session:
+            raise SystemExit("ERROR: --reviewer-session <independent-subagent-id> is required with --record")
+        # Require all deterministic gates green before recording sign-off
+        cmd_check(args)
+        out = record_review_signoff(pdir, args.reviewer_session, args.notes or "")
+        print(f"[signoff] Recorded cryptographic independent review PASS -> {out}")
+        return
+
+    errs = verify_review_signoff(pdir)
+    if errs:
+        print(f"REVIEW SIGN-OFF FAILED ({len(errs)} error(s)):")
+        for e in errs:
+            print("  -", e)
+        raise SystemExit(1)
+    print(f"[signoff] VERIFIED PASS for '{args.slug}' (independent-readonly-subagent, 4/4 SHA-256 hashes match).")
+
+
 def cmd_render(args: argparse.Namespace) -> None:
     pdir = project_path(args.slug)
-    # 1. Hard-block unless check passes
+    # 1. Hard-block unless ALL 6 deterministic check gates pass
     cmd_check(args)
+
+    manifest = json.loads((pdir / "intake" / "voice-manifest.json").read_text(encoding="utf-8"))
+    is_synthetic = str(manifest.get("mode", "")).startswith("synthetic")
 
     # 2. Enforce preview-before-render visual self-review contract
     stamp_path = pdir / ".cache" / "preview-stamp.json"
-    if not args.allow_unreviewed:
+    if not (args.synthetic_benchmark and is_synthetic):
         cur_hash = hash_acts(pdir)
         if not stamp_path.exists():
             raise SystemExit(
@@ -229,6 +277,15 @@ def cmd_render(args: argparse.Namespace) -> None:
             raise SystemExit(
                 f"RENDER BLOCKED: acts/ changed since last preview. Re-run `studio preview {args.slug}` and inspect PNGs first!"
             )
+
+        # 3. Enforce MANDATORY Independent Read-Only Adversarial Reviewer Sign-Off (tamper-evident SHA-256!)
+        signoff_errs = verify_review_signoff(pdir)
+        if signoff_errs:
+            print(f"RENDER BLOCKED — INDEPENDENT REVIEW SIGN-OFF REQUIRED ({len(signoff_errs)} issue(s)):")
+            for e in signoff_errs:
+                print("  -", e)
+            raise SystemExit(1)
+        print("[render] Independent adversarial review sign-off verified (4/4 SHA-256 hashes match).")
 
     # 3. Render video + mux audio (auto-wrapped in Linux systemd cgroup hard memory cap to prevent OOM!)
     render_cmd = [
@@ -363,12 +420,17 @@ def main() -> None:
     p_clock.add_argument("--mode", choices=["synthetic", "web-export", "web-import"], default="synthetic")
     p_clock.set_defaults(func=cmd_clock)
 
+    p_align = sub.add_parser("align", help="Run local zero-GCP faster-whisper 0.05s word-clock aligner + RMS collapse healer")
+    p_align.add_argument("slug")
+    p_align.add_argument("--model", default="small.en")
+    p_align.set_defaults(func=cmd_align)
+
     p_scaf = sub.add_parser("scaffold", help="Scaffold act cut.json & scenes.ts wired to studio/core")
     p_scaf.add_argument("slug")
     p_scaf.add_argument("--force", action="store_true")
     p_scaf.set_defaults(func=cmd_scaffold)
 
-    p_chk = sub.add_parser("check", help="Run ALL hard-blocking gates (static + TS + collision X-ray + Skia pixels)")
+    p_chk = sub.add_parser("check", help="Run ALL hard-blocking gates (static + WAV-RMS + TS + collision X-ray + Skia pixels)")
     p_chk.add_argument("slug")
     p_chk.set_defaults(func=cmd_check)
 
@@ -377,10 +439,17 @@ def main() -> None:
     p_prev.add_argument("--act", type=int)
     p_prev.set_defaults(func=cmd_preview)
 
-    p_ren = sub.add_parser("render", help="Render 1080p60 MP4 + offline EN/ZH soft-muxed subtitles")
+    p_sign = sub.add_parser("signoff", help="Verify or record mandatory independent read-only reviewer sign-off")
+    p_sign.add_argument("slug")
+    p_sign.add_argument("--record", action="store_true")
+    p_sign.add_argument("--reviewer-session", default="")
+    p_sign.add_argument("--notes", default="")
+    p_sign.set_defaults(func=cmd_signoff)
+
+    p_ren = sub.add_parser("render", help="Render 1080p60 MP4 + offline EN/ZH soft-muxed subtitles (requires verified signoff)")
     p_ren.add_argument("slug")
     p_ren.add_argument("--workers", type=int, default=1)
-    p_ren.add_argument("--allow-unreviewed", action="store_true")
+    p_ren.add_argument("--synthetic-benchmark", action="store_true", help="Allowed ONLY on synthetic-mode benchmarks")
     p_ren.set_defaults(func=cmd_render)
 
     p_qa = sub.add_parser("qa", help="Verify final MP4 container, soft subtitles & extract final QA frames")

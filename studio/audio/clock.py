@@ -20,6 +20,9 @@ SAMPLE_RATE = 48000
 SYNTH_WPM = 155.0
 MIN_SCENE_SEC = 14.0
 QUESTION_HOLD_FRAMES = 180
+SCENE_GAP_FRAMES = 39   # 0.65s natural breath pause between regular scenes
+ACT_GAP_FRAMES = 96     # 1.60s calm musical breath between acts
+FINALE_TAIL_FRAMES = 90 # 1.50s graceful fade-out at film finale
 
 WEB_STYLE_PROMPT_EN = (
     "Speak as a calm, articulate mathematics educator explaining ideas clearly, "
@@ -267,9 +270,16 @@ def import_web_tts(project_dir: Path) -> dict:
     word_timings = {}
     act_buckets: dict[int, list[dict]] = {a: [] for a in range(1, acts_count + 1)}
 
+    # Precompute act number for every scene so we know exact act boundaries
+    scene_acts = [int(item.get("act", min(acts_count, idx // per_act + 1))) for idx, item in enumerate(narration)]
+
     for idx, item in enumerate(narration):
         cid = item["id"]
         kind = item.get("kind", "body")
+        act_no = scene_acts[idx]
+        is_last_overall = idx == len(narration) - 1
+        is_last_in_act = is_last_overall or (scene_acts[idx + 1] != act_no)
+
         found = None
         for ext in (".wav", ".mp3", ".m4a", ".flac", ".ogg"):
             cand = raw_dir / f"{cid}{ext}"
@@ -281,12 +291,28 @@ def import_web_tts(project_dir: Path) -> dict:
 
         raw_norm = cues_dir / f"{cid}.speech.wav"
         speech_sec = normalize_wav(found, raw_norm)
-        frames = int(round(speech_sec * FPS))
+        speech_frames = int(round(speech_sec * FPS))
         hold_frames = QUESTION_HOLD_FRAMES if kind == "question" else int(item.get("holdFrames", 0))
+
+        # Natural documentary breathing room:
+        # - Question scenes already carry 3.0s (180f) silent hold
+        # - Final scene of film gets 1.50s gentle fade-out tail
+        # - End-of-act scenes get 1.60s musical breathing gap before the next act
+        # - Mid-act scenes get 0.65s crisp narrator breath pause
+        if hold_frames > 0:
+            tail_frames = 0
+        elif is_last_overall:
+            tail_frames = FINALE_TAIL_FRAMES
+        elif is_last_in_act:
+            tail_frames = ACT_GAP_FRAMES
+        else:
+            tail_frames = SCENE_GAP_FRAMES
+
+        frames = speech_frames + tail_frames
         total_sec = (frames + hold_frames) / FPS
 
         final_cue_wav = cues_dir / f"{cid}.wav"
-        if hold_frames > 0:
+        if tail_frames > 0 or hold_frames > 0:
             subprocess.run(
                 [
                     "ffmpeg",
@@ -313,16 +339,19 @@ def import_web_tts(project_dir: Path) -> dict:
 
         word_timings[cid] = {
             "source": "web-import:proportional",
-            "duration_sec": round(frames / FPS, 4),
+            "duration_sec": round(speech_frames / FPS, 4),
+            "speechFrames": speech_frames,
+            "tailFrames": tail_frames,
             "frames": frames,
             "holdFrames": hold_frames,
-            "words": synth_word_timings(item["tts"], frames / FPS),
+            "words": synth_word_timings(item["tts"], speech_frames / FPS),
         }
-        act_no = int(item.get("act", min(acts_count, idx // per_act + 1)))
         entry = {
             "id": cid,
             "act": act_no,
             "kind": kind,
+            "speechFrames": speech_frames,
+            "tailFrames": tail_frames,
             "frames": frames,
             "holdFrames": hold_frames,
             "duration_sec": round(frames / FPS, 4),
@@ -381,4 +410,11 @@ def import_web_tts(project_dir: Path) -> dict:
     }
     (intake / "voice-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (intake / "word-timings.json").write_text(json.dumps(word_timings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # Automatically run local 0.05s faster-whisper forced alignment when studio/.venv is present (¥0 GCP!)
+    studio_root = Path(__file__).resolve().parent.parent
+    venv_py = studio_root / ".venv" / "bin" / "python"
+    align_script = studio_root / "audio" / "align_local.py"
+    if venv_py.exists() and align_script.exists():
+        subprocess.run([str(venv_py), str(align_script), str(project_dir)], check=True)
     return manifest

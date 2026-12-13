@@ -2,8 +2,8 @@ import {clamp,type Mark,type Pose} from './stage';
 import {texBounds} from './tex';
 import {ART_BOTTOM,W} from './timeline';
 
-const STEP_ALPHA=.35, NEAR_SQ=36**2;
-const LARGE_INK=.03*W*ART_BOTTOM; // 3% of the picture area above the subtitles.
+const STEP_ALPHA=.28, NEAR_SQ=42**2;
+const LARGE_INK=2400; // Catch single curves, table highlights, or shaded patches popping in 1 frame.
 const numbers=/[+−-]?(?:(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?|∞)|[₊₋]?[₀-₉]+|[⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/gu;
 
 type Sample={m:Mark;x:number;y:number;rx:number;ry:number;scale:number};
@@ -29,7 +29,8 @@ function poseStats(poses:Pose[]):Snapshot {
           key='text:'+label;x=X=m.x;y=Y=m.y;break;
         }
         case 'tex':{
-          key='tex:'+m.latex;
+          // Keep live numerical readouts (e.g. 0.05 -> 0.06) paired across frames while catching real formula pops.
+          key='tex:'+m.latex.replace(numbers,'#');
           [x,y,X,Y]=texBounds(m.latex,m.x,m.y,m.size,m.align);
           break;
         }
@@ -47,6 +48,7 @@ function poseStats(poses:Pose[]):Snapshot {
             x=Math.min(x,px);X=Math.max(X,px);y=Math.min(y,py);Y=Math.max(Y,py);
           }
           if(m.kind==='poly')key='poly:'+(m.fill??m.line??'');
+          else key='path:'+m.color+(m.dashed?':d':'');
           break;
         }
         case 'bezier':case 'inkBezier':{
@@ -137,7 +139,8 @@ function isHardStep(before:Snapshot,after:Snapshot):boolean{
     if(now.length===old.length&&now.every((n,i)=>distanceSq(old[i],n)<=NEAR_SQ&&
       Math.abs(n.m.a-old[i].m.a)<STEP_ALPHA))continue;
     const used=new Uint8Array(old.length);
-    for(const n of now){
+    const orderedNow=[...now].sort((a,b)=>b.m.a-a.m.a);
+    for(const n of orderedNow){
       let best=-1,bestD=Infinity,bestAlpha=Infinity;
       for(let i=0;i<old.length;i++){
         if(used[i])continue;
@@ -154,7 +157,7 @@ function isHardStep(before:Snapshot,after:Snapshot):boolean{
     for(let i=0;i<old.length;i++)if(!used[i])compare(old[i]);
   }
   for(const [key,old] of before)if(!after.has(key))for(const p of old)compare(p);
-  return lost.labels>=3||gained.labels>=3||lost.ink>=LARGE_INK||gained.ink>=LARGE_INK;
+  return lost.labels>=1||gained.labels>=1||lost.ink>=LARGE_INK||gained.ink>=LARGE_INK;
 }
 
 export function detectHardSwitches(frames:number,posesAt:(f:number)=>Pose[],minGap:number):number[]{

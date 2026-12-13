@@ -6,21 +6,21 @@ A self-contained, **agent-agnostic** framework for producing **True 3Blue1Brown 
 
 - **Zero-Bloat Native Skia Renderer**: Runs directly on `@napi-rs/canvas` + `mathjax-full` + `esbuild` + `ffmpeg` (zero Remotion, zero headless Chromium). Installs in ~5 seconds.
 - **True 3B1B v4 Visual Engine (`core/`)**:
-  - **Pure-English Minimalist Canvas**: Velvet-black (`#000000`) stage, single color-coded `g.tex` equations, and sparse 1–3 word anchors — zero PPT banners or visual clutter.
-  - **4× Supersampled Unhinted Text + Latin Modern Roman**: Smooth sub-pixel motion without Skia hinting snap.
+  - **Pure-English Minimalist Canvas**: Velvet-black (`#000000`) stage, single color-coded `g.tex` equations, living visual metaphors (`core/visuals.ts`, zero flowchart box-slop), and sparse 1–3 word anchors — zero PPT banners or visual clutter.
+  - **Adaptive 2× Supersampled Unhinted Text + Latin Modern Roman**: Exact `0.5×` downscale (`pickTextBakeSize`) eliminates thin-serif hairline breakage while keeping sub-pixel motion silky smooth, paired with NVENC `p6 vbr cq 16 spatial-aq` constant-quality encoding.
   - **3D Mathematical Stage (`cinema3d.ts`)**: Orbiting perspective cameras, shaded parametric surfaces, contour slices, and 3D vector/curve rendering.
   - **300gsm Archival Cotton-Paper Plates (`paper-texture.ts` + `PAPER_INK`)**: Tactile cream paper, Prussian/vermilion/emerald fountain-pen inks, soft watercolor washes, and booktabs rules for formal derivations.
   - **Zero-Shimmer Locked Camera**: Settled reading plates and question holds are guaranteed `60-frame static-shimmer = 0`.
-- **Hard-Blocking Quality Gates (`./bin/studio check`)**:
-  - Static intake, palette, and v4 guardrails (0 on-screen CJK, 0 camera jitter, 0 clutter).
-  - Strict `tsc --noEmit` + 60fps hard-cut continuity check.
+- **Hard-Blocking Quality & Independent Review Gates (`./bin/studio check`, `signoff`, GitHub CI)**:
+  - Static intake (mandatory explicit 1:1 `segments`, zero `b.t` triggers, zero `g.rect()` box-slop), palette, and v4 guardrails (0 on-screen CJK, 0 camera jitter, 0 clutter).
+  - **Acoustic 50ms WAV-RMS Subtitle & Word-Clock Gate** (`check_subtitles_wav.py`): Catches Whisper word-clock collapses and sentence-boundary drift against real audio waveforms (`align_local.py` also auto-heals collapses!).
+  - Strict `tsc --noEmit` + strict 60fps single-frame hard-cut continuity check (`>=1` label / `>=2400 px²`).
   - **Full-Film 0.25s `g.tex`/`g.text` Bounding-Box Collision X-Ray** (0 overlaps).
-  - **Native Skia Pixel Gate**: Spotless subtitle band (`y = 892..1080`), spotless question countdown zone (`880..1040, 770..885`), and 60-frame static shimmer verification.
-  - **Mandatory Preview-Before-Render**: `./bin/studio render` refuses to execute unless `./bin/studio check` passes and `./bin/studio preview` was run after the latest scene edit.
-- **Pluggable Audio & Zero-Cloud Offline Subtitles (`audio/`)**:
-  - `--mode synthetic`: Deterministic 155 wpm 60fps word-clock + silent tracks (¥0, ideal for benchmarks and pure-visual iteration).
-  - `--mode web-export` / `--mode web-import`: Export clean speech blocks for web TTS (e.g., Google AI Studio Speech) and import WAVs + optional `bgm.wav` into an exact 60fps clock.
-  - **Offline Bilingual Subtitles**: Generates `.en/.zh.{srt,vtt,ass}` and losslessly soft-muxes `eng` + `zho` `mov_text` tracks with zero cloud API calls.
+  - **Native Skia Pixel Gate**: Spotless subtitle band (`y = 890..1080`), spotless question countdown zone (`880..1040, 770..885`), and 60-frame static shimmer verification.
+  - **Mandatory Preview + Cryptographic Independent Adversarial Review Sign-Off (`intake/review-signoff.json`)**: `./bin/studio render` AND `.github/workflows/studio-strict-gates.yml` refuse to pass unless an independent read-only reviewer subagent audited all 4 pillars and its 4 SHA-256 hashes match the current files on disk.
+- **Zero-GCP Pluggable Audio, Natural Breathing Gaps & 1:1 Offline Subtitles (`audio/`)**:
+  - `--mode web-export` / `--mode web-import` (with automatic `+0.65s` mid-act / `+1.60s` act / `+1.50s` finale breathing gaps & `-41 dB` L08 sidechain BGM) + local `faster-whisper` (`./bin/studio align`, zero PyTorch, zero GCP).
+  - **Explicit 1:1 Offline Bilingual Subtitles**: Maps authored `(en, zh)` segments directly onto exact `0.05s` word indices into `.en/.zh.{srt,vtt,ass}` and lossless `eng` + `zho` `mov_text` tracks with zero cloud API calls.
 - **Host-Safe Rendering**: Linux `systemd-run --user --scope` hard memory guard (`MemoryMax=4G`, `MemorySwapMax=0`) + zero-copy `cv.data()` + `--workers 1` default.
 
 ## Quick Start
@@ -38,15 +38,17 @@ Open a fresh coding-agent session with workspace root set directly to `studio/` 
 # 1. Initialize a project from a grounded primary source
 ./bin/studio init my-topic --source path/to/source.md --title "My Topic" --acts 1
 
-# 2. Author grounded projects/my-topic/intake/narration.json & storyboard.md
-# 3. Lock 60fps clock & scaffold scenes
-./bin/studio clock my-topic --mode synthetic   # or web-export / web-import
+# 2. Author grounded projects/my-topic/intake/narration.json (with explicit 1:1 segments) & storyboard.md
+# 3. Lock 60fps clock, align 0.05s local word-clock & scaffold scenes
+./bin/studio clock my-topic --mode web-export    # then web-import (or synthetic for benchmarks)
+./bin/studio align my-topic                      # local faster-whisper + 50ms WAV-RMS collapse healer
 ./bin/studio scaffold my-topic
 
-# 4. Implement scenes in projects/my-topic/acts/act1/scenes.ts (read patterns/01..04 first!)
-# 5. Run all hard gates & inspect 1080p PNG previews
+# 4. Implement frame-locked scenes in projects/my-topic/acts/act1/scenes.ts (read patterns/01..04 first!)
+# 5. Run all 6 hard gates, inspect 1080p PNG previews & complete Mandatory Independent Adversarial Review
 ./bin/studio check my-topic
 ./bin/studio preview my-topic
+./bin/studio signoff my-topic --record --reviewer-session <independent-subagent-id> --notes "4/4 audits PASS"
 
 # 6. Render 1080p60 MP4 + offline EN/ZH soft-muxed subtitles + QA
 ./bin/studio render my-topic --workers 1

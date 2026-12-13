@@ -29,12 +29,18 @@
 - 外挂双语字幕：`subtitles.py build <slug> --backend vertex --workers 3 --soft-mux`（`.zh.srt` / `.en.srt` / `.zh.vtt`，已校验 0 覆盖断档与平台跨词敏感拼接）
 - Google Drive 归档（`<COURSE>-Renders`）：
 
-## 一次过审签核（One-Pass Review Signoff · “只审一遍就够”）
+## 一次过审签核（One-Pass Review Signoff · “只审一遍就够” · GitHub CI 强校验）
 
-- [ ] 独立只读代码与门禁审计 0 阻塞项
-- [ ] `ffprobe` 校验通过：`1920x1080@60fps`、`start_time = 0`、`AV Δ <= 1ms`、`mov_text` 字幕轨完整
-- [ ] 已抽取各幕 1080p 稳定帧与 `3.0s` 提问定格帧至 `local/tmp/` 亲眼目视核验（审毕已清理）
-- [ ] 已对终版 MP4 开场、重录镜、跨幕接缝、思考窗与收尾完成实耳抽听（0 杂音/0 截断/0 读 `"杠"`）
+> **硬性红线（由 `.github/workflows/studio-strict-gates.yml` 与 `studio/bin/studio render` 双重阻断）**：凡涉及剧集动画/字幕的 PR，在提交渲染与开启审核前**必须**由独立的只读对抗式审查子代理完成全片审计并签核 `PASS`，严禁编排者自审放行。
+
+- [ ] 已派出独立只读对抗式审查子代理（Independent Read-Only Adversarial Reviewer）完成 4 项审计（全片 50ms WAV RMS 字幕边界 + 词钟塌缩扫描、6 幕动画词钟同步核验、1080p 关键帧与 3× 英文字迹锐度目检、编码器与缓存失效检查），0 阻塞项
+  - Reviewer Session ID / 审查子代理会话 ID：``
+  - Verdict / 终审结论：`PASS`（若有阻塞项须填 `HOLD` 并先修复复核）
+  - `intake/review-signoff.json` 校验通过（`./studio/bin/studio signoff <slug>` 4/4 SHA-256 哈希一致）
+- [ ] `./studio/bin/studio check <slug>` 全 6 项硬门禁通过（含 `[SUB-SEGMENTS-MISSING/DRIFT]`、`[V4-NO-BT-TIMING]`、`[V4-NO-BOX-SLOP]`、`[WORD-CLOCK-COLLAPSE]`、`[SUB-WAV-DRIFT]`、0 硬切、0 碰撞、60f 纸卡闪烁=0）
+- [ ] `ffprobe` 校验通过：`1920x1080@60fps`、`start_time = 0`、`AV Δ <= 50ms`、`zho`+`eng` `mov_text` 字幕轨完整
+- [ ] 已从**最终编码成品 MP4** 抽帧（含 3× 英文字迹放大图）亲眼目视核验，且临时抽帧已清理
+- [ ] 已对终版 MP4 抽听关键节点与 3s 思考窗（0 杂音/0 截断/0 爆音/BGM `-41 dB` 侧链闪避克制）
 
 ## 审片状态流转
 

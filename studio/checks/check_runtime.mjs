@@ -177,7 +177,7 @@ for (let actIdx = 0; actIdx < runtime.actCuts.length; actIdx++) {
         for (const m of marks) {
           if (m.kind === 'rect' && m.material === 'paper') {
             onPaper = true;
-            isPaper = true;
+            if (f >= 45) isPaper = true;
           }
           const allowed = onPaper ? paperPalette : palette;
           if (!Number.isFinite(m.a) || m.a < 0 || m.a > 1) errors.push(`[ALPHA] ${where}: invalid opacity ${m.a}`);

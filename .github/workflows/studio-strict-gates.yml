@@ -1,0 +1,121 @@
+name: Studio Strict Quality & Independent Review Gates
+on:
+  push:
+    paths:
+      - 'studio/**'
+      - '.github/workflows/studio-strict-gates.yml'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - 'AGENTS.md'
+      - 'GEMINI.md'
+  pull_request:
+    paths:
+      - 'studio/**'
+      - 'lectures/**'
+      - '.github/workflows/studio-strict-gates.yml'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: studio-strict-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  studio-engine-and-gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.22.1'
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Install numpy & media tools
+        run: |
+          python3 -m pip install --quiet numpy
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg fontconfig
+
+      - name: Binary, venv & secret hygiene gate
+        run: |
+          ! git ls-files | grep -Ei '\.(mp4|mp3|wav|flac|m4a|aac|ogg|mov|mkv|zip|safetensors|pth|pt|ckpt|pem|key)$|(^|/)\.env($|\.)|(^|/)studio/\.venv/'
+
+      - name: Studio anti-recurrence unit & regression tests
+        run: |
+          python3 -m unittest discover -s studio/tests -v
+
+      - name: Studio core TypeScript strict check
+        working-directory: studio
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+
+      - name: Verify all tracked studio projects pass static, signoff & runtime gates
+        run: |
+          for pdir in studio/projects/*; do
+            if [ -f "$pdir/intake/brief.json" ]; then
+              echo "Checking tracked studio project: $pdir"
+              python3 studio/checks/check_static.py "$pdir"
+              python3 studio/checks/check_subtitles_wav.py "$pdir"
+              python3 studio/checks/check_review_signoff.py "$pdir"
+              node studio/checks/check_runtime.mjs "$pdir"
+            fi
+          done
+
+  independent-review-pr-gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Enforce Mandatory Independent Read-Only Adversarial Reviewer Sign-Off on Episode PRs
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, subprocess, sys
+
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", os.environ["BASE_SHA"], os.environ["HEAD_SHA"]],
+              text=True,
+          ).splitlines()
+
+          touches_episode = any(
+              re.match(r"^(lectures/[^/]+/src/|studio/projects/[^/]+/(acts|intake)/)", f)
+              for f in changed
+          )
+          if not touches_episode:
+              print("Framework/docs-only PR (no episode scene/intake files changed) — episode review gate N/A.")
+              sys.exit(0)
+
+          body = os.environ.get("PR_BODY", "")
+          errors = []
+          if not re.search(r"-\s*\[[xX]\].*(独立只读对抗式审查子代理|Independent Read-Only Adversarial Reviewer)", body):
+              errors.append("PR body MUST check [x] on the Mandatory Independent Read-Only Adversarial Reviewer Sign-Off item.")
+          m_sid = re.search(r"(?:Reviewer Session ID|审查子代理会话\s*ID)\s*[:：]\s*`?([A-Za-z0-9_-]{8,})`?", body, re.I)
+          if not m_sid or m_sid.group(1).lower() in ("none", "self", "coordinator", "placeholder", "todo"):
+              errors.append("PR body MUST include a valid non-empty Reviewer Session ID (min 8 chars, not self/placeholder).")
+          if not re.search(r"(?:Verdict|终审结论)\s*[:：]\s*`?PASS`?", body, re.I):
+              errors.append("PR body MUST record `Verdict: PASS` from the independent read-only adversarial reviewer.")
+          if errors:
+              print("INDEPENDENT REVIEW PR GATE FAILED:")
+              for e in errors:
+                  print("  -", e)
+              sys.exit(1)
+          print(f"INDEPENDENT REVIEW PR GATE PASS (reviewer_session_id={m_sid.group(1)})")
+          EOF

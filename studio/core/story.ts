@@ -110,7 +110,7 @@ export function createStoryRuntime(actCuts: Cut[], actPainters: Record<number, S
       poses = [...poses, timer.pose];
     }
     if (i === 0 && f < ACT_EDGE) return fade(poses, ease((f + 1) / ACT_EDGE));
-    if (act !== actCuts.length && i === list.length - 1 && f >= total - ACT_EDGE) {
+    if (i === list.length - 1 && f >= total - ACT_EDGE) {
       return fade(poses, ease((total - f) / ACT_EDGE));
     }
     return poses;
