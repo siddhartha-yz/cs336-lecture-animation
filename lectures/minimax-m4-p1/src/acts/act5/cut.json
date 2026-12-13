@@ -1,0 +1,2509 @@
+{
+  "title": "算力约束下的底层重构：MSA2、硬件 Roofline 与极限推理底座",
+  "lecture": 1,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "minimax-m4-p1-40m-act5",
+  "scenes": [
+    {
+      "id": "decoupled_vit_combined_1f1b_fig7a",
+      "kind": "body",
+      "title": "从视觉编码到流水调度",
+      "apparatus": "rank-time-gantt",
+      "frames": 2332,
+      "stableFrames": [
+        1598,
+        2277
+      ],
+      "cues": {
+        "chapter": 36,
+        "fig": 198,
+        "decouple": 348,
+        "replicate": 606,
+        "vision": 726,
+        "batch": 864,
+        "pipeline": 966,
+        "recompute": 1068,
+        "backward": 1242,
+        "overlap": 1302,
+        "gather": 1464,
+        "reduce": 1530,
+        "interleave": 1698,
+        "combined": 1740,
+        "pp": 1914,
+        "vpp": 1956,
+        "micro": 2082,
+        "ep": 2172,
+        "cp": 2250,
+        "speechEnd": 2332
+      },
+      "beats": [
+        {
+          "cue": "chapter",
+          "word": "out",
+          "wordFrame": 36,
+          "kind": "number"
+        },
+        {
+          "cue": "fig",
+          "word": "Figure",
+          "wordFrame": 198,
+          "kind": "number"
+        },
+        {
+          "cue": "decouple",
+          "word": "decouples",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replicate",
+          "word": "Replicated",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "word": "ViT",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "global",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "pipeline",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompute",
+          "word": "recomputes",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlapping",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "all-gather",
+          "wordFrame": 1464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "reduction",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interleave",
+          "word": "interleaved",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combined",
+          "word": "combined-1F1B",
+          "wordFrame": 1740,
+          "kind": "number"
+        },
+        {
+          "cue": "pp",
+          "word": "PP",
+          "wordFrame": 1914,
+          "kind": "number"
+        },
+        {
+          "cue": "vpp",
+          "word": "VPP",
+          "wordFrame": 1956,
+          "kind": "number"
+        },
+        {
+          "cue": "micro",
+          "word": "micro-batches",
+          "wordFrame": 2082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "expert",
+          "wordFrame": 2172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cp",
+          "word": "parallelism",
+          "wordFrame": 2250,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          198,
+          "步入我们把视角拉升到千卡级多模态训练调度器，"
+        ],
+        [
+          198,
+          254,
+          "先看报告图 7a 的整步编排。"
+        ],
+        [
+          254,
+          590,
+          "团队果断将视觉编码器 ViT 与大语言主干解耦："
+        ],
+        [
+          590,
+          716,
+          "ViT 在全部计算卡上完整复制，"
+        ],
+        [
+          716,
+          842,
+          "在语言主干启动前向与反向调度之前，"
+        ],
+        [
+          842,
+          1050,
+          "先一口气并行算完整个全局批次的全部视觉输入；"
+        ],
+        [
+          1050,
+          1319,
+          "等语言主干跑完一轮，再重算 ViT 激活并执行 ViT 反向，"
+        ],
+        [
+          1319,
+          1583,
+          "恰好与语言主干的参数全收集和梯度归约完美重叠。"
+        ],
+        [
+          1583,
+          1740,
+          "语言主干则运行交错合并一前一后"
+        ],
+        [
+          1740,
+          1956,
+          "流水线 Combined-1F1B（图 7a 展示 PP = 4、"
+        ],
+        [
+          1956,
+          2146,
+          "VPP = 2、8 微批），"
+        ],
+        [
+          2146,
+          2332,
+          "叠加专家并行 EP 与上下文并行 CP。"
+        ]
+      ]
+    },
+    {
+      "id": "selective_recompute_over_offload",
+      "kind": "body",
+      "title": "显存回收与互连争用",
+      "apparatus": "activation-lifetime-tracks",
+      "frames": 2410,
+      "stableFrames": [
+        2063,
+        2370
+      ],
+      "cues": {
+        "memory": 96,
+        "offload": 360,
+        "recompute": 414,
+        "choose": 594,
+        "pcie": 876,
+        "fight": 1044,
+        "rdma": 1074,
+        "combine": 1236,
+        "bandwidth": 1350,
+        "peak": 1464,
+        "release": 1584,
+        "moe": 1608,
+        "fc1": 1680,
+        "ep": 1770,
+        "perm": 1902,
+        "last": 2034,
+        "bound": 2112,
+        "cool": 2220,
+        "pending": 2274,
+        "speechEnd": 2410
+      },
+      "beats": [
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 96,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offload",
+          "word": "offloading",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompute",
+          "word": "selective",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "selective",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pcie",
+          "word": "host-to-device",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fight",
+          "word": "fight",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rdma",
+          "word": "RDMA-based",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combine",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidth",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "word": "peak",
+          "wordFrame": 1464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "release",
+          "word": "releases",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "MoE",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fc1",
+          "word": "FC1",
+          "wordFrame": 1680,
+          "kind": "number"
+        },
+        {
+          "cue": "ep",
+          "word": "EP",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perm",
+          "word": "permutation",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "last",
+          "word": "last",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bounds",
+          "wordFrame": 2112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cool",
+          "word": "cooldown",
+          "wordFrame": 2220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pending",
+          "word": "pending",
+          "wordFrame": 2274,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          227,
+          "为了压低庞大长序列下的激活显存峰值，"
+        ],
+        [
+          227,
+          402,
+          "系统面临一个经典抉择：把激活卸载到主机内存，"
+        ],
+        [
+          402,
+          521,
+          "还是留在卡上做选择性重算。"
+        ],
+        [
+          521,
+          785,
+          "M4 坚定选择了选择性重算而不是激活卸载，"
+        ],
+        [
+          785,
+          895,
+          "原因非常务实："
+        ],
+        [
+          895,
+          1064,
+          "主机与加速卡之间的 PCIe 传输会直接"
+        ],
+        [
+          1064,
+          1218,
+          "与基于 RDMA 的 MoE 词元分发"
+        ],
+        [
+          1218,
+          1414,
+          "和汇聚争抢共享互连与显存带宽。"
+        ],
+        [
+          1414,
+          1793,
+          "除此之外，系统在 MoE 激活、FC1 中间输出、"
+        ],
+        [
+          1793,
+          2095,
+          "EP 通信缓冲以及置换梯度用毕的瞬间立刻释放内存，"
+        ],
+        [
+          2095,
+          2266,
+          "并在流水线冷却阶段限制主机侧算子提交的前瞻深度，"
+        ],
+        [
+          2266,
+          2410,
+          "防止待执行分配在队列中越积越多。"
+        ]
+      ]
+    },
+    {
+      "id": "ultraep_async_weight_and_dma_fig7b",
+      "kind": "body",
+      "title": "合并计算中的专家副本",
+      "apparatus": "expert-copy-streams",
+      "frames": 2848,
+      "stableFrames": [
+        2585,
+        2828
+      ],
+      "cues": {
+        "combined": 78,
+        "figure": 228,
+        "ultra": 468,
+        "replicate": 708,
+        "gating": 930,
+        "sync": 1092,
+        "conflict": 1152,
+        "deep": 1434,
+        "restructure": 1530,
+        "weights": 1686,
+        "async": 1722,
+        "peer": 1902,
+        "gemm": 2064,
+        "chunk": 2166,
+        "grad": 2220,
+        "dma": 2334,
+        "bulk": 2502,
+        "delayed": 2634,
+        "drop": 2718,
+        "speechEnd": 2848
+      },
+      "beats": [
+        {
+          "cue": "combined",
+          "word": "combined",
+          "wordFrame": 78,
+          "kind": "highlight"
+        },
+        {
+          "cue": "figure",
+          "word": "Figure",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ultra",
+          "word": "UltraEP",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replicate",
+          "word": "replicates",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gating",
+          "word": "post-gating",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conflict",
+          "word": "conflicted",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepEP",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restructure",
+          "word": "restructures",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "word": "asynchronously",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peer",
+          "word": "per-peer",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemm",
+          "word": "GEMMs",
+          "wordFrame": 2064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chunk",
+          "word": "chunked",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grad",
+          "word": "gradient",
+          "wordFrame": 2220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dma",
+          "word": "DMA",
+          "wordFrame": 2334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bulk",
+          "word": "bulk-copy",
+          "wordFrame": 2502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delayed",
+          "word": "delayed",
+          "wordFrame": 2634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "dropping",
+          "wordFrame": 2718,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          288,
+          "再把镜头推入图 7b 的单个合并前反向模块，"
+        ],
+        [
+          288,
+          647,
+          "看看第 3.2.1 节如何改造实时冗余专家 UltraEP。"
+        ],
+        [
+          647,
+          852,
+          "UltraEP 按每个微批、"
+        ],
+        [
+          852,
+          1024,
+          "每一层的精确门控后负载动态复制热门专家并分流词元，"
+        ],
+        [
+          1024,
+          1152,
+          "但原版方案把副本同步与梯度归约卡在关键路径上，"
+        ],
+        [
+          1152,
+          1367,
+          "与交错 Combined-1F1B 严重冲突。"
+        ],
+        [
+          1367,
+          1643,
+          "M4 在兼容 DeepEP 通信器的前提下做了两处手术：第一，"
+        ],
+        [
+          1643,
+          1704,
+          "副本权重只在专家矩阵乘而非分发时需要，"
+        ],
+        [
+          1704,
+          1902,
+          "因此移至配对注意力前向期间异步传输，"
+        ],
+        [
+          1902,
+          2123,
+          "并用逐对等方 release/acquire 协议放行；第二，"
+        ],
+        [
+          2123,
+          2426,
+          "把副本梯度归约批量交给 GPU DMA 拷贝引"
+        ],
+        [
+          2426,
+          2700,
+          "擎配合异步块拷贝低算力完成（兼容延迟权重梯度），"
+        ],
+        [
+          2700,
+          2848,
+          "并彻底取消引发长尾延迟的跨卡清空等待！"
+        ]
+      ]
+    },
+    {
+      "id": "vit_three_tier_load_balance_fig8",
+      "kind": "body",
+      "title": "从整样本到词元的负载均衡",
+      "apparatus": "sample-image-token-histograms",
+      "frames": 2416,
+      "stableFrames": [
+        2278,
+        2353
+      ],
+      "cues": {
+        "huge": 144,
+        "stall": 264,
+        "cascade": 534,
+        "dp": 774,
+        "assign": 804,
+        "metadata": 978,
+        "rotate": 1098,
+        "images": 1326,
+        "lpt": 1440,
+        "quadratic": 1530,
+        "token": 1752,
+        "virtual": 1920,
+        "cp": 1950,
+        "max": 2094,
+        "threshold": 2190,
+        "static": 2310,
+        "speechEnd": 2416
+      },
+      "beats": [
+        {
+          "cue": "huge",
+          "word": "huge",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "stall",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cascade",
+          "word": "cascade",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dp",
+          "word": "DP",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assign",
+          "word": "reassigning",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metadata",
+          "word": "metadata",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "word": "step-rotating",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "images",
+          "word": "individual",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lpt",
+          "word": "LPT",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "3",
+          "wordFrame": 1752,
+          "kind": "number"
+        },
+        {
+          "cue": "virtual",
+          "word": "virtual",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cp",
+          "word": "ViT-CP",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "max",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "1.5",
+          "wordFrame": 2190,
+          "kind": "number"
+        },
+        {
+          "cue": "static",
+          "word": "static",
+          "wordFrame": 2310,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          120,
+          "即便 ViT 已从主干解耦，"
+        ],
+        [
+          120,
+          192,
+          "多模态样本里一张超大图像"
+        ],
+        [
+          192,
+          367,
+          "或长视频仍会让个别计算卡严重过载。"
+        ],
+        [
+          367,
+          564,
+          "为此第 3.2.2 节图 8 搭建了由粗到细、"
+        ],
+        [
+          564,
+          817,
+          "可独立开关的三级级联 ViT 均衡器：第一级在 DP 层，"
+        ],
+        [
+          817,
+          1091,
+          "加载前仅凭元数据按估耗重分整条样本，"
+        ],
+        [
+          1091,
+          1243,
+          "并支持步间轮转跨节点破平；第二级在单图级，"
+        ],
+        [
+          1243,
+          1477,
+          "用二次代价模型 p + α·p² 驱动最小堆最长处理时"
+        ],
+        [
+          1477,
+          1724,
+          "间优先 LPT 将过载卡单图迁往空闲卡；第三级在词元级，"
+        ],
+        [
+          1724,
+          2022,
+          "针对单张巨图长尾启用虚拟 ViT-CP 组，"
+        ],
+        [
+          2022,
+          2214,
+          "仅在 max / mean > 1.5 时按需激活沿词元切分，"
+        ],
+        [
+          2214,
+          2416,
+          "彻底免除静态常驻 CP 的固定通信开销！"
+        ]
+      ]
+    },
+    {
+      "id": "magisparse_cp_dual_branch_overlap_fig9",
+      "kind": "body",
+      "title": "主干与索引交替掩盖通信",
+      "apparatus": "cross-branch-schedule",
+      "frames": 2259,
+      "stableFrames": [
+        2015,
+        2225
+      ],
+      "cues": {
+        "context": 84,
+        "magi": 276,
+        "base": 348,
+        "index": 468,
+        "sparse": 534,
+        "kl": 594,
+        "balanced": 708,
+        "zero": 792,
+        "topology": 870,
+        "fig": 1008,
+        "local": 1116,
+        "forward": 1296,
+        "ik": 1320,
+        "main": 1452,
+        "kv": 1530,
+        "score": 1674,
+        "topk": 1716,
+        "backward": 1794,
+        "history": 1824,
+        "dk": 1902,
+        "dkv": 1944,
+        "overlap": 2052,
+        "speechEnd": 2259
+      },
+      "beats": [
+        {
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 84,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magi",
+          "word": "MagiSparse",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "MagiAttention",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "indexer",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balanced",
+          "word": "balanced",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topology",
+          "word": "topology-aware",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fig",
+          "word": "Figure",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ik",
+          "word": "index-K",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "main",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "main-KV",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "scoring",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "TopK",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dk",
+          "word": "dK",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dkv",
+          "word": "dKV",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 2052,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          149,
+          "到了百万上下文长序列训练，"
+        ],
+        [
+          149,
+          369,
+          "第 3.2.3 节在 MagiAttention 之上打造了"
+        ],
+        [
+          369,
+          530,
+          "专为 MSA2 索引—稀疏—KL 散度模式量身定做的"
+        ],
+        [
+          530,
+          664,
+          "上下文并行框架 MagiSparse。"
+        ],
+        [
+          664,
+          980,
+          "它无需插入浪费算力的填充词元即可实现跨卡计算均衡，"
+        ],
+        [
+          980,
+          1137,
+          "并精巧利用 MSA2 两条分支互不依赖远端历史的"
+        ],
+        [
+          1137,
+          1219,
+          "阶段展开跨分支通信掩盖。"
+        ],
+        [
+          1219,
+          1320,
+          "看图 9 时间轴：在前向传播中，"
+        ],
+        [
+          1320,
+          1520,
+          "索引键交换与主干 QKV 投影同步并行，"
+        ],
+        [
+          1520,
+          1771,
+          "主干 KV 交换则完美藏在索引打分与 TopK 之下；"
+        ],
+        [
+          1771,
+          1835,
+          "在反向传播中，"
+        ],
+        [
+          1835,
+          2112,
+          "一条分支的历史交换与梯度归约同样无缝隐藏"
+        ],
+        [
+          2112,
+          2259,
+          "在另一条分支的反向计算下方。"
+        ]
+      ]
+    },
+    {
+      "id": "moe_stall_kl_prefetch_question",
+      "kind": "question",
+      "title": "阻塞中的索引器反向",
+      "apparatus": "dispatch-stall-question",
+      "frames": 2122,
+      "stableFrames": [
+        1457,
+        2104
+      ],
+      "cues": {
+        "figure": 54,
+        "recompute": 144,
+        "combined": 216,
+        "load": 396,
+        "dispatch": 528,
+        "stalls": 630,
+        "wait": 774,
+        "mlp": 900,
+        "kv": 1026,
+        "attn": 1128,
+        "kl": 1224,
+        "inspect": 1404,
+        "hidden": 1584,
+        "exchange": 1710,
+        "barrier": 1908,
+        "idle": 2016,
+        "speechEnd": 2122
+      },
+      "beats": [
+        {
+          "cue": "figure",
+          "word": "Figure",
+          "wordFrame": 54,
+          "kind": "number"
+        },
+        {
+          "cue": "recompute",
+          "word": "recomputation",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combined",
+          "word": "combined-1F1B",
+          "wordFrame": 216,
+          "kind": "number"
+        },
+        {
+          "cue": "load",
+          "word": "load",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch-backward",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stalls",
+          "word": "stalls",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "Wait",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "Wait",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "attention",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "Indexer",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exchange",
+          "word": "KV",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barrier",
+          "word": "MoE",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "word": "idle",
+          "wordFrame": 2016,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          102,
+          "把视线往下移到图 10a，"
+        ],
+        [
+          102,
+          312,
+          "当交错 Combined-1F1B 流水线开启"
+        ],
+        [
+          312,
+          448,
+          "核心注意力重算并遭遇跨节点 MoE 负载不均时，"
+        ],
+        [
+          448,
+          704,
+          "一道刺眼的灰白阻塞空洞暴露在计算时间轴正中央。"
+        ],
+        [
+          704,
+          888,
+          "因为漫长的跨节点 MoE 反向分发通信迟迟未归，"
+        ],
+        [
+          888,
+          979,
+          "计算流跑完 MLP 前向后被迫原地空等下游梯度，"
+        ],
+        [
+          979,
+          1110,
+          "随后主干 KV 交换又触发二次空等，"
+        ],
+        [
+          1110,
+          1339,
+          "留给通信重叠的窗口所剩无几。"
+        ],
+        [
+          1339,
+          1564,
+          "看看右侧那块醒目的索引器 KL 反向计算砖，"
+        ],
+        [
+          1564,
+          1650,
+          "究竟是它的哪一项隐蔽依赖性质，"
+        ],
+        [
+          1650,
+          1890,
+          "允许我们把它连同 KV 交换一起大胆提"
+        ],
+        [
+          1890,
+          2122,
+          "到 MoE 阻塞之前来填平这段空白呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "kl_backward_prefetch_fig10_reveal",
+      "kind": "body",
+      "title": "KL 反向的真实依赖",
+      "apparatus": "prefetch-schedule-morph",
+      "frames": 2368,
+      "stableFrames": [
+        1812,
+        2305
+      ],
+      "cues": {
+        "index": 186,
+        "detach": 252,
+        "kl": 384,
+        "depends": 438,
+        "forward": 510,
+        "stats": 630,
+        "downstream": 726,
+        "fig": 864,
+        "prefetch": 996,
+        "proj": 1038,
+        "front": 1182,
+        "k": 1194,
+        "mlp": 1350,
+        "sparse": 1428,
+        "indexer": 1548,
+        "fill": 1626,
+        "dispatch": 1728,
+        "main": 1836,
+        "ready": 2004,
+        "dk": 2052,
+        "dkv": 2094,
+        "overlap": 2166,
+        "speechEnd": 2368
+      },
+      "beats": [
+        {
+          "cue": "index",
+          "word": "Index",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detach",
+          "word": "detached",
+          "wordFrame": 252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depends",
+          "word": "depends",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stats",
+          "word": "statistics",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "downstream",
+          "word": "downstream",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fig",
+          "word": "10b",
+          "wordFrame": 864,
+          "kind": "number"
+        },
+        {
+          "cue": "prefetch",
+          "word": "prefetching",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proj",
+          "word": "Projection",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "front",
+          "word": "front",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "K",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "indexer",
+          "word": "indexer",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fill",
+          "word": "fill",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch-backward",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "main",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ready",
+          "word": "ready",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dk",
+          "word": "dK",
+          "wordFrame": 2052,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dkv",
+          "word": "dKV",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          158,
+          "答案精妙得像一招四两拨千斤的棋局："
+        ],
+        [
+          158,
+          351,
+          "MSA2 的索引分支在训练时本就与主干梯度断开，"
+        ],
+        [
+          351,
+          660,
+          "它的 KL 反向计算只依赖前向张量与保存的统计量，"
+        ],
+        [
+          660,
+          798,
+          "压根不需要等待下游注意力反向梯度回来！"
+        ],
+        [
+          798,
+          1051,
+          "图 10b 的 KL 反向预取机制正是抓住了这条独立性："
+        ],
+        [
+          1051,
+          1218,
+          "把主干与索引投影重算抢先提到最前，"
+        ],
+        [
+          1218,
+          1421,
+          "让 K 与 KV 跨卡交换完美藏在 MLP 前向腹下，"
+        ],
+        [
+          1421,
+          1646,
+          "再把稀疏注意力重算与索引器 KL 反"
+        ],
+        [
+          1646,
+          1788,
+          "向严丝合缝塞进漫长的 MoE 反向分发通信窗！"
+        ],
+        [
+          1788,
+          2044,
+          "等到主注意力反向启动时预取早已就位，"
+        ],
+        [
+          2044,
+          2368,
+          "dK 与 dKV 归约重叠在后续反向中，两处空洞瞬间清零！"
+        ]
+      ]
+    },
+    {
+      "id": "cluster_failure_tlost_eq18",
+      "kind": "body",
+      "title": "故障如何消耗训练时间",
+      "apparatus": "fault-grid-loss-equation",
+      "frames": 2319,
+      "stableFrames": [
+        2026,
+        2287
+      ],
+      "cues": {
+        "speed": 39,
+        "cluster": 186,
+        "routine": 276,
+        "timeout": 486,
+        "ecc": 564,
+        "nan": 672,
+        "sdc": 714,
+        "stop": 816,
+        "eq": 1242,
+        "lost": 1332,
+        "detect": 1416,
+        "diagnose": 1566,
+        "restart": 1728,
+        "reload": 1866,
+        "ettr": 2076,
+        "compress": 2202,
+        "speechEnd": 2319
+      },
+      "beats": [
+        {
+          "cue": "speed",
+          "word": "speed",
+          "wordFrame": 39,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "cluster",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routine",
+          "word": "routine",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "timeout",
+          "word": "timeouts",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ecc",
+          "word": "ECC",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nan",
+          "word": "NaNs",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sdc",
+          "word": "silent",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "interrupt",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq",
+          "word": "Equation",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lost",
+          "word": "lost",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detect",
+          "word": "detect",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagnose",
+          "word": "diagnose",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restart",
+          "word": "restart",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reload",
+          "word": "reload",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ettr",
+          "word": "Effective",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compress",
+          "word": "compressing",
+          "wordFrame": 2202,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          155,
+          "跑得快还要跑得稳。"
+        ],
+        [
+          155,
+          381,
+          "在大规模集群训练里，故障绝非偶发意外，而是家常便饭："
+        ],
+        [
+          381,
+          641,
+          "专家并行与集合通信超时、显存硬件 ECC 报错、"
+        ],
+        [
+          641,
+          811,
+          "数值 NaN 乃至极难察觉的静默数据损坏 SDC，"
+        ],
+        [
+          811,
+          946,
+          "都会打断任务并迫使重跑。"
+        ],
+        [
+          946,
+          1050,
+          "第 3.2.4 节"
+        ],
+        [
+          1050,
+          1306,
+          "用公式 18 将每次中断浪费的集群工时拆解为四项之和："
+        ],
+        [
+          1306,
+          1470,
+          "T_lost = T_detect 发现故"
+        ],
+        [
+          1470,
+          1693,
+          "障耗时 + T_diagnose 定位根因耗"
+        ],
+        [
+          1693,
+          1866,
+          "时 + T_restart 拉起作业耗时 + T"
+        ],
+        [
+          1866,
+          1989,
+          "_reload 重载检查点并补回丢失进度的耗时。"
+        ],
+        [
+          1989,
+          2189,
+          "想要维持高有效训练时间比 ETTR，"
+        ],
+        [
+          2189,
+          2319,
+          "就必须逐项把这四个数字压缩到极致。"
+        ]
+      ]
+    },
+    {
+      "id": "three_layer_telemetry_stack",
+      "kind": "body",
+      "title": "从硬件探针到全局时钟",
+      "apparatus": "telemetry-stack",
+      "frames": 2153,
+      "stableFrames": [
+        1381,
+        2137
+      ],
+      "cues": {
+        "detect": 54,
+        "stack": 252,
+        "hardware": 450,
+        "inspect": 546,
+        "net": 564,
+        "node": 696,
+        "slow": 894,
+        "middle": 1008,
+        "collective": 1068,
+        "ep": 1128,
+        "spy": 1176,
+        "kernel": 1278,
+        "flight": 1368,
+        "hang": 1446,
+        "exit": 1530,
+        "app": 1602,
+        "log": 1686,
+        "event": 1812,
+        "rank": 2010,
+        "global": 2058,
+        "speechEnd": 2153
+      },
+      "beats": [
+        {
+          "cue": "detect",
+          "word": "detection",
+          "wordFrame": 54,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "full-stack",
+          "wordFrame": 252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "hardware",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspection",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "net",
+          "word": "network",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "node",
+          "word": "node",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "word": "fail-slow",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "word": "middleware",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collective",
+          "word": "collective",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "EP",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spy",
+          "word": "py-spy",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "word": "kernel",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flight",
+          "word": "Flight",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hang",
+          "word": "hang",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exit",
+          "word": "exit",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "app",
+          "word": "application",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "structured",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "event",
+          "word": "event",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "rank",
+          "wordFrame": 2010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "globally",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          190,
+          "为了把 T_detect 压到极低并消除反复复发的暗病，"
+        ],
+        [
+          190,
+          437,
+          "M4 搭建了全栈三层遥测基础设施。"
+        ],
+        [
+          437,
+          580,
+          "底层是硬件层：执行故障巡检、"
+        ],
+        [
+          580,
+          856,
+          "网络诊断与高精度节点监控，捕捉性能退化的 GPU、"
+        ],
+        [
+          856,
+          1056,
+          "链路与极难察觉的慢节点异常；中层是中间件层："
+        ],
+        [
+          1056,
+          1254,
+          "部署集合通信与 EP 探针、py-spy 采样器、"
+        ],
+        [
+          1254,
+          1325,
+          "GPU 核调试器以及在作业退出后"
+        ],
+        [
+          1325,
+          1572,
+          "仍留存挂死现场的 PyTorch Flight Recorder 飞行记录仪；"
+        ],
+        [
+          1572,
+          1656,
+          "顶层是应用层："
+        ],
+        [
+          1656,
+          1880,
+          "将结构化日志与细粒度 GPU 事件剖析嵌入训练框架，"
+        ],
+        [
+          1880,
+          2153,
+          "在全局统一时钟下精确丈量每张卡每个流水算子的耗时。"
+        ]
+      ]
+    },
+    {
+      "id": "llm_agent_and_mgraph_whatif",
+      "kind": "body",
+      "title": "用反事实重放定位根因",
+      "apparatus": "dependency-replay",
+      "frames": 2082,
+      "stableFrames": [
+        1439,
+        2040
+      ],
+      "cues": {
+        "layers": 102,
+        "skills": 294,
+        "agent": 396,
+        "graph": 432,
+        "sync": 660,
+        "degraded": 720,
+        "peers": 798,
+        "victims": 894,
+        "maps": 1050,
+        "latency": 1104,
+        "template": 1260,
+        "path": 1404,
+        "replay": 1482,
+        "reset": 1524,
+        "healthy": 1626,
+        "recover": 1698,
+        "isolate": 1908,
+        "root": 1950,
+        "speechEnd": 2082
+      },
+      "beats": [
+        {
+          "cue": "layers",
+          "word": "layers",
+          "wordFrame": 102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skills",
+          "word": "skill-encoded",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agent",
+          "word": "agent",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "word": "MGraph",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "degraded",
+          "word": "degraded",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peers",
+          "word": "dependent",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "victims",
+          "word": "victims",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maps",
+          "word": "maps",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latencies",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "template",
+          "word": "templates",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "path",
+          "word": "critical-path",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "what-if",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reset",
+          "word": "resetting",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "healthy",
+          "word": "healthy",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recover",
+          "word": "recoverable",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "isolate",
+          "word": "isolate",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "word": "root-cause",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          215,
+          "人工交叉比对三层海量遥测日志根本无法扩展，"
+        ],
+        [
+          215,
+          336,
+          "因此团队把一位内置专家诊断技"
+        ],
+        [
+          336,
+          414,
+          "能的大模型智能体 LLM Agent，"
+        ],
+        [
+          414,
+          623,
+          "与核心引擎 MGraph 联手来猛砍 T_diagnose。"
+        ],
+        [
+          623,
+          701,
+          "在同步训练里，"
+        ],
+        [
+          701,
+          848,
+          "一颗 GPU 变慢会让所有依赖它的对等卡连坐挂起，"
+        ],
+        [
+          848,
+          1019,
+          "让无辜受害者看起来酷似真凶。"
+        ],
+        [
+          1019,
+          1128,
+          "MGraph 把全集群运行耗时"
+        ],
+        [
+          1128,
+          1375,
+          "映射到跨同构卡共享模板的全卡执行依赖图上，"
+        ],
+        [
+          1375,
+          1482,
+          "先沿关键路径定位瓶颈，"
+        ],
+        [
+          1482,
+          1538,
+          "再执行反事实 What-If 重放——"
+        ],
+        [
+          1538,
+          1778,
+          "把嫌疑算子耗时重置回健康基线测算可挽回步时，"
+        ],
+        [
+          1778,
+          2082,
+          "配合 LLM Agent 跨层推理，全自动精准揪出唯一根因卡！"
+        ]
+      ]
+    },
+    {
+      "id": "fast_recovery_devshm_async_ckpt",
+      "kind": "body",
+      "title": "缩短重启与检查点回滚",
+      "apparatus": "restart-checkpoint-tracks",
+      "frames": 1953,
+      "stableFrames": [
+        1505,
+        1893
+      ],
+      "cues": {
+        "restart": 180,
+        "reload": 216,
+        "cpp": 396,
+        "triton": 570,
+        "index": 762,
+        "cache": 918,
+        "warm": 1008,
+        "async": 1116,
+        "pause": 1224,
+        "weights": 1296,
+        "optim": 1332,
+        "shm": 1428,
+        "hand": 1494,
+        "flush": 1554,
+        "ipc": 1644,
+        "loss": 1854,
+        "speechEnd": 1953
+      },
+      "beats": [
+        {
+          "cue": "restart",
+          "word": "restart",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reload",
+          "word": "reload",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cpp",
+          "word": "C",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "Triton",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "indices",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "page",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "word": "warm-up",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "word": "Asynchronous",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pause",
+          "word": "stalls",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optim",
+          "word": "optimizer",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shm",
+          "word": "dev-shm",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hand",
+          "word": "handed",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flush",
+          "word": "flusher",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ipc",
+          "word": "cross-process",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "lost",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          102,
+          "查明并清除根因后，"
+        ],
+        [
+          102,
+          216,
+          "系统同步把重启耗时 T_restart 与"
+        ],
+        [
+          216,
+          287,
+          "重载耗时 T_reload 压到极致。"
+        ],
+        [
+          287,
+          520,
+          "重启加速祭出五连招：C++ 扩展预编进容器镜像、"
+        ],
+        [
+          520,
+          706,
+          "编译好的 Triton 核与调优缓存共享加载、"
+        ],
+        [
+          706,
+          958,
+          "每节点仅拉一次数据集索引、初始化预取检查点进页缓存，"
+        ],
+        [
+          958,
+          1136,
+          "再跑一轮预热初始化集合通信与 JIT 核。"
+        ],
+        [
+          1136,
+          1224,
+          "存盘侧则改用异步检查点："
+        ],
+        [
+          1224,
+          1428,
+          "训练仅在参数与优化器状态拷入节点本地固"
+        ],
+        [
+          1428,
+          1507,
+          "定 /dev/shm 内存缓冲的瞬间停顿，"
+        ],
+        [
+          1507,
+          1596,
+          "随即交由后台异步刷盘，"
+        ],
+        [
+          1596,
+          1829,
+          "既绕开可扩展分配器下昂贵的跨进程 GPU 共享，"
+        ],
+        [
+          1829,
+          1854,
+          "又把 /dev/shm 化作本地内存检查点层，"
+        ],
+        [
+          1854,
+          1953,
+          "大幅加密存盘频率并减少进度损失！"
+        ]
+      ]
+    },
+    {
+      "id": "training_to_inference_bridge",
+      "kind": "body",
+      "title": "从训练底座转向推理",
+      "apparatus": "training-inference-pivot",
+      "frames": 1976,
+      "stableFrames": [
+        775,
+        1938
+      ],
+      "cues": {
+        "vit": 66,
+        "ultra": 162,
+        "balance": 210,
+        "magi": 306,
+        "graph": 450,
+        "stack": 588,
+        "mfu": 654,
+        "ettr": 702,
+        "pivot": 834,
+        "inference": 1470,
+        "share": 1470,
+        "serving": 1470,
+        "rl": 1530,
+        "act": 1590,
+        "domestic": 1746,
+        "flash": 1830,
+        "afd": 1830,
+        "speechEnd": 1976
+      },
+      "beats": [
+        {
+          "cue": "vit",
+          "word": "ViT",
+          "wordFrame": 66,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ultra",
+          "word": "UltraEP",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "three-tier",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magi",
+          "word": "MagiSparse",
+          "wordFrame": 306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "word": "MGraph",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "stack",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mfu",
+          "word": "MFU",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ettr",
+          "word": "ETTR",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pivot",
+          "word": "Yet",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "inference",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serving",
+          "word": "inference",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "word": "domestic",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act",
+          "word": "supernode",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domestic",
+          "word": "SSD",
+          "wordFrame": 1746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "Attention-FFN",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "afd",
+          "word": "Attention-FFN",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          282,
+          "至此，从交错 Combined-1F1B、拷贝引擎 UltraEP、"
+        ],
+        [
+          282,
+          390,
+          "三级级联 ViT 均衡，"
+        ],
+        [
+          390,
+          554,
+          "到 MagiSparse KL 反向预取与 MGraph 智能体容错，"
+        ],
+        [
+          554,
+          684,
+          "整套千卡训练底座已稳稳锁住高算力利用"
+        ],
+        [
+          684,
+          838,
+          "率 MFU 与高有效训练工时 ETTR。"
+        ],
+        [
+          838,
+          912,
+          "但别忘了的另一半核心命题："
+        ],
+        [
+          912,
+          1068,
+          "在长程智能体与大规模 RL 时代，"
+        ],
+        [
+          1068,
+          1270,
+          "推理正在吃掉越来越大的总算力份额。"
+        ],
+        [
+          1270,
+          1398,
+          "现在我们切换镜头进入打开第 3."
+        ],
+        [
+          1398,
+          1731,
+          "3 节极限推理框架的上半场：国产超节点算子、"
+        ],
+        [
+          1731,
+          1976,
+          "MFlashKV 与 AFD 解耦架构。"
+        ]
+      ]
+    }
+  ]
+}

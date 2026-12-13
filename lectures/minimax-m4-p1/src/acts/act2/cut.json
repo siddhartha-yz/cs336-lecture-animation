@@ -1,0 +1,2806 @@
+{
+  "title": "算力约束下的底层重构：MSA2、硬件 Roofline 与极限推理底座",
+  "lecture": 1,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "minimax-m4-p1-40m-act2",
+  "scenes": [
+    {
+      "id": "msa_two_branch_foundation",
+      "kind": "body",
+      "title": "MSA2 双分支：索引选块 + 主干精确 Softmax",
+      "apparatus": "two-branch-circuit",
+      "frames": 1925,
+      "stableFrames": [
+        1729,
+        1912
+      ],
+      "cues": {
+        "act": 42,
+        "engine": 54,
+        "l68": 150,
+        "msa2": 438,
+        "fig": 558,
+        "two": 732,
+        "right": 912,
+        "index": 984,
+        "causal": 1056,
+        "block": 1122,
+        "sparse": 1230,
+        "kv": 1254,
+        "left": 1362,
+        "main": 1410,
+        "exact": 1470,
+        "selected": 1590,
+        "cutting": 1638,
+        "quadratic": 1686,
+        "recall": 1830,
+        "speechEnd": 1925
+      },
+      "beats": [
+        {
+          "cue": "act",
+          "word": "open",
+          "wordFrame": 42,
+          "kind": "number"
+        },
+        {
+          "cue": "engine",
+          "word": "engine",
+          "wordFrame": 54,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l68",
+          "word": "68",
+          "wordFrame": 150,
+          "kind": "number"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 438,
+          "kind": "number"
+        },
+        {
+          "cue": "fig",
+          "word": "Figure",
+          "wordFrame": 558,
+          "kind": "number"
+        },
+        {
+          "cue": "two",
+          "word": "two-branch",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "right",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "Index",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "key-value",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "left",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "Main",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selected",
+          "word": "selected",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cutting",
+          "word": "cutting",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recall",
+          "word": "recall",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          0,
+          150,
+          "迈入我们拆开贯穿 MiniMax-"
+        ],
+        [
+          150,
+          314,
+          "M4 全部 68 层注意力的核心发动机："
+        ],
+        [
+          314,
+          526,
+          "第二代稀疏注意力 MSA2。"
+        ],
+        [
+          526,
+          641,
+          "如图 3 所示，"
+        ],
+        [
+          641,
+          885,
+          "MSA2 继承了第一代 MSA 简洁的双分支范式："
+        ],
+        [
+          885,
+          1026,
+          "右侧是轻巧的索引分支 Index Branch，"
+        ],
+        [
+          1026,
+          1188,
+          "在块粒度上快速扫描因果历史上下文，"
+        ],
+        [
+          1188,
+          1314,
+          "挑出稀疏的键值块子集；"
+        ],
+        [
+          1314,
+          1446,
+          "左侧是厚实的主分支 Main Branch，"
+        ],
+        [
+          1446,
+          1665,
+          "只在选中的词元上执行完全精确的 Softmax 注意力计算，"
+        ],
+        [
+          1665,
+          1925,
+          "既斩断二次复杂度，又保留长程精准检索。"
+        ]
+      ]
+    },
+    {
+      "id": "msa2_four_evolutions_overview",
+      "kind": "body",
+      "title": "MSA v1 三大瓶颈 → MSA2 四项演进",
+      "apparatus": "bottleneck-to-four-modules",
+      "frames": 2349,
+      "stableFrames": [
+        2227,
+        2333
+      ],
+      "cues": {
+        "first": 54,
+        "established": 102,
+        "frontier": 354,
+        "million": 444,
+        "bottlenecks": 642,
+        "kv": 678,
+        "arith": 834,
+        "indexing": 978,
+        "brk": 1092,
+        "msa2": 1170,
+        "four": 1272,
+        "shared": 1428,
+        "fine": 1674,
+        "idx": 1914,
+        "look": 2058,
+        "derive": 2208,
+        "speechEnd": 2349
+      },
+      "beats": [
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 54,
+          "kind": "highlight"
+        },
+        {
+          "cue": "established",
+          "word": "established",
+          "wordFrame": 102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "million-token",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottlenecks",
+          "word": "bottlenecks",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "KV",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arith",
+          "word": "arithmetic",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "indexing",
+          "word": "indexing",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brk",
+          "word": "break",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 1170,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared-KV",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idx",
+          "word": "4",
+          "wordFrame": 1914,
+          "kind": "number"
+        },
+        {
+          "cue": "look",
+          "word": "2-layer",
+          "wordFrame": 2058,
+          "kind": "number"
+        },
+        {
+          "cue": "derive",
+          "word": "derive",
+          "wordFrame": 2208,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          138,
+          "虽然第一代 MSA 已经确立了"
+        ],
+        [
+          138,
+          302,
+          "双分支稀疏注意力的清晰雏形，"
+        ],
+        [
+          302,
+          548,
+          "但在前沿参数规模与百万词元长上下文实战中，"
+        ],
+        [
+          548,
+          787,
+          "旧架构仍受制于三大顽疾：键值缓存容量过大、"
+        ],
+        [
+          787,
+          911,
+          "核函数算术强度偏低，"
+        ],
+        [
+          911,
+          1064,
+          "以及超长序列下的索引扫描开销过重。"
+        ],
+        [
+          1064,
+          1195,
+          "为了彻底攻克这三大瓶颈，"
+        ],
+        [
+          1195,
+          1428,
+          "MSA2 推出了环环相扣的四项核心演进：第一，"
+        ],
+        [
+          1428,
+          1697,
+          "带去旋转 Value 的共享 KV 多查询注意力；第二，"
+        ],
+        [
+          1697,
+          1881,
+          "细粒度 16 词元块稀疏；第三，4× 压缩多头索引器；"
+        ],
+        [
+          1881,
+          2177,
+          "第四，提前 2 层的索引前瞻机制。"
+        ],
+        [
+          2177,
+          2349,
+          "接下来我们逐项推导。"
+        ]
+      ]
+    },
+    {
+      "id": "shared_kv_mqa_128_to_1",
+      "kind": "body",
+      "title": "128 查询头共享 1 个 256 维向量",
+      "apparatus": "mqa-fan-in",
+      "frames": 2346,
+      "stableFrames": [
+        2266,
+        2338
+      ],
+      "cues": {
+        "start": 18,
+        "shared": 96,
+        "msa2": 288,
+        "q128": 378,
+        "share": 504,
+        "hq": 624,
+        "hkv": 750,
+        "one": 828,
+        "token": 954,
+        "dim": 1056,
+        "cj": 1170,
+        "keys": 1266,
+        "values": 1314,
+        "packing": 1332,
+        "cuts": 1578,
+        "x4": 1710,
+        "lifts": 1842,
+        "magnitude": 2016,
+        "amortizes": 2040,
+        "trims": 2208,
+        "speechEnd": 2346
+      },
+      "beats": [
+        {
+          "cue": "start",
+          "word": "Start",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared-KV",
+          "wordFrame": 96,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2's",
+          "wordFrame": 288,
+          "kind": "number"
+        },
+        {
+          "cue": "q128",
+          "word": "128",
+          "wordFrame": 378,
+          "kind": "number"
+        },
+        {
+          "cue": "share",
+          "word": "share",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hq",
+          "word": "H",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hkv",
+          "word": "H",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "1",
+          "wordFrame": 828,
+          "kind": "number"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dim",
+          "word": "256-dimensional",
+          "wordFrame": 1056,
+          "kind": "number"
+        },
+        {
+          "cue": "cj",
+          "word": "c",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "values",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "packing",
+          "word": "Packing",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuts",
+          "word": "cuts",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x4",
+          "word": "4",
+          "wordFrame": 1710,
+          "kind": "number"
+        },
+        {
+          "cue": "lifts",
+          "word": "lifts",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magnitude",
+          "word": "magnitude",
+          "wordFrame": 2016,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amortizes",
+          "word": "amortizes",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trims",
+          "word": "trims",
+          "wordFrame": 2208,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          107,
+          "先看第一项演进："
+        ],
+        [
+          107,
+          250,
+          "共享 KV 多查询注意力 Shared-KV MQA。"
+        ],
+        [
+          250,
+          504,
+          "在 MSA2 主分支里，每层配置多达 128 个查询头，"
+        ],
+        [
+          504,
+          745,
+          "即 H_q = 128，"
+        ],
+        [
+          745,
+          875,
+          "但它们全部共享唯一 1 个键值头 H_kv = 1！"
+        ],
+        [
+          875,
+          1002,
+          "更进一步，每个词元在每层不再分开缓存键和值，"
+        ],
+        [
+          1002,
+          1104,
+          "而是仅存 1 个 256 维的共享"
+        ],
+        [
+          1104,
+          1357,
+          "向量 c_j 同时作为键与值的源头。"
+        ],
+        [
+          1357,
+          1578,
+          "把 128 个查询头压到 1 份共享向量上，"
+        ],
+        [
+          1578,
+          1861,
+          "立刻将单词元 KV 显存相对第一代 MSA 缩减 4×，"
+        ],
+        [
+          1861,
+          2040,
+          "同时把核函数算术强度抬升超 1 个数量级，"
+        ],
+        [
+          2040,
+          2346,
+          "并大幅摊薄 Softmax 与反向梯度归约流量。"
+        ]
+      ]
+    },
+    {
+      "id": "vo_rope_rounding_trap_question",
+      "kind": "question",
+      "title": "VO-RoPE 逆旋转为何在低精度失效",
+      "apparatus": "vo-rope-trap",
+      "frames": 2166,
+      "stableFrames": [
+        1551,
+        2161
+      ],
+      "cues": {
+        "sharing": 18,
+        "x4": 138,
+        "snag": 342,
+        "keys": 372,
+        "rope": 456,
+        "reusing": 594,
+        "rotated": 660,
+        "value": 732,
+        "leaks": 750,
+        "output": 912,
+        "deepseek": 936,
+        "vorope": 1116,
+        "inversely": 1164,
+        "subspace": 1308,
+        "exact": 1386,
+        "forward": 1446,
+        "inverse": 1530,
+        "identity": 1620,
+        "cancel": 1722,
+        "brk": 1800,
+        "bf16": 1842,
+        "fp8": 1884,
+        "self": 1938,
+        "j": 2082,
+        "i": 2118,
+        "speechEnd": 2166
+      },
+      "beats": [
+        {
+          "cue": "sharing",
+          "word": "Sharing",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x4",
+          "word": "4",
+          "wordFrame": 138,
+          "kind": "number"
+        },
+        {
+          "cue": "snag",
+          "word": "snag",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "Keys",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reusing",
+          "word": "reusing",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotated",
+          "word": "rotated",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "value",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leaks",
+          "word": "leaks",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vorope",
+          "word": "VO-RoPE",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inversely",
+          "word": "inversely",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subspace",
+          "word": "subspace",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inverse",
+          "word": "inverse",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancellation",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brk",
+          "word": "break",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf16",
+          "word": "BF16",
+          "wordFrame": 1842,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 1884,
+          "kind": "number"
+        },
+        {
+          "cue": "self",
+          "word": "self-attended",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "j",
+          "word": "j",
+          "wordFrame": 2082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "i",
+          "word": "i",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          198,
+          "共享向量 c_j 一举省下 4× 显存，"
+        ],
+        [
+          198,
+          395,
+          "但一个棘手的几何难题立刻找上门来。"
+        ],
+        [
+          395,
+          516,
+          "键向量 k_j 必须施加旋转位置"
+        ],
+        [
+          516,
+          642,
+          "编码 RoPE 才能感知相对距离；"
+        ],
+        [
+          642,
+          822,
+          "如果值向量 v_j 直接复用旋转后的完整 k_j，"
+        ],
+        [
+          822,
+          958,
+          "注意力输出就会沾染绝对位置相位！"
+        ],
+        [
+          958,
+          1156,
+          "此前 DeepSeek-V4 通过 VO-RoPE 在输出端"
+        ],
+        [
+          1156,
+          1367,
+          "再乘一次逆旋转矩阵来抵消位置相位。"
+        ],
+        [
+          1367,
+          1668,
+          "在精确算术下，正旋转乘逆旋转严丝合缝等于单位阵，"
+        ],
+        [
+          1668,
+          1764,
+          "可为什么这套抵消机制一旦落"
+        ],
+        [
+          1764,
+          1955,
+          "入 BF16 或 FP8 低精度训练，"
+        ],
+        [
+          1955,
+          2166,
+          "就会在自注意位置 j = i 处悄悄崩坏呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "rotary_free_value_192_reveal",
+      "kind": "body",
+      "title": "Eq 1：去旋转 192 维 Value",
+      "apparatus": "paper-eq1-rounding",
+      "frames": 2248,
+      "stableFrames": [
+        2064,
+        2230
+      ],
+      "cues": {
+        "here": 18,
+        "section": 114,
+        "when": 162,
+        "bf16": 300,
+        "fp8": 348,
+        "rotations": 420,
+        "outlier": 456,
+        "pair": 570,
+        "irrev": 618,
+        "rounding": 666,
+        "inverse": 726,
+        "undo": 810,
+        "error": 834,
+        "self": 954,
+        "jeqi": 1056,
+        "relerr": 1182,
+        "trailing": 1248,
+        "eq1": 1380,
+        "avoids": 1422,
+        "rope": 1536,
+        "d64": 1620,
+        "d256": 1722,
+        "key": 1800,
+        "values": 1824,
+        "d192": 1920,
+        "nonrot": 1980,
+        "zero": 2094,
+        "cache": 2172,
+        "speechEnd": 2248
+      },
+      "beats": [
+        {
+          "cue": "here",
+          "word": "Here",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "section",
+          "word": "Section",
+          "wordFrame": 114,
+          "kind": "number"
+        },
+        {
+          "cue": "when",
+          "word": "When",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf16",
+          "word": "BF16",
+          "wordFrame": 300,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 348,
+          "kind": "number"
+        },
+        {
+          "cue": "rotations",
+          "word": "rotations",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outlier",
+          "word": "outlier",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "rotary",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "irrev",
+          "word": "irreversible",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rounding",
+          "word": "rounding",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inverse",
+          "word": "inverse",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "undo",
+          "word": "undo",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "word": "The",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "self",
+          "word": "self-attended",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jeqi",
+          "word": "j",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relerr",
+          "word": "relative",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trailing",
+          "word": "trailing-token",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq1",
+          "word": "Equation",
+          "wordFrame": 1380,
+          "kind": "number"
+        },
+        {
+          "cue": "avoids",
+          "word": "avoids",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d64",
+          "word": "64",
+          "wordFrame": 1620,
+          "kind": "number"
+        },
+        {
+          "cue": "d256",
+          "word": "256-dimensional",
+          "wordFrame": 1722,
+          "kind": "number"
+        },
+        {
+          "cue": "key",
+          "word": "key",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "while",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d192",
+          "word": "192",
+          "wordFrame": 1920,
+          "kind": "number"
+        },
+        {
+          "cue": "nonrot",
+          "word": "non-rotary",
+          "wordFrame": 1980,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV",
+          "wordFrame": 2172,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          181,
+          "揭开这份文献切面的真相！"
+        ],
+        [
+          181,
+          473,
+          "当两次旋转之间的中间表示以 BF16 或 FP8 存储时，"
+        ],
+        [
+          473,
+          600,
+          "旋转成对通道里的离群大值通道"
+        ],
+        [
+          600,
+          722,
+          "会因有限尾数精度造成不可逆的舍入截断，"
+        ],
+        [
+          722,
+          1112,
+          "逆旋转根本还原不回原值；尤其在自注意位置 j = i 上，"
+        ],
+        [
+          1112,
+          1364,
+          "末尾词元的 Value 梯度会遭遇极其严重的相对误差！"
+        ],
+        [
+          1364,
+          1561,
+          "因此 MSA2 在公式 1 给出了极简优雅的解法："
+        ],
+        [
+          1561,
+          1841,
+          "只对前 64 维施加 RoPE 生成完整 256 维键 k_j，"
+        ],
+        [
+          1841,
+          1914,
+          "而把值向量 v_j 严格限制"
+        ],
+        [
+          1914,
+          2077,
+          "在后 192 维纯非旋转子空间 c_j^N 里——零逆旋转、"
+        ],
+        [
+          2077,
+          2248,
+          "零离群截断、零额外 KV 字节！"
+        ]
+      ],
+      "paper": {
+        "source": "MiniMax-M4 Technical Report",
+        "ref": "§2.1 · Fig 3 & Eq 1"
+      }
+    },
+    {
+      "id": "fine_grained_block_sparse_eq2",
+      "kind": "body",
+      "title": "Eq 2：B_k = 16, k = 128 细化 8×",
+      "apparatus": "dual-track-blocks",
+      "frames": 2089,
+      "stableFrames": [
+        1985,
+        2079
+      ],
+      "cues": {
+        "next": 12,
+        "eq2": 120,
+        "fine": 138,
+        "original": 330,
+        "bulky": 426,
+        "b128": 462,
+        "k16": 564,
+        "sustain": 690,
+        "sharedkv": 828,
+        "density": 1008,
+        "q128": 1068,
+        "indep": 1176,
+        "decoupling": 1326,
+        "bk16": 1434,
+        "k128": 1524,
+        "budget": 1656,
+        "x8": 1776,
+        "gran": 1866,
+        "capture": 1920,
+        "dispersed": 1932,
+        "precisely": 2016,
+        "speechEnd": 2089
+      },
+      "beats": [
+        {
+          "cue": "next",
+          "word": "Next",
+          "wordFrame": 12,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq2",
+          "word": "Equation",
+          "wordFrame": 120,
+          "kind": "number"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "word": "original",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bulky",
+          "word": "bulky",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b128",
+          "word": "128-token",
+          "wordFrame": 462,
+          "kind": "number"
+        },
+        {
+          "cue": "k16",
+          "word": "k",
+          "wordFrame": 564,
+          "kind": "number"
+        },
+        {
+          "cue": "sustain",
+          "word": "sustain",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharedkv",
+          "word": "Shared-KV",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "density",
+          "word": "density",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "q128",
+          "word": "128",
+          "wordFrame": 1068,
+          "kind": "number"
+        },
+        {
+          "cue": "indep",
+          "word": "independently",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decoupling",
+          "word": "decoupling",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bk16",
+          "word": "B",
+          "wordFrame": 1434,
+          "kind": "number"
+        },
+        {
+          "cue": "k128",
+          "word": "k",
+          "wordFrame": 1524,
+          "kind": "number"
+        },
+        {
+          "cue": "budget",
+          "word": "2",
+          "wordFrame": 1656,
+          "kind": "number"
+        },
+        {
+          "cue": "x8",
+          "word": "8",
+          "wordFrame": 1776,
+          "kind": "number"
+        },
+        {
+          "cue": "gran",
+          "word": "granularity",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capture",
+          "word": "capture",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispersed",
+          "word": "dispersed",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precisely",
+          "word": "precisely",
+          "wordFrame": 2016,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          120,
+          "搞定共享向量后，来看 MSA2 的第二项演进："
+        ],
+        [
+          120,
+          306,
+          "公式 2 的细粒度块稀疏注意力。"
+        ],
+        [
+          306,
+          564,
+          "第一代 MSA 被迫采用 128 词元的粗大块 B_k = 128、"
+        ],
+        [
+          564,
+          811,
+          "只挑 k = 16 块，全是为了勉强撑住核函数算术强度。"
+        ],
+        [
+          811,
+          1185,
+          "如今共享 KV 多查询注意力单靠 128 个查询头"
+        ],
+        [
+          1185,
+          1300,
+          "就已经把算力密度拉满了，彻底与块大小解耦！"
+        ],
+        [
+          1300,
+          1516,
+          "于是 MSA2 把块大小压到 B_k = 16、"
+        ],
+        [
+          1516,
+          1603,
+          "选块数扩到 k = 128："
+        ],
+        [
+          1603,
+          1777,
+          "在保持完全相同的 2,048 词元注意力预算下，"
+        ],
+        [
+          1777,
+          1908,
+          "将选择粒度整整细化 8×，"
+        ],
+        [
+          1908,
+          2089,
+          "精准捞起散落在长文各处的关键线索！"
+        ]
+      ]
+    },
+    {
+      "id": "why_16_beats_token_level_1",
+      "kind": "body",
+      "title": "B_k = 16 甜点：规避逐词元碎片化",
+      "apparatus": "granularity-spectrum",
+      "frames": 2058,
+      "stableFrames": [
+        1953,
+        2046
+      ],
+      "cues": {
+        "one": 18,
+        "token": 144,
+        "bk1": 252,
+        "stops": 360,
+        "at16": 414,
+        "indexing": 516,
+        "frag": 594,
+        "retain": 624,
+        "shrinks": 762,
+        "x16": 852,
+        "bits": 984,
+        "topk": 1116,
+        "equally": 1200,
+        "contiguous": 1404,
+        "aligned": 1476,
+        "hardware": 1560,
+        "hbm": 1692,
+        "ssd": 1800,
+        "byte": 1890,
+        "act4": 1998,
+        "speechEnd": 2058
+      },
+      "beats": [
+        {
+          "cue": "one",
+          "word": "One",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token-level",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bk1",
+          "word": "equal",
+          "wordFrame": 252,
+          "kind": "number"
+        },
+        {
+          "cue": "stops",
+          "word": "stops",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "at16",
+          "word": "at",
+          "wordFrame": 414,
+          "kind": "number"
+        },
+        {
+          "cue": "indexing",
+          "word": "indexing",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frag",
+          "word": "fragmentation",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retain",
+          "word": "Retaining",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinks",
+          "word": "shrinks",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x16",
+          "word": "16",
+          "wordFrame": 852,
+          "kind": "number"
+        },
+        {
+          "cue": "bits",
+          "word": "bit-widths",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "top-k",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equally",
+          "word": "Equally",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contiguous",
+          "word": "contiguous",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aligned",
+          "word": "aligned",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "hardware",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssd",
+          "word": "SSDs",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byte",
+          "word": "byte-exact",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act4",
+          "word": "shortly",
+          "wordFrame": 1998,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          102,
+          "你可能会顺理成章地想到更极端的一步："
+        ],
+        [
+          102,
+          138,
+          "既然查询头已经解耦了算力密度，"
+        ],
+        [
+          138,
+          216,
+          "团队却没有进一步"
+        ],
+        [
+          216,
+          301,
+          "把块大小压缩到 B_k = 1 做逐词元选择，"
+        ],
+        [
+          301,
+          641,
+          "原因在于严重的索引与访存碎片化。"
+        ],
+        [
+          641,
+          672,
+          "相比逐词元挑选，"
+        ],
+        [
+          672,
+          932,
+          "保留 16 词元最小块能够把候选池直接缩小 16×，"
+        ],
+        [
+          932,
+          1189,
+          "大幅压缩百万上下文 TopK 排序所需的索引位宽；"
+        ],
+        [
+          1189,
+          1276,
+          "更重要的是，"
+        ],
+        [
+          1276,
+          1386,
+          "每个 16 词元块在物理内存里"
+        ],
+        [
+          1386,
+          1548,
+          "都是一段工整连续的字节切片，"
+        ],
+        [
+          1548,
+          1753,
+          "恰好与 HBM 突发传输及外"
+        ],
+        [
+          1753,
+          1862,
+          "置 SSD 存储页粒度严丝合缝对齐，"
+        ],
+        [
+          1862,
+          2058,
+          "我们在就会算出这笔惊人的字节账。"
+        ]
+      ]
+    },
+    {
+      "id": "compressed_multi_head_indexer_eq3",
+      "kind": "body",
+      "title": "Eq 3：16 头轻量索引器",
+      "apparatus": "indexer-head-groups",
+      "frames": 1922,
+      "stableFrames": [
+        1828,
+        1914
+      ],
+      "cues": {
+        "q128": 66,
+        "share": 198,
+        "set": 288,
+        "index": 390,
+        "diverse": 480,
+        "eq3": 636,
+        "third": 756,
+        "h16": 798,
+        "single": 990,
+        "dim": 1080,
+        "d128": 1164,
+        "norm": 1278,
+        "rope": 1332,
+        "d64": 1368,
+        "those": 1428,
+        "map": 1554,
+        "groups": 1608,
+        "eight": 1632,
+        "balancing": 1698,
+        "coverage": 1878,
+        "speechEnd": 1922
+      },
+      "beats": [
+        {
+          "cue": "q128",
+          "word": "128",
+          "wordFrame": 66,
+          "kind": "number"
+        },
+        {
+          "cue": "share",
+          "word": "share",
+          "wordFrame": 198,
+          "kind": "highlight"
+        },
+        {
+          "cue": "set",
+          "word": "set",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "Index",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diverse",
+          "word": "diverse",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq3",
+          "word": "Equation",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "third",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h16",
+          "word": "16",
+          "wordFrame": 798,
+          "kind": "number"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dim",
+          "word": "dimension",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d128",
+          "word": "128",
+          "wordFrame": 1164,
+          "kind": "number"
+        },
+        {
+          "cue": "norm",
+          "word": "normalization",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d64",
+          "word": "64",
+          "wordFrame": 1368,
+          "kind": "number"
+        },
+        {
+          "cue": "those",
+          "word": "Those",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "map",
+          "word": "map",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groups",
+          "word": "groups",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "8",
+          "wordFrame": 1632,
+          "kind": "number"
+        },
+        {
+          "cue": "balancing",
+          "word": "balancing",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coverage",
+          "word": "coverage",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          174,
+          "因为主分支的全部 128 个查"
+        ],
+        [
+          174,
+          377,
+          "询头共享同一套选块集合 A_i，"
+        ],
+        [
+          377,
+          432,
+          "负责挑块的第三项演进——压缩多头索引器——"
+        ],
+        [
+          432,
+          656,
+          "必须在极低开销下同时捕捉多样的长程检索模式。"
+        ],
+        [
+          656,
+          818,
+          "公式 3 给出了精巧配置："
+        ],
+        [
+          818,
+          948,
+          "索引分支设置 16 个索引查询头 H_I = 16，"
+        ],
+        [
+          948,
+          1221,
+          "搭配唯一 1 个索引键头，头维 d_I = 128，"
+        ],
+        [
+          1221,
+          1428,
+          "经逐头归一化后同样对前 64 维施加 RoPE。"
+        ],
+        [
+          1428,
+          1554,
+          "这 16 个索引头刚好"
+        ],
+        [
+          1554,
+          1720,
+          "把 128 个主干查询头按每 8 个编成一组，"
+        ],
+        [
+          1720,
+          1922,
+          "以轻盈得多的参数量覆盖不同语义头的关注焦点。"
+        ]
+      ]
+    },
+    {
+      "id": "four_x_key_compression_eq4",
+      "kind": "body",
+      "title": "Eq 4：4 键加权池化为 1",
+      "apparatus": "key-pooling-windows",
+      "frames": 1932,
+      "stableFrames": [
+        1835,
+        1921
+      ],
+      "cues": {
+        "lean": 60,
+        "scoring": 96,
+        "million": 234,
+        "quad": 348,
+        "eq4": 378,
+        "keyseq": 558,
+        "doc": 684,
+        "window": 762,
+        "consec": 822,
+        "pooled": 894,
+        "rep": 990,
+        "softmax": 1038,
+        "learned": 1152,
+        "qhat": 1218,
+        "cuts": 1308,
+        "compute": 1374,
+        "storage": 1452,
+        "x4": 1470,
+        "leaving": 1518,
+        "block": 1680,
+        "main": 1728,
+        "uncompressed": 1812,
+        "values": 1872,
+        "speechEnd": 1932
+      },
+      "beats": [
+        {
+          "cue": "lean",
+          "word": "lean",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scoring",
+          "word": "scoring",
+          "wordFrame": 96,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "million-token",
+          "wordFrame": 234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quad",
+          "word": "quadratically",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq4",
+          "word": "Equation",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keyseq",
+          "word": "key-sequence",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doc",
+          "word": "document",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "word": "window",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consec",
+          "word": "consecutive",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pooled",
+          "word": "pooled",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rep",
+          "word": "key",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "word": "learned",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qhat",
+          "word": "q",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuts",
+          "word": "cuts",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "storage",
+          "word": "storage",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x4",
+          "word": "4",
+          "wordFrame": 1470,
+          "kind": "number"
+        },
+        {
+          "cue": "leaving",
+          "word": "leaving",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "Main",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uncompressed",
+          "word": "uncompressed",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "values",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          72,
+          "然而即便索引器很轻，"
+        ],
+        [
+          72,
+          270,
+          "在 1M 词元全上下文里逐词元扫描索引键，"
+        ],
+        [
+          270,
+          468,
+          "计算量仍按序列长度平方增长。"
+        ],
+        [
+          468,
+          684,
+          "为此 MSA2 在公式 4 引入 4× 键序列压缩："
+        ],
+        [
+          684,
+          908,
+          "在同一文档内部，把每 4 个连续索引键划成一窗 W，"
+        ],
+        [
+          908,
+          1014,
+          "通过每层可学习查询"
+        ],
+        [
+          1014,
+          1218,
+          "向量 q̂ 算出窗口内的 Softmax 权重 w_j，"
+        ],
+        [
+          1218,
+          1397,
+          "将 4 个键加权池化为 1 个代表键！"
+        ],
+        [
+          1397,
+          1620,
+          "这一步把索引器算力与索引键缓存双双削减 4×，"
+        ],
+        [
+          1620,
+          1764,
+          "每个 16 词元块只需留 4 个压缩键，"
+        ],
+        [
+          1764,
+          1932,
+          "而主干依然读取完全无损的原始键值。"
+        ]
+      ]
+    },
+    {
+      "id": "exp_free_scoring_and_kl_align_eq5",
+      "kind": "body",
+      "title": "Eq 5：零指数打分 + 分组 KL 对齐",
+      "apparatus": "score-and-kl-split",
+      "frames": 1965,
+      "stableFrames": [
+        1884,
+        1958
+      ],
+      "cues": {
+        "compressed": 36,
+        "eq5": 90,
+        "scores": 150,
+        "cand": 186,
+        "hwf": 276,
+        "each": 366,
+        "max": 468,
+        "h16": 612,
+        "four": 726,
+        "windows": 756,
+        "topk": 822,
+        "sink": 918,
+        "local": 942,
+        "pinned": 990,
+        "inference": 1014,
+        "matrix": 1152,
+        "maxred": 1230,
+        "zero": 1302,
+        "exps": 1338,
+        "training": 1428,
+        "detach": 1512,
+        "backbone": 1566,
+        "kl": 1662,
+        "aligning": 1698,
+        "eight": 1872,
+        "heads": 1920,
+        "speechEnd": 1965
+      },
+      "beats": [
+        {
+          "cue": "compressed",
+          "word": "compressed",
+          "wordFrame": 36,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq5",
+          "word": "Equation",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "word": "scores",
+          "wordFrame": 150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cand",
+          "word": "candidate",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hwf",
+          "word": "hardware-friendly",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "each",
+          "word": "Each",
+          "wordFrame": 366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "maximum",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h16",
+          "word": "16",
+          "wordFrame": 612,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "windows",
+          "word": "windows",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "top-k",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sink",
+          "word": "sink",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pinned",
+          "word": "pinned",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "Inference",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "matrix",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maxred",
+          "word": "max",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exps",
+          "word": "exponentials",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detach",
+          "word": "detaches",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backbone",
+          "word": "backbone",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aligning",
+          "word": "aligning",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "8",
+          "wordFrame": 1872,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          389,
+          "拿到压缩键后，公式 5 的块打分策略极度克制："
+        ],
+        [
+          389,
+          462,
+          "每个候选块的得分，"
+        ],
+        [
+          462,
+          692,
+          "就是跨全部 16 个索引头"
+        ],
+        [
+          692,
+          798,
+          "与块内 4 个压缩窗取最大缩放点积，"
+        ],
+        [
+          798,
+          882,
+          "随后用 TopK 挑出最高分的 k 块，"
+        ],
+        [
+          882,
+          1033,
+          "并恒定锁定序列首块与局部邻近块。"
+        ],
+        [
+          1033,
+          1396,
+          "推理打分全程只含矩阵乘与最大值归约，零指数运算！"
+        ],
+        [
+          1396,
+          1608,
+          "训练时索引分支则从主干断开梯度，"
+        ],
+        [
+          1608,
+          1786,
+          "仅靠 KL 散度损失让每个索引头去"
+        ],
+        [
+          1786,
+          1896,
+          "对齐其负责的 8 个主干查询头"
+        ],
+        [
+          1896,
+          1965,
+          "在选中词元上的平均注意力分布。"
+        ]
+      ]
+    },
+    {
+      "id": "indexer_lookahead_m2_eq6",
+      "kind": "body",
+      "title": "Eq 6：m = 2 两层索引前瞻",
+      "apparatus": "lookahead-layer-stack",
+      "frames": 2270,
+      "stableFrames": [
+        2165,
+        2258
+      ],
+      "cues": {
+        "fourth": 24,
+        "welds": 72,
+        "storage": 174,
+        "lookahead": 330,
+        "eq6": 372,
+        "from": 408,
+        "l2": 474,
+        "taps": 624,
+        "premoe": 660,
+        "resid": 684,
+        "xprime": 783,
+        "nminus": 858,
+        "attn": 954,
+        "rmsnorm": 1062,
+        "runs": 1140,
+        "params": 1248,
+        "layers01": 1314,
+        "direct": 1404,
+        "tapping": 1428,
+        "opens": 1548,
+        "window": 1632,
+        "twomoe": 1662,
+        "oneattn": 1752,
+        "overlap": 1854,
+        "comm": 1914,
+        "async": 1986,
+        "prefetch": 2040,
+        "kv": 2076,
+        "ssds": 2202,
+        "speechEnd": 2270
+      },
+      "beats": [
+        {
+          "cue": "fourth",
+          "word": "fourth",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "welds",
+          "word": "welds",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "storage",
+          "word": "storage",
+          "wordFrame": 174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookahead",
+          "word": "lookahead",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq6",
+          "word": "Equation",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "from",
+          "word": "From",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l2",
+          "word": "2",
+          "wordFrame": 474,
+          "kind": "number"
+        },
+        {
+          "cue": "taps",
+          "word": "taps",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "premoe",
+          "word": "pre-MoE",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resid",
+          "word": "residual",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "xprime",
+          "word": "prime",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nminus",
+          "word": "minus",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "attention",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rmsnorm",
+          "word": "RMSNorm",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runs",
+          "word": "runs",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameters",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers01",
+          "word": "layers",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "directly",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tapping",
+          "word": "Tapping",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opens",
+          "word": "opens",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "word": "window",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twomoe",
+          "word": "two",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneattn",
+          "word": "one",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comm",
+          "word": "communication",
+          "wordFrame": 1914,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "word": "asynchronously",
+          "wordFrame": 1986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefetch",
+          "word": "prefetch",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "KV",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssds",
+          "word": "SSDs",
+          "wordFrame": 2202,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          245,
+          "最后是把 MSA2 与系统层彻底焊在一起的第四项点睛之笔："
+        ],
+        [
+          245,
+          434,
+          "公式 6 的两层索引前瞻，步距 m = 2！"
+        ],
+        [
+          434,
+          662,
+          "从第 2 层起，第 n 层索引器不再傻等本层输入 x_n，"
+        ],
+        [
+          662,
+          891,
+          "而是直接提前接入第 n-2 层注意力之后、"
+        ],
+        [
+          891,
+          993,
+          "MoE 之前的残差流 x'_{n-2}，"
+        ],
+        [
+          993,
+          1303,
+          "经第 n 层 RMSNorm 送入第 n 层专属索引参数，"
+        ],
+        [
+          1303,
+          1428,
+          "只有前两层不前瞻。"
+        ],
+        [
+          1428,
+          1583,
+          "提早两层启动，"
+        ],
+        [
+          1583,
+          1751,
+          "瞬间撬开了一段横跨 2 个 MoE 块"
+        ],
+        [
+          1751,
+          1841,
+          "加 1 个注意力块的宽裕调度窗口，"
+        ],
+        [
+          1841,
+          1984,
+          "让索引计算与专家通信重叠，"
+        ],
+        [
+          1984,
+          2270,
+          "更让 SSD 异步预取稳稳移出解码关键路径！"
+        ]
+      ]
+    },
+    {
+      "id": "msa2_to_multimodal_bridge",
+      "kind": "body",
+      "title": "MSA2 心脏晶片 → 第三幕多模态",
+      "apparatus": "heart-chip-bridge",
+      "frames": 2142,
+      "stableFrames": [
+        1320,
+        2122
+      ],
+      "cues": {
+        "four": 138,
+        "interlock": 204,
+        "shared": 234,
+        "d192": 336,
+        "cuts": 474,
+        "density": 600,
+        "blocks16": 624,
+        "sharpen": 720,
+        "x8": 774,
+        "comp": 942,
+        "elim": 996,
+        "look": 1128,
+        "shifts": 1188,
+        "critical": 1272,
+        "built": 1404,
+        "act3": 1434,
+        "native": 1596,
+        "vision": 1686,
+        "muon": 1770,
+        "routing": 1920,
+        "fp4": 1998,
+        "training": 2058,
+        "speechEnd": 2142
+      },
+      "beats": [
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interlock",
+          "word": "interlock",
+          "wordFrame": 204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "Shared",
+          "wordFrame": 234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d192",
+          "word": "192-dimensional",
+          "wordFrame": 336,
+          "kind": "number"
+        },
+        {
+          "cue": "cuts",
+          "word": "cuts",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "density",
+          "word": "density",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks16",
+          "word": "16-token",
+          "wordFrame": 624,
+          "kind": "number"
+        },
+        {
+          "cue": "sharpen",
+          "word": "sharpen",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x8",
+          "word": "8",
+          "wordFrame": 774,
+          "kind": "number"
+        },
+        {
+          "cue": "comp",
+          "word": "compressed",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elim",
+          "word": "eliminates",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "look",
+          "word": "2-layer",
+          "wordFrame": 1128,
+          "kind": "number"
+        },
+        {
+          "cue": "shifts",
+          "word": "shifts",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "critical",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "built",
+          "word": "place",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act3",
+          "word": "can",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "native",
+          "word": "native",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "word": "vision",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routing",
+          "word": "routing",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp4",
+          "word": "FP4",
+          "wordFrame": 1998,
+          "kind": "number"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          248,
+          "回望MSA2 的四项革新严丝合缝："
+        ],
+        [
+          248,
+          518,
+          "共享 KV 与 192 维去旋转 Value 省"
+        ],
+        [
+          518,
+          641,
+          "下 4× 显存并拉满 128 头算力密度，"
+        ],
+        [
+          641,
+          892,
+          "16 词元块细化 8× 检索并对齐存储，"
+        ],
+        [
+          892,
+          1118,
+          "4× 压缩索引器砍掉扫描算力与指数运算，"
+        ],
+        [
+          1118,
+          1341,
+          "两层前瞻将整套检索踢出关键路径。"
+        ],
+        [
+          1341,
+          1621,
+          "装好这颗超长上下文心脏，我们立刻扩展到整座模型："
+        ],
+        [
+          1621,
+          1830,
+          "拆解原生视觉时空压缩、自研 10 步 Muon 优化器、"
+        ],
+        [
+          1830,
+          2142,
+          "块级视觉路由，以及 1M 阶段全链路 FP4 量化感知训练。"
+        ]
+      ]
+    }
+  ]
+}
