@@ -33,7 +33,8 @@ WEB_STYLE_PROMPT_EN = (
 
 
 def tokenize_words(text: str) -> list[str]:
-    return re.findall(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*", text)
+    # Unified tokenizer matching align_local.py, subtitles.py, and check_static.py (splits hyphenated compounds cleanly)
+    return re.findall(r"[A-Za-z0-9']+", text)
 
 
 def write_silent_wav(path: Path, duration_sec: float, sr: int = SAMPLE_RATE) -> None:
