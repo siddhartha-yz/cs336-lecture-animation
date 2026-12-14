@@ -115,6 +115,12 @@ class TestStudioAntiRecurrenceGates(unittest.TestCase):
         self.assertNotIn("const TEXT_BAKE_SIZE=128", src, "Fixed 128px text bake causes 6x-8x downscale aliasing")
         self.assertIn("function pickTextBakeSize", src)
 
+    def test_tex_ts_renders_glow_in_positive_screen_space(self) -> None:
+        src = (STUDIO_ROOT / "core" / "tex.ts").read_text(encoding="utf-8")
+        self.assertIn("function getScreenGlyphs", src)
+        self.assertIn("const path = new Path2D();", src, "Each glyph must use a fresh Path2D to avoid @napi-rs/canvas addPath connecting hairlines")
+        self.assertIn("path.addPath(", src, "LaTeX shadowBlur under negative-Y/micro-scale CTM clips to glyph bboxes")
+
     def test_render_native_uses_cq16_and_engine_salt(self) -> None:
         src = (STUDIO_ROOT / "core" / "render_native.mjs").read_text(encoding="utf-8")
         self.assertIn("'-cq', '16'", src)

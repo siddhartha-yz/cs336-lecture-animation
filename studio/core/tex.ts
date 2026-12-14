@@ -567,6 +567,83 @@ function resolvePaperInk(ink: string, fountain: boolean): string {
   return resolvePaperInkColor(ink, fountain);
 }
 
+interface ScreenGlyph {
+  ink: string;
+  path: Path2D;
+}
+
+const screenGlyphCache = new Map<string, ScreenGlyph[]>();
+
+/**
+ * Bake each compiled formula glyph into its OWN 1x positive-scale screen-space Path2D.
+ *
+ * Why per-glyph Path2D in 1x positive screen space:
+ * 1. @napi-rs/canvas / Skia clips Canvas2D `shadowBlur` to each glyph's tight local bbox
+ *    whenever the CTM has a tiny scale (~0.03) or negative Y-flip (`scale(1, -1)`), causing
+ *    hard rectangular sticker boxes behind glowing formulas. Pre-transforming glyphs into 1x
+ *    positive screen space via `new Path2D()` + `addPath` eliminates those clipping boxes (0 cliffs).
+ * 2. @napi-rs/canvas `Path2D.addPath(other, matrix)` connects consecutive paths on a non-empty
+ *    target `Path2D` with stray diagonal hairlines/wedges, so EVERY glyph MUST receive its own
+ *    fresh empty `new Path2D()` before calling `addPath` (0 stray pixels vs reference).
+ */
+function getScreenGlyphs(
+  latex: string,
+  compiled: CompiledTex,
+  size: number,
+  align: 'left' | 'center' | 'right',
+  baseColor: string,
+  fountain: boolean,
+): ScreenGlyph[] {
+  const key = `${latex}\0${size}\0${align}\0${baseColor}\0${fountain ? 1 : 0}`;
+  const hit = screenGlyphCache.get(key);
+  if (hit) return hit;
+
+  if (typeof Path2D === 'undefined') {
+    throw new Error('Path2D is not available on globalThis; register Canvas Path2D before calling paintTex.');
+  }
+
+  const emScale = size / 1000;
+  const alignFactor = align === 'left' ? 0 : align === 'right' ? 1 : 0.5;
+  const anchorX = compiled.vbX + compiled.vbW * alignFactor;
+  const anchorY = compiled.vbY + compiled.vbH * 0.5;
+
+  const baked: ScreenGlyph[] = [];
+  for (const gl of compiled.glyphs) {
+    const ink = resolvePaperInk(gl.color ?? baseColor, fountain);
+    const path = new Path2D();
+    const [m0, m1, m2, m3, m4, m5] = gl.m;
+    if (gl.isBar) {
+      const x0 = gl.rx;
+      const y0 = gl.ry;
+      const x1 = gl.rx + gl.rw;
+      const y1 = gl.ry + gl.rh;
+      const [p0x, p0y] = applyMat(gl.m, x0, y0);
+      const [p1x, p1y] = applyMat(gl.m, x1, y0);
+      const [p2x, p2y] = applyMat(gl.m, x1, y1);
+      const [p3x, p3y] = applyMat(gl.m, x0, y1);
+      path.moveTo((p0x - anchorX) * emScale, (p0y - anchorY) * emScale);
+      path.lineTo((p1x - anchorX) * emScale, (p1y - anchorY) * emScale);
+      path.lineTo((p2x - anchorX) * emScale, (p2y - anchorY) * emScale);
+      path.lineTo((p3x - anchorX) * emScale, (p3y - anchorY) * emScale);
+      path.closePath();
+    } else {
+      path.addPath(getPath2D(gl), {
+        a: emScale * m0,
+        b: emScale * m1,
+        c: emScale * m2,
+        d: emScale * m3,
+        e: (m4 - anchorX) * emScale,
+        f: (m5 - anchorY) * emScale,
+      });
+    }
+    baked.push({ink, path});
+  }
+
+  if (screenGlyphCache.size >= 2048) screenGlyphCache.clear();
+  screenGlyphCache.set(key, baked);
+  return baked;
+}
+
 export function paintTex(g: CanvasRenderingContext2D, m: Tex, onPaper = false): void {
   const alpha = g.globalAlpha * clamp(m.a);
   const write = clamp(m.write);
@@ -574,6 +651,29 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex, onPaper = false): 
 
   const fountain = m.ink === 'fountain' || onPaper;
   const compiled = compileTex(m.latex);
+
+  if (write >= 1) {
+    const glyphs = getScreenGlyphs(m.latex, compiled, m.size, m.align, m.color, fountain);
+    g.save();
+    if (fountain) g.globalCompositeOperation = 'multiply';
+    g.translate(m.x, m.y);
+    g.globalAlpha = alpha;
+    const hasGlow = Boolean(m.glow && m.glow > 0 && !fountain);
+    let lastInk = '';
+    if (hasGlow) g.shadowBlur = m.glow!;
+    for (const {ink, path} of glyphs) {
+      if (ink !== lastInk) {
+        g.fillStyle = ink;
+        if (hasGlow) g.shadowColor = ink;
+        lastInk = ink;
+      }
+      g.fill(path);
+    }
+    if (hasGlow) g.shadowBlur = 0;
+    g.restore();
+    return;
+  }
+
   const emScale = m.size / 1000;
   const alignFactor = m.align === 'left' ? 0 : m.align === 'right' ? 1 : 0.5;
   const anchorX = compiled.vbX + compiled.vbW * alignFactor;
@@ -584,29 +684,6 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex, onPaper = false): 
   g.translate(m.x, m.y);
   g.scale(emScale, emScale);
   g.translate(-anchorX, -anchorY);
-
-  if (write >= 1) {
-    g.globalAlpha = alpha;
-    for (const gl of compiled.glyphs) {
-      const ink = resolvePaperInk(gl.color ?? m.color, fountain);
-      g.save();
-      g.transform(gl.m[0], gl.m[1], gl.m[2], gl.m[3], gl.m[4], gl.m[5]);
-      if (m.glow && m.glow > 0 && !fountain) {
-        g.shadowColor = ink;
-        g.shadowBlur = m.glow;
-      }
-      g.fillStyle = ink;
-      if (gl.isBar) {
-        g.fillRect(gl.rx, gl.ry, gl.rw, gl.rh);
-      } else {
-        g.fill(getPath2D(gl));
-      }
-      if (m.glow && m.glow > 0 && !fountain) g.shadowBlur = 0;
-      g.restore();
-    }
-    g.restore();
-    return;
-  }
 
   // 3Blue1Brown / Manim Write (with fountain-pen wet-ink sheen when on archival paper)
   const n = compiled.glyphs.length;
