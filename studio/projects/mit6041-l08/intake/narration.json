@@ -1,0 +1,2810 @@
+[
+  {
+    "id": "s01_l08_opening",
+    "act": 1,
+    "kind": "body",
+    "title": "Entering the Continuum of Chapter Three",
+    "tts": "Welcome to Lecture Eight of MIT Six Zero Four One, where Professor John Tsitsiklis opens a brand-new unit on continuous random variables. Until today, every random variable we studied lived on a discrete set of isolated points: counts of coin flips, dice outcomes, and discrete probability mass functions where every calculation boiled down to addition. Now we ask how that entire framework transforms when a random variable can take any real number across a continuous interval. At the deepest conceptual level, the core ideas remain remarkably familiar: expectation, variance, and distributions all carry straight over. Yet mathematically, continuous spaces invite calculus onto the stage, and some of our discrete reflexes need careful adjustment. Today we build three foundational pillars: probability density functions, the unifying cumulative distribution function that handles discrete and continuous random variables in one single stroke, and finally the most celebrated continuous law of all, the Normal distribution.",
+    "zh": "欢迎来到 MIT 6.041 第八讲，John Tsitsiklis 教授在此开启全新单元：连续随机变量。在此之前，我们研究的每一个随机变量都生活在离散的孤立点集上：抛硬币次数、掷骰子点数以及离散概率质量函数，一切计算都归结为求和。现在我们追问：当随机变量可以在连续区间上取任意实数时，整套框架将如何演变？从最底层的概念看，期望、方差与分布等核心思想都惊人地一脉相承；但在数学层面，连续空间把微积分请上了舞台，许多离散直觉需要精细调整。今天我们将建立三大基石：概率密度函数、能一口气统一处理离散与连续随机变量的累积分布函数，以及最重要的连续分布——正态分布。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Eight of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第八讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis opens a brand-new unit on continuous random variables.",
+        "zh": "John Tsitsiklis 教授在此开启全新单元：连续随机变量。"
+      },
+      {
+        "en": "Until today, every random variable we studied lived on a discrete set of isolated points:",
+        "zh": "在此之前，我们研究的每个随机变量都落在离散的孤立点集上："
+      },
+      {
+        "en": "counts of coin flips, dice outcomes, and discrete probability mass functions where every calculation boiled down to addition.",
+        "zh": "抛硬币次数、掷骰子点数与离散概率质量函数，一切计算都归结为求和。"
+      },
+      {
+        "en": "Now we ask how that entire framework transforms when a random variable can take any real number across a continuous interval.",
+        "zh": "现在我们追问：当随机变量能在连续区间上取任意实数时，整套框架将如何演变？"
+      },
+      {
+        "en": "At the deepest conceptual level, the core ideas remain remarkably familiar:",
+        "zh": "在最底层的概念上，核心思想依然惊人地熟悉："
+      },
+      {
+        "en": "expectation, variance, and distributions all carry straight over.",
+        "zh": "期望、方差与分布全都一脉相承。"
+      },
+      {
+        "en": "Yet mathematically, continuous spaces invite calculus onto the stage,",
+        "zh": "但在数学层面，连续空间把微积分请上了舞台，"
+      },
+      {
+        "en": "and some of our discrete reflexes need careful adjustment.",
+        "zh": "许多离散直觉也需要仔细调整。"
+      },
+      {
+        "en": "Today we build three foundational pillars: probability density functions,",
+        "zh": "今天我们将建立三大基石：概率密度函数，"
+      },
+      {
+        "en": "the unifying cumulative distribution function that handles discrete and continuous random variables in one single stroke,",
+        "zh": "能一口气统一处理离散与连续随机变量的累积分布函数，"
+      },
+      {
+        "en": "and finally the most celebrated continuous law of all, the Normal distribution.",
+        "zh": "以及最后最负盛名的连续分布——正态分布。"
+      }
+    ]
+  },
+  {
+    "id": "s02_sample_space_to_real_line",
+    "act": 1,
+    "kind": "body",
+    "title": "From the Sample Space to the Real Axis",
+    "tts": "Let us begin with the exact formal picture of how a random variable works. Recall that a random variable capital X is a deterministic function defined on an underlying sample space capital Omega. When a random experiment runs, nature selects one sample point little omega from Omega, and evaluating X at omega maps that outcome to a numerical value somewhere along the real line. Because X is continuous, that numerical value can be any real number, not just an integer. Suppose we want the probability of the event that capital X falls inside an interval from a to b. In principle, we trace backwards into the sample space Omega, collect every outcome omega whose image X of omega lands between a and b, and compute the probability of that subset inside Omega. Just as we did in Chapter Two, however, we want to push the abstract sample space quietly into the background and work directly along the real axis itself, recording directly how probabilities are distributed along the real line.",
+    "zh": "让我们从随机变量的严格定义画面出发。回想一下，随机变量 X 是定义在底层样本空间 Omega 上的确定性函数。当随机试验执行时，自然从样本空间中选出一个样本点 omega，而 X(omega) 将该结果映射为实数轴上的某个数值。由于 X 是连续的，这个数值可以是任意实数，而不再局限于整数。假设我们想求事件「X 落在区间 [a, b] 内」的概率。原则上，我们可以倒推回样本空间 Omega，收集所有使得 X(omega) 落入 [a, b] 的原像结果，再计算这个原像集合的概率。不过正如第二章所做的那样，我们希望把抽象的样本空间悄悄推向幕后，直接在实数轴上展开工作，直接刻画概率是如何沿实轴分布的。",
+    "segments": [
+      {
+        "en": "Let us begin with the exact formal picture of how a random variable works.",
+        "zh": "让我们从随机变量的严格定义画面出发。"
+      },
+      {
+        "en": "Recall that a random variable capital X is a deterministic function defined on an underlying sample space capital Omega.",
+        "zh": "回想一下，随机变量 X 是定义在底层样本空间 Omega 上的确定性函数。"
+      },
+      {
+        "en": "When a random experiment runs, nature selects one sample point little omega from Omega,",
+        "zh": "当随机试验执行时，自然从样本空间 Omega 中选出一个样本点 omega，"
+      },
+      {
+        "en": "and evaluating X at omega maps that outcome to a numerical value somewhere along the real line.",
+        "zh": "而 X(omega) 将该结果映射为实数轴上的某个数值。"
+      },
+      {
+        "en": "Because X is continuous, that numerical value can be any real number, not just an integer.",
+        "zh": "由于 X 是连续的，这个数值可以是任意实数，而不再局限于整数。"
+      },
+      {
+        "en": "Suppose we want the probability of the event that capital X falls inside an interval from a to b.",
+        "zh": "假设我们想求事件「X 落在区间 [a, b] 内」的概率。"
+      },
+      {
+        "en": "In principle, we trace backwards into the sample space Omega,",
+        "zh": "原则上，我们可以倒推回样本空间 Omega，"
+      },
+      {
+        "en": "collect every outcome omega whose image X of omega lands between a and b,",
+        "zh": "收集所有使得 X(omega) 落入 [a, b] 的结果 omega，"
+      },
+      {
+        "en": "and compute the probability of that subset inside Omega.",
+        "zh": "再计算 Omega 中这个子集的概率。"
+      },
+      {
+        "en": "Just as we did in Chapter Two, however, we want to push the abstract sample space quietly into the background",
+        "zh": "不过正如第二章所做的那样，我们希望把抽象的样本空间悄悄推向幕后，"
+      },
+      {
+        "en": "and work directly along the real axis itself, recording directly how probabilities are distributed along the real line.",
+        "zh": "直接在实数轴上展开工作，直接刻画概率是如何沿实轴分布的。"
+      }
+    ]
+  },
+  {
+    "id": "s03_pound_of_mass_spread",
+    "act": 1,
+    "kind": "body",
+    "title": "One Pound of Mass: Chunks vs Density",
+    "tts": "To feel the shift from discrete to continuous distributions, Tsitsiklis offers an unforgettable physical picture. Imagine someone hands you exactly one pound of probability mass. In the discrete world of Chapter Two, that pound comes broken into discrete metal chunks: you place one chunk on top of x equals one, another chunk on top of x equals two, and so on, recording the weight of each lump with a probability mass function p sub X of x. In the continuous world, that same single pound of mass is no longer locked inside isolated lumps. Instead, it is melted and spread smoothly across the entire real axis. Now how do physicists describe mass that is continuously distributed along a rod or wire. They cannot list the weight of each individual point—they specify a density: how thick is the mass resting over this neighborhood, and how thin is it over that one. Regions where the density curve rises higher correspond to neighborhoods that are relatively more likely to occur.",
+    "zh": "为了体会从离散分布到连续分布的跨越，Tsitsiklis 给出了一个令人难忘的物理画面。想象有人递给你恰好一磅「概率质量」。在第二章的离散世界里，这一磅质量被分成若干离散的金属块：你把一块放在 x=1 上，另一块放在 x=2 上，用概率质量函数 p_X(x) 记录每块的质量。而在连续世界里，同样这一磅质量不再锁死在孤立的点块中，而是融化并平滑地摊开在整条实数轴上。物理学家如何描述沿细杆连续分布的质量？他们没法列出每个单点的重量，而是指定「密度」：这一带的质量有多厚，那一带又有多薄。密度曲线隆起更高的区域，正对应着相对更容易出现的数值邻域。",
+    "segments": [
+      {
+        "en": "To feel the shift from discrete to continuous distributions, Tsitsiklis offers an unforgettable physical picture.",
+        "zh": "为了体会从离散分布到连续分布的跨越，Tsitsiklis 给出了一个难忘的物理画面。"
+      },
+      {
+        "en": "Imagine someone hands you exactly one pound of probability mass.",
+        "zh": "想象有人递给你恰好一磅「概率质量」。"
+      },
+      {
+        "en": "In the discrete world of Chapter Two, that pound comes broken into discrete metal chunks:",
+        "zh": "在第二章的离散世界里，这一磅质量被分成若干离散的金属块："
+      },
+      {
+        "en": "you place one chunk on top of x equals one, another chunk on top of x equals two, and so on,",
+        "zh": "你把一块放在 x = 1 上，另一块放在 x = 2 上，依此类推，"
+      },
+      {
+        "en": "recording the weight of each lump with a probability mass function p sub X of x.",
+        "zh": "并用概率质量函数 p_X(x) 记录每一块的质量。"
+      },
+      {
+        "en": "In the continuous world, that same single pound of mass is no longer locked inside isolated lumps.",
+        "zh": "而在连续世界里，同样这一磅质量不再锁死在孤立的点块中。"
+      },
+      {
+        "en": "Instead, it is melted and spread smoothly across the entire real axis.",
+        "zh": "相反，它被融化并平滑地摊开在整条实数轴上。"
+      },
+      {
+        "en": "Now how do physicists describe mass that is continuously distributed along a rod or wire.",
+        "zh": "那么，物理学家如何描述沿细杆或金属丝连续分布的质量？"
+      },
+      {
+        "en": "They cannot list the weight of each individual point—they specify a density:",
+        "zh": "他们没法列出每个单点的重量，而是指定「密度」："
+      },
+      {
+        "en": "how thick is the mass resting over this neighborhood, and how thin is it over that one.",
+        "zh": "这一带的质量有多厚，那一带又有多薄。"
+      },
+      {
+        "en": "Regions where the density curve rises higher correspond to neighborhoods that are relatively more likely to occur.",
+        "zh": "密度曲线隆起更高的区域，正对应着相对更容易出现的数值邻域。"
+      }
+    ]
+  },
+  {
+    "id": "s04_area_under_curve_def",
+    "act": 1,
+    "kind": "body",
+    "title": "Area Under the Density Curve",
+    "tts": "Now let us turn that physical intuition into a clean mathematical definition. A random variable capital X is called continuous if it can be described by a probability density function, or PDF, denoted f sub X of x, in the following exact sense: for any interval from a to b, the probability that capital X falls between a and b equals the area under the density curve sitting above that interval, written as the definite integral from a to b of f sub X of x dx. Notice how natural this is. If the density happened to be flat and constant across the interval, the area would simply be the rectangle's base times its height. Because a general density curves and varies from place to place, calculus replaces base times height with an integral. Compare this side by side with the discrete formula, which sums p sub X of x over all x in the interval. This reveals the golden syntactic dictionary of Chapter Three: discrete sums become integrals, and probability mass functions become probability density functions.",
+    "zh": "现在我们把物理直觉转化为严谨的数学定义。称随机变量 X 是连续的，当且仅当它能由一个概率密度函数（PDF）f_X(x) 在如下精确意义下刻画：对任意区间 [a, b]，X 落入该区间的概率等于密度曲线在 [a, b] 上方围出的面积，写作 f_X(x) 从 a 到 b 的定积分。这非常符合直觉：假如密度在该区间上恰好是平坦常数，面积就是矩形的底乘以高；而因为一般密度会随位置起伏变化，微积分便用定积分取而代之。把这一公式与离散情形并排对照——离散情形是在区间内对概率质量函数 p_X(x) 求和。这揭示了第三章贯穿始终的语法字典：离散的求和号全面替换为积分号，概率质量函数全面替换为概率密度函数。",
+    "segments": [
+      {
+        "en": "Now let us turn that physical intuition into a clean mathematical definition.",
+        "zh": "现在我们把这种物理直觉转化为严谨的数学定义。"
+      },
+      {
+        "en": "A random variable capital X is called continuous if it can be described by a probability density function, or PDF,",
+        "zh": "若随机变量 X 可由概率密度函数（PDF）来刻画，则称它是连续的，"
+      },
+      {
+        "en": "denoted f sub X of x, in the following exact sense:",
+        "zh": "记作 f_X(x)，其精确含义如下："
+      },
+      {
+        "en": "for any interval from a to b, the probability that capital X falls between a and b",
+        "zh": "对任意区间 [a, b]，X 落在 a 与 b 之间的概率，"
+      },
+      {
+        "en": "equals the area under the density curve sitting above that interval,",
+        "zh": "等于密度曲线在该区间上方围出的面积，"
+      },
+      {
+        "en": "written as the definite integral from a to b of f sub X of x dx.",
+        "zh": "写作 f_X(x) 从 a 到 b 的定积分。"
+      },
+      {
+        "en": "Notice how natural this is.",
+        "zh": "请注意这有多符合直觉。"
+      },
+      {
+        "en": "If the density happened to be flat and constant across the interval,",
+        "zh": "假如密度在该区间上恰好是平坦的常数，"
+      },
+      {
+        "en": "the area would simply be the rectangle's base times its height.",
+        "zh": "面积就仅仅是矩形的底乘以高。"
+      },
+      {
+        "en": "Because a general density curves and varies from place to place, calculus replaces base times height with an integral.",
+        "zh": "因为一般密度会随位置起伏变化，微积分便用积分替代了底乘以高。"
+      },
+      {
+        "en": "Compare this side by side with the discrete formula, which sums p sub X of x over all x in the interval.",
+        "zh": "将其与离散公式并排对照，后者是在区间内对所有 x 的 p_X(x) 求和。"
+      },
+      {
+        "en": "This reveals the golden syntactic dictionary of Chapter Three:",
+        "zh": "这揭示了第三章贯穿始终的语法字典："
+      },
+      {
+        "en": "discrete sums become integrals, and probability mass functions become probability density functions.",
+        "zh": "离散的求和号变为积分号，概率质量函数变为概率密度函数。"
+      }
+    ]
+  },
+  {
+    "id": "s05_zero_point_probability",
+    "act": 1,
+    "kind": "body",
+    "title": "Why Every Single Point Has Prob Zero",
+    "tts": "Accepting area under the curve as our defining rule immediately produces a dramatic consequence. Ask what happens when we compute the probability that a continuous random variable capital X takes one single exact value a. That event corresponds to a degenerate interval whose left and right endpoints coincide at a. Plugging this trivial interval into our integral formula gives the integral from a to a of f sub X of x dx, which is identically zero. Geometrically, a single vertical line segment above a point has zero width and therefore zero area. Thus, for every continuous random variable, every individual point has probability zero. Notice two immediate payoffs of this fact. First, the curve height f sub X of a is emphatically not the probability of the point a. Second, including or excluding either endpoint of an interval changes the area by zero, so strict inequalities and weak inequalities—less than versus less than or equal to—always yield the exact same probability for continuous random variables.",
+    "zh": "一旦接受「曲线下面积即概率」这条定义，立刻就会导出一个极具冲击力的推论。问问自己：连续随机变量 X 恰好等于某一个精确值 a 的概率是多少？这个事件对应一个左右端点重合在 a 处的退化区间。把它代入积分公式，得到从 a 到 a 对 f_X(x) 的积分，结果严格等于零。几何上，单个点上方的一条竖直线段宽度为零，面积自然为零。因此，对任何连续随机变量而言，每一个孤立单点的概率都是 0。由此立即带来两个重要结论：第一，曲线高度 f_X(a) 绝不是单点 a 的概率；第二，区间端点包含与否只会增减零面积，所以对连续随机变量而言，严格不等号 < 与非严格不等号 ≤ 所给出的区间概率永远完全相同。",
+    "segments": [
+      {
+        "en": "Accepting area under the curve as our defining rule immediately produces a dramatic consequence.",
+        "zh": "接受「曲线下面积即概率」这条定义，立刻会导出一个极具冲击力的推论。"
+      },
+      {
+        "en": "Ask what happens when we compute the probability that a continuous random variable capital X takes one single exact value a.",
+        "zh": "试想：计算连续随机变量 X 恰好取某一个精确值 a 的概率时，会发生什么？"
+      },
+      {
+        "en": "That event corresponds to a degenerate interval whose left and right endpoints coincide at a.",
+        "zh": "这个事件对应一个左右端点重合在 a 处的退化区间。"
+      },
+      {
+        "en": "Plugging this trivial interval into our integral formula",
+        "zh": "把这个退化区间代入积分公式，"
+      },
+      {
+        "en": "gives the integral from a to a of f sub X of x dx, which is identically zero.",
+        "zh": "得到 f_X(x) 从 a 到 a 的积分，结果严格等于零。"
+      },
+      {
+        "en": "Geometrically, a single vertical line segment above a point has zero width and therefore zero area.",
+        "zh": "几何上，单点上方的一条竖直线段宽度为零，因此面积也为零。"
+      },
+      {
+        "en": "Thus, for every continuous random variable, every individual point has probability zero.",
+        "zh": "因此，对任何连续随机变量而言，每一个孤立单点的概率都为零。"
+      },
+      {
+        "en": "Notice two immediate payoffs of this fact.",
+        "zh": "请留意这一事实立即带来的两个重要结论。"
+      },
+      {
+        "en": "First, the curve height f sub X of a is emphatically not the probability of the point a.",
+        "zh": "第一，曲线高度 f_X(a) 绝不是单点 a 的概率。"
+      },
+      {
+        "en": "Second, including or excluding either endpoint of an interval changes the area by zero,",
+        "zh": "第二，包含或排除区间的任意端点，面积改变量都为零，"
+      },
+      {
+        "en": "so strict inequalities and weak inequalities—less than versus less than or equal to—",
+        "zh": "因此严格不等号与非严格不等号（即 < 与 ≤），"
+      },
+      {
+        "en": "always yield the exact same probability for continuous random variables.",
+        "zh": "对连续随机变量永远给出完全相同的概率。"
+      }
+    ]
+  },
+  {
+    "id": "s06_two_pdf_axioms",
+    "act": 1,
+    "kind": "body",
+    "title": "Two Axioms of a Valid PDF",
+    "tts": "Before interpreting what the value of f sub X of x truly means, let us check a basic structural question: can an arbitrary real function serve as a valid probability density. Almost, but not quite—every legitimate PDF must obey two strict axioms. First, non-negativity: f sub X of x must be greater than or equal to zero for every real number x. Why is this non-negotiable. If the curve ever dipped below the horizontal axis over some interval, integrating over that interval would yield a negative probability, violating the foundational axioms of probability theory. Second, total normalization: the event that capital X lands somewhere between minus infinity and plus infinity is completely certain, so its probability must equal one. Translating that into calculus requires the improper integral from minus infinity to plus infinity of f sub X of x dx to equal exactly one. That single equation simply expresses that one full unit of probability mass is distributed somewhere across the real line.",
+    "zh": "在深入解读 f_X(x) 的数值含义之前，先回答一个基本结构问题：任意实函数都能当合法的概率密度吗？几乎可以，但必须满足两条铁律。第一条是非负性：对任意实数 x，必须有 f_X(x) ≥ 0。原因不容妥协——一旦曲线在某段区间跌到横轴下方，在该区间积分就会得到负概率，直接违背概率公理。第二条是全局归一化：事件「X 落在负无穷到正无穷之间」是必然事件，概率必须为 1。翻译成微积分语言，就是 f_X(x) 从负无穷到正无穷的反常积分必须严格等于 1。这一条等式简洁地宣告：整条实数轴上总共铺展着恰好一单位的概率质量。",
+    "segments": [
+      {
+        "en": "Before interpreting what the value of f sub X of x truly means, let us check a basic structural question:",
+        "zh": "在解读 f_X(x) 的数值真正代表什么之前，先看一个基本结构问题："
+      },
+      {
+        "en": "can an arbitrary real function serve as a valid probability density.",
+        "zh": "任意一个实函数都能作为合法的概率密度吗？"
+      },
+      {
+        "en": "Almost, but not quite—every legitimate PDF must obey two strict axioms.",
+        "zh": "几乎可以，但不尽然——每个合法的 PDF 都必须遵守两条严格公理。"
+      },
+      {
+        "en": "First, non-negativity: f sub X of x must be greater than or equal to zero for every real number x.",
+        "zh": "第一条是非负性：对任意实数 x，必须有 f_X(x) ≥ 0。"
+      },
+      {
+        "en": "Why is this non-negotiable.",
+        "zh": "为什么这一条不容妥协？"
+      },
+      {
+        "en": "If the curve ever dipped below the horizontal axis over some interval,",
+        "zh": "如果曲线在某段区间跌到横轴下方，"
+      },
+      {
+        "en": "integrating over that interval would yield a negative probability, violating the foundational axioms of probability theory.",
+        "zh": "在该区间积分就会得到负概率，违背概率论的基本公理。"
+      },
+      {
+        "en": "Second, total normalization: the event that capital X lands somewhere between minus infinity and plus infinity is completely certain,",
+        "zh": "第二条是全局归一化：事件「X 落在负无穷到正无穷之间」是必然事件，"
+      },
+      {
+        "en": "so its probability must equal one.",
+        "zh": "因此它的概率必须等于 1。"
+      },
+      {
+        "en": "Translating that into calculus requires the improper integral from minus infinity to plus infinity of f sub X of x dx to equal exactly one.",
+        "zh": "翻译成微积分语言，就是要求 f_X(x) 从负无穷到正无穷的反常积分严格等于 1。"
+      },
+      {
+        "en": "That single equation simply expresses that one full unit of probability mass is distributed somewhere across the real line.",
+        "zh": "这一条等式简洁地表明，整条实数轴上总共分布着恰好一单位的概率质量。"
+      }
+    ]
+  },
+  {
+    "id": "s07_delta_strip_and_units",
+    "act": 1,
+    "kind": "body",
+    "title": "Delta-Strip: Probability Per Length",
+    "tts": "So if f sub X of x is not the probability of x, what is the cleanest way to understand what f sub X of x actually tells us. Tsitsiklis highlights his favorite mental model: zoom in on a tiny interval from x to x plus delta, where delta is a very small positive width. The exact probability that X lands inside that narrow window equals the integral of f sub X from x to x plus delta. Because delta is tiny, the density curve barely changes across that sliver, so the shaded area is essentially a slender rectangle of base delta and height f sub X of x. That gives the master approximation: the probability that X lies between x and x plus delta is approximately f sub X of x times delta. Now divide both sides by delta. Immediately we see what density truly is: f sub X of x equals probability per unit length across small intervals. Just like linear mass density in physics, a PDF measures the local rate at which probability accumulates along the axis.",
+    "zh": "既然 f_X(x) 不是单点 x 的概率，怎样才能最直观地理解它的真实含义？Tsitsiklis 给出了他最钟爱的思维模型：放大观察一段从 x 到 x+delta 的极窄窗口，其中 delta 是一个很小的正宽度。X 落入该窄窗的精确概率等于 f_X 在此区间上的积分。因为 delta 极小，密度曲线在这条细缝上几乎没有变化，阴影面积本质上就是一个底为 delta、高为 f_X(x) 的细长矩形。于是得到核心近似公式：P(x ≤ X ≤ x+delta) 约等于 f_X(x) 乘以 delta。现在把两边同时除以 delta，密度的真面目立刻显现：f_X(x) 就是小区间上的「单位长度概率」。正如物理中的线密度一样，PDF 度量的是概率沿实轴局部累积的速率。",
+    "segments": [
+      {
+        "en": "So if f sub X of x is not the probability of x,",
+        "zh": "既然 f_X(x) 不是单点 x 的概率，"
+      },
+      {
+        "en": "what is the cleanest way to understand what f sub X of x actually tells us.",
+        "zh": "怎样才能最清晰地理解 f_X(x) 究竟告诉了我们什么？"
+      },
+      {
+        "en": "Tsitsiklis highlights his favorite mental model:",
+        "zh": "Tsitsiklis 给出了他最钟爱的思维模型："
+      },
+      {
+        "en": "zoom in on a tiny interval from x to x plus delta, where delta is a very small positive width.",
+        "zh": "放大观察 x 到 x + delta 的极窄区间，其中 delta 是极小的正宽度。"
+      },
+      {
+        "en": "The exact probability that X lands inside that narrow window equals the integral of f sub X from x to x plus delta.",
+        "zh": "X 落入该窄窗的精确概率，等于 f_X 从 x 到 x + delta 的积分。"
+      },
+      {
+        "en": "Because delta is tiny, the density curve barely changes across that sliver,",
+        "zh": "因为 delta 极小，密度曲线在这条细缝上几乎不变，"
+      },
+      {
+        "en": "so the shaded area is essentially a slender rectangle of base delta and height f sub X of x.",
+        "zh": "所以阴影面积本质上是底为 delta、高为 f_X(x) 的细长矩形。"
+      },
+      {
+        "en": "That gives the master approximation:",
+        "zh": "这就给出了核心近似公式："
+      },
+      {
+        "en": "the probability that X lies between x and x plus delta is approximately f sub X of x times delta.",
+        "zh": "P(x ≤ X ≤ x + delta) 约等于 f_X(x) 乘以 delta。"
+      },
+      {
+        "en": "Now divide both sides by delta.",
+        "zh": "现在把两边同时除以 delta。"
+      },
+      {
+        "en": "Immediately we see what density truly is: f sub X of x equals probability per unit length across small intervals.",
+        "zh": "密度的真面目立刻显现：f_X(x) 就是小区间上的单位长度概率。"
+      },
+      {
+        "en": "Just like linear mass density in physics, a PDF measures the local rate at which probability accumulates along the axis.",
+        "zh": "正如物理中的线密度一样，PDF 度量的是概率沿实轴局部累积的速率。"
+      }
+    ]
+  },
+  {
+    "id": "s08_pdf_above_one_plate",
+    "act": 1,
+    "kind": "body",
+    "title": "Plate: Density Above One & Unions",
+    "tts": "Let us pause on an archival reference plate to permanently cement two vital truths about densities. First, because f sub X of x is probability per unit length rather than a probability itself, it does not have to stay below one. Ordinary probabilities are strictly bounded by one, yet a density can tower far above one—and can even blow up to infinity at an endpoint—so long as its total area remains locked at one. Take a flat density compressed onto the interval from zero to one half: its width is one half, so its height must equal two. Or take one over two times square root of x on zero to one, which shoots off to infinity near zero yet integrates cleanly to exactly one. Second, how do we compute the probability of more general nice sets B beyond single intervals, such as the union of two disjoint intervals. Simply add the integrals over each piece, writing P of X in B equals the integral over B of f sub X of x dx. With that, the PDF provides a complete statistical description of any continuous random variable.",
+    "zh": "让我们在一张档案原理板上定格关于密度的两条关键真理。第一，正因为 f_X(x) 是单位长度的概率速率而非概率本身，它完全不必小于 1。普通概率永远不能超过 1，但密度可以高耸入云，甚至在端点处趋于无穷大，只要曲线下的总面积死死锁在 1 就完全合法。例如把平坦密度压缩到区间 [0, 0.5] 上，底宽为 0.5，高度就必须等于 2；又如 [0, 1] 上的 1/(2√x)，在零点附近直冲无穷大，总积分却恰好等于 1。第二，对于比单个区间更一般的「良性集合」B，比如两个不相交区间的并集，如何求 P(X ∈ B)？只需把各段积分相加，统记为集合 B 上的积分。至此，概率密度函数便完备地刻画了连续随机变量的全部统计信息。",
+    "segments": [
+      {
+        "en": "Let us pause on an archival reference plate to permanently cement two vital truths about densities.",
+        "zh": "让我们停在这张档案原理板上，牢记关于密度的两条关键真理。"
+      },
+      {
+        "en": "First, because f sub X of x is probability per unit length rather than a probability itself,",
+        "zh": "第一，正因为 f_X(x) 是单位长度概率而非概率本身，"
+      },
+      {
+        "en": "it does not have to stay below one.",
+        "zh": "它完全不必小于 1。"
+      },
+      {
+        "en": "Ordinary probabilities are strictly bounded by one,",
+        "zh": "普通概率严格不会超过 1，"
+      },
+      {
+        "en": "yet a density can tower far above one—and can even blow up to infinity at an endpoint—",
+        "zh": "但密度可以远高于 1，甚至在端点处趋于无穷大，"
+      },
+      {
+        "en": "so long as its total area remains locked at one.",
+        "zh": "只要其总面积牢牢锁定在 1。"
+      },
+      {
+        "en": "Take a flat density compressed onto the interval from zero to one half:",
+        "zh": "例如把平坦密度压缩到区间 [0, 0.5] 上："
+      },
+      {
+        "en": "its width is one half, so its height must equal two.",
+        "zh": "它的底宽是 0.5，因此高度必须等于 2。"
+      },
+      {
+        "en": "Or take one over two times square root of x on zero to one,",
+        "zh": "再看 [0, 1] 上的 1/(2√x)，"
+      },
+      {
+        "en": "which shoots off to infinity near zero yet integrates cleanly to exactly one.",
+        "zh": "它在零点附近直冲无穷大，积分却恰好等于 1。"
+      },
+      {
+        "en": "Second, how do we compute the probability of more general nice sets B beyond single intervals,",
+        "zh": "第二，除了单个区间，如何求更一般的「良性集合」B 的概率，"
+      },
+      {
+        "en": "such as the union of two disjoint intervals.",
+        "zh": "比如两个不相交区间的并集？"
+      },
+      {
+        "en": "Simply add the integrals over each piece,",
+        "zh": "只需把各段上的积分相加，"
+      },
+      {
+        "en": "writing P of X in B equals the integral over B of f sub X of x dx.",
+        "zh": "写作 P(X ∈ B) 等于 f_X(x) 在集合 B 上的积分。"
+      },
+      {
+        "en": "With that, the PDF provides a complete statistical description of any continuous random variable.",
+        "zh": "至此，PDF 便给出了任意连续随机变量的完整统计刻画。"
+      }
+    ]
+  },
+  {
+    "id": "s09_expectation_gravity",
+    "act": 2,
+    "kind": "body",
+    "title": "Expectation as Center of Gravity",
+    "tts": "With probability density functions firmly established, we begin translating every major concept from discrete Chapter Two into the continuous realm. First in line is expectation. Following our syntactic dictionary, we take the discrete formula summing x times p sub X of x, swap the sum for an integral over the entire real line, and swap the mass function for the density function. This gives the formal continuous definition: the expected value E of X equals the integral from minus infinity to plus infinity of x times f sub X of x dx. If you took freshman mechanics, you immediately recognize this exact integral. Imagine cutting the planar shape underneath the density curve out of a uniform sheet of metal and balancing it horizontally on a sharp triangular fulcrum. The expected value E of X is the exact center of gravity—the unique balance point where torque on the left exactly cancels torque on the right so the entire density lamina rests perfectly level.",
+    "zh": "站稳概率密度函数这块基石后，我们开始把第二章离散世界的每一个核心概念逐一翻译到连续领域。首当其冲的便是数学期望。按照语法字典，把离散定义中对 x 乘以 p_X(x) 的求和，换成全实轴上的定积分，再把质量函数换成密度函数，就得到了连续期望的正式定义：E[X] 等于 x 乘以 f_X(x) 从负无穷到正无穷的积分。如果你学过大学物理力学，一眼就能认出这个公式。想象把密度曲线下方的平面区域剪成一块均匀薄金属片，水平架在一枚锋利的三角支点上：数学期望 E[X] 正是这块薄片的精确重心——左侧与右侧力矩恰好抵消、令整块密度薄片稳稳水平平衡的唯一支点。",
+    "segments": [
+      {
+        "en": "With probability density functions firmly established, we begin translating every major concept from discrete Chapter Two into the continuous realm.",
+        "zh": "确立概率密度函数后，我们开始把第二章的每个核心概念平移到连续领域。"
+      },
+      {
+        "en": "First in line is expectation.",
+        "zh": "首当其冲的便是数学期望。"
+      },
+      {
+        "en": "Following our syntactic dictionary, we take the discrete formula summing x times p sub X of x,",
+        "zh": "按照语法字典，我们取出离散公式中对 x 乘以 p_X(x) 的求和，"
+      },
+      {
+        "en": "swap the sum for an integral over the entire real line,",
+        "zh": "把求和号换成全实轴上的积分，"
+      },
+      {
+        "en": "and swap the mass function for the density function.",
+        "zh": "再把质量函数换成密度函数。"
+      },
+      {
+        "en": "This gives the formal continuous definition:",
+        "zh": "这就给出了连续期望的正式定义："
+      },
+      {
+        "en": "the expected value E of X equals the integral from minus infinity to plus infinity of x times f sub X of x dx.",
+        "zh": "E[X] 等于 x 乘以 f_X(x) 从负无穷到正无穷的积分。"
+      },
+      {
+        "en": "If you took freshman mechanics, you immediately recognize this exact integral.",
+        "zh": "如果你学过大学物理力学，一眼就能认出这个积分。"
+      },
+      {
+        "en": "Imagine cutting the planar shape underneath the density curve out of a uniform sheet of metal",
+        "zh": "想象把密度曲线下方的平面图形剪成一块均匀金属薄片，"
+      },
+      {
+        "en": "and balancing it horizontally on a sharp triangular fulcrum.",
+        "zh": "并水平架在一枚锋利的三角支点上。"
+      },
+      {
+        "en": "The expected value E of X is the exact center of gravity—",
+        "zh": "数学期望 E[X] 正是它的精确重心——"
+      },
+      {
+        "en": "the unique balance point where torque on the left exactly cancels torque on the right",
+        "zh": "左侧与右侧力矩恰好抵消的唯一平衡点，"
+      },
+      {
+        "en": "so the entire density lamina rests perfectly level.",
+        "zh": "使整块密度薄片稳稳保持水平。"
+      }
+    ]
+  },
+  {
+    "id": "s10_zillion_samples_lln",
+    "act": 2,
+    "kind": "body",
+    "title": "Zillion Samples & Long-Run Average",
+    "tts": "Beyond freshman physics, does the conceptual meaning of expectation survive the transition to continuous random variables. Absolutely. Suppose you repeat an experiment a zillion times, drawing a fresh independent realization of your continuous random variable capital X on every trial, and you keep track of the running arithmetic average of all numbers observed so far. Early on, the running average wobbles wildly as lucky high draws and low draws tug it back and forth. Yet as the number of independent samples climbs into the thousands and millions, those fluctuations calm down and the empirical average locks straight onto the theoretical integral E of X. As Tsitsiklis notes in lecture, right now we appreciate this intuitively just as we did in the discrete case, yet this stabilization is not merely hand-waving—later in the course, it will emerge rigorously as a fundamental limit theorem, the Law of Large Numbers.",
+    "zh": "除了物理重心之外，数学期望的概念内涵在连续世界里还成立吗？答案是完全成立。假设你把同一场随机试验独立重复上亿次，每次都从连续随机变量 X 中抽取一个全新样本，并持续计算迄今为止所有观测值的算术平均。起初，样本均值会随着偶然出现的大值和小值来回剧烈晃动；但当独立抽样次数攀升到数千、数百万次时，随机涨落逐渐平息，经验平均值会死死锁向理论积分算出的 E[X]。正如 Tsitsiklis 在课堂上指出的，此刻我们先像离散情形那样直观领会这一图景，但它绝非空口比喻——在课程后半段，它将被严格证明为大数定律。",
+    "segments": [
+      {
+        "en": "Beyond freshman physics, does the conceptual meaning of expectation survive the transition to continuous random variables.",
+        "zh": "除了物理力学之外，数学期望的概念内涵在连续随机变量中还成立吗？"
+      },
+      {
+        "en": "Absolutely. Suppose you repeat an experiment a zillion times,",
+        "zh": "答案是完全成立。假设你把一场试验重复上亿次，"
+      },
+      {
+        "en": "drawing a fresh independent realization of your continuous random variable capital X on every trial,",
+        "zh": "每次都独立抽取一个连续随机变量 X 的全新实现值，"
+      },
+      {
+        "en": "and you keep track of the running arithmetic average of all numbers observed so far.",
+        "zh": "并持续记录迄今为止所有观测数值的算术平均。"
+      },
+      {
+        "en": "Early on, the running average wobbles wildly as lucky high draws and low draws tug it back and forth.",
+        "zh": "起初，由于偶然抽到的大值和小值来回拉扯，样本均值剧烈晃动。"
+      },
+      {
+        "en": "Yet as the number of independent samples climbs into the thousands and millions,",
+        "zh": "但当独立样本数攀升到数千乃至数百万次时，"
+      },
+      {
+        "en": "those fluctuations calm down and the empirical average locks straight onto the theoretical integral E of X.",
+        "zh": "涨落逐渐平息，经验均值会牢牢锁向理论积分 E[X]。"
+      },
+      {
+        "en": "As Tsitsiklis notes in lecture, right now we appreciate this intuitively just as we did in the discrete case,",
+        "zh": "正如 Tsitsiklis 在课堂上指出的，此刻我们先像离散情形那样直观领会，"
+      },
+      {
+        "en": "yet this stabilization is not merely hand-waving—",
+        "zh": "但这种稳定绝非空口比喻——"
+      },
+      {
+        "en": "later in the course, it will emerge rigorously as a fundamental limit theorem, the Law of Large Numbers.",
+        "zh": "课程后半段它将作为一条基本极限定理被严格证明，即大数定律。"
+      }
+    ]
+  },
+  {
+    "id": "s11_expected_value_rule",
+    "act": 2,
+    "kind": "body",
+    "title": "The Expected Value Rule for Functions of X",
+    "tts": "Once expectation is defined and its long-run meaning is intact, every familiar algebraic tool from Chapter Two translates cleanly across our dictionary. Consider a practical scenario: you know the PDF f sub X of a continuous random variable X, and you need the expected value of some transformed quantity g of X—say X squared, e to the X, or a nonlinear payoff curve. Do you have to go through the painful detour of first deriving the new PDF of the random variable Y equals g of X. Thankfully, no. The Expected Value Rule carries straight into the continuous world: the expectation of g of X equals the integral from minus infinity to plus infinity of g of x times f sub X of x dx. You stay right on the original x-axis, weight each transformed height g of x directly by the original local probability f sub X of x dx, and integrate once to recover the exact mean of g of X.",
+    "zh": "一旦期望的定义与频率内涵确立，第二章里每一件顺手的代数工具都能沿着语法字典无缝平移。考虑一个高频场景：已知连续随机变量 X 的密度 f_X，想求某个变换量 g(X) 的期望——比如 X²、e^X 或某条非线性收益曲线。你必须绕远路先费劲推导出新随机变量 Y = g(X) 的概率密度吗？大可不必。期望法则直接照搬进连续世界：E[g(X)] 等于 g(x) 乘以 f_X(x) 在全实轴上的积分。你只需留在原本的 x 轴上，直接用原始局部概率 f_X(x)dx 去加权每个变换值 g(x)，积分一次就能精确拿到 g(X) 的期望。",
+    "segments": [
+      {
+        "en": "Once expectation is defined and its long-run meaning is intact,",
+        "zh": "一旦期望的定义与长期频率内涵确立，"
+      },
+      {
+        "en": "every familiar algebraic tool from Chapter Two translates cleanly across our dictionary.",
+        "zh": "第二章中每件熟悉的代数工具都能沿语法字典无缝平移。"
+      },
+      {
+        "en": "Consider a practical scenario: you know the PDF f sub X of a continuous random variable X,",
+        "zh": "考虑一个实际场景：已知连续随机变量 X 的密度 f_X，"
+      },
+      {
+        "en": "and you need the expected value of some transformed quantity g of X—",
+        "zh": "需要求某个变换量 g(X) 的数学期望——"
+      },
+      {
+        "en": "say X squared, e to the X, or a nonlinear payoff curve.",
+        "zh": "比如 X²、e^X，或某条非线性收益曲线。"
+      },
+      {
+        "en": "Do you have to go through the painful detour of first deriving the new PDF of the random variable Y equals g of X.",
+        "zh": "你必须绕远路先费劲推导出随机变量 Y = g(X) 的新 PDF 吗？"
+      },
+      {
+        "en": "Thankfully, no. The Expected Value Rule carries straight into the continuous world:",
+        "zh": "幸好大可不必。期望法则直接延续进连续世界："
+      },
+      {
+        "en": "the expectation of g of X equals the integral from minus infinity to plus infinity of g of x times f sub X of x dx.",
+        "zh": "E[g(X)] 等于 g(x) 乘以 f_X(x) 从负无穷到正无穷的积分。"
+      },
+      {
+        "en": "You stay right on the original x-axis,",
+        "zh": "你只需留在原本的 x 轴上，"
+      },
+      {
+        "en": "weight each transformed height g of x directly by the original local probability f sub X of x dx,",
+        "zh": "直接用原始局部概率 f_X(x)dx 去加权每个变换值 g(x)，"
+      },
+      {
+        "en": "and integrate once to recover the exact mean of g of X.",
+        "zh": "积分一次就能精确拿到 g(X) 的期望。"
+      }
+    ]
+  },
+  {
+    "id": "s12_variance_and_shortcut",
+    "act": 2,
+    "kind": "body",
+    "title": "Continuous Variance and Its Algebraic Shortcut",
+    "tts": "The most immediate application of the Expected Value Rule is variance, which measures how widely a continuous distribution spreads around its center of gravity. Choosing the function g of x to be the squared distance from the mean, quantity x minus E of X squared, immediately yields the continuous variance definition: var of X equals the integral from minus infinity to plus infinity of quantity x minus E of X squared times f sub X of x dx. Every single algebraic identity we proved for discrete variance survives intact here because integration, just like summation, is a linear operator. Expanding the square inside the integral separates into three clean terms that simplify to the indispensable computational shortcut: var of X equals E of X squared minus the square of E of X. And taking the square root of variance still gives the standard deviation sigma, restoring the original physical units of X.",
+    "zh": "期望法则最直接的应用就是方差，用来刻画连续分布围绕其重心发散的程度。取函数 g(x) 为到均值的平方距离 (x - E[X])²，立刻得到连续方差定义：Var(X) 等于 (x - E[X])² 乘以 f_X(x) 在全实轴上的积分。由于积分和求和一样都是线性算子，我们在离散世界证明过的每一条方差恒等式都原封不动地保留了下来。把积分内的平方项展开并拆成三项，化简后立刻得到最顺手的计算捷径：Var(X) = E[X²] - (E[X])²。而对方差开平方依然得到标准差 sigma，从而恢复随机变量 X 原本的物理量纲。",
+    "segments": [
+      {
+        "en": "The most immediate application of the Expected Value Rule is variance,",
+        "zh": "期望法则最直接的应用就是方差，"
+      },
+      {
+        "en": "which measures how widely a continuous distribution spreads around its center of gravity.",
+        "zh": "用来衡量连续分布围绕重心发散的程度。"
+      },
+      {
+        "en": "Choosing the function g of x to be the squared distance from the mean, quantity x minus E of X squared,",
+        "zh": "取函数 g(x) 为到均值的平方距离 (x - E[X])²，"
+      },
+      {
+        "en": "immediately yields the continuous variance definition:",
+        "zh": "立刻得到连续方差的定义："
+      },
+      {
+        "en": "var of X equals the integral from minus infinity to plus infinity",
+        "zh": "Var(X) 等于在负无穷到正无穷上，"
+      },
+      {
+        "en": "of quantity x minus E of X squared times f sub X of x dx.",
+        "zh": "对 (x - E[X])² 乘以 f_X(x) 的积分。"
+      },
+      {
+        "en": "Every single algebraic identity we proved for discrete variance survives intact here",
+        "zh": "离散方差中我们证明过的每条代数恒等式都原封不动保留下来，"
+      },
+      {
+        "en": "because integration, just like summation, is a linear operator.",
+        "zh": "因为积分和求和一样都是线性算子。"
+      },
+      {
+        "en": "Expanding the square inside the integral separates into three clean terms that simplify to the indispensable computational shortcut:",
+        "zh": "展开积分内的平方并拆成三项，化简即得最顺手的计算捷径："
+      },
+      {
+        "en": "var of X equals E of X squared minus the square of E of X.",
+        "zh": "Var(X) = E[X²] - (E[X])²。"
+      },
+      {
+        "en": "And taking the square root of variance still gives the standard deviation sigma, restoring the original physical units of X.",
+        "zh": "而对方差开平方依然得到标准差 sigma，从而恢复 X 原本的物理量纲。"
+      }
+    ]
+  },
+  {
+    "id": "s13_uniform_equal_intervals",
+    "act": 2,
+    "kind": "body",
+    "title": "Uniform Distribution: Equal Intervals",
+    "tts": "Time for our first concrete continuous prototype: the simplest continuous random variable in all of probability, the Uniform random variable on an interval from a to b. Its density is zero everywhere outside the interval from a to b, and completely flat and constant everywhere inside it. Now pause and ask what this flat plateau is actually trying to express. Informally, people say that every value between a and b is equally likely. Yet we just proved that every individual value has probability zero, so saying every point is equally likely does not say very much by itself. The true meaning of uniformity is far sharper: pick any tiny interval of length delta sitting inside a to b, and pick a second interval of the exact same length delta anywhere else inside a to b. Under the uniform distribution, both intervals have the exact same probability. No subinterval is favored over any other—that is the exact mathematical signature of complete randomness across a continuous range.",
+    "zh": "现在来看第一个具体原型：整个概率论中最简洁的连续随机变量——区间 [a, b] 上的均匀随机变量。它的密度在 [a, b] 之外处处为零，在区间内部则完全平坦恒定。停下来想一想，这块平坦台地究竟想表达什么？口头上大家常说 a 到 b 之间每个值都等可能，但刚才已经证明每个单点的概率都是 0，光说单点等可能其实信息量寥寥。均匀分布的真正含义要锐利得多：在 [a, b] 内任取一段长度为 delta 的小区间，再在 [a, b] 内别处任取另一段同样长度为 delta 的小区间，在均匀分布下，这两段区间拥有完全相同的概率。没有任何子区间受到偏爱——这才是连续区间上「彻底随机」的精确数学刻画。",
+    "segments": [
+      {
+        "en": "Time for our first concrete continuous prototype:",
+        "zh": "现在来看第一个具体的连续分布原型："
+      },
+      {
+        "en": "the simplest continuous random variable in all of probability, the Uniform random variable on an interval from a to b.",
+        "zh": "概率论中最简洁的连续随机变量——区间 [a, b] 上的均匀随机变量。"
+      },
+      {
+        "en": "Its density is zero everywhere outside the interval from a to b, and completely flat and constant everywhere inside it.",
+        "zh": "它的密度在区间 [a, b] 之外处处为零，在区间内部则完全平坦恒定。"
+      },
+      {
+        "en": "Now pause and ask what this flat plateau is actually trying to express.",
+        "zh": "停下来想一想，这块平坦台地究竟想表达什么？"
+      },
+      {
+        "en": "Informally, people say that every value between a and b is equally likely.",
+        "zh": "口头上，大家常说 a 到 b 之间每个值都等可能。"
+      },
+      {
+        "en": "Yet we just proved that every individual value has probability zero,",
+        "zh": "但我们刚证明过，每个单点的概率都是 0，"
+      },
+      {
+        "en": "so saying every point is equally likely does not say very much by itself.",
+        "zh": "所以光说每个点等可能，本身并没提供多少信息。"
+      },
+      {
+        "en": "The true meaning of uniformity is far sharper:",
+        "zh": "均匀分布的真正含义要锐利得多："
+      },
+      {
+        "en": "pick any tiny interval of length delta sitting inside a to b,",
+        "zh": "在 [a, b] 内任取一段长度为 delta 的小区间，"
+      },
+      {
+        "en": "and pick a second interval of the exact same length delta anywhere else inside a to b.",
+        "zh": "再在 [a, b] 内别处任取另一段同样长度为 delta 的区间。"
+      },
+      {
+        "en": "Under the uniform distribution, both intervals have the exact same probability.",
+        "zh": "在均匀分布下，这两段区间拥有完全相同的概率。"
+      },
+      {
+        "en": "No subinterval is favored over any other—that is the exact mathematical signature of complete randomness across a continuous range.",
+        "zh": "没有任何子区间受到偏爱——这正是连续区间上彻底随机的数学标志。"
+      }
+    ]
+  },
+  {
+    "id": "s14_uniform_density_exam_tip",
+    "act": 2,
+    "kind": "body",
+    "title": "Uniform Height & Exam Warning",
+    "tts": "Knowing that the Uniform density is constant on the interval from a to b and zero outside, what exact constant height must it have. Here our second PDF axiom pins the answer down uniquely. The shape under the density curve is a simple rectangle of base width b minus a and unknown height c. Because total probability across the real line must equal one, we need base times height—quantity b minus a times c—to equal one. Inescapably, the height must equal one over b minus a. Notice how the height responds dynamically as you change the interval width: widen the interval and the plateau drops lower; squeeze the interval narrower and the plateau rises higher, even above one when b minus a is smaller than one. And here Tsitsiklis delivers a beloved MIT classroom warning: whenever you write down a density formula on an exam, never stop after writing one over b minus a for x between a and b—always explicitly add zero otherwise, unless you want to lose an easy point.",
+    "zh": "既然均匀密度在 [a, b] 上取常数而在区间外为零，这个常数高度究竟必须是多少？第二条 PDF 公理把答案唯一锁死。密度曲线下围出的图形是一个简单的矩形，底宽为 b-a，高设为 c。因为全实轴总概率必须为 1，必须有 (b-a) 乘以 c 等于 1。由此不可避免地推出高度必须等于 1/(b-a)。观察当你改变区间宽度时高度如何动态联动：拉宽区间，台地便压低；收窄区间，台地便拔高，当 b-a 小于 1 时高度甚至会轻松冲破 1。在这里 Tsitsiklis 给出了一个经典的 MIT 课堂考场忠告：考试写密度公式时，千万别只写「在 [a, b] 上等于 1/(b-a)」就停笔，一定要清清楚楚补上「其余位置为 0」，否则就会白白丢掉一分。",
+    "segments": [
+      {
+        "en": "Knowing that the Uniform density is constant on the interval from a to b and zero outside,",
+        "zh": "既然均匀密度在 [a, b] 上取常数、在区间外为零，"
+      },
+      {
+        "en": "what exact constant height must it have.",
+        "zh": "这个常数高度究竟必须是多少？"
+      },
+      {
+        "en": "Here our second PDF axiom pins the answer down uniquely.",
+        "zh": "此时第二条 PDF 公理把答案唯一锁死。"
+      },
+      {
+        "en": "The shape under the density curve is a simple rectangle of base width b minus a and unknown height c.",
+        "zh": "密度曲线下围出的是一个简单矩形，底宽为 b - a，未知高为 c。"
+      },
+      {
+        "en": "Because total probability across the real line must equal one,",
+        "zh": "因为全实轴上的总概率必须等于 1，"
+      },
+      {
+        "en": "we need base times height—quantity b minus a times c—to equal one.",
+        "zh": "我们需要底乘以高，即 (b - a)c 等于 1。"
+      },
+      {
+        "en": "Inescapably, the height must equal one over b minus a.",
+        "zh": "由此必然推出，高度必须等于 1/(b - a)。"
+      },
+      {
+        "en": "Notice how the height responds dynamically as you change the interval width:",
+        "zh": "观察当你改变区间宽度时，高度如何动态响应："
+      },
+      {
+        "en": "widen the interval and the plateau drops lower; squeeze the interval narrower and the plateau rises higher,",
+        "zh": "拉宽区间，台地便压低；收窄区间，台地便拔高，"
+      },
+      {
+        "en": "even above one when b minus a is smaller than one.",
+        "zh": "当 b - a 小于 1 时，高度甚至会超过 1。"
+      },
+      {
+        "en": "And here Tsitsiklis delivers a beloved MIT classroom warning: whenever you write down a density formula on an exam,",
+        "zh": "在这里 Tsitsiklis 给出了经典的 MIT 课堂忠告：考试写密度公式时，"
+      },
+      {
+        "en": "never stop after writing one over b minus a for x between a and b—",
+        "zh": "千万别只写「x 在 [a, b] 上等于 1/(b - a)」就停笔——"
+      },
+      {
+        "en": "always explicitly add zero otherwise, unless you want to lose an easy point.",
+        "zh": "一定要明确补上「其余位置为 0」，否则就会白白丢分。"
+      }
+    ]
+  },
+  {
+    "id": "s15_uniform_mean_two_ways",
+    "act": 2,
+    "kind": "body",
+    "title": "Uniform Mean: Calculus vs Symmetry",
+    "tts": "How do we compute the expected value of a Uniform random variable on the interval from a to b. Tsitsiklis shows two illuminating routes—one by direct calculus and one by pure geometric insight. First, start from the formal definition: integrate x times the constant density one over b minus a from a to b. Pulling one over b minus a outside, the antiderivative of x is x squared over two, evaluated from a to b, which produces b squared minus a squared divided by two times b minus a. Factoring b squared minus a squared as b minus a times b plus a cancels the denominator cleanly, leaving the exact answer a plus b over two. Now look at the clever second route. Because expectation is the physical center of gravity of the density rectangle, and a flat rectangle on a to b is perfectly symmetric about its center, the fulcrum must sit dead-center at the midpoint a plus b over two. Whenever a density is symmetric, symmetry gives you the mean instantly with zero integration.",
+    "zh": "如何求区间 [a, b] 上均匀随机变量的数学期望？Tsitsiklis 展示了两条同样富有启发的路径——一条靠硬算微积分，一条靠纯粹的几何对称。先走正式定义：把 x 乘以常数密度 1/(b-a) 从 a 积到 b。提出常数 1/(b-a)，x 的原函数是 x²/2，代入上下限得到 (b² - a²) / [2(b - a)]。将分子因式分解为 (b - a)(b + a)，恰好消去分母中的 (b - a)，干脆利落地得到 (a + b) / 2。再看巧妙的第二条路：既然期望就是密度矩形的物理重心，而 [a, b] 上的平坦矩形关于中点左右完全对称，支点必然稳稳落在中点 (a + b) / 2。记住这条规律：只要概率密度是对称图形，对称性会零积分瞬间送出均值。",
+    "segments": [
+      {
+        "en": "How do we compute the expected value of a Uniform random variable on the interval from a to b.",
+        "zh": "如何求区间 [a, b] 上均匀随机变量的数学期望？"
+      },
+      {
+        "en": "Tsitsiklis shows two illuminating routes—one by direct calculus and one by pure geometric insight.",
+        "zh": "Tsitsiklis 展示了两条富有启发的路径：一条靠直接微积分，一条靠几何直觉。"
+      },
+      {
+        "en": "First, start from the formal definition:",
+        "zh": "首先，从正式定义出发："
+      },
+      {
+        "en": "integrate x times the constant density one over b minus a from a to b.",
+        "zh": "把 x 乘以常数密度 1/(b - a) 从 a 积到 b。"
+      },
+      {
+        "en": "Pulling one over b minus a outside, the antiderivative of x is x squared over two, evaluated from a to b,",
+        "zh": "提出 1/(b - a)，x 的原函数是 x²/2，在 [a, b] 上求值，"
+      },
+      {
+        "en": "which produces b squared minus a squared divided by two times b minus a.",
+        "zh": "得到 (b² - a²) / [2(b - a)]。"
+      },
+      {
+        "en": "Factoring b squared minus a squared as b minus a times b plus a cancels the denominator cleanly,",
+        "zh": "将 b² - a² 分解为 (b - a)(b + a)，干净消去分母，"
+      },
+      {
+        "en": "leaving the exact answer a plus b over two.",
+        "zh": "留下精确答案 (a + b) / 2。"
+      },
+      {
+        "en": "Now look at the clever second route.",
+        "zh": "再来看看巧妙的第二条路径。"
+      },
+      {
+        "en": "Because expectation is the physical center of gravity of the density rectangle,",
+        "zh": "既然期望是密度矩形的物理重心，"
+      },
+      {
+        "en": "and a flat rectangle on a to b is perfectly symmetric about its center,",
+        "zh": "而 [a, b] 上的平坦矩形关于中心完全对称，"
+      },
+      {
+        "en": "the fulcrum must sit dead-center at the midpoint a plus b over two.",
+        "zh": "支点必然稳稳落在正中点 (a + b) / 2。"
+      },
+      {
+        "en": "Whenever a density is symmetric, symmetry gives you the mean instantly with zero integration.",
+        "zh": "只要概率密度对称，对称性就能零积分瞬间给出均值。"
+      }
+    ]
+  },
+  {
+    "id": "s16_uniform_variance_std",
+    "act": 2,
+    "kind": "body",
+    "title": "Uniform Variance & Standard Deviation",
+    "tts": "For the variance of a Uniform random variable on a to b, symmetry alone is not enough—we do need a quick, clean calculus calculation. By definition, var of X equals the integral from a to b of quantity x minus the midpoint a plus b over two, all squared, times one over b minus a dx. Make the elegant centering substitution u equals x minus the midpoint, shifting the interval symmetrically to run from minus half of b minus a to plus half of b minus a. Now we simply integrate u squared, whose antiderivative is u cubed over three. Evaluating at the symmetric endpoints and dividing by b minus a produces the iconic formula: quantity b minus a squared divided by twelve. Even more revealing is the standard deviation sigma, equal to b minus a divided by the square root of twelve. Notice two beautiful sanity checks: sigma has the exact same physical units as X itself, and it scales strictly linearly with the width b minus a of the interval, matching our visual sense of spread.",
+    "zh": "但要算均匀随机变量的方差，单靠对称性就不够了——必须动用一次利落的微积分推导。由定义，Var(X) 等于 [x - (a+b)/2]² 乘以 1/(b-a) 在 [a, b] 上的积分。做一个漂亮的居中换元 u = x - (a+b)/2，把积分区间对称地平移到 [-(b-a)/2, +(b-a)/2]。现在只需对 u² 积分，原函数是 u³/3，代入对称上下限再除以 b-a，立刻跃出经典公式：(b - a)² / 12。更具启发性的是标准差 sigma = (b - a) / √12。请留意两项绝佳的直觉检验：第一，标准差 sigma 与随机变量 X 拥有完全相同的物理量纲；第二，它与区间宽度 (b - a) 严格成线性正比，与我们对「散布宽度」的视觉感受丝丝入扣。",
+    "segments": [
+      {
+        "en": "For the variance of a Uniform random variable on a to b, symmetry alone is not enough—",
+        "zh": "求 [a, b] 上均匀随机变量的方差，单靠对称性并不够——"
+      },
+      {
+        "en": "we do need a quick, clean calculus calculation.",
+        "zh": "我们确实需要一次利落的微积分计算。"
+      },
+      {
+        "en": "By definition, var of X equals the integral from a to b",
+        "zh": "由定义，Var(X) 等于在 [a, b] 上，"
+      },
+      {
+        "en": "of quantity x minus the midpoint a plus b over two, all squared, times one over b minus a dx.",
+        "zh": "对 [x - (a + b)/2]² 乘以 1/(b - a) 的积分。"
+      },
+      {
+        "en": "Make the elegant centering substitution u equals x minus the midpoint,",
+        "zh": "做一个漂亮的居中换元 u = x - (a + b)/2，"
+      },
+      {
+        "en": "shifting the interval symmetrically to run from minus half of b minus a to plus half of b minus a.",
+        "zh": "将区间对称平移至 [-(b - a)/2, +(b - a)/2]。"
+      },
+      {
+        "en": "Now we simply integrate u squared, whose antiderivative is u cubed over three.",
+        "zh": "现在只需对 u² 积分，其原函数是 u³/3。"
+      },
+      {
+        "en": "Evaluating at the symmetric endpoints and dividing by b minus a produces the iconic formula:",
+        "zh": "代入对称上下限再除以 b - a，便得出经典公式："
+      },
+      {
+        "en": "quantity b minus a squared divided by twelve.",
+        "zh": "结果为 (b - a)² / 12。"
+      },
+      {
+        "en": "Even more revealing is the standard deviation sigma, equal to b minus a divided by the square root of twelve.",
+        "zh": "更具启发性的是标准差 sigma，等于 (b - a) / √12。"
+      },
+      {
+        "en": "Notice two beautiful sanity checks: sigma has the exact same physical units as X itself,",
+        "zh": "请留意两项绝佳的直觉检验：sigma 与 X 具有完全相同的物理量纲，"
+      },
+      {
+        "en": "and it scales strictly linearly with the width b minus a of the interval, matching our visual sense of spread.",
+        "zh": "且随区间宽度 b - a 严格线性缩放，与视觉散布感丝丝入扣。"
+      }
+    ]
+  },
+  {
+    "id": "s17_why_unify_discrete_cont",
+    "act": 3,
+    "kind": "body",
+    "title": "Unifying Discrete and Continuous RVs",
+    "tts": "Now let us pause and step up one level of abstraction. Look at the mathematical landscape we have built so far: on the left sit discrete random variables described by probability mass functions and summation formulas; on the right sit continuous random variables described by probability density functions and integral formulas. Every time we want to state or prove a general theorem true for every random variable in probability theory, we seem forced to write two separate proofs—one proof with sigmas for the discrete world, and a twin proof with integrals for the continuous world. That begs a deep architectural question: is there one universal mathematical object that describes discrete and continuous random variables in a single unified notation, allowing us to handle every random variable in one shot. Fortunately, the answer is yes, and its name is the Cumulative Distribution Function, or CDF.",
+    "zh": "现在让我们停下来，把视野拔高一层。俯瞰迄今为止搭起的数学版图：左侧是离散随机变量，由概率质量函数与求和公式掌管；右侧是连续随机变量，由概率密度函数与积分公式掌管。每当我们想陈述或证明一条适用于「一切随机变量」的通用定理时，似乎都被迫写两套平行证明——离散世界用求和号写一遍，连续世界用积分号再写一遍。这自然引出一个深刻的架构之问：有没有一个统一的数学对象，能用同一套记号同时刻画离散与连续随机变量，让我们一口气处理所有随机变量？幸运的是，答案是肯定的，它的名字叫做累积分布函数，简称 CDF。",
+    "segments": [
+      {
+        "en": "Now let us pause and step up one level of abstraction.",
+        "zh": "现在让我们停下来，把抽象层次拔高一层。"
+      },
+      {
+        "en": "Look at the mathematical landscape we have built so far:",
+        "zh": "俯瞰迄今为止搭起的数学版图："
+      },
+      {
+        "en": "on the left sit discrete random variables described by probability mass functions and summation formulas;",
+        "zh": "左侧是离散随机变量，由概率质量函数与求和公式刻画；"
+      },
+      {
+        "en": "on the right sit continuous random variables described by probability density functions and integral formulas.",
+        "zh": "右侧是连续随机变量，由概率密度函数与积分公式刻画。"
+      },
+      {
+        "en": "Every time we want to state or prove a general theorem true for every random variable in probability theory,",
+        "zh": "每当想陈述或证明适用于所有随机变量的通用定理时，"
+      },
+      {
+        "en": "we seem forced to write two separate proofs—",
+        "zh": "我们似乎都被迫写两套平行证明——"
+      },
+      {
+        "en": "one proof with sigmas for the discrete world, and a twin proof with integrals for the continuous world.",
+        "zh": "离散世界用求和号写一遍，连续世界用积分号再写一遍。"
+      },
+      {
+        "en": "That begs a deep architectural question:",
+        "zh": "这自然引出一个深刻的架构之问："
+      },
+      {
+        "en": "is there one universal mathematical object that describes discrete and continuous random variables in a single unified notation,",
+        "zh": "有没有一个统一的数学对象，能用同一套记号同时刻画离散与连续随机变量，"
+      },
+      {
+        "en": "allowing us to handle every random variable in one shot.",
+        "zh": "让我们一口气处理所有随机变量？"
+      },
+      {
+        "en": "Fortunately, the answer is yes, and its name is the Cumulative Distribution Function, or CDF.",
+        "zh": "幸运的是，答案是肯定的，它叫做累积分布函数，简称 CDF。"
+      }
+    ]
+  },
+  {
+    "id": "s18_cdf_universal_def",
+    "act": 3,
+    "kind": "body",
+    "title": "The Universal Definition: F_X(x) = P(X ≤ x)",
+    "tts": "Here is the remarkably simple universal definition of the Cumulative Distribution Function, written capital F sub X of little x: it equals the probability that the random variable capital X takes a value less than or equal to little x. Picture placing a scanning cursor at any point little x on the real axis and asking one question: how much total probability mass sits at or to the left of this cursor. Notice that this single definition makes complete sense whether capital X is discrete, continuous, or anything else. Only the computational recipe behind the curtain differs: for a continuous random variable, we compute capital F sub X of x by integrating the density f sub X of t from minus infinity up to x; for a discrete random variable, we add up the PMF values p sub X of k over all k less than or equal to x. Setting aside the calculation mechanics, the object capital F sub X of x itself is universally defined for every random variable in existence.",
+    "zh": "累积分布函数（记作大写 F_X(x)）的定义简洁得令人惊叹：它就是随机变量 X 取值小于或等于实数 x 的概率，即 F_X(x) = P(X ≤ x)。想象在实数轴上的任意位置 x 放一枚扫描游标，只问一个问题：游标所在位置及其左侧总共累积了多少概率质量？无论 X 是离散的、连续的还是别的什么类型，这一定义本身都完全成立。真正不同的仅仅是幕后的计算手段：对连续随机变量，通过从负无穷到 x 积分密度函数 f_X(t) 来算；对离散随机变量，则把所有不超过 x 的质量点 p_X(k) 加起来。抛开计算细节不谈，F_X(x) 这个数学对象本身对宇宙中一切随机变量都统一成立。",
+    "segments": [
+      {
+        "en": "Here is the remarkably simple universal definition of the Cumulative Distribution Function, written capital F sub X of little x:",
+        "zh": "累积分布函数（记作大写 F_X(x)）的通用定义简洁得令人惊叹："
+      },
+      {
+        "en": "it equals the probability that the random variable capital X takes a value less than or equal to little x.",
+        "zh": "它等于随机变量 X 取值小于或等于 x 的概率，即 P(X ≤ x)。"
+      },
+      {
+        "en": "Picture placing a scanning cursor at any point little x on the real axis and asking one question:",
+        "zh": "想象在实数轴上任意位置 x 放一枚扫描游标，只问一个问题："
+      },
+      {
+        "en": "how much total probability mass sits at or to the left of this cursor.",
+        "zh": "游标所在位置及其左侧总共累积了多少概率质量？"
+      },
+      {
+        "en": "Notice that this single definition makes complete sense whether capital X is discrete, continuous, or anything else.",
+        "zh": "请注意，无论 X 是离散、连续还是其他类型，这一定义都完全成立。"
+      },
+      {
+        "en": "Only the computational recipe behind the curtain differs:",
+        "zh": "真正不同的仅仅是幕后的计算方式："
+      },
+      {
+        "en": "for a continuous random variable, we compute capital F sub X of x",
+        "zh": "对连续随机变量，我们计算 F_X(x) 的方式是："
+      },
+      {
+        "en": "by integrating the density f sub X of t from minus infinity up to x;",
+        "zh": "从负无穷到 x 对密度函数 f_X(t) 做积分；"
+      },
+      {
+        "en": "for a discrete random variable, we add up the PMF values p sub X of k",
+        "zh": "对离散随机变量，我们累加 PMF 值 p_X(k)，"
+      },
+      {
+        "en": "over all k less than or equal to x.",
+        "zh": "遍历所有满足 k ≤ x 的 k。"
+      },
+      {
+        "en": "Setting aside the calculation mechanics, the object capital F sub X of x itself is universally defined for every random variable in existence.",
+        "zh": "抛开计算细节不谈，F_X(x) 这个对象本身对一切随机变量都统一成立。"
+      }
+    ]
+  },
+  {
+    "id": "s19_uniform_cdf_ramp",
+    "act": 3,
+    "kind": "body",
+    "title": "Tracing the Continuous Uniform CDF Ramp",
+    "tts": "Let us watch the CDF come alive on our Uniform random variable over the interval from a to b. Place the scanning cursor far to the left of a. Since there is zero probability mass anywhere to the left of a, capital F sub X of x starts flat at zero and stays zero all the way until the cursor touches a. The instant x crosses a and slides rightward inside the interval, the probability to the left of x equals the area of a growing rectangle of height one over b minus a and width x minus a. Because that area grows strictly linearly with x, the CDF climbs along a clean straight ramp given by x minus a divided by b minus a. Finally, the moment the cursor reaches the right endpoint b, we have swept across the entire density rectangle and accumulated total probability one. Moving x further to the right adds zero new probability, so capital F sub X of x locks permanently flat at height one.",
+    "zh": "让我们在区间 [a, b] 的均匀随机变量上亲眼看看 CDF 是如何生长出来的。把扫描游标放在 a 左侧很远的地方：由于 a 左边没有任何概率质量，F_X(x) 一开始平贴在 0，一直保持到游标触及端点 a。一旦 x 越过 a 向右滑入区间，x 左侧的概率就等于一块不断长宽的矩形面积——高为 1/(b-a)，宽为 (x-a)。因为这块面积随 x 严格线性增长，CDF 便沿着一条笔直的斜坡 (x-a)/(b-a) 稳步攀升。最终，当游标抵达右端点 b 时，我们已经扫过了整块密度矩形，累积了全部总概率 1。继续向右移动 x 不会再新增任何概率，于是 F_X(x) 永久水平锁死在高度 1。",
+    "segments": [
+      {
+        "en": "Let us watch the CDF come alive on our Uniform random variable over the interval from a to b.",
+        "zh": "让我们在区间 [a, b] 的均匀随机变量上亲眼看看 CDF 的生长。"
+      },
+      {
+        "en": "Place the scanning cursor far to the left of a.",
+        "zh": "把扫描游标放在 a 左侧很远的地方。"
+      },
+      {
+        "en": "Since there is zero probability mass anywhere to the left of a,",
+        "zh": "由于 a 左边没有任何概率质量，"
+      },
+      {
+        "en": "capital F sub X of x starts flat at zero and stays zero all the way until the cursor touches a.",
+        "zh": "F_X(x) 一开始平贴在 0，一直保持到游标触及 a。"
+      },
+      {
+        "en": "The instant x crosses a and slides rightward inside the interval,",
+        "zh": "一旦 x 越过 a 并向右滑入区间，"
+      },
+      {
+        "en": "the probability to the left of x equals the area of a growing rectangle",
+        "zh": "x 左侧的概率就等于一块不断长大的矩形面积，"
+      },
+      {
+        "en": "of height one over b minus a and width x minus a.",
+        "zh": "高为 1/(b-a)，宽为 x-a。"
+      },
+      {
+        "en": "Because that area grows strictly linearly with x,",
+        "zh": "因为这块面积随 x 严格线性增长，"
+      },
+      {
+        "en": "the CDF climbs along a clean straight ramp given by x minus a divided by b minus a.",
+        "zh": "CDF 便沿着笔直的斜坡 (x-a)/(b-a) 攀升。"
+      },
+      {
+        "en": "Finally, the moment the cursor reaches the right endpoint b,",
+        "zh": "最终，当游标抵达右端点 b 时，"
+      },
+      {
+        "en": "we have swept across the entire density rectangle and accumulated total probability one.",
+        "zh": "我们已经扫过整块密度矩形，累积了全部总概率 1。"
+      },
+      {
+        "en": "Moving x further to the right adds zero new probability,",
+        "zh": "继续向右移动 x 不会再新增任何概率，"
+      },
+      {
+        "en": "so capital F sub X of x locks permanently flat at height one.",
+        "zh": "于是 F_X(x) 永久水平锁定在高度 1。"
+      }
+    ]
+  },
+  {
+    "id": "s20_derivative_and_corners",
+    "act": 3,
+    "kind": "body",
+    "title": "Differentiating CDFs & Sharp Corners",
+    "tts": "Now reverse the question: suppose someone hands you the CDF capital F sub X of x for a continuous random variable, and you want to recover its density f sub X of x. Because the CDF is the running integral of the density, the Fundamental Theorem of Calculus flips the arrow right back: the density f sub X of x equals the derivative d over dx of capital F sub X of x. Test this on our Uniform ramp: the slope is zero to the left of a, constant at one over b minus a between a and b, and zero again beyond b—reconstructing the Uniform PDF instantly. Yet Tsitsiklis pauses to flag one subtle corner case. Right at the endpoints a and b, the Uniform CDF bends sharply into a corner where the derivative does not exist. Should the density at x equals a be zero, or one over b minus a. Here is the liberating truth of calculus: altering a density at isolated individual points never changes any integral, so endpoint ambiguity never affects a single probability.",
+    "zh": "现在把问题倒过来：假如别人递给你连续随机变量的 CDF，你如何反推出它的概率密度 f_X(x)？既然 CDF 是密度的变上限积分，微积分基本定理立刻把箭头倒转回来：密度 f_X(x) 就等于 CDF 对 x 的导数 dF_X(x)/dx。拿均匀分布的斜坡检验一下：a 左侧斜率为 0，a 到 b 之间斜率恒为 1/(b-a)，b 右侧斜率又回到 0——瞬间还原出均匀分布的 PDF。不过 Tsitsiklis 特别停下来提醒一处精妙细节：恰好在端点 a 和 b 处，均匀 CDF 折出了尖角，导数并不存在。那么在 x=a 这一点，密度到底该算 0 还是算 1/(b-a)？微积分给出了令人释然的真相：改变密度函数在孤立单点处的取值永远不会改变任何积分的值，因此端点的模糊性绝不会影响哪怕一个概率结果。",
+    "segments": [
+      {
+        "en": "Now reverse the question: suppose someone hands you the CDF capital F sub X of x for a continuous random variable,",
+        "zh": "现在把问题倒过来：假如有人递给你连续随机变量的 CDF F_X(x)，"
+      },
+      {
+        "en": "and you want to recover its density f sub X of x.",
+        "zh": "而你想反推出它的概率密度 f_X(x)。"
+      },
+      {
+        "en": "Because the CDF is the running integral of the density,",
+        "zh": "既然 CDF 是密度的变上限积分，"
+      },
+      {
+        "en": "the Fundamental Theorem of Calculus flips the arrow right back:",
+        "zh": "微积分基本定理立刻把箭头倒转回来："
+      },
+      {
+        "en": "the density f sub X of x equals the derivative d over dx of capital F sub X of x.",
+        "zh": "密度 f_X(x) 等于 F_X(x) 对 x 的导数 dF_X(x)/dx。"
+      },
+      {
+        "en": "Test this on our Uniform ramp: the slope is zero to the left of a,",
+        "zh": "拿均匀分布的斜坡检验一下：a 左侧斜率为 0，"
+      },
+      {
+        "en": "constant at one over b minus a between a and b,",
+        "zh": "a 到 b 之间斜率恒为 1/(b-a)，"
+      },
+      {
+        "en": "and zero again beyond b—reconstructing the Uniform PDF instantly.",
+        "zh": "b 右侧又回到 0——瞬间还原出均匀分布的 PDF。"
+      },
+      {
+        "en": "Yet Tsitsiklis pauses to flag one subtle corner case.",
+        "zh": "不过 Tsitsiklis 特别停下来提醒一处微妙细节。"
+      },
+      {
+        "en": "Right at the endpoints a and b, the Uniform CDF bends sharply into a corner where the derivative does not exist.",
+        "zh": "恰好在端点 a 和 b 处，均匀 CDF 折出尖角，导数并不存在。"
+      },
+      {
+        "en": "Should the density at x equals a be zero, or one over b minus a.",
+        "zh": "那么在 x = a 处，密度该算 0 还是 1/(b-a)？"
+      },
+      {
+        "en": "Here is the liberating truth of calculus:",
+        "zh": "微积分给出了令人释然的真相："
+      },
+      {
+        "en": "altering a density at isolated individual points never changes any integral,",
+        "zh": "改变密度函数在孤立单点处的取值绝不改变任何积分，"
+      },
+      {
+        "en": "so endpoint ambiguity never affects a single probability.",
+        "zh": "因此端点的模糊性绝不会影响哪怕一个概率结果。"
+      }
+    ]
+  },
+  {
+    "id": "s21_discrete_pmf_board_example",
+    "act": 3,
+    "kind": "body",
+    "title": "Tsitsiklis Discrete Staircase Example",
+    "tts": "Now let us contrast that smooth continuous ramp with the discrete world by walking through the exact discrete example Tsitsiklis draws on his MIT blackboard. Consider a discrete random variable capital X that places positive probability mass at three distinct points along the real line: a mass of one sixth at x equals one, a larger mass of three sixths at x equals two, and the remaining mass of two sixths at x equals three—summing cleanly to six sixths, or total probability one. Now slide our scanning cursor x from minus infinity rightward to plot capital F sub X of x. For every x strictly less than one, there is no mass to our left at all, so the CDF runs completely flat at zero. The moment we cross x equals one, however, we suddenly sweep up the entire one sixth chunk sitting at one, forcing the CDF to leap vertically upward by a jump of height one sixth.",
+    "zh": "现在让我们把这道平滑的连续斜坡与离散世界做对比，完整走一遍 Tsitsiklis 在 MIT 黑板上亲手画出的离散算例。考虑一个离散随机变量 X，它在实数轴的三个点上放置了正的概率质量：在 x=1 处质量为 1/6，在 x=2 处质量为 3/6，在 x=3 处放置剩余质量 2/6——三者相加恰好等于 6/6，即总概率 1。现在把扫描游标 x 从负无穷向右滑动，逐点画出 F_X(x)。对一切严格小于 1 的 x，左侧没有任何质量，因此 CDF 一直平贴在 0 处。然而就在越过 x=1 的那一刹那，我们瞬间扫进了停留在 1 处的整块 1/6 质量，迫使 CDF 垂直向上跃升一个高度为 1/6 的台阶。",
+    "segments": [
+      {
+        "en": "Now let us contrast that smooth continuous ramp with the discrete world",
+        "zh": "现在让我们把这道平滑的连续斜坡与离散世界做对比，"
+      },
+      {
+        "en": "by walking through the exact discrete example Tsitsiklis draws on his MIT blackboard.",
+        "zh": "走一遍 Tsitsiklis 在 MIT 黑板上画出的离散算例。"
+      },
+      {
+        "en": "Consider a discrete random variable capital X that places positive probability mass at three distinct points along the real line:",
+        "zh": "考虑一个离散随机变量 X，它在实数轴的三个点上放置了正的概率质量："
+      },
+      {
+        "en": "a mass of one sixth at x equals one, a larger mass of three sixths at x equals two,",
+        "zh": "在 x = 1 处质量为 1/6，在 x = 2 处放了更大的 3/6，"
+      },
+      {
+        "en": "and the remaining mass of two sixths at x equals three—",
+        "zh": "在 x = 3 处放置剩余的 2/6 质量——"
+      },
+      {
+        "en": "summing cleanly to six sixths, or total probability one.",
+        "zh": "三者相加恰好为 6/6，即总概率 1。"
+      },
+      {
+        "en": "Now slide our scanning cursor x from minus infinity rightward to plot capital F sub X of x.",
+        "zh": "现在把扫描游标 x 从负无穷向右滑动，画出 F_X(x)。"
+      },
+      {
+        "en": "For every x strictly less than one, there is no mass to our left at all,",
+        "zh": "对一切严格小于 1 的 x，左侧没有任何质量，"
+      },
+      {
+        "en": "so the CDF runs completely flat at zero.",
+        "zh": "因此 CDF 一直平贴在 0 处。"
+      },
+      {
+        "en": "The moment we cross x equals one, however, we suddenly sweep up the entire one sixth chunk sitting at one,",
+        "zh": "然而越过 x = 1 的那一刻，我们瞬间扫入停在 1 处的整块 1/6 质量，"
+      },
+      {
+        "en": "forcing the CDF to leap vertically upward by a jump of height one sixth.",
+        "zh": "迫使 CDF 垂直向上跃升一个高度为 1/6 的台阶。"
+      }
+    ]
+  },
+  {
+    "id": "s22_cdf_jump_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Right-Continuity at the Jump Point x = 1",
+    "tts": "Right here on the blackboard, Tsitsiklis turns to his MIT lecture hall and poses a razor-sharp question that tests whether you truly read the definition carefully. Zoom all the way into that very first vertical cliff at x equals one, where the probability mass of one sixth sits directly on top of the point one. On the graph of the CDF, the lower horizontal segment approaching from the left ends at height zero, while the upper horizontal step stretching to the right begins at height one sixth. A function can only assign one value at x equals one, so one endpoint must be a filled solid dot and the other an open hollow circle. Pause for three seconds and check the exact definition capital F sub X of x equals the probability that capital X is less than or equal to little x: right at x equals one, is the correct value of capital F sub X of one equal to zero, or is it equal to one sixth?",
+    "zh": "就在黑板前的这一刻，Tsitsiklis 转身面向 MIT 礼堂抛出了一道极其锋利的问题，专门检验你是否真正读懂了定义。把镜头死死放大到 x=1 处的第一道垂直悬崖，那里正好坐落着大小为 1/6 的概率质量。在 CDF 图像上，从左侧逼近的下方水平线段停在高度 0，而向右延伸的上方水平台阶始于高度 1/6。函数在 x=1 处只能取一个值，所以两个端点必有一个是实心点、另一个是空心圈。停下来思考三秒，严格核对定义 F_X(x) = P(X ≤ x)：恰好在跳跃点 x=1 处，F_X(1) 的正确取值到底是 0，还是 1/6？",
+    "segments": [
+      {
+        "en": "Right here on the blackboard, Tsitsiklis turns to his MIT lecture hall and poses a razor-sharp question",
+        "zh": "就在黑板前，Tsitsiklis 转身面向 MIT 礼堂抛出一道锋利的问题，"
+      },
+      {
+        "en": "that tests whether you truly read the definition carefully.",
+        "zh": "专门检验你是否真正仔细读懂了定义。"
+      },
+      {
+        "en": "Zoom all the way into that very first vertical cliff at x equals one,",
+        "zh": "把镜头放大到 x = 1 处的第一道垂直悬崖，"
+      },
+      {
+        "en": "where the probability mass of one sixth sits directly on top of the point one.",
+        "zh": "大小为 1/6 的概率质量正好坐落在点 1 正上方。"
+      },
+      {
+        "en": "On the graph of the CDF, the lower horizontal segment approaching from the left ends at height zero,",
+        "zh": "在 CDF 图像上，从左侧逼近的下方水平线段停在高度 0，"
+      },
+      {
+        "en": "while the upper horizontal step stretching to the right begins at height one sixth.",
+        "zh": "而向右延伸的上方水平台阶始于高度 1/6。"
+      },
+      {
+        "en": "A function can only assign one value at x equals one,",
+        "zh": "函数在 x = 1 处只能指定一个取值，"
+      },
+      {
+        "en": "so one endpoint must be a filled solid dot and the other an open hollow circle.",
+        "zh": "因此两个端点必有一个是实心点，另一个是空心圈。"
+      },
+      {
+        "en": "Pause for three seconds and check the exact definition",
+        "zh": "停下来思考三秒，严格核对这一精确定义："
+      },
+      {
+        "en": "capital F sub X of x equals the probability that capital X is less than or equal to little x:",
+        "zh": "F_X(x) 等于随机变量 X 小于或等于 x 的概率："
+      },
+      {
+        "en": "right at x equals one, is the correct value of capital F sub X of one equal to zero, or is it equal to one sixth?",
+        "zh": "恰好在 x = 1 处，F_X(1) 的正确取值是 0，还是 1/6？"
+      }
+    ]
+  },
+  {
+    "id": "s23_staircase_complete",
+    "act": 3,
+    "kind": "body",
+    "title": "Completing the Discrete Staircase",
+    "tts": "The correct value at x equals one is one sixth—the upper endpoint gets the solid filled dot, and the lower endpoint stays hollow. Why. Look directly at the inequality inside the definition: capital F sub X of one equals the probability that capital X is less than or equal to one. Because that inequality is inclusive, it includes the event that X equals one, sweeping in the full one sixth mass sitting right at one. In analysis, this property is called right-continuity: approaching any jump from the right lands squarely on the filled dot. Now keep tracing x rightward to finish Tsitsiklis's staircase. Between one and two there is no new mass, so the CDF stays flat at one sixth. Reaching x equals two sweeps in the three sixths chunk, jumping vertically up to four sixths. It stays flat until x equals three, where the final two sixths mass lifts the staircase up to height one, where it remains forever.",
+    "zh": "x=1 处的正确取值是 1/6——上方端点画实心点，下方端点留空心圈。原因就写在定义的不等号里：F_X(1) = P(X ≤ 1)。因为这个小于等于号包含等号本身，所以把恰好停在 x=1 处的 1/6 质量也一并收入囊中。在数学分析中，这叫做「右连续性」：从右侧逼近任意跳跃点，极限正好落在实心点上。现在继续向右推动 x，把 Tsitsiklis 的整座阶梯走完：在 1 到 2 之间没有新质量，CDF 平走在 1/6；抵达 x=2 时瞬间扫入 3/6 质量，垂直跃升至 4/6；继续平走到 x=3，最后一块 2/6 质量将阶梯抬升至高度 1，此后永恒保持在 1。",
+    "segments": [
+      {
+        "en": "The correct value at x equals one is one sixth—",
+        "zh": "x = 1 处的正确取值是 1/6——"
+      },
+      {
+        "en": "the upper endpoint gets the solid filled dot, and the lower endpoint stays hollow.",
+        "zh": "上方端点画实心点，下方端点留空心圈。"
+      },
+      {
+        "en": "Why. Look directly at the inequality inside the definition:",
+        "zh": "原因很简单，直接看定义里的不等号："
+      },
+      {
+        "en": "capital F sub X of one equals the probability that capital X is less than or equal to one.",
+        "zh": "F_X(1) 等于随机变量 X 小于或等于 1 的概率。"
+      },
+      {
+        "en": "Because that inequality is inclusive, it includes the event that X equals one,",
+        "zh": "因为这个不等号包含等号，它涵盖了 X = 1 这一事件，"
+      },
+      {
+        "en": "sweeping in the full one sixth mass sitting right at one.",
+        "zh": "把恰好停在 1 处的整块 1/6 质量一并收入囊中。"
+      },
+      {
+        "en": "In analysis, this property is called right-continuity:",
+        "zh": "在数学分析中，这一性质称为「右连续性」："
+      },
+      {
+        "en": "approaching any jump from the right lands squarely on the filled dot.",
+        "zh": "从右侧逼近任意跳跃点，都正好落在实心点上。"
+      },
+      {
+        "en": "Now keep tracing x rightward to finish Tsitsiklis's staircase.",
+        "zh": "现在继续向右追踪 x，把 Tsitsiklis 的阶梯画完。"
+      },
+      {
+        "en": "Between one and two there is no new mass, so the CDF stays flat at one sixth.",
+        "zh": "在 1 到 2 之间没有新质量，因此 CDF 平走在 1/6。"
+      },
+      {
+        "en": "Reaching x equals two sweeps in the three sixths chunk, jumping vertically up to four sixths.",
+        "zh": "抵达 x = 2 时扫入 3/6 质量，垂直跃升至 4/6。"
+      },
+      {
+        "en": "It stays flat until x equals three,",
+        "zh": "它继续保持平直，直到抵达 x = 3，"
+      },
+      {
+        "en": "where the final two sixths mass lifts the staircase up to height one, where it remains forever.",
+        "zh": "最后一块 2/6 质量把阶梯抬升至高度 1，此后永恒不变。"
+      }
+    ]
+  },
+  {
+    "id": "s24_cdf_anatomy_plate",
+    "act": 3,
+    "kind": "body",
+    "title": "Plate: Universal Anatomy of Any CDF",
+    "tts": "Let us gather the universal laws of cumulative distribution functions onto our second archival plate. Every valid CDF in probability theory—discrete, continuous, or hybrid—shares four immutable geometric traits. First, it is monotonically non-decreasing: moving rightward only accumulates more non-negative probability, so a CDF can never drop downward. Second, as x drifts toward minus infinity, capital F sub X of x approaches zero; third, as x drifts toward plus infinity, it approaches one. Fourth, it is everywhere right-continuous, meaning every vertical cliff carries its solid dot on the top ledge. Comparing our two archetypes side by side reveals the master visual law: jumps in a CDF occur if and only if the distribution contains point masses, and each jump height equals the exact point mass sitting there. Continuous random variables carry zero point masses, so their CDFs have zero jumps and form unbroken continuous curves; discrete random variables climb purely by staircases.",
+    "zh": "让我们把累积分布函数的普适定律收拢到第二张档案原理板上。概率论中任意合法的 CDF——无论离散、连续还是混合——都共守四条铁打不动的几何性质。第一，单调不减：向右移动只会累积更多非负概率，因此 CDF 绝不可能向下跌落。第二，当 x 趋向负无穷时 F_X(x) 趋于 0；第三，当 x 趋向正无穷时 F_X(x) 趋于 1。第四，处处右连续，意味着每一道垂直悬崖的实心点都稳稳落在上方台阶边缘。把两种原型并排对照，便看清了核心视觉法则：CDF 出现跳跃当且仅当分布在该处存在点质量，且每次跳跃的高度恰好等于该处的点质量大小。连续随机变量没有任何点质量，所以其 CDF 零跳跃、呈不间断的连续曲线；离散随机变量则完全靠阶梯攀升。",
+    "segments": [
+      {
+        "en": "Let us gather the universal laws of cumulative distribution functions onto our second archival plate.",
+        "zh": "让我们把累积分布函数的普适定律收拢到第二张档案原理板上。"
+      },
+      {
+        "en": "Every valid CDF in probability theory—discrete, continuous, or hybrid—shares four immutable geometric traits.",
+        "zh": "概率论中每个合法 CDF——无论离散、连续还是混合——都有四条不变的几何性质。"
+      },
+      {
+        "en": "First, it is monotonically non-decreasing: moving rightward only accumulates more non-negative probability,",
+        "zh": "第一，它单调不减：向右移动只会累积更多非负概率，"
+      },
+      {
+        "en": "so a CDF can never drop downward.",
+        "zh": "因此 CDF 绝不可能向下跌落。"
+      },
+      {
+        "en": "Second, as x drifts toward minus infinity, capital F sub X of x approaches zero;",
+        "zh": "第二，当 x 趋向负无穷时，F_X(x) 趋近于 0；"
+      },
+      {
+        "en": "third, as x drifts toward plus infinity, it approaches one.",
+        "zh": "第三，当 x 趋向正无穷时，它趋近于 1。"
+      },
+      {
+        "en": "Fourth, it is everywhere right-continuous, meaning every vertical cliff carries its solid dot on the top ledge.",
+        "zh": "第四，它处处右连续，意味着每道垂直悬崖的实心点都落在上方边缘。"
+      },
+      {
+        "en": "Comparing our two archetypes side by side reveals the master visual law:",
+        "zh": "把两种原型并排对照，便揭示出核心视觉法则："
+      },
+      {
+        "en": "jumps in a CDF occur if and only if the distribution contains point masses,",
+        "zh": "CDF 出现跳跃，当且仅当分布包含点质量，"
+      },
+      {
+        "en": "and each jump height equals the exact point mass sitting there.",
+        "zh": "且每次跳跃的高度恰好等于该处的点质量大小。"
+      },
+      {
+        "en": "Continuous random variables carry zero point masses, so their CDFs have zero jumps and form unbroken continuous curves;",
+        "zh": "连续随机变量没有点质量，因此 CDF 零跳跃，呈不间断的连续曲线；"
+      },
+      {
+        "en": "discrete random variables climb purely by staircases.",
+        "zh": "离散随机变量则完全靠阶梯攀升。"
+      }
+    ]
+  },
+  {
+    "id": "s25_beyond_discrete_continuous",
+    "act": 4,
+    "kind": "body",
+    "title": "Hybrid Frontier: Mixed RVs",
+    "tts": "Beyond saving us from writing every theorem twice, the Cumulative Distribution Function unlocks an entire universe of random variables that neither PMFs nor PDFs can describe alone. It is tempting to assume that every random variable in nature must fall neatly into one of two bins—either purely discrete, living on isolated points, or purely continuous, spread smoothly with zero probability at every point. Yet real-world systems constantly produce hybrids that blend both behaviors together. Think of waiting time at a bank teller or router queue: with positive probability the server is idle and your waiting time is strictly zero—a sharp discrete atom—while if the server is busy, your waiting time ranges smoothly over a positive continuous interval. Or think of a sensor whose voltage clips flat at a ceiling. Because the CDF requires only probabilities of events X less than or equal to x, it handles these hybrid random variables effortlessly.",
+    "zh": "除了帮我们省去把每条定理写两遍的麻烦，累积分布函数还解锁了一整片仅靠 PMF 或 PDF 都无法单独刻画的随机变量疆域。人们很容易想当然地以为，自然界中的一切随机变量要么纯属离散（栖息在孤立点上），要么纯属连续（平滑铺开且单点概率为零）。然而现实系统却不断产生把两种行为揉合在一起的混合体。想想银行柜台或路由器队列的等待时间：以一定正概率服务器恰好空闲，你的等待时间严格等于 0——这是一个尖锐的离散原子；而一旦服务器忙碌，等待时间又会在正实数区间上连续取值。再比如电压在上限处被削平的传感器。正因为 CDF 只需要定义事件 P(X ≤ x) 的概率，它能毫不费力地驾驭这些混合随机变量。",
+    "segments": [
+      {
+        "en": "Beyond saving us from writing every theorem twice,",
+        "zh": "除了帮我们省去把每条定理写两遍的麻烦，"
+      },
+      {
+        "en": "the Cumulative Distribution Function unlocks an entire universe of random variables that neither PMFs nor PDFs can describe alone.",
+        "zh": "累积分布函数还解锁了一整片仅靠 PMF 或 PDF 无法单独刻画的随机变量。"
+      },
+      {
+        "en": "It is tempting to assume that every random variable in nature must fall neatly into one of two bins—",
+        "zh": "人们很容易以为，自然界中每个随机变量都恰好归入两类之一——"
+      },
+      {
+        "en": "either purely discrete, living on isolated points,",
+        "zh": "要么纯属离散，栖息在孤立点上，"
+      },
+      {
+        "en": "or purely continuous, spread smoothly with zero probability at every point.",
+        "zh": "要么纯属连续，平滑铺开且每点概率为零。"
+      },
+      {
+        "en": "Yet real-world systems constantly produce hybrids that blend both behaviors together.",
+        "zh": "然而现实系统却不断产生融合两种行为的混合体。"
+      },
+      {
+        "en": "Think of waiting time at a bank teller or router queue:",
+        "zh": "想想银行柜台或路由器队列的等待时间："
+      },
+      {
+        "en": "with positive probability the server is idle and your waiting time is strictly zero—a sharp discrete atom—",
+        "zh": "服务器以正概率空闲，等待时间严格为 0——一个尖锐的离散原子——"
+      },
+      {
+        "en": "while if the server is busy, your waiting time ranges smoothly over a positive continuous interval.",
+        "zh": "而一旦服务器忙碌，等待时间便在正实数区间上连续取值。"
+      },
+      {
+        "en": "Or think of a sensor whose voltage clips flat at a ceiling.",
+        "zh": "再比如电压在上限处被削平的传感器。"
+      },
+      {
+        "en": "Because the CDF requires only probabilities of events X less than or equal to x,",
+        "zh": "因为 CDF 只需要事件 X ≤ x 的概率，"
+      },
+      {
+        "en": "it handles these hybrid random variables effortlessly.",
+        "zh": "它能毫不费力地处理这些混合随机变量。"
+      }
+    ]
+  },
+  {
+    "id": "s26_coin_and_dark_room",
+    "act": 4,
+    "kind": "body",
+    "title": "Tsitsiklis Coin & Wheel Game",
+    "tts": "To make hybrid random variables concrete, let us step straight into the exact game Professor Tsitsiklis invents on his MIT blackboard. Imagine playing a two-stage reward game whose dollar payout is a random variable capital X. First, you flip a fair coin. If the coin lands heads—an event of probability one half—the game hands you an exact fixed payout of zero point five dollars straight into your palm, with zero uncertainty left. If instead the coin lands tails—again with probability one half—you are led into a dark room where you spin a perfectly balanced wheel of fortune. That wheel stops at a continuous random number uniformly distributed between zero and one, paying you that exact continuous dollar amount. So depending on the single opening coin toss, your reward is either a sharp deterministic half dollar, or a continuous spin anywhere across the interval from zero to one.",
+    "zh": "为了把混合随机变量具象化，我们直接走进 John Tsitsiklis 教授在 MIT 黑板上设计的经典游戏。想象参加一场两阶段奖金游戏，你最终拿到的美元数额记作随机变量 X。首先，你抛一枚均匀硬币。如果正面朝上（概率为 1/2），游戏直接把恰好 0.5 美元塞进你手里，再无任何不确定性。而如果反面朝上（概率同样为 1/2），你会被带进一间暗室，去转动一个完美平衡的幸运转盘。转盘会均匀地停在区间 0 到 1 之间的某个连续实数上，并将该连续数额作为你的奖金。于是取决于开局那一次抛硬币，你的收益要么是一个锐利的确定值 0.5 美元，要么是落在 [0, 1] 连续区间上的任意实数。",
+    "segments": [
+      {
+        "en": "To make hybrid random variables concrete,",
+        "zh": "为了把混合随机变量具象化，"
+      },
+      {
+        "en": "let us step straight into the exact game Professor Tsitsiklis invents on his MIT blackboard.",
+        "zh": "我们直接走进 Tsitsiklis 教授在 MIT 黑板上设计的游戏。"
+      },
+      {
+        "en": "Imagine playing a two-stage reward game whose dollar payout is a random variable capital X.",
+        "zh": "想象一场两阶段奖金游戏，你的美元收益记作随机变量 X。"
+      },
+      {
+        "en": "First, you flip a fair coin.",
+        "zh": "首先，你抛一枚均匀硬币。"
+      },
+      {
+        "en": "If the coin lands heads—an event of probability one half—",
+        "zh": "如果硬币正面朝上（概率为 1/2），"
+      },
+      {
+        "en": "the game hands you an exact fixed payout of zero point five dollars straight into your palm, with zero uncertainty left.",
+        "zh": "游戏直接把 0.5 美元塞进你手里，再无任何不确定性。"
+      },
+      {
+        "en": "If instead the coin lands tails—again with probability one half—",
+        "zh": "如果反面朝上（概率同样为 1/2），"
+      },
+      {
+        "en": "you are led into a dark room where you spin a perfectly balanced wheel of fortune.",
+        "zh": "你会被带进暗室，转动一个完美平衡的幸运转盘。"
+      },
+      {
+        "en": "That wheel stops at a continuous random number uniformly distributed between zero and one,",
+        "zh": "转盘停在 0 到 1 之间均匀分布的连续实数上，"
+      },
+      {
+        "en": "paying you that exact continuous dollar amount.",
+        "zh": "并将该连续美元数额作为你的奖金。"
+      },
+      {
+        "en": "So depending on the single opening coin toss,",
+        "zh": "于是取决于开局那一次抛硬币，"
+      },
+      {
+        "en": "your reward is either a sharp deterministic half dollar,",
+        "zh": "你的收益要么是确定的 0.5 美元，"
+      },
+      {
+        "en": "or a continuous spin anywhere across the interval from zero to one.",
+        "zh": "要么是落在 [0, 1] 连续区间上的任意转盘结果。"
+      }
+    ]
+  },
+  {
+    "id": "s27_testing_both_definitions",
+    "act": 4,
+    "kind": "body",
+    "title": "Neither Continuous Nor Discrete",
+    "tts": "Now put the payout capital X from Tsitsiklis's coin-and-wheel game through our two formal litmus tests. First, ask whether capital X is a continuous random variable. Recall the ironclad consequence of continuity: every single individual point must carry probability zero. Does that hold here. Definitely not. Whenever the coin lands heads, your payout lands on zero point five, so the probability that capital X equals zero point five is at least one half—strictly positive. Therefore capital X cannot be continuous, and no ordinary PDF exists for it. Next, ask whether capital X is a discrete random variable. Again, definitely not: whenever the coin lands tails, capital X can assume uncountably many values spanning the continuous interval from zero to one. Because capital X fails both pure definitions while blending a point mass and a continuous spread, we call it a mixed random variable.",
+    "zh": "现在把这场硬币转盘游戏的收益 X 放进两条严格定义里做试纸检验。第一，检验 X 是不是连续随机变量。回想连续性的铁律：每一个单独实数点的概率都必须严格为零。这里成立吗？绝不成立。只要硬币抛出正面，你的收益就精准落在 0.5，因此 P(X = 0.5) 等于 1/2，严格大于零。于是 X 绝不是连续随机变量，也不存在普通意义上的 PDF。接着检验 X 是不是离散随机变量。同样绝不是：只要硬币抛出反面，X 就能在连续区间 [0, 1] 上取不可数无穷多个值。由于 X 既不满足纯连续也不满足纯离散，而是同时融合了单点质量与连续铺展，我们称它为「混合随机变量」。",
+    "segments": [
+      {
+        "en": "Now put the payout capital X from Tsitsiklis's coin-and-wheel game through our two formal litmus tests.",
+        "zh": "现在把 Tsitsiklis 硬币转盘游戏的收益 X 放进两条严格检验。"
+      },
+      {
+        "en": "First, ask whether capital X is a continuous random variable.",
+        "zh": "第一，检验 X 是不是连续随机变量。"
+      },
+      {
+        "en": "Recall the ironclad consequence of continuity: every single individual point must carry probability zero.",
+        "zh": "回想连续性的铁律：每个单独实数点的概率都必须为零。"
+      },
+      {
+        "en": "Does that hold here. Definitely not.",
+        "zh": "这里成立吗？绝不成立。"
+      },
+      {
+        "en": "Whenever the coin lands heads, your payout lands on zero point five,",
+        "zh": "只要硬币抛出正面，你的收益就精准落在 0.5，"
+      },
+      {
+        "en": "so the probability that capital X equals zero point five is at least one half—strictly positive.",
+        "zh": "因此 P(X = 0.5) 至少为 1/2——严格大于零。"
+      },
+      {
+        "en": "Therefore capital X cannot be continuous, and no ordinary PDF exists for it.",
+        "zh": "所以 X 绝不是连续随机变量，也不存在普通的 PDF。"
+      },
+      {
+        "en": "Next, ask whether capital X is a discrete random variable.",
+        "zh": "接着检验 X 是不是离散随机变量。"
+      },
+      {
+        "en": "Again, definitely not: whenever the coin lands tails,",
+        "zh": "同样绝不是：只要硬币抛出反面，"
+      },
+      {
+        "en": "capital X can assume uncountably many values spanning the continuous interval from zero to one.",
+        "zh": "X 就能在连续区间 [0, 1] 上取不可数多个值。"
+      },
+      {
+        "en": "Because capital X fails both pure definitions while blending a point mass and a continuous spread,",
+        "zh": "由于 X 不满足任一纯定义，同时融合了点质量与连续铺展，"
+      },
+      {
+        "en": "we call it a mixed random variable.",
+        "zh": "我们称它为「混合随机变量」。"
+      }
+    ]
+  },
+  {
+    "id": "s28_table_of_masses_picture",
+    "act": 4,
+    "kind": "body",
+    "title": "Table of Masses Schematic",
+    "tts": "Even though a mixed random variable has no standard PDF, how should we visualize where its one unit of probability lives. Return to Tsitsiklis's physical tabletop of probability mass. You still have exactly one pound of total probability to place over the real line, and now you split it cleanly in half. First, take half a pound of mass and crush it into zero spatial width, setting that dense point object squarely atop x equals zero point five. Second, take the remaining half a pound of mass and spread it evenly across the unit interval from zero to one, forming a flat density carpet of constant height one half whose area equals one times one half, or one half. When we draw a tall vertical spike of mass one half rising right out of the middle of a flat rectangle of height one half, we get an immediate schematic picture—one piece resembling a discrete PMF, the other resembling a PDF, resting together on the same axis.",
+    "zh": "尽管混合随机变量没有标准的概率密度函数，我们该如何直观地看见那一单位总概率究竟分布在哪里？回到 Tsitsiklis 的物理质量桌面。你手里依然握着恰好一磅总概率质量，只不过现在把它对半劈开。第一半，把半磅质量压缩进零宽度空间，作为一个致密的点质量稳稳放在 x=0.5 正上方。第二半，把剩下半磅质量均匀摊铺在单位区间 [0, 1] 上，形成一层高度恒为 1/2 的平坦密度毯，其面积为 1 乘以 1/2 恰好等于 1/2。当我们在高度 1/2 的平坦矩形正中央画出一根代表质量 1/2 的高耸竖针时，整幅分布图景立刻一目了然：一部分像离散 PMF，另一部分像连续 PDF，和谐共处在同一条实数轴上。",
+    "segments": [
+      {
+        "en": "Even though a mixed random variable has no standard PDF,",
+        "zh": "尽管混合随机变量没有标准的 PDF，"
+      },
+      {
+        "en": "how should we visualize where its one unit of probability lives.",
+        "zh": "我们该如何直观地看见那一单位总概率分布在哪里？"
+      },
+      {
+        "en": "Return to Tsitsiklis's physical tabletop of probability mass.",
+        "zh": "回到 Tsitsiklis 的物理概率质量桌面。"
+      },
+      {
+        "en": "You still have exactly one pound of total probability to place over the real line,",
+        "zh": "你手里依然有恰好一磅总概率质量要放到实数轴上，"
+      },
+      {
+        "en": "and now you split it cleanly in half.",
+        "zh": "现在把它干脆地对半劈开。"
+      },
+      {
+        "en": "First, take half a pound of mass and crush it into zero spatial width,",
+        "zh": "首先，把半磅质量压缩进零宽度的空间，"
+      },
+      {
+        "en": "setting that dense point object squarely atop x equals zero point five.",
+        "zh": "把这个致密的点质量稳稳放在 x = 0.5 正上方。"
+      },
+      {
+        "en": "Second, take the remaining half a pound of mass and spread it evenly across the unit interval from zero to one,",
+        "zh": "其次，把剩下半磅质量均匀摊铺在单位区间 [0, 1] 上，"
+      },
+      {
+        "en": "forming a flat density carpet of constant height one half whose area equals one times one half, or one half.",
+        "zh": "形成高恒为 1/2 的平坦密度毯，面积为 1 × 1/2 = 1/2。"
+      },
+      {
+        "en": "When we draw a tall vertical spike of mass one half",
+        "zh": "当我们画出一根质量为 1/2 的高耸竖针，"
+      },
+      {
+        "en": "rising right out of the middle of a flat rectangle of height one half,",
+        "zh": "从高度 1/2 的平坦矩形正中央升起，"
+      },
+      {
+        "en": "we get an immediate schematic picture—one piece resembling a discrete PMF,",
+        "zh": "便立刻得到清晰的示意图：一部分像离散 PMF，"
+      },
+      {
+        "en": "the other resembling a PDF, resting together on the same axis.",
+        "zh": "另一部分像 PDF，共处在同一条实数轴上。"
+      }
+    ]
+  },
+  {
+    "id": "s29_impulse_function_aside",
+    "act": 4,
+    "kind": "body",
+    "title": "Dirac Impulses vs Rigor of CDF",
+    "tts": "Here Tsitsiklis adds a thoughtful engineering remark for anyone who has studied signals and systems or physics. Looking at that tall vertical spike sitting atop x equals zero point five, an electrical engineer immediately exclaims that we can write the hybrid density formally using a Dirac delta impulse—specifically one half times delta of x minus zero point five, added to the flat density one half on the unit interval. Indeed, generalized functions let engineers treat point masses as infinitely tall, infinitesimally thin spikes of area one half. Yet as Tsitsiklis emphasizes, in probability theory we do not need the machinery of Dirac impulses at all to stay completely rigorous. The Cumulative Distribution Function capital F sub X of x is an ordinary, completely finite, well-defined real function taking values smoothly between zero and one. Every single calculation we ever need for a mixed random variable flows directly and cleanly from its CDF.",
+    "zh": "在此，Tsitsiklis 面向学过信号与系统或物理的同学补充了一句极具洞察力的工程评注。看着矗立在 x=0.5 上方的那根竖针，电子工程师马上会喊出：这不就是狄拉克冲激函数吗？把半个冲激 0.5 δ(x - 0.5) 加到区间 [0, 1] 的平坦密度 0.5 上就行了。确实，广义函数允许工程领域把点质量视作无限高、无限细、面积恰好为 1/2 的脉冲尖峰。但正如 Tsitsiklis 所强调的，在概率论中，我们根本无需动用冲激函数的复杂工具也能做到滴水不漏的严格。累积分布函数 F_X(x) 是一个完完全全普通、处处有限、定义良好的实值函数，取值稳稳落在 0 与 1 之间。混合随机变量所需的一切计算，都能从它的 CDF 中干干净净地直接导出。",
+    "segments": [
+      {
+        "en": "Here Tsitsiklis adds a thoughtful engineering remark for anyone who has studied signals and systems or physics.",
+        "zh": "在此，Tsitsiklis 为学过信号与系统或物理的同学补充了工程评注。"
+      },
+      {
+        "en": "Looking at that tall vertical spike sitting atop x equals zero point five,",
+        "zh": "看着矗立在 x = 0.5 正上方的那根高耸竖针，"
+      },
+      {
+        "en": "an electrical engineer immediately exclaims that we can write the hybrid density formally using a Dirac delta impulse—",
+        "zh": "电子工程师马上会喊出：可用狄拉克 δ 冲激正式写出混合密度——"
+      },
+      {
+        "en": "specifically one half times delta of x minus zero point five,",
+        "zh": "具体就是 0.5 δ(x - 0.5)，"
+      },
+      {
+        "en": "added to the flat density one half on the unit interval.",
+        "zh": "再加上单位区间上的平坦密度 0.5。"
+      },
+      {
+        "en": "Indeed, generalized functions let engineers treat point masses as infinitely tall, infinitesimally thin spikes of area one half.",
+        "zh": "确实，广义函数让工程师把点质量看作无限高、无限细、面积为 1/2 的尖峰。"
+      },
+      {
+        "en": "Yet as Tsitsiklis emphasizes, in probability theory we do not need the machinery of Dirac impulses at all to stay completely rigorous.",
+        "zh": "但正如 Tsitsiklis 所强调的，概率论中根本无需狄拉克冲激工具也能完全严格。"
+      },
+      {
+        "en": "The Cumulative Distribution Function capital F sub X of x is an ordinary, completely finite, well-defined real function",
+        "zh": "累积分布函数 F_X(x) 是普通、有限、定义良好的实值函数，"
+      },
+      {
+        "en": "taking values smoothly between zero and one.",
+        "zh": "取值稳稳落在 0 与 1 之间。"
+      },
+      {
+        "en": "Every single calculation we ever need for a mixed random variable flows directly and cleanly from its CDF.",
+        "zh": "混合随机变量所需的一切计算，都能从它的 CDF 中直接清晰地导出。"
+      }
+    ]
+  },
+  {
+    "id": "s30_mixed_cdf_construction",
+    "act": 4,
+    "kind": "body",
+    "title": "Tracing the Mixed CDF Ramp & Jump",
+    "tts": "Let us trace the exact CDF of Tsitsiklis's coin-and-wheel reward from left to right and watch both continuous slopes and a discrete jump coexist on a single graph. For any x below zero, no probability lies to our left, so capital F sub X of x stays flat at zero. Once x enters the interval from zero to one half, we accumulate area smoothly across the continuous half-height density carpet: capital F sub X of x climbs linearly at slope one half, rising steadily from zero at x equals zero up to a height of one quarter just before x reaches one half. Then comes the dramatic instant x touches one half: we instantly sweep up the entire one half point mass sitting there, launching the CDF straight up by a vertical jump of one half—from an open circle at zero point two five to a filled right-continuous dot at zero point seven five. Beyond one half, we resume climbing linearly at slope one half until reaching height one at x equals one, staying flat at one forever.",
+    "zh": "现在我们从左向右亲手描绘这场硬币转盘游戏的精确 CDF，看连续斜坡与离散跃迁如何在同一张图上浑然天成。对一切小于 0 的 x，左侧没有任何概率，因此 F_X(x) 平贴在 0。一旦 x 跨入 [0, 0.5)，我们沿着高度 1/2 的连续密度毯匀速累积面积：F_X(x) 以恒定斜率 1/2 线性爬升，从 (0, 0) 稳稳攀升到紧邻 x=0.5 左侧的高度 0.25。紧接着戏剧性的一刻到来——x 刚触及 0.5，我们瞬间吞入停驻于此的整块 1/2 点质量，把 CDF 垂直推高 0.5：从高度 0.25 处的空心圈一跃跳到高度 0.75 处的右连续实心点！越过 0.5 之后，曲线再次以斜率 1/2 线性攀升，在 x=1 处精准触顶 1，此后永恒平直在 1。",
+    "segments": [
+      {
+        "en": "Let us trace the exact CDF of Tsitsiklis's coin-and-wheel reward from left to right",
+        "zh": "让我们从左向右描绘 Tsitsiklis 硬币转盘奖金的精确 CDF，"
+      },
+      {
+        "en": "and watch both continuous slopes and a discrete jump coexist on a single graph.",
+        "zh": "看连续斜坡与离散跳跃如何共存于同一张图上。"
+      },
+      {
+        "en": "For any x below zero, no probability lies to our left,",
+        "zh": "对一切小于 0 的 x，左侧没有任何概率，"
+      },
+      {
+        "en": "so capital F sub X of x stays flat at zero.",
+        "zh": "因此 F_X(x) 一直平贴在 0。"
+      },
+      {
+        "en": "Once x enters the interval from zero to one half,",
+        "zh": "一旦 x 进入 [0, 0.5) 区间，"
+      },
+      {
+        "en": "we accumulate area smoothly across the continuous half-height density carpet:",
+        "zh": "我们沿着高度 1/2 的连续密度毯平滑累积面积："
+      },
+      {
+        "en": "capital F sub X of x climbs linearly at slope one half,",
+        "zh": "F_X(x) 以斜率 1/2 线性攀升，"
+      },
+      {
+        "en": "rising steadily from zero at x equals zero up to a height of one quarter just before x reaches one half.",
+        "zh": "从 x = 0 处的 0 稳步升至 x 趋近 0.5 时的高度 0.25。"
+      },
+      {
+        "en": "Then comes the dramatic instant x touches one half:",
+        "zh": "紧接着戏剧性的一刻到来——x 刚触及 0.5："
+      },
+      {
+        "en": "we instantly sweep up the entire one half point mass sitting there,",
+        "zh": "我们瞬间扫入停驻在此的整块 1/2 点质量，"
+      },
+      {
+        "en": "launching the CDF straight up by a vertical jump of one half—",
+        "zh": "将 CDF 垂直推高 1/2——"
+      },
+      {
+        "en": "from an open circle at zero point two five to a filled right-continuous dot at zero point seven five.",
+        "zh": "从 0.25 处的空心圈跃升至 0.75 处的右连续实心点。"
+      },
+      {
+        "en": "Beyond one half, we resume climbing linearly at slope one half",
+        "zh": "越过 0.5 后，曲线再次以斜率 1/2 线性攀升，"
+      },
+      {
+        "en": "until reaching height one at x equals one, staying flat at one forever.",
+        "zh": "在 x = 1 处达到高度 1，此后永恒保持在 1。"
+      }
+    ]
+  },
+  {
+    "id": "s31_reading_mixed_probabilities",
+    "act": 4,
+    "kind": "body",
+    "title": "Reading Probabilities from Mixed CDF",
+    "tts": "Look how effortlessly this mixed CDF answers subtle probability questions where sloppy intuition often stumbles. First, compare the two inequalities right at the jump point x equals zero point five. Reading the filled upper dot gives the probability that capital X is less than or equal to zero point five: capital F sub X of zero point five equals zero point seven five. Reading the left-hand limit at the hollow lower circle gives the strict inequality: the probability that capital X is strictly less than zero point five equals zero point two five. Subtracting the two immediately recovers the exact atom size: P of X equals zero point five equals zero point seven five minus zero point two five, or one half. Now ask for the probability of the interval from zero point two to zero point eight. Taking capital F sub X of zero point eight minus capital F sub X of zero point two yields zero point nine minus zero point one, or zero point eight—automatically summing the continuous area of zero point three plus the captured zero point five atom inside.",
+    "zh": "看看这张混合 CDF 如何毫不费力地解答那些最容易绊倒直觉的精细概率题。先比较恰好落在跳跃点 x=0.5 处的两个不等式：读上方实心点，得到 P(X ≤ 0.5) = F_X(0.5) = 0.75；读下方空心圈的左极限，得到严格不等式 P(X < 0.5) = F_X(0.5⁻) = 0.25。两者相减立刻抽出单点原子的精确概率：P(X = 0.5) = 0.75 - 0.25 = 0.5。再算区间 [0.2, 0.8] 的概率：直接用 F_X(0.8) 减去 F_X(0.2)，得到 0.9 减 0.1 等于 0.8——这一个减法自动把 0.3 的连续面积与区间内捕获的 0.5 离散原子一并囊括无遗。",
+    "segments": [
+      {
+        "en": "Look how effortlessly this mixed CDF answers subtle probability questions where sloppy intuition often stumbles.",
+        "zh": "看看这张混合 CDF 如何轻松解答容易绊倒直觉的精细概率题。"
+      },
+      {
+        "en": "First, compare the two inequalities right at the jump point x equals zero point five.",
+        "zh": "先比较恰好落在跳跃点 x = 0.5 处的两个不等式。"
+      },
+      {
+        "en": "Reading the filled upper dot gives the probability that capital X is less than or equal to zero point five:",
+        "zh": "读取上方实心点，得到 X 小于或等于 0.5 的概率："
+      },
+      {
+        "en": "capital F sub X of zero point five equals zero point seven five.",
+        "zh": "F_X(0.5) = 0.75。"
+      },
+      {
+        "en": "Reading the left-hand limit at the hollow lower circle gives the strict inequality:",
+        "zh": "读取下方空心圈的左极限，得到严格不等式："
+      },
+      {
+        "en": "the probability that capital X is strictly less than zero point five equals zero point two five.",
+        "zh": "X 严格小于 0.5 的概率，即 P(X < 0.5) = 0.25。"
+      },
+      {
+        "en": "Subtracting the two immediately recovers the exact atom size:",
+        "zh": "两者相减，立刻还原出单点原子的精确大小："
+      },
+      {
+        "en": "P of X equals zero point five equals zero point seven five minus zero point two five, or one half.",
+        "zh": "P(X = 0.5) = 0.75 - 0.25 = 1/2。"
+      },
+      {
+        "en": "Now ask for the probability of the interval from zero point two to zero point eight.",
+        "zh": "再求区间 [0.2, 0.8] 内的概率。"
+      },
+      {
+        "en": "Taking capital F sub X of zero point eight minus capital F sub X of zero point two",
+        "zh": "计算 F_X(0.8) 减去 F_X(0.2)，"
+      },
+      {
+        "en": "yields zero point nine minus zero point one, or zero point eight—",
+        "zh": "得到 0.9 - 0.1 = 0.8——"
+      },
+      {
+        "en": "automatically summing the continuous area of zero point three plus the captured zero point five atom inside.",
+        "zh": "自动把 0.3 的连续面积与区间内捕获的 0.5 离散原子加总在一起。"
+      }
+    ]
+  },
+  {
+    "id": "s32_mixed_expectation_bridge",
+    "act": 4,
+    "kind": "body",
+    "title": "Mixed Expectation via Conditioning",
+    "tts": "Before we leave mixed random variables, let us check one natural question: how do we compute the expected value E of X for Tsitsiklis's coin-and-wheel reward when neither a pure sum nor a pure integral covers both pieces. The Total Expectation Theorem from Chapter Two provides the cleanest bridge imaginable. Condition directly on the opening coin flip. Given heads—which happens with probability one half—the reward is deterministically zero point five, so its conditional expectation is zero point five. Given tails—which also happens with probability one half—the reward is Uniform on zero to one, whose conditional expectation is the integral from zero to one of x dx, which also equals zero point five. Weighting both branches by their probabilities gives one half times zero point five plus one half times zero point five, equaling zero point five. Geometrically, both the spike at zero point five and the uniform carpet on zero to one balance symmetrically over the exact same fulcrum at one half.",
+    "zh": "在告别混合随机变量之前，顺手解决一个自然的问题：既然纯求和与纯积分都无法独自覆盖两部分，硬币转盘游戏的期望 E[X] 怎么算？第二章的全期望定理架起了最干净的桥梁——直接对开局那枚硬币做条件化。若硬币为正面（概率 1/2），奖金确定为 0.5，条件期望就是 0.5；若硬币为反面（概率 1/2），奖金服从 [0, 1] 均匀分布，条件期望是 x 在 [0, 1] 上的积分，同样等于 0.5。把两支按概率加权相加：0.5 × 0.5 + 0.5 × 0.5 = 0.5。从几何重心看，位于 0.5 的竖针与铺在 [0, 1] 上的均匀毯子，恰好对称地平衡在同一个支点 0.5 上。",
+    "segments": [
+      {
+        "en": "Before we leave mixed random variables, let us check one natural question:",
+        "zh": "在告别混合随机变量之前，先来看一个自然的问题："
+      },
+      {
+        "en": "how do we compute the expected value E of X for Tsitsiklis's coin-and-wheel reward",
+        "zh": "该如何计算 Tsitsiklis 硬币转盘奖金的期望 E[X]？"
+      },
+      {
+        "en": "when neither a pure sum nor a pure integral covers both pieces.",
+        "zh": "纯求和与纯积分都无法同时覆盖这两部分。"
+      },
+      {
+        "en": "The Total Expectation Theorem from Chapter Two provides the cleanest bridge imaginable.",
+        "zh": "第二章的全期望定理架起了最干净的桥梁。"
+      },
+      {
+        "en": "Condition directly on the opening coin flip.",
+        "zh": "直接对开局那次抛硬币做条件化。"
+      },
+      {
+        "en": "Given heads—which happens with probability one half—",
+        "zh": "给定硬币正面朝上（概率为 1/2），"
+      },
+      {
+        "en": "the reward is deterministically zero point five, so its conditional expectation is zero point five.",
+        "zh": "奖金确定为 0.5，因此条件期望就是 0.5。"
+      },
+      {
+        "en": "Given tails—which also happens with probability one half—",
+        "zh": "给定硬币反面朝上（概率同样为 1/2），"
+      },
+      {
+        "en": "the reward is Uniform on zero to one,",
+        "zh": "奖金服从 [0, 1] 上的均匀分布，"
+      },
+      {
+        "en": "whose conditional expectation is the integral from zero to one of x dx, which also equals zero point five.",
+        "zh": "条件期望是 x 在 [0, 1] 上的积分，同样等于 0.5。"
+      },
+      {
+        "en": "Weighting both branches by their probabilities",
+        "zh": "按各自概率对两条分支加权相加，"
+      },
+      {
+        "en": "gives one half times zero point five plus one half times zero point five, equaling zero point five.",
+        "zh": "得到 1/2 × 0.5 + 1/2 × 0.5 = 0.5。"
+      },
+      {
+        "en": "Geometrically, both the spike at zero point five and the uniform carpet on zero to one",
+        "zh": "从几何上看，位于 0.5 的竖针与 [0, 1] 上的均匀毯子，"
+      },
+      {
+        "en": "balance symmetrically over the exact same fulcrum at one half.",
+        "zh": "恰好对称地平衡在 1/2 这同一个支点上。"
+      }
+    ]
+  },
+  {
+    "id": "s33_why_normal_rules",
+    "act": 5,
+    "kind": "body",
+    "title": "Why the Normal Distribution Reigns",
+    "tts": "For the final third of Lecture Eight, Tsitsiklis introduces our most important new friend in all of probability theory: the Gaussian, or Normal, distribution. Why does this single bell-shaped curve sit at the undisputed center of probability, statistics, physics, and machine learning. Later in the course we will prove the full theorem, but Tsitsiklis gives a vivid preview right now. Whenever you measure a real-world quantity that is formed by adding together a huge number of tiny, independent random contributions—thermal jitter of billions of electrons in a circuit, tiny atmospheric disturbances bending a radio wave, or accumulated measurement errors—something miraculous occurs. Almost regardless of the individual probability distributions of those tiny pieces, their aggregate sum inevitably converges toward a Normal bell curve. That universal gravitational pull, the Central Limit Theorem, explains why Gaussian noise shows up everywhere across science and engineering.",
+    "zh": "在第八讲的最后三分之一篇幅里，Tsitsiklis 请出了整个概率论中最重要的新朋友——高斯分布，也就是正态分布。为什么这一条钟形曲线能稳居概率论、统计学、物理学与机器学习无可争议的王座？完整证明会在课程后期揭晓，但 Tsitsiklis 此刻先给出了一幅震撼预告。每当你测量一个由海量微小且独立的随机扰动叠加而成的现实量——电路中数十亿电子的热噪声、折射无线电波的细微大气湍流，或层层累积的测量误差——奇迹就会发生：几乎不管那些微小分量各自原本服从什么形状的分布，它们的总和都无可避免地收敛向一条正态钟形曲线。这股普遍的数学引力——中心极限定理——正是高斯噪声遍布科学与工程各个角落的深层原因。",
+    "segments": [
+      {
+        "en": "For the final third of Lecture Eight,",
+        "zh": "在第八讲的最后三分之一篇幅里，"
+      },
+      {
+        "en": "Tsitsiklis introduces our most important new friend in all of probability theory: the Gaussian, or Normal, distribution.",
+        "zh": "Tsitsiklis 请出了概率论中最重要的新朋友——高斯分布，即正态分布。"
+      },
+      {
+        "en": "Why does this single bell-shaped curve sit at the undisputed center of probability, statistics, physics, and machine learning.",
+        "zh": "为什么这条钟形曲线能稳居概率论、统计学、物理学与机器学习的核心？"
+      },
+      {
+        "en": "Later in the course we will prove the full theorem, but Tsitsiklis gives a vivid preview right now.",
+        "zh": "完整证明会在课程后期揭晓，但 Tsitsiklis 此刻先给出了一幅生动预告。"
+      },
+      {
+        "en": "Whenever you measure a real-world quantity that is formed by adding together a huge number of tiny, independent random contributions—",
+        "zh": "每当你测量一个由海量微小且独立的随机扰动叠加而成的现实量——"
+      },
+      {
+        "en": "thermal jitter of billions of electrons in a circuit, tiny atmospheric disturbances bending a radio wave,",
+        "zh": "如电路中数十亿电子的热噪声、折射无线电波的细微大气湍流，"
+      },
+      {
+        "en": "or accumulated measurement errors—something miraculous occurs.",
+        "zh": "或层层累积的测量误差——奇迹就会发生。"
+      },
+      {
+        "en": "Almost regardless of the individual probability distributions of those tiny pieces,",
+        "zh": "几乎不管那些微小分量各自原本服从什么分布，"
+      },
+      {
+        "en": "their aggregate sum inevitably converges toward a Normal bell curve.",
+        "zh": "它们的总和都无可避免地收敛向正态钟形曲线。"
+      },
+      {
+        "en": "That universal gravitational pull, the Central Limit Theorem,",
+        "zh": "这股普遍的数学引力——中心极限定理，"
+      },
+      {
+        "en": "explains why Gaussian noise shows up everywhere across science and engineering.",
+        "zh": "解释了为何高斯噪声遍布科学与工程的各个角落。"
+      }
+    ]
+  },
+  {
+    "id": "s34_binomial_morph_preview",
+    "act": 5,
+    "kind": "body",
+    "title": "Binomial Bars Morphing to Gaussian",
+    "tts": "We do not even need to wait for exotic physics to witness that convergence—a familiar friend from Chapter Two displays it right before our eyes. Recall the Binomial random variable with parameters n and p, which counts the number of heads in n independent Bernoulli coin flips. Every single coin toss is a jagged two-point discrete random variable taking only zero or one. Yet watch what happens when we add more and more independent flips together. For n equals four, the Binomial PMF looks like a coarse five-bar discrete staircase. Increase to n equals sixteen, and the bars round noticeably into a symmetric dome. Push to n equals sixty-four, and the discrete bars hug a smooth, continuous bell curve with uncanny precision. Even though each underlying flip was purely discrete, their collective sum naturally acquires the exact silhouette of the Normal distribution.",
+    "zh": "我们甚至不必等复杂的物理系统，第二章的一位老朋友就能当场演示这一收敛奇迹。回想参数为 n 和 p 的二项随机变量，它记录了 n 次独立伯努利抛硬币中出现正面的总次数。每一次单独抛硬币都只是一个棱角分明的离散两点分布，非 0 即 1。但请注视当你把越来越多独立硬币加在一起时会发生什么：当 n=4 时，二项 PMF 还只是粗糙的五根离散柱子；放大到 n=16，柱顶轮廓已经明显圆润成对称的穹顶；推进到 n=64，密集排列的离散细柱以惊人的精度紧紧贴合上一条光滑连续的钟形曲线。尽管底层每一次投掷都纯属离散，它们的集体之和却自然而然长出了正态分布的精确剪影。",
+    "segments": [
+      {
+        "en": "We do not even need to wait for exotic physics to witness that convergence—",
+        "zh": "我们甚至不必等待奇特的物理系统来见证这一收敛——"
+      },
+      {
+        "en": "a familiar friend from Chapter Two displays it right before our eyes.",
+        "zh": "第二章的一位老朋友就在我们眼前直接演示了它。"
+      },
+      {
+        "en": "Recall the Binomial random variable with parameters n and p,",
+        "zh": "回想参数为 n 和 p 的二项随机变量，"
+      },
+      {
+        "en": "which counts the number of heads in n independent Bernoulli coin flips.",
+        "zh": "它记录了 n 次独立伯努利抛硬币中出现正面的次数。"
+      },
+      {
+        "en": "Every single coin toss is a jagged two-point discrete random variable taking only zero or one.",
+        "zh": "每一次单独抛硬币都是棱角分明的两点离散变量，非 0 即 1。"
+      },
+      {
+        "en": "Yet watch what happens when we add more and more independent flips together.",
+        "zh": "但请看，当我们把越来越多独立抛掷加在一起时会发生什么。"
+      },
+      {
+        "en": "For n equals four, the Binomial PMF looks like a coarse five-bar discrete staircase.",
+        "zh": "当 n = 4 时，二项 PMF 像粗糙的五根离散柱状阶梯。"
+      },
+      {
+        "en": "Increase to n equals sixteen, and the bars round noticeably into a symmetric dome.",
+        "zh": "增大到 n = 16，柱顶轮廓明显圆润成对称的穹顶。"
+      },
+      {
+        "en": "Push to n equals sixty-four, and the discrete bars hug a smooth, continuous bell curve with uncanny precision.",
+        "zh": "推进到 n = 64，离散细柱以惊人的精度紧贴光滑连续的钟形曲线。"
+      },
+      {
+        "en": "Even though each underlying flip was purely discrete,",
+        "zh": "尽管底层每一次投掷都纯属离散，"
+      },
+      {
+        "en": "their collective sum naturally acquires the exact silhouette of the Normal distribution.",
+        "zh": "它们的集体之和却自然长出了正态分布的精确剪影。"
+      }
+    ]
+  },
+  {
+    "id": "s35_sculpting_from_parabola",
+    "act": 5,
+    "kind": "body",
+    "title": "Sculpting Normal from the Parabola",
+    "tts": "Now let us step into the mathematics and parse the formula of the Standard Normal PDF piece by piece, following Tsitsiklis's three-stage sculpture on the board. Start with the simplest symmetric curve in calculus: the upward parabola x squared over two, resting at zero at the origin and rising smoothly on both sides. Stage two: put a minus sign in front to invert it into minus x squared over two, peaking at zero and plunging downward symmetrically. Stage three: exponentiate it to form e to the minus x squared over two. Watch how every feature snaps into focus. At x equals zero, minus x squared over two equals zero, so the exponential peaks right at height one. As x moves away from zero in either direction, x squared over two grows quadratically, and because the negative exponential crushes large inputs ruthlessly, the tails of the bell plummet toward zero extraordinarily fast—faster than any inverse power of x.",
+    "zh": "现在走进数学内部，跟随 Tsitsiklis 在黑板上的三步雕刻法，把标准正态分布的密度公式逐层拆解。第一步，从微积分里最简洁的对称曲线出发：开口向上的抛物线 x²/2，顶点落在原点 0，向两侧对称抬升。第二步，在前面添一个负号，把它翻转成开口向下的 -x²/2，在 0 处封顶并向两侧对称俯冲。第三步，取指数得到 e^(-x²/2)，曲线的每一处特征瞬间清晰对焦：在 x=0 处，指数为 0，曲线在高度 1 处达到巅峰；随着 x 向左右偏离原点，x²/2 呈平方级暴涨，而负指数对大数值有着无情的碾压力，使得钟形两侧的尾巴极其迅猛地跌向零——衰减速度远超任何 x 的负幂次。",
+    "segments": [
+      {
+        "en": "Now let us step into the mathematics and parse the formula of the Standard Normal PDF piece by piece,",
+        "zh": "现在走进数学内部，把标准正态 PDF 公式逐层拆解，"
+      },
+      {
+        "en": "following Tsitsiklis's three-stage sculpture on the board.",
+        "zh": "跟随 Tsitsiklis 在黑板上的三步雕刻法。"
+      },
+      {
+        "en": "Start with the simplest symmetric curve in calculus: the upward parabola x squared over two,",
+        "zh": "从微积分里最简洁的对称曲线出发：开口向上的抛物线 x²/2，"
+      },
+      {
+        "en": "resting at zero at the origin and rising smoothly on both sides.",
+        "zh": "顶点落在原点 0，向两侧平滑抬升。"
+      },
+      {
+        "en": "Stage two: put a minus sign in front to invert it into minus x squared over two,",
+        "zh": "第二步：在前面添一个负号，把它翻转成 -x²/2，"
+      },
+      {
+        "en": "peaking at zero and plunging downward symmetrically.",
+        "zh": "在 0 处封顶并向两侧对称俯冲。"
+      },
+      {
+        "en": "Stage three: exponentiate it to form e to the minus x squared over two.",
+        "zh": "第三步：取指数得到 e^(-x²/2)。"
+      },
+      {
+        "en": "Watch how every feature snaps into focus.",
+        "zh": "看曲线的每一处特征如何瞬间清晰对焦。"
+      },
+      {
+        "en": "At x equals zero, minus x squared over two equals zero, so the exponential peaks right at height one.",
+        "zh": "在 x = 0 处，-x²/2 = 0，因此指数曲线正好在高度 1 处达到巅峰。"
+      },
+      {
+        "en": "As x moves away from zero in either direction, x squared over two grows quadratically,",
+        "zh": "随着 x 向任意一侧偏离原点，x²/2 呈平方级增长，"
+      },
+      {
+        "en": "and because the negative exponential crushes large inputs ruthlessly,",
+        "zh": "而负指数会无情地碾压大数值输入，"
+      },
+      {
+        "en": "the tails of the bell plummet toward zero extraordinarily fast—faster than any inverse power of x.",
+        "zh": "使得钟形两侧的尾部极速跌向零——快于任何 x 的负幂次。"
+      }
+    ]
+  },
+  {
+    "id": "s36_polar_normalizer_sqrt2pi",
+    "act": 5,
+    "kind": "body",
+    "title": "Polar Proof of the Normalizing Factor",
+    "tts": "Our sculpted curve e to the minus x squared over two has the iconic bell silhouette, yet it is not yet a valid PDF because its total area exceeds one. We must divide by whatever constant equals the integral from minus infinity to plus infinity of e to the minus x squared over two dx. As Tsitsiklis remarks, you could ask a computer, or you can savor one of the most celebrated gems in all of multivariable calculus. Call that integral capital I, and square it by multiplying an x-copy with an independent y-copy: I squared equals the double integral over the entire plane of e to the minus quantity x squared plus y squared over two dx dy. Notice that the integrand forms a perfectly circular 3D mountain depending only on radius r squared equals x squared plus y squared. Switching to polar coordinates introduces the factor r dr d theta, turning the integral into an instant elementary calculation whose volume equals two pi. Taking the square root reveals I equals square root of two pi, locking in the famous normalizing factor one over square root of two pi.",
+    "zh": "我们雕琢出的 e^(-x²/2) 已经拥有标志性的钟形轮廓，但它还不是合法的 PDF，因为它的总面积大于 1。我们必须除以它在全实轴上的总积分 I。正如 Tsitsiklis 所说，你可以直接去问计算机，但更值得品味多元微积分里最璀璨的一颗明珠。把积分 I 自己乘以自己，一个写成 x 积分、另一个写成独立的 y 积分，于是 I² 变成了全平面上对 e^(-(x²+y²)/2) 的二重积分。注意被积函数构成了一座完美旋转对称的三维山峰，只依赖于半径平方 r² = x² + y²。切入极坐标后，雅可比因子 r dr dθ 恰好凑出了初等导数，整座山峰的体积瞬间算出等于 2π。两边开平方立得 I = √(2π)，由此永远锁死了那个大名鼎鼎的归一化常数：1 / √(2π)。",
+    "segments": [
+      {
+        "en": "Our sculpted curve e to the minus x squared over two has the iconic bell silhouette,",
+        "zh": "我们雕琢出的 e^(-x²/2) 已有标志性的钟形轮廓，"
+      },
+      {
+        "en": "yet it is not yet a valid PDF because its total area exceeds one.",
+        "zh": "但它还不是合法的 PDF，因为总面积大于 1。"
+      },
+      {
+        "en": "We must divide by whatever constant equals the integral from minus infinity to plus infinity of e to the minus x squared over two dx.",
+        "zh": "我们必须除以 e^(-x²/2) 从负无穷到正无穷的总积分常数。"
+      },
+      {
+        "en": "As Tsitsiklis remarks, you could ask a computer,",
+        "zh": "正如 Tsitsiklis 所说，你可以直接去问计算机，"
+      },
+      {
+        "en": "or you can savor one of the most celebrated gems in all of multivariable calculus.",
+        "zh": "也可以品味多元微积分里最璀璨的一颗明珠。"
+      },
+      {
+        "en": "Call that integral capital I, and square it by multiplying an x-copy with an independent y-copy:",
+        "zh": "把该积分记作 I，将 x 积分与独立的 y 积分相乘求平方："
+      },
+      {
+        "en": "I squared equals the double integral over the entire plane of e to the minus quantity x squared plus y squared over two dx dy.",
+        "zh": "I² 等于全平面上对 e^(-(x²+y²)/2) 的二重积分。"
+      },
+      {
+        "en": "Notice that the integrand forms a perfectly circular 3D mountain",
+        "zh": "注意被积函数构成了一座完美旋转对称的三维山峰，"
+      },
+      {
+        "en": "depending only on radius r squared equals x squared plus y squared.",
+        "zh": "它只依赖于半径平方 r² = x² + y²。"
+      },
+      {
+        "en": "Switching to polar coordinates introduces the factor r dr d theta,",
+        "zh": "切入极坐标后，会引入雅可比因子 r dr dθ，"
+      },
+      {
+        "en": "turning the integral into an instant elementary calculation whose volume equals two pi.",
+        "zh": "积分瞬间化为初等计算，整座山峰的体积等于 2π。"
+      },
+      {
+        "en": "Taking the square root reveals I equals square root of two pi,",
+        "zh": "两边开平方立得 I = √(2π)，"
+      },
+      {
+        "en": "locking in the famous normalizing factor one over square root of two pi.",
+        "zh": "由此锁死了著名的归一化常数 1 / √(2π)。"
+      }
+    ]
+  },
+  {
+    "id": "s37_standard_normal_moments",
+    "act": 5,
+    "kind": "body",
+    "title": "Moments of the Standard Normal",
+    "tts": "With its exact normalizing factor in place, the density f sub Z of x equals one over square root of two pi times e to the minus x squared over two defines the Standard Normal random variable Z, written N of zero comma one. Let us verify its two defining moments. First, what is the expected value E of Z. Once again, symmetry hands us the answer effortlessly: because the bell curve is an exact mirror image across the vertical axis x equals zero, its center of gravity sits squarely at zero, so E of Z equals zero. Second, what is the variance of Z. Here Tsitsiklis notes there is no symmetry shortcut—we evaluate the integral from minus infinity to plus infinity of x squared times one over square root of two pi e to the minus x squared over two dx. Splitting x squared into x times x and integrating by parts turns the boundary term to zero and leaves precisely the integral of the Standard Normal PDF itself, which equals one. Thus Z has exact mean zero and exact variance one.",
+    "zh": "装上精确的归一化常数后，密度 f_Z(x) = (1/√(2π)) e^(-x²/2) 正式定义了标准正态随机变量 Z，记作 N(0, 1)。让我们核验它的两大核心矩。第一，期望 E[Z] 是多少？对称性再次零阻力送出答案：因为钟形曲线关于纵轴 x=0 呈完美镜像对称，重心稳稳落在原点，所以 E[Z] = 0。第二，方差 Var(Z) 是多少？这里 Tsitsiklis 提醒没有对称捷径——必须计算 x² 乘以标准正态密度的全实轴积分。把 x² 拆成 x 乘以 x 做一次分部积分，无穷远处的边界项因指数衰减归零，留下的恰恰是标准正态密度本身的积分，结果严格等于 1。于是 Z 精确拥有零均值与单位方差。",
+    "segments": [
+      {
+        "en": "With its exact normalizing factor in place,",
+        "zh": "装上精确的归一化常数后，"
+      },
+      {
+        "en": "the density f sub Z of x equals one over square root of two pi times e to the minus x squared over two",
+        "zh": "密度 f_Z(x) = (1/√(2π)) e^(-x²/2)"
+      },
+      {
+        "en": "defines the Standard Normal random variable Z, written N of zero comma one.",
+        "zh": "正式定义了标准正态随机变量 Z，记作 N(0, 1)。"
+      },
+      {
+        "en": "Let us verify its two defining moments.",
+        "zh": "让我们核验它的两大核心矩。"
+      },
+      {
+        "en": "First, what is the expected value E of Z.",
+        "zh": "第一，期望 E[Z] 是多少？"
+      },
+      {
+        "en": "Once again, symmetry hands us the answer effortlessly:",
+        "zh": "对称性再次毫不费力地送出答案："
+      },
+      {
+        "en": "because the bell curve is an exact mirror image across the vertical axis x equals zero,",
+        "zh": "因为钟形曲线关于纵轴 x = 0 呈完美镜像对称，"
+      },
+      {
+        "en": "its center of gravity sits squarely at zero, so E of Z equals zero.",
+        "zh": "重心稳稳落在原点，因此 E[Z] = 0。"
+      },
+      {
+        "en": "Second, what is the variance of Z.",
+        "zh": "第二，方差 Var(Z) 是多少？"
+      },
+      {
+        "en": "Here Tsitsiklis notes there is no symmetry shortcut—",
+        "zh": "这里 Tsitsiklis 提醒没有对称捷径——"
+      },
+      {
+        "en": "we evaluate the integral from minus infinity to plus infinity",
+        "zh": "我们必须计算从负无穷到正无穷的积分，"
+      },
+      {
+        "en": "of x squared times one over square root of two pi e to the minus x squared over two dx.",
+        "zh": "被积函数是 x² 乘以 (1/√(2π)) e^(-x²/2) dx。"
+      },
+      {
+        "en": "Splitting x squared into x times x and integrating by parts turns the boundary term to zero",
+        "zh": "把 x² 拆成 x·x 做分部积分，边界项归零，"
+      },
+      {
+        "en": "and leaves precisely the integral of the Standard Normal PDF itself, which equals one.",
+        "zh": "留下的恰恰是标准正态 PDF 本身的积分，结果等于 1。"
+      },
+      {
+        "en": "Thus Z has exact mean zero and exact variance one.",
+        "zh": "于是 Z 精确拥有零均值与单位方差。"
+      }
+    ]
+  },
+  {
+    "id": "s38_general_normal_shift_scale",
+    "act": 5,
+    "kind": "body",
+    "title": "General Normal by Shift and Scale",
+    "tts": "The Standard Normal is centered at zero with variance one, yet real-world Gaussian quantities—heights, test scores, circuit voltages—can be centered anywhere and have any spread. How do we sculpt a general Normal distribution with arbitrary mean mu and variance sigma squared directly from our parabola picture. Step one: to shift the peak from zero to mu, replace x squared with quantity x minus mu squared inside the exponent, sliding the entire bell horizontally without changing its shape. Step two: to control how wide or narrow the bell is, divide the exponent by two sigma squared instead of just two, forming minus quantity x minus mu squared divided by two sigma squared. Step three: whenever we horizontally stretch the bell by a factor of sigma, its area stretches by sigma as well, so we divide the front constant by sigma to keep total area locked at one—yielding one over square root of two pi times sigma, times e to the minus quantity x minus mu squared over two sigma squared.",
+    "zh": "标准正态中心在 0、方差为 1，但现实世界的高斯量——身高、考分、电路电压——可以以任意值为中心、呈现任意宽窄。如何直接从抛物线图景雕琢出任意均值 μ、任意方差 σ² 的一般正态分布？第一步，把峰值从 0 平移到 μ：把指数里的 x² 换成 (x - μ)²，将整座钟形水平滑到 μ 处而不改变形状。第二步，控制钟形的胖瘦：把指数分母的 2 换成 2σ²，构成 -(x - μ)² / (2σ²)。第三步，每当把钟形横向拉伸 σ 倍时，曲线下面积也会跟着放大 σ 倍，因此必须在系数分母补乘一个 σ 把总面积重新锁回 1——于是完整诞生一般正态密度：(1 / (√(2π) σ)) e^(-(x - μ)² / (2σ²))。",
+    "segments": [
+      {
+        "en": "The Standard Normal is centered at zero with variance one,",
+        "zh": "标准正态中心在 0、方差为 1，"
+      },
+      {
+        "en": "yet real-world Gaussian quantities—heights, test scores, circuit voltages—can be centered anywhere and have any spread.",
+        "zh": "但现实中的高斯量（身高、考分、电路电压）可居中任意处、呈现任意宽窄。"
+      },
+      {
+        "en": "How do we sculpt a general Normal distribution with arbitrary mean mu and variance sigma squared directly from our parabola picture.",
+        "zh": "如何直接从抛物线图景雕琢出任意均值 μ、方差 σ² 的一般正态分布？"
+      },
+      {
+        "en": "Step one: to shift the peak from zero to mu,",
+        "zh": "第一步：为了把峰值从 0 平移到 μ，"
+      },
+      {
+        "en": "replace x squared with quantity x minus mu squared inside the exponent,",
+        "zh": "把指数里的 x² 换成 (x - μ)²，"
+      },
+      {
+        "en": "sliding the entire bell horizontally without changing its shape.",
+        "zh": "将整座钟形水平滑动而不改变形状。"
+      },
+      {
+        "en": "Step two: to control how wide or narrow the bell is,",
+        "zh": "第二步：为了控制钟形的宽窄，"
+      },
+      {
+        "en": "divide the exponent by two sigma squared instead of just two,",
+        "zh": "把指数除以 2σ² 而不再只是 2，"
+      },
+      {
+        "en": "forming minus quantity x minus mu squared divided by two sigma squared.",
+        "zh": "构成指数项 -(x - μ)² / (2σ²)。"
+      },
+      {
+        "en": "Step three: whenever we horizontally stretch the bell by a factor of sigma,",
+        "zh": "第三步：每当把钟形横向拉伸 σ 倍时，"
+      },
+      {
+        "en": "its area stretches by sigma as well,",
+        "zh": "曲线下面积也会随之拉伸 σ 倍，"
+      },
+      {
+        "en": "so we divide the front constant by sigma to keep total area locked at one—",
+        "zh": "因此把前置常数除以 σ，将总面积锁回 1——"
+      },
+      {
+        "en": "yielding one over square root of two pi times sigma, times e to the minus quantity x minus mu squared over two sigma squared.",
+        "zh": "得到 (1 / (√(2π) σ)) e^(-(x - μ)² / (2σ²))。"
+      }
+    ]
+  },
+  {
+    "id": "s39_sigma_parabola_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Intuition Check: Shrinking Sigma",
+    "tts": "Right here at the blackboard, Tsitsiklis pauses to double-check the direction of the parameter sigma—because sigma sits in the denominator of the exponent, it is remarkably easy to flip the intuition backwards if you rush. Look closely at the quadratic parabola inside the negative exponent: quantity x minus mu squared divided by two sigma squared. Suppose we keep the mean mu fixed and shrink sigma to a very small positive number, say sigma equals zero point four. Watch what happens to the denominator two sigma squared, and trace that change first into the steepness of the parabola and then through the negative exponential into the shape of the bell curve. Pause for three seconds and test your intuition: when sigma becomes very small, does the Normal density become narrower and taller, or wider and flatter?",
+    "zh": "就在黑板前，Tsitsiklis 专门停下来反复核对参数 σ 的变化方向——因为 σ 藏在指数的分母里，稍微一急就很容易把直觉搞反。请紧盯负指数内部的二次抛物线：(x - μ)² / (2σ²)。假设保持均值 μ 不变，把 σ 缩小成一个很小的正数，比如 σ = 0.4。先追踪分母 2σ² 的变化，再看它如何改变抛物线的陡峭程度，最后通过负指数映射到钟形曲线的轮廓上。停下来思考三秒，检验你的直觉：当 σ 变得很小时，正态密度曲线究竟会变得更窄更高，还是更宽更扁？",
+    "segments": [
+      {
+        "en": "Right here at the blackboard, Tsitsiklis pauses to double-check the direction of the parameter sigma—",
+        "zh": "就在黑板前，Tsitsiklis 停下来反复核对参数 σ 的方向——"
+      },
+      {
+        "en": "because sigma sits in the denominator of the exponent,",
+        "zh": "因为 σ 位于指数的分母中，"
+      },
+      {
+        "en": "it is remarkably easy to flip the intuition backwards if you rush.",
+        "zh": "一着急就很容易把直觉搞反。"
+      },
+      {
+        "en": "Look closely at the quadratic parabola inside the negative exponent: quantity x minus mu squared divided by two sigma squared.",
+        "zh": "紧盯负指数内的二次抛物线：(x - μ)² / (2σ²)。"
+      },
+      {
+        "en": "Suppose we keep the mean mu fixed and shrink sigma to a very small positive number, say sigma equals zero point four.",
+        "zh": "设均值 μ 不变，把 σ 缩成很小的正数，例如 σ = 0.4。"
+      },
+      {
+        "en": "Watch what happens to the denominator two sigma squared,",
+        "zh": "观察分母 2σ² 的变化，"
+      },
+      {
+        "en": "and trace that change first into the steepness of the parabola",
+        "zh": "先追踪它如何改变抛物线的陡峭度，"
+      },
+      {
+        "en": "and then through the negative exponential into the shape of the bell curve.",
+        "zh": "再经由负指数映射到钟形曲线的轮廓上。"
+      },
+      {
+        "en": "Pause for three seconds and test your intuition:",
+        "zh": "停下来思考三秒，检验你的直觉："
+      },
+      {
+        "en": "when sigma becomes very small, does the Normal density become narrower and taller, or wider and flatter?",
+        "zh": "当 σ 变得很小时，正态密度会变得更窄更高，还是更宽更扁？"
+      }
+    ]
+  },
+  {
+    "id": "s40_linear_invariance_normal",
+    "act": 5,
+    "kind": "body",
+    "title": "Small Sigma & Linear Invariance",
+    "tts": "When sigma is small, the Normal bell becomes dramatically narrower and taller. Because sigma squared sits in the denominator, shrinking sigma makes the parabola shoot upward steeply; taking the negative exponential causes the density to plummet to zero almost immediately away from mu, squeezing all unit area into a tall, razor-sharp needle whose standard deviation is indeed sigma. Now witness one of the most powerful properties of Normal random variables. Take any Normal X with mean mu and variance sigma squared, fix constants a non-zero and b, and form the linear transformation Y equals a X plus b. By general linearity rules that hold for any random variable, E of Y equals a mu plus b and var of Y equals a squared sigma squared—we have not even used Normality yet. The deep, nontrivial bonus for a Gaussian is that Y itself remains strictly Normal. Intuitively, multiplying X by a simply rescales the horizontal axis like changing units from meters to centimeters, and adding b merely slides the bell sideways—leaving its exact Gaussian geometry completely intact.",
+    "zh": "当 σ 很小时，正态钟形会变得显著更窄更高。正因为 σ² 位于分母，缩小 σ 会令抛物线陡峭直冲；取负指数后密度刚离开 μ 就断崖式跌向零，把全部单位面积挤进一根细高尖塔，其标准差恰好就是 σ。接下来见证正态随机变量最威力无穷的性质之一。任取正态变量 X ~ N(μ, σ²)，给定常数 a ≠ 0 与 b，构造线性变换 Y = aX + b。由适用于一切随机变量的线性法则，E[Y] = aμ + b 且 Var(Y) = a²σ²——到这里我们甚至还没动用正态性。高斯分布独享的非平凡红利在于：变换后的 Y 本身依然严格服从正态分布！直观上，乘以 a 只是伸缩横轴刻度（好比把米换算成厘米），加上 b 只是平移整座钟形，丝毫不会破坏它纯粹的高斯几何形态。",
+    "segments": [
+      {
+        "en": "When sigma is small, the Normal bell becomes dramatically narrower and taller.",
+        "zh": "当 σ 很小时，正态钟形会变得显著更窄更高。"
+      },
+      {
+        "en": "Because sigma squared sits in the denominator, shrinking sigma makes the parabola shoot upward steeply;",
+        "zh": "因 σ² 在分母，缩小 σ 会让抛物线陡峭直冲；"
+      },
+      {
+        "en": "taking the negative exponential causes the density to plummet to zero almost immediately away from mu,",
+        "zh": "取负指数后，密度一离开 μ 就迅速跌向零，"
+      },
+      {
+        "en": "squeezing all unit area into a tall, razor-sharp needle whose standard deviation is indeed sigma.",
+        "zh": "把全部单位面积挤进细高尖峰，其标准差恰好是 σ。"
+      },
+      {
+        "en": "Now witness one of the most powerful properties of Normal random variables.",
+        "zh": "接下来见证正态随机变量最强大的性质之一。"
+      },
+      {
+        "en": "Take any Normal X with mean mu and variance sigma squared,",
+        "zh": "任取均值 μ、方差 σ² 的正态变量 X，"
+      },
+      {
+        "en": "fix constants a non-zero and b, and form the linear transformation Y equals a X plus b.",
+        "zh": "给定常数 a ≠ 0 与 b，构造线性变换 Y = aX + b。"
+      },
+      {
+        "en": "By general linearity rules that hold for any random variable,",
+        "zh": "由适用于一切随机变量的线性法则，"
+      },
+      {
+        "en": "E of Y equals a mu plus b and var of Y equals a squared sigma squared—",
+        "zh": "E[Y] = aμ + b 且 Var(Y) = a²σ²——"
+      },
+      {
+        "en": "we have not even used Normality yet.",
+        "zh": "到这里我们甚至还没动用正态性。"
+      },
+      {
+        "en": "The deep, nontrivial bonus for a Gaussian is that Y itself remains strictly Normal.",
+        "zh": "高斯分布独享的深刻红利是：Y 本身依然严格服从正态分布。"
+      },
+      {
+        "en": "Intuitively, multiplying X by a simply rescales the horizontal axis like changing units from meters to centimeters,",
+        "zh": "直观上，乘以 a 只是缩放横轴，好比把米换算成厘米，"
+      },
+      {
+        "en": "and adding b merely slides the bell sideways—leaving its exact Gaussian geometry completely intact.",
+        "zh": "加上 b 只是平移钟形——丝毫不改变其精确的高斯几何形态。"
+      }
+    ]
+  },
+  {
+    "id": "s41_no_closed_form_integral",
+    "act": 6,
+    "kind": "body",
+    "title": "Why Normal Has No Closed Form",
+    "tts": "Now we confront a practical computational wall. Having a crisp formula for the Normal PDF is wonderful, yet in real problems we constantly need probabilities—for example, what is the probability that a Normal random variable X lands at or below three. By definition, that probability is the integral from minus infinity up to x bar of one over square root of two pi sigma times e to the minus quantity x minus mu squared over two sigma squared dx. And here calculus delivers a famous surprise: unlike the Uniform or Exponential densities, the Gaussian function e to the minus x squared over two has no elementary closed-form antiderivative. No clever combination of polynomials, logarithms, exponentials, or trigonometric functions can ever differentiate back to e to the minus x squared over two. So how do scientists and engineers compute Normal probabilities. Because the integral is so indispensable, mathematicians numerically evaluate it once and for all to high precision and record the results in a permanent reference table.",
+    "zh": "现在我们迎面撞上一堵现实的计算高墙。手握清晰的正态 PDF 公式固然美妙，但在实际问题中我们总要算概率——比如正态随机变量 X 不超过 3 的概率是多少？按定义，这需要把正态密度从负无穷积分到上限 x̄。然而微积分在此抛出一个著名意外：与均匀分布或指数分布不同，高斯函数 e^(-x²/2) 根本没有初等闭式原函数！无论你怎么组合多项式、对数、指数或三角函数，都永远凑不出一个导数恰好等于 e^(-x²/2) 的初等表达式。那科学家与工程师怎么算正态概率？正因为这个积分太常用了，数学家干脆用数值积分一劳永逸地把它算到高精度，编成永久参考表供世人直接查用。",
+    "segments": [
+      {
+        "en": "Now we confront a practical computational wall.",
+        "zh": "现在我们迎面撞上一堵现实的计算高墙。"
+      },
+      {
+        "en": "Having a crisp formula for the Normal PDF is wonderful, yet in real problems we constantly need probabilities—",
+        "zh": "手握清晰的正态 PDF 公式固然美妙，但实际问题总要算概率——"
+      },
+      {
+        "en": "for example, what is the probability that a Normal random variable X lands at or below three.",
+        "zh": "比如，正态随机变量 X 落在 3 或 3 以下的概率是多少？"
+      },
+      {
+        "en": "By definition, that probability is the integral from minus infinity up to x bar",
+        "zh": "按定义，该概率是从负无穷到 x̄ 的积分，"
+      },
+      {
+        "en": "of one over square root of two pi sigma times e to the minus quantity x minus mu squared over two sigma squared dx.",
+        "zh": "被积式为 (1/(√(2π)σ)) e^(-(x-μ)²/(2σ²)) dx。"
+      },
+      {
+        "en": "And here calculus delivers a famous surprise: unlike the Uniform or Exponential densities,",
+        "zh": "微积分在此抛出一个著名意外：与均匀或指数密度不同，"
+      },
+      {
+        "en": "the Gaussian function e to the minus x squared over two has no elementary closed-form antiderivative.",
+        "zh": "高斯函数 e^(-x²/2) 没有初等闭式原函数。"
+      },
+      {
+        "en": "No clever combination of polynomials, logarithms, exponentials, or trigonometric functions",
+        "zh": "无论怎样组合多项式、对数、指数或三角函数，"
+      },
+      {
+        "en": "can ever differentiate back to e to the minus x squared over two.",
+        "zh": "求导都永远得不到 e^(-x²/2)。"
+      },
+      {
+        "en": "So how do scientists and engineers compute Normal probabilities.",
+        "zh": "那么科学家与工程师如何计算正态概率？"
+      },
+      {
+        "en": "Because the integral is so indispensable,",
+        "zh": "正因为这个积分如此不可或缺，"
+      },
+      {
+        "en": "mathematicians numerically evaluate it once and for all to high precision and record the results in a permanent reference table.",
+        "zh": "数学家干脆高精度数值算出它，编成永久参考表供查阅。"
+      }
+    ]
+  },
+  {
+    "id": "s42_why_one_table_suffices",
+    "act": 6,
+    "kind": "body",
+    "title": "Why One Standard Normal Table Works",
+    "tts": "Immediately, however, that tabular strategy runs into an obvious catch. There is not just one Normal distribution—there is a continuous two-dimensional infinity of Normal bells, one for every conceivable mean mu and every positive variance sigma squared. Clearly we cannot print an infinite library containing a separate numerical table for every mean and every variance on Earth. Thankfully, our linear invariance theorem from a moment ago comes to the rescue. Because shifting and rescaling any Normal bell converts it cleanly into another Normal bell, we only need one single master table in the entire universe: the table of the Cumulative Distribution Function capital Phi of z for the Standard Normal Z with mean zero and variance one, defined as capital Phi of z equals the probability that Z is less than or equal to z. Once that single table is in our pocket, every general Normal probability reduces to a two-line lookup.",
+    "zh": "然而查表方案立刻面临一个显而易见的难题：世上并不是只有一个正态分布——均值 μ 与方差 σ² 各自连续变化，构成了二维无穷多座形态各异的正态钟形。我们显然不可能印一座无穷大的图书馆，为每一种均值和方差单独配一张数值表。幸好，刚才那条线性不变性定理挺身而出解了围：既然平移与缩放能把任何正态分布干净地变成另一个正态分布，全宇宙就只需要唯一一张总表——标准正态随机变量 Z ~ N(0, 1) 的累积分布函数表 Φ(z) = P(Z ≤ z)。只要把这一张表揣进兜里，世上一切一般正态概率问题都会化简为两行算式加一次查表。",
+    "segments": [
+      {
+        "en": "Immediately, however, that tabular strategy runs into an obvious catch.",
+        "zh": "然而，这种查表策略立刻面临一个显而易见的难题。"
+      },
+      {
+        "en": "There is not just one Normal distribution—there is a continuous two-dimensional infinity of Normal bells,",
+        "zh": "世上不止一个正态分布——而是连续二维无穷多座正态钟形，"
+      },
+      {
+        "en": "one for every conceivable mean mu and every positive variance sigma squared.",
+        "zh": "对应着每一种可能的均值 μ 和正方差 σ²。"
+      },
+      {
+        "en": "Clearly we cannot print an infinite library containing a separate numerical table for every mean and every variance on Earth.",
+        "zh": "我们显然不可能印出无穷大的图书馆，为每种均值与方差单配一张表。"
+      },
+      {
+        "en": "Thankfully, our linear invariance theorem from a moment ago comes to the rescue.",
+        "zh": "幸好，刚才那条线性不变性定理挺身而出解了围。"
+      },
+      {
+        "en": "Because shifting and rescaling any Normal bell converts it cleanly into another Normal bell,",
+        "zh": "因为平移与缩放能把任意正态钟形干净地变成另一个正态钟形，"
+      },
+      {
+        "en": "we only need one single master table in the entire universe:",
+        "zh": "全宇宙我们只需要唯一一张总表："
+      },
+      {
+        "en": "the table of the Cumulative Distribution Function capital Phi of z for the Standard Normal Z with mean zero and variance one,",
+        "zh": "零均值单位方差的标准正态 Z 的累积分布函数 Φ(z) 表，"
+      },
+      {
+        "en": "defined as capital Phi of z equals the probability that Z is less than or equal to z.",
+        "zh": "定义为 Φ(z) = P(Z ≤ z)。"
+      },
+      {
+        "en": "Once that single table is in our pocket,",
+        "zh": "只要把这一张表揣进兜里，"
+      },
+      {
+        "en": "every general Normal probability reduces to a two-line lookup.",
+        "zh": "一切一般正态概率都能化简为两行算式加查表。"
+      }
+    ]
+  },
+  {
+    "id": "s43_reading_phi_table_063",
+    "act": 6,
+    "kind": "body",
+    "title": "Reading the Standard Normal Table",
+    "tts": "Let us practice reading the Standard Normal table directly using Tsitsiklis's exact example from Lecture Eight. A standard Phi table arranges the first decimal place of z down the left-hand column and the second decimal place across the top row. Suppose we want the probability that a Standard Normal Z falls at or below zero point six three. Scan down to row zero point six, glide across to column zero point zero three, and read the entry sitting at the intersection: zero point seven three five seven. Geometrically, exactly seventy-three point five seven percent of the area under the Standard Normal bell lies to the left of z equals zero point six three. Notice that standard tables only list non-negative values of z. What if we need a negative threshold, like minus z. Because the Standard Normal bell is perfectly symmetric around zero, the left tail below minus z matches the right tail above plus z identically, giving the mirror identity capital Phi of minus z equals one minus capital Phi of z.",
+    "zh": "让我们直接拿 Tsitsiklis 在第八讲课堂上举的准确数值，演练如何读标准正态 Φ 表。标准 Φ 表把 z 的小数点后第一位排在左侧行标题，小数点后第二位排在顶部列标题。假设想求标准正态变量 Z 不超过 0.63 的概率：沿左列找到 0.6 行，再横扫到 .03 列，交叉格里的数字正是 0.7357。几何上，标准正态钟形下方恰好有 73.57% 的面积坐落在 z = 0.63 的左侧。留意到标准表通常只列出非负的 z 值。遇到负数阈值 -z 怎么办？因为标准正态钟形关于 0 轴完全左右对称，-z 左侧的尾面积与 +z 右侧的尾面积严格相等，立得镜像恒等式：Φ(-z) = 1 - Φ(z)。",
+    "segments": [
+      {
+        "en": "Let us practice reading the Standard Normal table directly using Tsitsiklis's exact example from Lecture Eight.",
+        "zh": "让我们用 Tsitsiklis 第八讲的原例，直接练习查标准正态表。"
+      },
+      {
+        "en": "A standard Phi table arranges the first decimal place of z down the left-hand column",
+        "zh": "标准 Φ 表把 z 的第一位小数排在左侧纵列，"
+      },
+      {
+        "en": "and the second decimal place across the top row.",
+        "zh": "把第二位小数排在顶部横行。"
+      },
+      {
+        "en": "Suppose we want the probability that a Standard Normal Z falls at or below zero point six three.",
+        "zh": "假设我们求标准正态变量 Z 落在 0.63 或以下的概率。"
+      },
+      {
+        "en": "Scan down to row zero point six, glide across to column zero point zero three,",
+        "zh": "向下找到 0.6 行，横移到 0.03 列，"
+      },
+      {
+        "en": "and read the entry sitting at the intersection: zero point seven three five seven.",
+        "zh": "读出交叉处的数值：0.7357。"
+      },
+      {
+        "en": "Geometrically, exactly seventy-three point five seven percent of the area under the Standard Normal bell",
+        "zh": "几何上，标准正态钟形下方恰好有 73.57% 的面积，"
+      },
+      {
+        "en": "lies to the left of z equals zero point six three.",
+        "zh": "位于 z = 0.63 的左侧。"
+      },
+      {
+        "en": "Notice that standard tables only list non-negative values of z.",
+        "zh": "留意到标准表只列出非负的 z 值。"
+      },
+      {
+        "en": "What if we need a negative threshold, like minus z.",
+        "zh": "如果我们需要负阈值，比如 -z 怎么办？"
+      },
+      {
+        "en": "Because the Standard Normal bell is perfectly symmetric around zero,",
+        "zh": "因为标准正态钟形关于 0 完全左右对称，"
+      },
+      {
+        "en": "the left tail below minus z matches the right tail above plus z identically,",
+        "zh": "-z 左侧的尾面积与 +z 右侧的尾面积严格相等，"
+      },
+      {
+        "en": "giving the mirror identity capital Phi of minus z equals one minus capital Phi of z.",
+        "zh": "由此得到镜像恒等式：Φ(-z) = 1 - Φ(z)。"
+      }
+    ]
+  },
+  {
+    "id": "s44_standardization_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Plate: Standardization & Z-Scores",
+    "tts": "Now let us engrave the Standardization Theorem onto our third and final archival plate. Start with any general Normal random variable X having mean mu and variance sigma squared, and construct the transformed variable Z equals quantity X minus mu divided by sigma. Watch the two steps lock into place. Subtracting mu shifts the mean to exactly zero. Dividing by sigma divides the variance by sigma squared, canceling the original variance sigma squared down to exactly one. And why is Z guaranteed to be Normal rather than some other zero-mean, unit-variance distribution. Because X minus mu over sigma is a linear function of the Normal variable X, linear invariance guarantees that Z is a Standard Normal N of zero comma one. Beyond computation, Z carries a wonderfully intuitive meaning—the normalized z-score. Just like looking at your MIT quiz score, Z tells you exactly how many standard deviations your outcome sits above or below the mean: Z equals three means three standard deviations above average.",
+    "zh": "现在把标准化定理铭刻到今天第三张、也是最后一张档案原理板上。从任意一般正态变量 X ~ N(μ, σ²) 出发，构造变换 Z = (X - μ) / σ。看这两步如何严丝合缝地扣合：先减去 μ，把均值精准平移到 0；再除以 σ，方差就会被除以 σ²，恰好把原方差 σ² 约分到 1。那么凭什么保证 Z 一定是正态分布，而不是某种别的零均值单位方差分布呢？因为 (X - μ)/σ 是正态变量 X 的线性函数，线性不变性保证 Z 必然是标准正态 N(0, 1)。除了用于查表，Z 还自带极具直觉的物理含义——标准化 z 分数。就像查看你的 MIT 测验成绩一样，Z 直接告诉你结果偏离均值多少个标准差：Z=3 就意味着高出平均分整整 3 个标准差。",
+    "segments": [
+      {
+        "en": "Now let us engrave the Standardization Theorem onto our third and final archival plate.",
+        "zh": "现在把标准化定理铭刻到第三张、也是最后一张档案原理板上。"
+      },
+      {
+        "en": "Start with any general Normal random variable X having mean mu and variance sigma squared,",
+        "zh": "从任意均值 μ、方差 σ² 的一般正态变量 X 出发，"
+      },
+      {
+        "en": "and construct the transformed variable Z equals quantity X minus mu divided by sigma.",
+        "zh": "构造变换后的变量 Z = (X - μ) / σ。"
+      },
+      {
+        "en": "Watch the two steps lock into place.",
+        "zh": "看这两步如何严丝合缝地扣合。"
+      },
+      {
+        "en": "Subtracting mu shifts the mean to exactly zero.",
+        "zh": "减去 μ 会把均值精准平移到 0。"
+      },
+      {
+        "en": "Dividing by sigma divides the variance by sigma squared,",
+        "zh": "除以 σ 会把方差除以 σ²，"
+      },
+      {
+        "en": "canceling the original variance sigma squared down to exactly one.",
+        "zh": "恰好把原方差 σ² 约分到 1。"
+      },
+      {
+        "en": "And why is Z guaranteed to be Normal rather than some other zero-mean, unit-variance distribution.",
+        "zh": "为什么保证 Z 一定是正态分布，而非其他零均值单位方差分布？"
+      },
+      {
+        "en": "Because X minus mu over sigma is a linear function of the Normal variable X,",
+        "zh": "因为 (X - μ)/σ 是正态变量 X 的线性函数，"
+      },
+      {
+        "en": "linear invariance guarantees that Z is a Standard Normal N of zero comma one.",
+        "zh": "线性不变性保证了 Z 是标准正态分布 N(0, 1)。"
+      },
+      {
+        "en": "Beyond computation, Z carries a wonderfully intuitive meaning—the normalized z-score.",
+        "zh": "除计算之外，Z 还有极佳的直观含义——标准化 z 分数。"
+      },
+      {
+        "en": "Just like looking at your MIT quiz score,",
+        "zh": "就像查看你的 MIT 测验成绩一样，"
+      },
+      {
+        "en": "Z tells you exactly how many standard deviations your outcome sits above or below the mean:",
+        "zh": "Z 直接告诉你结果高出或低于均值多少个标准差："
+      },
+      {
+        "en": "Z equals three means three standard deviations above average.",
+        "zh": "Z = 3 意味着高出平均分 3 个标准差。"
+      }
+    ]
+  },
+  {
+    "id": "s45_board_problem_setup",
+    "act": 6,
+    "kind": "body",
+    "title": "Board Drill: Standardizing N(2, 16)",
+    "tts": "Let us put standardization to work immediately on the exact numerical drill Tsitsiklis solves on his MIT blackboard. Suppose capital X is a Normal random variable with mean mu equals two and variance sigma squared equals sixteen, and we want to compute the probability that capital X is less than or equal to three. Pause right at the very first number and avoid the classic exam slip: sixteen is the variance sigma squared, so the standard deviation sigma is the square root of sixteen, which equals four. Now take the event capital X less than or equal to three and rewrite it as an identical event by performing the exact same arithmetic on both sides of the inequality. First subtract the mean two from both sides, giving X minus two less than or equal to three minus two. Next divide both sides by the positive standard deviation four, giving X minus two over four less than or equal to one quarter. Because the left-hand side is our Standard Normal Z, the problem transforms identically into finding the probability that Z is less than or equal to zero point two five.",
+    "zh": "立刻把标准化用到 Tsitsiklis 在 MIT 黑板上亲手演算的精确数值例题中。设随机变量 X 服从均值 μ=2、方差 σ²=16 的正态分布，求概率 P(X ≤ 3)。一上来先在第一个数字处稳住脚，避开考场最经典的坑：16 是方差 σ²，所以标准差 σ 是 16 的平方根，等于 4！现在把事件 {X ≤ 3} 在不等号两边同步施加相同运算，改写成一个完全等价的事件：第一步，两边同时减去均值 2，得到 X - 2 ≤ 3 - 2；第二步，两边同时除以正的标准差 4，得到 (X - 2)/4 ≤ 1/4。因为不等号左边正是我们的标准正态变量 Z，原问题便一丝不差地化归为求 P(Z ≤ 0.25)。",
+    "segments": [
+      {
+        "en": "Let us put standardization to work immediately on the exact numerical drill Tsitsiklis solves on his MIT blackboard.",
+        "zh": "我们立刻把标准化用到 Tsitsiklis 在 MIT 黑板上演算的原例中。"
+      },
+      {
+        "en": "Suppose capital X is a Normal random variable with mean mu equals two and variance sigma squared equals sixteen,",
+        "zh": "设正态随机变量 X 的均值 μ = 2、方差 σ² = 16，"
+      },
+      {
+        "en": "and we want to compute the probability that capital X is less than or equal to three.",
+        "zh": "我们要计算概率 P(X ≤ 3)。"
+      },
+      {
+        "en": "Pause right at the very first number and avoid the classic exam slip:",
+        "zh": "先在第一个数字处停一下，避开考场最经典的坑："
+      },
+      {
+        "en": "sixteen is the variance sigma squared, so the standard deviation sigma is the square root of sixteen, which equals four.",
+        "zh": "16 是方差 σ²，因此标准差 σ 是 √16，等于 4。"
+      },
+      {
+        "en": "Now take the event capital X less than or equal to three",
+        "zh": "现在取事件 {X ≤ 3}，"
+      },
+      {
+        "en": "and rewrite it as an identical event by performing the exact same arithmetic on both sides of the inequality.",
+        "zh": "在不等号两边做完全相同的算术运算，改写为等价事件。"
+      },
+      {
+        "en": "First subtract the mean two from both sides,",
+        "zh": "第一步，两边同时减去均值 2，"
+      },
+      {
+        "en": "giving X minus two less than or equal to three minus two.",
+        "zh": "得到 X - 2 ≤ 3 - 2。"
+      },
+      {
+        "en": "Next divide both sides by the positive standard deviation four,",
+        "zh": "第二步，两边同时除以正的标准差 4，"
+      },
+      {
+        "en": "giving X minus two over four less than or equal to one quarter.",
+        "zh": "得到 (X - 2) / 4 ≤ 1/4。"
+      },
+      {
+        "en": "Because the left-hand side is our Standard Normal Z,",
+        "zh": "因为不等号左边正是标准正态变量 Z，"
+      },
+      {
+        "en": "the problem transforms identically into finding the probability that Z is less than or equal to zero point two five.",
+        "zh": "原问题就等价地化归为求 P(Z ≤ 0.25)。"
+      }
+    ]
+  },
+  {
+    "id": "s46_negative_z_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Quick Drill: Left-Tail Symmetry",
+    "tts": "Before we read the final table entry for zero point two five, let us take three seconds for one crisp companion drill on the exact same Normal distribution—mean mu equals two, variance sigma squared equals sixteen, so standard deviation sigma equals four. This time, suppose we ask for the probability that capital X falls at or below zero, putting the threshold two units below the mean, or half a standard deviation to the left. Standardizing zero gives z equals zero minus two divided by four, which equals minus zero point five zero. From the Standard Normal table, you are given that capital Phi of plus zero point five zero equals zero point six nine one five. Pause for three seconds and combine standardization with bell symmetry: what is the exact probability that capital X is less than or equal to zero?",
+    "zh": "在查出 0.25 的最终表值之前，先花三秒在同一个正态分布 X ~ N(2, 16)（即 μ=2、σ=4）上做一道配套快检。这一次，我们求 X 落在 0 或 0 以下的概率——阈值比均值低了 2 个单位，也就是向左偏离了半个标准差。把 0 标准化，得到 z = (0 - 2) / 4 = -0.50。已知从标准正态表中查得 Φ(+0.50) = 0.6915。停下来思考三秒，把标准化与钟形对称性结合起来：P(X ≤ 0) 的精确值是多少？",
+    "segments": [
+      {
+        "en": "Before we read the final table entry for zero point two five,",
+        "zh": "在查出 0.25 的最终表值之前，"
+      },
+      {
+        "en": "let us take three seconds for one crisp companion drill on the exact same Normal distribution—",
+        "zh": "先花三秒在同一个正态分布上做一道配套快检——"
+      },
+      {
+        "en": "mean mu equals two, variance sigma squared equals sixteen, so standard deviation sigma equals four.",
+        "zh": "均值 μ = 2，方差 σ² = 16，故标准差 σ = 4。"
+      },
+      {
+        "en": "This time, suppose we ask for the probability that capital X falls at or below zero,",
+        "zh": "这一次，我们求 X 落在 0 或 0 以下的概率，"
+      },
+      {
+        "en": "putting the threshold two units below the mean, or half a standard deviation to the left.",
+        "zh": "阈值比均值低 2 个单位，即向左偏离半个标准差。"
+      },
+      {
+        "en": "Standardizing zero gives z equals zero minus two divided by four, which equals minus zero point five zero.",
+        "zh": "把 0 标准化，得 z = (0 - 2) / 4 = -0.50。"
+      },
+      {
+        "en": "From the Standard Normal table, you are given that capital Phi of plus zero point five zero equals zero point six nine one five.",
+        "zh": "已知标准正态表给出 Φ(+0.50) = 0.6915。"
+      },
+      {
+        "en": "Pause for three seconds and combine standardization with bell symmetry:",
+        "zh": "停下来思考三秒，结合标准化与钟形对称性："
+      },
+      {
+        "en": "what is the exact probability that capital X is less than or equal to zero?",
+        "zh": "P(X ≤ 0) 的精确概率是多少？"
+      }
+    ]
+  },
+  {
+    "id": "s47_board_problem_phi_025",
+    "act": 6,
+    "kind": "body",
+    "title": "Completing Both Table Lookups",
+    "tts": "For our negative-tail drill, symmetry gives capital Phi of minus zero point five zero equals one minus capital Phi of zero point five zero, which is one minus zero point six nine one five, equaling exactly zero point three zero eight five—just under thirty-one percent of the bell sits below zero. Now return to Tsitsiklis's blackboard problem: finding the probability that X is less than or equal to three, which we standardized cleanly to capital Phi of zero point two five. Open the Standard Normal table, scan down to row zero point two, glide across to column zero point zero five, and read the exact intersection: zero point five nine eight seven. Watch both bells glow side by side on screen: the shaded area below x equals three under N of two comma sixteen matches the shaded area below z equals zero point two five under N of zero comma one to every decimal place, both carrying exact probability zero point five nine eight seven. Mastering this clean drill unlocks every Normal calculation ahead.",
+    "zh": "先揭晓负尾快检：由镜像对称性，Φ(-0.50) = 1 - Φ(0.50) = 1 - 0.6915 = 0.3085，略低于 31% 的钟形面积落在 0 的左侧。现在回到 Tsitsiklis 的黑板主例题：求 P(X ≤ 3)，我们已经把它干净地标准化为 Φ(0.25)。打开标准正态表，向下找到 0.2 行，向右移至 .05 列，交叉处的精确数值为 0.5987。看屏幕上两座并排发光的钟形：N(2, 16) 在 x=3 左侧的阴影面积，与 N(0, 1) 在 z=0.25 左侧的阴影面积严丝合缝，完全相等，精确概率都是 0.5987。练熟这套标准动作，今后一切正态概率计算都将迎刃而解。",
+    "segments": [
+      {
+        "en": "For our negative-tail drill, symmetry gives capital Phi of minus zero point five zero equals one minus capital Phi of zero point five zero,",
+        "zh": "负尾快检中，由对称性得 Φ(-0.50) = 1 - Φ(0.50)，"
+      },
+      {
+        "en": "which is one minus zero point six nine one five, equaling exactly zero point three zero eight five—",
+        "zh": "即 1 - 0.6915，精确等于 0.3085——"
+      },
+      {
+        "en": "just under thirty-one percent of the bell sits below zero.",
+        "zh": "略低于 31% 的钟形面积落在 0 以下。"
+      },
+      {
+        "en": "Now return to Tsitsiklis's blackboard problem: finding the probability that X is less than or equal to three,",
+        "zh": "现在回到 Tsitsiklis 的黑板例题：求 P(X ≤ 3)，"
+      },
+      {
+        "en": "which we standardized cleanly to capital Phi of zero point two five.",
+        "zh": "我们已经把它干净地标准化为 Φ(0.25)。"
+      },
+      {
+        "en": "Open the Standard Normal table, scan down to row zero point two,",
+        "zh": "打开标准正态表，向下找到 0.2 行，"
+      },
+      {
+        "en": "glide across to column zero point zero five, and read the exact intersection: zero point five nine eight seven.",
+        "zh": "横移到 0.05 列，读出交叉处的精确值：0.5987。"
+      },
+      {
+        "en": "Watch both bells glow side by side on screen:",
+        "zh": "看屏幕上两座并排发光的钟形："
+      },
+      {
+        "en": "the shaded area below x equals three under N of two comma sixteen",
+        "zh": "N(2, 16) 在 x = 3 左侧的阴影面积，"
+      },
+      {
+        "en": "matches the shaded area below z equals zero point two five under N of zero comma one to every decimal place,",
+        "zh": "与 N(0, 1) 在 z = 0.25 左侧的阴影面积逐位完全相等，"
+      },
+      {
+        "en": "both carrying exact probability zero point five nine eight seven.",
+        "zh": "两者的精确概率都是 0.5987。"
+      },
+      {
+        "en": "Mastering this clean drill unlocks every Normal calculation ahead.",
+        "zh": "练熟这套标准动作，今后一切正态计算都将迎刃而解。"
+      }
+    ]
+  },
+  {
+    "id": "s48_ch2_ch3_grand_map",
+    "act": 6,
+    "kind": "body",
+    "title": "Chapter 2 vs Chapter 3 & Lecture 9",
+    "tts": "In his closing minute of Lecture Eight, Professor Tsitsiklis steps back to survey the grand panorama of what we have built and where we are heading next. Place Chapter Two on the left and Chapter Three on the right like a mathematical Rosetta Stone. In the discrete world, distributions live in probability mass functions p sub X and probabilities, expectations, and variances are computed with sums. In the continuous world, distributions live in probability density functions f sub X and those exact same quantities are computed with integrals, while the Cumulative Distribution Function capital F sub X bridges both worlds—and even mixed worlds—in one universal language. Yet notice two vital discrete concepts from Chapter Two that still await their continuous counterparts: joint probability mass functions for multiple random variables, and conditional probability mass functions. Building joint densities and conditional densities—where densities are rates rather than probabilities, adding delightful new subtleties—will be our exact mission in Lecture Nine.",
+    "zh": "在第八讲的最后一分钟，John Tsitsiklis 教授退后一步，俯瞰我们已建成的宏大版图与即将启程的前方。把第二章摆在左侧、第三章摆在右侧，宛如一块数学罗塞塔石碑：在离散世界，分布栖身于概率质量函数 p_X 之中，概率、期望与方差全由求和算出；在连续世界，分布化身为概率密度函数 f_X，同样的核心量全由积分算出；而累积分布函数 F_X 则用同一门通用语言，把离散、连续乃至混合世界统统贯通。但请留意第二章还有两大核心支柱尚未迎来它们的连续对应物：刻画多个随机变量的联合概率质量函数，以及条件概率质量函数。建立联合密度与条件密度——在那里密度仍是速率而非概率，并由此催生出精妙的新微澜——正是我们下一集第九讲的精准使命。",
+    "segments": [
+      {
+        "en": "In his closing minute of Lecture Eight,",
+        "zh": "在第八讲的最后一分钟，"
+      },
+      {
+        "en": "Professor Tsitsiklis steps back to survey the grand panorama of what we have built and where we are heading next.",
+        "zh": "Tsitsiklis 教授退后一步，俯瞰已建成的版图与即将启程的前方。"
+      },
+      {
+        "en": "Place Chapter Two on the left and Chapter Three on the right like a mathematical Rosetta Stone.",
+        "zh": "把第二章摆在左侧、第三章摆在右侧，宛如一块数学罗塞塔石碑。"
+      },
+      {
+        "en": "In the discrete world, distributions live in probability mass functions p sub X",
+        "zh": "在离散世界，分布栖身于概率质量函数 p_X 中，"
+      },
+      {
+        "en": "and probabilities, expectations, and variances are computed with sums.",
+        "zh": "概率、期望与方差全由求和算出。"
+      },
+      {
+        "en": "In the continuous world, distributions live in probability density functions f sub X",
+        "zh": "在连续世界，分布化身为概率密度函数 f_X，"
+      },
+      {
+        "en": "and those exact same quantities are computed with integrals,",
+        "zh": "同样的核心量全由积分算出；"
+      },
+      {
+        "en": "while the Cumulative Distribution Function capital F sub X bridges both worlds—and even mixed worlds—in one universal language.",
+        "zh": "而累积分布函数 F_X 用同一门通用语言，贯通离散、连续乃至混合世界。"
+      },
+      {
+        "en": "Yet notice two vital discrete concepts from Chapter Two that still await their continuous counterparts:",
+        "zh": "但留意第二章还有两大离散概念，尚未迎来连续对应物："
+      },
+      {
+        "en": "joint probability mass functions for multiple random variables, and conditional probability mass functions.",
+        "zh": "刻画多随机变量的联合概率质量函数，以及条件概率质量函数。"
+      },
+      {
+        "en": "Building joint densities and conditional densities—where densities are rates rather than probabilities,",
+        "zh": "建立联合密度与条件密度——其中密度仍是速率而非概率，"
+      },
+      {
+        "en": "adding delightful new subtleties—will be our exact mission in Lecture Nine.",
+        "zh": "并带来精妙的新微澜——正是我们第九讲的使命。"
+      }
+    ]
+  }
+]
