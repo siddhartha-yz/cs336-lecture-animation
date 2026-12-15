@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -120,6 +122,122 @@ class TestStudioAntiRecurrenceGates(unittest.TestCase):
         self.assertIn("function getScreenGlyphs", src)
         self.assertIn("const path = new Path2D();", src, "Each glyph must use a fresh Path2D to avoid @napi-rs/canvas addPath connecting hairlines")
         self.assertIn("path.addPath(", src, "LaTeX shadowBlur under negative-Y/micro-scale CTM clips to glyph bboxes")
+
+    def test_tex_ts_honors_nested_svg_viewports_and_clipping(self) -> None:
+        """Anti-recurrence test for MathJax nested <svg> extenders (\\begin{cases}, \\middle|, \\big|, \\underbrace)."""
+        src = (STUDIO_ROOT / "core" / "tex.ts").read_text(encoding="utf-8")
+        self.assertIn("function applyNestedSvgViewport(", src)
+        self.assertIn("tag === 'svg' && node !== svg", src)
+        self.assertIn("skiaPath.op(clipPath, 1", src)
+
+        # Bundle studio/core/tex.ts in a temp dir and assert exact geometry + clipped rendering on MathJax stretchy delimiters.
+        node_script = r"""
+const path = require("path");
+const {buildSync} = require(path.join(process.env.STUDIO_ROOT, "node_modules/esbuild"));
+const {createCanvas, Path2D} = require(path.join(process.env.STUDIO_ROOT, "node_modules/@napi-rs/canvas"));
+const {mathjax} = require(path.join(process.env.STUDIO_ROOT, "node_modules/mathjax-full/js/mathjax.js"));
+const {TeX} = require(path.join(process.env.STUDIO_ROOT, "node_modules/mathjax-full/js/input/tex.js"));
+const {SVG} = require(path.join(process.env.STUDIO_ROOT, "node_modules/mathjax-full/js/output/svg.js"));
+const {liteAdaptor} = require(path.join(process.env.STUDIO_ROOT, "node_modules/mathjax-full/js/adaptors/liteAdaptor.js"));
+const {RegisterHTMLHandler} = require(path.join(process.env.STUDIO_ROOT, "node_modules/mathjax-full/js/handlers/html.js"));
+const {AllPackages} = require(path.join(process.env.STUDIO_ROOT, "node_modules/mathjax-full/js/input/tex/AllPackages.js"));
+
+globalThis.Path2D = Path2D;
+const outCjs = path.join(process.env.TMP_OUT, "tex.cjs");
+buildSync({
+  entryPoints: [path.join(process.env.STUDIO_ROOT, "core/tex.ts")],
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  outfile: outCjs,
+});
+const {compileTex, paintTex} = require(outCjs);
+
+const adaptor = liteAdaptor();
+RegisterHTMLHandler(adaptor);
+const doc = mathjax.document("", {
+  InputJax: new TeX({packages: AllPackages.filter(p => p !== "noundefined")}),
+  OutputJax: new SVG({fontCache: "local"}),
+});
+function rootVb(latex) {
+  const html = adaptor.outerHTML(doc.convert(latex, {display: true}));
+  const m = html.match(/<svg[^>]*viewBox="([^"]+)"/);
+  if (!m) throw new Error("No root viewBox for " + latex);
+  return m[1].trim().split(/[\s,]+/).map(Number);
+}
+function assert(cond, msg) {
+  if (!cond) throw new Error("Assertion failed: " + msg);
+}
+
+// 1. \begin{cases} with tall fractions -> 2 vertical extenders must NOT collapse to y=0
+const casesTex = "f_X(x) = \\begin{cases} \\frac{1}{3}, & 0 \\le x \\le 1 \\\\ \\frac{2}{3}, & 1 < x \\le 2 \\\\ 0, & \\text{otherwise} \\end{cases}";
+const cCases = compileTex(casesTex);
+const rCases = rootVb(casesTex);
+const casesExt = cCases.glyphs.filter(g => g.clip);
+assert(casesExt.length === 2, `cases expected 2 clipped extenders, got ${casesExt.length}`);
+const ys = casesExt.map(g => g.cy).sort((a, b) => a - b);
+assert(ys[0] < -1000 && ys[1] > 500 && (ys[1] - ys[0]) > 1800, `cases extenders collapsed: cy=${JSON.stringify(ys)}`);
+assert(Math.abs(cCases.vbY - rCases[1]) <= 1 && Math.abs(cCases.vbH - rCases[3]) <= 1, `cases bbox blown out: comp=[${cCases.vbY},${cCases.vbH}] root=[${rCases[1]},${rCases[3]}]`);
+
+// 2. \middle| -> must stay dead-centered and tightly clipped to root viewBox height
+const midTex = "\\mathbb{E}\\!\\left[\\sum_{i=1}^{N} X_i \\;\\middle|\\; N = n\\right]";
+const cMid = compileTex(midTex);
+const rMid = rootVb(midTex);
+const midExt = cMid.glyphs.filter(g => g.clip);
+assert(midExt.length === 1, `middle| expected 1 clipped extender, got ${midExt.length}`);
+const rootMidY = rMid[1] + rMid[3] * 0.5;
+assert(Math.abs(midExt[0].cy - rootMidY) <= 1.0, `middle| not centered: cy=${midExt[0].cy} vs rootMidY=${rootMidY}`);
+assert(Math.abs(cMid.vbY - rMid[1]) <= 1 && Math.abs(cMid.vbH - rMid[3]) <= 1, `middle| bbox blown out: comp=[${cMid.vbY},${cMid.vbH}] root=[${rMid[1]},${rMid[3]}]`);
+
+// 3. \big| -> must stay dead-centered inside parentheses height
+const bigTex = "\\mathrm{var}(Y \\;\\big|\\; N = n)";
+const cBig = compileTex(bigTex);
+const rBig = rootVb(bigTex);
+const bigExt = cBig.glyphs.filter(g => g.clip);
+assert(bigExt.length === 1, `big| expected 1 clipped extender, got ${bigExt.length}`);
+assert(Math.abs(cBig.vbY - rBig[1]) <= 1 && Math.abs(cBig.vbH - rBig[3]) <= 1, `big| bbox blown out: comp=[${cBig.vbY},${cBig.vbH}] root=[${rBig[1]},${rBig[3]}]`);
+
+// 4. \underbrace -> horizontal nested <svg> extenders must be distinct and clipped
+const ubTex = "\\underbrace{x_1 + x_2 + \\cdots + x_n}_{n \\text{ terms}}";
+const cUb = compileTex(ubTex);
+const rUb = rootVb(ubTex);
+const ubExt = cUb.glyphs.filter(g => g.clip);
+assert(ubExt.length === 2, `underbrace expected 2 clipped extenders, got ${ubExt.length}`);
+assert(Math.abs(ubExt[1].cx - ubExt[0].cx) > 2000, `underbrace extenders overlapped: cx=${ubExt.map(g => g.cx)}`);
+assert(Math.abs(cUb.vbW - rUb[2]) <= 50, `underbrace width blown out: comp=${cUb.vbW} root=${rUb[2]}`);
+
+// 5. Render \middle| at write=1 (glow=12) and write=0.75 onto Canvas2D and verify zero ink outside vertical formula span
+const cv = createCanvas(640, 320);
+const ctx = cv.getContext("2d");
+paintTex(ctx, {kind: "tex", latex: midTex, x: 320, y: 160, size: 40, color: "#ffffff", align: "center", a: 1, write: 1, glow: 0, role: "formula", ink: "default"}, false);
+const img = ctx.getImageData(0, 0, 640, 320).data;
+let minPy = 320, maxPy = -1;
+for (let y = 0; y < 320; y++) {
+  for (let x = 0; x < 640; x++) {
+    if (img[(y * 640 + x) * 4 + 3] > 20) {
+      if (y < minPy) minPy = y;
+      if (y > maxPy) maxPy = y;
+    }
+  }
+}
+const expectedH = (rMid[3] * 40) / 1000;
+const renderedH = maxPy - minPy + 1;
+assert(Math.abs(renderedH - expectedH) <= 4, `middle| rendered height ${renderedH}px differs from expected ${expectedH.toFixed(1)}px`);
+// Also smoke-test write<1 and glow>0 paths
+paintTex(ctx, {kind: "tex", latex: casesTex, x: 320, y: 160, size: 36, color: "#ffffff", align: "center", a: 1, write: 1, glow: 12, role: "formula", ink: "default"}, false);
+paintTex(ctx, {kind: "tex", latex: midTex, x: 320, y: 160, size: 36, color: "#ffffff", align: "center", a: 1, write: 0.75, glow: 0, role: "formula", ink: "default"}, false);
+console.log("NESTED_SVG_OK");
+"""
+        with tempfile.TemporaryDirectory() as td:
+            res = subprocess.run(
+                ["node", "-e", node_script],
+                env={**os.environ, "STUDIO_ROOT": str(STUDIO_ROOT), "TMP_OUT": td},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"Nested SVG test failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
+            self.assertIn("NESTED_SVG_OK", res.stdout)
 
     def test_render_native_uses_cq16_and_engine_salt(self) -> None:
         src = (STUDIO_ROOT / "core" / "render_native.mjs").read_text(encoding="utf-8")

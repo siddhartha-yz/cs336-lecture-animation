@@ -8,6 +8,7 @@ import {clamp, ease, type Tex} from './stage';
 import {drawWetInkGlint, resolvePaperInkColor} from './paper-texture';
 
 type Mat = [number, number, number, number, number, number];
+type ClipRect = [number, number, number, number];
 type PathGeom = {perimeter: number; minX: number; minY: number; maxX: number; maxY: number};
 
 export type TexGlyph = {
@@ -22,6 +23,7 @@ export type TexGlyph = {
   rw: number;
   rh: number;
   color?: string;
+  clip?: ClipRect;
   path2d?: Path2D;
 };
 
@@ -302,6 +304,90 @@ function getAttr(node: AnyNode, name: string): string | null {
   return adaptor.getAttribute(node as never, name);
 }
 
+function parseOptNum(node: AnyNode, name: string): number | null {
+  const raw = getAttr(node, name);
+  if (raw === null) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const val = Number(trimmed);
+  return Number.isFinite(val) ? val : null;
+}
+
+/**
+ * Apply SVG 1.1 nested `<svg>` viewport transform (`x`, `y`, `width`, `height`,
+ * `viewBox`, `preserveAspectRatio`) and viewport clipping (`overflow !== 'visible'`).
+ * MathJax emits nested `<svg>` elements for stretchy vertical/horizontal extenders
+ * (`\begin{cases}`, `\middle|`, `\big|`, `\underbrace`, `\xrightarrow`, tall matrices)
+ * scaled to 1.5× length and trimmed by the nested viewport clip rect.
+ */
+function applyNestedSvgViewport(
+  node: AnyNode,
+  baseMat: Mat,
+  parentClip?: ClipRect,
+): {mat: Mat; clip?: ClipRect} {
+  const nx = parseOptNum(node, 'x') ?? 0;
+  const ny = parseOptNum(node, 'y') ?? 0;
+  let mat = nx !== 0 || ny !== 0 ? mul(baseMat, [1, 0, 0, 1, nx, ny]) : baseMat;
+  let clip = parentClip;
+
+  const nw = parseOptNum(node, 'width');
+  const nh = parseOptNum(node, 'height');
+  if (nw !== null && nw > 0 && nh !== null && nh > 0) {
+    if (getAttr(node, 'overflow') !== 'visible') {
+      const corners: [number, number][] = [
+        applyMat(mat, 0, 0),
+        applyMat(mat, nw, 0),
+        applyMat(mat, 0, nh),
+        applyMat(mat, nw, nh),
+      ];
+      let cx0 = Infinity;
+      let cy0 = Infinity;
+      let cx1 = -Infinity;
+      let cy1 = -Infinity;
+      for (const [px, py] of corners) {
+        if (px < cx0) cx0 = px;
+        if (px > cx1) cx1 = px;
+        if (py < cy0) cy0 = py;
+        if (py > cy1) cy1 = py;
+      }
+      clip = clip
+        ? [Math.max(clip[0], cx0), Math.max(clip[1], cy0), Math.min(clip[2], cx1), Math.min(clip[3], cy1)]
+        : [cx0, cy0, cx1, cy1];
+    }
+
+    const vbRaw = getAttr(node, 'viewBox');
+    if (vbRaw) {
+      const vb = vbRaw.trim().split(/[\s,]+/).map(Number);
+      if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0) {
+        const [vx, vy, vw, vh] = vb;
+        let sx = nw / vw;
+        let sy = nh / vh;
+        let tx = 0;
+        let ty = 0;
+        const parTokens = (getAttr(node, 'preserveAspectRatio') ?? 'xMidYMid meet').trim().split(/\s+/);
+        const startIdx = parTokens[0] === 'defer' ? 1 : 0;
+        const align = parTokens[startIdx] ?? 'xMidYMid';
+        const meetOrSlice = parTokens[startIdx + 1] ?? 'meet';
+        if (align !== 'none') {
+          const s = meetOrSlice === 'slice' ? Math.max(sx, sy) : Math.min(sx, sy);
+          sx = s;
+          sy = s;
+          const extraX = nw - vw * sx;
+          const extraY = nh - vh * sy;
+          if (align.startsWith('xMid')) tx = extraX * 0.5;
+          else if (align.startsWith('xMax')) tx = extraX;
+          if (align.includes('YMid')) ty = extraY * 0.5;
+          else if (align.includes('YMax')) ty = extraY;
+        }
+        // translate(tx, ty) * scale(sx, sy) * translate(-vx, -vy)
+        mat = mul(mat, [sx, 0, 0, sy, tx - vx * sx, ty - vy * sy]);
+      }
+    }
+  }
+
+  return {mat, clip};
+}
+
 function findSvgNode(node: AnyNode): AnyNode | null {
   if (adaptor.kind(node) === 'svg') return node;
   for (const ch of adaptor.childNodes(node as never) ?? []) {
@@ -337,7 +423,7 @@ export function compileTex(latex: string): CompiledTex {
   let gMaxX = -Infinity;
   let gMaxY = -Infinity;
 
-  const recordBounds = (m: Mat, x0: number, y0: number, x1: number, y1: number) => {
+  const recordBounds = (m: Mat, x0: number, y0: number, x1: number, y1: number, clip?: ClipRect) => {
     const corners: [number, number][] = [
       applyMat(m, x0, y0),
       applyMat(m, x1, y0),
@@ -354,11 +440,23 @@ export function compileTex(latex: string): CompiledTex {
       if (py < ly0) ly0 = py;
       if (py > ly1) ly1 = py;
     }
+    let effectiveClip: ClipRect | undefined;
+    if (clip) {
+      const overflows = lx0 < clip[0] - 0.5 || ly0 < clip[1] - 0.5 || lx1 > clip[2] + 0.5 || ly1 > clip[3] + 0.5;
+      lx0 = Math.max(lx0, clip[0]);
+      ly0 = Math.max(ly0, clip[1]);
+      lx1 = Math.min(lx1, clip[2]);
+      ly1 = Math.min(ly1, clip[3]);
+      if (lx1 <= lx0 || ly1 <= ly0) {
+        return {cx: (lx0 + lx1) * 0.5, cy: (ly0 + ly1) * 0.5, empty: true, clip: undefined};
+      }
+      if (overflows) effectiveClip = clip;
+    }
     if (lx0 < gMinX) gMinX = lx0;
     if (ly0 < gMinY) gMinY = ly0;
     if (lx1 > gMaxX) gMaxX = lx1;
     if (ly1 > gMaxY) gMaxY = ly1;
-    return {cx: (lx0 + lx1) * 0.5, cy: (ly0 + ly1) * 0.5};
+    return {cx: (lx0 + lx1) * 0.5, cy: (ly0 + ly1) * 0.5, empty: false, clip: effectiveClip};
   };
 
   const collectDefs = (node: AnyNode) => {
@@ -384,7 +482,7 @@ export function compileTex(latex: string): CompiledTex {
     return undefined;
   };
 
-  const walk = (node: AnyNode, parentMat: Mat, parentColor?: string) => {
+  const walk = (node: AnyNode, parentMat: Mat, parentColor?: string, parentClip?: ClipRect) => {
     const tag = adaptor.kind(node);
     if (tag === '#text' || tag === 'title' || tag === 'desc' || tag === 'metadata') return;
     if (tag === 'defs') {
@@ -400,7 +498,13 @@ export function compileTex(latex: string): CompiledTex {
     }
 
     const localMat = parseTransform(getAttr(node, 'transform'));
-    const curMat = mul(parentMat, localMat);
+    let curMat = mul(parentMat, localMat);
+    let curClip = parentClip;
+    if (tag === 'svg' && node !== svg) {
+      const vp = applyNestedSvgViewport(node, curMat, curClip);
+      curMat = vp.mat;
+      curClip = vp.clip;
+    }
     const curColor = extractColor(node) ?? parentColor;
 
     if (tag === 'use') {
@@ -412,20 +516,23 @@ export function compileTex(latex: string): CompiledTex {
         const uy = Number(getAttr(node, 'y') ?? 0);
         const useMat = ux || uy ? mul(curMat, [1, 0, 0, 1, ux, uy]) : curMat;
         const geom = measurePathGeom(d);
-        const {cx, cy} = recordBounds(useMat, geom.minX, geom.minY, geom.maxX, geom.maxY);
-        glyphs.push({
-          d,
-          m: useMat,
-          cx,
-          cy,
-          perimeter: Math.max(1, geom.perimeter),
-          isBar: false,
-          rx: 0,
-          ry: 0,
-          rw: 0,
-          rh: 0,
-          color: curColor,
-        });
+        const {cx, cy, empty, clip} = recordBounds(useMat, geom.minX, geom.minY, geom.maxX, geom.maxY, curClip);
+        if (!empty) {
+          glyphs.push({
+            d,
+            m: useMat,
+            cx,
+            cy,
+            perimeter: Math.max(1, geom.perimeter),
+            isBar: false,
+            rx: 0,
+            ry: 0,
+            rw: 0,
+            rh: 0,
+            color: curColor,
+            clip,
+          });
+        }
       }
       return;
     }
@@ -434,20 +541,23 @@ export function compileTex(latex: string): CompiledTex {
       const d = getAttr(node, 'd');
       if (d) {
         const geom = measurePathGeom(d);
-        const {cx, cy} = recordBounds(curMat, geom.minX, geom.minY, geom.maxX, geom.maxY);
-        glyphs.push({
-          d,
-          m: curMat,
-          cx,
-          cy,
-          perimeter: Math.max(1, geom.perimeter),
-          isBar: false,
-          rx: 0,
-          ry: 0,
-          rw: 0,
-          rh: 0,
-          color: curColor,
-        });
+        const {cx, cy, empty, clip} = recordBounds(curMat, geom.minX, geom.minY, geom.maxX, geom.maxY, curClip);
+        if (!empty) {
+          glyphs.push({
+            d,
+            m: curMat,
+            cx,
+            cy,
+            perimeter: Math.max(1, geom.perimeter),
+            isBar: false,
+            rx: 0,
+            ry: 0,
+            rw: 0,
+            rh: 0,
+            color: curColor,
+            clip,
+          });
+        }
       }
       return;
     }
@@ -459,30 +569,33 @@ export function compileTex(latex: string): CompiledTex {
       const rw = Number(getAttr(node, 'width') ?? 0);
       const rh = Number(getAttr(node, 'height') ?? 0);
       if (rw > 0 && rh > 0) {
-        const {cx, cy} = recordBounds(curMat, rx, ry, rx + rw, ry + rh);
-        glyphs.push({
-          d: '',
-          m: curMat,
-          cx,
-          cy,
-          perimeter: 2 * (rw + rh),
-          isBar: true,
-          rx,
-          ry,
-          rw,
-          rh,
-          color: curColor,
-        });
+        const {cx, cy, empty, clip} = recordBounds(curMat, rx, ry, rx + rw, ry + rh, curClip);
+        if (!empty) {
+          glyphs.push({
+            d: '',
+            m: curMat,
+            cx,
+            cy,
+            perimeter: 2 * (rw + rh),
+            isBar: true,
+            rx,
+            ry,
+            rw,
+            rh,
+            color: curColor,
+            clip,
+          });
+        }
       }
       return;
     }
 
     for (const ch of adaptor.childNodes(node as never) ?? []) {
-      walk(ch, curMat, curColor);
+      walk(ch, curMat, curColor, curClip);
     }
   };
 
-  walk(svg, ID, undefined);
+  walk(svg, ID, undefined, undefined);
 
   if (glyphs.length === 0) {
     throw new Error(`LaTeX rendered zero vector glyphs: ${latex}`);
@@ -570,6 +683,7 @@ function resolvePaperInk(ink: string, fountain: boolean): string {
 interface ScreenGlyph {
   ink: string;
   path: Path2D;
+  clip?: ClipRect;
 }
 
 const screenGlyphCache = new Map<string, ScreenGlyph[]>();
@@ -585,6 +699,10 @@ const screenGlyphCache = new Map<string, ScreenGlyph[]>();
  * 2. @napi-rs/canvas `Path2D.addPath(other, matrix)` connects consecutive paths on a non-empty
  *    target `Path2D` with stray diagonal hairlines/wedges, so EVERY glyph MUST receive its own
  *    fresh empty `new Path2D()` before calling `addPath` (0 stray pixels vs reference).
+ * 3. For glyphs clipped by a nested `<svg>` viewport (e.g. MathJax 1.5x stretchy extenders),
+ *    we intersect the screen-space Path2D with the viewport rect via Skia `Path2D.op(..., 1)`
+ *    when available so `shadowBlur` glows smoothly in all directions without hard clip edges,
+ *    falling back to Canvas2D `clip()` otherwise.
  */
 function getScreenGlyphs(
   latex: string,
@@ -636,7 +754,23 @@ function getScreenGlyphs(
         f: (m5 - anchorY) * emScale,
       });
     }
-    baked.push({ink, path});
+    let outPath = path;
+    let clip: ClipRect | undefined;
+    if (gl.clip) {
+      const cx0 = (gl.clip[0] - anchorX) * emScale;
+      const cy0 = (gl.clip[1] - anchorY) * emScale;
+      const cw = (gl.clip[2] - gl.clip[0]) * emScale;
+      const ch = (gl.clip[3] - gl.clip[1]) * emScale;
+      const skiaPath = path as Path2D & {op?: (other: Path2D, op: number) => Path2D};
+      if (typeof skiaPath.op === 'function') {
+        const clipPath = new Path2D();
+        clipPath.rect(cx0, cy0, cw, ch);
+        outPath = skiaPath.op(clipPath, 1 /* SkPathOp::Intersect */);
+      } else {
+        clip = [cx0, cy0, cw, ch];
+      }
+    }
+    baked.push({ink, path: outPath, clip});
   }
 
   if (screenGlyphCache.size >= 2048) screenGlyphCache.clear();
@@ -661,13 +795,22 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex, onPaper = false): 
     const hasGlow = Boolean(m.glow && m.glow > 0 && !fountain);
     let lastInk = '';
     if (hasGlow) g.shadowBlur = m.glow!;
-    for (const {ink, path} of glyphs) {
+    for (const {ink, path, clip} of glyphs) {
       if (ink !== lastInk) {
         g.fillStyle = ink;
         if (hasGlow) g.shadowColor = ink;
         lastInk = ink;
       }
-      g.fill(path);
+      if (clip) {
+        g.save();
+        g.beginPath();
+        g.rect(clip[0], clip[1], clip[2], clip[3]);
+        g.clip();
+        g.fill(path);
+        g.restore();
+      } else {
+        g.fill(path);
+      }
     }
     if (hasGlow) g.shadowBlur = 0;
     g.restore();
@@ -699,6 +842,11 @@ export function paintTex(g: CanvasRenderingContext2D, m: Tex, onPaper = false): 
     const gl = compiled.glyphs[i];
     const ink = resolvePaperInk(gl.color ?? m.color, fountain);
     g.save();
+    if (gl.clip) {
+      g.beginPath();
+      g.rect(gl.clip[0], gl.clip[1], gl.clip[2] - gl.clip[0], gl.clip[3] - gl.clip[1]);
+      g.clip();
+    }
     g.transform(gl.m[0], gl.m[1], gl.m[2], gl.m[3], gl.m[4], gl.m[5]);
 
     if (gl.isBar) {
