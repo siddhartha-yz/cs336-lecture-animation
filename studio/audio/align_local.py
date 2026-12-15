@@ -108,10 +108,14 @@ def align_asr_to_script(
             j = i
             while j < n and anchors[j] is None:
                 j += 1
-            t_prev = out[-1]["end"] if out else max(0.0, asr_words[0][1])
-            t_next = anchors[j][0] if j < n else min(speech_dur, max(t_prev + 0.1 * (j - i), asr_words[-1][2]))
+            t_next = anchors[j][0] if j < n else min(speech_dur, max((out[-1]["end"] if out else 0.0) + 0.1 * (j - i), asr_words[-1][2]))
+            if out:
+                t_prev = out[-1]["end"]
+            else:
+                # Leading unmatched words (i == 0): anchor before t_next instead of collapsing onto asr_words[0][1]
+                t_prev = max(0.0, min(asr_words[0][1], t_next - 0.35 * (j - i)))
             if t_next <= t_prev:
-                t_next = t_prev + 0.05 * (j - i)
+                t_next = min(speech_dur, t_prev + 0.05 * (j - i))
             sub_ws = [max(1, len(script_words[k])) for k in range(i, j)]
             tot = sum(sub_ws)
             cur = t_prev
@@ -168,6 +172,23 @@ def find_silence_valleys(rms_db: list[float], min_dur_sec: float = 0.30, thresh_
     return valleys
 
 
+def detect_speech_bounds_50ms(rms_db: list[float], thresh_db: float = -36.0) -> tuple[float, float] | None:
+    """Return (onset_sec, offset_sec) of sustained speech (>=2 consecutive 50ms windows > thresh_db)."""
+    if not rms_db:
+        return None
+    active = [i for i, db in enumerate(rms_db) if db > thresh_db]
+    if not active:
+        return None
+    sustained = [i for i in active if (i + 1 < len(rms_db) and rms_db[i + 1] > thresh_db)]
+    if sustained:
+        first_i = sustained[0]
+        last_i = sustained[-1] + 1
+    else:
+        first_i = active[0]
+        last_i = active[-1]
+    return round(first_i * 0.05, 3), round((last_i + 1) * 0.05, 3)
+
+
 def _sentence_end_token_indices(tts: str) -> set[int]:
     """Return 0-based token indices that immediately precede sentence punctuation (. ! ?)."""
     ends: set[int] = set()
@@ -198,6 +219,7 @@ def heal_whisper_collapses(
 
     rms_db = compute_rms_db_50ms(audio_16k)
     valleys = find_silence_valleys(rms_db, min_dur_sec=0.30, thresh_db=-40.0)
+    speech_bounds = detect_speech_bounds_50ms(rms_db, thresh_db=-36.0)
     sent_ends = _sentence_end_token_indices(tts)
     healed_count = 0
 
@@ -214,6 +236,23 @@ def heal_whisper_collapses(
             aligned[idx_k]["end"] = round(max(cur + 0.02, nxt), 3)
             aligned[idx_k]["frame"] = int(round(aligned[idx_k]["start"] * 60))
             cur = nxt
+
+    # Boundary onset lag healer: if Whisper dropped/delayed the opening word(s) while continuous
+    # active speech already began earlier in the WAV, pull the opening span cleanly back to wav_onset.
+    if speech_bounds is not None:
+        wav_onset, _ = speech_bounds
+        onset_lag = aligned[0]["start"] - wav_onset
+        has_leading_valley = any(v[0] >= wav_onset + 0.10 and v[1] <= aligned[0]["start"] - 0.05 for v in valleys)
+        first_tiny = (aligned[0]["end"] - aligned[0]["start"]) <= 0.12
+        if not has_leading_valley and ((onset_lag > 0.35 and first_tiny) or onset_lag > 0.85):
+            hi_lead = 0
+            while hi_lead + 1 < n and (
+                (aligned[hi_lead + 1]["end"] - aligned[hi_lead + 1]["start"]) < 0.085
+                or (aligned[hi_lead + 1]["start"] - aligned[hi_lead]["start"]) < 0.065
+            ):
+                hi_lead += 1
+            spread_span(0, hi_lead, wav_onset, aligned[hi_lead]["end"])
+            healed_count += 1
 
     i = 0
     while i < n:
@@ -352,6 +391,17 @@ def align_project(project_dir: Path, model_size: str = "small.en") -> dict:
         aligned, healed = heal_whisper_collapses(aligned, wav_16k, item["tts"], speech_sec)
         if healed:
             print(f"  [align_local] Auto-healed {healed} Whisper word-clock collapse(s) in '{cid}' via 50ms WAV RMS", flush=True)
+        bounds = detect_speech_bounds_50ms(compute_rms_db_50ms(wav_16k), thresh_db=-36.0)
+        if bounds is not None and aligned:
+            wav_on, wav_off = bounds
+            if wav_off - aligned[-1]["end"] > 0.85:
+                print(
+                    f"  [align_local] WARNING [TTS-TRAILING-SPEECH] '{cid}': last aligned word ends at "
+                    f"{aligned[-1]['end']:.2f}s while WAV speech continues to {wav_off:.2f}s "
+                    f"(+{wav_off - aligned[-1]['end']:.2f}s — inspect WAV for TTS duplicate tail!)",
+                    file=sys.stderr,
+                    flush=True,
+                )
 
         # Quick alignment quality metric
         sm = difflib.SequenceMatcher(None, [norm_tok(w) for w in script_words], [norm_tok(w) for w, _, _ in asr_words])

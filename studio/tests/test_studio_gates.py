@@ -195,6 +195,60 @@ class TestStudioAntiRecurrenceGates(unittest.TestCase):
             errs_after, _ = check_subtitles_and_wav(p)
             self.assertEqual(errs_after, [], f"Expected 0 errors after healing, got: {errs_after}")
 
+    def test_wav_rms_gate_catches_onset_and_offset_drift(self) -> None:
+        """Anti-recurrence regression test for mit6041-l09 s33 (+5.90s duplicate TTS tail) and onset lag."""
+        import numpy as np
+
+        # 1. Unaligned trailing speech / duplicate TTS sentence (like mit6041-l09 s33):
+        #    WAV has speech up to 11.2s (duplicate tail at 6.2..11.2s), while word-timings stop at 5.0s!
+        with tempfile.TemporaryDirectory() as td:
+            p_tail = _make_minimal_project(Path(td) / "tail")
+            _write_test_wav(
+                p_tail / "audio" / "cues" / "s01_demo.wav",
+                [
+                    (0.0, 2.0, True),
+                    (2.0, 2.8, False),
+                    (2.8, 5.2, True),
+                    (5.2, 6.0, False),
+                    (6.0, 11.2, True),  # hallucinated duplicate sentence in WAV!
+                    (11.2, 11.8, False),
+                ],
+            )
+            errs_tail, _ = check_subtitles_and_wav(p_tail)
+            self.assertTrue(any("[SUB-OFFSET-DRIFT]" in e for e in errs_tail), errs_tail)
+
+            # 2. Delayed first subtitle onset (WAV speech begins at 0.05s, first cue starts at 1.40s)
+            p_lead = _make_minimal_project(Path(td) / "lead")
+            wt_p = p_lead / "intake" / "word-timings.json"
+            wt_data = json.loads(wt_p.read_text(encoding="utf-8"))
+            words = wt_data["s01_demo"]["words"]
+            # Cram opening words late at 1.40s while WAV starts voicing at 0.05s
+            words[0]["start"], words[0]["end"], words[0]["frame"] = 1.40, 1.44, 84
+            words[1]["start"], words[1]["end"], words[1]["frame"] = 1.44, 1.50, 86
+            words[2]["start"], words[2]["end"], words[2]["frame"] = 1.50, 1.62, 90
+            words[3]["start"], words[3]["end"], words[3]["frame"] = 1.62, 1.72, 97
+            words[4]["start"], words[4]["end"], words[4]["frame"] = 1.72, 1.82, 103
+            words[5]["start"], words[5]["end"], words[5]["frame"] = 1.82, 1.98, 109
+            wt_p.write_text(json.dumps(wt_data), encoding="utf-8")
+            errs_lead, _ = check_subtitles_and_wav(p_lead)
+            self.assertTrue(any("[SUB-ONSET-DRIFT]" in e for e in errs_lead), errs_lead)
+
+            # 3. Verify heal_whisper_collapses pulls leading onset lag back to real WAV speech onset!
+            sr = 16000
+            audio = np.zeros(int(6.0 * sr), dtype=np.float32)
+            t1 = np.arange(int(2.0 * sr)) / sr
+            audio[: int(2.0 * sr)] = 0.25 * np.sin(2 * np.pi * 440 * t1)
+            t2 = np.arange(int(2.4 * sr)) / sr
+            audio[int(2.8 * sr) : int(5.2 * sr)] = 0.25 * np.sin(2 * np.pi * 440 * t2)
+            tts = "By the square root of twelve. Notice two beautiful sanity checks today."
+            healed, n_healed = heal_whisper_collapses([dict(x) for x in words], audio, tts, 5.33)
+            self.assertGreaterEqual(n_healed, 1)
+            self.assertLessEqual(healed[0]["start"], 0.15)
+            wt_data["s01_demo"]["words"] = healed
+            wt_p.write_text(json.dumps(wt_data), encoding="utf-8")
+            errs_healed, _ = check_subtitles_and_wav(p_lead)
+            self.assertEqual(errs_healed, [], f"Expected 0 errors after onset healing, got: {errs_healed}")
+
     def test_review_signoff_tamper_detection(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             p = _make_minimal_project(Path(td))

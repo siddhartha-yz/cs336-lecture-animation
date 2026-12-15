@@ -4,9 +4,12 @@
 Catches defects that pure text checks miss:
   1. Whisper word-clock collapse (`[WORD-CLOCK-COLLAPSE]`): single word > 2.2s or >= 5 words crammed in < 0.35s.
   2. Sentence-boundary subtitle drift (`[SUB-WAV-DRIFT]`): sentence-ending cue transition landing inside
-     loud active speech (> -28 dB) while a genuine >= 0.35s silence valley (< -42 dB) exists 0.40s..2.50s away.
-  3. Subtitle sidecar integrity (`[SUB-INTEGRITY]`): 0 overlaps, 0 cues < 0.8s or > 12s, 100% parity across
-     JSON/SRT/VTT/ASS when `out/<slug>-subtitles.json` exists.
+     loud active speech (> -28 dB) while a genuine >= 0.35s silence valley (< -42 dB) exists 0.45s..2.50s away.
+  3. Scene boundary speech onset/offset drift (`[SUB-ONSET-DRIFT]` / `[SUB-OFFSET-DRIFT]`): first subtitle cue
+     deviating > 0.85s from real 50ms WAV speech onset, or last subtitle cue deviating > 0.85s from real WAV
+     speech offset (catches Whisper onset lag, truncated tails, and unscripted TTS duplicate sentences!).
+  4. Subtitle sidecar integrity (`[SUB-INTEGRITY]` / `[SUB-STALE]`): 0 overlaps, 0 cues < 0.8s or > 12s,
+     100% frame-clock & cue-count parity across JSON/SRT/VTT/ASS when `out/<slug>-subtitles.json` exists.
 """
 from __future__ import annotations
 
@@ -18,10 +21,17 @@ import sys
 import wave
 from pathlib import Path
 
+try:
+    import numpy as np  # type: ignore
+except ImportError:  # pragma: no cover
+    np = None
+
 STUDIO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(STUDIO_ROOT))
 
 from audio.subtitles import WORD_TOK_RE, build_offline_subtitles  # noqa: E402
+
+BOUNDARY_DRIFT_LIMIT_SEC = 0.85
 
 
 def wav_rms_db_50ms(wav_path: Path) -> list[float]:
@@ -38,9 +48,19 @@ def wav_rms_db_50ms(wav_path: Path) -> list[float]:
             raw = w.readframes(n_frames)
     except Exception:
         return []
+    win = max(1, sr // 20)  # 50ms
+    if np is not None:
+        arr = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+        if ch > 1:
+            arr = arr[::ch]
+        n_win = len(arr) // win
+        if n_win == 0:
+            return []
+        blocks = arr[: n_win * win].reshape(n_win, win)
+        rms = np.sqrt(np.mean(blocks * blocks, axis=1))
+        return (20.0 * np.log10(np.maximum(rms, 1e-7))).tolist()
     samples = struct.unpack(f"<{n_frames * ch}h", raw)
     mono = samples[::ch] if ch > 1 else samples
-    win = max(1, sr // 20)  # 50ms
     n_win = len(mono) // win
     out: list[float] = []
     for i in range(n_win):
@@ -52,6 +72,23 @@ def wav_rms_db_50ms(wav_path: Path) -> list[float]:
         r = math.sqrt(acc / win) / 32768.0
         out.append(20.0 * math.log10(max(r, 1e-7)))
     return out
+
+
+def speech_bounds_50ms(rms_db: list[float], thresh_db: float = -36.0) -> tuple[float, float] | None:
+    """Return (onset_sec, offset_sec) of sustained active speech (>= 2 consecutive 50ms windows > thresh_db)."""
+    if not rms_db:
+        return None
+    active = [i for i, db in enumerate(rms_db) if db > thresh_db]
+    if not active:
+        return None
+    sustained = [i for i in active if (i + 1 < len(rms_db) and rms_db[i + 1] > thresh_db)]
+    if sustained:
+        first_i = sustained[0]
+        last_i = sustained[-1] + 1
+    else:
+        first_i = active[0]
+        last_i = active[-1]
+    return first_i * 0.05, (last_i + 1) * 0.05
 
 
 def silence_valleys_50ms(rms_db: list[float], min_dur: float = 0.35, thresh_db: float = -42.0) -> list[tuple[float, float]]:
@@ -116,6 +153,11 @@ def check_subtitles_and_wav(project_dir: Path) -> tuple[list[str], str]:
     if sub_json.exists():
         meta = json.loads(sub_json.read_text(encoding="utf-8"))
         cues = meta.get("cues", [])
+        expected_total_frames = sum(int(cue_by_id[it["id"]]["frames"]) + int(cue_by_id[it["id"]].get("holdFrames", 0)) for it in narration)
+        if meta.get("total_frames") is not None and int(meta["total_frames"]) != expected_total_frames:
+            errors.append(
+                f"[SUB-STALE] {sub_json.name} total_frames={meta['total_frames']} != manifest {expected_total_frames} (rebuild offline subtitles!)"
+            )
         # Verify sidecar line counts match JSON
         for lang in ("en", "zh"):
             srt_p = out_dir / f"{slug}-1080p60.{lang}.srt"
@@ -160,6 +202,34 @@ def check_subtitles_and_wav(project_dir: Path) -> tuple[list[str], str]:
         wavs_checked += 1
         valleys = silence_valleys_50ms(rms, min_dur=0.35, thresh_db=-42.0)
         sc_cues = cues_by_scene.get(cid, [])
+
+        # 4A. Scene-boundary speech onset & offset drift check (catches Whisper onset lag,
+        # truncated word-clock tails, and unscripted TTS duplicate sentences like mit6041-l09 s33!)
+        bounds = speech_bounds_50ms(rms, thresh_db=-36.0)
+        if bounds is not None:
+            wav_onset, wav_offset = bounds
+            if not sc_cues:
+                errors.append(
+                    f"[SUB-MISSING-SCENE] '{cid}' has active WAV speech [{wav_onset:.2f}s..{wav_offset:.2f}s] but 0 subtitle cues"
+                )
+            else:
+                cue_start_local = (sc_cues[0]["start_ms"] / 1000.0) - scene_start_s
+                cue_end_local = (sc_cues[-1]["end_ms"] / 1000.0) - scene_start_s
+                onset_drift = cue_start_local - wav_onset
+                offset_drift = wav_offset - cue_end_local
+                if abs(onset_drift) > BOUNDARY_DRIFT_LIMIT_SEC:
+                    errors.append(
+                        f"[SUB-ONSET-DRIFT] '{cid}' first cue #{sc_cues[0]['index']} starts at local "
+                        f"{cue_start_local:.2f}s while WAV speech onset is {wav_onset:.2f}s "
+                        f"(drift {onset_drift:+.2f}s, limit ±{BOUNDARY_DRIFT_LIMIT_SEC:.2f}s)"
+                    )
+                if abs(offset_drift) > BOUNDARY_DRIFT_LIMIT_SEC:
+                    errors.append(
+                        f"[SUB-OFFSET-DRIFT] '{cid}' last cue #{sc_cues[-1]['index']} ends at local "
+                        f"{cue_end_local:.2f}s while WAV speech offset is {wav_offset:.2f}s "
+                        f"(drift {offset_drift:+.2f}s, limit ±{BOUNDARY_DRIFT_LIMIT_SEC:.2f}s — "
+                        f"possible TTS duplicate sentence or truncated word-clock)"
+                    )
 
         for k in range(len(sc_cues) - 1):
             c_cur = sc_cues[k]
