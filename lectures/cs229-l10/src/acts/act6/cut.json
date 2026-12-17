@@ -1,0 +1,784 @@
+{
+  "title": "Unsupervised Learning I: K-Means Clustering & Gaussian Mixture Models",
+  "lecture": 10,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "cs229-l10-40m-act6",
+  "scenes": [
+    {
+      "id": "s51",
+      "kind": "body",
+      "title": "s51",
+      "apparatus": "convex_sets",
+      "frames": 3146,
+      "stableFrames": [
+        1680,
+        3000
+      ],
+      "cues": {
+        "convexSet": 216,
+        "disk": 456,
+        "kidney": 594,
+        "pairAB": 864,
+        "inside": 1266,
+        "focus": 1416,
+        "formula": 1512,
+        "diskChords": 2178,
+        "dentedIn": 2376,
+        "outside": 2664,
+        "nonConvex": 3054,
+        "speechEnd": 3146
+      },
+      "beats": [
+        {
+          "cue": "convexSet",
+          "word": "convex",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disk",
+          "word": "disk",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kidney",
+          "word": "kidney-shaped",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairAB",
+          "word": "pair",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inside",
+          "word": "inside",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "for",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "lambda",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diskChords",
+          "word": "disk",
+          "wordFrame": 2178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dentedIn",
+          "word": "dented",
+          "wordFrame": 2376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "single",
+          "wordFrame": 2664,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonConvex",
+          "word": "non-convex",
+          "wordFrame": 3054,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s52",
+      "kind": "body",
+      "title": "s52",
+      "apparatus": "epigraph",
+      "frames": 2658,
+      "stableFrames": [
+        1320,
+        2480
+      ],
+      "cues": {
+        "parabola": 336,
+        "shadeEpi": 522,
+        "epigraph": 984,
+        "focus": 1200,
+        "chord": 1416,
+        "insideEpi": 1734,
+        "below": 2034,
+        "formula": 2136,
+        "speechEnd": 2658
+      },
+      "beats": [
+        {
+          "cue": "parabola",
+          "word": "bowl",
+          "wordFrame": 336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shadeEpi",
+          "word": "Shade",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epigraph",
+          "word": "epigraph",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "when",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chord",
+          "word": "connect",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "insideEpi",
+          "word": "inside",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "below",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "f",
+          "wordFrame": 2136,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s53",
+      "kind": "body",
+      "title": "s53",
+      "apparatus": "curvature_3d",
+      "frames": 2688,
+      "stableFrames": [
+        1500,
+        2520
+      ],
+      "cues": {
+        "quartic": 216,
+        "coralChord": 412,
+        "nonConvex": 642,
+        "curvTest": 1092,
+        "focus": 1206,
+        "fpp": 1278,
+        "hessian": 1746,
+        "taylor": 2088,
+        "quadErr": 2298,
+        "speechEnd": 2688
+      },
+      "beats": [
+        {
+          "cue": "quartic",
+          "word": "quartic",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coralChord",
+          "word": "chord",
+          "wordFrame": 412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonConvex",
+          "word": "non-convex",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curvTest",
+          "word": "curvature",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "convex",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fpp",
+          "word": "double",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hessian",
+          "word": "Hessian",
+          "wordFrame": 1746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "taylor",
+          "word": "Taylor's",
+          "wordFrame": 2088,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadErr",
+          "word": "quadratic",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s54",
+      "kind": "body",
+      "title": "s54",
+      "apparatus": "jensen_convex",
+      "frames": 2772,
+      "stableFrames": [
+        1360,
+        2620
+      ],
+      "cues": {
+        "jensenIntro": 144,
+        "formula": 996,
+        "focus": 1254,
+        "twoPt": 1440,
+        "probA": 1596,
+        "expX": 1818,
+        "expFX": 2178,
+        "slide": 2310,
+        "speechEnd": 2772
+      },
+      "beats": [
+        {
+          "cue": "jensenIntro",
+          "word": "Jensen's",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "expected",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twoPt",
+          "word": "two-point",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probA",
+          "word": "lambda",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expX",
+          "word": "expected",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expFX",
+          "word": "chord",
+          "wordFrame": 2178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slide",
+          "word": "Induction",
+          "wordFrame": 2310,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s55",
+      "kind": "body",
+      "title": "s55",
+      "apparatus": "concave_log",
+      "frames": 2568,
+      "stableFrames": [
+        1360,
+        2440
+      ],
+      "cues": {
+        "concave": 366,
+        "negX2": 738,
+        "logFunc": 1092,
+        "focus": 1164,
+        "secDeriv": 1212,
+        "flip": 1560,
+        "reverse": 1704,
+        "logJensen": 1848,
+        "linear": 2262,
+        "speechEnd": 2568
+      },
+      "beats": [
+        {
+          "cue": "concave",
+          "word": "concave",
+          "wordFrame": 366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negX2",
+          "word": "downward",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logFunc",
+          "word": "logarithm",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secDeriv",
+          "word": "second",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flip",
+          "word": "Flipping",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reverse",
+          "word": "reversing",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logJensen",
+          "word": "expected",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 2262,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s56",
+      "kind": "body",
+      "title": "s56",
+      "apparatus": "cotton_plate_jensen_em",
+      "frames": 2508,
+      "stableFrames": [
+        1300,
+        2360
+      ],
+      "cues": {
+        "plateIntro": 48,
+        "emFramework": 342,
+        "convexJ": 804,
+        "focus": 1128,
+        "concaveJ": 1128,
+        "axioms": 1464,
+        "globalBound": 1752,
+        "localEq": 2160,
+        "speechEnd": 2508
+      },
+      "beats": [
+        {
+          "cue": "plateIntro",
+          "word": "archival",
+          "wordFrame": 48,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emFramework",
+          "word": "Expectation-Maximization",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convexJ",
+          "word": "convex",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "logarithm",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axioms",
+          "word": "axioms",
+          "wordFrame": 1464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "globalBound",
+          "word": "globally",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "localEq",
+          "word": "locally",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s57",
+      "kind": "body",
+      "title": "s57",
+      "apparatus": "latent_likelihood",
+      "frames": 2536,
+      "stableFrames": [
+        1520,
+        2380
+      ],
+      "cues": {
+        "bundle": 330,
+        "theta": 582,
+        "iid": 954,
+        "focus": 1128,
+        "logLik": 1368,
+        "marginal": 1806,
+        "continuous": 2220,
+        "speechEnd": 2536
+      },
+      "beats": [
+        {
+          "cue": "bundle",
+          "word": "bundle",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theta",
+          "word": "theta",
+          "wordFrame": 582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iid",
+          "word": "i.i.d",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "is",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logLik",
+          "word": "sum",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "marginal",
+          "word": "summing",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuous",
+          "word": "integrating",
+          "wordFrame": 2220,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s58",
+      "kind": "body",
+      "title": "s58",
+      "apparatus": "em_tangent_ladder",
+      "frames": 2600,
+      "stableFrames": [
+        1480,
+        2480
+      ],
+      "cues": {
+        "landscape": 312,
+        "theta0": 552,
+        "eStep0": 846,
+        "arch0": 1086,
+        "focus": 1170,
+        "tangent0": 1380,
+        "mStep0": 1554,
+        "peak0": 1770,
+        "lift1": 2094,
+        "arch1": 2280,
+        "speechEnd": 2600
+      },
+      "beats": [
+        {
+          "cue": "landscape",
+          "word": "non-convex",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theta0",
+          "word": "initial",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eStep0",
+          "word": "E-step",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arch0",
+          "word": "lower-bound",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "sub",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tangent0",
+          "word": "tangentially",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mStep0",
+          "word": "M-step",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak0",
+          "word": "peak",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lift1",
+          "word": "evaluate",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arch1",
+          "word": "fresh",
+          "wordFrame": 2280,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s59",
+      "kind": "body",
+      "title": "s59",
+      "apparatus": "monotone_ascent",
+      "frames": 2412,
+      "stableFrames": [
+        1660,
+        2320
+      ],
+      "cues": {
+        "ladder": 180,
+        "ineq1": 600,
+        "focus": 1092,
+        "ineq2": 1182,
+        "ineq3": 1416,
+        "neverDec": 1686,
+        "notGlobal": 1938,
+        "localMax": 2238,
+        "speechEnd": 2412
+      },
+      "beats": [
+        {
+          "cue": "ladder",
+          "word": "ladder",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ineq1",
+          "word": "least",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "t",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ineq2",
+          "word": "maximized",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ineq3",
+          "word": "equals",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neverDec",
+          "word": "never",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notGlobal",
+          "word": "global",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "localMax",
+          "word": "local",
+          "wordFrame": 2238,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s60",
+      "kind": "body",
+      "title": "s60",
+      "apparatus": "synthesis_elbo",
+      "frames": 2853,
+      "stableFrames": [
+        1420,
+        2680
+      ],
+      "cues": {
+        "spine": 210,
+        "kmeans": 426,
+        "gmm": 726,
+        "em": 996,
+        "focus": 1272,
+        "varQ": 1674,
+        "elbo": 2004,
+        "tight": 2352,
+        "speechEnd": 2853
+      },
+      "beats": [
+        {
+          "cue": "spine",
+          "word": "spine",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kmeans",
+          "word": "k-means",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gmm",
+          "word": "Gaussian",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "em",
+          "word": "tangent",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "lecture",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "varQ",
+          "word": "variational",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elbo",
+          "word": "ELBO",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tight",
+          "word": "tight",
+          "wordFrame": 2352,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}

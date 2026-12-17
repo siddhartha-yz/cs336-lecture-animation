@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome to our exploration of unsupervised learning in Stanford CS229. Up to now, every training example came paired with a clear label telling the algorithm what to predict. Today we drop those labels completely and ask what machine learning can still discover from raw, unlabeled data alone. Over the past decade, learning from unlabeled data or weaker signals has sparked a true renaissance across the field. We will study two canonical, deeply connected algorithms: k-means clustering and the Gaussian Mixture Model. Together, they will lead us directly into Expectation-Maximization, the classical EM algorithm, and the evidence lower bound known as the ELBO that researchers still use in modern diffusion-style estimators.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910010
+  },
+  {
+    "id": "s02",
+    "act": 1,
+    "sub": "",
+    "tts": "Before writing down a single update rule, pause and consider why these two algorithms hold such lasting pedagogical value. Honestly, you could look up the pseudocode for k-means or a Gaussian Mixture Model in five minutes. Yet Chris Re emphasizes a deeper reason to dwell carefully on unsupervised learning. Stripped of labels, you are forced to wrestle with the most fundamental questions in machine learning: what exactly are we modeling, how are we encoding structure into our model, and what meaningful signal are we pulling back out. K-means will feel intuitive and somewhat ad hoc, while Gaussian Mixture Models provide its clean probabilistic dual. Keeping that duality in focus is our real goal.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910020
+  },
+  {
+    "id": "s03",
+    "act": 1,
+    "sub": "",
+    "tts": "Picture the contrast on a clean coordinate plane. In supervised learning, we observe points tagged as positive crosses on one side and negative circles on the other. Those explicit labels give us an unambiguous characterization of the target: draw a decision boundary that separates the positive set from the negative set. Now erase every plus and every minus, leaving the exact same cloud of coordinates standing bare on the axes. Without labels, there is no single canonical separator waiting to be discovered. Instead, we must ask for a model that captures the qualitative geometry of the dataset itself, uncovering cohesive clusters or hidden structure that might later help us understand or classify new observations.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910030
+  },
+  {
+    "id": "s04",
+    "act": 1,
+    "sub": "",
+    "tts": "Dropping class labels transforms the mathematical landscape immediately. Because the problem is far less structured than supervised separation, unsupervised learning obeys a fundamental trade-off: we must make stronger modeling assumptions and accept weaker guarantees. We can no longer prove we have recovered a unique optimal separating line. Instead, we hypothesize a generative process or geometric grouping that could have produced the data, and try to invert it. That added difficulty is not merely philosophical or qualitative. Computationally as well, finding the exact global optimum for k-means turns out to be NP-hard. Not every practical run will be slow, yet losing label structure makes both modeling and optimization fundamentally more challenging.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910040
+  },
+  {
+    "id": "s05",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us formalize the clustering task cleanly using the notation of the CS229 lecture notes. We are given an unlabeled training set of n vectors, x superscript 1 through x superscript n, each living in d-dimensional Euclidean space R to the d, with no targets y superscript i anywhere in sight. Alongside the data, we specify a positive integer k representing the number of cohesive clusters we want to find. Start with the simplest concrete picture where k equals two. Visually, one tight cloud sits in the lower left and another in the upper right. Mathematically, our job is to produce a discrete cluster assignment c superscript i in the set 1 through k for every data point.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910050
+  },
+  {
+    "id": "s06",
+    "act": 1,
+    "sub": "",
+    "tts": "Writing c superscript i equals j simply records that point x superscript i belongs to cluster j. For example, all points in the lower-left cloud might receive c superscript i equals 1, while points in the upper-right cloud receive c superscript i equals 2. To discover these assignments automatically, the k-means algorithm introduces k auxiliary geometric objects called cluster centroids, written mu sub 1 through mu sub k, each also living in R to the d. We begin by placing these centroids randomly in space, or equivalently choosing k random training examples as initial guesses. The word means reflects our destination: once converged, each centroid mu sub j should sit squarely at the arithmetic center of its own cluster.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910060
+  },
+  {
+    "id": "s07",
+    "act": 1,
+    "sub": "",
+    "tts": "Once the initial guesses mu sub 1 and mu sub 2 are placed on the plane, the iterative loop executes two alternating steps. In the first step, we hold the centroids fixed and assign every training point x superscript i to whichever centroid lies closest. Formally, for each i from 1 to n, we set c superscript i equal to the argmin over j of the squared Euclidean norm of x superscript i minus mu sub j. You might wonder whether squaring the distance alters the assignment. Because distance is nonnegative, squaring is strictly increasing and leaves the nearest centroid completely unchanged. We keep the square solely because it aligns seamlessly with the least-squares distortion objective we will uncover shortly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910070
+  },
+  {
+    "id": "s08",
+    "act": 1,
+    "sub": "",
+    "tts": "With every data point painted according to its nearest centroid, we execute the second step: move each centroid to the exact center of the points just assigned to it. Formally, for every cluster j from 1 to k, we update mu sub j to the sum over all i of the indicator that c superscript i equals j times x superscript i, divided by the count of points where c superscript i equals j. That ratio is nothing more than the ordinary arithmetic average of all vectors belonging to cluster j. Together, random initialization followed by repeating nearest-centroid assignment and mean recomputation until convergence defines the complete k-means clustering algorithm on page 147 of the CS229 notes.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910080
+  },
+  {
+    "id": "s09",
+    "act": 1,
+    "sub": "",
+    "tts": "Before watching the centroids migrate across iterations, notice a subtle symmetry unique to unsupervised learning. Suppose our blue centroid mu sub 1 happened to start near the upper-right group and our red centroid mu sub 2 started near the lower-left group, so their final destinations swapped completely relative to another run. That permutation makes zero difference whatsoever. Because no ground-truth labels exist in an unlabeled dataset, calling a cloud cluster one versus cluster two is purely arbitrary. What matters is solely that the centroids settle onto the true cluster centers and induce the exact same underlying partition, regardless of how the indices 1 through k happen to be permuted.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910090
+  },
+  {
+    "id": "s10",
+    "act": 1,
+    "sub": "",
+    "tts": "Now watch two full iterations unfold just as in Michael Jordan's illustration in Figure 10.1 of the lecture notes. Starting from misaligned random centroids, Step 1 partitions the plane along the perpendicular bisector between mu sub 1 and mu sub 2, capturing a few points from the neighboring cloud. Step 2 pulls each centroid sharply toward the bulk of its assigned mass. On the second pass, every point in the left cloud now lies closer to mu sub 1 and every point in the right cloud lies closer to mu sub 2. Recomputing the means lands both centroids dead center. Because the next assignment changes nothing, the loop stops cleanly, never reinitializing centroids between iterations.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910100
+  },
+  {
+    "id": "s11",
+    "act": 2,
+    "sub": "",
+    "tts": "On cleanly separated toy clouds, k-means halts in just a couple of iterations. Yet in theory, termination is not immediately obvious. A sharp student might reason that with n points and k clusters there are only finitely many possible partitions, and both update steps are deterministic. Even so, finiteness alone cannot rule out an infinite cycle where centroids oscillate back and forth between two configurations forever. A second student raises an even more vivid worry: on wildly scattered points with no clear boundary at all, two centroids might keep tugging over ambiguous edge points, constantly shifting their means and never settling down anywhere. To answer both worries rigorously, we must look beneath the algorithm's surface.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910110
+  },
+  {
+    "id": "s12",
+    "act": 2,
+    "sub": "",
+    "tts": "Beneath k-means' apparently heuristic loop hides an exact scalar objective function, called the distortion function in Chapter 10 of the CS229 notes. We write J of c and mu equal to the sum from i equals 1 to n of the squared Euclidean distance between x superscript i and mu sub c superscript i. In words, J measures the total squared error incurred when every training vector is represented by the centroid of its assigned cluster. Notice that J depends jointly on two blocks of variables: the discrete assignment vector c and the continuous centroid vectors mu sub 1 through mu sub k. Even though we never explicitly mentioned J when sketching the algorithm, k-means is secretly optimizing it.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910120
+  },
+  {
+    "id": "s13",
+    "act": 2,
+    "sub": "",
+    "tts": "Watch how each half of the k-means loop minimizes J with respect to one variable block while freezing the other. In the assignment step, hold all centroids mu fixed. Because the sum in J decouples completely across individual points, picking c superscript i to minimize the squared norm of x superscript i minus mu sub j yields the exact global minimum over c. Next, hold the assignments c fixed and differentiate J with respect to each centroid mu sub j. Setting that gradient equal to zero yields two times the sum over assigned points of mu sub j minus x superscript i equals zero, whose unique solution is the exact arithmetic mean. Thus every single half-step can only decrease or preserve J.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910130
+  },
+  {
+    "id": "s14",
+    "act": 2,
+    "sub": "",
+    "tts": "Because J of c and mu is a sum of squared norms, it can never drop below zero, and because every assignment update and every centroid update leaves J smaller than or equal to its previous value, the sequence of distortion values is monotonically non-increasing and guaranteed to converge. That settles the fear of runaway oscillation on scattered point clouds. Yet monotonic convergence of an objective value immediately invites a much deeper question about solution quality. Knowing that k-means climbs steadily downhill on the distortion function J until it settles, does this alternating coordinate descent procedure guarantee that we will find the globally optimal clustering with the smallest possible distortion?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22910140
+  },
+  {
+    "id": "s15",
+    "act": 2,
+    "sub": "",
+    "tts": "The answer is a decisive no. As Chris Re points out in lecture, finding the exact global minimum of the k-means distortion objective is an NP-hard optimization problem. In complexity theory, NP-hard means that while checking the distortion of a candidate clustering is fast and takes polynomial time, finding the guaranteed globally optimal partition is believed to require exponential effort in the worst case. If our simple two-step loop always located the global minimum, one of two extraordinary things would have to happen: either it would crawl for exponentially many iterations, or it would solve an NP-hard problem efficiently. In reality, J of c and mu is non-convex, so coordinate descent can stop at suboptimal solutions.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910150
+  },
+  {
+    "id": "s16",
+    "act": 2,
+    "sub": "",
+    "tts": "You can see non-convexity and multiple local minima directly in two dimensions. Arrange four compact point clouds near the corners of a wide rectangle and ask k-means for two clusters, or place three clouds in an asymmetric triangle and ask for three. Under a favorable initialization, each centroid lands inside its natural cluster and achieves the lowest possible distortion. Under an unlucky starting configuration, one centroid gets stranded midway between two distant clouds while two other centroids split a single dense cloud in half. Check both k-means steps at that awkward configuration: every point already prefers its nearest centroid, and every centroid sits at its assigned mean. The algorithm is permanently trapped in a local minimum.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910160
+  },
+  {
+    "id": "s17",
+    "act": 2,
+    "sub": "",
+    "tts": "That geometric trap exposes a crucial fact about k-means that students quickly spot in lecture. Once the loop begins, every single calculation inside k-means is completely deterministic: nearest-centroid distances are deterministic, and arithmetic averages are deterministic. The only reason two runs on the exact same dataset can end up at completely different local minima is Step 1, where we randomly initialize the cluster centroids mu sub 1 through mu sub k. That is the sole point where randomness enters the entire procedure. Where those starting points land determines which basin of attraction coordinate descent enters, and therefore dictates the entire final clustering you observe at convergence.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910170
+  },
+  {
+    "id": "s18",
+    "act": 2,
+    "sub": "",
+    "tts": "Once you recognize that initialization governs which local optimum you reach, the first practical defense is immediate and directly recommended in the CS229 lecture notes. Rather than trusting a single random draw of initial centroids, run k-means many independent times from fresh random initializations. Each run descends into its own local basin and terminates with a candidate assignment c and centroids mu. After collecting all candidate clusterings, compute the exact distortion function J of c and mu for each converged solution, and keep the one achieving the lowest distortion. For moderate datasets with a handful of clusters, random restarts dramatically reduce the risk of settling for an obviously poor local minimum.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910180
+  },
+  {
+    "id": "s19",
+    "act": 2,
+    "sub": "",
+    "tts": "Beyond random restarts, we can also make the initialization itself much smarter instead of scattering seeds blindly. Chris Re highlights one of his favorite algorithms, k-means++, created by Stanford graduate students David Arthur and Sergei Vassilvitskii. Instead of picking all k initial centroids uniformly at random, k-means++ chooses the first centroid uniformly from the data points, and then selects each subsequent centroid with probability weighted by its squared distance to the closest centroid already chosen. That simple distance weighting pushes new seeds away from crowded regions and spreads them across distinct clusters before a single iteration runs. It works so reliably that k-means++ is now the default initialization inside scikit-learn.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910190
+  },
+  {
+    "id": "s20",
+    "act": 2,
+    "sub": "",
+    "tts": "Remarkably, k-means++ does not merely work well empirically, because its authors proved a theoretical approximation ratio guarantee. When a student asks what an approximation ratio means, Chris Re explains it cleanly: although NP-hardness prevents proving we hit the exact optimal distortion cost, an approximation ratio bounds the ratio between our algorithm's expected cost and the true optimal cost, regardless of the dataset. Yet Chris Re immediately adds a vital modeling caveat. A provably low distortion cost is still just a mathematical number. Even the global minimum of squared distance does not guarantee that the resulting clusters correspond to meaningful real-world structure. Initialization is vital, but modeling assumptions matter even more.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910200
+  },
+  {
+    "id": "s21",
+    "act": 3,
+    "sub": "",
+    "tts": "Before leaving k-means mechanics, let us examine two subtle edge cases in convergence. First, while monotonic descent guarantees that J converges, it says nothing about the convergence rate. Imagine two heavy masses of points with a fringe of distant outliers hovering between them. Moving a centroid shifts one edge point across the boundary, nudging the mean by a tiny fraction, which flips another edge point on the next step. Distortion shrinks cleanly every time, yet convergence can crawl very slowly. In practice, engineers therefore stop either when assignments stabilize or after a fixed maximum step count. Second, in theory k-means could tie between two clusterings with identical J, though this almost never happens on real data.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910210
+  },
+  {
+    "id": "s22",
+    "act": 3,
+    "sub": "",
+    "tts": "Let us crystallize the entire mathematical architecture of k-means on one archival derivation plate drawn directly from pages 148 and 149 of the CS229 notes. At the top stands the distortion objective J of c and mu, summing squared Euclidean norms over all n training points. Beneath it sits the exact interpretation of k-means as block coordinate descent. Updating assignments c while holding centroids mu fixed yields J at c superscript t plus 1 and mu superscript t less than or equal to J at c superscript t and mu superscript t. Updating centroids mu while holding assignments fixed decreases J again. That non-increasing chain bounded below by zero proves convergence of distortion, even without convexity.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910220
+  },
+  {
+    "id": "s23",
+    "act": 3,
+    "sub": "",
+    "tts": "A student in lecture raises an insightful geometric question connecting back to earlier sessions about whether our intuition on non-convexity and clustering still holds in very high dimensions. Chris Re calls this a phenomenal question and reminds us how strangely Euclidean geometry behaves as dimension d grows large. For random points in high dimensions, your nearest neighbor and your farthest neighbor sit at nearly the same distance from you. If you sample uniformly inside a high-dimensional ball, almost all the volume concentrates near the thin outer shell rather than the interior. Consequently, Euclidean distance loses contrast on unstructured high-dimensional noise, reinforcing why raw geometry cannot rescue data lacking genuine structure.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910230
+  },
+  {
+    "id": "s24",
+    "act": 3,
+    "sub": "",
+    "tts": "This brings us right back to the earlier student question about wildly scattered points with no natural clusters. Feed a uniform, structureless spray of random points into k-means with k equals three, and the algorithm will never throw an error or warn you that no clusters exist. It will dutifully slice the uniform noise into three tidy Voronoi polygons, compute three centroids, and report clean convergence. Yet those partitions are pure artifacts of the algorithm, carrying zero scientific meaning. K-means is designed strictly for settings where you have reason to believe genuine latent clusters exist underneath the observations. Without real structure, clustering merely invents boundaries out of thin air.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910240
+  },
+  {
+    "id": "s25",
+    "act": 3,
+    "sub": "",
+    "tts": "Unsupervised clustering genuinely shines when real physical structure underlies the data, and Chris Re gives two concrete research examples. Earlier the same day, he attended a biology talk analyzing gene expression measurements across different gene types. Biologists believe distinct gene homologs share common functional behavior and should naturally group together, so clustering uncovers biologically testable families. A second example comes from astronomy, where researchers analyze light emitted by different stars whose physical emission patterns fall into distinct spectral classes. In both domains, practitioners never stop at the k-means output alone: they either use clusters to gain an exploratory feel for the data or validate them against independent domain measurements.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910250
+  },
+  {
+    "id": "s26",
+    "act": 3,
+    "sub": "",
+    "tts": "Even when genuine clusters exist in the data, every practitioner immediately confronts a pivotal modeling choice: how do we pick the integer k. Picture four compact blobs arranged in two neighboring pairs on the plane. Looking from a slight distance, two large clusters look completely natural. Zooming in closer, four tighter clusters look equally compelling. Choosing k equals three looks awkward because you must arbitrarily merge one pair while splitting the other. A student proposes a natural quantitative idea: run k-means for k equals 1, 2, 3, and 4, and compare their distortion costs. Why does simply selecting the value of k with the smallest distortion function J fail completely?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22910260
+  },
+  {
+    "id": "s27",
+    "act": 3,
+    "sub": "",
+    "tts": "The trap is immediate once you plot the optimal distortion J against the cluster count k. Adding one more centroid never forces existing points farther from their centers. At worst you can leave previous centroids untouched and place the extra centroid directly on top of a data point, strictly reducing distortion. Therefore, distortion decreases monotonically as k grows. Keep pushing k all the way up to n, the total number of training examples, and every single point becomes its own private centroid with distortion J equal to exact zero. Minimizing J over k would always choose k equals n, delivering zero geometric error alongside zero compression and zero understanding of the dataset.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910270
+  },
+  {
+    "id": "s28",
+    "act": 3,
+    "sub": "",
+    "tts": "Another student summarizes the insight sharply in class: both the choice of k and the interpretation of the resulting clusters are fundamentally modeling decisions grounded in what we want to know about the world. Chris Re agrees wholeheartedly. Setting k equals two implicitly asserts a hypothesis about the state of the world, such as separating regions where a physical event occurs from where it does not. Setting k equals five might reflect domain knowledge that five distinct physical sources generated the data. Alternatively, you may explore several values of k descriptively to inspect multiple granularities. Machine learning only works under assumptions, and unsupervised learning simply forces those assumptions out into the open.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910280
+  },
+  {
+    "id": "s29",
+    "act": 3,
+    "sub": "",
+    "tts": "A student also asks about heuristic elbow curves or inflection-point tests on distortion as k increases, wondering whether secondary goodness-of-fit curves can pick k automatically. Chris Re answers candidly. For raw k-means, metrics derived purely from the same squared-distance parameters rarely settle the question cleanly because k-means carries no richer probabilistic structure. Auxiliary domain knowledge, such as knowing valid clusters should form spatial crescents or match external metadata, is far more reliable. In the next lecture on Principal Component Analysis, we will meet an unsupervised method whose eigenvalue spectrum directly quantifies the fraction of variance explained. Right now, however, we can enrich clustering itself by adding an explicit probabilistic model.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910290
+  },
+  {
+    "id": "s30",
+    "act": 3,
+    "sub": "",
+    "tts": "Step back and diagnose the two geometric rigidities baked into k-means. First, because assignment minimizes unweighted Euclidean distance, k-means treats every cluster as an isotropic sphere of identical scale, carving space with straight perpendicular Voronoi walls. Second, k-means enforces hard binary membership: a point sitting millimeters from a boundary belongs 100 percent to one cluster and zero percent to its neighbor. To escape equal-sized spheres, express uncertainty on ambiguous boundaries, and gain a genuine likelihood function that scores how well parameters explain the observed data, we now lift k-means into its probabilistic analog: the Gaussian Mixture Model, which Chris Re jokingly introduces as k-means with a bit of math and Bayes' rule.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910300
+  },
+  {
+    "id": "s31",
+    "act": 4,
+    "sub": "",
+    "tts": "To anchor Gaussian Mixture Models in a vivid scientific picture, Chris Re shares an astronomy problem studied by colleagues at the University of Washington: separating quasars and stars from telescope observations. Imagine capturing an exposure of a patch of night sky on a two-dimensional spatial photon plate. Each tiny cross recorded at coordinates x and y represents an individual photon arriving from deep space and striking the detector. We observe hundreds of photon impacts scattered across the plate, yet the telescope does not tag each photon with the celestial body that emitted it. Our task is to infer the hidden light sources behind those raw spatial photon counts.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910310
+  },
+  {
+    "id": "s32",
+    "act": 4,
+    "sub": "",
+    "tts": "Look closely at the physical diversity of those celestial light sources on the photon plate. Certain sources, such as distant quasars, form extremely tight, concentrated bundles: they emit a huge density of photons packed into a narrow spatial spread. Neighboring astronomical objects, such as extended stellar disks or galaxies, spread their light over a much wider footprint, tilted along a distorted elliptical axis and shining with lower peak intensity. If you ran spherical k-means across this plate, equal-radius distance walls would slice straight through the stretched galactic disk and misassign its outer photons to the compact quasar next door. We need a clustering model whose clusters can stretch, rotate, and vary in intensity.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910320
+  },
+  {
+    "id": "s33",
+    "act": 4,
+    "sub": "",
+    "tts": "Just as important as flexible shapes is soft uncertainty on the overlap between sources. Photons striking right inside the dense core of a quasar almost certainly came from source one, and photons deep inside the tilted disk almost certainly came from source two. Yet photons landing in the faint overlap region between them are genuinely ambiguous. Rather than snapping a brittle hard decision c superscript i equals 1 or 2, we want a soft assignment: a probability vector reporting the probability that photon i came from source j, such as 60 percent from source one and 40 percent from source two. Every point receives a smooth probability distribution summing to one across all k sources.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910330
+  },
+  {
+    "id": "s34",
+    "act": 4,
+    "sub": "",
+    "tts": "Multivariate Gaussian distributions give us the exact geometric vocabulary for these flexible light sources. Recall the three familiar contour geometries of a Gaussian in d dimensions, controlled entirely by its mean vector mu sub j and its covariance matrix Sigma sub j. When Sigma sub j is a scalar multiple of the identity matrix, density contours are pure circles or spheres, echoing k-means. When Sigma sub j is diagonal with unequal entries, contours stretch into axis-aligned ellipses. When Sigma sub j is a full symmetric positive-definite covariance matrix, contours become arbitrarily scaled and rotated ellipses. Assigning each source its own mean mu sub j and full covariance Sigma sub j captures arbitrary shapes and orientations cleanly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910340
+  },
+  {
+    "id": "s35",
+    "act": 4,
+    "sub": "",
+    "tts": "Let us list our modeling assumptions explicitly before writing the likelihood. Just as in k-means, we assume we know the number of sources k for a given run of the algorithm, and we assume every source generates observations according to a Gaussian with its own unknown mean and covariance. Crucially, we do not assume we know how many photons belong to each source: one quasar might produce ten times as many photons as a faint star, so we must estimate those relative proportions from the data too. A perceptive student asks what happens if we guess k too large and one hypothesized source gets assigned zero points. Keep that degeneracy warning in mind when we inspect the update ratios shortly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910350
+  },
+  {
+    "id": "s36",
+    "act": 4,
+    "sub": "",
+    "tts": "To strip away matrix clutter while keeping every conceptual detail intact, Chris Re first walks through the one-dimensional forward generative model on the real line. Picture two bell curves resting above the horizontal axis, centered at mu sub 1 and mu sub 2 with variances sigma sub 1 squared and sigma sub 2 squared. Nature generates each unlabeled point x superscript i in two simple steps. First, nature flips a biased coin with mixing proportions such as 60 percent for source one and 40 percent for source two, or 0.7 and 0.3, selecting a hidden source index z superscript i. Second, conditioned on that source, nature draws x superscript i from that bell curve onto the line.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910360
+  },
+  {
+    "id": "s37",
+    "act": 4,
+    "sub": "",
+    "tts": "Now write this forward process in the exact notation of Section 11.1 of the CS229 notes. For each training example i, the joint density factors as p of x superscript i and z superscript i equal to p of x superscript i given z superscript i times p of z superscript i. The discrete index z superscript i follows a multinomial distribution with parameter phi, where phi sub j equals p of z superscript i equals j, every phi sub j is nonnegative, and their sum across k sources equals one, leaving k minus 1 free parameters. Conditioned on z superscript i equals j, x superscript i is Gaussian with mean mu sub j and covariance Sigma sub j. Unobserved z superscript i is our latent variable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910370
+  },
+  {
+    "id": "s38",
+    "act": 4,
+    "sub": "",
+    "tts": "Notice an illuminating contrast on that one-dimensional line. All we actually observe is the bare scatter of unlabeled points x superscript 1 through x superscript n. Both the bell curves above and the source identity z superscript i of every point remain completely hidden. Now imagine for a moment that an oracle revealed every latent label z superscript i, coloring each point red or blue. Immediately, the problem collapses back into our familiar Gaussian Discriminant Analysis framework from earlier in CS229, generalized from two Bernoulli classes to k multinomial sources with separate covariances Sigma sub j. With z observed, the log-likelihood splits cleanly, giving elementary closed-form maximum likelihood formulas for phi sub j, mu sub j, and Sigma sub j.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910380
+  },
+  {
+    "id": "s39",
+    "act": 4,
+    "sub": "",
+    "tts": "In the real unsupervised problem, however, no oracle hands us the latent variables z superscript i. To score candidate parameters phi, mu, and Sigma against the observed data alone, we must marginalize out the hidden variable by summing the joint probability over all k possible values of z superscript i. Taking logarithms across n independent examples produces the observed marginal log-likelihood: the sum from i equals 1 to n of the log of the sum over z superscript i from 1 to k of p of x superscript i given z superscript i times p of z superscript i. Looking directly at that expression, why can we no longer differentiate with respect to phi, mu, and Sigma, set the derivatives to zero, and solve in closed form?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22910390
+  },
+  {
+    "id": "s40",
+    "act": 4,
+    "sub": "",
+    "tts": "The culprit is that single summation trapped inside the logarithm. When z superscript i was observed, the logarithm acted directly on a product of densities, splitting cleanly into a sum of simple quadratic terms whose derivatives isolated each mu sub j and Sigma sub j independently. Once z superscript i is hidden, summing over all k Gaussians inside the log prevents the logarithm from canceling the Gaussian exponentials. Differentiating with respect to any single mean mu sub j drags all k components and every mixing weight phi into a tangled nonlinear denominator. As page 151 of the lecture notes remarks, no closed-form algebraic solution exists. We need an iterative strategy that guesses the missing labels and refines the parameters in tandem.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910400
+  },
+  {
+    "id": "s41",
+    "act": 5,
+    "sub": "",
+    "tts": "Before writing the formal alternating updates, build crisp probabilistic intuition for why the mixing weights phi matter so deeply. Remember a student asked in lecture whether phi is a fixed prior. Chris Re clarified that phi is not fixed in advance, because we learn it directly from the data. To see how phi guides inference, consider a point landing at the exact crossing where Gaussian one and Gaussian two have identical height. On density alone, it looks like a 50-50 coin flip. Yet suppose cluster two generates 100 times more data points than cluster one. All else being equal, that crossing point almost certainly came from cluster two. That intuitive weighting by relative source frequency is Bayes' rule in action.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910410
+  },
+  {
+    "id": "s42",
+    "act": 5,
+    "sub": "",
+    "tts": "Look at the direction of inference we need in the first half of each iteration, called the E-step. Our forward generative model travels from cause to effect: given a source z superscript i equals j, it hands us the Gaussian density p of x superscript i given z superscript i equals j. At runtime, however, we stand at the opposite end: we hold the observed data point x superscript i alongside our current guesses for phi, mu, and Sigma, and we want the reverse conditional probability p of z superscript i equals j given x superscript i. Inverting a forward conditional model into a posterior belief over hidden causes is the exact classical role of Bayes' rule.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910420
+  },
+  {
+    "id": "s43",
+    "act": 5,
+    "sub": "",
+    "tts": "Applying Bayes' rule step by step produces the E-step equation on page 152 of the CS229 notes. For every data point i from 1 to n and every cluster j from 1 to k, we define the soft responsibility weight w sub j superscript i as the posterior probability p of z superscript i equals j given x superscript i under current parameters phi, mu, and Sigma. In the numerator sits the joint likelihood: the Gaussian density of x superscript i under mu sub j and Sigma sub j multiplied by phi sub j. In the denominator sits the normalizing sum of that same product over all l from 1 to k. Every term is immediately computable, producing a valid probability vector across clusters for each point.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910430
+  },
+  {
+    "id": "s44",
+    "act": 5,
+    "sub": "",
+    "tts": "Now hold that table of soft responsibilities w sub j superscript i fixed and enter the second half of the loop, called the M-step. Just as k-means recomputed cluster centers pretending its latest hard assignments were true, the M-step updates phi, mu, and Sigma pretending our soft posterior weights represent fractional membership counts. Start with the mixing weight phi sub j, which estimates what fraction of all observations come from source j. We simply average w sub j superscript i over all n points: phi sub j becomes 1 over n times the sum from i equals 1 to n of w sub j superscript i. If a point sits 50-50 between clusters one and two and zero in cluster three, it contributes half a count to each.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910440
+  },
+  {
+    "id": "s45",
+    "act": 5,
+    "sub": "",
+    "tts": "Next, update every cluster mean mu sub j using the exact same fractional-count logic. Because we do not know with certainty which points belong to source j, we weight each vector x superscript i by its responsibility w sub j superscript i, sum those weighted vectors across i from 1 to n, and divide by the effective number of points assigned to cluster j, namely the sum from i equals 1 to n of w sub j superscript i. Notice the normalization denominator carefully: dividing by the sum of weights guarantees a proper convex combination of data points. Moreover, recall the student's earlier warning about empty clusters: if every responsibility w sub j superscript i collapses toward zero, this denominator vanishes and the component degenerates.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910450
+  },
+  {
+    "id": "s46",
+    "act": 5,
+    "sub": "",
+    "tts": "At this moment in lecture, an attentive student speaks up immediately: you updated phi and mu, but you hid all the covariance matrices Sigma. Chris Re grins at the sharp catch and confirms that every covariance matrix Sigma sub j must be updated in the M-step too, following the exact same weighted empirical principle. Using our freshly updated mean mu sub j, we form the outer product of x superscript i minus mu sub j with its own transpose, multiply each matrix by the soft responsibility w sub j superscript i, sum across all n observations, and divide by the sum of w sub j superscript i. Geometrically, this weighted average of outer products reshapes, stretches, and rotates each Gaussian ellipse to hug its assigned cloud.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910460
+  },
+  {
+    "id": "s47",
+    "act": 5,
+    "sub": "",
+    "tts": "Place the observed-label GDA maximum likelihood formulas from page 151 directly beside the GMM M-step equations on page 152, and the structural beauty leaps off the page. Every single formula is structurally identical. In the supervised GDA world where z superscript i is known, each sum carries the hard binary indicator 1 of z superscript i equals j, switching cleanly between zero and one. In the unsupervised GMM M-step where z superscript i is latent, every indicator is replaced literally slot for slot by the continuous responsibility w sub j superscript i in the interval zero to one. We estimate mixing weights, weighted means, and weighted covariances with one seamless probabilistic generalization.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910470
+  },
+  {
+    "id": "s48",
+    "act": 5,
+    "sub": "",
+    "tts": "Watch how this alternating E-step and M-step choreography behaves geometrically compared with k-means. Color points red for high probability in source one, blue for source two, and purple where responsibilities blend near 50-50. On each iteration, the M-step moves centers and reshapes ellipses, and the E-step rescores every point. Suppose the red cloud stretches into a long, razor-thin ellipse. Because the Gaussian density decays exponentially along the tight perpendicular variance, a nearby point lying slightly off that narrow axis suddenly becomes far more probable under the wider blue ellipse and flips over to blue. Meanwhile, if you froze every w sub j superscript i to binary zero or one, the M-step mean update reduces identically to k-means.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910480
+  },
+  {
+    "id": "s49",
+    "act": 5,
+    "sub": "",
+    "tts": "At this stage, our Gaussian Mixture Model algorithm feels deeply intuitive and mirrors k-means step for step, replacing hard assignments with soft Bayes responsibilities and spherical centroids with full Gaussian ellipses. Just like k-means, it can settle into different local optima depending on initialization, so random restarts remain smart practice. Yet step back and ask the rigorous question that separates a lucky heuristic from true statistical theory. For k-means, we proved monotonic convergence using the explicit least-squares distortion J of c and mu. Here, we wrote down alternating E-step guesses and weighted M-step updates, so what mathematical principle guarantees that these iterations actually increase the true observed marginal log-likelihood at every step?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22910490
+  },
+  {
+    "id": "s50",
+    "act": 5,
+    "sub": "",
+    "tts": "To answer that question cleanly and reveal why our GMM loop is really maximum likelihood in disguise, we take a focused geometric detour through convexity and Jensen's inequality. Convexity enters for one decisive reason. Remember our roadblock from earlier: the observed marginal log-likelihood traps a summation inside a logarithm, coupling every parameter together and blocking closed-form differentiation. Jensen's inequality supplies a rigorous algebraic lever to push that concave logarithm inside an expectation, trading an intractable log-of-sum for a clean, easy-to-maximize lower-bound surrogate. Once we see Jensen's inequality in simple geometric pictures, the entire architecture of the general Expectation-Maximization algorithm will snap into crystal clarity.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910500
+  },
+  {
+    "id": "s51",
+    "act": 6,
+    "sub": "",
+    "tts": "Begin with the simplest visual foundation: a convex set Omega in the plane. Picture a solid circular disk alongside a dented, kidney-shaped region. A set Omega is convex if for every pair of points a and b inside Omega, the entire straight line segment connecting them remains completely inside Omega. Algebraically, for every scalar weight lambda between zero and one, the convex combination lambda times a plus one minus lambda times b must stay in Omega. In the circular disk, every possible chord stays inside. In the dented shape, plenty of chords happen to stay inside, yet finding even a single pair a and b whose connecting segment steps outside the boundary immediately certifies that the set is non-convex.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910510
+  },
+  {
+    "id": "s52",
+    "act": 6,
+    "sub": "",
+    "tts": "Now lift convexity from shapes to real-valued functions using the canonical bowl f of x equals x squared. Shade the region lying on or above the curve, all pairs x and y with y greater than or equal to f of x, called the epigraph. A function f is convex precisely when this epigraph is a convex set. Geometrically, connect any two points a and b on the curve with a straight chord. Because that chord stays inside the shaded epigraph above the bowl, the curve always lies on or below the chord: f of lambda a plus one minus lambda b is less than or equal to lambda f of a plus one minus lambda f of b.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910520
+  },
+  {
+    "id": "s53",
+    "act": 6,
+    "sub": "",
+    "tts": "Contrast that smooth parabolic bowl with a wavy quartic polynomial dipping into two valleys. A chord across the central hump drops below the graph, proving the quartic is non-convex. For twice-differentiable functions, Section 11.2 of the CS229 notes gives a crisp curvature test: f is convex whenever f double prime of x is nonnegative everywhere, and strictly convex when f double prime is strictly positive. In higher dimensions, the Hessian H must be positive semidefinite, or positive definite for strict convexity. Taylor's theorem with remainder verifies this immediately because the quadratic error term carries one half times f double prime times a squared difference, which is never negative.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910530
+  },
+  {
+    "id": "s54",
+    "act": 6,
+    "sub": "",
+    "tts": "Now comes Chris Re's punchline about Jensen's inequality, which textbooks often present like a mysterious theorem when it is literally the definition of convexity in probabilistic language. For any convex function f and random variable X, Jensen's inequality states that the expected value of f of X is greater than or equal to f of the expected value of X. Check a two-point random variable taking a with probability lambda and b with probability one minus lambda: the expected value of X is the mixture on the horizontal axis, and the expected value of f of X is the chord height directly above it. Induction extends this to all finite and continuous distributions, with strict-convexity equality only when X is constant.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910540
+  },
+  {
+    "id": "s55",
+    "act": 6,
+    "sub": "",
+    "tts": "One clean reflection gives the exact inequality we need for maximum likelihood. A function f is concave whenever negative f is convex, meaning f double prime of x is nonpositive and the curve arches downward like negative x squared. The most important concave function in statistical learning is the natural logarithm, log of x, whose second derivative is negative one over x squared, strictly negative for all positive x. Flipping the bowl drops every chord beneath the curve, reversing Jensen's inequality to say the expected value of log X is less than or equal to log of the expected value of X. As a sanity check, linear functions have zero curvature and recover exact linearity of expectation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910550
+  },
+  {
+    "id": "s56",
+    "act": 6,
+    "sub": "",
+    "tts": "On our final archival derivation plate, anchor the bridge from Jensen's inequality to the general Expectation-Maximization framework in Sections 11.2 and 11.3 of the CS229 notes. At the top stands convex Jensen, E of f of X at least f of E of X, paired with its concave logarithm reversal, E of log X at most log of E of X. Beneath it rest the two defining axioms of the EM lower-bound surrogate L sub t of theta at iteration t: globally, L sub t of theta stays less than or equal to the true marginal log-likelihood l of theta everywhere, and locally, L sub t meets l of theta with exact equality at the current iterate theta superscript t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22910560
+  },
+  {
+    "id": "s57",
+    "act": 6,
+    "sub": "",
+    "tts": "To see how this general framework encompasses Gaussian Mixture Models and countless other latent-variable models, bundle all model parameters phi, mu, and Sigma into a single vector theta. Assuming our n training observations are independent and identically distributed, Chris Re jokes that saying i.i.d. always sounds smart in statistics, and here it is 100 percent exact, the total data log-likelihood writes cleanly as the sum from i equals 1 to n of log p of x superscript i parameterized by theta. Expressing each marginal density by summing the joint density p of x superscript i and z superscript i over all discrete values of z superscript i, or integrating when z is continuous, yields our universal latent-variable objective l of theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910570
+  },
+  {
+    "id": "s58",
+    "act": 6,
+    "sub": "",
+    "tts": "Now watch Chris Re's signature geometric picture of Expectation-Maximization unfold across a bumpy, non-convex log-likelihood curve l of theta. Begin at an initial guess theta superscript 0 and read its height l of theta superscript 0. In the E-step, using Jensen's inequality, we construct a tractable concave lower-bound curve L sub 0 of theta sitting everywhere beneath l of theta while touching it tangentially right at theta superscript 0. In the M-step, because L sub 0 is easy to maximize, we jump straight to its peak, setting theta superscript 1 equal to the argmax of L sub 0 of theta. Then we evaluate l at theta superscript 1, erect a fresh tight bound L sub 1 of theta tangent there, and climb again.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910580
+  },
+  {
+    "id": "s59",
+    "act": 6,
+    "sub": "",
+    "tts": "Read the convergence proof right off that climbing ladder of tangent curves. At every iteration t, the true log-likelihood at theta superscript t plus 1 is at least L sub t at theta superscript t plus 1 because L sub t is a global lower bound. That value is at least L sub t at theta superscript t because the M-step maximized L sub t. And L sub t at theta superscript t equals l of theta superscript t by tangency. Therefore l of theta never decreases. Even so, EM certainly does not guarantee the global maximum. Just like its hard binary limit k-means, EM climbs steadily to a local maximum shaped by where you initialize.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910590
+  },
+  {
+    "id": "s60",
+    "act": 6,
+    "sub": "",
+    "tts": "Everything we built today sits on one unified conceptual spine: from hard Euclidean clusters and coordinate descent in k-means, to soft Bayes responsibilities and rotating covariance ellipses in Gaussian Mixture Models, to Jensen's concave logarithm inequality erecting tangent lower bounds beneath a non-convex log-likelihood. In our next lecture, we return directly to this tangent-curve picture and complete the full algebraic derivation. By introducing a variational distribution Q over the hidden variable z, we will write the Evidence Lower Bound, the ELBO, explicitly, prove why choosing Q equal to the exact posterior makes Jensen's bound tight at theta superscript t, and watch our GMM E-step and M-step emerge effortlessly as an exact special case of general EM.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22910600
+  }
+]
