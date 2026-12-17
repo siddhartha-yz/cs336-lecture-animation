@@ -50,15 +50,17 @@ jobs:
         run: |
           ! git ls-files | grep -Ei '\.(mp4|mp3|wav|flac|m4a|aac|ogg|mov|mkv|zip|safetensors|pth|pt|ckpt|pem|key)$|(^|/)\.env($|\.)|(^|/)studio/\.venv/'
 
+      - name: Install Studio dependencies for regression tests and type checking
+        working-directory: studio
+        run: npm ci --no-audit --no-fund
+
       - name: Studio anti-recurrence unit & regression tests
         run: |
           python3 -m unittest discover -s studio/tests -v
 
       - name: Studio core TypeScript strict check
         working-directory: studio
-        run: |
-          npm ci --no-audit --no-fund
-          npx tsc --noEmit
+        run: npx tsc --noEmit
 
       - name: Verify all tracked studio projects pass static, signoff & runtime gates
         run: |
