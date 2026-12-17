@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01",
+    "act": 1,
+    "sub": "",
+    "tts": "Starting this week in Stanford CS229, we enter reinforcement learning, the branch of machine learning built for sequential decision making and adaptive control. Today we establish the mathematical foundations cleanly, using robotics and simple navigation environments as our concrete target applications. Next week we will extend these exact ideas to large language models, especially training models that reason with long chains of thought. Separating the two steps keeps every concept sharp. Rather than wrestling with both reinforcement learning fundamentals and language model mechanics simultaneously, we first master Markov decision processes, Bellman optimality, and policy gradient, one of the core algorithms powering both robotic control and modern language model post-training.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291701
+  },
+  {
+    "id": "s02",
+    "act": 1,
+    "sub": "",
+    "tts": "To understand what makes reinforcement learning fundamentally distinct, unpack the phrase sequential decision making into its two halves. First, decision making means your output is not a passive prediction that leaves the world untouched. You take an action that changes the environment and carries downstream ramifications, whether operating a robot arm or placing an inventory order on Amazon. Second, sequential means you do not act just once and receive a final grade. You choose instructions repeatedly at every time step, telling a robot to move left, move right, or lift its arm. Because actions reshape future states, greedy myopic choices that look optimal right now often fail catastrophically later.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291702
+  },
+  {
+    "id": "s03",
+    "act": 1,
+    "sub": "",
+    "tts": "Alongside long-term consequences, sequential decision making introduces a subtle balance between return and risk known as the exploration versus exploitation trade-off. Imagine arriving in a new city and choosing where to eat dinner. Exploitation is myopic, returning to the best restaurant you already know given current information. Exploration deliberately visits an unfamiliar place that may not look optimal tonight, purely to gather information so you can make much better dining choices over the coming months. In classical reinforcement learning theory, this trade-off is studied deeply. In many modern practical settings, however, algorithms inherit enough natural randomness to explore adequately, so our primary focus today stays on long-horizon sequential structure.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291703
+  },
+  {
+    "id": "s04",
+    "act": 1,
+    "sub": "",
+    "tts": "Another defining feature of reinforcement learning is that we operate with little or no explicit human supervision. In supervised learning, a training set provides unambiguous ground-truth labels y for every input x. Suppose instead you just built a four-legged walking robot. Initially nobody knows the exact joint torques at every millisecond that make it walk stably, so you cannot supply supervised action labels. Instead, you supply a scalar reward signal: positive reward for moving forward, negative reward for stepping backward or falling over. The agent actively collects its own experience through trial and error, running trajectories in the world, reinforcing behaviors that earn high reward, and penalizing actions that fail.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291704
+  },
+  {
+    "id": "s05",
+    "act": 1,
+    "sub": "",
+    "tts": "To analyze sequential control mathematically, we need a formal model of the environment and how actions alter it: the Markov decision process, or MDP. Keep a simple running example in mind throughout this lecture, a robot navigating along a one-dimensional tape of numbered cells from one to twenty, trying to reach a goal cell at position nine. The first ingredient is the state set capital S, capturing everything needed to describe the world. On our tape, S is simply the set of cell indices. For a physical robot, states encode joint angles, positions, and even camera images. In the board game Go, S contains roughly three to the power three hundred sixty-one board configurations.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291705
+  },
+  {
+    "id": "s06",
+    "act": 1,
+    "sub": "",
+    "tts": "The second ingredient is the action set capital A: moving left or right on our tape, applying motor forces to robot joints, or choosing an intersection in Go. The third ingredient is the transition dynamics, written P sub s a, specifying a probability distribution over next states s prime whenever you execute action a from state s. Because real controllers suffer actuator noise, transitions can be stochastic rather than deterministic. At cell seven, commanding left might reach cell six with probability zero point nine, stay stuck at cell seven with probability zero point one, and assign probability zero to every other cell, so all outgoing transition probabilities sum to exactly one.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291706
+  },
+  {
+    "id": "s07",
+    "act": 1,
+    "sub": "",
+    "tts": "Putting all five elements together yields the formal Markov decision process tuple from Chapter nineteen of our CS229 notes: state set S, action set A, transition distributions P sub s a, discount factor gamma in the half-open interval from zero to one, and reward function R mapping states, or state-action pairs, to real numbers. Starting from initial state s zero, the agent picks action a zero, the environment samples s one from P sub s zero a zero, the agent chooses a one, and the cycle continues. Along that trajectory, the total discounted payoff equals R of s zero plus gamma times R of s one plus gamma squared times R of s two and onward.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291707
+  },
+  {
+    "id": "s08",
+    "act": 1,
+    "sub": "",
+    "tts": "Designing the reward function R is a modeling choice with subtle algorithmic consequences. On our tape with goal state nine, we can assign reward positive one at cell nine and minus zero point one at every other cell, motivating the robot to reach nine quickly and stay there. You might ask whether giving gradually higher rewards as the robot approaches nine helps learning. That technique is called reward shaping, and it can create smoother gradients, yet it carries hidden risks. If an unknown teleporting tunnel jumps from cell two straight to cell nine, or an obstacle blocks the direct robotic path, hand-crafted proximity rewards can actively misguide the agent away from the truly optimal route.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291708
+  },
+  {
+    "id": "s09",
+    "act": 1,
+    "sub": "",
+    "tts": "Now examine why the discount factor gamma, typically close to one such as zero point nine nine, appears in the total return. Economically, gamma behaves like an interest rate: receiving one dollar today is worth more than receiving one dollar a hundred years from now, encouraging the robot to reach a target cup along a short path rather than wandering for a year. Mathematically, discounting guarantees that infinite-horizon returns remain finite. If every single-step reward has magnitude bounded by a constant M, then the sum of gamma to the t times M across all non-negative integers t forms a geometric series bounded strictly by M divided by one minus gamma.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291709
+  },
+  {
+    "id": "s10",
+    "act": 1,
+    "sub": "",
+    "tts": "With the five-tuple defined, our objective is maximizing expected total discounted payoff over the stochastic trajectory. Here the Markov property performs a profound simplification. Because the distribution of the next state s t plus one depends strictly on the current state s t and action a t, and never on earlier history, the past is completely irrelevant once s t is known. Consequently, the optimal decision at time t need only depend on the current state s t. A mapping pi from states S to actions A is called a policy. On our clean tape without hidden tunnels, the optimal deterministic policy simply moves right when left of nine and left when right of nine.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291710
+  },
+  {
+    "id": "s11",
+    "act": 2,
+    "sub": "",
+    "tts": "Before designing algorithms that discover good policies, we need a clean mathematical yardstick to measure how valuable any given state is under a fixed policy pi. That yardstick is the value function, written V superscript pi of s. By definition, V superscript pi of s equals the expected sum of discounted rewards starting from initial state s zero equal to s and selecting every subsequent action according to policy pi. Notice how closely this mirrors total trajectory return. The only refinement is conditioning explicitly on the starting state s and fixing the decision rule pi, turning the whole stochastic rollout into a single well-defined real number attached to each state.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291711
+  },
+  {
+    "id": "s12",
+    "act": 2,
+    "sub": "",
+    "tts": "Once every policy pi induces its own value function V superscript pi across all states, we can define the ultimate benchmark of control performance: the optimal value function V star of s. For every state s in the state space, V star of s is the maximum of V superscript pi of s taken over all possible policies pi. Intuitively, V star answers a crisp fundamental question: if I act optimally at every single future decision step from this moment onward, how much expected discounted return can I extract starting from state s. The maximizing policy pi star is called the optimal policy, formalizing the exact control target every reinforcement learning algorithm seeks.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291712
+  },
+  {
+    "id": "s13",
+    "act": 2,
+    "sub": "",
+    "tts": "Evaluating an infinite sum of future rewards over stochastic trajectories looks intimidating at first glance, yet one classical idea collapses the entire time axis into a single algebraic equation: the Bellman equation. To see its core mechanism in pure form, recall how to evaluate the infinite geometric sum V equal to one plus gamma plus gamma squared plus gamma cubed and so on. Peel off the leading term one, and factor gamma out of every remaining term. What sits inside the parentheses is identically V itself, yielding the recursion V equals one plus gamma times V. Moving gamma V to the left immediately solves V equals one divided by one minus gamma.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291713
+  },
+  {
+    "id": "s14",
+    "act": 2,
+    "sub": "",
+    "tts": "The Bellman equation for V superscript pi applies that exact self-similar peeling trick to an entire Markov decision process. Start from the definition of V superscript pi of s as the expectation of R of s zero plus gamma R of s one plus gamma squared R of s two and onward, conditioned on s zero equal to s. Because s zero is fixed to the deterministic value s, the very first reward R of s pulls straight outside the expectation as a known constant. Factoring a single copy of gamma from every remaining term leaves gamma times the expected future discounted stream beginning one step later from the random next state s one.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291714
+  },
+  {
+    "id": "s15",
+    "act": 2,
+    "sub": "",
+    "tts": "Now examine that second term after step zero. The next state s one is random, yet under a deterministic policy pi our initial action is fixed to a zero equal to pi of s, so s one follows the transition distribution P sub s pi of s. Enumerating every possible successor s prime, weighting by its transition probability, and applying the Markov property reveals that the inner expected future stream is simply V superscript pi of s prime. Thus V superscript pi of s equals R of s plus gamma times the sum over s prime of P sub s pi of s of s prime times V superscript pi of s prime.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291715
+  },
+  {
+    "id": "s16",
+    "act": 2,
+    "sub": "",
+    "tts": "Look closely at the algebraic structure we just uncovered. In a finite-state MDP with n states indexed zero through n minus one, writing down the Bellman equation for every state s produces a coupled system of n equations in n unknowns, namely the state values V superscript pi of zero through V superscript pi of n minus one. Crucially, for a fixed policy pi, every transition weight P sub s pi of s of s prime and every immediate reward R of s is a known constant. Therefore the entire infinite-horizon evaluation problem reduces to a standard linear system of equations, solvable directly by any linear solver in closed form.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291716
+  },
+  {
+    "id": "s17",
+    "act": 2,
+    "sub": "",
+    "tts": "In Chapter nineteen of our notes, we extend the same one-step decomposition from a fixed policy pi to the optimal value function V star. Starting at state s, you still collect the immediate reward R of s right away. Next, rather than following a prescribed action pi of s, you freely pick whichever action a in A yields the largest expected discounted future value. Assuming optimal decisions from successor s prime onward, that future value is V star of s prime. Hence V star satisfies the Bellman optimality equation: V star of s equals R of s plus the maximum over actions a of gamma times the expected value of V star of s prime.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291717
+  },
+  {
+    "id": "s18",
+    "act": 2,
+    "sub": "",
+    "tts": "Pause here and reflect on a remarkably strong claim hidden inside our definition of V star. Suppose our robot begins at cell one on the left end of the tape, versus beginning at cell fifteen on the right end of the tape. A priori, maximizing return from cell one might seem to demand one specialized strategy tailored to cell one, while maximizing return from cell fifteen might demand a completely different strategy tailored to cell fifteen. Why would a single universal policy pi star simultaneously attain the maximum possible value V star of s across every single starting state s in the entire state space?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291718
+  },
+  {
+    "id": "s19",
+    "act": 2,
+    "sub": "",
+    "tts": "The answer lies in the Markov property combined with the greedy extraction rule in Equation nineteen point three of the notes. Define pi star of s as the action a that attains the maximum over a in A of the expected next-state optimal value, summing P sub s a of s prime times V star of s prime. Because future transitions depend solely on the current state and never on how we arrived there, acting greedily with respect to V star at every state guarantees that V superscript pi star of s equals V star of s, which is at least V superscript pi of s for every policy pi and every state s simultaneously.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291719
+  },
+  {
+    "id": "s20",
+    "act": 2,
+    "sub": "",
+    "tts": "At first glance, the Bellman optimality equation looks almost identical to the fixed-policy Bellman equation we just solved with a linear solver. Yet one single symbol changes its entire mathematical character: the maximum over actions a in A. Because the max operator is nonlinear, we can no longer stack the equations into a matrix inverse and read off V star in one linear solve. Instead, we need iterative dynamic programming algorithms that march steadily toward the unique fixed point V star and its optimal policy pi star. In the next part of our lecture, we examine the two classical pillars for solving finite MDPs: value iteration and policy iteration.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291720
+  },
+  {
+    "id": "s21",
+    "act": 3,
+    "sub": "",
+    "tts": "Suppose we know the transition probabilities P sub s a and reward function R for a finite MDP. Algorithm four in our notes, called value iteration, turns the Bellman optimality equation straight into an iterative update. Initialize V of s to zero for every state s, then repeat until convergence: replace each V of s with R of s plus the maximum over actions a of gamma times the sum of P sub s a of s prime times V of s prime. Synchronous updates compute every new value before overwriting, implementing a Bellman backup operator, while asynchronous updates sweep states sequentially. Under either update schedule, V converges cleanly to V star.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291721
+  },
+  {
+    "id": "s22",
+    "act": 3,
+    "sub": "",
+    "tts": "Place value iteration and policy iteration side by side on our derivation plate to see their exact duality. Value iteration repeatedly applies the nonlinear Bellman backup to a value table V, approaching V star asymptotically, and extracts the greedy policy pi star once converged. Policy iteration, Algorithm five in our notes, initializes a random policy pi and alternates two steps: first, solve the exact linear Bellman system to evaluate V equals V superscript pi, and second, update pi greedily with respect to V. Because finite policy spaces are discrete, exact policy iteration locks onto pi star and exact V star in finitely many iterations, whereas value iteration always keeps tiny numerical error.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291722
+  },
+  {
+    "id": "s23",
+    "act": 3,
+    "sub": "",
+    "tts": "Which algorithm should you choose in practice. For small MDPs, policy iteration is often remarkably fast, converging in very few outer steps. When the state space grows huge, however, solving an S-by-S linear system repeatedly becomes prohibitive, so practitioners favor value iteration. Section nineteen point five of the notes even unifies both methods through Algorithm six, which replaces the exact linear solver with k iterative Bellman evaluation sweeps warm-started from the current V. Setting k equal to one recovers value iteration exactly, while sending k to infinity recovers policy iteration. Unless a linear solver evaluates k equals infinity far faster than k single sweeps, one sweep per policy update already hits the sweet spot.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291723
+  },
+  {
+    "id": "s24",
+    "act": 3,
+    "sub": "",
+    "tts": "So far we assumed full knowledge of transitions P sub s a and rewards R, yet realistic tasks like the inverted pendulum rarely provide those tables. Section nineteen point three introduces model learning from experience trials. After running a policy across multiple trajectories, we form maximum likelihood transition estimates: count how often taking action a in state s reached s prime, divided by total times we took action a in state s. If a pair has zero visits, default to the uniform distribution one over the size of S, and estimate R of s by average observed reward. Wrapping this inside warm-started value iteration yields model-based reinforcement learning.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291724
+  },
+  {
+    "id": "s25",
+    "act": 3,
+    "sub": "",
+    "tts": "During lecture, a student raised an essential physical question about flying drones: altitude can vary continuously without bound, so how can we possibly define states for an infinite real-valued world. Tengyu Ma clarified that state spaces need not be finite or discrete, because a single real scalar can represent altitude, velocity, or motor state. Section nineteen point four formalizes continuous-state MDPs where S equals R to the d. A car lives in six-dimensional space capturing position x and y, heading theta, linear velocities, and angular velocity. An inverted pendulum occupies four dimensions, while an autonomous helicopter spans twelve dimensions across position, roll, pitch, yaw, and all six corresponding velocities.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291725
+  },
+  {
+    "id": "s26",
+    "act": 3,
+    "sub": "",
+    "tts": "The most natural first attempt for continuous states is discretization: chop each coordinate axis into a grid, treat every cell as a discrete state s bar, and run value or policy iteration. Yet discretization runs straight into two walls. First, a piecewise-constant table fails to smooth or generalize across neighboring cells, approximating even a clean linear trend as a jagged staircase. Second, splitting each of d continuous coordinates into k grid bins produces k to the d discrete states. For a ten-dimensional robot with just one hundred bins per axis, that equals ten to the twenty states. How can we approximate V star over continuous high-dimensional space without suffering this exponential curse of dimensionality?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291726
+  },
+  {
+    "id": "s27",
+    "act": 3,
+    "sub": "",
+    "tts": "Because discretization works cleanly in one or two dimensions and rarely survives past four to six dimensions, Section nineteen point four point two replaces tabular grids with direct value function approximation powered by a simulator. You can obtain a simulator from Newtonian physics packages like Open Dynamics Engine, or learn one directly from n collected trajectories of length T. For instance, linear regression fits transition matrices A and B so that s t plus one approximates A s t plus B a t, optionally adding zero-mean Gaussian noise epsilon t with covariance Sigma, or swapping in nonlinear feature maps phi s and phi a, or using an unsquared L2 norm loss for tighter multi-step stability.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291727
+  },
+  {
+    "id": "s28",
+    "act": 3,
+    "sub": "",
+    "tts": "With a simulator and a small discrete action space A, fitted value iteration approximates the continuous Bellman integral using a parametric function V of s equal to theta transpose phi of s. Randomly sample n representative states s one through s n and initialize theta to zero. In every iteration, for each sampled state and action a, query the simulator k times for successor states, average immediate reward plus gamma times current V of s prime to form q of a, and set target y superscript i equal to the maximum of q of a. Finally, solve a supervised least-squares regression fitting theta transpose phi of s superscript i to y superscript i.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291728
+  },
+  {
+    "id": "s29",
+    "act": 3,
+    "sub": "",
+    "tts": "Unlike discrete value iteration, fitted value iteration lacks a universal convergence proof, yet it works effectively across many physical control benchmarks. Whenever the simulator is deterministic, a single rollout k equals one computes the next-state expectation exactly. At deployment time in state s, we pick the action maximizing expected V of s prime. When dynamics follow a deterministic map f of s and a plus small zero-mean Gaussian noise, we can even approximate the expectation of V of s prime by V of f of s and a directly. Still, when no clean simulator exists or action spaces grow enormous, sampling k times the size of A transitions per step becomes a severe computational bottleneck.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291729
+  },
+  {
+    "id": "s30",
+    "act": 3,
+    "sub": "",
+    "tts": "That computational bottleneck brings us right back to the central pivot of Tengyu Ma's Spring twenty twenty-six lecture. Classical value iteration, policy iteration, and model-based fitted value iteration are deeply foundational tools, yet when we move toward modern robotics and especially large language models with vast token vocabularies and complex environments, maintaining exact transition models or value tables is often impractical. Instead, we pivot directly to a remarkably clean, model-free algorithm that skips explicit transition models and value tables altogether and serves as the direct mathematical ancestor of every modern language model reinforcement learning method: policy gradient, historically known in all capital letters as REINFORCE.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291730
+  },
+  {
+    "id": "s31",
+    "act": 4,
+    "sub": "",
+    "tts": "Before deriving policy gradient, we need to examine a crucial distinction Tengyu Ma highlighted on the whiteboard: deterministic policies versus randomized stochastic policies. A deterministic policy maps every state s to one single fixed action. Remarkably, in any Markov decision process, there always exists an optimal policy that is completely deterministic. To see why, imagine a randomized policy that picks action one with probability zero point nine and action two with probability zero point one. Suppose action one yields expected payoff one point zero and action two yields expected payoff two point zero. Hedging between them delivers a weighted average strictly between one point zero and two point zero, whereas choosing action two deterministically beats any mixture.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291731
+  },
+  {
+    "id": "s32",
+    "act": 4,
+    "sub": "",
+    "tts": "In a single-agent MDP, there is never a theoretical payoff advantage to hedging at optimality: if two actions tie for best, picking either one deterministically achieves the exact same optimal value. Yet in modern reinforcement learning practice, we deliberately expand our policy class from deterministic functions to randomized stochastic policies. Instead of outputting a single rigid action, a stochastic policy written pi of a given s specifies a full conditional probability distribution over the action set A conditioned on the current state s. When the agent arrives at state s, it draws its next action a randomly from that distribution, trading hard binary decisions for smooth probabilistic weights.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291732
+  },
+  {
+    "id": "s33",
+    "act": 4,
+    "sub": "",
+    "tts": "To learn a stochastic policy with modern deep learning, we parameterize it by a neural network with weights theta, written pi sub theta of a given s. Notice the remarkably light interface requirements Tengyu Ma emphasizes for this neural policy. The action space A might be enormous, like tens of thousands of language tokens, or even continuous, like robotic joint torques, so we may never enumerate the full distribution explicitly. We only need two basic capabilities from our network: first, given any state s and action a, we can evaluate the probability or density pi sub theta of a given s, and second, given state s, we can sample an action a from that distribution.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291733
+  },
+  {
+    "id": "s34",
+    "act": 4,
+    "sub": "",
+    "tts": "This clean probabilistic interface unlocks the defining strength of REINFORCE laid out in Chapter twenty-one of our CS229 notes. REINFORCE is completely model-free. It does not require constructing a value function or a Q function, and it never asks for the analytical formula of the transition probabilities P sub s a or the reward function R. You do not even have to learn an approximate dynamics model of the environment. All you need is the ability to execute your policy in the world to sample transitions from P sub s a, and the ability to query the scalar reward along each visited step. That simplicity is precisely why REINFORCE scales smoothly to large language models.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291734
+  },
+  {
+    "id": "s35",
+    "act": 4,
+    "sub": "",
+    "tts": "To formalize REINFORCE cleanly, we work in the finite-horizon setting over a trajectory tau of length T: s zero, a zero, up through s T minus one, a T minus one, ending at s T. Initial state s zero is drawn from starting distribution mu, called D zero in lecture, each action a t is sampled from pi sub theta of a given s t, and each next state s t plus one follows P sub s t a t. We define our scalar objective eta of theta as expected discounted return: the expectation of the sum from zero to T minus one of gamma to the t times R of s t and a t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291735
+  },
+  {
+    "id": "s36",
+    "act": 4,
+    "sub": "",
+    "tts": "Notice how eta of theta connects directly back to the value function V superscript pi of s we studied earlier. While V superscript pi of s conditioned on one fixed starting state s zero equal to s, eta of theta simply averages V superscript pi theta of s zero over the initial state distribution mu, ignoring the minor boundary difference between finite and infinite horizons. Viewing eta of theta purely as a scalar function of the neural network weights theta turns reinforcement learning into direct continuous optimization. Rather than computing value tables and reading off greedy actions indirectly, we want to compute the gradient nabla sub theta of eta of theta and climb uphill by gradient ascent.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291736
+  },
+  {
+    "id": "s37",
+    "act": 4,
+    "sub": "",
+    "tts": "Wait a moment and put two mathematical facts we just established right next to each other. Just a few minutes ago, we proved with a concrete numerical example that there is always a deterministic optimal policy in any Markov decision process, and that hedging probabilistically between two competing actions can never beat picking the better action outright. Yet now we are declaring that policy gradient and REINFORCE only work for stochastic randomized policies pi sub theta of a given s, never for deterministic ones. If deterministic policies are always at least as optimal, why do we deliberately insist on making our policy stochastic throughout training?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291737
+  },
+  {
+    "id": "s38",
+    "act": 4,
+    "sub": "",
+    "tts": "The fundamental answer is smoothness and continuity for gradient-based optimization. With a deterministic discrete policy, changing parameter theta slightly produces zero change in the chosen action until suddenly hitting a sharp cliff where the policy snaps discontinuously from action one to action two. Calculus has no useful slope across a hard step function. When you replace hard choices with a probability distribution pi sub theta, you gain a continuous spectrum. At one iteration your policy might split fifty-fifty between two actions, and after a small gradient step it shifts smoothly to forty-sixty, then thirty-seventy, then ten-ninety, giving gradient ascent a differentiable path toward an optimum.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291738
+  },
+  {
+    "id": "s39",
+    "act": 4,
+    "sub": "",
+    "tts": "Now let us abstract the mathematical heart of policy gradient so we can see why differentiating eta of theta is genuinely tricky. Let P sub theta of tau denote the trajectory distribution generated by policy pi sub theta, and let f of tau denote the total discounted payoff. Then eta of theta is simply the expectation over tau drawn from P sub theta of f of tau. Contrast this with a standard expectation over fixed Gaussian noise W of a function f of theta and W. When the sampling distribution is fixed and independent of theta, linearity lets you move the gradient nabla sub theta straight inside the expectation effortlessly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291739
+  },
+  {
+    "id": "s40",
+    "act": 4,
+    "sub": "",
+    "tts": "In our reinforcement learning objective eta of theta equals expectation over tau from P sub theta of f of tau, moving the gradient naively inside the expectation collapses immediately to zero. Look inside the brackets: f of tau is just the weighted sum of observed rewards along the sampled trajectory, carrying zero explicit dependence on the network weights theta. Every single shred of theta dependence lives inside the sampling distribution P sub theta itself. Earlier in CS229 when we studied variational autoencoders, we resolved a similar gradient-through-sampling problem using the reparameterization trick. Here reparameterization fails completely, because we do not know an analytical differentiable formula for the environment dynamics or the reward function f of tau.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291740
+  },
+  {
+    "id": "s41",
+    "act": 5,
+    "sub": "",
+    "tts": "To differentiate an expectation whose probability distribution depends on theta without ever differentiating f of tau, we make the dependence on theta completely explicit by writing the expectation out as an integral. By definition, the expectation over tau drawn from P sub theta of f of tau equals the integral over all trajectories tau of P sub theta of tau multiplied by f of tau d tau. Look at what just changed. Unlike the expectation subscript P sub theta, the outer integration itself is with respect to standard Lebesgue measure over trajectory space, or a fixed sum over discrete trajectories, carrying zero dependence on the parameter vector theta whatsoever.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291741
+  },
+  {
+    "id": "s42",
+    "act": 5,
+    "sub": "",
+    "tts": "Because the domain and measure of integration no longer depend on theta, we can legally interchange the gradient operator nabla sub theta with the integral sign. Pushing nabla sub theta inside yields the integral of nabla sub theta applied to P sub theta of tau times f of tau d tau. Next, invoke the crucial fact that the payoff f of tau depends solely on the visited states and actions in tau, not on policy weights theta. Hence f of tau acts like a constant under theta differentiation, leaving the clean expression: integral of nabla sub theta of P sub theta of tau multiplied by f of tau d tau.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291742
+  },
+  {
+    "id": "s43",
+    "act": 5,
+    "sub": "",
+    "tts": "Pause and inspect that intermediate integral carefully. Mathematically, integral of nabla sub theta of P sub theta of tau times f of tau d tau is completely exact, and for any single trajectory tau we can evaluate its payoff f of tau easily. Yet computationally we hit an immediate roadblock. We cannot integrate analytically or numerically over the astronomical space of all possible multi-step trajectories tau. To estimate an integral by sampling trajectories from our policy, the integrand must be written as a probability density P sub theta of tau multiplied by some computable vector. Right now our integrand contains the gradient of P sub theta instead of P sub theta itself.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291743
+  },
+  {
+    "id": "s44",
+    "act": 5,
+    "sub": "",
+    "tts": "Here sits the exact single-line pivot that unlocks all of modern policy gradient reinforcement learning. Inside our integral, we have nabla sub theta of P sub theta of tau multiplying the trajectory payoff f of tau, which prevents us from rewriting the integral back as an expectation under the sampling distribution P sub theta. We desperately want the bare density P sub theta of tau to reappear outside so that Monte Carlo rollouts from our current policy can estimate the gradient directly. What exact calculus identity replaces nabla sub theta of P sub theta of tau with P sub theta of tau times a clean computable factor?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291744
+  },
+  {
+    "id": "s45",
+    "act": 5,
+    "sub": "",
+    "tts": "The answer is one of the most celebrated identities in machine learning: the log-derivative trick. By the chain rule, the gradient with respect to theta of log P sub theta of tau equals nabla sub theta of P sub theta divided by P sub theta. Rearranging gives nabla sub theta of P sub theta equal to P sub theta times nabla sub theta of log P sub theta. Substituting this identity into our integral restores the density P sub theta out front, collapsing the integral straight back into an expectation: expectation over tau from P sub theta of nabla sub theta log P sub theta times f of tau.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291745
+  },
+  {
+    "id": "s46",
+    "act": 5,
+    "sub": "",
+    "tts": "Appreciate what Equation twenty-one point three just accomplished. We began with the gradient of an expectation, which we could not estimate by sampling, and transformed it into the expectation of a product, which we can estimate directly from rollouts. Draw n independent empirical trajectories tau one through tau n by running our current policy pi sub theta for T steps each. Averaging nabla sub theta of log P sub theta of tau superscript i multiplied by the observed total payoff f of tau superscript i across those n trajectories gives an unbiased sample-based estimator of the true policy gradient. Note carefully that this estimates the gradient of eta of theta, not the scalar value eta of theta itself.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291746
+  },
+  {
+    "id": "s47",
+    "act": 5,
+    "sub": "",
+    "tts": "One apparent puzzle remains before we can write code: how do we compute nabla sub theta of log P sub theta of tau when the environment transition physics are unknown. Write out the probability of a trajectory tau equals s zero, a zero, s one, a one, through s T. By the Markov property, the joint likelihood P sub theta of tau factors cleanly into an alternating chain: initial probability mu of s zero, times policy probability pi sub theta of a zero given s zero, times transition probability P sub s zero a zero of s one, times pi sub theta of a one given s one, continuing through every step to s T.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291747
+  },
+  {
+    "id": "s48",
+    "act": 5,
+    "sub": "",
+    "tts": "Now apply the logarithm inside our score-function formula to that entire trajectory product. The logarithm converts every multiplication along the chain into clean addition, giving Equation twenty-one point seven of our notes. Specifically, log P sub theta of tau equals log mu of s zero, plus the sum over t from zero to T minus one of log pi sub theta of a t given s t, plus the sum over t from zero to T minus one of log P sub s t a t of s t plus one. All the policy terms we control and all the unknown environment transition probabilities we do not know now sit cleanly separated as additive terms.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291748
+  },
+  {
+    "id": "s49",
+    "act": 5,
+    "sub": "",
+    "tts": "Watch the miracle happen the instant we differentiate log P sub theta of tau with respect to the policy parameters theta. Neither the initial state density mu of s zero nor any of the environment transition probabilities P sub s t a t of s t plus one depend on our neural network weights theta. Their derivatives with respect to theta are identically zero, so every single unknown physics term vanishes completely from the equation. All that survives is the sum from t equals zero to T minus one of nabla sub theta of log pi sub theta of a t given s t, which standard automatic differentiation computes effortlessly directly through our policy network.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291749
+  },
+  {
+    "id": "s50",
+    "act": 5,
+    "sub": "",
+    "tts": "Plugging that dynamics-free score back into our expectation delivers Equation twenty-one point eight, the vanilla REINFORCE policy gradient formula: nabla sub theta of eta of theta equals the expectation over trajectories tau of the sum of nabla sub theta log pi sub theta of a t given s t, multiplied by the total discounted payoff f of tau. Look at the geometric intuition. The vector nabla sub theta log P sub theta of tau is the trajectory score, pointing in the direction in weight space that increases the probability of repeating those exact actions. Scaling that direction by f of tau pushes up the likelihood of high-reward trajectories strongly while giving low-reward trajectories weak or negative weight.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291750
+  },
+  {
+    "id": "s51",
+    "act": 6,
+    "sub": "",
+    "tts": "At the close of lecture, a student asked an insightful scaling question: for a large language model generating sequences of length T, does computing this expectation become exponentially intractable across two to the T or vocabulary-size to the T possible outputs. Tengyu Ma gave the crisp core answer of stochastic optimization: we never enumerate all possible trajectories. To estimate the expectation of a random vector, we simply sample one, five, or ten trajectories directly from pi sub theta and take the empirical mean. Crucially, the sampling variance does not explode exponentially in horizon T, though reducing that gradient variance remains essential in practice, leading directly to two algebraic refinements in our CS229 notes.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291751
+  },
+  {
+    "id": "s52",
+    "act": 6,
+    "sub": "",
+    "tts": "Step back and inspect our final archival derivation plate, uniting the entire policy gradient progression from Chapter twenty-one of our notes into one clean mathematical staircase. Starting from the log-derivative identity in Equation twenty-one point three, eliminating unknown environment dynamics yielded vanilla REINFORCE in Equation twenty-one point eight. Next, two exact zero-mean identities sharpen the same unbiased gradient without altering its expected value by a single decimal place: first, dropping past rewards before step t leaves only future reward-to-go in Equation twenty-one point ten, and second, subtracting any state-dependent baseline B of s t produces Equation twenty-one point eleven, slashing variance while staying strictly unbiased.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291752
+  },
+  {
+    "id": "s53",
+    "act": 6,
+    "sub": "",
+    "tts": "Both variance-reduction refinements spring from one deceptively simple identity in Equation twenty-one point nine: the expected score of any normalized distribution is identically zero. To prove it in two lines from Equation twenty-one point three, imagine a trivial environment where the payoff f of tau is always the constant one. Since total return never changes no matter how you tune theta, the gradient on the left-hand side is identically zero, forcing the expected trajectory score on the right-hand side to equal zero. In fact, at every fixed step t and state s t, the conditional expectation over action a t of nabla sub theta log pi sub theta equals zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291753
+  },
+  {
+    "id": "s54",
+    "act": 6,
+    "sub": "",
+    "tts": "Now watch the first payoff of that zero-mean score identity: causality, also known as reward-to-go. In vanilla REINFORCE, the score of action a t multiplies the entire trajectory sum from zero to T minus one, including rewards earned strictly before step t. Intuitively, an action taken at time t cannot alter rewards already collected in the past. Mathematically, condition on history up through s t inside the expectation of the score times past rewards for j less than t. Those past rewards pull outside the inner expectation, where the conditional expected score of a t vanishes to zero, leaving only future rewards for j greater than or equal to t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291754
+  },
+  {
+    "id": "s55",
+    "act": 6,
+    "sub": "",
+    "tts": "The second consequence of the zero-mean score identity is even more powerful for stabilizing training: subtracting a state-dependent baseline B of s t. Pick any scalar function B that depends only on the current state s t and never on the sampled action a t. By the exact same law of total expectation, conditioning on history up through state s t pulls B of s t cleanly outside the inner expectation over a t, multiplying the zero conditional expected score and yielding zero identically. Therefore, subtracting gamma to the t times B of s t from the future reward-to-go at every step t in Equation twenty-one point eleven leaves the expected policy gradient completely unchanged and strictly unbiased.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291755
+  },
+  {
+    "id": "s56",
+    "act": 6,
+    "sub": "",
+    "tts": "To feel how dramatically a baseline crushes gradient noise, walk through the numerical example from footnote three of Chapter twenty-one. Suppose at step t the future return randomly takes two equally likely values, one thousand plus one and one thousand minus two, while the score vectors are plus z and minus z so their mean is zero. Without a baseline, the raw estimator swings wildly between plus one thousand one times z and minus nine hundred ninety-eight times z, drowning the true signal in noise. Subtracting a baseline of one thousand shrinks those samples to plus z and plus two z, keeping the exact mean while slashing variance by orders of magnitude.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291756
+  },
+  {
+    "id": "s57",
+    "act": 6,
+    "sub": "",
+    "tts": "That numerical contrast immediately suggests what the best baseline should approximate. You want B of s t to cancel out the typical scale of future rewards starting from state s t, leaving behind only the advantage telling whether the chosen action performed better or worse than average from that state. Mathematically, a near-optimal baseline is the expected future discounted payoff conditioned on s t, which is precisely the policy value function V superscript pi theta of s t. Best of all, you do not need an exact value function. Even a crude learned approximation to V superscript pi theta dramatically reduces variance while keeping the gradient estimate mathematically unbiased.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291757
+  },
+  {
+    "id": "s58",
+    "act": 6,
+    "sub": "",
+    "tts": "Putting reward-to-go and a learned baseline together yields Algorithm seven in our CS229 notes: vanilla policy gradient with baseline. In every training round, first roll out a batch of trajectories under the current policy pi sub theta and record the future discounted return R from step t onward at every visited state. Second, fit the baseline function B by minimizing the squared error between observed future returns and B of s t across all collected steps, Equation twenty-one point twelve. Third, update the policy weights theta via gradient ascent using Equation twenty-one point thirteen, summing nabla sub theta log pi sub theta of a t given s t weighted by the baseline-centered return.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291758
+  },
+  {
+    "id": "s59",
+    "act": 6,
+    "sub": "",
+    "tts": "Algorithm seven is clean, general, and completely model-free, yet Section twenty-one point two highlights one major practical bottleneck: vanilla policy gradient is strictly on-policy. Every trajectory in the gradient estimator must be sampled from the exact policy pi sub theta we are about to update. The moment we take a single gradient step to produce new weights, those freshly collected trajectories belong to an outdated policy and must be thrown away. When sampling trajectories is slow, such as running robotic rollouts or generating long multi-thousand-token chains of thought from a large language model, taking only one update per batch wastes precious compute, motivating Proximal Policy Optimization, or PPO.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291759
+  },
+  {
+    "id": "s60",
+    "act": 6,
+    "sub": "",
+    "tts": "Look across the full arc we built today from first principles. We began with sequential decision making under scalar rewards and formalized the Markov decision process five-tuple S, A, P sub s a, gamma, and R. We collapsed infinite horizons into recursive Bellman equations, contrasted exact value and policy iteration with continuous-state fitted value approximation, and then broke free of explicit models altogether through stochastic policies, the log-derivative trick, dynamics-free REINFORCE, reward-to-go causality, and variance-reducing state baselines. In our next lecture, we will take this exact policy gradient foundation straight into PPO, multi-step data reuse, and reinforcement learning for training large language models to reason through long chains of thought.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291760
+  }
+]

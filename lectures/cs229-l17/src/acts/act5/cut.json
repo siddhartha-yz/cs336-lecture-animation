@@ -1,0 +1,622 @@
+{
+  "title": "Reinforcement Learning I: MDPs, Bellman Optimality & Policy Gradient Foundations",
+  "lecture": 17,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l17-40m-act5",
+  "scenes": [
+    {
+      "id": "s41",
+      "kind": "body",
+      "title": "s41",
+      "apparatus": "integral-measure",
+      "frames": 2429,
+      "stableFrames": [
+        1320,
+        2120
+      ],
+      "cues": {
+        "integral": 726,
+        "focus": 1098,
+        "changed": 1536,
+        "lebesgue": 1932,
+        "zeroDep": 2220,
+        "speechEnd": 2429
+      },
+      "beats": [
+        {
+          "cue": "integral",
+          "word": "integral",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "integral",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "changed",
+          "word": "changed",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lebesgue",
+          "word": "Lebesgue",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroDep",
+          "word": "zero",
+          "wordFrame": 2220,
+          "kind": "number"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s42",
+      "kind": "body",
+      "title": "s42",
+      "apparatus": "operator-swap",
+      "frames": 2173,
+      "stableFrames": [
+        1040,
+        1920
+      ],
+      "cues": {
+        "interchange": 288,
+        "pushIn": 516,
+        "focus": 966,
+        "payoffConst": 1140,
+        "cleanForm": 1626,
+        "speechEnd": 2173
+      },
+      "beats": [
+        {
+          "cue": "interchange",
+          "word": "interchange",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pushIn",
+          "word": "Pushing",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "d",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "payoffConst",
+          "word": "payoff",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cleanForm",
+          "word": "constant",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s43",
+      "kind": "body",
+      "title": "s43",
+      "apparatus": "trajectory-space",
+      "frames": 2535,
+      "stableFrames": [
+        1320,
+        2240
+      ],
+      "cues": {
+        "exact": 552,
+        "roadblock": 1032,
+        "focus": 1140,
+        "sampling": 1614,
+        "missingP": 2298,
+        "speechEnd": 2535
+      },
+      "beats": [
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roadblock",
+          "word": "roadblock",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "analytically",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sampling",
+          "word": "sampling",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "missingP",
+          "word": "gradient",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s44",
+      "kind": "question",
+      "title": "s44",
+      "apparatus": "pivot-identity",
+      "frames": 2389,
+      "stableFrames": [
+        1200,
+        2320
+      ],
+      "cues": {
+        "pivot": 126,
+        "blocked": 480,
+        "focus": 1086,
+        "wantBare": 1314,
+        "monteCarlo": 1578,
+        "askQ": 1812,
+        "speechEnd": 2389
+      },
+      "beats": [
+        {
+          "cue": "pivot",
+          "word": "pivot",
+          "wordFrame": 126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocked",
+          "word": "nabla",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wantBare",
+          "word": "bare",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "monteCarlo",
+          "word": "Monte",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "askQ",
+          "word": "What",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s45",
+      "kind": "body",
+      "title": "s45",
+      "apparatus": "log-derivative-reveal",
+      "frames": 2300,
+      "stableFrames": [
+        1200,
+        2080
+      ],
+      "cues": {
+        "trick": 246,
+        "chainRule": 360,
+        "rearrange": 906,
+        "focus": 1044,
+        "substitute": 1386,
+        "collapse": 1758,
+        "speechEnd": 2300
+      },
+      "beats": [
+        {
+          "cue": "trick",
+          "word": "log-derivative",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chainRule",
+          "word": "chain",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rearrange",
+          "word": "Rearranging",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "theta",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "substitute",
+          "word": "Substituting",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "straight",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s46",
+      "kind": "body",
+      "title": "s46",
+      "apparatus": "empirical-estimator",
+      "frames": 2533,
+      "stableFrames": [
+        1220,
+        2180
+      ],
+      "cues": {
+        "transform": 516,
+        "drawRollouts": 810,
+        "focus": 1140,
+        "averageVec": 1308,
+        "unbiased": 1938,
+        "notScalar": 2268,
+        "speechEnd": 2533
+      },
+      "beats": [
+        {
+          "cue": "transform",
+          "word": "transformed",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drawRollouts",
+          "word": "Draw",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "current",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "averageVec",
+          "word": "Averaging",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unbiased",
+          "word": "unbiased",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notScalar",
+          "word": "gradient",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s47",
+      "kind": "body",
+      "title": "s47",
+      "apparatus": "markov-chain",
+      "frames": 2303,
+      "stableFrames": [
+        1160,
+        2160
+      ],
+      "cues": {
+        "unknown": 498,
+        "trajSeq": 666,
+        "focus": 1032,
+        "termMu": 1422,
+        "termPi0": 1578,
+        "termP0": 1830,
+        "termPi1": 2004,
+        "speechEnd": 2303
+      },
+      "beats": [
+        {
+          "cue": "unknown",
+          "word": "unknown",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trajSeq",
+          "word": "trajectory",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "property",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termMu",
+          "word": "mu",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termPi0",
+          "word": "pi",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termP0",
+          "word": "P",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "termPi1",
+          "word": "pi",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s48",
+      "kind": "body",
+      "title": "s48",
+      "apparatus": "log-product-sum",
+      "frames": 2173,
+      "stableFrames": [
+        1080,
+        1960
+      ],
+      "cues": {
+        "applyLog": 66,
+        "convertPlus": 372,
+        "eq217": 756,
+        "focus": 978,
+        "policySum": 1152,
+        "envSum": 1482,
+        "splitApart": 1710,
+        "speechEnd": 2173
+      },
+      "beats": [
+        {
+          "cue": "applyLog",
+          "word": "logarithm",
+          "wordFrame": 66,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convertPlus",
+          "word": "converts",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq217",
+          "word": "log",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "zero",
+          "wordFrame": 978,
+          "kind": "number"
+        },
+        {
+          "cue": "policySum",
+          "word": "log",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "envSum",
+          "word": "log",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "splitApart",
+          "word": "policy",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s49",
+      "kind": "body",
+      "title": "s49",
+      "apparatus": "physics-cancels",
+      "frames": 2327,
+      "stableFrames": [
+        1080,
+        1980
+      ],
+      "cues": {
+        "diffStart": 132,
+        "noTheta": 444,
+        "focus": 1044,
+        "zeroOut": 1146,
+        "vanish": 1296,
+        "survive": 1452,
+        "autodiff": 2046,
+        "speechEnd": 2327
+      },
+      "beats": [
+        {
+          "cue": "diffStart",
+          "word": "differentiate",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noTheta",
+          "word": "initial",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "with",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroOut",
+          "word": "zero",
+          "wordFrame": 1146,
+          "kind": "number"
+        },
+        {
+          "cue": "vanish",
+          "word": "vanishes",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survive",
+          "word": "survives",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "autodiff",
+          "word": "automatic",
+          "wordFrame": 2046,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s50",
+      "kind": "body",
+      "title": "s50",
+      "apparatus": "reinforce-3d-field",
+      "frames": 2682,
+      "stableFrames": [
+        1300,
+        2440
+      ],
+      "cues": {
+        "reinforce": 342,
+        "scorePart": 846,
+        "focus": 1206,
+        "geomCue": 1392,
+        "scoreDir": 1782,
+        "scalePush": 2118,
+        "highRew": 2358,
+        "lowRew": 2508,
+        "speechEnd": 2682
+      },
+      "beats": [
+        {
+          "cue": "reinforce",
+          "word": "REINFORCE",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scorePart",
+          "word": "sum",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "discounted",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "geomCue",
+          "word": "geometric",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scoreDir",
+          "word": "score",
+          "wordFrame": 1782,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalePush",
+          "word": "Scaling",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highRew",
+          "word": "high-reward",
+          "wordFrame": 2358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowRew",
+          "word": "low-reward",
+          "wordFrame": 2508,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
