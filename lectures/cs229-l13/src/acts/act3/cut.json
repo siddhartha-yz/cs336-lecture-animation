@@ -1,0 +1,258 @@
+{
+  "title": "Diffusion Models II & Foundation Models — Continuous-Time Reverse Diffusion, Linear Probe, Finetuning & LoRA",
+  "lecture": 13,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l13-40m-act3",
+  "scenes": [
+    {
+      "id": "s21_forward_sde_wiener",
+      "kind": "body",
+      "title": "s21 forward sde wiener",
+      "apparatus": "lanes",
+      "frames": 2926,
+      "stableFrames": [
+        1366,
+        2487
+      ],
+      "cues": {
+        "focus": 1326,
+        "speechEnd": 2926
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "d",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s22_drift_and_diffusion_dictionary",
+      "kind": "body",
+      "title": "s22 drift and diffusion dictionary",
+      "apparatus": "lanes",
+      "frames": 2826,
+      "stableFrames": [
+        1306,
+        2402
+      ],
+      "cues": {
+        "focus": 1266,
+        "speechEnd": 2826
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "one",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s23_defining_reverse_time_tau",
+      "kind": "body",
+      "title": "s23 defining reverse time tau",
+      "apparatus": "lanes",
+      "frames": 2367,
+      "stableFrames": [
+        1126,
+        2012
+      ],
+      "cues": {
+        "focus": 1086,
+        "speechEnd": 2367
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "define",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s24_reverse_drift_not_enough_question",
+      "kind": "question",
+      "title": "s24 reverse drift not enough question",
+      "apparatus": "lanes",
+      "frames": 2347,
+      "stableFrames": [
+        1102,
+        1995
+      ],
+      "cues": {
+        "focus": 1062,
+        "speechEnd": 2347
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "back",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s25_anderson_theorem_score_reveal",
+      "kind": "body",
+      "title": "s25 anderson theorem score reveal",
+      "apparatus": "lanes",
+      "frames": 2578,
+      "stableFrames": [
+        1210,
+        2191
+      ],
+      "cues": {
+        "focus": 1170,
+        "speechEnd": 2578
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "equals",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s26_original_time_sde_equivalent",
+      "kind": "body",
+      "title": "s26 original time sde equivalent",
+      "apparatus": "lanes",
+      "frames": 2430,
+      "stableFrames": [
+        1138,
+        2066
+      ],
+      "cues": {
+        "focus": 1098,
+        "speechEnd": 2430
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "t",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s27_oned_bayes_taylor_plate",
+      "kind": "body",
+      "title": "s27 oned bayes taylor plate",
+      "apparatus": "lanes",
+      "frames": 2447,
+      "stableFrames": [
+        1150,
+        2080
+      ],
+      "cues": {
+        "focus": 1110,
+        "speechEnd": 2447
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "small",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s28_completing_the_square_gaussian",
+      "kind": "body",
+      "title": "s28 completing the square gaussian",
+      "apparatus": "lanes",
+      "frames": 2290,
+      "stableFrames": [
+        1073,
+        1946
+      ],
+      "cues": {
+        "focus": 1033,
+        "speechEnd": 2290
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "T",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s29_why_reverse_kernels_are_gaussian",
+      "kind": "body",
+      "title": "s29 why reverse kernels are gaussian",
+      "apparatus": "lanes",
+      "frames": 2706,
+      "stableFrames": [
+        1270,
+        2300
+      ],
+      "cues": {
+        "focus": 1230,
+        "speechEnd": 2706
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "h",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s30_diffusion_complete_paradigm_shift",
+      "kind": "body",
+      "title": "s30 diffusion complete paradigm shift",
+      "apparatus": "lanes",
+      "frames": 2497,
+      "stableFrames": [
+        1156,
+        2122
+      ],
+      "cues": {
+        "focus": 1116,
+        "speechEnd": 2497
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
