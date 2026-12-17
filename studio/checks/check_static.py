@@ -36,22 +36,10 @@ def strip_comments(src: str) -> str:
     return src
 
 
-def check_project_static(project_dir: Path) -> list[str]:
+def check_narration(narration: list, word_timings: dict | None = None) -> list[str]:
+    """The same bilingual intake check before TTS and after audio alignment."""
     errors: list[str] = []
-    intake = project_dir / "intake"
-
-    # 1. Intake schema & narration hygiene
-    for req in ("brief.json", "narration.json", "storyboard.md", "voice-manifest.json", "word-timings.json"):
-        if not (intake / req).exists():
-            errors.append(f"[INTAKE-MISSING] Missing {intake / req}")
-    if errors:
-        return errors
-
-    brief = json.loads((intake / "brief.json").read_text(encoding="utf-8"))
-    narration = json.loads((intake / "narration.json").read_text(encoding="utf-8"))
-    manifest = json.loads((intake / "voice-manifest.json").read_text(encoding="utf-8"))
-    word_timings = json.loads((intake / "word-timings.json").read_text(encoding="utf-8"))
-    cue_by_id = {c["id"]: c for c in manifest.get("cues", [])}
+    word_timings = word_timings or {}
     if not isinstance(narration, list) or len(narration) == 0:
         errors.append("[INTAKE-EMPTY] narration.json must be a non-empty list")
         return errors
@@ -119,6 +107,28 @@ def check_project_static(project_dir: Path) -> list[str]:
                         f"[SUB-SEGMENTS-WT-DRIFT] '{cid}': segments tokens ({len(seg_en_toks)}) "
                         f"do not match word-timings.json tokens ({len(wt_toks)})"
                     )
+
+    return errors
+
+
+def check_project_static(project_dir: Path) -> list[str]:
+    errors: list[str] = []
+    intake = project_dir / "intake"
+
+    # 1. Intake schema & narration hygiene
+    for req in ("brief.json", "narration.json", "storyboard.md", "voice-manifest.json", "word-timings.json"):
+        if not (intake / req).exists():
+            errors.append(f"[INTAKE-MISSING] Missing {intake / req}")
+    if errors:
+        return errors
+
+    brief = json.loads((intake / "brief.json").read_text(encoding="utf-8"))
+    narration = json.loads((intake / "narration.json").read_text(encoding="utf-8"))
+    manifest = json.loads((intake / "voice-manifest.json").read_text(encoding="utf-8"))
+    word_timings = json.loads((intake / "word-timings.json").read_text(encoding="utf-8"))
+    errors.extend(check_narration(narration, word_timings))
+    if not isinstance(narration, list) or not narration:
+        return errors
 
     if len(manifest.get("cues", [])) != len(narration):
         errors.append(

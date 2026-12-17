@@ -38,6 +38,7 @@ Run all commands from `studio/` (use `./bin/studio ...`):
    ```bash
    # For real narrated episodes (Zero-GCP Web TTS + local faster-whisper):
    ./bin/studio clock <slug> --mode web-export
+   # Or: ./bin/studio clock <slug> --mode web-zip  # manual Gemini voice-only ZIP, after source review
    # Drop WAVs into projects/<slug>/audio/web-tts/raw/ + optional audio/bgm.wav, then:
    ./bin/studio clock <slug> --mode web-import    # Adds +0.65s mid-act / +1.60s act / +1.50s finale breathing gaps!
    ./bin/studio align <slug>                      # Runs local faster-whisper + auto 50ms WAV-RMS collapse healer!

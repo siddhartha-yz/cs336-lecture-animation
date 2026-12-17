@@ -57,6 +57,19 @@ Open a fresh coding-agent session with workspace root set directly to `studio/` 
 ./bin/studio qa my-topic
 ```
 
+### Voice-only ZIP for Gemini web
+
+After checking the script against the original passages per [EDITORIAL.md](EDITORIAL.md), run
+`./bin/studio clock <slug> --mode web-zip` instead of `web-export` if you prefer a single upload.
+It checks the bilingual segments and writes `projects/<slug>/audio/web-tts/<slug>-web-audio-pack.zip`
+locally. Each run replaces that export. Only the two prompts and verbatim English scene texts are
+included. Source verification is editorial, not automatic.
+
+Upload it yourself if appropriate and ask Gemini to follow `GEMINI_TASK_MODE_PROMPT.txt`.
+Check the returned filenames and audition the WAVs before placing them in
+`projects/<slug>/audio/web-tts/raw/`. Keep BGM separate. Import as above in the **new version**:
+`web-import` rebuilds the clock and may run local alignment. Do not import over a locked cut.
+
 ## Directory Layout
 
 | Path | Purpose |
