@@ -1,0 +1,2522 @@
+[
+  {
+    "id": "s01_l22_opening_bayesian_framework",
+    "act": 1,
+    "kind": "body",
+    "title": "Opening the Bayesian Estimation Framework",
+    "tts": "Welcome to Lecture Twenty Two of MIT Six Zero Four One, where Professor John Tsitsiklis concludes our two-part exploration of Bayesian statistical inference. Right from the opening minute, he sets an honest expectation for today. We are not adding a barrage of brand-new probability calculation tricks. Instead, we sharpen the conceptual architecture, estimation criteria, and mathematical interpretation. In the Bayesian world, an unknown parameter capital Theta is modeled as a random variable. Before taking any measurements, we encode our initial beliefs in a prior density f sub Theta of theta. Next, we obtain measurements capital X physically affected by the hidden value of Theta. That causal link lives inside a known conditional density f sub X given Theta of x given theta. It tells us how measurement X is distributed whenever nature's true parameter takes value theta. Across Sections Eight Point Three and Eight Point Four, these two ingredients power every theorem and estimator we construct today.",
+    "zh": "欢迎来到 MIT 6.041 第22讲，John Tsitsiklis 教授将完成贝叶斯统计推断的收官之旅。开场伊始，教授便为今天的课程定下坦诚基调。今天并非要堆砌大量全新的概率计算技巧。相反，我们要打磨的是统计估计的思想框架、准则与数学诠释。在贝叶斯世界里，未知参数 Θ 被建模为随机变量。采集观测前，我们先用先验密度 f_Θ(θ) 刻画初始信念。接着我们获取观测值 X，它在物理上受隐藏参数 Θ 影响。这一因果关联由已知的条件密度 f_(X|Θ)(x|θ) 刻画。它刻画了当自然界真实参数取值为 θ 时，观测 X 的分布规律。贯穿教材 §8.3 与 §8.4，这两大基石将驱动今天构建的每一条定理与估计器。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twenty Two of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第22讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis concludes our two-part exploration of Bayesian statistical inference.",
+        "zh": "John Tsitsiklis 教授将完成贝叶斯统计推断的收官之旅。"
+      },
+      {
+        "en": "Right from the opening minute, he sets an honest expectation for today.",
+        "zh": "开场伊始，教授便为今天的课程定下坦诚基调。"
+      },
+      {
+        "en": "We are not adding a barrage of brand-new probability calculation tricks.",
+        "zh": "今天并非要堆砌大量全新的概率计算技巧。"
+      },
+      {
+        "en": "Instead, we sharpen the conceptual architecture, estimation criteria, and mathematical interpretation.",
+        "zh": "相反，我们要打磨的是统计估计的思想框架、准则与数学诠释。"
+      },
+      {
+        "en": "In the Bayesian world, an unknown parameter capital Theta is modeled as a random variable.",
+        "zh": "在贝叶斯世界里，未知参数 Θ 被建模为随机变量。"
+      },
+      {
+        "en": "Before taking any measurements, we encode our initial beliefs in a prior density f sub Theta of theta.",
+        "zh": "采集观测前，我们先用先验密度 f_Θ(θ) 刻画初始信念。"
+      },
+      {
+        "en": "Next, we obtain measurements capital X physically affected by the hidden value of Theta.",
+        "zh": "接着我们获取观测值 X，它在物理上受隐藏参数 Θ 影响。"
+      },
+      {
+        "en": "That causal link lives inside a known conditional density f sub X given Theta of x given theta.",
+        "zh": "这一因果关联由已知的条件密度 f_(X|Θ)(x|θ) 刻画。"
+      },
+      {
+        "en": "It tells us how measurement X is distributed whenever nature's true parameter takes value theta.",
+        "zh": "它刻画了当自然界真实参数取值为 θ 时，观测 X 的分布规律。"
+      },
+      {
+        "en": "Across Sections Eight Point Three and Eight Point Four,",
+        "zh": "贯穿教材 §8.3 与 §8.4，"
+      },
+      {
+        "en": "these two ingredients power every theorem and estimator we construct today.",
+        "zh": "这两大基石将驱动今天构建的每一条定理与估计器。"
+      }
+    ]
+  },
+  {
+    "id": "s02_joint_to_posterior_complete_answer",
+    "act": 1,
+    "kind": "body",
+    "title": "From Joint Density to the Complete Posterior Answer",
+    "tts": "Suppose we hold explicit formulas for both the prior density f sub Theta and the conditional observation model f sub X given Theta. Multiplying them immediately constructs the joint density f sub Theta comma X of theta and x. As Tsitsiklis notes, once you have this joint density, you possess everything there is to know in the probabilistic model. Now the experiment finishes and hands us a specific observed reading X equals little x. Given that observed number, what can we rigorously say about hidden Theta. Bayes' rule reverses the conditioning to yield the posterior distribution f sub Theta given X. Fixing our observed value x, we plot this posterior curve purely as a function of theta. Tsitsiklis stresses a core truth: this full posterior is the complete answer to Bayesian inference. Even after seeing X, Theta remains random and unknown. It might sit here, there, or elsewhere with distinct updated probabilities encoded by that curve.",
+    "zh": "假设我们已掌握先验密度 f_Θ与条件观测模型 f_(X|Θ) 的显式公式。将二者直接相乘，立刻得到联合密度 f_(Θ,X)(θ, x)。正如教授所说，一旦握有联合密度，概率模型里的全部信息便已尽在掌握。现在实验结束，交给我们一个具体的观测数值 X = x。面对这个已测得的数值，我们对隐藏参数 Θ 能说什么。贝叶斯法则反转条件方向，给出后验分布 f_(Θ|X)(θ|x)。固定测得的 x 后，我们将其纯粹画成关于 θ 的曲线。教授强调核心原则：完整后验才是贝叶斯推断的终极答案。即便看清了 X，Θ 依然未知且随机。它可能落在这里、那里或别处，由该曲线精准编码更新后的概率。",
+    "segments": [
+      {
+        "en": "Suppose we hold explicit formulas for both the prior density f sub Theta",
+        "zh": "假设我们已掌握先验密度 f_Θ"
+      },
+      {
+        "en": "and the conditional observation model f sub X given Theta.",
+        "zh": "与条件观测模型 f_(X|Θ) 的显式公式。"
+      },
+      {
+        "en": "Multiplying them immediately constructs the joint density f sub Theta comma X of theta and x.",
+        "zh": "将二者直接相乘，立刻得到联合密度 f_(Θ,X)(θ, x)。"
+      },
+      {
+        "en": "As Tsitsiklis notes, once you have this joint density,",
+        "zh": "正如教授所说，一旦握有联合密度，"
+      },
+      {
+        "en": "you possess everything there is to know in the probabilistic model.",
+        "zh": "概率模型里的全部信息便已尽在掌握。"
+      },
+      {
+        "en": "Now the experiment finishes and hands us a specific observed reading X equals little x.",
+        "zh": "现在实验结束，交给我们一个具体的观测数值 X = x。"
+      },
+      {
+        "en": "Given that observed number, what can we rigorously say about hidden Theta.",
+        "zh": "面对这个已测得的数值，我们对隐藏参数 Θ 能说什么。"
+      },
+      {
+        "en": "Bayes' rule reverses the conditioning to yield the posterior distribution f sub Theta given X.",
+        "zh": "贝叶斯法则反转条件方向，给出后验分布 f_(Θ|X)(θ|x)。"
+      },
+      {
+        "en": "Fixing our observed value x, we plot this posterior curve purely as a function of theta.",
+        "zh": "固定测得的 x 后，我们将其纯粹画成关于 θ 的曲线。"
+      },
+      {
+        "en": "Tsitsiklis stresses a core truth: this full posterior is the complete answer to Bayesian inference.",
+        "zh": "教授强调核心原则：完整后验才是贝叶斯推断的终极答案。"
+      },
+      {
+        "en": "Even after seeing X, Theta remains random and unknown.",
+        "zh": "即便看清了 X，Θ 依然未知且随机。"
+      },
+      {
+        "en": "It might sit here, there, or elsewhere with distinct updated probabilities encoded by that curve.",
+        "zh": "它可能落在这里、那里或别处，由该曲线精准编码更新后的概率。"
+      }
+    ]
+  },
+  {
+    "id": "s03_point_estimator_and_vectors",
+    "act": 1,
+    "kind": "body",
+    "title": "Point Estimators and Vector Generality",
+    "tts": "The posterior curve captures all our knowledge, yet real engineering systems often demand a single number. To report one concrete value for Theta, we perform an extra stage of data processing on X. Data processing means designing a deterministic function g that maps observations into a reported guess. We call this designed rule g an estimator, and its numerical output Theta hat equals g of X our estimate. Notice the subtle distinction: the estimator g of X is a random variable before data arrive, whereas once X equals little x is observed, g of little x becomes a concrete number. Before comparing criteria, Tsitsiklis pauses for a vital notational reminder. Although we write single letters capital Theta and capital X today, they need not be scalars. In general, Theta can stand for a vector of hidden parameters Theta one, Theta two, Theta three. Likewise, X often stands for a full vector of multiple measurements X one through X sub n. Keep this vector generality in mind, because our core optimality theorems hold in any dimension.",
+    "zh": "后验曲线囊括全部认知，但现实工程系统往往只需一个数值。要为 Θ 汇报单个具体值，必须对数据 X 追加一道处理工序。数据处理即设计确定性函数 g，将观测值映射为估计值。我们称规则 g 为估计器，其数值输出 Θ̂ = g(X) 称为估计值。留意微妙区别：数据到来前，估计器 g(X) 是随机变量，而一旦测得 X = x，g(x) 便落成一个具体数值。在比较准则之前，教授特意停下来给出重要符号提醒。尽管今天黑板上写的是单个字母 Θ 和 X，它们绝非仅限标量。一般而言，Θ 可以代表整组隐藏参数 (Θ_1, Θ_2, Θ_3)。同样，X 也常代表多元观测向量 (X_1, …, X_n)。牢记这种向量普适性，因为核心最优定理在任意维度皆成立。",
+    "segments": [
+      {
+        "en": "The posterior curve captures all our knowledge, yet real engineering systems often demand a single number.",
+        "zh": "后验曲线囊括全部认知，但现实工程系统往往只需一个数值。"
+      },
+      {
+        "en": "To report one concrete value for Theta, we perform an extra stage of data processing on X.",
+        "zh": "要为 Θ 汇报单个具体值，必须对数据 X 追加一道处理工序。"
+      },
+      {
+        "en": "Data processing means designing a deterministic function g that maps observations into a reported guess.",
+        "zh": "数据处理即设计确定性函数 g，将观测值映射为估计值。"
+      },
+      {
+        "en": "We call this designed rule g an estimator, and its numerical output Theta hat equals g of X our estimate.",
+        "zh": "我们称规则 g 为估计器，其数值输出 Θ̂ = g(X) 称为估计值。"
+      },
+      {
+        "en": "Notice the subtle distinction: the estimator g of X is a random variable before data arrive,",
+        "zh": "留意微妙区别：数据到来前，估计器 g(X) 是随机变量，"
+      },
+      {
+        "en": "whereas once X equals little x is observed, g of little x becomes a concrete number.",
+        "zh": "而一旦测得 X = x，g(x) 便落成一个具体数值。"
+      },
+      {
+        "en": "Before comparing criteria, Tsitsiklis pauses for a vital notational reminder.",
+        "zh": "在比较准则之前，教授特意停下来给出重要符号提醒。"
+      },
+      {
+        "en": "Although we write single letters capital Theta and capital X today, they need not be scalars.",
+        "zh": "尽管今天黑板上写的是单个字母 Θ 和 X，它们绝非仅限标量。"
+      },
+      {
+        "en": "In general, Theta can stand for a vector of hidden parameters Theta one, Theta two, Theta three.",
+        "zh": "一般而言，Θ 可以代表整组隐藏参数 (Θ_1, Θ_2, Θ_3)。"
+      },
+      {
+        "en": "Likewise, X often stands for a full vector of multiple measurements X one through X sub n.",
+        "zh": "同样，X 也常代表多元观测向量 (X_1, …, X_n)。"
+      },
+      {
+        "en": "Keep this vector generality in mind, because our core optimality theorems hold in any dimension.",
+        "zh": "牢记这种向量普适性，因为核心最优定理在任意维度皆成立。"
+      }
+    ]
+  },
+  {
+    "id": "s04_map_vs_lms_criteria",
+    "act": 1,
+    "kind": "body",
+    "title": "Choosing a Single Estimate: MAP Versus LMS",
+    "tts": "Once we hold the posterior of Theta given X, how should we distill it into one number Theta hat. There are several principled criteria, and Lecture Twenty One introduced the first. Inspect the posterior density or mass function and report the value theta where it rises highest. That peak-seeking rule is the Maximum A Posteriori estimate, abbreviated MAP. Today, Section Eight Point Three introduces an alternative criterion that dominates engineering. Instead of chasing the tallest peak, we seek optimality under mean squared error. With true value Theta and estimate g of X, the difference Theta minus g of X is our estimation error. Squaring the error stops positive and negative misses from canceling and penalizes big misses steeply. Taking expectation over all random realizations yields our overall mean squared error. Notice how clean and intuitive this objective feels whenever large numerical mistakes cost far more than tiny ones. Our Least Mean Squares goal is designing g of X to minimize E of Theta minus g of X squared.",
+    "zh": "手握后验分布后，究竟该如何将其浓缩为单个数值 Θ̂。严谨的准则不止一种，第21讲已经介绍了第一种。审视后验密度或质量函数，汇报其取值最高峰的位置 θ。这种追逐最高峰的规则就是最大后验估计，简称 MAP。今天，教材 §8.3 引入了另一种主宰工程领域的准则。我们不再追逐最高峰，而是追求均方误差意义下的最优。真值为 Θ 而估计为 g(X)，差值 Θ − g(X) 即估计误差。取平方可防正负偏差相消，并对严重偏离施加沉重惩罚。对一切随机实现取期望，便得到总体均方误差。留意这一目标的直觉魅力：当大偏差的代价远高于微小误差时，它再贴切不过。最小均方估计的目标，正是设计 g(X) 使 E[(Θ − g(X))²] 最小。",
+    "segments": [
+      {
+        "en": "Once we hold the posterior of Theta given X, how should we distill it into one number Theta hat.",
+        "zh": "手握后验分布后，究竟该如何将其浓缩为单个数值 Θ̂。"
+      },
+      {
+        "en": "There are several principled criteria, and Lecture Twenty One introduced the first.",
+        "zh": "严谨的准则不止一种，第21讲已经介绍了第一种。"
+      },
+      {
+        "en": "Inspect the posterior density or mass function and report the value theta where it rises highest.",
+        "zh": "审视后验密度或质量函数，汇报其取值最高峰的位置 θ。"
+      },
+      {
+        "en": "That peak-seeking rule is the Maximum A Posteriori estimate, abbreviated MAP.",
+        "zh": "这种追逐最高峰的规则就是最大后验估计，简称 MAP。"
+      },
+      {
+        "en": "Today, Section Eight Point Three introduces an alternative criterion that dominates engineering.",
+        "zh": "今天，教材 §8.3 引入了另一种主宰工程领域的准则。"
+      },
+      {
+        "en": "Instead of chasing the tallest peak, we seek optimality under mean squared error.",
+        "zh": "我们不再追逐最高峰，而是追求均方误差意义下的最优。"
+      },
+      {
+        "en": "With true value Theta and estimate g of X, the difference Theta minus g of X is our estimation error.",
+        "zh": "真值为 Θ 而估计为 g(X)，差值 Θ − g(X) 即估计误差。"
+      },
+      {
+        "en": "Squaring the error stops positive and negative misses from canceling and penalizes big misses steeply.",
+        "zh": "取平方可防正负偏差相消，并对严重偏离施加沉重惩罚。"
+      },
+      {
+        "en": "Taking expectation over all random realizations yields our overall mean squared error.",
+        "zh": "对一切随机实现取期望，便得到总体均方误差。"
+      },
+      {
+        "en": "Notice how clean and intuitive this objective feels whenever large numerical mistakes cost far more than tiny ones.",
+        "zh": "留意这一目标的直觉魅力：当大偏差的代价远高于微小误差时，它再贴切不过。"
+      },
+      {
+        "en": "Our Least Mean Squares goal is designing g of X to minimize E of Theta minus g of X squared.",
+        "zh": "最小均方估计的目标，正是设计 g(X) 使 E[(Θ − g(X))²] 最小。"
+      }
+    ]
+  },
+  {
+    "id": "s05_lms_optimality_conditional_proof",
+    "act": 1,
+    "kind": "body",
+    "title": "Proving Conditional Expectation Minimizes MSE",
+    "tts": "Which estimator g of X achieves the smallest possible mean squared error among all rules. Section Eight Point Three proves the unique winner is the conditional expectation E of Theta given X. Let us prove this cleanly after a specific observation X equals x has already arrived. Pick any candidate number theta hat, and abbreviate E of Theta given X equals x as mu sub x. Inside E of Theta minus theta hat squared given X equals x, subtract and add mu sub x. Expanding yields E of Theta minus mu sub x squared, a cross term, and mu sub x minus theta hat squared. Because mu sub x and theta hat are constants given x, they pull outside the cross expectation. Inside remains E of Theta minus mu sub x given x, which equals mu sub x minus mu sub x, identically zero. Total conditional MSE collapses to var of Theta given x plus the non-negative square mu sub x minus theta hat squared. Setting theta hat equal to E of Theta given x kills that extra square and locks the unique minimum.",
+    "zh": "在一切可能规则中，究竟哪一个 g(X) 能夺得最小均方误差。教材 §8.3 证得唯一胜出者正是条件期望 E[Θ|X]。让我们在具体观测值 X = x 揭晓后，干脆利落地完成证明。任取候选数 θ̂，并把条件均值 E[Θ|X=x] 简记为 μ_x。在 E[(Θ − θ̂)²|X=x] 内部，巧妙减去再加上 μ_x。展开得 E[(Θ − μ_x)²|X=x]、交叉项，以及 (μ_x − θ̂)²。给定 x 时 μ_x 与 θ̂ 都是常数，可直接提到交叉期望之外。括号内剩下 E[Θ − μ_x|X=x]，恰为 μ_x − μ_x，恒等于零。总误差化简为后验方差 var(Θ|X=x) 加非负平方 (μ_x − θ̂)²。令 θ̂ = E[Θ|X=x] 一举清零多余平方，稳稳锁定唯一最小值。",
+    "segments": [
+      {
+        "en": "Which estimator g of X achieves the smallest possible mean squared error among all rules.",
+        "zh": "在一切可能规则中，究竟哪一个 g(X) 能夺得最小均方误差。"
+      },
+      {
+        "en": "Section Eight Point Three proves the unique winner is the conditional expectation E of Theta given X.",
+        "zh": "教材 §8.3 证得唯一胜出者正是条件期望 E[Θ|X]。"
+      },
+      {
+        "en": "Let us prove this cleanly after a specific observation X equals x has already arrived.",
+        "zh": "让我们在具体观测值 X = x 揭晓后，干脆利落地完成证明。"
+      },
+      {
+        "en": "Pick any candidate number theta hat, and abbreviate E of Theta given X equals x as mu sub x.",
+        "zh": "任取候选数 θ̂，并把条件均值 E[Θ|X=x] 简记为 μ_x。"
+      },
+      {
+        "en": "Inside E of Theta minus theta hat squared given X equals x, subtract and add mu sub x.",
+        "zh": "在 E[(Θ − θ̂)²|X=x] 内部，巧妙减去再加上 μ_x。"
+      },
+      {
+        "en": "Expanding yields E of Theta minus mu sub x squared, a cross term, and mu sub x minus theta hat squared.",
+        "zh": "展开得 E[(Θ − μ_x)²|X=x]、交叉项，以及 (μ_x − θ̂)²。"
+      },
+      {
+        "en": "Because mu sub x and theta hat are constants given x, they pull outside the cross expectation.",
+        "zh": "给定 x 时 μ_x 与 θ̂ 都是常数，可直接提到交叉期望之外。"
+      },
+      {
+        "en": "Inside remains E of Theta minus mu sub x given x, which equals mu sub x minus mu sub x, identically zero.",
+        "zh": "括号内剩下 E[Θ − μ_x|X=x]，恰为 μ_x − μ_x，恒等于零。"
+      },
+      {
+        "en": "Total conditional MSE collapses to var of Theta given x plus the non-negative square mu sub x minus theta hat squared.",
+        "zh": "总误差化简为后验方差 var(Θ|X=x) 加非负平方 (μ_x − θ̂)²。"
+      },
+      {
+        "en": "Setting theta hat equal to E of Theta given x kills that extra square and locks the unique minimum.",
+        "zh": "令 θ̂ = E[Θ|X=x] 一举清零多余平方，稳稳锁定唯一最小值。"
+      }
+    ]
+  },
+  {
+    "id": "s06_pointwise_vs_overall_optimality",
+    "act": 1,
+    "kind": "body",
+    "title": "Pointwise Conditional Versus Overall Average Optimality",
+    "tts": "Pause and appreciate the logical hierarchy Tsitsiklis highlights between two optimality statements. First stands overall average optimality: averaging across all random draws of Theta and X, E of Theta minus E of Theta given X squared beats E of Theta minus g of X squared for every rival g. Yet our proof actually delivered a strictly stronger guarantee: pointwise conditional optimality. No matter which specific reading little x occurs, inside that conditional universe, E of Theta given X equals x minimizes conditional MSE against every fixed estimate. These two statements sound nearly alike, yet one sits logically upstream of the other. Why is pointwise optimality strictly stronger than overall average optimality. Because winning at every single realization x individually guarantees winning when averaging across all x. Applying the Law of Iterated Expectations to both sides derives overall optimality in one effortless line. Conditional expectation never trades away one observation to subsidize another: it wins everywhere simultaneously.",
+    "zh": "停下来细品 Tsitsiklis 强调的两条最优性论断之间的逻辑层级。第一条是全局平均最优：对实验中所有随机 Θ 与 X 求总平均，对一切竞争者 g，E[(Θ − E[Θ|X])²] 均优于 E[(Θ − g(X))²]。然而刚才的证明其实交付了更强保证：逐点条件最优性。无论具体报出哪一个观测值 x，在那个条件宇宙内部，E[Θ|X=x] 都能击败一切固定估计，使条件均方误差最小。这两条论断听来颇为相似，但逻辑上存在严格的上下游关系。为何逐点条件最优严格强于全局平均最优。因为在每个具体观测 x 上单独取胜，对所有 x 平均后必然稳赢。对逐点不等式两边应用迭代期望律，一行即导出全局最优。条件期望绝不牺牲某一观测补贴另一观测，而是在每个 x 上同时夺魁。",
+    "segments": [
+      {
+        "en": "Pause and appreciate the logical hierarchy Tsitsiklis highlights between two optimality statements.",
+        "zh": "停下来细品 Tsitsiklis 强调的两条最优性论断之间的逻辑层级。"
+      },
+      {
+        "en": "First stands overall average optimality: averaging across all random draws of Theta and X,",
+        "zh": "第一条是全局平均最优：对实验中所有随机 Θ 与 X 求总平均，"
+      },
+      {
+        "en": "E of Theta minus E of Theta given X squared beats E of Theta minus g of X squared for every rival g.",
+        "zh": "对一切竞争者 g，E[(Θ − E[Θ|X])²] 均优于 E[(Θ − g(X))²]。"
+      },
+      {
+        "en": "Yet our proof actually delivered a strictly stronger guarantee: pointwise conditional optimality.",
+        "zh": "然而刚才的证明其实交付了更强保证：逐点条件最优性。"
+      },
+      {
+        "en": "No matter which specific reading little x occurs, inside that conditional universe,",
+        "zh": "无论具体报出哪一个观测值 x，在那个条件宇宙内部，"
+      },
+      {
+        "en": "E of Theta given X equals x minimizes conditional MSE against every fixed estimate.",
+        "zh": "E[Θ|X=x] 都能击败一切固定估计，使条件均方误差最小。"
+      },
+      {
+        "en": "These two statements sound nearly alike, yet one sits logically upstream of the other.",
+        "zh": "这两条论断听来颇为相似，但逻辑上存在严格的上下游关系。"
+      },
+      {
+        "en": "Why is pointwise optimality strictly stronger than overall average optimality.",
+        "zh": "为何逐点条件最优严格强于全局平均最优。"
+      },
+      {
+        "en": "Because winning at every single realization x individually guarantees winning when averaging across all x.",
+        "zh": "因为在每个具体观测 x 上单独取胜，对所有 x 平均后必然稳赢。"
+      },
+      {
+        "en": "Applying the Law of Iterated Expectations to both sides derives overall optimality in one effortless line.",
+        "zh": "对逐点不等式两边应用迭代期望律，一行即导出全局最优。"
+      },
+      {
+        "en": "Conditional expectation never trades away one observation to subsidize another: it wins everywhere simultaneously.",
+        "zh": "条件期望绝不牺牲某一观测补贴另一观测，而是在每个 x 上同时夺魁。"
+      }
+    ]
+  },
+  {
+    "id": "s07_map_vs_lms_asymmetric_geometry",
+    "act": 1,
+    "kind": "body",
+    "title": "Geometric Contrast: Posterior Mode Versus Center of Mass",
+    "tts": "Before tackling our first board example, let us sharpen the geometric contrast between MAP and LMS. Picture any posterior curve f sub Theta given X of theta given x resting along the theta axis. MAP hunts purely for height, dropping its pin right beneath the single tallest summit. LMS behaves like mechanics: E of Theta given X equals x places a fulcrum at the exact center of mass. On any symmetric unimodal curve, such as a Normal bell, peak and center of mass match identically. Now stretch that density into a right-skewed wave with a long heavy tail. MAP stays perched on the narrow left summit, ignoring how the right tail inflates squared errors. Meanwhile, the LMS fulcrum glides rightward to balance quadratic leverage across both sides. Even better, on a flat uniform tabletop, MAP is non-unique across the entire flat roof, whereas LMS locks uniquely at the exact geometric midpoint, previewing our very next board calculation.",
+    "zh": "进入首个黑板算例前，先用几何直觉把 MAP 与 LMS 对照清楚。想象任意后验密度曲线 f_(Θ|X)(θ|x) 落在横轴 θ 上。MAP 纯粹追逐海拔高度，直接在唯一最高峰正下方落钉。LMS 宛如物理支点：E[Θ|X=x] 精准落在密度图形的质心处。对任意对称单峰曲线（如正态钟形），峰顶与质心完全重合。现在把曲线拉成右偏波形，向右拖出一条沉重长尾。MAP 死守在偏左窄峰，无视右尾如何急剧放大平方误差。与此同时，LMS 支点顺势右移，精准平衡两侧二次力矩。更妙的是，面对平坦均匀桌面，MAP 在整片平顶皆不唯一，而 LMS 却稳稳锁死在唯一几何中点，恰为下一道黑板算例埋下伏笔。",
+    "segments": [
+      {
+        "en": "Before tackling our first board example, let us sharpen the geometric contrast between MAP and LMS.",
+        "zh": "进入首个黑板算例前，先用几何直觉把 MAP 与 LMS 对照清楚。"
+      },
+      {
+        "en": "Picture any posterior curve f sub Theta given X of theta given x resting along the theta axis.",
+        "zh": "想象任意后验密度曲线 f_(Θ|X)(θ|x) 落在横轴 θ 上。"
+      },
+      {
+        "en": "MAP hunts purely for height, dropping its pin right beneath the single tallest summit.",
+        "zh": "MAP 纯粹追逐海拔高度，直接在唯一最高峰正下方落钉。"
+      },
+      {
+        "en": "LMS behaves like mechanics: E of Theta given X equals x places a fulcrum at the exact center of mass.",
+        "zh": "LMS 宛如物理支点：E[Θ|X=x] 精准落在密度图形的质心处。"
+      },
+      {
+        "en": "On any symmetric unimodal curve, such as a Normal bell, peak and center of mass match identically.",
+        "zh": "对任意对称单峰曲线（如正态钟形），峰顶与质心完全重合。"
+      },
+      {
+        "en": "Now stretch that density into a right-skewed wave with a long heavy tail.",
+        "zh": "现在把曲线拉成右偏波形，向右拖出一条沉重长尾。"
+      },
+      {
+        "en": "MAP stays perched on the narrow left summit, ignoring how the right tail inflates squared errors.",
+        "zh": "MAP 死守在偏左窄峰，无视右尾如何急剧放大平方误差。"
+      },
+      {
+        "en": "Meanwhile, the LMS fulcrum glides rightward to balance quadratic leverage across both sides.",
+        "zh": "与此同时，LMS 支点顺势右移，精准平衡两侧二次力矩。"
+      },
+      {
+        "en": "Even better, on a flat uniform tabletop, MAP is non-unique across the entire flat roof,",
+        "zh": "更妙的是，面对平坦均匀桌面，MAP 在整片平顶皆不唯一，"
+      },
+      {
+        "en": "whereas LMS locks uniquely at the exact geometric midpoint, previewing our very next board calculation.",
+        "zh": "而 LMS 却稳稳锁死在唯一几何中点，恰为下一道黑板算例埋下伏笔。"
+      }
+    ]
+  },
+  {
+    "id": "s08_uniform_noise_example_setup",
+    "act": 1,
+    "kind": "body",
+    "title": "Tsitsiklis's Uniform Prior and Uniform Noise Setup",
+    "tts": "Armed with LMS optimality, Tsitsiklis launches a wonderfully revealing chalkboard example. Start with an unknown parameter capital Theta distributed uniformly between four and ten. Since that interval has length six, prior density f sub Theta equals one sixth on four to ten, and zero outside. Next, collect one noisy measurement X modeled as true Theta plus additive noise U. Here the measurement noise U is uniform on minus one to plus one, completely independent of Theta. In conditional terms, once nature fixes Theta equals theta, our noisy reading X ranges uniformly from theta minus one all the way up to theta plus one. Because that conditional interval spans length two, conditional density f sub X given Theta equals one half across that span, and zero elsewhere. Both densities look flat and elementary, tempting us to guess a trivial straight-line estimator. Watch closely in Act Two as the slanted geometry reveals a genuine nonlinear surprise.",
+    "zh": "手握 LMS 最优定理，Tsitsiklis 立刻抛出一个极具启发性的黑板算例。先设未知参数 Θ 服从区间 [4, 10] 上的均匀分布。因区间长为 6，先验密度 f_Θ 在 [4, 10] 上恒为 1/6，外侧为零。接着采集一次含噪测量 X，建模为真值 Θ 加上加性噪声 U。其中测量噪声 U 在 [−1, 1] 上均匀分布，且完全独立于 Θ。换作条件语言：一旦自然界固定 Θ = θ，含噪读数 X 就在区间 [θ − 1, θ + 1] 上均匀分布。因为该条件区间的总长度为 2，条件密度 f_(X|Θ) 在这段区间上恒为 1/2，外部处处为零。两个分布看似平坦寻常，极易诱人猜想最优估计器必是一条直线。请在第二幕擦亮眼睛，看倾斜几何如何引出真正的非线性惊喜。",
+    "segments": [
+      {
+        "en": "Armed with LMS optimality, Tsitsiklis launches a wonderfully revealing chalkboard example.",
+        "zh": "手握 LMS 最优定理，Tsitsiklis 立刻抛出一个极具启发性的黑板算例。"
+      },
+      {
+        "en": "Start with an unknown parameter capital Theta distributed uniformly between four and ten.",
+        "zh": "先设未知参数 Θ 服从区间 [4, 10] 上的均匀分布。"
+      },
+      {
+        "en": "Since that interval has length six, prior density f sub Theta equals one sixth on four to ten, and zero outside.",
+        "zh": "因区间长为 6，先验密度 f_Θ 在 [4, 10] 上恒为 1/6，外侧为零。"
+      },
+      {
+        "en": "Next, collect one noisy measurement X modeled as true Theta plus additive noise U.",
+        "zh": "接着采集一次含噪测量 X，建模为真值 Θ 加上加性噪声 U。"
+      },
+      {
+        "en": "Here the measurement noise U is uniform on minus one to plus one, completely independent of Theta.",
+        "zh": "其中测量噪声 U 在 [−1, 1] 上均匀分布，且完全独立于 Θ。"
+      },
+      {
+        "en": "In conditional terms, once nature fixes Theta equals theta,",
+        "zh": "换作条件语言：一旦自然界固定 Θ = θ，"
+      },
+      {
+        "en": "our noisy reading X ranges uniformly from theta minus one all the way up to theta plus one.",
+        "zh": "含噪读数 X 就在区间 [θ − 1, θ + 1] 上均匀分布。"
+      },
+      {
+        "en": "Because that conditional interval spans length two,",
+        "zh": "因为该条件区间的总长度为 2，"
+      },
+      {
+        "en": "conditional density f sub X given Theta equals one half across that span, and zero elsewhere.",
+        "zh": "条件密度 f_(X|Θ) 在这段区间上恒为 1/2，外部处处为零。"
+      },
+      {
+        "en": "Both densities look flat and elementary, tempting us to guess a trivial straight-line estimator.",
+        "zh": "两个分布看似平坦寻常，极易诱人猜想最优估计器必是一条直线。"
+      },
+      {
+        "en": "Watch closely in Act Two as the slanted geometry reveals a genuine nonlinear surprise.",
+        "zh": "请在第二幕擦亮眼睛，看倾斜几何如何引出真正的非线性惊喜。"
+      }
+    ]
+  },
+  {
+    "id": "s09_joint_density_parallelogram",
+    "act": 2,
+    "kind": "body",
+    "title": "The Slanted Parallelogram of Joint Density",
+    "tts": "We now hold every piece needed to assemble the joint density f sub Theta comma X. Multiplying prior density one sixth by conditional density one half gives constant height one twelfth. Crucially, density equals one twelfth only inside the feasible set of x and theta pairs, and zero outside. Notice Tsitsiklis's deliberate axis layout: measurement x runs horizontally and parameter theta runs vertically. Why place x along the horizontal axis instead of theta. Because our estimator g of x maps observed x into estimated theta, matching standard function graphs. Trace the boundaries: theta sits between horizontal floor four and horizontal ceiling ten. For each theta, x spans theta minus one to theta plus one along two slope-one diagonals. They carve a slanted parallelogram with corners three four, five four, nine ten, and eleven ten. Outside those four edges, no combination of x and theta can ever occur, so density vanishes cleanly. Checking area confirms base width two times height six equals twelve, so altitude one twelfth encloses exact unit volume.",
+    "zh": "现在我们备齐了拼装联合密度 f_(Θ,X) 的全部零件。先验密度 1/6 乘以条件密度 1/2，得出常数高度 1/12。关键在于，密度仅在可行 (x, θ) 区域内等于 1/12，外部为零。留意教授刻意挑选的坐标轴：横轴放观测 x，纵轴放参数 θ。为何要把 x 而非 θ 放在横轴上。因为估计器 g(x) 把观测 x 映为估计 θ，正好契合函数图像。勾勒边界：θ 严格夹在底边 4 与顶边 10 之间。对每个 θ，x 从 θ − 1 跨到 θ + 1，划出两条斜率为 1 的斜边。它们围出倾斜平行四边形，顶点为 (3,4)、(5,4)、(9,10) 与 (11,10)。在这四条边界之外，任何 (x, θ) 组合都不可能发生，密度干净归零。核验面积：底宽 2 乘高 6 等于 12，高度 1/12 恰围出单位体积 1。",
+    "segments": [
+      {
+        "en": "We now hold every piece needed to assemble the joint density f sub Theta comma X.",
+        "zh": "现在我们备齐了拼装联合密度 f_(Θ,X) 的全部零件。"
+      },
+      {
+        "en": "Multiplying prior density one sixth by conditional density one half gives constant height one twelfth.",
+        "zh": "先验密度 1/6 乘以条件密度 1/2，得出常数高度 1/12。"
+      },
+      {
+        "en": "Crucially, density equals one twelfth only inside the feasible set of x and theta pairs, and zero outside.",
+        "zh": "关键在于，密度仅在可行 (x, θ) 区域内等于 1/12，外部为零。"
+      },
+      {
+        "en": "Notice Tsitsiklis's deliberate axis layout: measurement x runs horizontally and parameter theta runs vertically.",
+        "zh": "留意教授刻意挑选的坐标轴：横轴放观测 x，纵轴放参数 θ。"
+      },
+      {
+        "en": "Why place x along the horizontal axis instead of theta.",
+        "zh": "为何要把 x 而非 θ 放在横轴上。"
+      },
+      {
+        "en": "Because our estimator g of x maps observed x into estimated theta, matching standard function graphs.",
+        "zh": "因为估计器 g(x) 把观测 x 映为估计 θ，正好契合函数图像。"
+      },
+      {
+        "en": "Trace the boundaries: theta sits between horizontal floor four and horizontal ceiling ten.",
+        "zh": "勾勒边界：θ 严格夹在底边 4 与顶边 10 之间。"
+      },
+      {
+        "en": "For each theta, x spans theta minus one to theta plus one along two slope-one diagonals.",
+        "zh": "对每个 θ，x 从 θ − 1 跨到 θ + 1，划出两条斜率为 1 的斜边。"
+      },
+      {
+        "en": "They carve a slanted parallelogram with corners three four, five four, nine ten, and eleven ten.",
+        "zh": "它们围出倾斜平行四边形，顶点为 (3,4)、(5,4)、(9,10) 与 (11,10)。"
+      },
+      {
+        "en": "Outside those four edges, no combination of x and theta can ever occur, so density vanishes cleanly.",
+        "zh": "在这四条边界之外，任何 (x, θ) 组合都不可能发生，密度干净归零。"
+      },
+      {
+        "en": "Checking area confirms base width two times height six equals twelve, so altitude one twelfth encloses exact unit volume.",
+        "zh": "核验面积：底宽 2 乘高 6 等于 12，高度 1/12 恰围出单位体积 1。"
+      }
+    ]
+  },
+  {
+    "id": "s10_vertical_slice_midpoints",
+    "act": 2,
+    "kind": "body",
+    "title": "Vertical Slicing and Uniform Posterior Midpoints",
+    "tts": "With the flat density plateau hovering over our parallelogram, optimal LMS estimation becomes pure geometry. Fix any concrete measurement X equals little x along the horizontal axis and slice straight upward. Recall that conditional densities are simply renormalized cross-sections of the joint density along the conditioning line. Since the joint density stays flat at one twelfth everywhere inside, every vertical slice stays flat too. Therefore, for every observed x, the posterior Theta given X equals x is Uniform on that vertical segment. And what is the expected value of a uniform random variable on an interval. Simply the exact geometric midpoint of that vertical slice. Test a middle reading like x equals seven: theta spans six to eight, so the midpoint lands squarely at seven. Now slide left into the tapered corner at x equals four: floor theta equals four clips the bottom, leaving the shorter interval four to five with midpoint four point five.",
+    "zh": "平坦高台稳稳悬于平行四边形上方，求最优 LMS 瞬间化为几何。在横轴固定任意观测值 X = x，然后笔直向上切开区域。回想条件密度本质上就是联合密度沿条件直线的归一化截面。因内部联合密度恒为平坦的 1/12，每条竖直切片同样处处平坦。因此对任意观测 x，后验分布 Θ|X=x 必定均匀分布于该竖直切片。而区间上均匀随机变量的期望值是多少。无非就是那段竖直切片的正中心中点。测试中段读数 x = 7：θ 跨越 [6, 8]，中点稳稳落在 7。再向左滑入尖角 x = 4：底边 θ = 4 截住下方，只剩更短区间 [4, 5]，中点落在 4.5。",
+    "segments": [
+      {
+        "en": "With the flat density plateau hovering over our parallelogram, optimal LMS estimation becomes pure geometry.",
+        "zh": "平坦高台稳稳悬于平行四边形上方，求最优 LMS 瞬间化为几何。"
+      },
+      {
+        "en": "Fix any concrete measurement X equals little x along the horizontal axis and slice straight upward.",
+        "zh": "在横轴固定任意观测值 X = x，然后笔直向上切开区域。"
+      },
+      {
+        "en": "Recall that conditional densities are simply renormalized cross-sections of the joint density along the conditioning line.",
+        "zh": "回想条件密度本质上就是联合密度沿条件直线的归一化截面。"
+      },
+      {
+        "en": "Since the joint density stays flat at one twelfth everywhere inside, every vertical slice stays flat too.",
+        "zh": "因内部联合密度恒为平坦的 1/12，每条竖直切片同样处处平坦。"
+      },
+      {
+        "en": "Therefore, for every observed x, the posterior Theta given X equals x is Uniform on that vertical segment.",
+        "zh": "因此对任意观测 x，后验分布 Θ|X=x 必定均匀分布于该竖直切片。"
+      },
+      {
+        "en": "And what is the expected value of a uniform random variable on an interval.",
+        "zh": "而区间上均匀随机变量的期望值是多少。"
+      },
+      {
+        "en": "Simply the exact geometric midpoint of that vertical slice.",
+        "zh": "无非就是那段竖直切片的正中心中点。"
+      },
+      {
+        "en": "Test a middle reading like x equals seven: theta spans six to eight, so the midpoint lands squarely at seven.",
+        "zh": "测试中段读数 x = 7：θ 跨越 [6, 8]，中点稳稳落在 7。"
+      },
+      {
+        "en": "Now slide left into the tapered corner at x equals four: floor theta equals four clips the bottom,",
+        "zh": "再向左滑入尖角 x = 4：底边 θ = 4 截住下方，"
+      },
+      {
+        "en": "leaving the shorter interval four to five with midpoint four point five.",
+        "zh": "只剩更短区间 [4, 5]，中点落在 4.5。"
+      }
+    ]
+  },
+  {
+    "id": "s11_three_segment_nonlinear_curve",
+    "act": 2,
+    "kind": "body",
+    "title": "Tracing the Three-Segment Nonlinear LMS Curve",
+    "tts": "Now sweep our vertical laser smoothly from leftmost tip x equals three to rightmost tip x equals eleven. Watch the luminous midpoint trail g of x equals E of Theta given x unfold across three segments. First, for x between three and five, the slice runs from floor four up to diagonal x plus one. Averaging them gives g of x equals x plus five over two, a straight segment rising with gentle slope one half. Second, across the wide middle strip five to nine, neither floor nor ceiling clips the noise interval. Here the slice spans x minus one to x plus one, so the midpoint is simply g of x equals x with slope one. Third, for x between nine and eleven, ceiling ten clips the top, leaving slice x minus one to ten. Its midpoint is g of x equals x plus nine over two, bending back to slope one half. Tsitsiklis underlines the moral: even for uniform prior and uniform noise, optimal LMS bends twice and is fundamentally nonlinear.",
+    "zh": "现在将竖直激光从最左端 x = 3 一路扫向最右端 x = 11。看发光中点轨迹 g(x) = E[Θ|X=x] 在三个区段依次展开。先看左角区 3 ≤ x ≤ 5，切片从底边 4 延伸到斜边 x + 1。两者取平均得 g(x) = (x + 5)/2，一条以缓斜率 1/2 攀升的线段。次看宽阔中段 5 ≤ x ≤ 9，上下边界均未截断噪声区间。此处切片为 [x − 1, x + 1]，中点即 g(x) = x，斜率为 1。最后看右角区 9 ≤ x ≤ 11，顶边 10 截住上方，留切片 [x − 1, 10]。其中点为 g(x) = (x + 9)/2，斜率再度折回 1/2。Tsitsiklis 点出深刻教训：哪怕均匀先验配均匀噪声，最优 LMS 也会折出两道弯，本质上是非线性的。",
+    "segments": [
+      {
+        "en": "Now sweep our vertical laser smoothly from leftmost tip x equals three to rightmost tip x equals eleven.",
+        "zh": "现在将竖直激光从最左端 x = 3 一路扫向最右端 x = 11。"
+      },
+      {
+        "en": "Watch the luminous midpoint trail g of x equals E of Theta given x unfold across three segments.",
+        "zh": "看发光中点轨迹 g(x) = E[Θ|X=x] 在三个区段依次展开。"
+      },
+      {
+        "en": "First, for x between three and five, the slice runs from floor four up to diagonal x plus one.",
+        "zh": "先看左角区 3 ≤ x ≤ 5，切片从底边 4 延伸到斜边 x + 1。"
+      },
+      {
+        "en": "Averaging them gives g of x equals x plus five over two,",
+        "zh": "两者取平均得 g(x) = (x + 5)/2，"
+      },
+      {
+        "en": "a straight segment rising with gentle slope one half.",
+        "zh": "一条以缓斜率 1/2 攀升的线段。"
+      },
+      {
+        "en": "Second, across the wide middle strip five to nine, neither floor nor ceiling clips the noise interval.",
+        "zh": "次看宽阔中段 5 ≤ x ≤ 9，上下边界均未截断噪声区间。"
+      },
+      {
+        "en": "Here the slice spans x minus one to x plus one, so the midpoint is simply g of x equals x with slope one.",
+        "zh": "此处切片为 [x − 1, x + 1]，中点即 g(x) = x，斜率为 1。"
+      },
+      {
+        "en": "Third, for x between nine and eleven, ceiling ten clips the top, leaving slice x minus one to ten.",
+        "zh": "最后看右角区 9 ≤ x ≤ 11，顶边 10 截住上方，留切片 [x − 1, 10]。"
+      },
+      {
+        "en": "Its midpoint is g of x equals x plus nine over two, bending back to slope one half.",
+        "zh": "其中点为 g(x) = (x + 9)/2，斜率再度折回 1/2。"
+      },
+      {
+        "en": "Tsitsiklis underlines the moral: even for uniform prior and uniform noise,",
+        "zh": "Tsitsiklis 点出深刻教训：哪怕均匀先验配均匀噪声，"
+      },
+      {
+        "en": "optimal LMS bends twice and is fundamentally nonlinear.",
+        "zh": "最优 LMS 也会折出两道弯，本质上是非线性的。"
+      }
+    ]
+  },
+  {
+    "id": "s12_corner_observation_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question: Corner Observation Precision Test",
+    "tts": "Before plotting the full error profile across our parallelogram, pause and test your intuition right at the edge. Recall our exact setup: hidden Theta lies uniformly on four to ten, and additive noise U lies uniformly on minus one to plus one. Suppose your measuring instrument reports the very lowest reading possible in the entire region, X equals three. Contrast that extreme corner reading against a typical interior reading like X equals six. Think carefully about which pairs of Theta and noise U can possibly sum to three inside our boundaries. Remember that conditional MSE equals your remaining uncertainty after observing X equals three. Picture slicing straight upward at x equals three and measuring how much vertical segment actually survives. If you observe X equals three, what are your exact LMS estimate Theta hat and conditional MSE: four with zero error, three with zero error, or four with error one third?",
+    "zh": "绘制平行四边形全域误差曲线前，暂停片刻，到边缘检验直觉。回想模型设定：隐藏参数 Θ 均匀落在 [4, 10] 内，加性噪声 U 均匀落在 [−1, 1] 内。假设测量仪器报出了整个区域里最低的可能读数：X = 3。把这个极端尖角读数与典型中段读数 X = 6 放在一起对照。仔细想想在边界约束下，究竟哪几组 Θ 与噪声 U 相加才能等于 3。同时记住，条件均方误差正是看见 X = 3 后残留的不确定性。想象在 x = 3 处笔直向上切割，量一量真正幸存下来的竖直线段有多长。若观测到 X = 3，你的精确 LMS 估计 Θ̂ 与条件均方误差分别是：4 与误差 0、3 与误差 0，还是 4 与误差 1/3？",
+    "segments": [
+      {
+        "en": "Before plotting the full error profile across our parallelogram, pause and test your intuition right at the edge.",
+        "zh": "绘制平行四边形全域误差曲线前，暂停片刻，到边缘检验直觉。"
+      },
+      {
+        "en": "Recall our exact setup: hidden Theta lies uniformly on four to ten,",
+        "zh": "回想模型设定：隐藏参数 Θ 均匀落在 [4, 10] 内，"
+      },
+      {
+        "en": "and additive noise U lies uniformly on minus one to plus one.",
+        "zh": "加性噪声 U 均匀落在 [−1, 1] 内。"
+      },
+      {
+        "en": "Suppose your measuring instrument reports the very lowest reading possible in the entire region, X equals three.",
+        "zh": "假设测量仪器报出了整个区域里最低的可能读数：X = 3。"
+      },
+      {
+        "en": "Contrast that extreme corner reading against a typical interior reading like X equals six.",
+        "zh": "把这个极端尖角读数与典型中段读数 X = 6 放在一起对照。"
+      },
+      {
+        "en": "Think carefully about which pairs of Theta and noise U can possibly sum to three inside our boundaries.",
+        "zh": "仔细想想在边界约束下，究竟哪几组 Θ 与噪声 U 相加才能等于 3。"
+      },
+      {
+        "en": "Remember that conditional MSE equals your remaining uncertainty after observing X equals three.",
+        "zh": "同时记住，条件均方误差正是看见 X = 3 后残留的不确定性。"
+      },
+      {
+        "en": "Picture slicing straight upward at x equals three and measuring how much vertical segment actually survives.",
+        "zh": "想象在 x = 3 处笔直向上切割，量一量真正幸存下来的竖直线段有多长。"
+      },
+      {
+        "en": "If you observe X equals three, what are your exact LMS estimate Theta hat and conditional MSE:",
+        "zh": "若观测到 X = 3，你的精确 LMS 估计 Θ̂ 与条件均方误差分别是："
+      },
+      {
+        "en": "four with zero error, three with zero error, or four with error one third?",
+        "zh": "4 与误差 0、3 与误差 0，还是 4 与误差 1/3？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s13_posterior_variance_as_mse",
+    "act": 2,
+    "kind": "body",
+    "title": "Conditional Mean Squared Error Equals Posterior Variance",
+    "tts": "The crisp answer is four with zero error. Since Theta is at least four and noise U is at least minus one, the only way Theta plus U equals three is Theta equals four and U equals minus one. At corner X equals three, the vertical slice shrinks to one point and all uncertainty disappears. Now formalize how accurate an LMS estimate is for any observation x. When your boss asks what squared error to expect after seeing X equals little x, we evaluate E of Theta minus E of Theta given x squared, given X equals x. Expected squared deviation of a random variable from its own mean is simply its variance. Living inside the conditional universe, conditional MSE equals the posterior variance var of Theta given X equals x. Across the middle strip five to nine, the slice has length two, so by length squared over twelve, posterior variance equals four twelfths, or one third.",
+    "zh": "干脆的正确答案是：估计值 4，误差为 0。因为 Θ 至少为 4 且噪声 U 至少为 −1，Θ + U 等于 3 的唯一可能就是 Θ = 4 且 U = −1。在顶点 X = 3 处，竖直切片缩成一点，不确定性彻底清零。现在将这一洞察推广为任意观测 x 下 LMS 估计的精度定理。当老板追问看见 X = x 后预期会有多大平方误差时，我们要计算 E[(Θ − E[Θ|X=x])²|X=x]。随机变量偏离自身均值的期望平方，正是它的方差。身处条件宇宙中，条件均方误差恰等于后验方差 var(Θ|X=x)。在中段 [5, 9]，均匀切片的长度恒为 2，由 L²/12 立得后验方差为 4/12，即 1/3。",
+    "segments": [
+      {
+        "en": "The crisp answer is four with zero error.",
+        "zh": "干脆的正确答案是：估计值 4，误差为 0。"
+      },
+      {
+        "en": "Since Theta is at least four and noise U is at least minus one,",
+        "zh": "因为 Θ 至少为 4 且噪声 U 至少为 −1，"
+      },
+      {
+        "en": "the only way Theta plus U equals three is Theta equals four and U equals minus one.",
+        "zh": "Θ + U 等于 3 的唯一可能就是 Θ = 4 且 U = −1。"
+      },
+      {
+        "en": "At corner X equals three, the vertical slice shrinks to one point and all uncertainty disappears.",
+        "zh": "在顶点 X = 3 处，竖直切片缩成一点，不确定性彻底清零。"
+      },
+      {
+        "en": "Now formalize how accurate an LMS estimate is for any observation x.",
+        "zh": "现在将这一洞察推广为任意观测 x 下 LMS 估计的精度定理。"
+      },
+      {
+        "en": "When your boss asks what squared error to expect after seeing X equals little x,",
+        "zh": "当老板追问看见 X = x 后预期会有多大平方误差时，"
+      },
+      {
+        "en": "we evaluate E of Theta minus E of Theta given x squared, given X equals x.",
+        "zh": "我们要计算 E[(Θ − E[Θ|X=x])²|X=x]。"
+      },
+      {
+        "en": "Expected squared deviation of a random variable from its own mean is simply its variance.",
+        "zh": "随机变量偏离自身均值的期望平方，正是它的方差。"
+      },
+      {
+        "en": "Living inside the conditional universe, conditional MSE equals the posterior variance var of Theta given X equals x.",
+        "zh": "身处条件宇宙中，条件均方误差恰等于后验方差 var(Θ|X=x)。"
+      },
+      {
+        "en": "Across the middle strip five to nine, the slice has length two,",
+        "zh": "在中段 [5, 9]，均匀切片的长度恒为 2，"
+      },
+      {
+        "en": "so by length squared over twelve, posterior variance equals four twelfths, or one third.",
+        "zh": "由 L²/12 立得后验方差为 4/12，即 1/3。"
+      }
+    ]
+  },
+  {
+    "id": "s14_quadratic_mse_profile",
+    "act": 2,
+    "kind": "body",
+    "title": "The Quadratic Error Profile Across All Measurements",
+    "tts": "Now plot posterior variance var of Theta given x right beneath our parallelogram from three to eleven. Across the middle strip five to nine, slice length stays locked at two, forming a flat plateau at one third. What happens when X drops below five into the left corner. There the vertical slice runs from four to x plus one, so its length x minus three shrinks linearly. Squaring length over twelve gives x minus three squared over twelve, rising quadratically from zero at x equals three up to one third at x equals five. Now check the opposite right corner where X exceeds nine. At the rightmost tip X equals eleven, Theta must equal ten with noise plus one, forcing zero variance. Across nine to eleven, slice length is eleven minus x, so variance follows eleven minus x squared over twelve, dropping quadratically from one third smoothly back down to zero. Together these three smooth pieces trace a symmetric arch revealing exact precision at every reading.",
+    "zh": "现在将后验方差 var(Θ|X=x) 直接画在平行四边形下方，横跨 3 到 11。中段 [5, 9] 切片长度恒为 2，画出高度 1/3 的平坦高台。当 X 跌破 5 进入左角区时，会发生什么。那里切片从 4 到 x + 1，长度 x − 3 随 x 线性缩短。长度平方除以 12 得 (x − 3)²/12，从 x = 3 的 0 呈二次抛物线攀升至 x = 5 的 1/3。再看另一侧 x 超过 9 的右角区。最右端 X = 11 时 Θ 必为 10 且噪声 +1，方差再度归零。在 [9, 11] 上切片长 11 − x，方差按 (11 − x)²/12，从 1/3 呈抛物线优雅滑落回 0。三段光滑曲线组成对称拱桥，一眼道尽每个读数的精确精度。",
+    "segments": [
+      {
+        "en": "Now plot posterior variance var of Theta given x right beneath our parallelogram from three to eleven.",
+        "zh": "现在将后验方差 var(Θ|X=x) 直接画在平行四边形下方，横跨 3 到 11。"
+      },
+      {
+        "en": "Across the middle strip five to nine, slice length stays locked at two, forming a flat plateau at one third.",
+        "zh": "中段 [5, 9] 切片长度恒为 2，画出高度 1/3 的平坦高台。"
+      },
+      {
+        "en": "What happens when X drops below five into the left corner.",
+        "zh": "当 X 跌破 5 进入左角区时，会发生什么。"
+      },
+      {
+        "en": "There the vertical slice runs from four to x plus one, so its length x minus three shrinks linearly.",
+        "zh": "那里切片从 4 到 x + 1，长度 x − 3 随 x 线性缩短。"
+      },
+      {
+        "en": "Squaring length over twelve gives x minus three squared over twelve,",
+        "zh": "长度平方除以 12 得 (x − 3)²/12，"
+      },
+      {
+        "en": "rising quadratically from zero at x equals three up to one third at x equals five.",
+        "zh": "从 x = 3 的 0 呈二次抛物线攀升至 x = 5 的 1/3。"
+      },
+      {
+        "en": "Now check the opposite right corner where X exceeds nine.",
+        "zh": "再看另一侧 x 超过 9 的右角区。"
+      },
+      {
+        "en": "At the rightmost tip X equals eleven, Theta must equal ten with noise plus one, forcing zero variance.",
+        "zh": "最右端 X = 11 时 Θ 必为 10 且噪声 +1，方差再度归零。"
+      },
+      {
+        "en": "Across nine to eleven, slice length is eleven minus x, so variance follows eleven minus x squared over twelve,",
+        "zh": "在 [9, 11] 上切片长 11 − x，方差按 (11 − x)²/12，"
+      },
+      {
+        "en": "dropping quadratically from one third smoothly back down to zero.",
+        "zh": "从 1/3 呈抛物线优雅滑落回 0。"
+      },
+      {
+        "en": "Together these three smooth pieces trace a symmetric arch revealing exact precision at every reading.",
+        "zh": "三段光滑曲线组成对称拱桥，一眼道尽每个读数的精确精度。"
+      }
+    ]
+  },
+  {
+    "id": "s15_informative_vs_uninformative_data",
+    "act": 2,
+    "kind": "body",
+    "title": "Lucky Versus Unlucky Measurements and Engineering Reach",
+    "tts": "Step back from that parabolic arch and absorb Tsitsiklis's sharp practical moral. Not all measurements carry equal information about the hidden parameter Theta. If luck hands you a boundary reading like X equals three or X equals eleven, you hit the jackpot. You pin down Theta with complete certainty and zero remaining error variance. By contrast, observing X equals six right in the interior is comparatively unlucky. Even after that measurement, Theta floats uniformly over width two, leaving variance one third. In general, conditional MSE depends critically on which concrete observation x actually occurs. Some observations are wonderfully informative while others leave substantial residual uncertainty. Think of that variance arch as an honest confidence meter reacting dynamically to every single measurement. Because conditional expectation minimizes MSE both pointwise and overall, it anchors signal processing, communications, and control theory, making its theoretical properties richly worth mastering next in Act Three.",
+    "zh": "退后一步端详这座抛物线拱桥，体味教授提炼的深刻启示。并非每个观测值都携带同等分量的关于隐藏参数 Θ 的信息。若运气递来边界读数 X = 3 或 X = 11，你就中了头彩。你可以百分百锁定 Θ 的真值，残留误差方差为零。反观若仪器报出中段内部的 X = 6，运气就逊色不少。即便拿到读数，Θ 仍在宽 2 的区间内漂浮，留下方差 1/3。一般而言，条件均方误差取决于究竟落下了哪个具体观测值 x。有些观测值信息量十足，另一些则仍留下可观的残留不确定性。不妨把这座方差拱桥视作诚实的置信度仪表，随每次读数动态响应。正因条件期望在逐点与全局上双双夺优，它稳坐信号处理、通信与控制理论的基石，也使其理论性质非常值得我们在第三幕深入钻研。",
+    "segments": [
+      {
+        "en": "Step back from that parabolic arch and absorb Tsitsiklis's sharp practical moral.",
+        "zh": "退后一步端详这座抛物线拱桥，体味教授提炼的深刻启示。"
+      },
+      {
+        "en": "Not all measurements carry equal information about the hidden parameter Theta.",
+        "zh": "并非每个观测值都携带同等分量的关于隐藏参数 Θ 的信息。"
+      },
+      {
+        "en": "If luck hands you a boundary reading like X equals three or X equals eleven, you hit the jackpot.",
+        "zh": "若运气递来边界读数 X = 3 或 X = 11，你就中了头彩。"
+      },
+      {
+        "en": "You pin down Theta with complete certainty and zero remaining error variance.",
+        "zh": "你可以百分百锁定 Θ 的真值，残留误差方差为零。"
+      },
+      {
+        "en": "By contrast, observing X equals six right in the interior is comparatively unlucky.",
+        "zh": "反观若仪器报出中段内部的 X = 6，运气就逊色不少。"
+      },
+      {
+        "en": "Even after that measurement, Theta floats uniformly over width two, leaving variance one third.",
+        "zh": "即便拿到读数，Θ 仍在宽 2 的区间内漂浮，留下方差 1/3。"
+      },
+      {
+        "en": "In general, conditional MSE depends critically on which concrete observation x actually occurs.",
+        "zh": "一般而言，条件均方误差取决于究竟落下了哪个具体观测值 x。"
+      },
+      {
+        "en": "Some observations are wonderfully informative while others leave substantial residual uncertainty.",
+        "zh": "有些观测值信息量十足，另一些则仍留下可观的残留不确定性。"
+      },
+      {
+        "en": "Think of that variance arch as an honest confidence meter reacting dynamically to every single measurement.",
+        "zh": "不妨把这座方差拱桥视作诚实的置信度仪表，随每次读数动态响应。"
+      },
+      {
+        "en": "Because conditional expectation minimizes MSE both pointwise and overall,",
+        "zh": "正因条件期望在逐点与全局上双双夺优，"
+      },
+      {
+        "en": "it anchors signal processing, communications, and control theory,",
+        "zh": "它稳坐信号处理、通信与控制理论的基石，"
+      },
+      {
+        "en": "making its theoretical properties richly worth mastering next in Act Three.",
+        "zh": "也使其理论性质非常值得我们在第三幕深入钻研。"
+      }
+    ]
+  },
+  {
+    "id": "s16_lms_optimality_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate I: LMS Estimation and Posterior Variance",
+    "tts": "Pause at our first archival cotton-paper plate, uniting the first half of Section Eight Point Three. On the left rests the Bayesian estimation pillar: from prior f sub Theta and model f sub X given Theta, Bayes' rule yields posterior f sub Theta given X, while LMS distills it to its conditional mean. The three-line proof splits conditional MSE into posterior variance plus squared offset from E of Theta given x. Setting theta hat equal to E of Theta given x crushes that penalty at every x, proving pointwise optimality and, by iterated expectations, overall optimality. Below sits the accuracy law: conditional MSE equals posterior variance var of Theta given x. On the right glows Tsitsiklis's parallelogram for uniform four to ten plus uniform minus one to one noise. Height one twelfth gives the three-segment nonlinear curve and quadratic error arch peaking at one third. Let this specimen settle before Act Three reveals the hidden orthogonal geometry of error.",
+    "zh": "驻足第一张档案棉纸定理卡，凝练教材 §8.3 前半程精华。左栏镌刻贝叶斯估计支柱：由先验 f_Θ 与模型 f_(X|Θ) 出发，贝叶斯法则给出后验 f_(Θ|X)，而 LMS 将其浓缩为条件均值。三行证明把条件均方误差拆为后验方差加偏离均值的平方。令 θ̂ = E[Θ|X=x] 在每个 x 上清零多余惩罚，证得逐点最优，并经迭代期望律直接导出全局最优。其下镌刻精度恒等式：条件均方误差恒等于后验方差 var(Θ|X=x)。右栏呈现教授的平行四边形：均匀 [4, 10] 叠加 [−1, 1] 噪声。高度 1/12 孕育出三段非线性曲线与平顶 1/3 的二次误差拱桥。让这页典藏在心中沉淀，随后迈入第三幕探索误差的正交几何。",
+    "segments": [
+      {
+        "en": "Pause at our first archival cotton-paper plate, uniting the first half of Section Eight Point Three.",
+        "zh": "驻足第一张档案棉纸定理卡，凝练教材 §8.3 前半程精华。"
+      },
+      {
+        "en": "On the left rests the Bayesian estimation pillar: from prior f sub Theta and model f sub X given Theta,",
+        "zh": "左栏镌刻贝叶斯估计支柱：由先验 f_Θ 与模型 f_(X|Θ) 出发，"
+      },
+      {
+        "en": "Bayes' rule yields posterior f sub Theta given X, while LMS distills it to its conditional mean.",
+        "zh": "贝叶斯法则给出后验 f_(Θ|X)，而 LMS 将其浓缩为条件均值。"
+      },
+      {
+        "en": "The three-line proof splits conditional MSE into posterior variance plus squared offset from E of Theta given x.",
+        "zh": "三行证明把条件均方误差拆为后验方差加偏离均值的平方。"
+      },
+      {
+        "en": "Setting theta hat equal to E of Theta given x crushes that penalty at every x,",
+        "zh": "令 θ̂ = E[Θ|X=x] 在每个 x 上清零多余惩罚，"
+      },
+      {
+        "en": "proving pointwise optimality and, by iterated expectations, overall optimality.",
+        "zh": "证得逐点最优，并经迭代期望律直接导出全局最优。"
+      },
+      {
+        "en": "Below sits the accuracy law: conditional MSE equals posterior variance var of Theta given x.",
+        "zh": "其下镌刻精度恒等式：条件均方误差恒等于后验方差 var(Θ|X=x)。"
+      },
+      {
+        "en": "On the right glows Tsitsiklis's parallelogram for uniform four to ten plus uniform minus one to one noise.",
+        "zh": "右栏呈现教授的平行四边形：均匀 [4, 10] 叠加 [−1, 1] 噪声。"
+      },
+      {
+        "en": "Height one twelfth gives the three-segment nonlinear curve and quadratic error arch peaking at one third.",
+        "zh": "高度 1/12 孕育出三段非线性曲线与平顶 1/3 的二次误差拱桥。"
+      },
+      {
+        "en": "Let this specimen settle before Act Three reveals the hidden orthogonal geometry of error.",
+        "zh": "让这页典藏在心中沉淀，随后迈入第三幕探索误差的正交几何。"
+      }
+    ]
+  },
+  {
+    "id": "s17_estimation_error_unbiased_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Defining the Estimation Error and Launching Unbiasedness",
+    "tts": "Now Tsitsiklis shifts from examples to the theoretical properties of conditional expectation estimators. He reassures us that zero brand-new math is needed, only crisp fluency with conditional expectations. Let Theta hat denote our optimal LMS estimator, namely E of Theta given X. Following Tsitsiklis's exact board sign convention, define error Theta tilde as Theta hat minus Theta. Check the sign clearly: whenever Theta hat exceeds true Theta, error Theta tilde is positive. Whenever Theta hat lands below true Theta, error Theta tilde is negative. Our first question is natural: on average, do positive and negative errors cancel each other out. Even stronger, do they cancel out conditionally after we observe any specific measurement X. To test this rigorously, compute the conditional expectation of error Theta tilde given X. Writing the error cleanly as a random variable lets us inspect its mean, variance, and correlations directly. Substituting Theta hat minus Theta and using linearity splits it into E of Theta hat given X minus E of Theta given X.",
+    "zh": "现在 Tsitsiklis 从算例转向条件期望估计器的精妙理论性质。他宽慰大家无需新数学工具，只需熟练驾驭条件期望运算。记 Θ̂ 为最优 LMS 估计器，即条件期望 E[Θ|X]。沿用教授的黑板符号约定，定义估计误差 Θ̃ = Θ̂ − Θ。看清符号方向：当 Θ̂ 高于真值 Θ 时，误差 Θ̃ 为正。当 Θ̂ 低于真值 Θ 时，误差 Θ̃ 为负。第一个问题很自然：平均而言，正负误差是否会相互抵消。更进一步，在观测到任意具体数据 X 之后，它们在条件平均上是否也抵消。为严谨检验，我们来求误差 Θ̃ 给定观测 X 的条件期望。把误差清晰地写成随机变量，我们就能直接剖析它的均值、方差与相关性。代入 Θ̂ − Θ 并应用条件期望的线性性，立刻拆成 E[Θ̂|X] − E[Θ|X]。",
+    "segments": [
+      {
+        "en": "Now Tsitsiklis shifts from examples to the theoretical properties of conditional expectation estimators.",
+        "zh": "现在 Tsitsiklis 从算例转向条件期望估计器的精妙理论性质。"
+      },
+      {
+        "en": "He reassures us that zero brand-new math is needed, only crisp fluency with conditional expectations.",
+        "zh": "他宽慰大家无需新数学工具，只需熟练驾驭条件期望运算。"
+      },
+      {
+        "en": "Let Theta hat denote our optimal LMS estimator, namely E of Theta given X.",
+        "zh": "记 Θ̂ 为最优 LMS 估计器，即条件期望 E[Θ|X]。"
+      },
+      {
+        "en": "Following Tsitsiklis's exact board sign convention, define error Theta tilde as Theta hat minus Theta.",
+        "zh": "沿用教授的黑板符号约定，定义估计误差 Θ̃ = Θ̂ − Θ。"
+      },
+      {
+        "en": "Check the sign clearly: whenever Theta hat exceeds true Theta, error Theta tilde is positive.",
+        "zh": "看清符号方向：当 Θ̂ 高于真值 Θ 时，误差 Θ̃ 为正。"
+      },
+      {
+        "en": "Whenever Theta hat lands below true Theta, error Theta tilde is negative.",
+        "zh": "当 Θ̂ 低于真值 Θ 时，误差 Θ̃ 为负。"
+      },
+      {
+        "en": "Our first question is natural: on average, do positive and negative errors cancel each other out.",
+        "zh": "第一个问题很自然：平均而言，正负误差是否会相互抵消。"
+      },
+      {
+        "en": "Even stronger, do they cancel out conditionally after we observe any specific measurement X.",
+        "zh": "更进一步，在观测到任意具体数据 X 之后，它们在条件平均上是否也抵消。"
+      },
+      {
+        "en": "To test this rigorously, compute the conditional expectation of error Theta tilde given X.",
+        "zh": "为严谨检验，我们来求误差 Θ̃ 给定观测 X 的条件期望。"
+      },
+      {
+        "en": "Writing the error cleanly as a random variable lets us inspect its mean, variance, and correlations directly.",
+        "zh": "把误差清晰地写成随机变量，我们就能直接剖析它的均值、方差与相关性。"
+      },
+      {
+        "en": "Substituting Theta hat minus Theta and using linearity splits it into",
+        "zh": "代入 Θ̂ − Θ 并应用条件期望的线性性，"
+      },
+      {
+        "en": "E of Theta hat given X minus E of Theta given X.",
+        "zh": "立刻拆成 E[Θ̂|X] − E[Θ|X]。"
+      }
+    ]
+  },
+  {
+    "id": "s18_pulling_out_function_unbiased",
+    "act": 3,
+    "kind": "body",
+    "title": "Conditional Unbiasedness: Random Variable Versus Number",
+    "tts": "Focus closely on the first term of that difference, E of Theta hat given X. Remember how our estimate Theta hat is constructed from the measurements. Conditional expectation E of Theta given X is a random variable that is purely a function of X. Once I tell you X, you immediately know the exact numerical value of Theta hat. Inside the conditional universe given X, Theta hat is completely constant, so E of Theta hat given X collapses straight to Theta hat itself. The second term E of Theta given X equals Theta hat by definition, so Theta hat minus Theta hat equals zero. Pause on Tsitsiklis's subtle remark about E of Theta tilde given X equals zero. Written with capital X, this equates two random variables: it equals the trivial zero random variable identically. Concretely, for every realized little x, the numerical equality E of Theta tilde given X equals x equals zero holds.",
+    "zh": "仔细盯住差式中的第一项：E[Θ̂|X]。回想估计值 Θ̂ 是如何由观测数据构造出来的。条件期望 E[Θ|X] 本质上是纯粹关于 X 的函数的随机变量。一旦把 X 的取值交给你，你立刻确知 Θ̂ 的精确数值。在给定 X 的条件宇宙里，Θ̂ 是完全确定的常数，因此 E[Θ̂|X] 直接坍缩为 Θ̂ 本身。第二项 E[Θ|X] 按定义即 Θ̂，两者相减 Θ̂ − Θ̂ 归零。停下来细品教授对等式 E[Θ̃|X] = 0 的微妙点拨。写成大写 X 时，它表明该随机变量恒等于平凡零随机变量。落到具体数值上，无论观测到哪个 x，数值等式 E[Θ̃|X=x] = 0 皆成立。",
+    "segments": [
+      {
+        "en": "Focus closely on the first term of that difference, E of Theta hat given X.",
+        "zh": "仔细盯住差式中的第一项：E[Θ̂|X]。"
+      },
+      {
+        "en": "Remember how our estimate Theta hat is constructed from the measurements.",
+        "zh": "回想估计值 Θ̂ 是如何由观测数据构造出来的。"
+      },
+      {
+        "en": "Conditional expectation E of Theta given X is a random variable that is purely a function of X.",
+        "zh": "条件期望 E[Θ|X] 本质上是纯粹关于 X 的函数的随机变量。"
+      },
+      {
+        "en": "Once I tell you X, you immediately know the exact numerical value of Theta hat.",
+        "zh": "一旦把 X 的取值交给你，你立刻确知 Θ̂ 的精确数值。"
+      },
+      {
+        "en": "Inside the conditional universe given X, Theta hat is completely constant,",
+        "zh": "在给定 X 的条件宇宙里，Θ̂ 是完全确定的常数，"
+      },
+      {
+        "en": "so E of Theta hat given X collapses straight to Theta hat itself.",
+        "zh": "因此 E[Θ̂|X] 直接坍缩为 Θ̂ 本身。"
+      },
+      {
+        "en": "The second term E of Theta given X equals Theta hat by definition, so Theta hat minus Theta hat equals zero.",
+        "zh": "第二项 E[Θ|X] 按定义即 Θ̂，两者相减 Θ̂ − Θ̂ 归零。"
+      },
+      {
+        "en": "Pause on Tsitsiklis's subtle remark about E of Theta tilde given X equals zero.",
+        "zh": "停下来细品教授对等式 E[Θ̃|X] = 0 的微妙点拨。"
+      },
+      {
+        "en": "Written with capital X, this equates two random variables: it equals the trivial zero random variable identically.",
+        "zh": "写成大写 X 时，它表明该随机变量恒等于平凡零随机变量。"
+      },
+      {
+        "en": "Concretely, for every realized little x, the numerical equality E of Theta tilde given X equals x equals zero holds.",
+        "zh": "落到具体数值上，无论观测到哪个 x，数值等式 E[Θ̃|X=x] = 0 皆成立。"
+      }
+    ]
+  },
+  {
+    "id": "s19_unbiased_meaning_and_iterated",
+    "act": 3,
+    "kind": "body",
+    "title": "Unconditional Unbiasedness and What Zero Average Error Means",
+    "tts": "From E of Theta tilde given X equals zero, taking expectations gives unconditional unbiasedness in one step. By the Law of Iterated Expectations, E of Theta tilde equals E of E of Theta tilde given X, which equals zero. We summarize this milestone by saying our optimal LMS estimator Theta hat is unbiased. Tsitsiklis immediately guards against a classic beginner misreading of that word. Unbiasedness definitely does not mean your error equals zero on every individual trial. On any single run, random noise still pushes your estimate above or below true Theta. Rather, positive and negative errors balance cleanly on average without systematic tilt. Theta hat has no persistent habit of overshooting high or undershooting low. That exact balance explains why unbiasedness is our very first sanity check on any estimator. On average, across all experiments and even given any particular reading x, it lands just right.",
+    "zh": "由 E[Θ̃|X] = 0 出发，两边取期望一步即得无条件无偏性。借助迭代期望律，E[Θ̃] = E[E[Θ̃|X]] = 0。我们用一句精炼术语概括此性质：最优 LMS 估计器 Θ̂ 是无偏的。Tsitsiklis 立刻提醒大家警惕初学者对这个词的经典误解。无偏绝不意味着你的估计误差在每一次单独实验中都等于零。在任意单次运行里，随机噪声仍会把估计值推高或拉低。无偏性真正保证的是：正负误差在平均意义下彼此抵消、毫无偏向。Θ̂ 既没有总是估高的惯性，也没有总是估低的毛病。正是这份精确平衡，使无偏性成为检验任意估计器的第一道试金石。无论跨实验总平均，还是固定在任意具体读数 x 上，它都不偏不倚。",
+    "segments": [
+      {
+        "en": "From E of Theta tilde given X equals zero, taking expectations gives unconditional unbiasedness in one step.",
+        "zh": "由 E[Θ̃|X] = 0 出发，两边取期望一步即得无条件无偏性。"
+      },
+      {
+        "en": "By the Law of Iterated Expectations, E of Theta tilde equals E of E of Theta tilde given X, which equals zero.",
+        "zh": "借助迭代期望律，E[Θ̃] = E[E[Θ̃|X]] = 0。"
+      },
+      {
+        "en": "We summarize this milestone by saying our optimal LMS estimator Theta hat is unbiased.",
+        "zh": "我们用一句精炼术语概括此性质：最优 LMS 估计器 Θ̂ 是无偏的。"
+      },
+      {
+        "en": "Tsitsiklis immediately guards against a classic beginner misreading of that word.",
+        "zh": "Tsitsiklis 立刻提醒大家警惕初学者对这个词的经典误解。"
+      },
+      {
+        "en": "Unbiasedness definitely does not mean your error equals zero on every individual trial.",
+        "zh": "无偏绝不意味着你的估计误差在每一次单独实验中都等于零。"
+      },
+      {
+        "en": "On any single run, random noise still pushes your estimate above or below true Theta.",
+        "zh": "在任意单次运行里，随机噪声仍会把估计值推高或拉低。"
+      },
+      {
+        "en": "Rather, positive and negative errors balance cleanly on average without systematic tilt.",
+        "zh": "无偏性真正保证的是：正负误差在平均意义下彼此抵消、毫无偏向。"
+      },
+      {
+        "en": "Theta hat has no persistent habit of overshooting high or undershooting low.",
+        "zh": "Θ̂ 既没有总是估高的惯性，也没有总是估低的毛病。"
+      },
+      {
+        "en": "That exact balance explains why unbiasedness is our very first sanity check on any estimator.",
+        "zh": "正是这份精确平衡，使无偏性成为检验任意估计器的第一道试金石。"
+      },
+      {
+        "en": "On average, across all experiments and even given any particular reading x, it lands just right.",
+        "zh": "无论跨实验总平均，还是固定在任意具体读数 x 上，它都不偏不倚。"
+      }
+    ]
+  },
+  {
+    "id": "s20_orthogonality_any_function_hx",
+    "act": 3,
+    "kind": "body",
+    "title": "Error Orthogonality to Every Function of the Data",
+    "tts": "Now push our conditioning toolkit deeper to see how error Theta tilde interacts with data X. Pick any arbitrary function h of X built from our measurements, whether linear, quadratic, or wildly curved. We seek the expected product E of Theta tilde times h of X, working first inside the conditional universe. Start by evaluating E of Theta tilde times h of X given X. Once X is known, h of X is completely deterministic with zero randomness left inside. Thus h of X pulls cleanly outside the conditional expectation, leaving h of X times E of Theta tilde given X. We already proved E of Theta tilde given X equals zero identically. Multiplying h of X by zero crushes the entire conditional expectation to zero. Notice this works for every conceivable function h, whether it is X, X squared, or sine of X. Finally, taking expectations of both sides via the Law of Iterated Expectations yields E of Theta tilde times h of X equals zero for every function h.",
+    "zh": "现在把条件期望工具推深一步，探查误差 Θ̃ 与数据 X 的关系。任取一个基于观测构造的函数 h(X)，无论线性、二次还是任意曲线。我们想求乘积期望 E[Θ̃·h(X)]，先从条件宇宙切入。先考察条件期望 E[Θ̃·h(X) | X]。一旦已知 X，h(X) 便化作确定常数，内部毫无随机性。于是 h(X) 可干脆提到外侧，化为 h(X) · E[Θ̃|X]。而我们刚证明过 E[Θ̃|X] 恒等于 0。h(X) 乘以 0，瞬间将整个条件期望坍缩为零。留意这一结论对你能想到的任何函数 h 皆成立，无论是 X、X² 还是 sin(X)。最后两边取期望并应用迭代期望律，便对任意函数 h 证得 E[Θ̃·h(X)] = 0。",
+    "segments": [
+      {
+        "en": "Now push our conditioning toolkit deeper to see how error Theta tilde interacts with data X.",
+        "zh": "现在把条件期望工具推深一步，探查误差 Θ̃ 与数据 X 的关系。"
+      },
+      {
+        "en": "Pick any arbitrary function h of X built from our measurements, whether linear, quadratic, or wildly curved.",
+        "zh": "任取一个基于观测构造的函数 h(X)，无论线性、二次还是任意曲线。"
+      },
+      {
+        "en": "We seek the expected product E of Theta tilde times h of X, working first inside the conditional universe.",
+        "zh": "我们想求乘积期望 E[Θ̃·h(X)]，先从条件宇宙切入。"
+      },
+      {
+        "en": "Start by evaluating E of Theta tilde times h of X given X.",
+        "zh": "先考察条件期望 E[Θ̃·h(X) | X]。"
+      },
+      {
+        "en": "Once X is known, h of X is completely deterministic with zero randomness left inside.",
+        "zh": "一旦已知 X，h(X) 便化作确定常数，内部毫无随机性。"
+      },
+      {
+        "en": "Thus h of X pulls cleanly outside the conditional expectation, leaving h of X times E of Theta tilde given X.",
+        "zh": "于是 h(X) 可干脆提到外侧，化为 h(X) · E[Θ̃|X]。"
+      },
+      {
+        "en": "We already proved E of Theta tilde given X equals zero identically.",
+        "zh": "而我们刚证明过 E[Θ̃|X] 恒等于 0。"
+      },
+      {
+        "en": "Multiplying h of X by zero crushes the entire conditional expectation to zero.",
+        "zh": "h(X) 乘以 0，瞬间将整个条件期望坍缩为零。"
+      },
+      {
+        "en": "Notice this works for every conceivable function h, whether it is X, X squared, or sine of X.",
+        "zh": "留意这一结论对你能想到的任何函数 h 皆成立，无论是 X、X² 还是 sin(X)。"
+      },
+      {
+        "en": "Finally, taking expectations of both sides via the Law of Iterated Expectations yields",
+        "zh": "最后两边取期望并应用迭代期望律，"
+      },
+      {
+        "en": "E of Theta tilde times h of X equals zero for every function h.",
+        "zh": "便对任意函数 h 证得 E[Θ̃·h(X)] = 0。"
+      }
+    ]
+  },
+  {
+    "id": "s21_zero_covariance_with_estimate",
+    "act": 3,
+    "kind": "body",
+    "title": "The Orthogonality Principle: Zero Covariance With the Estimate",
+    "tts": "Why did Tsitsiklis bother proving E of Theta tilde times h of X equals zero. Because he wants to compute the covariance between error Theta tilde and our estimate Theta hat. Recall the covariance identity: cov of A and B equals E of A B minus E of A times E of B. Apply it directly to error Theta tilde and any data function h of X. The first term E of Theta tilde times h of X just vanished to zero. The second term also vanishes because unbiasedness gave E of Theta tilde equals zero. Hence cov of Theta tilde and h of X equals zero for every function h of the data. Now choose the star special case h of X equals Theta hat, since Theta hat is a function of X. Immediately we lock the Orthogonality Principle: cov of Theta tilde and Theta hat equals zero. Two master skills powered this proof: pulling h of X out of conditional expectations, and iterated expectations.",
+    "zh": "Tsitsiklis 为何特意先证得 E[Θ̃·h(X)] = 0。因为他想算出误差 Θ̃ 与估计值 Θ̂ 之间的协方差。回想协方差公式：cov(A, B) = E[AB] − E[A]E[B]。直接套用到误差 Θ̃ 与任意数据函数 h(X) 上。第一项 E[Θ̃·h(X)] 刚刚证得归零。第二项同样归零，因为无偏性早已给出 E[Θ̃] = 0。于是对数据的任意函数 h(X)，恒有 cov(Θ̃, h(X)) = 0。现在代入核心特例 h(X) = Θ̂，毕竟 Θ̂ 本身就是 X 的函数。瞬间锁死正交性原理：cov(Θ̃, Θ̂) = 0。两项核心本领驱动全程：把 h(X) 提出条件期望，以及迭代期望律。",
+    "segments": [
+      {
+        "en": "Why did Tsitsiklis bother proving E of Theta tilde times h of X equals zero.",
+        "zh": "Tsitsiklis 为何特意先证得 E[Θ̃·h(X)] = 0。"
+      },
+      {
+        "en": "Because he wants to compute the covariance between error Theta tilde and our estimate Theta hat.",
+        "zh": "因为他想算出误差 Θ̃ 与估计值 Θ̂ 之间的协方差。"
+      },
+      {
+        "en": "Recall the covariance identity: cov of A and B equals E of A B minus E of A times E of B.",
+        "zh": "回想协方差公式：cov(A, B) = E[AB] − E[A]E[B]。"
+      },
+      {
+        "en": "Apply it directly to error Theta tilde and any data function h of X.",
+        "zh": "直接套用到误差 Θ̃ 与任意数据函数 h(X) 上。"
+      },
+      {
+        "en": "The first term E of Theta tilde times h of X just vanished to zero.",
+        "zh": "第一项 E[Θ̃·h(X)] 刚刚证得归零。"
+      },
+      {
+        "en": "The second term also vanishes because unbiasedness gave E of Theta tilde equals zero.",
+        "zh": "第二项同样归零，因为无偏性早已给出 E[Θ̃] = 0。"
+      },
+      {
+        "en": "Hence cov of Theta tilde and h of X equals zero for every function h of the data.",
+        "zh": "于是对数据的任意函数 h(X)，恒有 cov(Θ̃, h(X)) = 0。"
+      },
+      {
+        "en": "Now choose the star special case h of X equals Theta hat, since Theta hat is a function of X.",
+        "zh": "现在代入核心特例 h(X) = Θ̂，毕竟 Θ̂ 本身就是 X 的函数。"
+      },
+      {
+        "en": "Immediately we lock the Orthogonality Principle: cov of Theta tilde and Theta hat equals zero.",
+        "zh": "瞬间锁死正交性原理：cov(Θ̃, Θ̂) = 0。"
+      },
+      {
+        "en": "Two master skills powered this proof: pulling h of X out of conditional expectations, and iterated expectations.",
+        "zh": "两项核心本领驱动全程：把 h(X) 提出条件期望，以及迭代期望律。"
+      }
+    ]
+  },
+  {
+    "id": "s22_orthogonality_intuition_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Question: What Does Correlated Error Reveal?",
+    "tts": "Pause and uncover the deep substance behind cov of Theta tilde and Theta hat equals zero. Suppose an engineer builds a candidate estimator Theta hat and tests it across thousands of simulated trials. Plotting error Theta tilde equals Theta hat minus Theta against Theta hat reveals an unmistakable upward tilt. In mathematical terms, cov of Theta tilde and Theta hat is strictly positive. Whenever Theta hat comes out large, his error tends to be positive, meaning he systematically overshot true Theta. Think like Tsitsiklis: if knowing your own estimate warns you which way your error tilts, what follows. Pause and ask whether any truly optimal MSE estimator could leave such a predictable error trend behind. What does strictly positive covariance between error and estimate prove: Theta hat cannot be LMS optimal because adjusting it cuts MSE, it can still be optimal if unbiased, or Theta and X are independent?",
+    "zh": "暂停片刻，深挖正交性原理 cov(Θ̃, Θ̂) = 0 背后的直觉真意。设想一位工程师构造了候选估计器 Θ̂，并在数千次模拟实验中检验。把误差 Θ̃ = Θ̂ − Θ 对 Θ̂ 作散点图后，点云呈现明显上扬。用数学语言说，协方差 cov(Θ̃, Θ̂) 严格大于零。每当 Θ̂ 偏大时，误差往往为正，说明他系统性地高估了 Θ。按教授的思路想一想：若估计值本身就暴露了误差偏向，这说明什么。停下来想一想，真正最优的均方误差估计器会留下如此可预测的误差趋势吗。误差与估计值呈严格正协方差究竟证明了什么：Θ̂ 必非最优 LMS（可修正降 MSE）、无偏即可最优，还是 Θ 与 X 独立？",
+    "segments": [
+      {
+        "en": "Pause and uncover the deep substance behind cov of Theta tilde and Theta hat equals zero.",
+        "zh": "暂停片刻，深挖正交性原理 cov(Θ̃, Θ̂) = 0 背后的直觉真意。"
+      },
+      {
+        "en": "Suppose an engineer builds a candidate estimator Theta hat and tests it across thousands of simulated trials.",
+        "zh": "设想一位工程师构造了候选估计器 Θ̂，并在数千次模拟实验中检验。"
+      },
+      {
+        "en": "Plotting error Theta tilde equals Theta hat minus Theta against Theta hat reveals an unmistakable upward tilt.",
+        "zh": "把误差 Θ̃ = Θ̂ − Θ 对 Θ̂ 作散点图后，点云呈现明显上扬。"
+      },
+      {
+        "en": "In mathematical terms, cov of Theta tilde and Theta hat is strictly positive.",
+        "zh": "用数学语言说，协方差 cov(Θ̃, Θ̂) 严格大于零。"
+      },
+      {
+        "en": "Whenever Theta hat comes out large, his error tends to be positive, meaning he systematically overshot true Theta.",
+        "zh": "每当 Θ̂ 偏大时，误差往往为正，说明他系统性地高估了 Θ。"
+      },
+      {
+        "en": "Think like Tsitsiklis: if knowing your own estimate warns you which way your error tilts, what follows.",
+        "zh": "按教授的思路想一想：若估计值本身就暴露了误差偏向，这说明什么。"
+      },
+      {
+        "en": "Pause and ask whether any truly optimal MSE estimator could leave such a predictable error trend behind.",
+        "zh": "停下来想一想，真正最优的均方误差估计器会留下如此可预测的误差趋势吗。"
+      },
+      {
+        "en": "What does strictly positive covariance between error and estimate prove:",
+        "zh": "误差与估计值呈严格正协方差究竟证明了什么："
+      },
+      {
+        "en": "Theta hat cannot be LMS optimal because adjusting it cuts MSE, it can still be optimal if unbiased, or Theta and X are independent?",
+        "zh": "Θ̂ 必非最优 LMS（可修正降 MSE）、无偏即可最优，还是 Θ 与 X 独立？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s23_orthogonality_no_free_adjustment",
+    "act": 3,
+    "kind": "body",
+    "title": "Zero Exploitable Signal Left in the Optimal Error",
+    "tts": "The right answer is the first choice: Theta hat cannot possibly be the optimal LMS estimator. Listen to Tsitsiklis's sharp diagnosis of why correlated error contradicts optimality. If seeing a very high estimate Theta hat gives you reason to suspect true Theta sits lower, then you should immediately adjust your estimator downward whenever Theta hat comes out large. That simple correction strictly slashes mean squared error, proving a better estimator existed all along. By contrast, for the true LMS optimum E of Theta given X, no improvement is possible anywhere. Knowing Theta hat gives you zero clue whether your error landed positive or negative. Every drop of squared-error signal inside X has already been extracted and built into Theta hat. No systematic correlation survives between estimate and error, leaving zero reason to nudge your answer. That inability to improve Theta hat from its own value is the exact signature of global optimality. Zero exploitable pattern remains in error Theta tilde, which is the living meaning of orthogonality.",
+    "zh": "正确答案是第一项：Θ̂ 绝不可能是最优 LMS 估计器。听听教授对“相关误差必违背最优性”的犀利剖析。如果一看到偏高的估计值 Θ̂，你就怀疑真值 Θ 其实偏低，那你就应当立刻把偏大的估计值往下修正。这步简单修正会严格压低均方误差，说明本来就存在更优估计器。相反，对于真正的最优 LMS 估计 E[Θ|X]，任何改进都已无可能。知道 Θ̂ 的数值后，你对误差偏正还是偏负毫无头绪。观测 X 中每一滴与均方误差相关的信号，早已悉数榨干融入 Θ̂。估计值与误差间不再留存任何系统相关，也就毫无理由再调整答案。无法再依据 Θ̂ 本身来进一步改进估计，正是全局最优性的鲜明印记。误差 Θ̃ 里不再残留任何可利用规律，这正是正交性的鲜活真谛。",
+    "segments": [
+      {
+        "en": "The right answer is the first choice: Theta hat cannot possibly be the optimal LMS estimator.",
+        "zh": "正确答案是第一项：Θ̂ 绝不可能是最优 LMS 估计器。"
+      },
+      {
+        "en": "Listen to Tsitsiklis's sharp diagnosis of why correlated error contradicts optimality.",
+        "zh": "听听教授对“相关误差必违背最优性”的犀利剖析。"
+      },
+      {
+        "en": "If seeing a very high estimate Theta hat gives you reason to suspect true Theta sits lower,",
+        "zh": "如果一看到偏高的估计值 Θ̂，你就怀疑真值 Θ 其实偏低，"
+      },
+      {
+        "en": "then you should immediately adjust your estimator downward whenever Theta hat comes out large.",
+        "zh": "那你就应当立刻把偏大的估计值往下修正。"
+      },
+      {
+        "en": "That simple correction strictly slashes mean squared error, proving a better estimator existed all along.",
+        "zh": "这步简单修正会严格压低均方误差，说明本来就存在更优估计器。"
+      },
+      {
+        "en": "By contrast, for the true LMS optimum E of Theta given X, no improvement is possible anywhere.",
+        "zh": "相反，对于真正的最优 LMS 估计 E[Θ|X]，任何改进都已无可能。"
+      },
+      {
+        "en": "Knowing Theta hat gives you zero clue whether your error landed positive or negative.",
+        "zh": "知道 Θ̂ 的数值后，你对误差偏正还是偏负毫无头绪。"
+      },
+      {
+        "en": "Every drop of squared-error signal inside X has already been extracted and built into Theta hat.",
+        "zh": "观测 X 中每一滴与均方误差相关的信号，早已悉数榨干融入 Θ̂。"
+      },
+      {
+        "en": "No systematic correlation survives between estimate and error, leaving zero reason to nudge your answer.",
+        "zh": "估计值与误差间不再留存任何系统相关，也就毫无理由再调整答案。"
+      },
+      {
+        "en": "That inability to improve Theta hat from its own value is the exact signature of global optimality.",
+        "zh": "无法再依据 Θ̂ 本身来进一步改进估计，正是全局最优性的鲜明印记。"
+      },
+      {
+        "en": "Zero exploitable pattern remains in error Theta tilde, which is the living meaning of orthogonality.",
+        "zh": "误差 Θ̃ 里不再残留任何可利用规律，这正是正交性的鲜活真谛。"
+      }
+    ]
+  },
+  {
+    "id": "s24_pythagorean_variance_total_law",
+    "act": 3,
+    "kind": "body",
+    "title": "Pythagorean Variance Decomposition and the Law of Total Variance",
+    "tts": "Orthogonality unlocks one of the prettiest identities in all of probability. Take our error definition Theta tilde equals Theta hat minus Theta and solve for true Theta. We get Theta equals Theta hat minus Theta tilde, splitting true Theta into estimate and error. Now take variances of both sides. Since cov of Theta hat and Theta tilde equals zero, their variances add cleanly as minus one squares to plus one. Thus var of Theta equals var of Theta hat plus var of Theta tilde, a Pythagorean law in random-variable space. Read its meaning: var of Theta is total inherent uncertainty in the unknown parameter. Var of Theta hat is uncertainty absorbed by our estimator tracking Theta, while var of Theta tilde is leftover MSE. In the ideal limit where Theta hat equals Theta, error variance hits zero and var of Theta hat captures all of var of Theta. Better still, since Theta hat is E of Theta given X and var of Theta tilde equals E of var of Theta given X, this exact equality is another face of the Law of Total Variance.",
+    "zh": "正交性瞬间解锁了整个概率论中最优美的恒等式之一。从误差定义 Θ̃ = Θ̂ − Θ 出发，移项单独解出真值 Θ。立得 Θ = Θ̂ − Θ̃，把真值拆解为估计值与残留误差两部分。现在对等式两边同时取方差。因 cov(Θ̂, Θ̃) = 0，两部分方差直接相加，负号平方化为正一。于是 var(Θ) = var(Θ̂) + var(Θ̃)，堪称随机变量空间里的勾股定理。品读其含义：var(Θ) 是未知参数固有的总不确定性。var(Θ̂) 是估计器跟随 Θ 起伏所吸收的不确定性，var(Θ̃) 是残留 MSE。在 Θ̂ = Θ 的理想极限下，误差方差归零，var(Θ̂) 吸纳全部 var(Θ)。更妙的是，因 Θ̂ = E[Θ|X] 且 var(Θ̃) = E[var(Θ|X)]，这条等式恰是全方差公式的另一副绝美面孔。",
+    "segments": [
+      {
+        "en": "Orthogonality unlocks one of the prettiest identities in all of probability.",
+        "zh": "正交性瞬间解锁了整个概率论中最优美的恒等式之一。"
+      },
+      {
+        "en": "Take our error definition Theta tilde equals Theta hat minus Theta and solve for true Theta.",
+        "zh": "从误差定义 Θ̃ = Θ̂ − Θ 出发，移项单独解出真值 Θ。"
+      },
+      {
+        "en": "We get Theta equals Theta hat minus Theta tilde, splitting true Theta into estimate and error.",
+        "zh": "立得 Θ = Θ̂ − Θ̃，把真值拆解为估计值与残留误差两部分。"
+      },
+      {
+        "en": "Now take variances of both sides.",
+        "zh": "现在对等式两边同时取方差。"
+      },
+      {
+        "en": "Since cov of Theta hat and Theta tilde equals zero, their variances add cleanly as minus one squares to plus one.",
+        "zh": "因 cov(Θ̂, Θ̃) = 0，两部分方差直接相加，负号平方化为正一。"
+      },
+      {
+        "en": "Thus var of Theta equals var of Theta hat plus var of Theta tilde, a Pythagorean law in random-variable space.",
+        "zh": "于是 var(Θ) = var(Θ̂) + var(Θ̃)，堪称随机变量空间里的勾股定理。"
+      },
+      {
+        "en": "Read its meaning: var of Theta is total inherent uncertainty in the unknown parameter.",
+        "zh": "品读其含义：var(Θ) 是未知参数固有的总不确定性。"
+      },
+      {
+        "en": "Var of Theta hat is uncertainty absorbed by our estimator tracking Theta, while var of Theta tilde is leftover MSE.",
+        "zh": "var(Θ̂) 是估计器跟随 Θ 起伏所吸收的不确定性，var(Θ̃) 是残留 MSE。"
+      },
+      {
+        "en": "In the ideal limit where Theta hat equals Theta, error variance hits zero and var of Theta hat captures all of var of Theta.",
+        "zh": "在 Θ̂ = Θ 的理想极限下，误差方差归零，var(Θ̂) 吸纳全部 var(Θ)。"
+      },
+      {
+        "en": "Better still, since Theta hat is E of Theta given X and var of Theta tilde equals E of var of Theta given X,",
+        "zh": "更妙的是，因 Θ̂ = E[Θ|X] 且 var(Θ̃) = E[var(Θ|X)]，"
+      },
+      {
+        "en": "this exact equality is another face of the Law of Total Variance.",
+        "zh": "这条等式恰是全方差公式的另一副绝美面孔。"
+      }
+    ]
+  },
+  {
+    "id": "s25_why_linear_straitjacket",
+    "act": 4,
+    "kind": "body",
+    "title": "Escaping Nonlinear Complexity: The Linear Straitjacket",
+    "tts": "Now Tsitsiklis returns to our slanted parallelogram to motivate the second great pillar of Lecture Twenty Two. Look back at the optimal LMS estimator we traced across that parallelogram. Even in that friendly uniform model, E of Theta given X bent into three segments, forming a nonlinear curve. In engineering practice, nonlinear generally means complicated. Computing E of Theta given X demands full joint densities plus tough posterior integrals. With many random variables, conditional expectations explode into intractable multi-dimensional integrals. Even worse, real engineers often lack a complete formula for the full joint distribution. Tsitsiklis asks a pragmatic question: can we build a far simpler estimator with solid guarantees. What does simpler mean in applied mathematics. This practical trade-off launches Section Eight Point Four, Linear Least Mean Squares estimation. Linear: let us deliberately put ourselves in a straitjacket, restricting our estimator to a straight line, Theta sub L equals a X plus b.",
+    "zh": "现在教授回到倾斜平行四边形，引出第22讲的第二大支柱。回看我们在平行四边形上画出的最优 LMS 估计器。即便在温和的均匀模型里，E[Θ|X] 也折成三段非线性曲线。在工程实践里，非线性往往意味着棘手与复杂。计算 E[Θ|X] 既要求完整联合密度，又伴随着艰深积分。一旦变量众多，条件期望便膨胀成无从下手的多重积分。更棘手的是，现实工程师常根本拿不到完整联合密度公式。教授抛出务实追问：能否构造简单得多、却仍有优美保证的估计器。在应用数学里，更简单意味着什么。正是这一务实权衡，正式开启教材 §8.4 线性最小均方估计的大门。线性：让我们主动给自己套上一件紧身衣，把估计器限定为一条直线：Θ_L = aX + b。",
+    "segments": [
+      {
+        "en": "Now Tsitsiklis returns to our slanted parallelogram to motivate the second great pillar of Lecture Twenty Two.",
+        "zh": "现在教授回到倾斜平行四边形，引出第22讲的第二大支柱。"
+      },
+      {
+        "en": "Look back at the optimal LMS estimator we traced across that parallelogram.",
+        "zh": "回看我们在平行四边形上画出的最优 LMS 估计器。"
+      },
+      {
+        "en": "Even in that friendly uniform model, E of Theta given X bent into three segments, forming a nonlinear curve.",
+        "zh": "即便在温和的均匀模型里，E[Θ|X] 也折成三段非线性曲线。"
+      },
+      {
+        "en": "In engineering practice, nonlinear generally means complicated.",
+        "zh": "在工程实践里，非线性往往意味着棘手与复杂。"
+      },
+      {
+        "en": "Computing E of Theta given X demands full joint densities plus tough posterior integrals.",
+        "zh": "计算 E[Θ|X] 既要求完整联合密度，又伴随着艰深积分。"
+      },
+      {
+        "en": "With many random variables, conditional expectations explode into intractable multi-dimensional integrals.",
+        "zh": "一旦变量众多，条件期望便膨胀成无从下手的多重积分。"
+      },
+      {
+        "en": "Even worse, real engineers often lack a complete formula for the full joint distribution.",
+        "zh": "更棘手的是，现实工程师常根本拿不到完整联合密度公式。"
+      },
+      {
+        "en": "Tsitsiklis asks a pragmatic question: can we build a far simpler estimator with solid guarantees.",
+        "zh": "教授抛出务实追问：能否构造简单得多、却仍有优美保证的估计器。"
+      },
+      {
+        "en": "What does simpler mean in applied mathematics.",
+        "zh": "在应用数学里，更简单意味着什么。"
+      },
+      {
+        "en": "This practical trade-off launches Section Eight Point Four, Linear Least Mean Squares estimation.",
+        "zh": "正是这一务实权衡，正式开启教材 §8.4 线性最小均方估计的大门。"
+      },
+      {
+        "en": "Linear: let us deliberately put ourselves in a straitjacket,",
+        "zh": "线性：让我们主动给自己套上一件紧身衣，"
+      },
+      {
+        "en": "restricting our estimator to a straight line, Theta sub L equals a X plus b.",
+        "zh": "把估计器限定为一条直线：Θ_L = aX + b。"
+      }
+    ]
+  },
+  {
+    "id": "s26_llms_quadratic_objective",
+    "act": 4,
+    "kind": "body",
+    "title": "Minimizing the Quadratic Mean Squared Error Bowl",
+    "tts": "Inside our linear straitjacket a X plus b, every choice of constants a and b draws one candidate line. Some lines slice clumsily across the cloud, while one unique line hugs the distribution tightly. To define the best linear estimator, we return straight to mean squared error. For fixed a and b, our objective is h of a and b equals E of Theta minus a X minus b squared. The Linear Least Mean Squares estimator, LLMS, picks a and b minimizing h over all real numbers. How do we minimize h without touching a single messy posterior integral. Simply expand the square inside the expectation and invoke linearity. Out pop six terms: E of Theta squared, a squared E of X squared, b squared, minus two a E of Theta X, minus two b E of Theta, plus two a b E of X. Randomness averages out cleanly, leaving h of a and b as a smooth convex quadratic bowl in a and b.",
+    "zh": "在线性紧身衣 aX + b 下，每组常数 (a, b) 对应一条候选直线。有些直线笨拙斜穿点云，而唯一最佳直线会紧贴分布核心。为定义最佳线性估计器，我们直奔均方误差准则。固定 a 与 b，目标函数是 h(a, b) = E[(Θ − aX − b)²]。线性最小均方估计（LLMS）正是挑选使 h 最小的实数 a 与 b。不必触碰任何繁琐后验积分，我们该如何最小化 h。只需在期望内展开平方，并运用期望线性性。展开吐出六项：E[Θ²]、a²E[X²]、b²，减 2aE[ΘX]、减 2bE[Θ]，再加 2abE[X]。随机性全被平均掉，h(a, b) 化作关于 (a, b) 的光滑凸二次碗。",
+    "segments": [
+      {
+        "en": "Inside our linear straitjacket a X plus b, every choice of constants a and b draws one candidate line.",
+        "zh": "在线性紧身衣 aX + b 下，每组常数 (a, b) 对应一条候选直线。"
+      },
+      {
+        "en": "Some lines slice clumsily across the cloud, while one unique line hugs the distribution tightly.",
+        "zh": "有些直线笨拙斜穿点云，而唯一最佳直线会紧贴分布核心。"
+      },
+      {
+        "en": "To define the best linear estimator, we return straight to mean squared error.",
+        "zh": "为定义最佳线性估计器，我们直奔均方误差准则。"
+      },
+      {
+        "en": "For fixed a and b, our objective is h of a and b equals E of Theta minus a X minus b squared.",
+        "zh": "固定 a 与 b，目标函数是 h(a, b) = E[(Θ − aX − b)²]。"
+      },
+      {
+        "en": "The Linear Least Mean Squares estimator, LLMS, picks a and b minimizing h over all real numbers.",
+        "zh": "线性最小均方估计（LLMS）正是挑选使 h 最小的实数 a 与 b。"
+      },
+      {
+        "en": "How do we minimize h without touching a single messy posterior integral.",
+        "zh": "不必触碰任何繁琐后验积分，我们该如何最小化 h。"
+      },
+      {
+        "en": "Simply expand the square inside the expectation and invoke linearity.",
+        "zh": "只需在期望内展开平方，并运用期望线性性。"
+      },
+      {
+        "en": "Out pop six terms: E of Theta squared, a squared E of X squared, b squared,",
+        "zh": "展开吐出六项：E[Θ²]、a²E[X²]、b²，"
+      },
+      {
+        "en": "minus two a E of Theta X, minus two b E of Theta, plus two a b E of X.",
+        "zh": "减 2aE[ΘX]、减 2bE[Θ]，再加 2abE[X]。"
+      },
+      {
+        "en": "Randomness averages out cleanly, leaving h of a and b as a smooth convex quadratic bowl in a and b.",
+        "zh": "随机性全被平均掉，h(a, b) 化作关于 (a, b) 的光滑凸二次碗。"
+      }
+    ]
+  },
+  {
+    "id": "s27_calculus_minimization_a_and_b",
+    "act": 4,
+    "kind": "body",
+    "title": "Solving for Optimal Slope a and Intercept b via Calculus",
+    "tts": "Finding the bottom of a smooth convex quadratic bowl is pure freshman calculus. Set both partial derivatives, partial h with respect to b and with respect to a, equal to zero. Differentiating with respect to b gives two b minus two E of Theta plus two a E of X equals zero. Dividing by two locks the optimal intercept: b star equals E of Theta minus a times E of X. Geometrically, this forces the line right through center of mass E of X comma E of Theta, guaranteeing that LLMS is automatically unbiased. Substituting b star back collapses MSE to E of centered Theta minus a times centered X, squared. Expanding yields var of Theta minus two a cov of Theta and X plus a squared var of X. Setting the derivative in a to zero solves optimal slope in one stroke: a star equals cov of Theta and X over var of X, or rho times sigma sub Theta over sigma sub X.",
+    "zh": "寻觅光滑凸二次碗的谷底，正是微积分最纯粹的拿手好戏。令两个偏导数 ∂h/∂b = 0 与 ∂h/∂a = 0 同时成立。对 b 求偏导得 2b − 2E[Θ] + 2aE[X] = 0。两边除以 2 立刻锁定最优截距：b* = E[Θ] − aE[X]。几何上这迫使直线穿过质心 (E[X], E[Θ])，从而自动保证 LLMS 无偏。把 b* 代回，MSE 化简为 E[((Θ − E[Θ]) − a(X − E[X]))²]。展开即得 var(Θ) − 2a·cov(Θ, X) + a²·var(X)。令关于 a 的导数为零，一举解出唯一最优斜率：a* = cov(Θ, X)/var(X)，即 ρ · (σ_Θ / σ_X)。",
+    "segments": [
+      {
+        "en": "Finding the bottom of a smooth convex quadratic bowl is pure freshman calculus.",
+        "zh": "寻觅光滑凸二次碗的谷底，正是微积分最纯粹的拿手好戏。"
+      },
+      {
+        "en": "Set both partial derivatives, partial h with respect to b and with respect to a, equal to zero.",
+        "zh": "令两个偏导数 ∂h/∂b = 0 与 ∂h/∂a = 0 同时成立。"
+      },
+      {
+        "en": "Differentiating with respect to b gives two b minus two E of Theta plus two a E of X equals zero.",
+        "zh": "对 b 求偏导得 2b − 2E[Θ] + 2aE[X] = 0。"
+      },
+      {
+        "en": "Dividing by two locks the optimal intercept: b star equals E of Theta minus a times E of X.",
+        "zh": "两边除以 2 立刻锁定最优截距：b* = E[Θ] − aE[X]。"
+      },
+      {
+        "en": "Geometrically, this forces the line right through center of mass E of X comma E of Theta,",
+        "zh": "几何上这迫使直线穿过质心 (E[X], E[Θ])，"
+      },
+      {
+        "en": "guaranteeing that LLMS is automatically unbiased.",
+        "zh": "从而自动保证 LLMS 无偏。"
+      },
+      {
+        "en": "Substituting b star back collapses MSE to E of centered Theta minus a times centered X, squared.",
+        "zh": "把 b* 代回，MSE 化简为 E[((Θ − E[Θ]) − a(X − E[X]))²]。"
+      },
+      {
+        "en": "Expanding yields var of Theta minus two a cov of Theta and X plus a squared var of X.",
+        "zh": "展开即得 var(Θ) − 2a·cov(Θ, X) + a²·var(X)。"
+      },
+      {
+        "en": "Setting the derivative in a to zero solves optimal slope in one stroke:",
+        "zh": "令关于 a 的导数为零，一举解出唯一最优斜率："
+      },
+      {
+        "en": "a star equals cov of Theta and X over var of X, or rho times sigma sub Theta over sigma sub X.",
+        "zh": "a* = cov(Θ, X)/var(X)，即 ρ · (σ_Θ / σ_X)。"
+      }
+    ]
+  },
+  {
+    "id": "s28_llms_formula_piece_of_news",
+    "act": 4,
+    "kind": "body",
+    "title": "The LLMS Regression Line and the Piece of News",
+    "tts": "Combine optimal slope a star and intercept b star, and out shines the famous LLMS regression line. Theta sub L equals E of Theta plus cov of Theta and X over var of X times X minus E of X. Test it on Tsitsiklis's uniform parallelogram, where both means equal seven, var of Theta is three, and var of X is ten thirds. With cov of Theta and X equal to three, slope is nine tenths, drawing the straight line seven plus zero point nine times X minus seven cleanly through the middle. Now savor Tsitsiklis's term-by-term intuition for this equation. The baseline E of Theta is the best estimate you would report with zero observations. The difference X minus E of X is what Tsitsiklis calls the piece of news contained in X. When X beats its prior mean under positive covariance, positive news nudges our estimate upward. If cov of Theta and X equals zero, no linear guide exists and we stay parked at E of Theta.",
+    "zh": "拼合最优斜率 a* 与截距 b*，著名的 LLMS 回归直线跃然眼前。Θ_L = E[Θ] + [cov(Θ, X)/var(X)] · (X − E[X])。代入教授的均匀平行四边形：两均值皆为 7，var(Θ)=3，var(X)=10/3。因 cov(Θ, X) = 3，斜率恰为 9/10，在平行四边形正中划出直线 7 + 0.9(X − 7)。现在细品教授对这条公式逐项拆解的绝妙直觉。基准项 E[Θ] 是你在毫无观测数据时能给出的最佳猜测。差值 (X − E[X]) 被教授称作观测 X 所携带的“那条新消息”。在正协方差下，若 X 高于先验均值，利好消息便向上推动估计。若 cov(Θ, X) = 0，毫无线性指引，我们便原地守在 E[Θ]。",
+    "segments": [
+      {
+        "en": "Combine optimal slope a star and intercept b star, and out shines the famous LLMS regression line.",
+        "zh": "拼合最优斜率 a* 与截距 b*，著名的 LLMS 回归直线跃然眼前。"
+      },
+      {
+        "en": "Theta sub L equals E of Theta plus cov of Theta and X over var of X times X minus E of X.",
+        "zh": "Θ_L = E[Θ] + [cov(Θ, X)/var(X)] · (X − E[X])。"
+      },
+      {
+        "en": "Test it on Tsitsiklis's uniform parallelogram, where both means equal seven, var of Theta is three, and var of X is ten thirds.",
+        "zh": "代入教授的均匀平行四边形：两均值皆为 7，var(Θ)=3，var(X)=10/3。"
+      },
+      {
+        "en": "With cov of Theta and X equal to three, slope is nine tenths,",
+        "zh": "因 cov(Θ, X) = 3，斜率恰为 9/10，"
+      },
+      {
+        "en": "drawing the straight line seven plus zero point nine times X minus seven cleanly through the middle.",
+        "zh": "在平行四边形正中划出直线 7 + 0.9(X − 7)。"
+      },
+      {
+        "en": "Now savor Tsitsiklis's term-by-term intuition for this equation.",
+        "zh": "现在细品教授对这条公式逐项拆解的绝妙直觉。"
+      },
+      {
+        "en": "The baseline E of Theta is the best estimate you would report with zero observations.",
+        "zh": "基准项 E[Θ] 是你在毫无观测数据时能给出的最佳猜测。"
+      },
+      {
+        "en": "The difference X minus E of X is what Tsitsiklis calls the piece of news contained in X.",
+        "zh": "差值 (X − E[X]) 被教授称作观测 X 所携带的“那条新消息”。"
+      },
+      {
+        "en": "When X beats its prior mean under positive covariance, positive news nudges our estimate upward.",
+        "zh": "在正协方差下，若 X 高于先验均值，利好消息便向上推动估计。"
+      },
+      {
+        "en": "If cov of Theta and X equals zero, no linear guide exists and we stay parked at E of Theta.",
+        "zh": "若 cov(Θ, X) = 0，毫无线性指引，我们便原地守在 E[Θ]。"
+      }
+    ]
+  },
+  {
+    "id": "s29_llms_mse_one_minus_rho_sq",
+    "act": 4,
+    "kind": "body",
+    "title": "The Jewel Formula for LLMS Mean Squared Error",
+    "tts": "How much error remains after replacing the nonlinear conditional expectation with this straight line. Section Eight Point Four delivers an astonishingly clean closed-form formula for LLMS MSE. Recall correlation coefficient rho, defined as cov of Theta and X over sigma sub Theta sigma sub X. Plugging Theta sub L into E of Theta minus Theta sub L squared and simplifying a few lines of algebra yields: E of Theta minus Theta sub L squared equals one minus rho squared, all times var of Theta. Read the physical story packed inside those symbols. Before measuring X, our baseline MSE is the full prior uncertainty var of Theta. Correlation rho slashes prior variance by the exact fraction rho squared, leaving one minus rho squared behind. The stronger the correlation between X and Theta, the deeper that variance shrinkage becomes. On our uniform parallelogram, rho squared equals nine tenths, slashing variance three down to zero point three, remarkably close to the nonlinear LMS optimum at five eighteenths.",
+    "zh": "用这条直线替代非线性条件期望后，还残留多少误差。教材 §8.4 奉上一条惊人简洁的 LLMS 均方误差闭式公式。回想相关系数 ρ，定义为 cov(Θ, X) 除以 σ_Θ σ_X。把 Θ_L 代入 E[(Θ − Θ_L)²] 并经几行代数化简，便得：E[(Θ − Θ_L)²] = (1 − ρ²) · var(Θ)。品读这几个符号背后浓缩的物理故事。观测 X 之前，基准均方误差是完整的先验方差 var(Θ)。线性相关 ρ 精准砍掉 ρ² 比例的方差，仅留下 (1 − ρ²) 残余。X 与 Θ 之间的相关性越强，这份方差削减的幅度就越深。回到均匀平行四边形，ρ² = 9/10，把先验方差 3 猛降至 0.30，已极其贴近非线性 LMS 的理论下界 5/18。",
+    "segments": [
+      {
+        "en": "How much error remains after replacing the nonlinear conditional expectation with this straight line.",
+        "zh": "用这条直线替代非线性条件期望后，还残留多少误差。"
+      },
+      {
+        "en": "Section Eight Point Four delivers an astonishingly clean closed-form formula for LLMS MSE.",
+        "zh": "教材 §8.4 奉上一条惊人简洁的 LLMS 均方误差闭式公式。"
+      },
+      {
+        "en": "Recall correlation coefficient rho, defined as cov of Theta and X over sigma sub Theta sigma sub X.",
+        "zh": "回想相关系数 ρ，定义为 cov(Θ, X) 除以 σ_Θ σ_X。"
+      },
+      {
+        "en": "Plugging Theta sub L into E of Theta minus Theta sub L squared and simplifying a few lines of algebra yields:",
+        "zh": "把 Θ_L 代入 E[(Θ − Θ_L)²] 并经几行代数化简，便得："
+      },
+      {
+        "en": "E of Theta minus Theta sub L squared equals one minus rho squared, all times var of Theta.",
+        "zh": "E[(Θ − Θ_L)²] = (1 − ρ²) · var(Θ)。"
+      },
+      {
+        "en": "Read the physical story packed inside those symbols.",
+        "zh": "品读这几个符号背后浓缩的物理故事。"
+      },
+      {
+        "en": "Before measuring X, our baseline MSE is the full prior uncertainty var of Theta.",
+        "zh": "观测 X 之前，基准均方误差是完整的先验方差 var(Θ)。"
+      },
+      {
+        "en": "Correlation rho slashes prior variance by the exact fraction rho squared, leaving one minus rho squared behind.",
+        "zh": "线性相关 ρ 精准砍掉 ρ² 比例的方差，仅留下 (1 − ρ²) 残余。"
+      },
+      {
+        "en": "The stronger the correlation between X and Theta, the deeper that variance shrinkage becomes.",
+        "zh": "X 与 Θ 之间的相关性越强，这份方差削减的幅度就越深。"
+      },
+      {
+        "en": "On our uniform parallelogram, rho squared equals nine tenths, slashing variance three down to zero point three,",
+        "zh": "回到均匀平行四边形，ρ² = 9/10，把先验方差 3 猛降至 0.30，"
+      },
+      {
+        "en": "remarkably close to the nonlinear LMS optimum at five eighteenths.",
+        "zh": "已极其贴近非线性 LMS 的理论下界 5/18。"
+      }
+    ]
+  },
+  {
+    "id": "s30_correlation_extremes_question",
+    "act": 4,
+    "kind": "question",
+    "title": "Question: Negative Correlation and Variance Reduction",
+    "tts": "Pause and put the LLMS mean squared error formula through a sharp numerical stress test. Suppose an unknown physical parameter Theta starts with prior variance var of Theta equal to one hundred. You collect a single measurement X with strong negative linear correlation: rho equals minus zero point eight. Visually, the scatter cloud of X and Theta tilts sharply downward from upper left to lower right. Watch that minus sign carefully when plugging into one minus rho squared times var of Theta. Think about whether negative correlation hurts prediction or helps just as powerfully as positive correlation. Remember that rho measures linear strength from minus one through plus one, where minus zero point eight is strong. With var of Theta equal to one hundred and rho equal to minus zero point eight, what is the exact LLMS mean squared error: thirty six, one hundred eighty, or twenty?",
+    "zh": "暂停片刻，用一道干脆的数值压力测试检验 LLMS 误差公式。假设未知物理参数 Θ 初始先验方差为 var(Θ) = 100。你采集了一次观测 X，它与 Θ 强负相关：ρ = −0.8。在图像上，(X, Θ) 散点云从左上向右下陡峭倾斜。代入公式 (1 − ρ²) · var(Θ) 时，务必盯紧那个负号。想一想负相关究竟会削弱预测，还是与正相关同样威力十足。记住 ρ 在 −1 到 +1 间度量线性强弱，−0.8 已经属于很强的线性关联。已知 var(Θ) = 100 且 ρ = −0.8，精确的 LLMS 均方误差等于 36、180 还是 20？",
+    "segments": [
+      {
+        "en": "Pause and put the LLMS mean squared error formula through a sharp numerical stress test.",
+        "zh": "暂停片刻，用一道干脆的数值压力测试检验 LLMS 误差公式。"
+      },
+      {
+        "en": "Suppose an unknown physical parameter Theta starts with prior variance var of Theta equal to one hundred.",
+        "zh": "假设未知物理参数 Θ 初始先验方差为 var(Θ) = 100。"
+      },
+      {
+        "en": "You collect a single measurement X with strong negative linear correlation: rho equals minus zero point eight.",
+        "zh": "你采集了一次观测 X，它与 Θ 强负相关：ρ = −0.8。"
+      },
+      {
+        "en": "Visually, the scatter cloud of X and Theta tilts sharply downward from upper left to lower right.",
+        "zh": "在图像上，(X, Θ) 散点云从左上向右下陡峭倾斜。"
+      },
+      {
+        "en": "Watch that minus sign carefully when plugging into one minus rho squared times var of Theta.",
+        "zh": "代入公式 (1 − ρ²) · var(Θ) 时，务必盯紧那个负号。"
+      },
+      {
+        "en": "Think about whether negative correlation hurts prediction or helps just as powerfully as positive correlation.",
+        "zh": "想一想负相关究竟会削弱预测，还是与正相关同样威力十足。"
+      },
+      {
+        "en": "Remember that rho measures linear strength from minus one through plus one, where minus zero point eight is strong.",
+        "zh": "记住 ρ 在 −1 到 +1 间度量线性强弱，−0.8 已经属于很强的线性关联。"
+      },
+      {
+        "en": "With var of Theta equal to one hundred and rho equal to minus zero point eight,",
+        "zh": "已知 var(Θ) = 100 且 ρ = −0.8，"
+      },
+      {
+        "en": "what is the exact LLMS mean squared error: thirty six, one hundred eighty, or twenty?",
+        "zh": "精确的 LLMS 均方误差等于 36、180 还是 20？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s31_correlation_extremes_resolution",
+    "act": 4,
+    "kind": "body",
+    "title": "Sign Immunity and the Two Correlation Extremes",
+    "tts": "The exact answer is thirty six. Because correlation enters strictly as rho squared, minus zero point eight squared equals positive zero point sixty four. Multiplying one minus zero point sixty four by one hundred yields thirty six. Strong negative correlation removes sixty four percent of prior uncertainty, just like plus zero point eight. When higher X reliably signals lower Theta, a negative slope guides our line straight to target. Now inspect Tsitsiklis's two boundary extremes on the chalkboard. First extreme: magnitude of rho equals one, meaning Theta and X are perfectly linearly linked. Knowing X pins down Theta with zero error, confirmed by one minus one squared times var of Theta equals zero. Second extreme: rho equals zero, meaning Theta and X are uncorrelated. Then X gives zero linear help, leaving prior variance var of Theta completely untouched. Every real linear estimator lives smoothly along this spectrum from zero to one hundred percent uncertainty removal.",
+    "zh": "精确答案是 36。因相关系数以平方 ρ² 入式，(−0.8)² = +0.64。用 1 − 0.64 = 0.36 乘以 100，立刻得出残留方差 36。强负相关照样砍掉 64% 的先验不确定性，与 +0.8 威力完全等同。当 X 越高越能可靠预示 Θ 越低时，负斜率照样把直线引向真值。现在检视教授在黑板上标出的两个边界极端。第一个极端：|ρ| = 1，说明 Θ 与 X 存在完美线性关系。测出 X 即零误差锁定 Θ，(1 − 1²)·var(Θ) = 0 丝毫不差。第二个极端：ρ = 0，说明 Θ 与 X 互不相关。此时 X 毫无线性助益，原始先验方差 var(Θ) 丝毫未减。所有现实线性估计器都平滑落在这条从零到百分之百削减的光谱上。",
+    "segments": [
+      {
+        "en": "The exact answer is thirty six.",
+        "zh": "精确答案是 36。"
+      },
+      {
+        "en": "Because correlation enters strictly as rho squared, minus zero point eight squared equals positive zero point sixty four.",
+        "zh": "因相关系数以平方 ρ² 入式，(−0.8)² = +0.64。"
+      },
+      {
+        "en": "Multiplying one minus zero point sixty four by one hundred yields thirty six.",
+        "zh": "用 1 − 0.64 = 0.36 乘以 100，立刻得出残留方差 36。"
+      },
+      {
+        "en": "Strong negative correlation removes sixty four percent of prior uncertainty, just like plus zero point eight.",
+        "zh": "强负相关照样砍掉 64% 的先验不确定性，与 +0.8 威力完全等同。"
+      },
+      {
+        "en": "When higher X reliably signals lower Theta, a negative slope guides our line straight to target.",
+        "zh": "当 X 越高越能可靠预示 Θ 越低时，负斜率照样把直线引向真值。"
+      },
+      {
+        "en": "Now inspect Tsitsiklis's two boundary extremes on the chalkboard.",
+        "zh": "现在检视教授在黑板上标出的两个边界极端。"
+      },
+      {
+        "en": "First extreme: magnitude of rho equals one, meaning Theta and X are perfectly linearly linked.",
+        "zh": "第一个极端：|ρ| = 1，说明 Θ 与 X 存在完美线性关系。"
+      },
+      {
+        "en": "Knowing X pins down Theta with zero error, confirmed by one minus one squared times var of Theta equals zero.",
+        "zh": "测出 X 即零误差锁定 Θ，(1 − 1²)·var(Θ) = 0 丝毫不差。"
+      },
+      {
+        "en": "Second extreme: rho equals zero, meaning Theta and X are uncorrelated.",
+        "zh": "第二个极端：ρ = 0，说明 Θ 与 X 互不相关。"
+      },
+      {
+        "en": "Then X gives zero linear help, leaving prior variance var of Theta completely untouched.",
+        "zh": "此时 X 毫无线性助益，原始先验方差 var(Θ) 丝毫未减。"
+      },
+      {
+        "en": "Every real linear estimator lives smoothly along this spectrum from zero to one hundred percent uncertainty removal.",
+        "zh": "所有现实线性估计器都平滑落在这条从零到百分之百削减的光谱上。"
+      }
+    ]
+  },
+  {
+    "id": "s32_orthogonality_llms_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate II: Orthogonality and Single-Observation LLMS",
+    "tts": "Rest at our second archival cotton-paper plate, uniting Act Three's structural laws with Act Four's regression line. Down the left column stand the three golden properties of optimal LMS error Theta tilde. First, unbiasedness: E of Theta tilde given X equals zero, hence E of Theta tilde equals zero. Second, the Orthogonality Principle: cov of Theta tilde and h of X equals zero for every h, and in particular cov of Theta tilde and Theta hat equals zero. Third, the Pythagorean variance law: var of Theta equals var of Theta hat plus var of Theta tilde, mirroring the Law of Total Variance directly. Across the right shines the LLMS regression line: E of Theta plus cov over var of X multiplying the piece of news X minus E of X. Below locks MSE equals one minus rho squared times var of Theta across our watercolor spectrum. Now enter Act Five as we scale up to a full vector of laboratory measurements.",
+    "zh": "驻足第二张档案棉纸定理卡，将第三幕结构律与第四幕回归直线并置典藏。左栏矗立着最优 LMS 误差 Θ̃ 的三大黄金性质。其一，无偏性：E[Θ̃|X] = 0，从而 E[Θ̃] = 0。其二，正交性原理：对任意函数 h 皆有 cov(Θ̃, h(X)) = 0，特例便是 cov(Θ̃, Θ̂) = 0。其三，方差勾股律：var(Θ) = var(Θ̂) + var(Θ̃)，直接映照全方差公式。右栏闪耀 LLMS 回归直线：E[Θ] 加 cov(Θ,X)/var(X)乘以观测带来的新消息 (X − E[X])。其下镌刻均方误差 (1 − ρ²)·var(Θ)，旁配水彩相关光谱。现在迈入第五幕，从单次观测跃升至整组实验室多元测量。",
+    "segments": [
+      {
+        "en": "Rest at our second archival cotton-paper plate, uniting Act Three's structural laws with Act Four's regression line.",
+        "zh": "驻足第二张档案棉纸定理卡，将第三幕结构律与第四幕回归直线并置典藏。"
+      },
+      {
+        "en": "Down the left column stand the three golden properties of optimal LMS error Theta tilde.",
+        "zh": "左栏矗立着最优 LMS 误差 Θ̃ 的三大黄金性质。"
+      },
+      {
+        "en": "First, unbiasedness: E of Theta tilde given X equals zero, hence E of Theta tilde equals zero.",
+        "zh": "其一，无偏性：E[Θ̃|X] = 0，从而 E[Θ̃] = 0。"
+      },
+      {
+        "en": "Second, the Orthogonality Principle: cov of Theta tilde and h of X equals zero for every h,",
+        "zh": "其二，正交性原理：对任意函数 h 皆有 cov(Θ̃, h(X)) = 0，"
+      },
+      {
+        "en": "and in particular cov of Theta tilde and Theta hat equals zero.",
+        "zh": "特例便是 cov(Θ̃, Θ̂) = 0。"
+      },
+      {
+        "en": "Third, the Pythagorean variance law: var of Theta equals var of Theta hat plus var of Theta tilde,",
+        "zh": "其三，方差勾股律：var(Θ) = var(Θ̂) + var(Θ̃)，"
+      },
+      {
+        "en": "mirroring the Law of Total Variance directly.",
+        "zh": "直接映照全方差公式。"
+      },
+      {
+        "en": "Across the right shines the LLMS regression line: E of Theta plus cov over var of X",
+        "zh": "右栏闪耀 LLMS 回归直线：E[Θ] 加 cov(Θ,X)/var(X)"
+      },
+      {
+        "en": "multiplying the piece of news X minus E of X.",
+        "zh": "乘以观测带来的新消息 (X − E[X])。"
+      },
+      {
+        "en": "Below locks MSE equals one minus rho squared times var of Theta across our watercolor spectrum.",
+        "zh": "其下镌刻均方误差 (1 − ρ²)·var(Θ)，旁配水彩相关光谱。"
+      },
+      {
+        "en": "Now enter Act Five as we scale up to a full vector of laboratory measurements.",
+        "zh": "现在迈入第五幕，从单次观测跃升至整组实验室多元测量。"
+      }
+    ]
+  },
+  {
+    "id": "s33_multiple_observations_vector_setup",
+    "act": 5,
+    "kind": "body",
+    "title": "Scaling Up to Multiple Observations",
+    "tts": "Back in Act One, Tsitsiklis reminded us that real inference rarely stops at one measurement. Act Four handled scalar Theta and scalar X, both one-dimensional quantities. Now keep Theta scalar, yet suppose our experiment collects a vector of n readings X one through X sub n. In principle, globally optimal LMS stays the conditional expectation E of Theta given X one through X sub n. Yet evaluating that conditional expectation usually demands messy n-dimensional integrals and full joint densities. To keep estimation clean and tractable, we slip back into the linear straitjacket. Our processing box outputs a linear combination of all n measurements plus a constant offset: Theta sub L equals a one X one plus a two X two plus dots plus a sub n X sub n plus b. Our goal is crystal clear: choose the n plus one constants a one through a sub n and b to achieve the smallest possible expected squared error across all realizations.",
+    "zh": "早在第一幕，教授就提醒过我们，现实推断很少止步于单次观测。第四幕处理的是一维标量 Θ 与一维标量 X。现在保持 Θ 为标量，假设实验采集了 n 维观测向量 X_1, …, X_n。原则上，全局最优 LMS 仍是条件期望 E[Θ | X_1, …, X_n]。但计算它往往意味着棘手的 n 维积分与完整联合密度。为保持简洁与计算可行，我们再次套上线性紧身衣。数据处理盒输出全部 n 个观测的线性组合加上常数偏置：Θ_L = a_1 X_1 + a_2 X_2 + … + a_n X_n + b。目标一清二楚：挑选 n + 1 个常数 a_1, …, a_n 与 b，使跨全部实现的期望平方误差达到最小。",
+    "segments": [
+      {
+        "en": "Back in Act One, Tsitsiklis reminded us that real inference rarely stops at one measurement.",
+        "zh": "早在第一幕，教授就提醒过我们，现实推断很少止步于单次观测。"
+      },
+      {
+        "en": "Act Four handled scalar Theta and scalar X, both one-dimensional quantities.",
+        "zh": "第四幕处理的是一维标量 Θ 与一维标量 X。"
+      },
+      {
+        "en": "Now keep Theta scalar, yet suppose our experiment collects a vector of n readings X one through X sub n.",
+        "zh": "现在保持 Θ 为标量，假设实验采集了 n 维观测向量 X_1, …, X_n。"
+      },
+      {
+        "en": "In principle, globally optimal LMS stays the conditional expectation E of Theta given X one through X sub n.",
+        "zh": "原则上，全局最优 LMS 仍是条件期望 E[Θ | X_1, …, X_n]。"
+      },
+      {
+        "en": "Yet evaluating that conditional expectation usually demands messy n-dimensional integrals and full joint densities.",
+        "zh": "但计算它往往意味着棘手的 n 维积分与完整联合密度。"
+      },
+      {
+        "en": "To keep estimation clean and tractable, we slip back into the linear straitjacket.",
+        "zh": "为保持简洁与计算可行，我们再次套上线性紧身衣。"
+      },
+      {
+        "en": "Our processing box outputs a linear combination of all n measurements plus a constant offset:",
+        "zh": "数据处理盒输出全部 n 个观测的线性组合加上常数偏置："
+      },
+      {
+        "en": "Theta sub L equals a one X one plus a two X two plus dots plus a sub n X sub n plus b.",
+        "zh": "Θ_L = a_1 X_1 + a_2 X_2 + … + a_n X_n + b。"
+      },
+      {
+        "en": "Our goal is crystal clear: choose the n plus one constants a one through a sub n and b",
+        "zh": "目标一清二楚：挑选 n + 1 个常数 a_1, …, a_n 与 b，"
+      },
+      {
+        "en": "to achieve the smallest possible expected squared error across all realizations.",
+        "zh": "使跨全部实现的期望平方误差达到最小。"
+      }
+    ]
+  },
+  {
+    "id": "s34_quadratic_to_linear_system",
+    "act": 5,
+    "kind": "body",
+    "title": "From Quadratic Optimization to a System of Linear Equations",
+    "tts": "How do we solve for the optimal weights a one through a sub n and offset b. Tsitsiklis reveals that the exact same quadratic story repeats in higher dimensions. Write down the objective: E of Theta minus a one X one minus dots minus a sub n X sub n minus b, squared. Expand the square and pass expectation across every single term. Every random variable averages out, leaving a convex quadratic surface purely in coefficients a one through a sub n and b. Typical terms look like a one squared E of X one squared and cross products two a one a two E of X one X two. Differentiate with respect to every a sub i and b, setting all n plus one partial derivatives to zero. Because the derivative of a quadratic is linear, this produces a clean system of n plus one linear equations. Instead of fighting high-dimensional integrals, you simply hand those equations to any standard linear-equation solver.",
+    "zh": "面对多元观测，该如何解出最优权重 a_1, …, a_n 与偏置 b。教授揭示，完全相同的二次优化戏码在高维无缝重演。写下目标函数：E[(Θ − a_1 X_1 − … − a_n X_n − b)²]。展开平方并将期望符号逐项推入内部。所有随机变量被平均成常数，留下一座纯粹关于系数的凸二次曲面。典型项形如平方项 a_1²E[X_1²] 与交叉项 2a_1 a_2 E[X_1 X_2]。对每个 a_i 与 b 求偏导，令全部 n + 1 个偏导数同时归零。因二次函数的导数必为线性，我们立得 n + 1 阶线性方程组。不必再与高维积分苦苦搏斗，只需把方程交给任意标准线性求解器即可迎刃而解。",
+    "segments": [
+      {
+        "en": "How do we solve for the optimal weights a one through a sub n and offset b.",
+        "zh": "面对多元观测，该如何解出最优权重 a_1, …, a_n 与偏置 b。"
+      },
+      {
+        "en": "Tsitsiklis reveals that the exact same quadratic story repeats in higher dimensions.",
+        "zh": "教授揭示，完全相同的二次优化戏码在高维无缝重演。"
+      },
+      {
+        "en": "Write down the objective: E of Theta minus a one X one minus dots minus a sub n X sub n minus b, squared.",
+        "zh": "写下目标函数：E[(Θ − a_1 X_1 − … − a_n X_n − b)²]。"
+      },
+      {
+        "en": "Expand the square and pass expectation across every single term.",
+        "zh": "展开平方并将期望符号逐项推入内部。"
+      },
+      {
+        "en": "Every random variable averages out, leaving a convex quadratic surface purely in coefficients a one through a sub n and b.",
+        "zh": "所有随机变量被平均成常数，留下一座纯粹关于系数的凸二次曲面。"
+      },
+      {
+        "en": "Typical terms look like a one squared E of X one squared and cross products two a one a two E of X one X two.",
+        "zh": "典型项形如平方项 a_1²E[X_1²] 与交叉项 2a_1 a_2 E[X_1 X_2]。"
+      },
+      {
+        "en": "Differentiate with respect to every a sub i and b, setting all n plus one partial derivatives to zero.",
+        "zh": "对每个 a_i 与 b 求偏导，令全部 n + 1 个偏导数同时归零。"
+      },
+      {
+        "en": "Because the derivative of a quadratic is linear, this produces a clean system of n plus one linear equations.",
+        "zh": "因二次函数的导数必为线性，我们立得 n + 1 阶线性方程组。"
+      },
+      {
+        "en": "Instead of fighting high-dimensional integrals,",
+        "zh": "不必再与高维积分苦苦搏斗，"
+      },
+      {
+        "en": "you simply hand those equations to any standard linear-equation solver.",
+        "zh": "只需把方程交给任意标准线性求解器即可迎刃而解。"
+      }
+    ]
+  },
+  {
+    "id": "s35_second_order_sufficiency_miracle",
+    "act": 5,
+    "kind": "body",
+    "title": "The Second-Order Sufficiency Miracle",
+    "tts": "Pause right here, because Tsitsiklis now highlights the greatest practical superpower of Linear LMS. Inspect every constant appearing inside our quadratic objective and its linear equation system. Which statistical quantities actually enter those equations. Only means E of Theta and E of X sub i, second moments E of X sub i squared, and pairwise product expectations E of X sub i X sub j and E of Theta X sub i. And what suffices to compute every single one of those numerical coefficients. Solely the means, variances, and pairwise covariances of your random variables. We already saw this exact miracle inside our single-observation formula from Act Four. In engineering practice, estimating means and covariances is vastly easier than learning an entire high-dimensional density. For one observation or a thousand, building the optimal linear estimator never requires the full joint distribution. Any two wildly different probability models sharing the same first and second moments yield the exact same LLMS estimator.",
+    "zh": "请在此处停步，因为教授即将揭晓线性 LMS 最伟大的实战超能力。检视二次目标函数与线性方程组里出现的每一个常数系数。究竟是哪些统计量真正走进了这组方程。只有均值 E[Θ]、E[X_i]，二阶矩 E[X_i²]，以及成对乘积期望 E[X_i X_j] 与 E[Θ X_i]。而算出所有这些数值系数究竟只需什么信息。只需要各个随机变量的均值、方差与两两协方差。早在第四幕的单观测公式里，我们就已初见这一奇迹。在工程实践中，估计均值与协方差远比摸清整个高维联合密度轻松得多。无论一次观测还是一千次，构造最优线性估计器从不需要完整联合分布。任意两个截然不同的模型，只要一二阶矩相同，就会产出完全一致的 LLMS。",
+    "segments": [
+      {
+        "en": "Pause right here, because Tsitsiklis now highlights the greatest practical superpower of Linear LMS.",
+        "zh": "请在此处停步，因为教授即将揭晓线性 LMS 最伟大的实战超能力。"
+      },
+      {
+        "en": "Inspect every constant appearing inside our quadratic objective and its linear equation system.",
+        "zh": "检视二次目标函数与线性方程组里出现的每一个常数系数。"
+      },
+      {
+        "en": "Which statistical quantities actually enter those equations.",
+        "zh": "究竟是哪些统计量真正走进了这组方程。"
+      },
+      {
+        "en": "Only means E of Theta and E of X sub i, second moments E of X sub i squared,",
+        "zh": "只有均值 E[Θ]、E[X_i]，二阶矩 E[X_i²]，"
+      },
+      {
+        "en": "and pairwise product expectations E of X sub i X sub j and E of Theta X sub i.",
+        "zh": "以及成对乘积期望 E[X_i X_j] 与 E[Θ X_i]。"
+      },
+      {
+        "en": "And what suffices to compute every single one of those numerical coefficients.",
+        "zh": "而算出所有这些数值系数究竟只需什么信息。"
+      },
+      {
+        "en": "Solely the means, variances, and pairwise covariances of your random variables.",
+        "zh": "只需要各个随机变量的均值、方差与两两协方差。"
+      },
+      {
+        "en": "We already saw this exact miracle inside our single-observation formula from Act Four.",
+        "zh": "早在第四幕的单观测公式里，我们就已初见这一奇迹。"
+      },
+      {
+        "en": "In engineering practice, estimating means and covariances is vastly easier than learning an entire high-dimensional density.",
+        "zh": "在工程实践中，估计均值与协方差远比摸清整个高维联合密度轻松得多。"
+      },
+      {
+        "en": "For one observation or a thousand, building the optimal linear estimator never requires the full joint distribution.",
+        "zh": "无论一次观测还是一千次，构造最优线性估计器从不需要完整联合分布。"
+      },
+      {
+        "en": "Any two wildly different probability models sharing the same first and second moments yield the exact same LLMS estimator.",
+        "zh": "任意两个截然不同的模型，只要一二阶矩相同，就会产出完全一致的 LLMS。"
+      }
+    ]
+  },
+  {
+    "id": "s36_lab_noisy_measurements_model",
+    "act": 5,
+    "kind": "body",
+    "title": "The Classic Laboratory Model: Repeated Noisy Measurements",
+    "tts": "While general multi-observation LLMS uses linear solvers, flagship models yield gorgeous closed-form answers. Tsitsiklis introduces the cleanest and most common estimation problem found in any real laboratory. Suppose you have one unknown physical parameter Theta, perhaps a voltage, temperature, or mass. Prior to measuring, Theta has a known prior mean mu and known prior variance sigma sub zero squared. You measure Theta repeatedly across n independent lab trials, gathering readings X one through X sub n. Each measurement equals true Theta plus random instrument error: X sub i equals Theta plus W sub i. Noises W one through W sub n are independent of one another and independent of Theta. Without loss of generality, each noise W sub i has mean zero and known variance sigma sub i squared, capturing each sensor's individual precision cleanly. This additive-noise laboratory structure sits behind countless real-world sensor fusion and tracking systems. Now we combine all n noisy trials together into one unified optimal linear estimate.",
+    "zh": "一般的多观测 LLMS 依赖线性求解器，但经典模型能给出绝美闭式解。教授引出了真实实验室里最常见、也最优雅的经典估计问题。设你面对一个未知物理参数 Θ，比如电压、温度或质量。测量前，Θ 拥有已知先验均值 μ 与已知先验方差 σ_0²。随后你对 Θ 开展 n 次重复实验，获得读数 X_1, …, X_n。每次测量等于真值叠加随机仪器误差：X_i = Θ + W_i。各噪声 W_1, …, W_n 彼此独立，且与真实参数 Θ 相互独立。不失一般性，每个噪声 W_i 均值为零且方差 σ_i² 已知，精准刻画每台传感器各自的精密程度。这套加性噪声实验模型，正是无数现实传感器融合与追踪系统的基石。现在我们要把全部 n 份含噪读数融合成一个统一的最优线性估计。",
+    "segments": [
+      {
+        "en": "While general multi-observation LLMS uses linear solvers, flagship models yield gorgeous closed-form answers.",
+        "zh": "一般的多观测 LLMS 依赖线性求解器，但经典模型能给出绝美闭式解。"
+      },
+      {
+        "en": "Tsitsiklis introduces the cleanest and most common estimation problem found in any real laboratory.",
+        "zh": "教授引出了真实实验室里最常见、也最优雅的经典估计问题。"
+      },
+      {
+        "en": "Suppose you have one unknown physical parameter Theta, perhaps a voltage, temperature, or mass.",
+        "zh": "设你面对一个未知物理参数 Θ，比如电压、温度或质量。"
+      },
+      {
+        "en": "Prior to measuring, Theta has a known prior mean mu and known prior variance sigma sub zero squared.",
+        "zh": "测量前，Θ 拥有已知先验均值 μ 与已知先验方差 σ_0²。"
+      },
+      {
+        "en": "You measure Theta repeatedly across n independent lab trials, gathering readings X one through X sub n.",
+        "zh": "随后你对 Θ 开展 n 次重复实验，获得读数 X_1, …, X_n。"
+      },
+      {
+        "en": "Each measurement equals true Theta plus random instrument error: X sub i equals Theta plus W sub i.",
+        "zh": "每次测量等于真值叠加随机仪器误差：X_i = Θ + W_i。"
+      },
+      {
+        "en": "Noises W one through W sub n are independent of one another and independent of Theta.",
+        "zh": "各噪声 W_1, …, W_n 彼此独立，且与真实参数 Θ 相互独立。"
+      },
+      {
+        "en": "Without loss of generality, each noise W sub i has mean zero and known variance sigma sub i squared,",
+        "zh": "不失一般性，每个噪声 W_i 均值为零且方差 σ_i² 已知，"
+      },
+      {
+        "en": "capturing each sensor's individual precision cleanly.",
+        "zh": "精准刻画每台传感器各自的精密程度。"
+      },
+      {
+        "en": "This additive-noise laboratory structure sits behind countless real-world sensor fusion and tracking systems.",
+        "zh": "这套加性噪声实验模型，正是无数现实传感器融合与追踪系统的基石。"
+      },
+      {
+        "en": "Now we combine all n noisy trials together into one unified optimal linear estimate.",
+        "zh": "现在我们要把全部 n 份含噪读数融合成一个统一的最优线性估计。"
+      }
+    ]
+  },
+  {
+    "id": "s37_precision_weighted_average_formula",
+    "act": 5,
+    "kind": "body",
+    "title": "The Precision-Weighted Average Closed-Form Solution",
+    "tts": "Solving our LLMS equations for this independent additive-noise lab model delivers a breathtaking formula. At first glance the big fraction looks busy, so inspect numerator and denominator separately. The numerator sums mu over sigma sub zero squared plus all readings X sub i over sigma sub i squared. The denominator collects those exact same weights: one over sigma sub zero squared plus the sum of one over sigma sub i squared. Once you spot that denominator, all clutter melts into pure crystal clarity. The whole estimator is simply a normalized weighted average of prior mean mu and all n readings X sub i. Each quantity carries weight equal to its reciprocal variance, one over sigma sub i squared. Notice too that every single weight is strictly positive and all normalized weights sum cleanly to one. Run Tsitsiklis's instant chalkboard sanity check: suppose prior mean mu equals one and every X sub i equals one. Factoring one out cancels the denominator identically, returning Theta sub L equals one with zero friction.",
+    "zh": "为这套独立加性噪声模型求解 LLMS 方程，诞生一条令人屏息的公式。乍看这个大分式略显拥挤，我们拆开分子与分母细细品读。分子是 μ/σ_0² 加上从 i = 1 到 n 的各项 X_i/σ_i² 之和。分母恰好汇聚全部权重：1/σ_0² 加上各项 1/σ_i² 之和。一旦看清分母构造，表面繁杂瞬间化为澄澈透明。整条估计器无非是先验均值 μ 与全部 n 个读数 X_i 的归一化加权平均。每一项所分配的权重，正好等于其方差倒数 1/σ_i²。同样值得留意：每个权重都严格为正，且归一化后的全部权重之和恰等于 1。检验教授的黑板快检：若先验均值 μ = 1 且每个读数 X_i = 1。分子提出公因子 1 后与分母完美约去，干脆返回 Θ_L = 1。",
+    "segments": [
+      {
+        "en": "Solving our LLMS equations for this independent additive-noise lab model delivers a breathtaking formula.",
+        "zh": "为这套独立加性噪声模型求解 LLMS 方程，诞生一条令人屏息的公式。"
+      },
+      {
+        "en": "At first glance the big fraction looks busy, so inspect numerator and denominator separately.",
+        "zh": "乍看这个大分式略显拥挤，我们拆开分子与分母细细品读。"
+      },
+      {
+        "en": "The numerator sums mu over sigma sub zero squared plus all readings X sub i over sigma sub i squared.",
+        "zh": "分子是 μ/σ_0² 加上从 i = 1 到 n 的各项 X_i/σ_i² 之和。"
+      },
+      {
+        "en": "The denominator collects those exact same weights: one over sigma sub zero squared plus the sum of one over sigma sub i squared.",
+        "zh": "分母恰好汇聚全部权重：1/σ_0² 加上各项 1/σ_i² 之和。"
+      },
+      {
+        "en": "Once you spot that denominator, all clutter melts into pure crystal clarity.",
+        "zh": "一旦看清分母构造，表面繁杂瞬间化为澄澈透明。"
+      },
+      {
+        "en": "The whole estimator is simply a normalized weighted average of prior mean mu and all n readings X sub i.",
+        "zh": "整条估计器无非是先验均值 μ 与全部 n 个读数 X_i 的归一化加权平均。"
+      },
+      {
+        "en": "Each quantity carries weight equal to its reciprocal variance, one over sigma sub i squared.",
+        "zh": "每一项所分配的权重，正好等于其方差倒数 1/σ_i²。"
+      },
+      {
+        "en": "Notice too that every single weight is strictly positive and all normalized weights sum cleanly to one.",
+        "zh": "同样值得留意：每个权重都严格为正，且归一化后的全部权重之和恰等于 1。"
+      },
+      {
+        "en": "Run Tsitsiklis's instant chalkboard sanity check: suppose prior mean mu equals one and every X sub i equals one.",
+        "zh": "检验教授的黑板快检：若先验均值 μ = 1 且每个读数 X_i = 1。"
+      },
+      {
+        "en": "Factoring one out cancels the denominator identically, returning Theta sub L equals one with zero friction.",
+        "zh": "分子提出公因子 1 后与分母完美约去，干脆返回 Θ_L = 1。"
+      }
+    ]
+  },
+  {
+    "id": "s38_inverse_variance_weighting_intuition",
+    "act": 5,
+    "kind": "body",
+    "title": "Inverse-Variance Weighting: Trusting Clean Sensors Over Noisy Ones",
+    "tts": "Study those weights one over sigma sub i squared, universally called precisions in statistics. Every reading X sub i is weighted inversely proportional to its noise variance sigma sub i squared. Why does inverse-variance weighting match physical common sense so tightly. Suppose sensor three has massive variance sigma sub three squared because its needle jitters wildly. Since X sub three is noisy and unreliable, one over sigma sub three squared gives it a tiny weight. If sigma sub three squared explodes toward infinity, its weight hits zero and our estimator politely ignores that broken meter. Conversely, a pristine instrument with tiny variance sigma sub one squared wins huge precision weight, anchoring Theta sub L tightly near the clean measurement X sub one. And whenever two sensors share equal variance, they have comparable quality and receive identical weights. No manual tuning is required: inverse-variance weighting emerges naturally from minimizing expected squared error. Optimal linear algebra automatically listens loudest to your sharpest instruments.",
+    "zh": "细看权重 1/σ_i²，统计学界普遍将方差倒数称作精度。每个读数 X_i 获得的权重，都与其噪声方差 σ_i² 严格成反比。为何反方差加权如此契合敏锐的物理常识。假设三号传感器指针剧烈抖动，噪声方差 σ_3² 极其庞大。既然 X_3 含噪严重、不可靠，1/σ_3² 自动只给它微乎其微的权重。若 σ_3² 趋于无穷，权重归零，公式便礼貌忽略这台坏仪表。相反，方差 σ_1² 极小的精密仪器赢得巨大精度权重，把估计值 Θ_L 牢牢拉向干净的读数 X_1。若两台传感器方差相等、品质相当，公式便赋予完全相等的权重。完全无需人工调参：反方差加权是从最小化期望平方误差中自然涌现的。最优线性代数会自动把最大话语权交给最精准的仪器。",
+    "segments": [
+      {
+        "en": "Study those weights one over sigma sub i squared, universally called precisions in statistics.",
+        "zh": "细看权重 1/σ_i²，统计学界普遍将方差倒数称作精度。"
+      },
+      {
+        "en": "Every reading X sub i is weighted inversely proportional to its noise variance sigma sub i squared.",
+        "zh": "每个读数 X_i 获得的权重，都与其噪声方差 σ_i² 严格成反比。"
+      },
+      {
+        "en": "Why does inverse-variance weighting match physical common sense so tightly.",
+        "zh": "为何反方差加权如此契合敏锐的物理常识。"
+      },
+      {
+        "en": "Suppose sensor three has massive variance sigma sub three squared because its needle jitters wildly.",
+        "zh": "假设三号传感器指针剧烈抖动，噪声方差 σ_3² 极其庞大。"
+      },
+      {
+        "en": "Since X sub three is noisy and unreliable, one over sigma sub three squared gives it a tiny weight.",
+        "zh": "既然 X_3 含噪严重、不可靠，1/σ_3² 自动只给它微乎其微的权重。"
+      },
+      {
+        "en": "If sigma sub three squared explodes toward infinity, its weight hits zero and our estimator politely ignores that broken meter.",
+        "zh": "若 σ_3² 趋于无穷，权重归零，公式便礼貌忽略这台坏仪表。"
+      },
+      {
+        "en": "Conversely, a pristine instrument with tiny variance sigma sub one squared wins huge precision weight,",
+        "zh": "相反，方差 σ_1² 极小的精密仪器赢得巨大精度权重，"
+      },
+      {
+        "en": "anchoring Theta sub L tightly near the clean measurement X sub one.",
+        "zh": "把估计值 Θ_L 牢牢拉向干净的读数 X_1。"
+      },
+      {
+        "en": "And whenever two sensors share equal variance, they have comparable quality and receive identical weights.",
+        "zh": "若两台传感器方差相等、品质相当，公式便赋予完全相等的权重。"
+      },
+      {
+        "en": "No manual tuning is required: inverse-variance weighting emerges naturally from minimizing expected squared error.",
+        "zh": "完全无需人工调参：反方差加权是从最小化期望平方误差中自然涌现的。"
+      },
+      {
+        "en": "Optimal linear algebra automatically listens loudest to your sharpest instruments.",
+        "zh": "最优线性代数会自动把最大话语权交给最精准的仪器。"
+      }
+    ]
+  },
+  {
+    "id": "s39_prior_mean_as_virtual_data",
+    "act": 5,
+    "kind": "body",
+    "title": "The Prior Mean Acts as an Additional Virtual Observation",
+    "tts": "Now spot the second marvel hiding in plain sight inside our precision-weighted average. Compare the leading term mu over sigma sub zero squared with each data term X sub i over sigma sub i squared. Mathematically, the formula treats prior mean mu identically to every physical observation X sub i. Tsitsiklis frames this as a deep way to understand Bayesian estimation altogether. Your prior belief enters as one extra virtual data point with value mu and variance sigma sub zero squared. Watch both prior extremes come alive on our balance beam. When your prior is sharp, tiny sigma sub zero squared gives mu huge weight, pulling Theta sub L toward prior belief. When your prior is vague, huge sigma sub zero squared shrinks prior weight toward zero so lab data dominate. Prior information and laboratory data speak the exact same currency inside Bayesian linear estimation: inverse variance. As independent readings n grow large, total data precision overwhelms any fixed prior, letting empirical evidence speak loudest.",
+    "zh": "再看反方差加权平均里另一处近在眼前的奇观。将领衔项 μ/σ_0² 与后面每项数据 X_i/σ_i² 并排比较。数学形式上，公式对待先验均值 μ 与对待实体观测 X_i 完全对称。教授将此提炼为洞察整个贝叶斯估计的深刻视角。你的先验信念就像多出了一份虚拟数据，读数为 μ、方差为 σ_0²。看两种先验极端在平衡杠杆上跃然眼前。先验笃定时，极小的 σ_0² 赋予 μ 巨大权重，把 Θ_L 拉向先验。先验空泛时，庞大的 σ_0² 让先验权重趋零，实验室数据全面主导。在贝叶斯线性估计中，先验信息与实验数据使用同一种通用货币：方差倒数。随着独立读数 n 增多，数据总精度终将压倒固定先验，让客观证据定音。",
+    "segments": [
+      {
+        "en": "Now spot the second marvel hiding in plain sight inside our precision-weighted average.",
+        "zh": "再看反方差加权平均里另一处近在眼前的奇观。"
+      },
+      {
+        "en": "Compare the leading term mu over sigma sub zero squared with each data term X sub i over sigma sub i squared.",
+        "zh": "将领衔项 μ/σ_0² 与后面每项数据 X_i/σ_i² 并排比较。"
+      },
+      {
+        "en": "Mathematically, the formula treats prior mean mu identically to every physical observation X sub i.",
+        "zh": "数学形式上，公式对待先验均值 μ 与对待实体观测 X_i 完全对称。"
+      },
+      {
+        "en": "Tsitsiklis frames this as a deep way to understand Bayesian estimation altogether.",
+        "zh": "教授将此提炼为洞察整个贝叶斯估计的深刻视角。"
+      },
+      {
+        "en": "Your prior belief enters as one extra virtual data point with value mu and variance sigma sub zero squared.",
+        "zh": "你的先验信念就像多出了一份虚拟数据，读数为 μ、方差为 σ_0²。"
+      },
+      {
+        "en": "Watch both prior extremes come alive on our balance beam.",
+        "zh": "看两种先验极端在平衡杠杆上跃然眼前。"
+      },
+      {
+        "en": "When your prior is sharp, tiny sigma sub zero squared gives mu huge weight, pulling Theta sub L toward prior belief.",
+        "zh": "先验笃定时，极小的 σ_0² 赋予 μ 巨大权重，把 Θ_L 拉向先验。"
+      },
+      {
+        "en": "When your prior is vague, huge sigma sub zero squared shrinks prior weight toward zero so lab data dominate.",
+        "zh": "先验空泛时，庞大的 σ_0² 让先验权重趋零，实验室数据全面主导。"
+      },
+      {
+        "en": "Prior information and laboratory data speak the exact same currency inside Bayesian linear estimation: inverse variance.",
+        "zh": "在贝叶斯线性估计中，先验信息与实验数据使用同一种通用货币：方差倒数。"
+      },
+      {
+        "en": "As independent readings n grow large, total data precision overwhelms any fixed prior, letting empirical evidence speak loudest.",
+        "zh": "随着独立读数 n 增多，数据总精度终将压倒固定先验，让客观证据定音。"
+      }
+    ]
+  },
+  {
+    "id": "s40_normal_equivalence_pretending",
+    "act": 5,
+    "kind": "body",
+    "title": "The Normal Equivalence: Pretending All Variables Are Normal",
+    "tts": "Before leaving our lab model, Tsitsiklis reveals one of probability's most illuminating bridges. Remember our precision-weighted average assumed nothing about distribution shapes, only means, variances, and independence. Now ask what happens when prior Theta and every noise W sub i follow Normal distributions. Let Theta follow a Normal distribution with mean mu and variance sigma sub zero squared, and each W sub i follow a Normal distribution with mean zero and variance sigma sub i squared. In this jointly Normal world, the exact conditional expectation E of Theta given X one through X sub n is already linear. Thus Linear LMS coincides identically with globally optimal LMS, and by symmetry with MAP as well. Savor Tsitsiklis's unforgettable aphorism from Lecture Twenty Two. Linear estimation is essentially the exact same thing as pretending that all random variables are Normal. Even for unknown shapes, LLMS automatically hands you the exact Gaussian-world estimator from second moments alone.",
+    "zh": "离开实验室模型前，教授揭开了概率论中最发人深省的桥梁之一。记住，反方差加权平均对分布形状毫无假设，只需均值、方差与独立性。现在追问特例：若先验 Θ 与每个噪声 W_i 都服从正态分布呢。设 Θ 服从均值 μ、方差 σ_0² 的正态分布，各噪声 W_i 服从均值 0、方差 σ_i² 的正态分布。在这个联合正态世界里，真正的条件期望 E[Θ|X_1, …, X_n] 天生就是线性的。于是线性 LMS 与全局最优 LMS 完全重合，由对称性亦与 MAP 合三为一。回味教授在第22讲里那句令人过目不忘的名言。线性估计在本质上就等同于假装所有随机变量全都服从正态分布。哪怕真实分布形状未知，LLMS 也会仅凭二阶矩给出高斯世界里的精确规则。",
+    "segments": [
+      {
+        "en": "Before leaving our lab model, Tsitsiklis reveals one of probability's most illuminating bridges.",
+        "zh": "离开实验室模型前，教授揭开了概率论中最发人深省的桥梁之一。"
+      },
+      {
+        "en": "Remember our precision-weighted average assumed nothing about distribution shapes, only means, variances, and independence.",
+        "zh": "记住，反方差加权平均对分布形状毫无假设，只需均值、方差与独立性。"
+      },
+      {
+        "en": "Now ask what happens when prior Theta and every noise W sub i follow Normal distributions.",
+        "zh": "现在追问特例：若先验 Θ 与每个噪声 W_i 都服从正态分布呢。"
+      },
+      {
+        "en": "Let Theta follow a Normal distribution with mean mu and variance sigma sub zero squared,",
+        "zh": "设 Θ 服从均值 μ、方差 σ_0² 的正态分布，"
+      },
+      {
+        "en": "and each W sub i follow a Normal distribution with mean zero and variance sigma sub i squared.",
+        "zh": "各噪声 W_i 服从均值 0、方差 σ_i² 的正态分布。"
+      },
+      {
+        "en": "In this jointly Normal world, the exact conditional expectation E of Theta given X one through X sub n is already linear.",
+        "zh": "在这个联合正态世界里，真正的条件期望 E[Θ|X_1, …, X_n] 天生就是线性的。"
+      },
+      {
+        "en": "Thus Linear LMS coincides identically with globally optimal LMS, and by symmetry with MAP as well.",
+        "zh": "于是线性 LMS 与全局最优 LMS 完全重合，由对称性亦与 MAP 合三为一。"
+      },
+      {
+        "en": "Savor Tsitsiklis's unforgettable aphorism from Lecture Twenty Two.",
+        "zh": "回味教授在第22讲里那句令人过目不忘的名言。"
+      },
+      {
+        "en": "Linear estimation is essentially the exact same thing as pretending that all random variables are Normal.",
+        "zh": "线性估计在本质上就等同于假装所有随机变量全都服从正态分布。"
+      },
+      {
+        "en": "Even for unknown shapes, LLMS automatically hands you the exact Gaussian-world estimator from second moments alone.",
+        "zh": "哪怕真实分布形状未知，LLMS 也会仅凭二阶矩给出高斯世界里的精确规则。"
+      }
+    ]
+  },
+  {
+    "id": "s41_invertible_transform_x_vs_xcubed",
+    "act": 6,
+    "kind": "body",
+    "title": "Invertible Data Transformations: Observing X Versus X Cubed",
+    "tts": "To close Lecture Twenty Two, Tsitsiklis shares a deceptively simple comment unlocking nonlinear regression. Normally you measure a quantity X and estimate hidden parameter Theta directly from X. Now swap your sensor for a quirky instrument that outputs X cubed instead of X. Ask first what happens under the globally optimal LMS estimator, the full conditional expectation. Because every real number has a unique real cube root, the map x to x cubed is strictly one-to-one. Telling you X conveys the exact same information as telling you X cubed, with zero loss either way. Consequently, the posterior of Theta given X equals the posterior of Theta given X cubed identically. Matching posteriors have matching means: E of Theta given X equals E of Theta given X cubed. Because no information is ever created or destroyed by a one-to-one map, the Bayesian posterior stays locked. Whether your sensor displays X, X cubed, or any invertible rescaling, optimal LMS estimation stays completely invariant to invertible transformations of the data.",
+    "zh": "第22讲临近尾声，教授抛出一则看似轻巧、却直通非线性回归的评注。通常你测量物理量 X，并直接依据 X 估计隐藏参数 Θ。现在换上一台古怪仪器，它不再输出 X，而是输出 X³。先问问：若采用全局最优 LMS（即完整条件期望），结果会怎样。因每个实数都有唯一实立方根，映射 x ↦ x³ 严格一一对应。告诉你 X 与告诉你 X³ 携带完全相同的信息，往返毫无损失。因此 Θ 给定 X 的后验分布与 Θ 给定 X³ 的后验完全一模一样。后验完全重合，均值自然一致：E[Θ|X] = E[Θ|X³]。由于一一对应映射既不凭空创造也不损耗信息，贝叶斯后验始终纹丝不动。无论传感器显示 X、X³ 还是任意可逆重标度，最优 LMS 估计对数据的可逆变换都完全免疫、保持不变。",
+    "segments": [
+      {
+        "en": "To close Lecture Twenty Two, Tsitsiklis shares a deceptively simple comment unlocking nonlinear regression.",
+        "zh": "第22讲临近尾声，教授抛出一则看似轻巧、却直通非线性回归的评注。"
+      },
+      {
+        "en": "Normally you measure a quantity X and estimate hidden parameter Theta directly from X.",
+        "zh": "通常你测量物理量 X，并直接依据 X 估计隐藏参数 Θ。"
+      },
+      {
+        "en": "Now swap your sensor for a quirky instrument that outputs X cubed instead of X.",
+        "zh": "现在换上一台古怪仪器，它不再输出 X，而是输出 X³。"
+      },
+      {
+        "en": "Ask first what happens under the globally optimal LMS estimator, the full conditional expectation.",
+        "zh": "先问问：若采用全局最优 LMS（即完整条件期望），结果会怎样。"
+      },
+      {
+        "en": "Because every real number has a unique real cube root, the map x to x cubed is strictly one-to-one.",
+        "zh": "因每个实数都有唯一实立方根，映射 x ↦ x³ 严格一一对应。"
+      },
+      {
+        "en": "Telling you X conveys the exact same information as telling you X cubed, with zero loss either way.",
+        "zh": "告诉你 X 与告诉你 X³ 携带完全相同的信息，往返毫无损失。"
+      },
+      {
+        "en": "Consequently, the posterior of Theta given X equals the posterior of Theta given X cubed identically.",
+        "zh": "因此 Θ 给定 X 的后验分布与 Θ 给定 X³ 的后验完全一模一样。"
+      },
+      {
+        "en": "Matching posteriors have matching means: E of Theta given X equals E of Theta given X cubed.",
+        "zh": "后验完全重合，均值自然一致：E[Θ|X] = E[Θ|X³]。"
+      },
+      {
+        "en": "Because no information is ever created or destroyed by a one-to-one map, the Bayesian posterior stays locked.",
+        "zh": "由于一一对应映射既不凭空创造也不损耗信息，贝叶斯后验始终纹丝不动。"
+      },
+      {
+        "en": "Whether your sensor displays X, X cubed, or any invertible rescaling,",
+        "zh": "无论传感器显示 X、X³ 还是任意可逆重标度，"
+      },
+      {
+        "en": "optimal LMS estimation stays completely invariant to invertible transformations of the data.",
+        "zh": "最优 LMS 估计对数据的可逆变换都完全免疫、保持不变。"
+      }
+    ]
+  },
+  {
+    "id": "s42_linear_on_what_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question: Does Linear LMS Change Under X Cubed?",
+    "tts": "We just saw optimal LMS ignores invertible maps because X and X cubed carry identical information. Now step back inside the linear straitjacket for one final intuition test. Compare two distinct linear estimators built from the exact same physical experiment. The first fits the best linear function directly to X, taking the form a X plus b. The second treats Y equals X cubed as its data and fits a linear function of Y, namely a X cubed plus b. Even though X and X cubed hold identical raw information, compare the curve families each straitjacket can draw. Remember that changing coordinates from X to X cubed bends straight lines into curved cubic shapes. Comparing best linear estimation on X versus on X cubed: are they guaranteed to match, can they differ dramatically because scale matters, or is a X cubed plus b always worse?",
+    "zh": "我们刚看到最优 LMS 无视可逆变换，因 X 与 X³ 信息等价。现在重新套回线性紧身衣，迎接今天最后一次直觉大考。比较由同一场物理实验构造出的两种不同线性估计器。第一种直接以 X 为输入，拟合最优线性函数 aX + b。第二种把 Y = X³ 当作数据，拟合关于 Y 的线性函数 aX³ + b。尽管 X 与 X³ 原始信息相同，请对比两件紧身衣能画出的曲线族。请记住，把坐标从 X 换成 X³，会把原本笔直的直线掰弯成三次曲线。对比基于 X 与基于 X³ 的最优线性估计：两者必定相同、可能大相径庭（因尺度攸关），还是 aX³ + b 必更差？",
+    "segments": [
+      {
+        "en": "We just saw optimal LMS ignores invertible maps because X and X cubed carry identical information.",
+        "zh": "我们刚看到最优 LMS 无视可逆变换，因 X 与 X³ 信息等价。"
+      },
+      {
+        "en": "Now step back inside the linear straitjacket for one final intuition test.",
+        "zh": "现在重新套回线性紧身衣，迎接今天最后一次直觉大考。"
+      },
+      {
+        "en": "Compare two distinct linear estimators built from the exact same physical experiment.",
+        "zh": "比较由同一场物理实验构造出的两种不同线性估计器。"
+      },
+      {
+        "en": "The first fits the best linear function directly to X, taking the form a X plus b.",
+        "zh": "第一种直接以 X 为输入，拟合最优线性函数 aX + b。"
+      },
+      {
+        "en": "The second treats Y equals X cubed as its data and fits a linear function of Y, namely a X cubed plus b.",
+        "zh": "第二种把 Y = X³ 当作数据，拟合关于 Y 的线性函数 aX³ + b。"
+      },
+      {
+        "en": "Even though X and X cubed hold identical raw information, compare the curve families each straitjacket can draw.",
+        "zh": "尽管 X 与 X³ 原始信息相同，请对比两件紧身衣能画出的曲线族。"
+      },
+      {
+        "en": "Remember that changing coordinates from X to X cubed bends straight lines into curved cubic shapes.",
+        "zh": "请记住，把坐标从 X 换成 X³，会把原本笔直的直线掰弯成三次曲线。"
+      },
+      {
+        "en": "Comparing best linear estimation on X versus on X cubed:",
+        "zh": "对比基于 X 与基于 X³ 的最优线性估计："
+      },
+      {
+        "en": "are they guaranteed to match, can they differ dramatically because scale matters, or is a X cubed plus b always worse?",
+        "zh": "两者必定相同、可能大相径庭（因尺度攸关），还是 aX³ + b 必更差？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s43_linear_scale_choice_resolution",
+    "act": 6,
+    "kind": "body",
+    "title": "Linear on What: Choosing the Right Scale",
+    "tts": "The right answer is the second choice: they can differ dramatically, because linearity depends on the chosen scale. A straight line a X plus b can only tilt linearly in ordinary X coordinates. A linear function of X cubed traces an S-shaped cubic curve in X, a totally different geometric family. Whenever nature's true link curves like a cube, linear estimation on X cubed beats a X plus b handily. This raises a modeling question absent from optimal LMS: when going linear, always ask, linear on what. As Tsitsiklis notes, scientists routinely weigh plotting data on an ordinary scale to fit a line, versus transforming to a logarithmic scale or cubic scale before fitting that line. The right coordinate scale flows directly from the physical and probabilistic structure of your model. That single question, linear on what, turns raw algebra into genuine scientific modeling. Linear estimation is easy to compute, yet thinking carefully about data scale remains an essential art.",
+    "zh": "正确答案是第二项：两者可能大相径庭，因“线性”取决于所选尺度。直线 aX + b 只能在普通 X 坐标下做直线倾斜。而关于 X³ 的线性函数在 X 下是 S 形三次曲线，属截然不同的曲线族。若自然规律本就近似三次方，基于 X³ 的线性估计便轻松击败 aX + b。这引出最优 LMS 从未面临的抉择：用线性估计时必问“对什么呈线性”。正如教授所言，科学家常要权衡是在普通尺度上拟合直线，还是先变换到对数尺度或三次尺度再去拟合那条直线。最贴切的坐标尺度，直接源自具体模型的物理与概率结构。正是“对什么呈线性”这一追问，将纯粹代数升华为真正的科学建模。线性估计极易求解，但用心斟酌数据尺度始终是一门关键艺术。",
+    "segments": [
+      {
+        "en": "The right answer is the second choice: they can differ dramatically, because linearity depends on the chosen scale.",
+        "zh": "正确答案是第二项：两者可能大相径庭，因“线性”取决于所选尺度。"
+      },
+      {
+        "en": "A straight line a X plus b can only tilt linearly in ordinary X coordinates.",
+        "zh": "直线 aX + b 只能在普通 X 坐标下做直线倾斜。"
+      },
+      {
+        "en": "A linear function of X cubed traces an S-shaped cubic curve in X, a totally different geometric family.",
+        "zh": "而关于 X³ 的线性函数在 X 下是 S 形三次曲线，属截然不同的曲线族。"
+      },
+      {
+        "en": "Whenever nature's true link curves like a cube, linear estimation on X cubed beats a X plus b handily.",
+        "zh": "若自然规律本就近似三次方，基于 X³ 的线性估计便轻松击败 aX + b。"
+      },
+      {
+        "en": "This raises a modeling question absent from optimal LMS: when going linear, always ask, linear on what.",
+        "zh": "这引出最优 LMS 从未面临的抉择：用线性估计时必问“对什么呈线性”。"
+      },
+      {
+        "en": "As Tsitsiklis notes, scientists routinely weigh plotting data on an ordinary scale to fit a line,",
+        "zh": "正如教授所言，科学家常要权衡是在普通尺度上拟合直线，"
+      },
+      {
+        "en": "versus transforming to a logarithmic scale or cubic scale before fitting that line.",
+        "zh": "还是先变换到对数尺度或三次尺度再去拟合那条直线。"
+      },
+      {
+        "en": "The right coordinate scale flows directly from the physical and probabilistic structure of your model.",
+        "zh": "最贴切的坐标尺度，直接源自具体模型的物理与概率结构。"
+      },
+      {
+        "en": "That single question, linear on what, turns raw algebra into genuine scientific modeling.",
+        "zh": "正是“对什么呈线性”这一追问，将纯粹代数升华为真正的科学建模。"
+      },
+      {
+        "en": "Linear estimation is easy to compute, yet thinking carefully about data scale remains an essential art.",
+        "zh": "线性估计极易求解，但用心斟酌数据尺度始终是一门关键艺术。"
+      }
+    ]
+  },
+  {
+    "id": "s44_polynomial_features_as_multi_llms",
+    "act": 6,
+    "kind": "body",
+    "title": "Polynomial Regression via Multi-Observation Linear LMS",
+    "tts": "Tsitsiklis crowns this scale insight with a dazzling trick bridging probability into modern machine learning. Suppose you observe only one scalar X, yet suspect its relation with Theta bends like a polynomial. Recall our multi-observation LLMS engine from Act Five, accepting any list X one, X two, X three. Nothing forbids feeding multiple functions of the same reading X as separate data channels. Feed X as observation one, X squared as observation two, and X cubed as observation three. All three hold identical raw information, yet combining them linearly unlocks a far richer curve: Theta hat equals a one X plus a two X squared plus a three X cubed plus b. Because it stays linear in the weights a one, a two, a three, and b, the exact same linear solver finds the optimal cubic MSE estimator instantly, Using the exact same blueprint, you can fit quadratic, cubic, or higher-degree polynomial estimators effortlessly. delivering nonlinear curve fitting with pure linear-algebra simplicity.",
+    "zh": "教授用一记精妙招式为尺度洞察加冕，将概率论接轨现代机器学习。设你只测得单个标量 X，却怀疑它与 Θ 的关系如多项式般弯曲。回想第五幕的多观测 LLMS 引擎，它接收任意列表 X_1, X_2, X_3。定理丝毫不禁止把同一读数 X 的多种函数当作独立通道输入。把 X 作为第一份数据，X² 作为第二份，X³ 作为第三份。三者原始信息完全相同，可线性组合后却解锁出丰富得多的曲线：Θ̂ = a_1 X + a_2 X² + a_3 X³ + b。因为它对权重 a_1, a_2, a_3 与 b 依然保持线性，原封不动的线性求解器瞬间就能解出最优三次均方估计器，沿用完全相同的蓝图，你能轻松拟合二次、三次乃至更高阶的多项式估计器。以纯线性代数的轻快，揽获真正的非线性拟合威力。",
+    "segments": [
+      {
+        "en": "Tsitsiklis crowns this scale insight with a dazzling trick bridging probability into modern machine learning.",
+        "zh": "教授用一记精妙招式为尺度洞察加冕，将概率论接轨现代机器学习。"
+      },
+      {
+        "en": "Suppose you observe only one scalar X, yet suspect its relation with Theta bends like a polynomial.",
+        "zh": "设你只测得单个标量 X，却怀疑它与 Θ 的关系如多项式般弯曲。"
+      },
+      {
+        "en": "Recall our multi-observation LLMS engine from Act Five, accepting any list X one, X two, X three.",
+        "zh": "回想第五幕的多观测 LLMS 引擎，它接收任意列表 X_1, X_2, X_3。"
+      },
+      {
+        "en": "Nothing forbids feeding multiple functions of the same reading X as separate data channels.",
+        "zh": "定理丝毫不禁止把同一读数 X 的多种函数当作独立通道输入。"
+      },
+      {
+        "en": "Feed X as observation one, X squared as observation two, and X cubed as observation three.",
+        "zh": "把 X 作为第一份数据，X² 作为第二份，X³ 作为第三份。"
+      },
+      {
+        "en": "All three hold identical raw information, yet combining them linearly unlocks a far richer curve:",
+        "zh": "三者原始信息完全相同，可线性组合后却解锁出丰富得多的曲线："
+      },
+      {
+        "en": "Theta hat equals a one X plus a two X squared plus a three X cubed plus b.",
+        "zh": "Θ̂ = a_1 X + a_2 X² + a_3 X³ + b。"
+      },
+      {
+        "en": "Because it stays linear in the weights a one, a two, a three, and b,",
+        "zh": "因为它对权重 a_1, a_2, a_3 与 b 依然保持线性，"
+      },
+      {
+        "en": "the exact same linear solver finds the optimal cubic MSE estimator instantly,",
+        "zh": "原封不动的线性求解器瞬间就能解出最优三次均方估计器，"
+      },
+      {
+        "en": "Using the exact same blueprint, you can fit quadratic, cubic, or higher-degree polynomial estimators effortlessly.",
+        "zh": "沿用完全相同的蓝图，你能轻松拟合二次、三次乃至更高阶的多项式估计器。"
+      },
+      {
+        "en": "delivering nonlinear curve fitting with pure linear-algebra simplicity.",
+        "zh": "以纯线性代数的轻快，揽获真正的非线性拟合威力。"
+      }
+    ]
+  },
+  {
+    "id": "s45_nonlinear_vs_linear_vs_poly_comparison",
+    "act": 6,
+    "kind": "body",
+    "title": "The Estimation Hierarchy on Tsitsiklis's Parallelogram",
+    "tts": "Return one last time to Tsitsiklis's parallelogram to watch every Lecture Twenty Two estimator compete side by side. Recall the benchmark: Theta uniform on four to ten, with X equals Theta plus uniform noise on minus one to one. At the base sits the no-data prior mean Theta hat equals seven, carrying full prior MSE of three point zero. Next enters our straight LLMS line zero point nine X plus zero point seven, passing cleanly through seven seven. Using only means, variances, and covariance, that line slashes MSE ninety percent down to zero point three. Now expand to cubic feature LLMS: a one X plus a two X squared plus a three X cubed plus b. The cubic curves gracefully near both corners x equals three and eleven, trimming MSE even further below zero point three. At the summit stands the exact three-segment conditional expectation E of Theta given X, locking the theoretical floor at five eighteenths, roughly zero point two seven eight.",
+    "zh": "最后一次回到平行四边形舞台，看第22讲全部估计器同台竞技。重温基准：Θ 均匀分布于 [4, 10]，X = Θ + U，噪声均匀于 [−1, 1]。最底层是无数据先验均值 Θ̂ = 7，背负完整先验误差 3.0。接着登场的是 LLMS 直线 0.9X + 0.7，利落穿过中心 (7, 7)。仅靠均值、方差与协方差，一条直线便砍掉九成误差，降至 0.30。再拓展到三次特征 LLMS：a_1 X + a_2 X² + a_3 X³ + b。三次曲线在两端尖角 x = 3 与 11 附近优雅弯折，将均方误差进一步压到 0.30 以下。登顶桂冠的是精确三段折线条件期望 E[Θ|X]，牢牢锁住理论绝对下界 5/18，约 0.278。",
+    "segments": [
+      {
+        "en": "Return one last time to Tsitsiklis's parallelogram to watch every Lecture Twenty Two estimator compete side by side.",
+        "zh": "最后一次回到平行四边形舞台，看第22讲全部估计器同台竞技。"
+      },
+      {
+        "en": "Recall the benchmark: Theta uniform on four to ten, with X equals Theta plus uniform noise on minus one to one.",
+        "zh": "重温基准：Θ 均匀分布于 [4, 10]，X = Θ + U，噪声均匀于 [−1, 1]。"
+      },
+      {
+        "en": "At the base sits the no-data prior mean Theta hat equals seven, carrying full prior MSE of three point zero.",
+        "zh": "最底层是无数据先验均值 Θ̂ = 7，背负完整先验误差 3.0。"
+      },
+      {
+        "en": "Next enters our straight LLMS line zero point nine X plus zero point seven, passing cleanly through seven seven.",
+        "zh": "接着登场的是 LLMS 直线 0.9X + 0.7，利落穿过中心 (7, 7)。"
+      },
+      {
+        "en": "Using only means, variances, and covariance, that line slashes MSE ninety percent down to zero point three.",
+        "zh": "仅靠均值、方差与协方差，一条直线便砍掉九成误差，降至 0.30。"
+      },
+      {
+        "en": "Now expand to cubic feature LLMS: a one X plus a two X squared plus a three X cubed plus b.",
+        "zh": "再拓展到三次特征 LLMS：a_1 X + a_2 X² + a_3 X³ + b。"
+      },
+      {
+        "en": "The cubic curves gracefully near both corners x equals three and eleven,",
+        "zh": "三次曲线在两端尖角 x = 3 与 11 附近优雅弯折，"
+      },
+      {
+        "en": "trimming MSE even further below zero point three.",
+        "zh": "将均方误差进一步压到 0.30 以下。"
+      },
+      {
+        "en": "At the summit stands the exact three-segment conditional expectation E of Theta given X,",
+        "zh": "登顶桂冠的是精确三段折线条件期望 E[Θ|X]，"
+      },
+      {
+        "en": "locking the theoretical floor at five eighteenths, roughly zero point two seven eight.",
+        "zh": "牢牢锁住理论绝对下界 5/18，约 0.278。"
+      }
+    ]
+  },
+  {
+    "id": "s46_three_estimation_methods_compared",
+    "act": 6,
+    "kind": "body",
+    "title": "Big Picture Comparison: MAP Versus LMS Versus Linear LMS",
+    "tts": "On his final slide, Tsitsiklis reveals the big picture of Bayesian point estimation across Lectures Twenty One and Twenty Two. We have built three grand estimation paradigms, each with distinct strengths and practical trade-offs. First stands MAP, the Maximum A Posteriori rule: compute the full posterior and report its tallest peak. MAP excels for discrete hypothesis detection, yet requires the entire posterior distribution. Second stands LMS, the Least Mean Squares rule: compute the posterior mean E of Theta given X. LMS hits global minimum MSE pointwise and overall, stays unbiased with orthogonal error, and ignores invertible transforms, though it still requires the full posterior. Third stands Linear LMS, using affine combinations of observations or engineered polynomial features. LLMS trades a tiny sliver of optimality for a huge prize: only means, variances, and covariances are needed, Mastering when to choose MAP, LMS, or LLMS gives you complete command of Bayesian point estimation. solving via linear equations and turning exact whenever all random variables are Normal.",
+    "zh": "最后一页幻灯片上，教授拉远镜头呈现两讲贝叶斯点估计全景。我们共铸就三大估计范式，各有锋芒与实践权衡。居首的是最大后验 MAP：求出完整后验分布并汇报最高峰。MAP 擅长离散假设检测，但离不开完整的后验分布。居次的是最小均方 LMS：计算后验均值 E[Θ|X]。LMS 逐点与全局双双锁住最小 MSE，兼具无偏与误差正交，且免疫可逆变换，只是同样依赖完整后验。第三位是线性 LMS，运用观测或多项式特征的仿射组合。LLMS 让渡极微最优性换来巨奖：只需均值、方差与协方差，摸透何时选用 MAP、LMS 或 LLMS，你就彻底掌握了贝叶斯点估计的全局。线性方程即解，正态模型下更与精确最优完全重合。",
+    "segments": [
+      {
+        "en": "On his final slide, Tsitsiklis reveals the big picture of Bayesian point estimation across Lectures Twenty One and Twenty Two.",
+        "zh": "最后一页幻灯片上，教授拉远镜头呈现两讲贝叶斯点估计全景。"
+      },
+      {
+        "en": "We have built three grand estimation paradigms, each with distinct strengths and practical trade-offs.",
+        "zh": "我们共铸就三大估计范式，各有锋芒与实践权衡。"
+      },
+      {
+        "en": "First stands MAP, the Maximum A Posteriori rule: compute the full posterior and report its tallest peak.",
+        "zh": "居首的是最大后验 MAP：求出完整后验分布并汇报最高峰。"
+      },
+      {
+        "en": "MAP excels for discrete hypothesis detection, yet requires the entire posterior distribution.",
+        "zh": "MAP 擅长离散假设检测，但离不开完整的后验分布。"
+      },
+      {
+        "en": "Second stands LMS, the Least Mean Squares rule: compute the posterior mean E of Theta given X.",
+        "zh": "居次的是最小均方 LMS：计算后验均值 E[Θ|X]。"
+      },
+      {
+        "en": "LMS hits global minimum MSE pointwise and overall, stays unbiased with orthogonal error,",
+        "zh": "LMS 逐点与全局双双锁住最小 MSE，兼具无偏与误差正交，"
+      },
+      {
+        "en": "and ignores invertible transforms, though it still requires the full posterior.",
+        "zh": "且免疫可逆变换，只是同样依赖完整后验。"
+      },
+      {
+        "en": "Third stands Linear LMS, using affine combinations of observations or engineered polynomial features.",
+        "zh": "第三位是线性 LMS，运用观测或多项式特征的仿射组合。"
+      },
+      {
+        "en": "LLMS trades a tiny sliver of optimality for a huge prize: only means, variances, and covariances are needed,",
+        "zh": "LLMS 让渡极微最优性换来巨奖：只需均值、方差与协方差，"
+      },
+      {
+        "en": "Mastering when to choose MAP, LMS, or LLMS gives you complete command of Bayesian point estimation.",
+        "zh": "摸透何时选用 MAP、LMS 或 LLMS，你就彻底掌握了贝叶斯点估计的全局。"
+      },
+      {
+        "en": "solving via linear equations and turning exact whenever all random variables are Normal.",
+        "zh": "线性方程即解，正态模型下更与精确最优完全重合。"
+      }
+    ]
+  },
+  {
+    "id": "s47_multi_llms_bayesian_synthesis_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate III: Multi-Observation LLMS and Bayesian Synthesis",
+    "tts": "Pause at our third and final cotton-paper plate, uniting Section Eight Point Four and Chapter Eight Bayesian inference. On the left column rests multi-observation LLMS: minimizing E of Theta minus sum a sub i X sub i minus b squared yields a system of linear equations. Beneath glows Second-Order Sufficiency: only means, variances, and covariances ever enter that solver. Next stands our laboratory precision-weighted average, weighting prior mean mu by one over sigma sub zero squared and each reading X sub i by one over sigma sub i squared. Nearby sits Normal Equivalence: under Normal models, MAP, LMS, and LLMS collapse into one linear rule. On the right sit our X versus X cubed scale contrast and cubic feature trick a one X plus a two X squared plus a three X cubed plus b. Anchoring the bottom is the synthesis table comparing MAP, LMS, and LLMS across criterion, knowledge, and computation.",
+    "zh": "驻足最后一张棉纸定理卡，将 §8.4 与第八章贝叶斯推断合于一页。左栏镌刻多元观测 LLMS：最小化 E[(Θ − Σ a_i X_i − b)²] 直接化归为线性方程组。其下闪耀二阶矩充分性：走进求解器的永远只有均值、方差与协方差。接着矗立实验室反方差加权平均，先验均值 μ 赋权 1/σ_0²，各读数 X_i 赋权 1/σ_i²。旁注正态等价：正态模型下 MAP、LMS 与 LLMS 合一为同条直线。右栏呈现 X 与 X³ 的尺度对比，以及三次特征绝技 a_1 X + a_2 X² + a_3 X³ + b。底部三线表从准则、所需信息与计算方式横评 MAP、LMS 与 LLMS。",
+    "segments": [
+      {
+        "en": "Pause at our third and final cotton-paper plate, uniting Section Eight Point Four and Chapter Eight Bayesian inference.",
+        "zh": "驻足最后一张棉纸定理卡，将 §8.4 与第八章贝叶斯推断合于一页。"
+      },
+      {
+        "en": "On the left column rests multi-observation LLMS:",
+        "zh": "左栏镌刻多元观测 LLMS："
+      },
+      {
+        "en": "minimizing E of Theta minus sum a sub i X sub i minus b squared yields a system of linear equations.",
+        "zh": "最小化 E[(Θ − Σ a_i X_i − b)²] 直接化归为线性方程组。"
+      },
+      {
+        "en": "Beneath glows Second-Order Sufficiency: only means, variances, and covariances ever enter that solver.",
+        "zh": "其下闪耀二阶矩充分性：走进求解器的永远只有均值、方差与协方差。"
+      },
+      {
+        "en": "Next stands our laboratory precision-weighted average,",
+        "zh": "接着矗立实验室反方差加权平均，"
+      },
+      {
+        "en": "weighting prior mean mu by one over sigma sub zero squared and each reading X sub i by one over sigma sub i squared.",
+        "zh": "先验均值 μ 赋权 1/σ_0²，各读数 X_i 赋权 1/σ_i²。"
+      },
+      {
+        "en": "Nearby sits Normal Equivalence: under Normal models, MAP, LMS, and LLMS collapse into one linear rule.",
+        "zh": "旁注正态等价：正态模型下 MAP、LMS 与 LLMS 合一为同条直线。"
+      },
+      {
+        "en": "On the right sit our X versus X cubed scale contrast",
+        "zh": "右栏呈现 X 与 X³ 的尺度对比，"
+      },
+      {
+        "en": "and cubic feature trick a one X plus a two X squared plus a three X cubed plus b.",
+        "zh": "以及三次特征绝技 a_1 X + a_2 X² + a_3 X³ + b。"
+      },
+      {
+        "en": "Anchoring the bottom is the synthesis table comparing MAP, LMS, and LLMS across criterion, knowledge, and computation.",
+        "zh": "底部三线表从准则、所需信息与计算方式横评 MAP、LMS 与 LLMS。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l22_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Closing Bayesian Statistical Inference: The Grand Constellation",
+    "tts": "We have reached the summit of Lecture Twenty Two and completed our Bayesian Statistical Inference journey. Look back across the constellation we assembled from start to finish. Inference starts with prior belief f sub Theta and forward channel f sub X given Theta, whose posterior f sub Theta given X captures complete knowledge. Minimizing mean squared error crowns conditional expectation E of Theta given X, optimal pointwise at every x with conditional MSE equal to posterior variance. Through Tsitsiklis's parallelogram, LMS bent nonlinearly while its error obeyed unbiasedness, orthogonality, and total variance. The linear straitjacket delivered the regression line, one minus rho squared shrinkage, precision weighting, and polynomial features. Expect to practice these classic prior-and-noise pairings across recitations, tutorials, homework, and exams. Comparing posterior curves and all three estimators sharpens your statistical instincts for life. You now carry the complete toolkit of Bayesian inference, from full posteriors down to practical linear solvers. Next in Lecture Twenty Three, we leave random priors behind to enter Classical Statistical Inference.",
+    "zh": "我们已登上第22讲之巅，圆满走完整个贝叶斯统计推断之旅。回望我们从头至尾点亮的这片星图。一切推断始于先验信念 f_Θ 与前向信道 f_(X|Θ)，后验分布 f_(Θ|X) 承载着最完整的认知。最小化均方误差将条件期望 E[Θ|X] 推上王座，在每个 x 上逐点最优，且条件均方误差恰为后验方差。透过倾斜平行四边形，LMS 折出非线性曲线，误差严守无偏、正交与全方差律。线性紧身衣奉上回归直线、(1 − ρ²) 误差削减、反方差加权与多项式特征。你将在习题课、辅导、作业与考场上反复演练这些经典先验与噪声组合。并排比较后验曲线与三大估计器，将令你的统计直觉受益终身。如今你已手握贝叶斯推断的完整工具箱，从完整后验直达实用线性求解器。下一讲第23讲，我们将告别随机先验，步入经典统计推断新天地。",
+    "segments": [
+      {
+        "en": "We have reached the summit of Lecture Twenty Two and completed our Bayesian Statistical Inference journey.",
+        "zh": "我们已登上第22讲之巅，圆满走完整个贝叶斯统计推断之旅。"
+      },
+      {
+        "en": "Look back across the constellation we assembled from start to finish.",
+        "zh": "回望我们从头至尾点亮的这片星图。"
+      },
+      {
+        "en": "Inference starts with prior belief f sub Theta and forward channel f sub X given Theta,",
+        "zh": "一切推断始于先验信念 f_Θ 与前向信道 f_(X|Θ)，"
+      },
+      {
+        "en": "whose posterior f sub Theta given X captures complete knowledge.",
+        "zh": "后验分布 f_(Θ|X) 承载着最完整的认知。"
+      },
+      {
+        "en": "Minimizing mean squared error crowns conditional expectation E of Theta given X,",
+        "zh": "最小化均方误差将条件期望 E[Θ|X] 推上王座，"
+      },
+      {
+        "en": "optimal pointwise at every x with conditional MSE equal to posterior variance.",
+        "zh": "在每个 x 上逐点最优，且条件均方误差恰为后验方差。"
+      },
+      {
+        "en": "Through Tsitsiklis's parallelogram, LMS bent nonlinearly while its error obeyed unbiasedness, orthogonality, and total variance.",
+        "zh": "透过倾斜平行四边形，LMS 折出非线性曲线，误差严守无偏、正交与全方差律。"
+      },
+      {
+        "en": "The linear straitjacket delivered the regression line, one minus rho squared shrinkage, precision weighting, and polynomial features.",
+        "zh": "线性紧身衣奉上回归直线、(1 − ρ²) 误差削减、反方差加权与多项式特征。"
+      },
+      {
+        "en": "Expect to practice these classic prior-and-noise pairings across recitations, tutorials, homework, and exams.",
+        "zh": "你将在习题课、辅导、作业与考场上反复演练这些经典先验与噪声组合。"
+      },
+      {
+        "en": "Comparing posterior curves and all three estimators sharpens your statistical instincts for life.",
+        "zh": "并排比较后验曲线与三大估计器，将令你的统计直觉受益终身。"
+      },
+      {
+        "en": "You now carry the complete toolkit of Bayesian inference, from full posteriors down to practical linear solvers.",
+        "zh": "如今你已手握贝叶斯推断的完整工具箱，从完整后验直达实用线性求解器。"
+      },
+      {
+        "en": "Next in Lecture Twenty Three, we leave random priors behind to enter Classical Statistical Inference.",
+        "zh": "下一讲第23讲，我们将告别随机先验，步入经典统计推断新天地。"
+      }
+    ]
+  }
+]

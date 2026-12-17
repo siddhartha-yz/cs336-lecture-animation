@@ -1,0 +1,2398 @@
+[
+  {
+    "id": "s01_l25_opening_hypothesis_tour",
+    "act": 1,
+    "kind": "body",
+    "title": "Course Finale: A Tour of Hypothesis Testing",
+    "tts": "Welcome to Lecture Twenty Five of MIT Six Zero Four One, the grand finale where Professor John Tsitsiklis takes us on a tour of hypothesis testing. Across Section Nine Point Four of our textbook, we complete classical statistical inference. We begin with simple binary hypothesis testing, where only two specific models compete head to head. From there, we step into far richer composite problems where one basic model faces an entire universe of alternatives. Is my coin genuinely fair. Is my six-sided die truly balanced. Does a real dataset actually obey the discrete mass function or continuous density my theory predicts. Along the way, exact likelihood ratios, chi-square sums, and empirical cumulative curves will all interlock. Every major idea we built across the semester, from Bayes' rule to convolutions, large numbers, and the Central Limit Theorem, returns to power these tests. And at the very end, Tsitsiklis closes the semester with a sobering reflection on science, statistics, and publication bias.",
+    "zh": "欢迎来到 MIT 6.041 第25讲，在这场收官之讲中，John Tsitsiklis 教授将带我们巡礼假设检验的世界。贯穿教材 §9.4，我们将为经典统计推断画上完整句号。我们从简单二元假设检验起步，仅有两个明确模型正面交锋。随后迈入更复杂的复合检验，让一个基准模型直面无穷多种备择可能。我的硬币真的均匀吗？我的六面骰子真的公平吗？真实数据究竟是否服从理论所预测的离散分布律或连续概率密度？沿途，精确似然比、卡方和与经验累积分布曲线将环环相扣。整学期积淀的每一大思想，从贝叶斯到卷积、大数定律与中心极限定理，都将回归赋能。而在尾声，教授将以关于科学、统计学与发表偏倚的深刻反思为全课收束。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twenty Five of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第25讲，"
+      },
+      {
+        "en": "the grand finale where Professor John Tsitsiklis takes us on a tour of hypothesis testing.",
+        "zh": "在这场收官之讲中，John Tsitsiklis 教授将带我们巡礼假设检验的世界。"
+      },
+      {
+        "en": "Across Section Nine Point Four of our textbook, we complete classical statistical inference.",
+        "zh": "贯穿教材 §9.4，我们将为经典统计推断画上完整句号。"
+      },
+      {
+        "en": "We begin with simple binary hypothesis testing, where only two specific models compete head to head.",
+        "zh": "我们从简单二元假设检验起步，仅有两个明确模型正面交锋。"
+      },
+      {
+        "en": "From there, we step into far richer composite problems where one basic model faces an entire universe of alternatives.",
+        "zh": "随后迈入更复杂的复合检验，让一个基准模型直面无穷多种备择可能。"
+      },
+      {
+        "en": "Is my coin genuinely fair. Is my six-sided die truly balanced.",
+        "zh": "我的硬币真的均匀吗？我的六面骰子真的公平吗？"
+      },
+      {
+        "en": "Does a real dataset actually obey the discrete mass function or continuous density my theory predicts.",
+        "zh": "真实数据究竟是否服从理论所预测的离散分布律或连续概率密度？"
+      },
+      {
+        "en": "Along the way, exact likelihood ratios, chi-square sums, and empirical cumulative curves will all interlock.",
+        "zh": "沿途，精确似然比、卡方和与经验累积分布曲线将环环相扣。"
+      },
+      {
+        "en": "Every major idea we built across the semester, from Bayes' rule to convolutions, large numbers, and the Central Limit Theorem, returns to power these tests.",
+        "zh": "整学期积淀的每一大思想，从贝叶斯到卷积、大数定律与中心极限定理，都将回归赋能。"
+      },
+      {
+        "en": "And at the very end, Tsitsiklis closes the semester with a sobering reflection on science, statistics, and publication bias.",
+        "zh": "而在尾声，教授将以关于科学、统计学与发表偏倚的深刻反思为全课收束。"
+      }
+    ]
+  },
+  {
+    "id": "s02_classical_null_vs_alternative",
+    "act": 1,
+    "kind": "body",
+    "title": "Classical Binary Hypotheses: Null vs. Alternative",
+    "tts": "Let us start cleanly inside the simple binary hypothesis testing setting. We have exactly two completely specified probabilistic models for our data, called H zero and H one. Because we now stand inside the classical rather than Bayesian world, we assign zero prior probabilities to either hypothesis. One of the two models is simply nature's unknown truth, never a random variable. Notice also a crucial conceptual asymmetry that Tsitsiklis highlights right away. We do not treat H zero and H one as symmetrical twins. Instead, H zero is the default status quo, universally known as the null hypothesis. It captures the baseline belief that things are normal, just as expected. Think of a courtroom presumption of innocence, or a medical baseline stating that a new treatment has no effect. Our task is to test whether the data force us to reject H zero in favor of the alternative hypothesis H one.",
+    "zh": "让我们先清晰地走进简单二元假设检验的框架。我们为观测数据准备了两个完全确定的概率模型，分别称为 H₀ 与 H₁。由于此刻我们置身经典统计学而非贝叶斯世界，我们不为任何一条假设赋予先验概率。两个模型中必有一个是自然界的未知真相，它本身并非随机变量。同时请留意教授开篇便点出的关键概念不对称性。我们并不把 H₀ 与 H₁ 视作完全对称的双胞胎。相反，H₀ 代表默认现状，统称为原假设或零假设。它刻画的是一切如常、符合预期的基准信念。不妨想象法庭上的无罪推定，或是医学试验里“新药无效”的默认基准。我们的任务，是检验数据是否迫使我们拒绝 H₀，转而支持备择假设 H₁。",
+    "segments": [
+      {
+        "en": "Let us start cleanly inside the simple binary hypothesis testing setting.",
+        "zh": "让我们先清晰地走进简单二元假设检验的框架。"
+      },
+      {
+        "en": "We have exactly two completely specified probabilistic models for our data, called H zero and H one.",
+        "zh": "我们为观测数据准备了两个完全确定的概率模型，分别称为 H₀ 与 H₁。"
+      },
+      {
+        "en": "Because we now stand inside the classical rather than Bayesian world,",
+        "zh": "由于此刻我们置身经典统计学而非贝叶斯世界，"
+      },
+      {
+        "en": "we assign zero prior probabilities to either hypothesis.",
+        "zh": "我们不为任何一条假设赋予先验概率。"
+      },
+      {
+        "en": "One of the two models is simply nature's unknown truth, never a random variable.",
+        "zh": "两个模型中必有一个是自然界的未知真相，它本身并非随机变量。"
+      },
+      {
+        "en": "Notice also a crucial conceptual asymmetry that Tsitsiklis highlights right away.",
+        "zh": "同时请留意教授开篇便点出的关键概念不对称性。"
+      },
+      {
+        "en": "We do not treat H zero and H one as symmetrical twins.",
+        "zh": "我们并不把 H₀ 与 H₁ 视作完全对称的双胞胎。"
+      },
+      {
+        "en": "Instead, H zero is the default status quo, universally known as the null hypothesis.",
+        "zh": "相反，H₀ 代表默认现状，统称为原假设或零假设。"
+      },
+      {
+        "en": "It captures the baseline belief that things are normal, just as expected.",
+        "zh": "它刻画的是一切如常、符合预期的基准信念。"
+      },
+      {
+        "en": "Think of a courtroom presumption of innocence, or a medical baseline stating that a new treatment has no effect.",
+        "zh": "不妨想象法庭上的无罪推定，或是医学试验里“新药无效”的默认基准。"
+      },
+      {
+        "en": "Our task is to test whether the data force us to reject H zero in favor of the alternative hypothesis H one.",
+        "zh": "我们的任务，是检验数据是否迫使我们拒绝 H₀，转而支持备择假设 H₁。"
+      }
+    ]
+  },
+  {
+    "id": "s03_partitioning_observation_space",
+    "act": 1,
+    "kind": "body",
+    "title": "Partitioning the Observation Space into Two Regions",
+    "tts": "Before choosing any clever formula, step back and view every hypothesis test purely geometrically. When we run our experiment, we record a vector of observations capital X. Every possible measurement vector lives inside one grand space of all conceivable outcomes. No matter what mathematical recipe you invent, your final decision rule does just one geometric thing. It slices that entire observation space cleanly into two complementary pieces. One piece is the rejection region: whenever X lands inside it, we reject H zero and declare H one. The complementary piece is the acceptance region: whenever X lands there, we keep H zero. Therefore, designing any test breaks down into two distinct geometric choices. First, what shape or structure should the dividing boundary take across X space: a straight hyperplane, a curved circle, or something subtler. Second, once that boundary shape is chosen, where exactly along the space should we slide and lock it.",
+    "zh": "在写下任何精巧公式之前，先退后一步，以纯粹几何视角俯瞰所有假设检验。执行实验后，我们会得到一个观测数据向量 X。每一种可能出现的测量向量，都坐落在由全部观测结果构成的大空间里。无论你发明怎样的数学规则，最终的决策准则只做一件几何上的事。它将整个观测空间干脆利落地切分为两个互补区域。其中一块是拒绝域：每当 X 落入其中，我们便拒绝 H₀ 并选择 H₁。互补的另一块是接受域：每当 X 落在此处，我们便保留 H₀。因此，设计任意检验都拆解为两个泾渭分明的几何抉择。第一，分割边界在观测空间中呈现何种形状：直线超平面、圆弧，抑或更精微的曲面。第二，一旦形状定下，我们究竟该把这道边界平移并锁定在何处。",
+    "segments": [
+      {
+        "en": "Before choosing any clever formula, step back and view every hypothesis test purely geometrically.",
+        "zh": "在写下任何精巧公式之前，先退后一步，以纯粹几何视角俯瞰所有假设检验。"
+      },
+      {
+        "en": "When we run our experiment, we record a vector of observations capital X.",
+        "zh": "执行实验后，我们会得到一个观测数据向量 X。"
+      },
+      {
+        "en": "Every possible measurement vector lives inside one grand space of all conceivable outcomes.",
+        "zh": "每一种可能出现的测量向量，都坐落在由全部观测结果构成的大空间里。"
+      },
+      {
+        "en": "No matter what mathematical recipe you invent, your final decision rule does just one geometric thing.",
+        "zh": "无论你发明怎样的数学规则，最终的决策准则只做一件几何上的事。"
+      },
+      {
+        "en": "It slices that entire observation space cleanly into two complementary pieces.",
+        "zh": "它将整个观测空间干脆利落地切分为两个互补区域。"
+      },
+      {
+        "en": "One piece is the rejection region: whenever X lands inside it, we reject H zero and declare H one.",
+        "zh": "其中一块是拒绝域：每当 X 落入其中，我们便拒绝 H₀ 并选择 H₁。"
+      },
+      {
+        "en": "The complementary piece is the acceptance region: whenever X lands there, we keep H zero.",
+        "zh": "互补的另一块是接受域：每当 X 落在此处，我们便保留 H₀。"
+      },
+      {
+        "en": "Therefore, designing any test breaks down into two distinct geometric choices.",
+        "zh": "因此，设计任意检验都拆解为两个泾渭分明的几何抉择。"
+      },
+      {
+        "en": "First, what shape or structure should the dividing boundary take across X space: a straight hyperplane, a curved circle, or something subtler.",
+        "zh": "第一，分割边界在观测空间中呈现何种形状：直线超平面、圆弧，抑或更精微的曲面。"
+      },
+      {
+        "en": "Second, once that boundary shape is chosen, where exactly along the space should we slide and lock it.",
+        "zh": "第二，一旦形状定下，我们究竟该把这道边界平移并锁定在何处。"
+      }
+    ]
+  },
+  {
+    "id": "s04_likelihood_ratio_definition",
+    "act": 1,
+    "kind": "body",
+    "title": "The Likelihood Ratio: Measuring Relative Plausibility",
+    "tts": "Let us tackle the first geometric choice: what boundary shape makes sense for two simple hypotheses. The answer is to write down the likelihood ratio between the two competing models, denoted L of x. When our data are discrete, we divide the probability mass function under H one by the mass function under H zero. When our data are continuous, we form the exact same ratio using the joint probability densities under H one and H zero. Notice that once we observe a specific data vector x, L of x is a single concrete number we can compute directly. Think carefully about what a large value of L of x signifies. It means the numerator under H one towers over the denominator under H zero. In plain terms, the observed data are far more plausible and far better explained under H one than under H zero. Hence, a large likelihood ratio provides crisp mathematical evidence to reject H zero.",
+    "zh": "先攻克第一个几何抉择：面对两个简单假设，怎样的边界形状最为合理。答案是写出两个竞争模型之间的似然比，记作 L(x)。当观测数据为离散型时，我们用 H₁ 下的概率质量函数除以 H₀ 下的概率质量函数。当数据为连续型时，我们用 H₁ 与 H₀ 下的联合概率密度构造完全相同的比值。留意一点：一旦测得具体数据向量 x，L(x) 就是一个可直接算出的确切数值。细想一下，L(x) 很大究竟意味着什么。它意味着分子 H₁ 下的似然远高于分母 H₀ 下的似然。直白地说，观测到的数据在 H₁ 下合理得多，远比在 H₀ 下更容易解释。因此，较大的似然比提供了拒绝 H₀ 的明晰数学证据。",
+    "segments": [
+      {
+        "en": "Let us tackle the first geometric choice: what boundary shape makes sense for two simple hypotheses.",
+        "zh": "先攻克第一个几何抉择：面对两个简单假设，怎样的边界形状最为合理。"
+      },
+      {
+        "en": "The answer is to write down the likelihood ratio between the two competing models, denoted L of x.",
+        "zh": "答案是写出两个竞争模型之间的似然比，记作 L(x)。"
+      },
+      {
+        "en": "When our data are discrete, we divide the probability mass function under H one by the mass function under H zero.",
+        "zh": "当观测数据为离散型时，我们用 H₁ 下的概率质量函数除以 H₀ 下的概率质量函数。"
+      },
+      {
+        "en": "When our data are continuous, we form the exact same ratio using the joint probability densities under H one and H zero.",
+        "zh": "当数据为连续型时，我们用 H₁ 与 H₀ 下的联合概率密度构造完全相同的比值。"
+      },
+      {
+        "en": "Notice that once we observe a specific data vector x, L of x is a single concrete number we can compute directly.",
+        "zh": "留意一点：一旦测得具体数据向量 x，L(x) 就是一个可直接算出的确切数值。"
+      },
+      {
+        "en": "Think carefully about what a large value of L of x signifies.",
+        "zh": "细想一下，L(x) 很大究竟意味着什么。"
+      },
+      {
+        "en": "It means the numerator under H one towers over the denominator under H zero.",
+        "zh": "它意味着分子 H₁ 下的似然远高于分母 H₀ 下的似然。"
+      },
+      {
+        "en": "In plain terms, the observed data are far more plausible and far better explained under H one than under H zero.",
+        "zh": "直白地说，观测到的数据在 H₁ 下合理得多，远比在 H₀ 下更容易解释。"
+      },
+      {
+        "en": "Hence, a large likelihood ratio provides crisp mathematical evidence to reject H zero.",
+        "zh": "因此，较大的似然比提供了拒绝 H₀ 的明晰数学证据。"
+      }
+    ]
+  },
+  {
+    "id": "s05_scalar_statistic_and_threshold",
+    "act": 1,
+    "kind": "body",
+    "title": "Collapsing Vector Data into One Critical Threshold",
+    "tts": "Pause and appreciate the dramatic geometric simplification we just unlocked. Originally, we faced a daunting high-dimensional observation vector X with hundreds or thousands of coordinates. Searching for an arbitrary dividing hypersurface across that vast space seemed wide open and intimidating. Once we commit to a likelihood ratio test, we condense the entire data vector into one single scalar number. In statistics, any such scalar summary extracted from the data is called a statistic. Here our statistic is the random variable L of X, living cleanly along the one-dimensional real line. Now the entire dividing boundary collapses to choosing just one scalar threshold, called xi or the critical value. Whenever L of X exceeds xi, we reject H zero and choose H one. Whenever L of X falls at or below xi, we accept H zero. Finding a curved surface in n-dimensional space has reduced to placing a single pin on a line.",
+    "zh": "停下来欣赏一下我们刚刚解锁的惊人几何简化。起初，我们面对的是包含数百乃至数千个坐标的高维观测向量 X。在如此浩瀚的空间里搜寻任意分割超曲面，看似无从下手。可一旦选定似然比检验，整个数据向量就被浓缩成了单一标量数值。在统计学中，任何像这样从数据提炼出的标量摘要都称为统计量。这里的统计量就是随机变量 L(X)，安静地落在一维实数轴上。于是整道高维分割边界坍缩为只需挑出一个标量阈值，记作 ξ，也称临界值。只要 L(X) > ξ，我们就拒绝 H₀ 并选择 H₁。只要 L(X) ≤ ξ，我们就接受 H₀。在 n 维空间寻找复杂曲面的难题，瞬间化简为在数轴上插下一枚大头针。",
+    "segments": [
+      {
+        "en": "Pause and appreciate the dramatic geometric simplification we just unlocked.",
+        "zh": "停下来欣赏一下我们刚刚解锁的惊人几何简化。"
+      },
+      {
+        "en": "Originally, we faced a daunting high-dimensional observation vector X with hundreds or thousands of coordinates.",
+        "zh": "起初，我们面对的是包含数百乃至数千个坐标的高维观测向量 X。"
+      },
+      {
+        "en": "Searching for an arbitrary dividing hypersurface across that vast space seemed wide open and intimidating.",
+        "zh": "在如此浩瀚的空间里搜寻任意分割超曲面，看似无从下手。"
+      },
+      {
+        "en": "Once we commit to a likelihood ratio test, we condense the entire data vector into one single scalar number.",
+        "zh": "可一旦选定似然比检验，整个数据向量就被浓缩成了单一标量数值。"
+      },
+      {
+        "en": "In statistics, any such scalar summary extracted from the data is called a statistic.",
+        "zh": "在统计学中，任何像这样从数据提炼出的标量摘要都称为统计量。"
+      },
+      {
+        "en": "Here our statistic is the random variable L of X, living cleanly along the one-dimensional real line.",
+        "zh": "这里的统计量就是随机变量 L(X)，安静地落在一维实数轴上。"
+      },
+      {
+        "en": "Now the entire dividing boundary collapses to choosing just one scalar threshold, called xi or the critical value.",
+        "zh": "于是整道高维分割边界坍缩为只需挑出一个标量阈值，记作 ξ，也称临界值。"
+      },
+      {
+        "en": "Whenever L of X exceeds xi, we reject H zero and choose H one.",
+        "zh": "只要 L(X) > ξ，我们就拒绝 H₀ 并选择 H₁。"
+      },
+      {
+        "en": "Whenever L of X falls at or below xi, we accept H zero.",
+        "zh": "只要 L(X) ≤ ξ，我们就接受 H₀。"
+      },
+      {
+        "en": "Finding a curved surface in n-dimensional space has reduced to placing a single pin on a line.",
+        "zh": "在 n 维空间寻找复杂曲面的难题，瞬间化简为在数轴上插下一枚大头针。"
+      }
+    ]
+  },
+  {
+    "id": "s06_false_rejection_alpha_error",
+    "act": 1,
+    "kind": "body",
+    "title": "False Rejection: Type One Error and the Five Percent Level",
+    "tts": "With our structure locked to L of X versus xi, only one question remains: where should we place the critical value xi. Because X is random, our likelihood ratio L of X is itself a random variable. It obeys one probability distribution when H zero is true, and a different distribution shifted rightward when H one is true. Suppose H zero is actually true, yet by sheer random luck our observed L of X lands strictly above xi. Then our rule mistakenly rejects the true null hypothesis. We call this mistake a false rejection, or Type One error, and denote its probability by alpha. Visually, alpha is the exact right-tail area under the H zero distribution lying above xi. Standard practice chooses a small tolerance for alpha first, conventionally five percent, or zero point zero five. Fixing alpha to five percent immediately locks the numerical location of xi. The logic is crisp: we reject H zero only if such extreme data had less than a five percent chance under H zero.",
+    "zh": "既然检验结构已锁定为比较 L(X) 与 ξ，剩下的问题只有一个：临界值 ξ 该放在何处。由于 X 是随机的，似然比 L(X) 本身也是一个随机变量。它在 H₀ 为真时服从一种分布，而在 H₁ 为真时服从另一种向右平移的分布。假设 H₀ 实际上为真，可仅凭随机巧合，观测到的 L(X) 恰好落在了 ξ 右侧。此时我们的规则便会错误地拒绝本该成立的原假设。这种错误称为错误拒绝，即第一类错误，其概率记作 α。直观上看，α 正是 H₀ 分布曲线在 ξ 右侧的右尾面积。通行做法是先为 α 设定一个较小的容忍度，惯例常取 5%，即 0.05。将 α 固定为 5%，便立刻唯一锁定了阈值 ξ 的数值位置。背后逻辑干脆利落：只有当如此极端的数据在 H₀ 下发生概率不足 5% 时，我们才拒绝 H₀。",
+    "segments": [
+      {
+        "en": "With our structure locked to L of X versus xi, only one question remains: where should we place the critical value xi.",
+        "zh": "既然检验结构已锁定为比较 L(X) 与 ξ，剩下的问题只有一个：临界值 ξ 该放在何处。"
+      },
+      {
+        "en": "Because X is random, our likelihood ratio L of X is itself a random variable.",
+        "zh": "由于 X 是随机的，似然比 L(X) 本身也是一个随机变量。"
+      },
+      {
+        "en": "It obeys one probability distribution when H zero is true, and a different distribution shifted rightward when H one is true.",
+        "zh": "它在 H₀ 为真时服从一种分布，而在 H₁ 为真时服从另一种向右平移的分布。"
+      },
+      {
+        "en": "Suppose H zero is actually true, yet by sheer random luck our observed L of X lands strictly above xi.",
+        "zh": "假设 H₀ 实际上为真，可仅凭随机巧合，观测到的 L(X) 恰好落在了 ξ 右侧。"
+      },
+      {
+        "en": "Then our rule mistakenly rejects the true null hypothesis.",
+        "zh": "此时我们的规则便会错误地拒绝本该成立的原假设。"
+      },
+      {
+        "en": "We call this mistake a false rejection, or Type One error, and denote its probability by alpha.",
+        "zh": "这种错误称为错误拒绝，即第一类错误，其概率记作 α。"
+      },
+      {
+        "en": "Visually, alpha is the exact right-tail area under the H zero distribution lying above xi.",
+        "zh": "直观上看，α 正是 H₀ 分布曲线在 ξ 右侧的右尾面积。"
+      },
+      {
+        "en": "Standard practice chooses a small tolerance for alpha first, conventionally five percent, or zero point zero five.",
+        "zh": "通行做法是先为 α 设定一个较小的容忍度，惯例常取 5%，即 0.05。"
+      },
+      {
+        "en": "Fixing alpha to five percent immediately locks the numerical location of xi.",
+        "zh": "将 α 固定为 5%，便立刻唯一锁定了阈值 ξ 的数值位置。"
+      },
+      {
+        "en": "The logic is crisp: we reject H zero only if such extreme data had less than a five percent chance under H zero.",
+        "zh": "背后逻辑干脆利落：只有当如此极端的数据在 H₀ 下发生概率不足 5% 时，我们才拒绝 H₀。"
+      }
+    ]
+  },
+  {
+    "id": "s07_false_acceptance_beta_tradeoff",
+    "act": 1,
+    "kind": "body",
+    "title": "False Acceptance and the Fundamental Alpha-Beta Trade-Off",
+    "tts": "Of course, false rejection is only half of the error story. Now suppose H one is actually true, yet our observed likelihood ratio L of X happens to fall at or below xi. Then we commit the opposite blunder: accepting H zero when H one truly governs the world. We call this mistake a false acceptance, or Type Two error, and denote its probability by beta. Visually, beta is the left-tail area under the H one distribution sitting below xi. Watch what happens the moment you slide the threshold xi left or right. Push xi rightward, and alpha shrinks cleanly, yet beta inevitably swells. Send xi all the way to minus infinity, and you always reject H zero, reaching beta equals zero but alpha equals one. Send xi all the way to plus infinity, and you never reject H zero, reaching alpha equals zero but beta equals one. Sweeping xi smoothly between those extremes traces a downward-bowing trade-off curve in the alpha-beta plane.",
+    "zh": "当然，错误拒绝只占全部犯错风险的一半。现在假设 H₁ 实际上为真，可测得的似然比 L(X) 偏偏落在了 ξ 或其左侧。于是我们犯下相反的错误：在 H₁ 掌管世界时错误地接受了 H₀。这种错误称为错误接受，即第二类错误，其概率记作 β。直观上看，β 正是 H₁ 分布曲线落在 ξ 左侧的左尾面积。观察一下左右滑动阈值 ξ 时会发生什么。把 ξ 向右推，α 随之干脆缩小，但 β 必然膨胀。把 ξ 推向负无穷，你会永远拒绝 H₀，得到 β = 0，但 α = 1。把 ξ 推向正无穷，你会永不拒绝 H₀，得到 α = 0，但 β = 1。在两个极端之间平滑扫过 ξ，便在 (α, β) 平面上描出一条向下凹陷的权衡曲线。",
+    "segments": [
+      {
+        "en": "Of course, false rejection is only half of the error story.",
+        "zh": "当然，错误拒绝只占全部犯错风险的一半。"
+      },
+      {
+        "en": "Now suppose H one is actually true, yet our observed likelihood ratio L of X happens to fall at or below xi.",
+        "zh": "现在假设 H₁ 实际上为真，可测得的似然比 L(X) 偏偏落在了 ξ 或其左侧。"
+      },
+      {
+        "en": "Then we commit the opposite blunder: accepting H zero when H one truly governs the world.",
+        "zh": "于是我们犯下相反的错误：在 H₁ 掌管世界时错误地接受了 H₀。"
+      },
+      {
+        "en": "We call this mistake a false acceptance, or Type Two error, and denote its probability by beta.",
+        "zh": "这种错误称为错误接受，即第二类错误，其概率记作 β。"
+      },
+      {
+        "en": "Visually, beta is the left-tail area under the H one distribution sitting below xi.",
+        "zh": "直观上看，β 正是 H₁ 分布曲线落在 ξ 左侧的左尾面积。"
+      },
+      {
+        "en": "Watch what happens the moment you slide the threshold xi left or right.",
+        "zh": "观察一下左右滑动阈值 ξ 时会发生什么。"
+      },
+      {
+        "en": "Push xi rightward, and alpha shrinks cleanly, yet beta inevitably swells.",
+        "zh": "把 ξ 向右推，α 随之干脆缩小，但 β 必然膨胀。"
+      },
+      {
+        "en": "Send xi all the way to minus infinity, and you always reject H zero, reaching beta equals zero but alpha equals one.",
+        "zh": "把 ξ 推向负无穷，你会永远拒绝 H₀，得到 β = 0，但 α = 1。"
+      },
+      {
+        "en": "Send xi all the way to plus infinity, and you never reject H zero, reaching alpha equals zero but beta equals one.",
+        "zh": "把 ξ 推向正无穷，你会永不拒绝 H₀，得到 α = 0，但 β = 1。"
+      },
+      {
+        "en": "Sweeping xi smoothly between those extremes traces a downward-bowing trade-off curve in the alpha-beta plane.",
+        "zh": "在两个极端之间平滑扫过 ξ，便在 (α, β) 平面上描出一条向下凹陷的权衡曲线。"
+      }
+    ]
+  },
+  {
+    "id": "s08_neyman_pearson_optimality",
+    "act": 1,
+    "kind": "body",
+    "title": "The Neyman-Pearson Lemma: The Optimal Error Frontier",
+    "tts": "This unavoidable tension between alpha and beta brings us to one of the crown jewels of classical statistics. In Section Nine Point Four, it is known as the Neyman-Pearson Lemma. Tsitsiklis states its geometric meaning directly, without bogging down in the technical proof. Imagine inventing any rival hypothesis test whatsoever, carving up observation space with any wild boundary you please. Compute that rival test's false rejection probability alpha and false acceptance probability beta, and plot that point. The Neyman-Pearson Lemma guarantees that every single rival test lands strictly on or above our likelihood ratio trade-off curve. Nothing in the entire mathematical universe can push beneath that frontier. We can never shrink alpha and beta to zero simultaneously, because noisy data always overlap. Yet for any chosen false rejection budget alpha, the likelihood ratio test achieves the smallest possible false acceptance error beta. Equivalently, it maximizes our statistical power one minus beta to detect H one whenever H one is true.",
+    "zh": "α 与 β 之间这种无法回避的张力，引出了经典统计学皇冠上的一颗明珠。在教材 §9.4 中，它被称为奈曼-皮尔逊引理。教授直接点破它的几何精髓，而不陷入繁琐的技术细节证明。设想你发明了任意一种竞争检验，用任意奇特的边界去切分观测空间。算出这个竞争检验的错误拒绝率 α 与错误接受率 β，并将其标在平面上。奈曼-皮尔逊引理保证：每一个竞争检验都会落在似然比权衡曲线之上或上方。整个数学宇宙中，没有任何方案能够突破这道下边界。由于含噪数据必然重叠，我们绝无法同时把 α 和 β 都压到零。然而对任意给定的第一类错误预算 α，似然比检验总能实现最小可能的第二类错误率 β。等价地说，它在 H₁ 为真时最大化了检出 H₁ 的统计功效 1 − β。",
+    "segments": [
+      {
+        "en": "This unavoidable tension between alpha and beta brings us to one of the crown jewels of classical statistics.",
+        "zh": "α 与 β 之间这种无法回避的张力，引出了经典统计学皇冠上的一颗明珠。"
+      },
+      {
+        "en": "In Section Nine Point Four, it is known as the Neyman-Pearson Lemma.",
+        "zh": "在教材 §9.4 中，它被称为奈曼-皮尔逊引理。"
+      },
+      {
+        "en": "Tsitsiklis states its geometric meaning directly, without bogging down in the technical proof.",
+        "zh": "教授直接点破它的几何精髓，而不陷入繁琐的技术细节证明。"
+      },
+      {
+        "en": "Imagine inventing any rival hypothesis test whatsoever, carving up observation space with any wild boundary you please.",
+        "zh": "设想你发明了任意一种竞争检验，用任意奇特的边界去切分观测空间。"
+      },
+      {
+        "en": "Compute that rival test's false rejection probability alpha and false acceptance probability beta, and plot that point.",
+        "zh": "算出这个竞争检验的错误拒绝率 α 与错误接受率 β，并将其标在平面上。"
+      },
+      {
+        "en": "The Neyman-Pearson Lemma guarantees that every single rival test lands strictly on or above our likelihood ratio trade-off curve.",
+        "zh": "奈曼-皮尔逊引理保证：每一个竞争检验都会落在似然比权衡曲线之上或上方。"
+      },
+      {
+        "en": "Nothing in the entire mathematical universe can push beneath that frontier.",
+        "zh": "整个数学宇宙中，没有任何方案能够突破这道下边界。"
+      },
+      {
+        "en": "We can never shrink alpha and beta to zero simultaneously, because noisy data always overlap.",
+        "zh": "由于含噪数据必然重叠，我们绝无法同时把 α 和 β 都压到零。"
+      },
+      {
+        "en": "Yet for any chosen false rejection budget alpha, the likelihood ratio test achieves the smallest possible false acceptance error beta.",
+        "zh": "然而对任意给定的第一类错误预算 α，似然比检验总能实现最小可能的第二类错误率 β。"
+      },
+      {
+        "en": "Equivalently, it maximizes our statistical power one minus beta to detect H one whenever H one is true.",
+        "zh": "等价地说，它在 H₁ 为真时最大化了检出 H₁ 的统计功效 1 − β。"
+      }
+    ]
+  },
+  {
+    "id": "s09_normal_means_lrt_setup",
+    "act": 2,
+    "kind": "body",
+    "title": "Normal Means LRT: From Product of Densities to Sum",
+    "tts": "Now let us turn the abstract Neyman-Pearson machinery into concrete board algebra. Consider Tsitsiklis's first worked example: distinguishing two normal distributions with different means. Suppose we collect n independent measurements X one through X sub n, sharing known variance sigma squared. Under the null hypothesis H zero, every measurement has mean zero. Under the alternative H one, every measurement shifts rightward to mean one. We examine the observed vector X to decide which bell curve generated it. Writing the likelihood ratio divides the joint density under H one by that under H zero. By independence, each joint density is a product of n individual normal densities. Identical normalizing constants cancel cleanly, and the product of exponentials becomes one exponential of a sum, where expanding x sub i minus one squared cancels every quadratic x sub i squared term identically. This leaves simply the exponential of one over sigma squared times the sum of x sub i minus n over two sigma squared.",
+    "zh": "现在，让我们把抽象的奈曼-皮尔逊机器化作具体的黑板代数推导。先看教授的第一个算例：区分两个均值不同的正态分布。假设我们采集 n 个独立观测 X₁ 到 Xₙ，共享已知方差 σ²。在原假设 H₀ 下，每个观测值的均值都等于 0。在备择假设 H₁ 下，每个观测值的均值向右平移到 1。我们要根据观测向量 X，判断究竟是哪条钟形曲线生成了它。写出似然比，即用 H₁ 下的联合密度除以 H₀ 下的联合密度。由独立性，联合密度正是 n 个单变量正态密度的乘积。相同的归一化常数彼此抵消，指数乘积合并为求和的单一指数，展开 (xᵢ − 1)² 后，所有二次项 xᵢ² 竟彼此完美抵消。最终只留下简洁的 exp((1/σ²)∑xᵢ − n/(2σ²))。",
+    "segments": [
+      {
+        "en": "Now let us turn the abstract Neyman-Pearson machinery into concrete board algebra.",
+        "zh": "现在，让我们把抽象的奈曼-皮尔逊机器化作具体的黑板代数推导。"
+      },
+      {
+        "en": "Consider Tsitsiklis's first worked example: distinguishing two normal distributions with different means.",
+        "zh": "先看教授的第一个算例：区分两个均值不同的正态分布。"
+      },
+      {
+        "en": "Suppose we collect n independent measurements X one through X sub n, sharing known variance sigma squared.",
+        "zh": "假设我们采集 n 个独立观测 X₁ 到 Xₙ，共享已知方差 σ²。"
+      },
+      {
+        "en": "Under the null hypothesis H zero, every measurement has mean zero.",
+        "zh": "在原假设 H₀ 下，每个观测值的均值都等于 0。"
+      },
+      {
+        "en": "Under the alternative H one, every measurement shifts rightward to mean one.",
+        "zh": "在备择假设 H₁ 下，每个观测值的均值向右平移到 1。"
+      },
+      {
+        "en": "We examine the observed vector X to decide which bell curve generated it.",
+        "zh": "我们要根据观测向量 X，判断究竟是哪条钟形曲线生成了它。"
+      },
+      {
+        "en": "Writing the likelihood ratio divides the joint density under H one by that under H zero.",
+        "zh": "写出似然比，即用 H₁ 下的联合密度除以 H₀ 下的联合密度。"
+      },
+      {
+        "en": "By independence, each joint density is a product of n individual normal densities.",
+        "zh": "由独立性，联合密度正是 n 个单变量正态密度的乘积。"
+      },
+      {
+        "en": "Identical normalizing constants cancel cleanly, and the product of exponentials becomes one exponential of a sum,",
+        "zh": "相同的归一化常数彼此抵消，指数乘积合并为求和的单一指数，"
+      },
+      {
+        "en": "where expanding x sub i minus one squared cancels every quadratic x sub i squared term identically.",
+        "zh": "展开 (xᵢ − 1)² 后，所有二次项 xᵢ² 竟彼此完美抵消。"
+      },
+      {
+        "en": "This leaves simply the exponential of one over sigma squared times the sum of x sub i minus n over two sigma squared.",
+        "zh": "最终只留下简洁的 exp((1/σ²)∑xᵢ − n/(2σ²))。"
+      }
+    ]
+  },
+  {
+    "id": "s10_log_monotonicity_sum_statistic",
+    "act": 2,
+    "kind": "body",
+    "title": "Logarithmic Monotonicity and the Sum Statistic",
+    "tts": "At first glance, that exponential likelihood ratio looks slightly cluttered. Yet the likelihood ratio test only asks whether L of X exceeds a constant threshold xi. Because the natural logarithm is strictly increasing, taking logs preserves the inequality cleanly. Adding n over two sigma squared and multiplying by positive sigma squared isolates the sum of observations. Every constant term absorbs cleanly into one redefined threshold xi prime. Comparing the raw likelihood ratio against xi is identical to comparing the sum of X sub i against xi prime. Equivalently, dividing by n compares the sample mean X bar sub n against a scaled threshold. Geometrically, our optimal rejection boundary in n-dimensional data space is a flat tilted hyperplane perpendicular to the all-ones vector. Our entire n-dimensional vector condenses with zero loss of optimality into one scalar statistic: the sum of X sub i. A large positive sum naturally favors H one, because H one carries the higher mean of one.",
+    "zh": "乍看之下，那个指数形式的似然比略显繁杂。但似然比检验只关心 L(X) 是否超过常数阈值 ξ。由于自然对数严格单调递增，两边取对数不会改变不等号方向。加上 n/(2σ²) 再乘以正数 σ²，便干净地孤立出观测值之和。所有常数项统统吸收进一个重新定义的阈值 ξ′ 中。比较原始似然比与 ξ，完全等价于比较 ∑Xᵢ 与 ξ′。等价地，除以 n 后就是比较样本均值 X̄ₙ 与缩放后的阈值。几何上，n 维数据空间中的最优拒绝边界正是垂直于全一向量的平坦超平面。整组 n 维向量毫无最优性损失地浓缩为单一统计量 ∑Xᵢ。较大的正和自然支持 H₁，因为 H₁ 拥有更高的均值 1。",
+    "segments": [
+      {
+        "en": "At first glance, that exponential likelihood ratio looks slightly cluttered.",
+        "zh": "乍看之下，那个指数形式的似然比略显繁杂。"
+      },
+      {
+        "en": "Yet the likelihood ratio test only asks whether L of X exceeds a constant threshold xi.",
+        "zh": "但似然比检验只关心 L(X) 是否超过常数阈值 ξ。"
+      },
+      {
+        "en": "Because the natural logarithm is strictly increasing, taking logs preserves the inequality cleanly.",
+        "zh": "由于自然对数严格单调递增，两边取对数不会改变不等号方向。"
+      },
+      {
+        "en": "Adding n over two sigma squared and multiplying by positive sigma squared isolates the sum of observations.",
+        "zh": "加上 n/(2σ²) 再乘以正数 σ²，便干净地孤立出观测值之和。"
+      },
+      {
+        "en": "Every constant term absorbs cleanly into one redefined threshold xi prime.",
+        "zh": "所有常数项统统吸收进一个重新定义的阈值 ξ′ 中。"
+      },
+      {
+        "en": "Comparing the raw likelihood ratio against xi is identical to comparing the sum of X sub i against xi prime.",
+        "zh": "比较原始似然比与 ξ，完全等价于比较 ∑Xᵢ 与 ξ′。"
+      },
+      {
+        "en": "Equivalently, dividing by n compares the sample mean X bar sub n against a scaled threshold.",
+        "zh": "等价地，除以 n 后就是比较样本均值 X̄ₙ 与缩放后的阈值。"
+      },
+      {
+        "en": "Geometrically, our optimal rejection boundary in n-dimensional data space is a flat tilted hyperplane perpendicular to the all-ones vector.",
+        "zh": "几何上，n 维数据空间中的最优拒绝边界正是垂直于全一向量的平坦超平面。"
+      },
+      {
+        "en": "Our entire n-dimensional vector condenses with zero loss of optimality into one scalar statistic: the sum of X sub i.",
+        "zh": "整组 n 维向量毫无最优性损失地浓缩为单一统计量 ∑Xᵢ。"
+      },
+      {
+        "en": "A large positive sum naturally favors H one, because H one carries the higher mean of one.",
+        "zh": "较大的正和自然支持 H₁，因为 H₁ 拥有更高的均值 1。"
+      }
+    ]
+  },
+  {
+    "id": "s11_normal_table_ztest_and_ttest",
+    "act": 2,
+    "kind": "body",
+    "title": "Normal Table Calibration: The z-Test and Student's t-Test",
+    "tts": "Now that our test rejects H zero whenever the sum S exceeds xi prime, how do we pin down the exact numerical threshold xi prime. We set the false rejection probability under H zero to alpha, say five percent. Under H zero, the sum S of independent zero-mean normals follows a general normal with mean zero and variance n times sigma squared. Dividing S by square root of n times sigma standardizes it into a standard normal variable Z. In the standard normal table, the ninety-fifth percentile sits at one point six four five. Multiplying back locks xi prime at one point six four five times square root of n times sigma. That completes the classic one-sided z-test when sigma is known. As Section Nine Point Four notes, when sigma is unknown, plugging in the sample standard deviation yields Student's t-test, whose heavier-tailed t curve with n minus one degrees of freedom converges back to standard normal as n grows.",
+    "zh": "既然最优检验在和统计量 S 超过 ξ′ 时拒绝 H₀，我们该如何锁定精确的数值阈值 ξ′？方法如出一辙：令 H₀ 下的错误拒绝概率等于 α，例如 5%。在 H₀ 下，独立零均值正态之和 S 服从 N(0, nσ²) 正态分布。将 S 除以 √n·σ 标准化，便得到标准正态变量 Z。查阅标准正态分布表，第95百分位数恰好位于 1.645。乘回去即得精确临界值 ξ′ = 1.645√n·σ。这便完成了 σ 已知时的经典单侧 z 检验。正如 §9.4 所述，当 σ 未知时，代入样本标准差便得到学生 t 检验，其自由度为 n−1 的厚尾 t 曲线会随 n 增大收敛回标准正态。",
+    "segments": [
+      {
+        "en": "Now that our test rejects H zero whenever the sum S exceeds xi prime,",
+        "zh": "既然最优检验在和统计量 S 超过 ξ′ 时拒绝 H₀，"
+      },
+      {
+        "en": "how do we pin down the exact numerical threshold xi prime.",
+        "zh": "我们该如何锁定精确的数值阈值 ξ′？"
+      },
+      {
+        "en": "We set the false rejection probability under H zero to alpha, say five percent.",
+        "zh": "方法如出一辙：令 H₀ 下的错误拒绝概率等于 α，例如 5%。"
+      },
+      {
+        "en": "Under H zero, the sum S of independent zero-mean normals follows a general normal with mean zero and variance n times sigma squared.",
+        "zh": "在 H₀ 下，独立零均值正态之和 S 服从 N(0, nσ²) 正态分布。"
+      },
+      {
+        "en": "Dividing S by square root of n times sigma standardizes it into a standard normal variable Z.",
+        "zh": "将 S 除以 √n·σ 标准化，便得到标准正态变量 Z。"
+      },
+      {
+        "en": "In the standard normal table, the ninety-fifth percentile sits at one point six four five.",
+        "zh": "查阅标准正态分布表，第95百分位数恰好位于 1.645。"
+      },
+      {
+        "en": "Multiplying back locks xi prime at one point six four five times square root of n times sigma.",
+        "zh": "乘回去即得精确临界值 ξ′ = 1.645√n·σ。"
+      },
+      {
+        "en": "That completes the classic one-sided z-test when sigma is known.",
+        "zh": "这便完成了 σ 已知时的经典单侧 z 检验。"
+      },
+      {
+        "en": "As Section Nine Point Four notes, when sigma is unknown, plugging in the sample standard deviation yields Student's t-test,",
+        "zh": "正如 §9.4 所述，当 σ 未知时，代入样本标准差便得到学生 t 检验，"
+      },
+      {
+        "en": "whose heavier-tailed t curve with n minus one degrees of freedom converges back to standard normal as n grows.",
+        "zh": "其自由度为 n−1 的厚尾 t 曲线会随 n 增大收敛回标准正态。"
+      }
+    ]
+  },
+  {
+    "id": "s12_normal_variances_lrt_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question: Which Statistic Tests Two Normal Variances?",
+    "tts": "Now Tsitsiklis introduces a sharp twist that reshapes the geometry completely. Keep both models normal, and give both models the exact same mean of zero. This time, they differ solely in their variance. Under H zero, measurements have tight variance sigma zero squared, clustering snugly near zero. Under H one, measurements have larger variance sigma one squared, spreading wide on both sides. Think physically first: readings far from zero on either the positive or negative side favor H one. Readings huddling near zero favor H zero. Pause and predict the exact algebraic verdict of the likelihood ratio test. After dividing the two joint normal densities and taking logarithms, which scalar statistic is optimal: the sum of X sub i, the sum of squares of X sub i, or the maximum of X sub i?",
+    "zh": "接下来，教授抛出一个巧妙变式，彻底改写了决策区域的几何形状。依然保留两个正态模型，但让二者的均值完全相同，都等于 0。这一次，它们的唯一差异在于方差。在 H₀ 下，观测值方差较小，为 σ₀²，紧密聚集在 0 附近。在 H₁ 下，观测值方差更大，为 σ₁²，向正负两侧大幅延展。先凭物理直觉思考：无论正负方向，远离 0 的读数都支持 H₁。紧贴在 0 附近的读数则支持 H₀。暂停一下，预测似然比检验会给出怎样的精确代数结论。将两个联合正态密度相除并取对数后，最优标量统计量是 ∑Xᵢ、平方和 ∑Xᵢ²，还是最大值 max Xᵢ？",
+    "segments": [
+      {
+        "en": "Now Tsitsiklis introduces a sharp twist that reshapes the geometry completely.",
+        "zh": "接下来，教授抛出一个巧妙变式，彻底改写了决策区域的几何形状。"
+      },
+      {
+        "en": "Keep both models normal, and give both models the exact same mean of zero.",
+        "zh": "依然保留两个正态模型，但让二者的均值完全相同，都等于 0。"
+      },
+      {
+        "en": "This time, they differ solely in their variance.",
+        "zh": "这一次，它们的唯一差异在于方差。"
+      },
+      {
+        "en": "Under H zero, measurements have tight variance sigma zero squared, clustering snugly near zero.",
+        "zh": "在 H₀ 下，观测值方差较小，为 σ₀²，紧密聚集在 0 附近。"
+      },
+      {
+        "en": "Under H one, measurements have larger variance sigma one squared, spreading wide on both sides.",
+        "zh": "在 H₁ 下，观测值方差更大，为 σ₁²，向正负两侧大幅延展。"
+      },
+      {
+        "en": "Think physically first: readings far from zero on either the positive or negative side favor H one.",
+        "zh": "先凭物理直觉思考：无论正负方向，远离 0 的读数都支持 H₁。"
+      },
+      {
+        "en": "Readings huddling near zero favor H zero.",
+        "zh": "紧贴在 0 附近的读数则支持 H₀。"
+      },
+      {
+        "en": "Pause and predict the exact algebraic verdict of the likelihood ratio test.",
+        "zh": "暂停一下，预测似然比检验会给出怎样的精确代数结论。"
+      },
+      {
+        "en": "After dividing the two joint normal densities and taking logarithms,",
+        "zh": "将两个联合正态密度相除并取对数后，"
+      },
+      {
+        "en": "which scalar statistic is optimal: the sum of X sub i, the sum of squares of X sub i, or the maximum of X sub i?",
+        "zh": "最优标量统计量是 ∑Xᵢ、平方和 ∑Xᵢ²，还是最大值 max Xᵢ？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s13_sum_of_squares_lrt_derivation",
+    "act": 2,
+    "kind": "body",
+    "title": "Sum of Squares LRT: The Exact Variance-Shift Derivation",
+    "tts": "The exact optimal statistic is the second choice: the sum of squares of X sub i. The plain sum fails instantly because large positive and negative swings from H one cancel out. Let us verify this directly from the joint likelihood ratio. Under each hypothesis, multiplying n independent zero-mean normal densities yields a leading constant times one exponential of the sum of x sub i squared. Crucially, sigma zero squared and sigma one squared sit right in the denominator of each exponent. Dividing the H one density by the H zero density leaves sigma zero over sigma one to the n-th, times the exponential of one half times one over sigma zero squared minus one over sigma one squared times the sum of x sub i squared. Because sigma one squared exceeds sigma zero squared, that reciprocal difference is strictly positive. Dropping constants and taking logs proves L of X exceeds xi precisely when the sum of X sub i squared exceeds xi prime. Since a sum of squares is never negative, its null density lives on the positive half-line, where a five percent right tail locks xi prime.",
+    "zh": "精确的最优统计量正是第二个选项：平方和 ∑Xᵢ²。普通求和立刻失效，因为 H₁ 产生的大正数与大负数会彼此抵消。让我们直接从联合似然比进行代数验证。两条假设下，n 个独立零均值正态密度相乘，均化为常数乘以关于 ∑xᵢ² 的指数。关键在于，σ₀² 与 σ₁² 分别坐在各自指数的分母之中。将 H₁ 密度除以 H₀ 密度，前置常数因子为 (σ₀/σ₁)ⁿ，再乘以 exp((1/2)(1/σ₀² − 1/σ₁²)∑xᵢ²)。因 σ₁² > σ₀²，括号内的倒数之差严格为正。消去常数取对数即证：L(X) > ξ 当且仅当 ∑Xᵢ² > ξ′。因平方和非负，其原分布落在正半轴，令右尾等于 5% 即可锁定 ξ′。",
+    "segments": [
+      {
+        "en": "The exact optimal statistic is the second choice: the sum of squares of X sub i.",
+        "zh": "精确的最优统计量正是第二个选项：平方和 ∑Xᵢ²。"
+      },
+      {
+        "en": "The plain sum fails instantly because large positive and negative swings from H one cancel out.",
+        "zh": "普通求和立刻失效，因为 H₁ 产生的大正数与大负数会彼此抵消。"
+      },
+      {
+        "en": "Let us verify this directly from the joint likelihood ratio.",
+        "zh": "让我们直接从联合似然比进行代数验证。"
+      },
+      {
+        "en": "Under each hypothesis, multiplying n independent zero-mean normal densities yields a leading constant times one exponential of the sum of x sub i squared.",
+        "zh": "两条假设下，n 个独立零均值正态密度相乘，均化为常数乘以关于 ∑xᵢ² 的指数。"
+      },
+      {
+        "en": "Crucially, sigma zero squared and sigma one squared sit right in the denominator of each exponent.",
+        "zh": "关键在于，σ₀² 与 σ₁² 分别坐在各自指数的分母之中。"
+      },
+      {
+        "en": "Dividing the H one density by the H zero density leaves sigma zero over sigma one to the n-th,",
+        "zh": "将 H₁ 密度除以 H₀ 密度，前置常数因子为 (σ₀/σ₁)ⁿ，"
+      },
+      {
+        "en": "times the exponential of one half times one over sigma zero squared minus one over sigma one squared times the sum of x sub i squared.",
+        "zh": "再乘以 exp((1/2)(1/σ₀² − 1/σ₁²)∑xᵢ²)。"
+      },
+      {
+        "en": "Because sigma one squared exceeds sigma zero squared, that reciprocal difference is strictly positive.",
+        "zh": "因 σ₁² > σ₀²，括号内的倒数之差严格为正。"
+      },
+      {
+        "en": "Dropping constants and taking logs proves L of X exceeds xi precisely when the sum of X sub i squared exceeds xi prime.",
+        "zh": "消去常数取对数即证：L(X) > ξ 当且仅当 ∑Xᵢ² > ξ′。"
+      },
+      {
+        "en": "Since a sum of squares is never negative, its null density lives on the positive half-line, where a five percent right tail locks xi prime.",
+        "zh": "因平方和非负，其原分布落在正半轴，令右尾等于 5% 即可锁定 ξ′。"
+      }
+    ]
+  },
+  {
+    "id": "s14_derived_dist_convolution_chisquare",
+    "act": 2,
+    "kind": "body",
+    "title": "Derived Distributions, Convolutions, and the Chi-Square Law",
+    "tts": "Now one concrete puzzle remains: what is the probability distribution of the sum of X sub i squared under H zero. Tsitsiklis pauses here to celebrate how our entire semester's toolkit clicks together. We have not memorized this density earlier, yet in principle you already know how to derive it. First, each X sub i is normal with mean zero and variance sigma zero squared. Finding the density of X sub i squared is a derived distribution problem straight from Lecture Ten. Second, because the X sub i are independent, their squares are independent too. Finding the density of their sum is therefore an n-fold convolution problem from Lecture Eleven. Scaling each term by dividing by sigma zero squared yields a closed-form density for the sum of n squared standard normals. It is the celebrated chi-square distribution with n degrees of freedom, whose tabulated ninety-fifth percentile immediately locks xi prime.",
+    "zh": "眼下只剩一道具体难题：在 H₀ 下，∑Xᵢ² 究竟服从何种概率分布？教授特意停顿，展示整学期的工具箱如何在此严丝合缝地咬合。此前我们并未背过这条密度，但原则上你早已拥有从头推导它的全部本领。第一步，每个 Xᵢ 都服从均值为 0、方差为 σ₀² 的正态分布。求 Xᵢ² 的概率密度，正是第10讲学过的经典衍生分布问题。第二步，既然原始变量 Xᵢ 相互独立，它们的平方也彼此独立。因此求这些平方项之和的密度，正是第11讲学过的 n 重卷积问题。各项除以 σ₀² 标准化后，这 n 个标准正态变量平方和拥有优美的闭式密度。它就是自由度为 n 的著名卡方分布 χ²，查其第95百分位便立刻锁定 ξ′。",
+    "segments": [
+      {
+        "en": "Now one concrete puzzle remains: what is the probability distribution of the sum of X sub i squared under H zero.",
+        "zh": "眼下只剩一道具体难题：在 H₀ 下，∑Xᵢ² 究竟服从何种概率分布？"
+      },
+      {
+        "en": "Tsitsiklis pauses here to celebrate how our entire semester's toolkit clicks together.",
+        "zh": "教授特意停顿，展示整学期的工具箱如何在此严丝合缝地咬合。"
+      },
+      {
+        "en": "We have not memorized this density earlier, yet in principle you already know how to derive it.",
+        "zh": "此前我们并未背过这条密度，但原则上你早已拥有从头推导它的全部本领。"
+      },
+      {
+        "en": "First, each X sub i is normal with mean zero and variance sigma zero squared.",
+        "zh": "第一步，每个 Xᵢ 都服从均值为 0、方差为 σ₀² 的正态分布。"
+      },
+      {
+        "en": "Finding the density of X sub i squared is a derived distribution problem straight from Lecture Ten.",
+        "zh": "求 Xᵢ² 的概率密度，正是第10讲学过的经典衍生分布问题。"
+      },
+      {
+        "en": "Second, because the X sub i are independent, their squares are independent too.",
+        "zh": "第二步，既然原始变量 Xᵢ 相互独立，它们的平方也彼此独立。"
+      },
+      {
+        "en": "Finding the density of their sum is therefore an n-fold convolution problem from Lecture Eleven.",
+        "zh": "因此求这些平方项之和的密度，正是第11讲学过的 n 重卷积问题。"
+      },
+      {
+        "en": "Scaling each term by dividing by sigma zero squared yields a closed-form density for the sum of n squared standard normals.",
+        "zh": "各项除以 σ₀² 标准化后，这 n 个标准正态变量平方和拥有优美的闭式密度。"
+      },
+      {
+        "en": "It is the celebrated chi-square distribution with n degrees of freedom, whose tabulated ninety-fifth percentile immediately locks xi prime.",
+        "zh": "它就是自由度为 n 的著名卡方分布 χ²，查其第95百分位便立刻锁定 ξ′。"
+      }
+    ]
+  },
+  {
+    "id": "s15_universal_three_step_lrt_moral",
+    "act": 2,
+    "kind": "body",
+    "title": "The Universal Three-Step Blueprint of Hypothesis Testing",
+    "tts": "Before leaving simple binary tests, crystallize Tsitsiklis's overarching three-step moral. Step one: write down the likelihood ratio and let algebra dictate your rejection region's structure. For shifted normal means, that algebra handed us the linear sum of X sub i. For stretched normal variances, the exact same algebra handed us the quadratic sum of X sub i squared. In every case, step one condenses raw vector data into the single right test statistic. Step two: solve a derived distribution problem to determine that statistic's probability law under H zero. Depending on the model, that null law is a normal bell, a Student t curve, or a chi-square distribution. Step three: choose your false rejection tolerance alpha, typically five percent, and read off xi prime from that null tail. Notice how this single three-step rhythm converts every binary decision problem into pure probability calculus. With this three-step blueprint locked in, we enter the richer world of composite hypotheses.",
+    "zh": "离开简单二元检验前，先提炼教授总结的三步普适心法。第一步：写出似然比，让代数化简自动指明拒绝域的几何结构。面对均值平移的正态模型，代数化简交给我们线性之和 ∑Xᵢ。面对方差拉伸的正态模型，同一套代数化简交给我们平方和 ∑Xᵢ²。无论何种情形，第一步都将原始向量浓缩为唯一恰当的检验统计量。第二步：解出衍生分布问题，求得该统计量在原假设 H₀ 下的概率分布律。随模型而异，该分布律可能是正态钟形曲线、学生 t 曲线或卡方分布。第三步：选定错误拒绝容忍度 α（常取 5%），从原分布尾部读出临界阈值 ξ′。留意这三步节律如何将每一道二元决策难题化作纯粹的概率微积分。牢握这三步蓝图，我们便迈入更为丰富的复合假设世界。",
+    "segments": [
+      {
+        "en": "Before leaving simple binary tests, crystallize Tsitsiklis's overarching three-step moral.",
+        "zh": "离开简单二元检验前，先提炼教授总结的三步普适心法。"
+      },
+      {
+        "en": "Step one: write down the likelihood ratio and let algebra dictate your rejection region's structure.",
+        "zh": "第一步：写出似然比，让代数化简自动指明拒绝域的几何结构。"
+      },
+      {
+        "en": "For shifted normal means, that algebra handed us the linear sum of X sub i.",
+        "zh": "面对均值平移的正态模型，代数化简交给我们线性之和 ∑Xᵢ。"
+      },
+      {
+        "en": "For stretched normal variances, the exact same algebra handed us the quadratic sum of X sub i squared.",
+        "zh": "面对方差拉伸的正态模型，同一套代数化简交给我们平方和 ∑Xᵢ²。"
+      },
+      {
+        "en": "In every case, step one condenses raw vector data into the single right test statistic.",
+        "zh": "无论何种情形，第一步都将原始向量浓缩为唯一恰当的检验统计量。"
+      },
+      {
+        "en": "Step two: solve a derived distribution problem to determine that statistic's probability law under H zero.",
+        "zh": "第二步：解出衍生分布问题，求得该统计量在原假设 H₀ 下的概率分布律。"
+      },
+      {
+        "en": "Depending on the model, that null law is a normal bell, a Student t curve, or a chi-square distribution.",
+        "zh": "随模型而异，该分布律可能是正态钟形曲线、学生 t 曲线或卡方分布。"
+      },
+      {
+        "en": "Step three: choose your false rejection tolerance alpha, typically five percent, and read off xi prime from that null tail.",
+        "zh": "第三步：选定错误拒绝容忍度 α（常取 5%），从原分布尾部读出临界阈值 ξ′。"
+      },
+      {
+        "en": "Notice how this single three-step rhythm converts every binary decision problem into pure probability calculus.",
+        "zh": "留意这三步节律如何将每一道二元决策难题化作纯粹的概率微积分。"
+      },
+      {
+        "en": "With this three-step blueprint locked in, we enter the richer world of composite hypotheses.",
+        "zh": "牢握这三步蓝图，我们便迈入更为丰富的复合假设世界。"
+      }
+    ]
+  },
+  {
+    "id": "s16_binary_lrt_neyman_pearson_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Codex: Binary LRT and the Neyman-Pearson Lemma",
+    "tts": "Let us preserve binary hypothesis testing on our first archival reference plate from Section Nine Point Four. On the left sits the universal geometric core. Every test splits observation space into rejection region R and acceptance region R complement, with zero priors. The likelihood ratio L of x divides the H one model by the H zero model, collapsing an n-dimensional boundary to one threshold xi. Alpha and beta track false rejection under H zero and false acceptance under H one. Beneath them rests the Neyman-Pearson Lemma: for any fixed alpha, the likelihood ratio test rides the lowest possible alpha-beta frontier. On the right sit our two signature normal derivations side by side. Mean shifts collapse to the sum of X sub i, calibrated by the standard normal z-test or unknown-variance Student t-test. Variance shifts collapse to the sum of X sub i squared, calibrated via derived distributions and convolutions by the chi-square table. Three crisp steps unite them all: structure, null distribution, and critical threshold.",
+    "zh": "让我们把 §9.4 二元假设检验的完整架构铭刻在第一张档案参考图版上。左侧铭刻着普适的几何核心。每个检验都将观测空间分为拒绝域 R 与接受域，且不设任何先验概率。似然比 L(x) 以 H₁ 除以 H₀ 模型，将 n 维边界化约为单个阈值 ξ。α 与 β 分别刻画 H₀ 下的错误拒绝与 H₁ 下的错误接受。其下镌刻奈曼-皮尔逊引理：固定任意 α，似然比检验稳居最低 (α, β) 边界。右侧并排陈列我们的两大经典正态推导。均值检验化为 ∑Xᵢ，由标准正态 z 检验或未知方差下的学生 t 检验标定。方差检验化为 ∑Xᵢ²，经由衍生分布与卷积归于卡方分布表标定。三道利落步骤贯通全程：定结构、求原分布、锁临界值。",
+    "segments": [
+      {
+        "en": "Let us preserve binary hypothesis testing on our first archival reference plate from Section Nine Point Four.",
+        "zh": "让我们把 §9.4 二元假设检验的完整架构铭刻在第一张档案参考图版上。"
+      },
+      {
+        "en": "On the left sits the universal geometric core.",
+        "zh": "左侧铭刻着普适的几何核心。"
+      },
+      {
+        "en": "Every test splits observation space into rejection region R and acceptance region R complement, with zero priors.",
+        "zh": "每个检验都将观测空间分为拒绝域 R 与接受域，且不设任何先验概率。"
+      },
+      {
+        "en": "The likelihood ratio L of x divides the H one model by the H zero model, collapsing an n-dimensional boundary to one threshold xi.",
+        "zh": "似然比 L(x) 以 H₁ 除以 H₀ 模型，将 n 维边界化约为单个阈值 ξ。"
+      },
+      {
+        "en": "Alpha and beta track false rejection under H zero and false acceptance under H one.",
+        "zh": "α 与 β 分别刻画 H₀ 下的错误拒绝与 H₁ 下的错误接受。"
+      },
+      {
+        "en": "Beneath them rests the Neyman-Pearson Lemma: for any fixed alpha, the likelihood ratio test rides the lowest possible alpha-beta frontier.",
+        "zh": "其下镌刻奈曼-皮尔逊引理：固定任意 α，似然比检验稳居最低 (α, β) 边界。"
+      },
+      {
+        "en": "On the right sit our two signature normal derivations side by side.",
+        "zh": "右侧并排陈列我们的两大经典正态推导。"
+      },
+      {
+        "en": "Mean shifts collapse to the sum of X sub i, calibrated by the standard normal z-test or unknown-variance Student t-test.",
+        "zh": "均值检验化为 ∑Xᵢ，由标准正态 z 检验或未知方差下的学生 t 检验标定。"
+      },
+      {
+        "en": "Variance shifts collapse to the sum of X sub i squared, calibrated via derived distributions and convolutions by the chi-square table.",
+        "zh": "方差检验化为 ∑Xᵢ²，经由衍生分布与卷积归于卡方分布表标定。"
+      },
+      {
+        "en": "Three crisp steps unite them all: structure, null distribution, and critical threshold.",
+        "zh": "三道利落步骤贯通全程：定结构、求原分布、锁临界值。"
+      }
+    ]
+  },
+  {
+    "id": "s17_composite_alternative_fair_coin",
+    "act": 3,
+    "kind": "body",
+    "title": "Composite Alternatives: Is My Coin Really Fair?",
+    "tts": "So far, both H zero and H one were completely pinned down single distributions. Now Tsitsiklis guides us into the far more realistic world of significance testing. Suppose someone hands you a coin and claims they tried to make it fair. Your null hypothesis H zero asserts fairness: heads probability p equals one half. Against it stands the alternative H one: the coin is not fair, so p is not equal to one half. Notice the structural earthquake that just occurred: H one is no longer one single model. Instead, H one bundles an infinite continuum of competing alternatives, including p equals zero point six, p equals zero point five one, p equals zero point four eight, and countless others. With no single numerator density, we can no longer form one binary likelihood ratio. Instead, we ask purely whether our data look compatible with H zero or stand out as an extreme outlier.",
+    "zh": "到此为止，H₀ 与 H₁ 各自都是完全锁死的单一分布。现在，教授引领我们步入远为贴近现实的显著性检验世界。假设有人递给你一枚硬币，声称自己尽力把它做得均匀。你的原假设 H₀ 断言硬币均匀，即正面概率 p = 1/2。站在对立面的是备择假设 H₁：硬币不均匀，即 p ≠ 1/2。留意刚刚发生的结构巨震：H₁ 不再是单一概率模型。相反，H₁ 囊括了无穷多个竞争备择，涵盖 p = 0.6、p = 0.51、p = 0.48 等无数种可能。没有单一分子密度，我们便无法再构造单个二元似然比。我们只能纯粹追问：数据与 H₀ 是否相容，还是显得像极端离群值。",
+    "segments": [
+      {
+        "en": "So far, both H zero and H one were completely pinned down single distributions.",
+        "zh": "到此为止，H₀ 与 H₁ 各自都是完全锁死的单一分布。"
+      },
+      {
+        "en": "Now Tsitsiklis guides us into the far more realistic world of significance testing.",
+        "zh": "现在，教授引领我们步入远为贴近现实的显著性检验世界。"
+      },
+      {
+        "en": "Suppose someone hands you a coin and claims they tried to make it fair.",
+        "zh": "假设有人递给你一枚硬币，声称自己尽力把它做得均匀。"
+      },
+      {
+        "en": "Your null hypothesis H zero asserts fairness: heads probability p equals one half.",
+        "zh": "你的原假设 H₀ 断言硬币均匀，即正面概率 p = 1/2。"
+      },
+      {
+        "en": "Against it stands the alternative H one: the coin is not fair, so p is not equal to one half.",
+        "zh": "站在对立面的是备择假设 H₁：硬币不均匀，即 p ≠ 1/2。"
+      },
+      {
+        "en": "Notice the structural earthquake that just occurred: H one is no longer one single model.",
+        "zh": "留意刚刚发生的结构巨震：H₁ 不再是单一概率模型。"
+      },
+      {
+        "en": "Instead, H one bundles an infinite continuum of competing alternatives,",
+        "zh": "相反，H₁ 囊括了无穷多个竞争备择，"
+      },
+      {
+        "en": "including p equals zero point six, p equals zero point five one, p equals zero point four eight, and countless others.",
+        "zh": "涵盖 p = 0.6、p = 0.51、p = 0.48 等无数种可能。"
+      },
+      {
+        "en": "With no single numerator density, we can no longer form one binary likelihood ratio.",
+        "zh": "没有单一分子密度，我们便无法再构造单个二元似然比。"
+      },
+      {
+        "en": "Instead, we ask purely whether our data look compatible with H zero or stand out as an extreme outlier.",
+        "zh": "我们只能纯粹追问：数据与 H₀ 是否相容，还是显得像极端离群值。"
+      }
+    ]
+  },
+  {
+    "id": "s18_thousand_flips_472_heads",
+    "act": 3,
+    "kind": "body",
+    "title": "One Thousand Coin Flips and Four Hundred Seventy Two Heads",
+    "tts": "To make significance testing concrete, Tsitsiklis puts exact numbers on the board. We flip our mystery coin one thousand independent times. When the experiment finishes, suppose we count four hundred seventy two heads. Compare that against what a fair coin expects on average: five hundred heads. We came up twenty eight heads short of five hundred. Before calculating a single tail area, notice an essential step we took instinctively. Our raw data were not the single integer four hundred seventy two. They were a length-one-thousand chronological sequence of heads and tails, one of two to the thousandth possible histories. Any reasonable person agrees the exact order should not matter when testing whether a coin is fair. Only the aggregate balance of heads versus tails carries information about the coin's underlying bias p. Using mathematical intuition and statistical artistry, we condense the sequence into one scalar statistic S: total heads.",
+    "zh": "为了让显著性检验落到实处，教授在黑板上写下一组具体数字。我们将这枚神秘硬币独立抛掷 1000 次。实验结束后，假设我们数出恰好出现 472 次正面。把它与均匀硬币的期望均值 500 次正面对比一下。我们比 500 次整整少了 28 次正面。在计算任何尾部概率之前，留意我们凭直觉早已迈出的关键一步。原始实验数据并非单个整数 472。它们是一条长达 1000 位的正反面时序记录，出自 2¹⁰⁰⁰ 种可能历史之一。任何理性的人都会认同，检验硬币是否公平时具体先后顺序无关紧要。唯有正反面的总体比例，才携带着关于硬币底层概率 p 的信息。借助数学直觉与统计艺术，我们将整条序列浓缩为单一统计量 S：正面总次数。",
+    "segments": [
+      {
+        "en": "To make significance testing concrete, Tsitsiklis puts exact numbers on the board.",
+        "zh": "为了让显著性检验落到实处，教授在黑板上写下一组具体数字。"
+      },
+      {
+        "en": "We flip our mystery coin one thousand independent times.",
+        "zh": "我们将这枚神秘硬币独立抛掷 1000 次。"
+      },
+      {
+        "en": "When the experiment finishes, suppose we count four hundred seventy two heads.",
+        "zh": "实验结束后，假设我们数出恰好出现 472 次正面。"
+      },
+      {
+        "en": "Compare that against what a fair coin expects on average: five hundred heads.",
+        "zh": "把它与均匀硬币的期望均值 500 次正面对比一下。"
+      },
+      {
+        "en": "We came up twenty eight heads short of five hundred.",
+        "zh": "我们比 500 次整整少了 28 次正面。"
+      },
+      {
+        "en": "Before calculating a single tail area, notice an essential step we took instinctively.",
+        "zh": "在计算任何尾部概率之前，留意我们凭直觉早已迈出的关键一步。"
+      },
+      {
+        "en": "Our raw data were not the single integer four hundred seventy two.",
+        "zh": "原始实验数据并非单个整数 472。"
+      },
+      {
+        "en": "They were a length-one-thousand chronological sequence of heads and tails, one of two to the thousandth possible histories.",
+        "zh": "它们是一条长达 1000 位的正反面时序记录，出自 2¹⁰⁰⁰ 种可能历史之一。"
+      },
+      {
+        "en": "Any reasonable person agrees the exact order should not matter when testing whether a coin is fair.",
+        "zh": "任何理性的人都会认同，检验硬币是否公平时具体先后顺序无关紧要。"
+      },
+      {
+        "en": "Only the aggregate balance of heads versus tails carries information about the coin's underlying bias p.",
+        "zh": "唯有正反面的总体比例，才携带着关于硬币底层概率 p 的信息。"
+      },
+      {
+        "en": "Using mathematical intuition and statistical artistry, we condense the sequence into one scalar statistic S: total heads.",
+        "zh": "借助数学直觉与统计艺术，我们将整条序列浓缩为单一统计量 S：正面总次数。"
+      }
+    ]
+  },
+  {
+    "id": "s19_two_sided_outlier_region_alpha",
+    "act": 3,
+    "kind": "body",
+    "title": "Two-Sided Outlier Regions and the Five Percent Significance Level",
+    "tts": "Having chosen our scalar statistic S, we next decide what shape defines an outlier. Under H zero, the expected count of heads is n over two, or five hundred. A coin biased toward heads pushes S far above five hundred, while one biased toward tails pulls S far below. Either extreme contradicts fairness with equal force. Therefore, our symmetric rejection region triggers whenever the absolute distance between S and n over two exceeds a threshold xi. Inside the central band where that distance stays at or below xi lies our acceptance region. How far out do we place the twin fences at five hundred minus xi and five hundred plus xi. Once more, we choose the famous five percent significance level, alpha equals zero point zero five. We set xi so that a genuinely fair coin falls outside those fences with probability only five percent, two point five percent per tail.",
+    "zh": "选定标量统计量 S 后，下一步便是界定何种形状代表“离群值”。在 H₀ 下，正面次数的期望是 n/2，即 500。偏向正面的硬币会把 S 推高，偏向反面则会把 S 拉低。两端的极端偏离都同样有力地反驳公平性。因此对称双侧拒绝域是：当 |S − n/2| > ξ 时拒绝原假设。落在中央带 |S − n/2| ≤ ξ 内部的便是接受域。我们该把 500 − ξ 与 500 + ξ 这两道围栏推到多远？我们再次选用著名的 5% 显著性水平，即 α = 0.05。设定 ξ 使真正均匀的硬币落出围栏的总概率仅为 5%，左右两尾各占 2.5%。",
+    "segments": [
+      {
+        "en": "Having chosen our scalar statistic S, we next decide what shape defines an outlier.",
+        "zh": "选定标量统计量 S 后，下一步便是界定何种形状代表“离群值”。"
+      },
+      {
+        "en": "Under H zero, the expected count of heads is n over two, or five hundred.",
+        "zh": "在 H₀ 下，正面次数的期望是 n/2，即 500。"
+      },
+      {
+        "en": "A coin biased toward heads pushes S far above five hundred, while one biased toward tails pulls S far below.",
+        "zh": "偏向正面的硬币会把 S 推高，偏向反面则会把 S 拉低。"
+      },
+      {
+        "en": "Either extreme contradicts fairness with equal force.",
+        "zh": "两端的极端偏离都同样有力地反驳公平性。"
+      },
+      {
+        "en": "Therefore, our symmetric rejection region triggers whenever the absolute distance between S and n over two exceeds a threshold xi.",
+        "zh": "因此对称双侧拒绝域是：当 |S − n/2| > ξ 时拒绝原假设。"
+      },
+      {
+        "en": "Inside the central band where that distance stays at or below xi lies our acceptance region.",
+        "zh": "落在中央带 |S − n/2| ≤ ξ 内部的便是接受域。"
+      },
+      {
+        "en": "How far out do we place the twin fences at five hundred minus xi and five hundred plus xi.",
+        "zh": "我们该把 500 − ξ 与 500 + ξ 这两道围栏推到多远？"
+      },
+      {
+        "en": "Once more, we choose the famous five percent significance level, alpha equals zero point zero five.",
+        "zh": "我们再次选用著名的 5% 显著性水平，即 α = 0.05。"
+      },
+      {
+        "en": "We set xi so that a genuinely fair coin falls outside those fences with probability only five percent, two point five percent per tail.",
+        "zh": "设定 ξ 使真正均匀的硬币落出围栏的总概率仅为 5%，左右两尾各占 2.5%。"
+      }
+    ]
+  },
+  {
+    "id": "s20_clt_threshold_31_vs_28",
+    "act": 3,
+    "kind": "body",
+    "title": "Central Limit Theorem Calibration: Thirty One vs. Twenty Eight",
+    "tts": "Now let us calculate the exact critical value xi via the Central Limit Theorem. Under H zero, head count S is binomial with n equals one thousand and p equals one half. Its mean is five hundred and its variance is n times p times one minus p, equal to two hundred fifty. Taking the square root gives standard deviation square root of two hundred fifty, roughly fifteen point eight one. By the Central Limit Theorem, S minus five hundred divided by fifteen point eight one closely matches a standard normal. Keeping ninety five percent inside the center means looking up ninety seven point five percent in the standard normal table, which hands us the iconic multiplier one point nine six. Multiplying one point nine six by fifteen point eight one yields thirty point nine nine, locking Tsitsiklis's board threshold at thirty one. Thus our ninety five percent window spans four hundred sixty nine to five hundred thirty one heads. Our observed count of four hundred seventy two sits only twenty eight away, strictly below thirty one, so we do not reject H zero.",
+    "zh": "现在，让我们动用中心极限定理算出精确临界值 ξ。在 H₀ 下，正面总数 S 服从 n = 1000、p = 1/2 的二项分布。其均值是 500，方差为 np(1 − p) = 250。开平方得标准差 √250 ≈ 15.81。由中心极限定理，(S − 500)/15.81 高度近似于标准正态随机变量。为让 95% 概率留在中央，我们查标准正态表找 97.5% 分位点，由此得到标志性系数 1.96。1.96 × 15.81 ≈ 30.99，正好锁定教授黑板上的临界值 31。于是 95% 不拒绝窗口横跨 469 到 531 次正面。测得的 472 仅偏离 28，严格小于 31，因此我们不拒绝 H₀。",
+    "segments": [
+      {
+        "en": "Now let us calculate the exact critical value xi via the Central Limit Theorem.",
+        "zh": "现在，让我们动用中心极限定理算出精确临界值 ξ。"
+      },
+      {
+        "en": "Under H zero, head count S is binomial with n equals one thousand and p equals one half.",
+        "zh": "在 H₀ 下，正面总数 S 服从 n = 1000、p = 1/2 的二项分布。"
+      },
+      {
+        "en": "Its mean is five hundred and its variance is n times p times one minus p, equal to two hundred fifty.",
+        "zh": "其均值是 500，方差为 np(1 − p) = 250。"
+      },
+      {
+        "en": "Taking the square root gives standard deviation square root of two hundred fifty, roughly fifteen point eight one.",
+        "zh": "开平方得标准差 √250 ≈ 15.81。"
+      },
+      {
+        "en": "By the Central Limit Theorem, S minus five hundred divided by fifteen point eight one closely matches a standard normal.",
+        "zh": "由中心极限定理，(S − 500)/15.81 高度近似于标准正态随机变量。"
+      },
+      {
+        "en": "Keeping ninety five percent inside the center means looking up ninety seven point five percent in the standard normal table,",
+        "zh": "为让 95% 概率留在中央，我们查标准正态表找 97.5% 分位点，"
+      },
+      {
+        "en": "which hands us the iconic multiplier one point nine six.",
+        "zh": "由此得到标志性系数 1.96。"
+      },
+      {
+        "en": "Multiplying one point nine six by fifteen point eight one yields thirty point nine nine, locking Tsitsiklis's board threshold at thirty one.",
+        "zh": "1.96 × 15.81 ≈ 30.99，正好锁定教授黑板上的临界值 31。"
+      },
+      {
+        "en": "Thus our ninety five percent window spans four hundred sixty nine to five hundred thirty one heads.",
+        "zh": "于是 95% 不拒绝窗口横跨 469 到 531 次正面。"
+      },
+      {
+        "en": "Our observed count of four hundred seventy two sits only twenty eight away, strictly below thirty one, so we do not reject H zero.",
+        "zh": "测得的 472 仅偏离 28，严格小于 31，因此我们不拒绝 H₀。"
+      }
+    ]
+  },
+  {
+    "id": "s21_pvalue_continuous_surprise_measure",
+    "act": 3,
+    "kind": "body",
+    "title": "The p-Value: A Continuous Measure of Statistical Surprise",
+    "tts": "Reporting only a bare yes-or-no verdict at five percent hides useful detail. Four hundred seventy two heads and four hundred ninety nine heads both pass, yet feel very different. In Section Nine Point Four, our textbook captures that nuance through the p-value. Divide our observed deviation of twenty eight by the standard deviation fifteen point eight one. That gives an observed standardized z-score of roughly one point seven seven. Now ask: under H zero, what is the probability of a deviation at least as extreme as twenty eight in either direction. Adding both standard normal tails beyond plus and minus one point seven seven gives two times one minus Phi of one point seven seven, which equals roughly zero point zero seven seven, or seven point seven percent. Equivalently, this p-value is the smallest significance level alpha that would reject H zero on these data. Because seven point seven percent exceeds five percent, H zero survives at five percent, though a ten percent cutoff would reject it.",
+    "zh": "只汇报 5% 水平下干巴巴的拒绝与否，会掩盖不少宝贵信息。472 次与 499 次正面都未触发拒绝，但意外程度截然不同。在教材 §9.4 中，我们通过 p 值这一概念精准刻画这份细微差别。把观测到的 28 次偏离除以标准差 15.81。由此得到观测标准化 z 分数约为 1.77。现在追问：在 H₀ 下，任一方向偏离至少 28 次的概率有多大？把标准正态在 ±1.77 外的两尾相加，得 2(1 − Φ(1.77))，大约等于 0.077，即 7.7%。等价地，p 值正是令当前数据刚好拒绝 H₀ 的最小显著性水平 α。因 7.7% > 5%，故 5% 水平不拒绝 H₀；若放宽至 10% 则会拒绝。",
+    "segments": [
+      {
+        "en": "Reporting only a bare yes-or-no verdict at five percent hides useful detail.",
+        "zh": "只汇报 5% 水平下干巴巴的拒绝与否，会掩盖不少宝贵信息。"
+      },
+      {
+        "en": "Four hundred seventy two heads and four hundred ninety nine heads both pass, yet feel very different.",
+        "zh": "472 次与 499 次正面都未触发拒绝，但意外程度截然不同。"
+      },
+      {
+        "en": "In Section Nine Point Four, our textbook captures that nuance through the p-value.",
+        "zh": "在教材 §9.4 中，我们通过 p 值这一概念精准刻画这份细微差别。"
+      },
+      {
+        "en": "Divide our observed deviation of twenty eight by the standard deviation fifteen point eight one.",
+        "zh": "把观测到的 28 次偏离除以标准差 15.81。"
+      },
+      {
+        "en": "That gives an observed standardized z-score of roughly one point seven seven.",
+        "zh": "由此得到观测标准化 z 分数约为 1.77。"
+      },
+      {
+        "en": "Now ask: under H zero, what is the probability of a deviation at least as extreme as twenty eight in either direction.",
+        "zh": "现在追问：在 H₀ 下，任一方向偏离至少 28 次的概率有多大？"
+      },
+      {
+        "en": "Adding both standard normal tails beyond plus and minus one point seven seven gives two times one minus Phi of one point seven seven,",
+        "zh": "把标准正态在 ±1.77 外的两尾相加，得 2(1 − Φ(1.77))，"
+      },
+      {
+        "en": "which equals roughly zero point zero seven seven, or seven point seven percent.",
+        "zh": "大约等于 0.077，即 7.7%。"
+      },
+      {
+        "en": "Equivalently, this p-value is the smallest significance level alpha that would reject H zero on these data.",
+        "zh": "等价地，p 值正是令当前数据刚好拒绝 H₀ 的最小显著性水平 α。"
+      },
+      {
+        "en": "Because seven point seven percent exceeds five percent, H zero survives at five percent, though a ten percent cutoff would reject it.",
+        "zh": "因 7.7% > 5%，故 5% 水平不拒绝 H₀；若放宽至 10% 则会拒绝。"
+      }
+    ]
+  },
+  {
+    "id": "s22_not_rejected_interpretation_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Question: What Does Not Rejecting H Zero Actually Prove?",
+    "tts": "Pause right here on a subtlety that trips up headlines, researchers, and students every day. Recall our exact coin test outcome. In one thousand tosses, we observed four hundred seventy two heads. That gap of twenty eight stayed inside our five percent fence of thirty one, with a p-value of seven point seven percent. Our hypothesis test therefore concludes by not rejecting H zero that p equals one half. Tsitsiklis pauses to examine the exact phrasing statisticians insist upon here. Even seasoned readers often misread a non-rejection as a mathematical stamp of proof. What does non-rejection legitimately entitle us to conclude about the coin. Does it prove p equals one half at ninety five percent confidence, show only that our data are compatible with H zero without falsifying it, or rule out p equals zero point five zero zero zero one?",
+    "zh": "请在此驻足，审视一个每天都在绊倒媒体、研究者与学生的微妙细节。回想我们刚才的硬币检验结果。在 1000 次抛掷中，我们测得 472 次正面。这 28 次偏离留在 5% 临界围栏 31 之内，对应 p 值为 7.7%。于是我们的假设检验决定：不拒绝 p = 1/2 的原假设 H₀。教授特意停下来，细细推敲统计学家在此咬文嚼字的深意。哪怕经验丰富的读者，也常把“未拒绝”误读成板上钉钉的数学证明。这份“不拒绝”究竟合法地允许我们对硬币下什么结论？它是以 95% 把握证明了 p 恰好等于 1/2，仅表明数据与 H₀ 相容而未证伪，还是排除了 p = 0.50001？",
+    "segments": [
+      {
+        "en": "Pause right here on a subtlety that trips up headlines, researchers, and students every day.",
+        "zh": "请在此驻足，审视一个每天都在绊倒媒体、研究者与学生的微妙细节。"
+      },
+      {
+        "en": "Recall our exact coin test outcome.",
+        "zh": "回想我们刚才的硬币检验结果。"
+      },
+      {
+        "en": "In one thousand tosses, we observed four hundred seventy two heads.",
+        "zh": "在 1000 次抛掷中，我们测得 472 次正面。"
+      },
+      {
+        "en": "That gap of twenty eight stayed inside our five percent fence of thirty one, with a p-value of seven point seven percent.",
+        "zh": "这 28 次偏离留在 5% 临界围栏 31 之内，对应 p 值为 7.7%。"
+      },
+      {
+        "en": "Our hypothesis test therefore concludes by not rejecting H zero that p equals one half.",
+        "zh": "于是我们的假设检验决定：不拒绝 p = 1/2 的原假设 H₀。"
+      },
+      {
+        "en": "Tsitsiklis pauses to examine the exact phrasing statisticians insist upon here.",
+        "zh": "教授特意停下来，细细推敲统计学家在此咬文嚼字的深意。"
+      },
+      {
+        "en": "Even seasoned readers often misread a non-rejection as a mathematical stamp of proof.",
+        "zh": "哪怕经验丰富的读者，也常把“未拒绝”误读成板上钉钉的数学证明。"
+      },
+      {
+        "en": "What does non-rejection legitimately entitle us to conclude about the coin.",
+        "zh": "这份“不拒绝”究竟合法地允许我们对硬币下什么结论？"
+      },
+      {
+        "en": "Does it prove p equals one half at ninety five percent confidence,",
+        "zh": "它是以 95% 把握证明了 p 恰好等于 1/2，"
+      },
+      {
+        "en": "show only that our data are compatible with H zero without falsifying it, or rule out p equals zero point five zero zero zero one?",
+        "zh": "仅表明数据与 H₀ 相容而未证伪，还是排除了 p = 0.50001？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s23_why_not_rejected_not_proved",
+    "act": 3,
+    "kind": "body",
+    "title": "Why Not Rejected Never Means Proved True",
+    "tts": "The only rigorous conclusion is the second choice: our data are compatible with H zero, leaving H zero unfalsified. That explains why statisticians prefer saying H zero is not rejected rather than H zero is accepted. Superficially those phrases sound similar, yet their logical gap runs deep. Not rejected means our observations did not contradict H zero, so H zero stays alive as a working model. From finite noisy data, you can never mathematically prove a null hypothesis is strictly exact. Tsitsiklis points out three distinct ways H zero could still be false. First, the coin's true bias might be zero point five zero zero zero one, completely invisible inside one thousand flips. Second, even a noticeably biased coin might hand us a lucky sample near five hundred. Third, successive flips might not even be independent as our model silently assumed. Compatibility with data is simply never a certificate of truth.",
+    "zh": "唯一严谨的结论是第二个选项：数据与 H₀ 相容，H₀ 尚未被证伪。这解释了为何统计学家宁说“未拒绝 H₀”，也不轻言“接受 H₀”。表面上两句话仿佛差不多，背后的逻辑鸿沟却极深。“未拒绝”仅表示数据未推翻 H₀，因而 H₀ 仍作为工作模型存活。凭借有限含噪数据，你永远无法数学证明原假设绝对精确成立。教授指出 H₀ 依然可能暗中为假的三种方式。第一，真实概率可能是 0.50001，在 1000 次抛掷里根本察觉不到。第二，即便硬币确有偏差，也可能碰巧给出靠近 500 的幸运样本。第三，各次抛掷甚至可能并未满足模型暗中假定的独立性。与数据相容，绝不等同于真理的合格证。",
+    "segments": [
+      {
+        "en": "The only rigorous conclusion is the second choice: our data are compatible with H zero, leaving H zero unfalsified.",
+        "zh": "唯一严谨的结论是第二个选项：数据与 H₀ 相容，H₀ 尚未被证伪。"
+      },
+      {
+        "en": "That explains why statisticians prefer saying H zero is not rejected rather than H zero is accepted.",
+        "zh": "这解释了为何统计学家宁说“未拒绝 H₀”，也不轻言“接受 H₀”。"
+      },
+      {
+        "en": "Superficially those phrases sound similar, yet their logical gap runs deep.",
+        "zh": "表面上两句话仿佛差不多，背后的逻辑鸿沟却极深。"
+      },
+      {
+        "en": "Not rejected means our observations did not contradict H zero, so H zero stays alive as a working model.",
+        "zh": "“未拒绝”仅表示数据未推翻 H₀，因而 H₀ 仍作为工作模型存活。"
+      },
+      {
+        "en": "From finite noisy data, you can never mathematically prove a null hypothesis is strictly exact.",
+        "zh": "凭借有限含噪数据，你永远无法数学证明原假设绝对精确成立。"
+      },
+      {
+        "en": "Tsitsiklis points out three distinct ways H zero could still be false.",
+        "zh": "教授指出 H₀ 依然可能暗中为假的三种方式。"
+      },
+      {
+        "en": "First, the coin's true bias might be zero point five zero zero zero one, completely invisible inside one thousand flips.",
+        "zh": "第一，真实概率可能是 0.50001，在 1000 次抛掷里根本察觉不到。"
+      },
+      {
+        "en": "Second, even a noticeably biased coin might hand us a lucky sample near five hundred.",
+        "zh": "第二，即便硬币确有偏差，也可能碰巧给出靠近 500 的幸运样本。"
+      },
+      {
+        "en": "Third, successive flips might not even be independent as our model silently assumed.",
+        "zh": "第三，各次抛掷甚至可能并未满足模型暗中假定的独立性。"
+      },
+      {
+        "en": "Compatibility with data is simply never a certificate of truth.",
+        "zh": "与数据相容，绝不等同于真理的合格证。"
+      }
+    ]
+  },
+  {
+    "id": "s24_science_falsification_speed_of_light",
+    "act": 3,
+    "kind": "body",
+    "title": "Asymmetry in Science: Falsification and the Speed of Light",
+    "tts": "This careful gap between not rejecting and proving mirrors the very logic of empirical science. Tsitsiklis illustrates this asymmetry with a pillar of physics: the constancy of the speed of light. In science, we propose a clean default theory as our null hypothesis. We keep working with it and test it relentlessly, hunting for observations that violate its predictions. Notice what happens when a thousand careful experiments all agree with a constant speed of light. No finite stack of agreeing experiments can ever prove the theory holds universally forever. Yet one reproducible experiment delivering decisive contradictory data falsifies the theory and forces physics to build a deeper law. Classical significance testing inherits this exact Popperian asymmetry. H zero sits as the default until strong contrary evidence rejects it. And while we keep using H zero, Tsitsiklis reminds us, always take it with a healthy grain of salt.",
+    "zh": "“未拒绝”与“已证明”间的审慎分野，正映照着实证科学的底层逻辑。教授借物理学的伟大基石——光速不变原理——阐明了这种不对称性。在科学研究中，我们先提出一套简洁默认理论作为原假设。我们沿用它并不断严苛检验，竭力搜寻违背其预言的实验观测。看看当一千次精密实验全都符合光速不变时会发生什么。无论累积多少次吻合的实验，都永远无法彻底证明该理论永恒成立。然而一次可复现的反例实验便足以证伪旧理论，迫使物理学寻觅更深定律。经典显著性检验正是继承了这种波普尔式的证伪不对称性。H₀ 暂居默认席位，直至强有力的反面证据将其否决。只要继续沿用 H₀，教授提醒大家：永远要怀着一份审慎保留。",
+    "segments": [
+      {
+        "en": "This careful gap between not rejecting and proving mirrors the very logic of empirical science.",
+        "zh": "“未拒绝”与“已证明”间的审慎分野，正映照着实证科学的底层逻辑。"
+      },
+      {
+        "en": "Tsitsiklis illustrates this asymmetry with a pillar of physics: the constancy of the speed of light.",
+        "zh": "教授借物理学的伟大基石——光速不变原理——阐明了这种不对称性。"
+      },
+      {
+        "en": "In science, we propose a clean default theory as our null hypothesis.",
+        "zh": "在科学研究中，我们先提出一套简洁默认理论作为原假设。"
+      },
+      {
+        "en": "We keep working with it and test it relentlessly, hunting for observations that violate its predictions.",
+        "zh": "我们沿用它并不断严苛检验，竭力搜寻违背其预言的实验观测。"
+      },
+      {
+        "en": "Notice what happens when a thousand careful experiments all agree with a constant speed of light.",
+        "zh": "看看当一千次精密实验全都符合光速不变时会发生什么。"
+      },
+      {
+        "en": "No finite stack of agreeing experiments can ever prove the theory holds universally forever.",
+        "zh": "无论累积多少次吻合的实验，都永远无法彻底证明该理论永恒成立。"
+      },
+      {
+        "en": "Yet one reproducible experiment delivering decisive contradictory data falsifies the theory and forces physics to build a deeper law.",
+        "zh": "然而一次可复现的反例实验便足以证伪旧理论，迫使物理学寻觅更深定律。"
+      },
+      {
+        "en": "Classical significance testing inherits this exact Popperian asymmetry.",
+        "zh": "经典显著性检验正是继承了这种波普尔式的证伪不对称性。"
+      },
+      {
+        "en": "H zero sits as the default until strong contrary evidence rejects it.",
+        "zh": "H₀ 暂居默认席位，直至强有力的反面证据将其否决。"
+      },
+      {
+        "en": "And while we keep using H zero, Tsitsiklis reminds us, always take it with a healthy grain of salt.",
+        "zh": "只要继续沿用 H₀，教授提醒大家：永远要怀着一份审慎保留。"
+      }
+    ]
+  },
+  {
+    "id": "s25_fair_die_hypothesis_setup",
+    "act": 4,
+    "kind": "body",
+    "title": "From Coin to Die: Testing a Six-Face Discrete Model",
+    "tts": "Now that we can test a two-sided coin, Tsitsiklis steps up to a richer discrete experiment: testing a six-sided die. Here our null hypothesis H zero makes two simultaneous claims about the die. First, every face from one through six occurs with identical probability p sub i equal to one sixth. Second, successive rolls of the die are statistically independent from one another. Against this baseline stands a vast composite alternative H one: the die breaks that uniform independent model somehow. To gather evidence, we roll the die n independent times. Rather than keeping the raw order of all n rolls, we count how often each face appeared. Let capital N one be the count of ones, capital N two the count of twos, up through capital N six. These six random counts must always sum identically to n. Now comes the central question: is our observed count vector compatible with H zero.",
+    "zh": "掌握双面硬币的检验后，教授迈向更丰富的离散实验：检验六面骰子。这里的原假设 H₀ 对这枚骰子同时提出了两项主张。第一，1 到 6 每个点数都以完全相等的概率 pᵢ = 1/6 出现。第二，前后各次掷骰子在统计上彼此独立。与之相对的是庞大的复合备择 H₁：骰子以某种方式违背了均匀独立模型。为了收集证据，我们将这枚骰子独立投掷 n 次。我们不必保留全部 n 次的原始顺序，只需统计每个点数各自出现的频数。记 N₁ 为 1 点次数，N₂ 为 2 点次数，一路记到 N₆。这六个随机频数之和必定恒等于总投掷次数 n。核心问题随之而来：观测到的频数向量究竟是否与 H₀ 相容。",
+    "segments": [
+      {
+        "en": "Now that we can test a two-sided coin, Tsitsiklis steps up to a richer discrete experiment: testing a six-sided die.",
+        "zh": "掌握双面硬币的检验后，教授迈向更丰富的离散实验：检验六面骰子。"
+      },
+      {
+        "en": "Here our null hypothesis H zero makes two simultaneous claims about the die.",
+        "zh": "这里的原假设 H₀ 对这枚骰子同时提出了两项主张。"
+      },
+      {
+        "en": "First, every face from one through six occurs with identical probability p sub i equal to one sixth.",
+        "zh": "第一，1 到 6 每个点数都以完全相等的概率 pᵢ = 1/6 出现。"
+      },
+      {
+        "en": "Second, successive rolls of the die are statistically independent from one another.",
+        "zh": "第二，前后各次掷骰子在统计上彼此独立。"
+      },
+      {
+        "en": "Against this baseline stands a vast composite alternative H one: the die breaks that uniform independent model somehow.",
+        "zh": "与之相对的是庞大的复合备择 H₁：骰子以某种方式违背了均匀独立模型。"
+      },
+      {
+        "en": "To gather evidence, we roll the die n independent times.",
+        "zh": "为了收集证据，我们将这枚骰子独立投掷 n 次。"
+      },
+      {
+        "en": "Rather than keeping the raw order of all n rolls, we count how often each face appeared.",
+        "zh": "我们不必保留全部 n 次的原始顺序，只需统计每个点数各自出现的频数。"
+      },
+      {
+        "en": "Let capital N one be the count of ones, capital N two the count of twos, up through capital N six.",
+        "zh": "记 N₁ 为 1 点次数，N₂ 为 2 点次数，一路记到 N₆。"
+      },
+      {
+        "en": "These six random counts must always sum identically to n.",
+        "zh": "这六个随机频数之和必定恒等于总投掷次数 n。"
+      },
+      {
+        "en": "Now comes the central question: is our observed count vector compatible with H zero.",
+        "zh": "核心问题随之而来：观测到的频数向量究竟是否与 H₀ 相容。"
+      }
+    ]
+  },
+  {
+    "id": "s26_expected_counts_vs_observed_counts",
+    "act": 4,
+    "kind": "body",
+    "title": "Expected Counts vs. Observed Frequencies Across All Faces",
+    "tts": "What does it actually mean for six observed counts to look compatible with a fair die. Under H zero, each face i carries probability p sub i, equal to one sixth here. Across n independent rolls, the expected count for face i is simply n times p sub i, or n over six. In six hundred rolls, we expect roughly one hundred occurrences on each of the six faces. Of course, inherent randomness means you almost never hit exactly n over six on every face. Small fluctuations above and below that expected horizon are ordinary sampling noise. What catches our statistical eye is collective distance away from those expected counts. If observed counts capital N sub i stray wildly from n over six, that contradicts fairness. If every N sub i hovers reasonably near n over six, H zero remains alive. Our challenge is fusing all six discrepancies into one crisp scalar summary.",
+    "zh": "六个观测频数“与公平骰子相容”，究竟意味着什么。在 H₀ 下，每个点数 i 的出现概率为 pᵢ，此处等于 1/6。在 n 次独立投掷中，点数 i 的期望频数正是 npᵢ，即 n/6。例如在 600 次投掷里，六个面各自大约期望出现 100 次。当然，随机性决定了各点数几乎绝不会精准落在 n/6。围绕期望水平线的小幅上下波动纯属寻常抽样噪声。真正引起统计警觉的，是整体频数偏离期望值的集体距离。若观测频数 Nᵢ 大幅偏离 n/6，便有力反驳了骰子公平。若所有 Nᵢ 都合理贴近 n/6，原假设 H₀ 便继续存活。眼下的挑战，是将这六项偏差融合成一个干脆的标量摘要。",
+    "segments": [
+      {
+        "en": "What does it actually mean for six observed counts to look compatible with a fair die.",
+        "zh": "六个观测频数“与公平骰子相容”，究竟意味着什么。"
+      },
+      {
+        "en": "Under H zero, each face i carries probability p sub i, equal to one sixth here.",
+        "zh": "在 H₀ 下，每个点数 i 的出现概率为 pᵢ，此处等于 1/6。"
+      },
+      {
+        "en": "Across n independent rolls, the expected count for face i is simply n times p sub i, or n over six.",
+        "zh": "在 n 次独立投掷中，点数 i 的期望频数正是 npᵢ，即 n/6。"
+      },
+      {
+        "en": "In six hundred rolls, we expect roughly one hundred occurrences on each of the six faces.",
+        "zh": "例如在 600 次投掷里，六个面各自大约期望出现 100 次。"
+      },
+      {
+        "en": "Of course, inherent randomness means you almost never hit exactly n over six on every face.",
+        "zh": "当然，随机性决定了各点数几乎绝不会精准落在 n/6。"
+      },
+      {
+        "en": "Small fluctuations above and below that expected horizon are ordinary sampling noise.",
+        "zh": "围绕期望水平线的小幅上下波动纯属寻常抽样噪声。"
+      },
+      {
+        "en": "What catches our statistical eye is collective distance away from those expected counts.",
+        "zh": "真正引起统计警觉的，是整体频数偏离期望值的集体距离。"
+      },
+      {
+        "en": "If observed counts capital N sub i stray wildly from n over six, that contradicts fairness.",
+        "zh": "若观测频数 Nᵢ 大幅偏离 n/6，便有力反驳了骰子公平。"
+      },
+      {
+        "en": "If every N sub i hovers reasonably near n over six, H zero remains alive.",
+        "zh": "若所有 Nᵢ 都合理贴近 n/6，原假设 H₀ 便继续存活。"
+      },
+      {
+        "en": "Our challenge is fusing all six discrepancies into one crisp scalar summary.",
+        "zh": "眼下的挑战，是将这六项偏差融合成一个干脆的标量摘要。"
+      }
+    ]
+  },
+  {
+    "id": "s27_pearson_chisquare_statistic_T",
+    "act": 4,
+    "kind": "body",
+    "title": "Pearson's Chi-Square Statistic: Combining Scaled Discrepancies",
+    "tts": "How should we combine signed errors N sub i minus n times p sub i across all categories. Adding them directly fails instantly, because both counts and expected counts sum to n, canceling identically to zero. Squaring each difference eliminates cancellation and measures positive mismatch in every category. Pearson's goodness-of-fit statistic capital T then divides each squared discrepancy by its expected count n times p sub i. Summing across i from one to m gives the iconic formula: capital T equals the sum of N sub i minus n times p sub i, squared, divided by n times p sub i. Tsitsiklis notes that the full justification for that denominator is a longer story, emerging from generalized likelihood ratios and second-order Taylor series approximations. Whenever every face hugs its expectation, T stays near zero. Whenever the die is loaded, squared discrepancies accumulate and T swells sharply, signaling rejection.",
+    "zh": "该如何把所有类别上的有符号偏差 Nᵢ − npᵢ 合并起来。直接相加会立刻失效，因为观测总数与期望总数都是 n，相加恒为 0。对每项偏差取平方消除了正负抵消，度量出每个类别的正向失配。接着皮尔逊拟合优度统计量 T 将每项平方偏差除以各自的期望频数 npᵢ。对全部 m 个类别求和，便得到标志性公式：T = ∑ (Nᵢ − npᵢ)² / (npᵢ)。教授点出，分母 npᵢ 的完整来历背后藏着更长的故事，它源于广义似然比与二阶泰勒级数近似。各面贴近预期时，统计量 T 停留在 0 附近。一旦骰子做过手脚，平方偏差不断累加，T 便急剧膨胀并发出拒绝信号。",
+    "segments": [
+      {
+        "en": "How should we combine signed errors N sub i minus n times p sub i across all categories.",
+        "zh": "该如何把所有类别上的有符号偏差 Nᵢ − npᵢ 合并起来。"
+      },
+      {
+        "en": "Adding them directly fails instantly, because both counts and expected counts sum to n, canceling identically to zero.",
+        "zh": "直接相加会立刻失效，因为观测总数与期望总数都是 n，相加恒为 0。"
+      },
+      {
+        "en": "Squaring each difference eliminates cancellation and measures positive mismatch in every category.",
+        "zh": "对每项偏差取平方消除了正负抵消，度量出每个类别的正向失配。"
+      },
+      {
+        "en": "Pearson's goodness-of-fit statistic capital T then divides each squared discrepancy by its expected count n times p sub i.",
+        "zh": "接着皮尔逊拟合优度统计量 T 将每项平方偏差除以各自的期望频数 npᵢ。"
+      },
+      {
+        "en": "Summing across i from one to m gives the iconic formula:",
+        "zh": "对全部 m 个类别求和，便得到标志性公式："
+      },
+      {
+        "en": "capital T equals the sum of N sub i minus n times p sub i, squared, divided by n times p sub i.",
+        "zh": "T = ∑ (Nᵢ − npᵢ)² / (npᵢ)。"
+      },
+      {
+        "en": "Tsitsiklis notes that the full justification for that denominator is a longer story,",
+        "zh": "教授点出，分母 npᵢ 的完整来历背后藏着更长的故事，"
+      },
+      {
+        "en": "emerging from generalized likelihood ratios and second-order Taylor series approximations.",
+        "zh": "它源于广义似然比与二阶泰勒级数近似。"
+      },
+      {
+        "en": "Whenever every face hugs its expectation, T stays near zero.",
+        "zh": "各面贴近预期时，统计量 T 停留在 0 附近。"
+      },
+      {
+        "en": "Whenever the die is loaded, squared discrepancies accumulate and T swells sharply, signaling rejection.",
+        "zh": "一旦骰子做过手脚，平方偏差不断累加，T 便急剧膨胀并发出拒绝信号。"
+      }
+    ]
+  },
+  {
+    "id": "s28_art_of_choosing_rejection_shape",
+    "act": 4,
+    "kind": "body",
+    "title": "Artistry in Test Structure and Threshold Calibration",
+    "tts": "Step back and watch how our methodology has evolved since Act One. In simple binary tests, the Neyman-Pearson Lemma handed us the exact likelihood ratio automatically. Facing a composite alternative, there is genuine statistical artistry in crafting capital T. Statisticians recognized that this weighted sum of squares captures collective departures cleanly across every face simultaneously. Committing to capital T once again condenses a multi-dimensional count vector onto one real axis. That single choice locks the qualitative rejection shape: reject H zero whenever capital T exceeds critical value xi. What remains is literally the exact same calibration step as before. We set our false rejection probability to five percent, requiring that under H zero, capital T accidentally exceeds xi with probability just zero point zero five. To solve for xi, we must find the probability distribution of capital T under H zero.",
+    "zh": "退后一步，留意我们的方法论相比第一幕发生了怎样的演进。在简单二元检验里，奈曼-皮尔逊引理自动把精确似然比递到手中。而面对复合备择假设时，构造统计量 T 融入了统计学家的匠心艺术。统计学家洞察到，这组加权平方和能同时敏锐捕捉六个面上的集体偏离。选定统计量 T 后，多维频数向量再次被浓缩到一条一维实数轴上。这一个选择便定下了拒绝域形状：只要 T > ξ，便拒绝 H₀。剩下要做的事，完完全全是此前同一套标定流程。将错误拒绝概率设为 5%，要求当 H₀ 成立时，T 偶然越过 ξ 的概率恰好只有 0.05。为解出 ξ，我们必须求得统计量 T 在原假设 H₀ 下的概率分布。",
+    "segments": [
+      {
+        "en": "Step back and watch how our methodology has evolved since Act One.",
+        "zh": "退后一步，留意我们的方法论相比第一幕发生了怎样的演进。"
+      },
+      {
+        "en": "In simple binary tests, the Neyman-Pearson Lemma handed us the exact likelihood ratio automatically.",
+        "zh": "在简单二元检验里，奈曼-皮尔逊引理自动把精确似然比递到手中。"
+      },
+      {
+        "en": "Facing a composite alternative, there is genuine statistical artistry in crafting capital T.",
+        "zh": "而面对复合备择假设时，构造统计量 T 融入了统计学家的匠心艺术。"
+      },
+      {
+        "en": "Statisticians recognized that this weighted sum of squares captures collective departures cleanly across every face simultaneously.",
+        "zh": "统计学家洞察到，这组加权平方和能同时敏锐捕捉六个面上的集体偏离。"
+      },
+      {
+        "en": "Committing to capital T once again condenses a multi-dimensional count vector onto one real axis.",
+        "zh": "选定统计量 T 后，多维频数向量再次被浓缩到一条一维实数轴上。"
+      },
+      {
+        "en": "That single choice locks the qualitative rejection shape: reject H zero whenever capital T exceeds critical value xi.",
+        "zh": "这一个选择便定下了拒绝域形状：只要 T > ξ，便拒绝 H₀。"
+      },
+      {
+        "en": "What remains is literally the exact same calibration step as before.",
+        "zh": "剩下要做的事，完完全全是此前同一套标定流程。"
+      },
+      {
+        "en": "We set our false rejection probability to five percent, requiring that under H zero,",
+        "zh": "将错误拒绝概率设为 5%，要求当 H₀ 成立时，"
+      },
+      {
+        "en": "capital T accidentally exceeds xi with probability just zero point zero five.",
+        "zh": "T 偶然越过 ξ 的概率恰好只有 0.05。"
+      },
+      {
+        "en": "To solve for xi, we must find the probability distribution of capital T under H zero.",
+        "zh": "为解出 ξ，我们必须求得统计量 T 在原假设 H₀ 下的概率分布。"
+      }
+    ]
+  },
+  {
+    "id": "s29_binomial_to_normal_to_chisquare_null",
+    "act": 4,
+    "kind": "body",
+    "title": "From Binomial Counts to the Chi-Square Distribution",
+    "tts": "At first sight, finding the null distribution of capital T looks like a messy derived distribution puzzle. Yet watch how our familiar theorems assemble the answer step by step. Under H zero, each count N sub i is binomial with parameters n and p sub i. For large n, the Central Limit Theorem makes each N sub i approximately normal around n times p sub i. Subtracting n times p sub i, squaring, scaling, and summing echoes our normal variance test from Act Two. There is one crisp geometric twist: since all m counts must sum to n, knowing any m minus one counts locks the last count completely, removing one degree of freedom. For large n, capital T therefore converges to the chi-square distribution with m minus one degrees of freedom, which means five degrees of freedom for a six-sided die, whose tabulated ninety-fifth percentile locks xi immediately.",
+    "zh": "初看之下，求 T 的原假设分布仿佛一道棘手的衍生分布难题。但请看我们熟稔的概率定理如何一步步拼出答案。在 H₀ 下，每个频数 Nᵢ 都服从参数为 n 与 pᵢ 的二项分布。当 n 较大时，中心极限定理让每个 Nᵢ 近似服从均值为 npᵢ 的正态分布。减去 npᵢ、平方、缩放再求和，正好与第二幕的正态方差检验遥相呼应。其中藏着一个精巧的几何细节：因 m 个频数之和恒等于 n，知道任意 m−1 个频数就锁定了最后一个，从而减去 1 个自由度。因此当 n 较大时，T 收敛至自由度为 m−1 的卡方分布 χ²，对六面骰而言自由度为 5，查表直读第95百分位即可锁定 ξ。",
+    "segments": [
+      {
+        "en": "At first sight, finding the null distribution of capital T looks like a messy derived distribution puzzle.",
+        "zh": "初看之下，求 T 的原假设分布仿佛一道棘手的衍生分布难题。"
+      },
+      {
+        "en": "Yet watch how our familiar theorems assemble the answer step by step.",
+        "zh": "但请看我们熟稔的概率定理如何一步步拼出答案。"
+      },
+      {
+        "en": "Under H zero, each count N sub i is binomial with parameters n and p sub i.",
+        "zh": "在 H₀ 下，每个频数 Nᵢ 都服从参数为 n 与 pᵢ 的二项分布。"
+      },
+      {
+        "en": "For large n, the Central Limit Theorem makes each N sub i approximately normal around n times p sub i.",
+        "zh": "当 n 较大时，中心极限定理让每个 Nᵢ 近似服从均值为 npᵢ 的正态分布。"
+      },
+      {
+        "en": "Subtracting n times p sub i, squaring, scaling, and summing echoes our normal variance test from Act Two.",
+        "zh": "减去 npᵢ、平方、缩放再求和，正好与第二幕的正态方差检验遥相呼应。"
+      },
+      {
+        "en": "There is one crisp geometric twist: since all m counts must sum to n,",
+        "zh": "其中藏着一个精巧的几何细节：因 m 个频数之和恒等于 n，"
+      },
+      {
+        "en": "knowing any m minus one counts locks the last count completely, removing one degree of freedom.",
+        "zh": "知道任意 m−1 个频数就锁定了最后一个，从而减去 1 个自由度。"
+      },
+      {
+        "en": "For large n, capital T therefore converges to the chi-square distribution with m minus one degrees of freedom,",
+        "zh": "因此当 n 较大时，T 收敛至自由度为 m−1 的卡方分布 χ²，"
+      },
+      {
+        "en": "which means five degrees of freedom for a six-sided die, whose tabulated ninety-fifth percentile locks xi immediately.",
+        "zh": "对六面骰而言自由度为 5，查表直读第95百分位即可锁定 ξ。"
+      }
+    ]
+  },
+  {
+    "id": "s30_general_pmf_verification_frame",
+    "act": 4,
+    "kind": "body",
+    "title": "Elevating the Die Test: Is My Discrete PMF Correct?",
+    "tts": "Pause for a moment to elevate what we just built far beyond a casino die. View one die roll as observing a discrete random variable capital X. Our fair-die null hypothesis simply proposed one concrete probability mass function: six outcomes weighted at one sixth. Reframing the die test reveals its true universal question: is my hypothesized PMF correct. Nothing in Pearson's chi-square formula demands that p one through p sub m be equal. Whether your model predicts a truncated Poisson distribution or genetic ratios of nine, three, three, and one, you plug those arbitrary unequal probabilities p sub i straight into the exact same statistic capital T. Whenever expected counts n times p sub i are sufficiently large in every bin, typically five or more in standard practice so the normal approximation holds cleanly, capital T still obeys chi-square with m minus one degrees of freedom, testing virtually any discrete model in science.",
+    "zh": "暂停片刻，把我们刚刚打造的工具远远升华到赌场骰子之上。将单次掷骰子看作观测一个离散随机变量 X。公平骰子的原假设不过是提出了一条具体分布律：六个结果均分 1/6。重新审视骰子算例，便显露出其普适追问：我假设的离散分布律对不对。皮尔逊卡方公式从未要求概率 p₁ 到 pₘ 必须相等。无论模型预测的是截断泊松分布，还是 9 比 3 比 3 比 1 的遗传比例，你只需把这些任意不等的概率 pᵢ 直接代入同一个统计量 T。只要每个类别的期望频数 npᵢ 足够大，按通行经验通常不小于 5 以保证正态近似足够精准，T 依然服从 m−1 自由度卡方分布，通吃科学中几乎所有离散模型。",
+    "segments": [
+      {
+        "en": "Pause for a moment to elevate what we just built far beyond a casino die.",
+        "zh": "暂停片刻，把我们刚刚打造的工具远远升华到赌场骰子之上。"
+      },
+      {
+        "en": "View one die roll as observing a discrete random variable capital X.",
+        "zh": "将单次掷骰子看作观测一个离散随机变量 X。"
+      },
+      {
+        "en": "Our fair-die null hypothesis simply proposed one concrete probability mass function: six outcomes weighted at one sixth.",
+        "zh": "公平骰子的原假设不过是提出了一条具体分布律：六个结果均分 1/6。"
+      },
+      {
+        "en": "Reframing the die test reveals its true universal question: is my hypothesized PMF correct.",
+        "zh": "重新审视骰子算例，便显露出其普适追问：我假设的离散分布律对不对。"
+      },
+      {
+        "en": "Nothing in Pearson's chi-square formula demands that p one through p sub m be equal.",
+        "zh": "皮尔逊卡方公式从未要求概率 p₁ 到 pₘ 必须相等。"
+      },
+      {
+        "en": "Whether your model predicts a truncated Poisson distribution or genetic ratios of nine, three, three, and one,",
+        "zh": "无论模型预测的是截断泊松分布，还是 9 比 3 比 3 比 1 的遗传比例，"
+      },
+      {
+        "en": "you plug those arbitrary unequal probabilities p sub i straight into the exact same statistic capital T.",
+        "zh": "你只需把这些任意不等的概率 pᵢ 直接代入同一个统计量 T。"
+      },
+      {
+        "en": "Whenever expected counts n times p sub i are sufficiently large in every bin,",
+        "zh": "只要每个类别的期望频数 npᵢ 足够大，"
+      },
+      {
+        "en": "typically five or more in standard practice so the normal approximation holds cleanly,",
+        "zh": "按通行经验通常不小于 5 以保证正态近似足够精准，"
+      },
+      {
+        "en": "capital T still obeys chi-square with m minus one degrees of freedom, testing virtually any discrete model in science.",
+        "zh": "T 依然服从 m−1 自由度卡方分布，通吃科学中几乎所有离散模型。"
+      }
+    ]
+  },
+  {
+    "id": "s31_expected_denominator_weighting_intuition",
+    "act": 4,
+    "kind": "body",
+    "title": "Why Dividing by Expected Count Balances Rare and Common Bins",
+    "tts": "With unequal probabilities p sub i allowed, let us sharpen our intuition for that denominator n times p sub i. Why not simply sum raw unscaled squares of N sub i minus n times p sub i. Compare two contrasting categories inside the very same experiment. Category one is common: we expect five hundred hits under H zero and observe five hundred ten. Category two is rare: we expect just twenty hits and observe thirty. Both bins miss their target by the exact same raw error of ten. Yet ten out of five hundred is a calm two percent ripple, while thirty versus twenty is a dramatic fifty percent surge. Dividing ten squared by five hundred adds just zero point two to capital T, whereas dividing ten squared by twenty adds a roaring five point zero, twenty five times larger. Since binomial variance scales closely with n times p sub i, that denominator puts rare and common bins on one fair dimensionless scale.",
+    "zh": "既然允许不等概率 pᵢ，让我们把对分母 npᵢ 的直觉再磨锋利些。为何不直接相加未缩放的平方偏差 (Nᵢ − npᵢ)²？对比同一场实验中的两个反差极大的类别。第一类很常见：在 H₀ 下期望 500 次，实际测得 510 次。第二类很罕见：仅期望 20 次，实际却测得 30 次。两个类别偏离目标的原始频数完全相同，都是多出 10 次。但 500 中多 10 只是 2% 的平静涟漪，而 20 涨到 30 则是 50% 的剧烈暴涨。用 10² 除以 500 仅向 T 贡献平静的 0.2，而除以 20 却贡献惊人的 5.0，足足高出 25 倍。因二项方差与 npᵢ 同阶，该分母让罕见与常见类别站在同一公平尺度上。",
+    "segments": [
+      {
+        "en": "With unequal probabilities p sub i allowed, let us sharpen our intuition for that denominator n times p sub i.",
+        "zh": "既然允许不等概率 pᵢ，让我们把对分母 npᵢ 的直觉再磨锋利些。"
+      },
+      {
+        "en": "Why not simply sum raw unscaled squares of N sub i minus n times p sub i.",
+        "zh": "为何不直接相加未缩放的平方偏差 (Nᵢ − npᵢ)²？"
+      },
+      {
+        "en": "Compare two contrasting categories inside the very same experiment.",
+        "zh": "对比同一场实验中的两个反差极大的类别。"
+      },
+      {
+        "en": "Category one is common: we expect five hundred hits under H zero and observe five hundred ten.",
+        "zh": "第一类很常见：在 H₀ 下期望 500 次，实际测得 510 次。"
+      },
+      {
+        "en": "Category two is rare: we expect just twenty hits and observe thirty.",
+        "zh": "第二类很罕见：仅期望 20 次，实际却测得 30 次。"
+      },
+      {
+        "en": "Both bins miss their target by the exact same raw error of ten.",
+        "zh": "两个类别偏离目标的原始频数完全相同，都是多出 10 次。"
+      },
+      {
+        "en": "Yet ten out of five hundred is a calm two percent ripple, while thirty versus twenty is a dramatic fifty percent surge.",
+        "zh": "但 500 中多 10 只是 2% 的平静涟漪，而 20 涨到 30 则是 50% 的剧烈暴涨。"
+      },
+      {
+        "en": "Dividing ten squared by five hundred adds just zero point two to capital T,",
+        "zh": "用 10² 除以 500 仅向 T 贡献平静的 0.2，"
+      },
+      {
+        "en": "whereas dividing ten squared by twenty adds a roaring five point zero, twenty five times larger.",
+        "zh": "而除以 20 却贡献惊人的 5.0，足足高出 25 倍。"
+      },
+      {
+        "en": "Since binomial variance scales closely with n times p sub i, that denominator puts rare and common bins on one fair dimensionless scale.",
+        "zh": "因二项方差与 npᵢ 同阶，该分母让罕见与常见类别站在同一公平尺度上。"
+      }
+    ]
+  },
+  {
+    "id": "s32_significance_and_chisquare_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Codex: Composite Significance and Pearson Chi-Square",
+    "tts": "Let us anchor Acts Three and Four permanently on our second archival cotton-paper plate from Section Nine Point Four. On the left rests composite significance testing, anchored by Tsitsiklis's one-thousand-flip coin test. Testing fair p equals one half against composite p not equal to one half carves a two-sided outlier region around five hundred. By the Central Limit Theorem, square root of two hundred fifty times one point nine six sets the five percent fence at thirty one. Four hundred seventy two heads misses by twenty eight with a p-value of seven point seven percent, leaving H zero unfalsified yet unproved, echoing Popperian scientific asymmetry. On the right stands Pearson's chi-square goodness-of-fit machine for verifying any discrete PMF. Summing squared discrepancies divided by expected counts n times p sub i converges under H zero to chi-square with m minus one degrees of freedom. Next, we climb one level higher: testing whether continuous data obey a hypothesized PDF.",
+    "zh": "让我们把第三、四幕精华永久镌刻在 §9.4 的第二张档案棉纸图版上。左侧陈列复合显著性检验，以教授的 1000 次抛硬币实验为锚点。检验 p = 1/2 对抗复合备择 p ≠ 1/2，在 500 两侧形成双侧拒绝域。由中心极限定理，√250 乘 1.96 将 5% 临界围栏锁在 31。472 次正面仅偏离 28，对应 p 值 7.7%，H₀ 未被证伪也未被证明，呼应波普尔式的科学不对称性。右侧矗立着用于检验任意离散分布律的皮尔逊卡方装置。按期望频数 npᵢ 缩放的平方偏差之和，在 H₀ 下收敛至 m−1 自由度卡方分布。接下来我们再上一层楼：检验连续数据究竟是否服从假设的概率密度函数。",
+    "segments": [
+      {
+        "en": "Let us anchor Acts Three and Four permanently on our second archival cotton-paper plate from Section Nine Point Four.",
+        "zh": "让我们把第三、四幕精华永久镌刻在 §9.4 的第二张档案棉纸图版上。"
+      },
+      {
+        "en": "On the left rests composite significance testing, anchored by Tsitsiklis's one-thousand-flip coin test.",
+        "zh": "左侧陈列复合显著性检验，以教授的 1000 次抛硬币实验为锚点。"
+      },
+      {
+        "en": "Testing fair p equals one half against composite p not equal to one half carves a two-sided outlier region around five hundred.",
+        "zh": "检验 p = 1/2 对抗复合备择 p ≠ 1/2，在 500 两侧形成双侧拒绝域。"
+      },
+      {
+        "en": "By the Central Limit Theorem, square root of two hundred fifty times one point nine six sets the five percent fence at thirty one.",
+        "zh": "由中心极限定理，√250 乘 1.96 将 5% 临界围栏锁在 31。"
+      },
+      {
+        "en": "Four hundred seventy two heads misses by twenty eight with a p-value of seven point seven percent,",
+        "zh": "472 次正面仅偏离 28，对应 p 值 7.7%，"
+      },
+      {
+        "en": "leaving H zero unfalsified yet unproved, echoing Popperian scientific asymmetry.",
+        "zh": "H₀ 未被证伪也未被证明，呼应波普尔式的科学不对称性。"
+      },
+      {
+        "en": "On the right stands Pearson's chi-square goodness-of-fit machine for verifying any discrete PMF.",
+        "zh": "右侧矗立着用于检验任意离散分布律的皮尔逊卡方装置。"
+      },
+      {
+        "en": "Summing squared discrepancies divided by expected counts n times p sub i converges under H zero to chi-square with m minus one degrees of freedom.",
+        "zh": "按期望频数 npᵢ 缩放的平方偏差之和，在 H₀ 下收敛至 m−1 自由度卡方分布。"
+      },
+      {
+        "en": "Next, we climb one level higher: testing whether continuous data obey a hypothesized PDF.",
+        "zh": "接下来我们再上一层楼：检验连续数据究竟是否服从假设的概率密度函数。"
+      }
+    ]
+  },
+  {
+    "id": "s33_continuous_pdf_testing_challenge",
+    "act": 5,
+    "kind": "body",
+    "title": "Stepping Up to Continuous Data: Is My PDF Correct?",
+    "tts": "We now know how to test whether a hypothesized discrete probability mass function is correct. Next, Tsitsiklis raises the difficulty by one full conceptual level. Suppose our experiment yields continuous real-valued measurements X one through X sub n. Our null hypothesis H zero claims they come from a specific continuous density, such as a particular normal distribution. So our new question reads: is my hypothesized PDF correct. Immediately we hit an obstacle that never appeared for a six-sided die. With continuous data, there are no natural finite categories one through six to tally. Every observed reading X sub i is a unique real number occurring at most once. No individual real number carries nonzero probability under a continuous density, so raw point tallies tell us nothing. How can we rigorously compare a cloud of isolated points against a smooth theoretical bell curve. Let us compare two contrasting answers: first forcing data into bins, then a remarkably clever bin-free leap.",
+    "zh": "如今我们已经懂得如何检验一条离散概率质量函数是否正确。接着，教授把难度整整推高了一个概念层级。假设我们的实验产出的是连续实数观测值 X₁ 到 Xₙ。原假设 H₀ 声称它们抽自某条特定连续密度，如某个指定的正态分布。于是新的追问变成了：我所假设的连续概率密度函数对不对。我们立刻撞上了一道六面骰子问题里从未出现过的障碍。面对连续数据，不存在天然的有限类别 1 到 6 可供计数。每个测得的实数 Xᵢ 都是独一无二的，几乎绝不会精确重复出现。连续密度下任何单个实数点的概率皆为 0，直接统计单点频数毫无意义。我们究竟该如何把一团孤立样本点与光滑的理论钟形曲线严格比对？让我们对比两种截然不同的解法：先将数据分箱，再见证巧夺天工的无分箱飞跃。",
+    "segments": [
+      {
+        "en": "We now know how to test whether a hypothesized discrete probability mass function is correct.",
+        "zh": "如今我们已经懂得如何检验一条离散概率质量函数是否正确。"
+      },
+      {
+        "en": "Next, Tsitsiklis raises the difficulty by one full conceptual level.",
+        "zh": "接着，教授把难度整整推高了一个概念层级。"
+      },
+      {
+        "en": "Suppose our experiment yields continuous real-valued measurements X one through X sub n.",
+        "zh": "假设我们的实验产出的是连续实数观测值 X₁ 到 Xₙ。"
+      },
+      {
+        "en": "Our null hypothesis H zero claims they come from a specific continuous density, such as a particular normal distribution.",
+        "zh": "原假设 H₀ 声称它们抽自某条特定连续密度，如某个指定的正态分布。"
+      },
+      {
+        "en": "So our new question reads: is my hypothesized PDF correct.",
+        "zh": "于是新的追问变成了：我所假设的连续概率密度函数对不对。"
+      },
+      {
+        "en": "Immediately we hit an obstacle that never appeared for a six-sided die.",
+        "zh": "我们立刻撞上了一道六面骰子问题里从未出现过的障碍。"
+      },
+      {
+        "en": "With continuous data, there are no natural finite categories one through six to tally.",
+        "zh": "面对连续数据，不存在天然的有限类别 1 到 6 可供计数。"
+      },
+      {
+        "en": "Every observed reading X sub i is a unique real number occurring at most once.",
+        "zh": "每个测得的实数 Xᵢ 都是独一无二的，几乎绝不会精确重复出现。"
+      },
+      {
+        "en": "No individual real number carries nonzero probability under a continuous density, so raw point tallies tell us nothing.",
+        "zh": "连续密度下任何单个实数点的概率皆为 0，直接统计单点频数毫无意义。"
+      },
+      {
+        "en": "How can we rigorously compare a cloud of isolated points against a smooth theoretical bell curve.",
+        "zh": "我们究竟该如何把一团孤立样本点与光滑的理论钟形曲线严格比对？"
+      },
+      {
+        "en": "Let us compare two contrasting answers: first forcing data into bins, then a remarkably clever bin-free leap.",
+        "zh": "让我们对比两种截然不同的解法：先将数据分箱，再见证巧夺天工的无分箱飞跃。"
+      }
+    ]
+  },
+  {
+    "id": "s34_discretizing_into_quiz_histograms",
+    "act": 5,
+    "kind": "body",
+    "title": "Approach One: Discretizing Data into Quiz Histograms",
+    "tts": "Our first strategy borrows a classic mathematician's reflex: reduce the new problem to one already solved. We just built Pearson's chi-square machine for discrete PMFs. So take our continuous data along the real line and deliberately discretize them. Slice the real axis into adjacent intervals, called bins, and count how many points land inside each. Stacking vertical bars builds a familiar histogram, just like the grade histograms shown after every MIT Six Zero Four One quiz. Now examine that histogram systematically: does it truly resemble our hypothesized normal curve. Under H zero, integrating our hypothesized PDF over each bin yields that bin's theoretical probability p sub i. Multiplying by sample size n gives the expected count n times p sub i inside each bin. Feeding observed bin counts N sub i and expected counts n times p sub i into Pearson's chi-square sum gives an immediate test. Comparing that chi-square score against the tabulated ninety-fifth percentile immediately checks whether our quiz histogram matches the bell curve.",
+    "zh": "第一种策略借用数学家的经典本能：把新难题化归为已解决的旧问题。我们刚刚才为离散分布律造好了皮尔逊卡方检验机。于是把实数轴上的连续数据点拿过来，人为将它们离散化。把实数轴切分成相邻区间即分箱，数出落入每个分箱内的数据点个数。竖起柱状条即得熟悉的直方图，正像教授每次 6.041 测验后发布的成绩直方图。现在系统端详这张直方图：它真的符合我们假设的正态曲线吗？在 H₀ 下，将假设密度在每个分箱区间上积分，即得理论概率 pᵢ。再乘以总样本量 n，便得到每个分箱里的期望频数 npᵢ。把观测箱频数 Nᵢ 与期望频数 npᵢ 送进皮尔逊卡方和，立刻就得到可用检验。将卡方得分与第95百分位表值比对，便立刻检验成绩直方图是否贴合正态曲线。",
+    "segments": [
+      {
+        "en": "Our first strategy borrows a classic mathematician's reflex: reduce the new problem to one already solved.",
+        "zh": "第一种策略借用数学家的经典本能：把新难题化归为已解决的旧问题。"
+      },
+      {
+        "en": "We just built Pearson's chi-square machine for discrete PMFs.",
+        "zh": "我们刚刚才为离散分布律造好了皮尔逊卡方检验机。"
+      },
+      {
+        "en": "So take our continuous data along the real line and deliberately discretize them.",
+        "zh": "于是把实数轴上的连续数据点拿过来，人为将它们离散化。"
+      },
+      {
+        "en": "Slice the real axis into adjacent intervals, called bins, and count how many points land inside each.",
+        "zh": "把实数轴切分成相邻区间即分箱，数出落入每个分箱内的数据点个数。"
+      },
+      {
+        "en": "Stacking vertical bars builds a familiar histogram, just like the grade histograms shown after every MIT Six Zero Four One quiz.",
+        "zh": "竖起柱状条即得熟悉的直方图，正像教授每次 6.041 测验后发布的成绩直方图。"
+      },
+      {
+        "en": "Now examine that histogram systematically: does it truly resemble our hypothesized normal curve.",
+        "zh": "现在系统端详这张直方图：它真的符合我们假设的正态曲线吗？"
+      },
+      {
+        "en": "Under H zero, integrating our hypothesized PDF over each bin yields that bin's theoretical probability p sub i.",
+        "zh": "在 H₀ 下，将假设密度在每个分箱区间上积分，即得理论概率 pᵢ。"
+      },
+      {
+        "en": "Multiplying by sample size n gives the expected count n times p sub i inside each bin.",
+        "zh": "再乘以总样本量 n，便得到每个分箱里的期望频数 npᵢ。"
+      },
+      {
+        "en": "Feeding observed bin counts N sub i and expected counts n times p sub i into Pearson's chi-square sum gives an immediate test.",
+        "zh": "把观测箱频数 Nᵢ 与期望频数 npᵢ 送进皮尔逊卡方和，立刻就得到可用检验。"
+      },
+      {
+        "en": "Comparing that chi-square score against the tabulated ninety-fifth percentile immediately checks whether our quiz histogram matches the bell curve.",
+        "zh": "将卡方得分与第95百分位表值比对，便立刻检验成绩直方图是否贴合正态曲线。"
+      }
+    ]
+  },
+  {
+    "id": "s35_bin_width_dilemma",
+    "act": 5,
+    "kind": "body",
+    "title": "The Bin-Width Dilemma: Too Narrow vs. Too Wide",
+    "tts": "Binned chi-square testing works, yet Tsitsiklis immediately flags why it feels messy in practice. Before starting, you face an awkward subjective choice: how wide should your bins be. Watch what breaks if you choose very narrow bins. Your real line shatters into tiny slots: most bins sit empty at zero while a few hold just one lonely point. Those jagged spikes ruin the chi-square normal approximation and feel completely unreliable. Now swing to the opposite extreme and choose very wide bins. Every bin fills nicely with counts, yet you have bulldozed away vital geometric detail. A double-peaked density can easily disguise itself as a single smooth lump inside overly coarse boxes. Two statisticians analyzing identical data with different bin widths could even reach opposite verdicts. Whenever a statistical answer hinges heavily on an arbitrary tuning knob, scientists rightly grow uneasy. That prompts Tsitsiklis's sparkling question: can we test a continuous distribution without creating bins at all.",
+    "zh": "分箱卡方检验确实可行，但教授立刻指出了它在实践中为何显得别扭。甚至在启动检验前，你就被迫做出尴尬的主观抉择：分箱到底取多宽？看看分箱切得太窄时会发生什么。实数轴碎成无数细缝：绝大多数分箱计为 0，零星几个仅躺着 1 个数据点。这些锯齿状毛刺破坏了卡方检验的正态近似，显得极不可靠。现在摆向另一个极端，把分箱设得非常宽。每个分箱固然装满了频数，可你却把关键的几何细节推平殆尽。双峰分布很容易在过于粗糙的宽箱里伪装成毫无破绽的单块隆起。两位统计学家用不同箱宽检验同一份数据，甚至可能得出相反结论。每当统计结论严重依赖主观调节旋钮，严谨的科学家都会自然心生警觉。这引出了教授灵光乍现的追问：我们能否发明一种完全无需分箱的连续分布检验？",
+    "segments": [
+      {
+        "en": "Binned chi-square testing works, yet Tsitsiklis immediately flags why it feels messy in practice.",
+        "zh": "分箱卡方检验确实可行，但教授立刻指出了它在实践中为何显得别扭。"
+      },
+      {
+        "en": "Before starting, you face an awkward subjective choice: how wide should your bins be.",
+        "zh": "甚至在启动检验前，你就被迫做出尴尬的主观抉择：分箱到底取多宽？"
+      },
+      {
+        "en": "Watch what breaks if you choose very narrow bins.",
+        "zh": "看看分箱切得太窄时会发生什么。"
+      },
+      {
+        "en": "Your real line shatters into tiny slots: most bins sit empty at zero while a few hold just one lonely point.",
+        "zh": "实数轴碎成无数细缝：绝大多数分箱计为 0，零星几个仅躺着 1 个数据点。"
+      },
+      {
+        "en": "Those jagged spikes ruin the chi-square normal approximation and feel completely unreliable.",
+        "zh": "这些锯齿状毛刺破坏了卡方检验的正态近似，显得极不可靠。"
+      },
+      {
+        "en": "Now swing to the opposite extreme and choose very wide bins.",
+        "zh": "现在摆向另一个极端，把分箱设得非常宽。"
+      },
+      {
+        "en": "Every bin fills nicely with counts, yet you have bulldozed away vital geometric detail.",
+        "zh": "每个分箱固然装满了频数，可你却把关键的几何细节推平殆尽。"
+      },
+      {
+        "en": "A double-peaked density can easily disguise itself as a single smooth lump inside overly coarse boxes.",
+        "zh": "双峰分布很容易在过于粗糙的宽箱里伪装成毫无破绽的单块隆起。"
+      },
+      {
+        "en": "Two statisticians analyzing identical data with different bin widths could even reach opposite verdicts.",
+        "zh": "两位统计学家用不同箱宽检验同一份数据，甚至可能得出相反结论。"
+      },
+      {
+        "en": "Whenever a statistical answer hinges heavily on an arbitrary tuning knob, scientists rightly grow uneasy.",
+        "zh": "每当统计结论严重依赖主观调节旋钮，严谨的科学家都会自然心生警觉。"
+      },
+      {
+        "en": "That prompts Tsitsiklis's sparkling question: can we test a continuous distribution without creating bins at all.",
+        "zh": "这引出了教授灵光乍现的追问：我们能否发明一种完全无需分箱的连续分布检验？"
+      }
+    ]
+  },
+  {
+    "id": "s36_pivot_from_pdf_to_empirical_cdf",
+    "act": 5,
+    "kind": "body",
+    "title": "The Bin-Free Pivot: Comparing Cumulative Distribution Functions",
+    "tts": "To showcase statistical creativity, Tsitsiklis unveils a remarkably cute, completely bin-free idea. Histograms forced us into binning because we tried to approximate a PDF directly from isolated points. The breakthrough is crisp: stop comparing PDFs and pivot to Cumulative Distribution Functions, or CDFs. Suppose H zero claims our data follow a standard normal distribution N of zero and one. We immediately plot its smooth S-shaped theoretical CDF, capital Phi of x, rising gently from zero to one. Now take our n raw data points and construct the empirical CDF, denoted F hat sub n of x. Its definition requires zero arbitrary parameters and zero bins. At any real number x, simply ask what fraction of observed data points fell at or below x. Sweeping x across the line traces a crisp staircase jumping up by one over n at every sorted data point. This empirical staircase is the exact CDF suggested by the data, losing zero resolution.",
+    "zh": "为了展现统计学家的精妙构思，教授揭晓了一个极其俏皮的无分箱方案。直方图逼迫我们分箱，根源在于试图直接用孤立点去逼近概率密度函数。突破口干脆利落：放弃比对 PDF，转而比对累积分布函数 CDF。假设原假设 H₀ 断言数据服从标准正态分布 N(0, 1)。我们立刻画出光滑的 S 形理论累积分布曲线 Φ(x)，从 0 攀升至 1。现在取出 n 个原始数据点，直接构造经验累积分布函数 F̂ₙ(x)。它的定义不需要任何主观参数，也无需任何分箱。对任意实数 x，只需询问观测数据中有多大比例落在 x 或其左侧。让 x 扫过数轴，便描出一条利落的阶梯，每经过一个样本点就跃升 1/n。这条经验阶梯正是数据自身勾勒的累积分布，未损失丝毫分辨率。",
+    "segments": [
+      {
+        "en": "To showcase statistical creativity, Tsitsiklis unveils a remarkably cute, completely bin-free idea.",
+        "zh": "为了展现统计学家的精妙构思，教授揭晓了一个极其俏皮的无分箱方案。"
+      },
+      {
+        "en": "Histograms forced us into binning because we tried to approximate a PDF directly from isolated points.",
+        "zh": "直方图逼迫我们分箱，根源在于试图直接用孤立点去逼近概率密度函数。"
+      },
+      {
+        "en": "The breakthrough is crisp: stop comparing PDFs and pivot to Cumulative Distribution Functions, or CDFs.",
+        "zh": "突破口干脆利落：放弃比对 PDF，转而比对累积分布函数 CDF。"
+      },
+      {
+        "en": "Suppose H zero claims our data follow a standard normal distribution N of zero and one.",
+        "zh": "假设原假设 H₀ 断言数据服从标准正态分布 N(0, 1)。"
+      },
+      {
+        "en": "We immediately plot its smooth S-shaped theoretical CDF, capital Phi of x, rising gently from zero to one.",
+        "zh": "我们立刻画出光滑的 S 形理论累积分布曲线 Φ(x)，从 0 攀升至 1。"
+      },
+      {
+        "en": "Now take our n raw data points and construct the empirical CDF, denoted F hat sub n of x.",
+        "zh": "现在取出 n 个原始数据点，直接构造经验累积分布函数 F̂ₙ(x)。"
+      },
+      {
+        "en": "Its definition requires zero arbitrary parameters and zero bins.",
+        "zh": "它的定义不需要任何主观参数，也无需任何分箱。"
+      },
+      {
+        "en": "At any real number x, simply ask what fraction of observed data points fell at or below x.",
+        "zh": "对任意实数 x，只需询问观测数据中有多大比例落在 x 或其左侧。"
+      },
+      {
+        "en": "Sweeping x across the line traces a crisp staircase jumping up by one over n at every sorted data point.",
+        "zh": "让 x 扫过数轴，便描出一条利落的阶梯，每经过一个样本点就跃升 1/n。"
+      },
+      {
+        "en": "This empirical staircase is the exact CDF suggested by the data, losing zero resolution.",
+        "zh": "这条经验阶梯正是数据自身勾勒的累积分布，未损失丝毫分辨率。"
+      }
+    ]
+  },
+  {
+    "id": "s37_lln_empirical_cdf_convergence",
+    "act": 5,
+    "kind": "body",
+    "title": "Why the Empirical CDF Hugs the True CDF by Large Numbers",
+    "tts": "Why should that jagged empirical staircase closely trace our smooth theoretical curve when H zero holds. Pick individual probe points along the axis, just as Tsitsiklis demonstrates on the board. Start at x equals zero under a standard normal null hypothesis. Each observation X sub i has probability one half of falling below zero. Hence the fraction of data below zero averages independent Bernoulli indicators with expected value one half, matching Phi of zero. Slide the probe to x equals one, or out to x equals two. At every real x, the fraction below x has exact expectation equal to the true CDF F of x. For finite n, randomness nudges the empirical staircase slightly above or below F of x. Yet by Lecture Nineteen's Law of Large Numbers, large n pulls the empirical CDF tight around F of x everywhere. If the data instead come from a different law, a stubborn vertical gap opens between the two curves.",
+    "zh": "当 H₀ 为真时，为何那条经验阶梯会紧贴光滑的理论曲线？沿着数轴任选几个探测点，正像教授在黑板上逐一演示的那样。在标准正态原假设下，先从 x = 0 看起。每个观测值 Xᵢ 落在 0 以下的概率都恰好是 1/2。因此落于 0 以下的比例是独立伯努利指示变量均值，期望恰为 1/2，即 Φ(0)。把探测点滑到 x = 1，或者滑到 x = 2。在任意实数 x 处，落于 x 以下的比例，其精确期望总等于真实 CDF F(x)。在有限样本量 n 下，随机波动会让经验阶梯在 F(x) 上下轻微摆动。而由第19讲大数定律，大样本量会将经验 CDF 在各处紧紧拉向真实 F(x)。反之，若数据源自不同分布，两条曲线间便会裂开一道顽固的纵向鸿沟。",
+    "segments": [
+      {
+        "en": "Why should that jagged empirical staircase closely trace our smooth theoretical curve when H zero holds.",
+        "zh": "当 H₀ 为真时，为何那条经验阶梯会紧贴光滑的理论曲线？"
+      },
+      {
+        "en": "Pick individual probe points along the axis, just as Tsitsiklis demonstrates on the board.",
+        "zh": "沿着数轴任选几个探测点，正像教授在黑板上逐一演示的那样。"
+      },
+      {
+        "en": "Start at x equals zero under a standard normal null hypothesis.",
+        "zh": "在标准正态原假设下，先从 x = 0 看起。"
+      },
+      {
+        "en": "Each observation X sub i has probability one half of falling below zero.",
+        "zh": "每个观测值 Xᵢ 落在 0 以下的概率都恰好是 1/2。"
+      },
+      {
+        "en": "Hence the fraction of data below zero averages independent Bernoulli indicators with expected value one half, matching Phi of zero.",
+        "zh": "因此落于 0 以下的比例是独立伯努利指示变量均值，期望恰为 1/2，即 Φ(0)。"
+      },
+      {
+        "en": "Slide the probe to x equals one, or out to x equals two.",
+        "zh": "把探测点滑到 x = 1，或者滑到 x = 2。"
+      },
+      {
+        "en": "At every real x, the fraction below x has exact expectation equal to the true CDF F of x.",
+        "zh": "在任意实数 x 处，落于 x 以下的比例，其精确期望总等于真实 CDF F(x)。"
+      },
+      {
+        "en": "For finite n, randomness nudges the empirical staircase slightly above or below F of x.",
+        "zh": "在有限样本量 n 下，随机波动会让经验阶梯在 F(x) 上下轻微摆动。"
+      },
+      {
+        "en": "Yet by Lecture Nineteen's Law of Large Numbers, large n pulls the empirical CDF tight around F of x everywhere.",
+        "zh": "而由第19讲大数定律，大样本量会将经验 CDF 在各处紧紧拉向真实 F(x)。"
+      },
+      {
+        "en": "If the data instead come from a different law, a stubborn vertical gap opens between the two curves.",
+        "zh": "反之，若数据源自不同分布，两条曲线间便会裂开一道顽固的纵向鸿沟。"
+      }
+    ]
+  },
+  {
+    "id": "s38_ks_supremum_distance_threshold",
+    "act": 5,
+    "kind": "body",
+    "title": "The Kolmogorov-Smirnov Distance and the One Point Three Six Rule",
+    "tts": "That geometric picture immediately hands us a crisp, bin-free test statistic. Sweep a vertical caliper across all real x, measuring the absolute vertical gap between empirical F hat sub n of x and hypothesized F of x. Record the single largest vertical separation anywhere along the entire real line. This supremum gap capital D sub n is the celebrated Kolmogorov-Smirnov statistic. Our rule is instant: keep H zero when D sub n is small, and reject H zero when D sub n exceeds critical threshold xi. Deriving the null distribution of a supremum over infinitely many x values is a deep probability triumph. Astonishingly, for any continuous F of x, its asymptotic null distribution is completely universal and distribution-free. As Tsitsiklis writes right on the board, for a five percent false rejection rate at large n, the critical value is remarkably clean: xi equals one point three six divided by the square root of n, forming a clean ribbon around F of x.",
+    "zh": "那幅几何图景立刻递给了我们一个干脆利落、无需分箱的检验统计量。手持纵向卡尺扫过全部实数 x，测量经验 F̂ₙ(x) 与理论 F(x) 间的纵向距离。记录整条实数轴上出现的最大那道纵向缝隙。这个上确界纵向距离 Dₙ，正是著名的柯尔莫哥洛夫-斯米尔诺夫统计量。规则一目了然：Dₙ 较小则保留 H₀，一旦 Dₙ 超过临界阈值 ξ 便拒绝 H₀。在无穷多个 x 上推导最大间距的原假设分布，是一座高深的概率理论丰碑。令人惊叹的是，对任意连续分布 F(x)，其渐近原分布竟完全普适且与分布形态无关。正如教授直接写在黑板上的结论：当 n 较大且 α = 5% 时，临界值简洁惊人：ξ = 1.36 / √n，在理论曲线 F(x) 周围勾勒出一道洁净检验带。",
+    "segments": [
+      {
+        "en": "That geometric picture immediately hands us a crisp, bin-free test statistic.",
+        "zh": "那幅几何图景立刻递给了我们一个干脆利落、无需分箱的检验统计量。"
+      },
+      {
+        "en": "Sweep a vertical caliper across all real x, measuring the absolute vertical gap between empirical F hat sub n of x and hypothesized F of x.",
+        "zh": "手持纵向卡尺扫过全部实数 x，测量经验 F̂ₙ(x) 与理论 F(x) 间的纵向距离。"
+      },
+      {
+        "en": "Record the single largest vertical separation anywhere along the entire real line.",
+        "zh": "记录整条实数轴上出现的最大那道纵向缝隙。"
+      },
+      {
+        "en": "This supremum gap capital D sub n is the celebrated Kolmogorov-Smirnov statistic.",
+        "zh": "这个上确界纵向距离 Dₙ，正是著名的柯尔莫哥洛夫-斯米尔诺夫统计量。"
+      },
+      {
+        "en": "Our rule is instant: keep H zero when D sub n is small, and reject H zero when D sub n exceeds critical threshold xi.",
+        "zh": "规则一目了然：Dₙ 较小则保留 H₀，一旦 Dₙ 超过临界阈值 ξ 便拒绝 H₀。"
+      },
+      {
+        "en": "Deriving the null distribution of a supremum over infinitely many x values is a deep probability triumph.",
+        "zh": "在无穷多个 x 上推导最大间距的原假设分布，是一座高深的概率理论丰碑。"
+      },
+      {
+        "en": "Astonishingly, for any continuous F of x, its asymptotic null distribution is completely universal and distribution-free.",
+        "zh": "令人惊叹的是，对任意连续分布 F(x)，其渐近原分布竟完全普适且与分布形态无关。"
+      },
+      {
+        "en": "As Tsitsiklis writes right on the board, for a five percent false rejection rate at large n, the critical value is remarkably clean:",
+        "zh": "正如教授直接写在黑板上的结论：当 n 较大且 α = 5% 时，临界值简洁惊人："
+      },
+      {
+        "en": "xi equals one point three six divided by the square root of n, forming a clean ribbon around F of x.",
+        "zh": "ξ = 1.36 / √n，在理论曲线 F(x) 周围勾勒出一道洁净检验带。"
+      }
+    ]
+  },
+  {
+    "id": "s39_ks_sample_size_scaling_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Question: How Does the K-S Threshold Scale with Sample Size?",
+    "tts": "Pause and test your quantitative intuition on that elegant Kolmogorov-Smirnov rule. At alpha equals five percent, we reject H zero whenever the maximum vertical gap D sub n exceeds one point three six divided by the square root of n. Suppose you first run an experiment with n equals one hundred continuous observations. Since the square root of one hundred is ten, your five percent threshold is one point three six over ten, or zero point one three six. Your empirical staircase must stay within thirteen point six percentage points of F of x everywhere. Now imagine funding arrives and you quadruple your dataset to n equals four hundred independent observations. When n quadruples from one hundred to four hundred, does the five percent threshold become zero point zero six eight, zero point zero three four, or stay at zero point one three six?",
+    "zh": "暂停一下，用这道优雅的 K-S 法则检验你的定量直觉。在 α = 5% 下，只要经验与理论 CDF 间的最大纵向间距 Dₙ超过临界阈值 1.36 / √n，我们就拒绝 H₀。假设你先做了一组包含 n = 100 个连续观测值的实验。由于 √100 = 10，此时的 5% 临界阈值等于 1.36 / 10 = 0.136。经验阶梯在各处都必须留在理论曲线 F(x) 上下 13.6 个百分点内。现在设想经费到位，你将样本量翻了四倍，扩充至 n = 400。当样本量 n 从 100 增至四倍即 400 时，5% 临界阈值会降为 0.068、降为 0.034，还是维持 0.136 不变？",
+    "segments": [
+      {
+        "en": "Pause and test your quantitative intuition on that elegant Kolmogorov-Smirnov rule.",
+        "zh": "暂停一下，用这道优雅的 K-S 法则检验你的定量直觉。"
+      },
+      {
+        "en": "At alpha equals five percent, we reject H zero whenever the maximum vertical gap D sub n",
+        "zh": "在 α = 5% 下，只要经验与理论 CDF 间的最大纵向间距 Dₙ"
+      },
+      {
+        "en": "exceeds one point three six divided by the square root of n.",
+        "zh": "超过临界阈值 1.36 / √n，我们就拒绝 H₀。"
+      },
+      {
+        "en": "Suppose you first run an experiment with n equals one hundred continuous observations.",
+        "zh": "假设你先做了一组包含 n = 100 个连续观测值的实验。"
+      },
+      {
+        "en": "Since the square root of one hundred is ten, your five percent threshold is one point three six over ten, or zero point one three six.",
+        "zh": "由于 √100 = 10，此时的 5% 临界阈值等于 1.36 / 10 = 0.136。"
+      },
+      {
+        "en": "Your empirical staircase must stay within thirteen point six percentage points of F of x everywhere.",
+        "zh": "经验阶梯在各处都必须留在理论曲线 F(x) 上下 13.6 个百分点内。"
+      },
+      {
+        "en": "Now imagine funding arrives and you quadruple your dataset to n equals four hundred independent observations.",
+        "zh": "现在设想经费到位，你将样本量翻了四倍，扩充至 n = 400。"
+      },
+      {
+        "en": "When n quadruples from one hundred to four hundred, does the five percent threshold",
+        "zh": "当样本量 n 从 100 增至四倍即 400 时，5% 临界阈值会"
+      },
+      {
+        "en": "become zero point zero six eight, zero point zero three four, or stay at zero point one three six?",
+        "zh": "降为 0.068、降为 0.034，还是维持 0.136 不变？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s40_high_water_mark_classical_stats",
+    "act": 5,
+    "kind": "body",
+    "title": "The Square-Root-of-n Rhythm and Classical Testing Synthesis",
+    "tts": "The exact answer is zero point zero six eight: quadrupling sample size cuts the critical threshold cleanly in half. Taking the square root of four hundred gives twenty, and one point three six divided by twenty equals zero point zero six eight. Hear once again that universal pulse of MIT Six Zero Four One: statistical precision sharpens like one over square root of n. Cutting your uncertainty band in half always costs four times the data. Now pause where Tsitsiklis pauses and admire the arc across five acts. We began with the crisp optimality of binary likelihood ratios and the Neyman-Pearson Lemma. Then we climbed into composite worlds: testing fair coins via z-scores, discrete PMFs via Pearson's chi-square, and continuous PDFs via the bin-free Kolmogorov-Smirnov distance. Tsitsiklis remarks honestly that each step grew slightly more ad hoc, inventing a clever discrepancy metric between theory and data. Yet classical testing is merely the doorway to modern statistics and the real-world traps ahead.",
+    "zh": "精确答案是 0.068：样本量增至四倍，临界阈值恰好减半。√400 = 20，用 1.36 除以 20 正好等于 0.068。再次聆听贯穿 6.041 的宇宙节律：统计分辨精度永远按 1/√n 的速率锐化。每想把不确定带压窄一半，总要付出四倍的数据代价。顺着教授的停顿，回望我们跨越五幕走过的宏伟弧线。我们启程于二元似然比与奈曼-皮尔逊引理的严密最优性。随后步入复合世界：用 z 分数验硬币、用皮尔逊卡方验离散分布律，再用无分箱 K-S 距离检验连续概率密度。教授坦诚指出，每前进一步都更具经验巧思，不断构思理论与数据间的距离度量。然而经典检验只是现代统计的大门，门后既有前沿疆域，也有真实科研陷阱。",
+    "segments": [
+      {
+        "en": "The exact answer is zero point zero six eight: quadrupling sample size cuts the critical threshold cleanly in half.",
+        "zh": "精确答案是 0.068：样本量增至四倍，临界阈值恰好减半。"
+      },
+      {
+        "en": "Taking the square root of four hundred gives twenty, and one point three six divided by twenty equals zero point zero six eight.",
+        "zh": "√400 = 20，用 1.36 除以 20 正好等于 0.068。"
+      },
+      {
+        "en": "Hear once again that universal pulse of MIT Six Zero Four One: statistical precision sharpens like one over square root of n.",
+        "zh": "再次聆听贯穿 6.041 的宇宙节律：统计分辨精度永远按 1/√n 的速率锐化。"
+      },
+      {
+        "en": "Cutting your uncertainty band in half always costs four times the data.",
+        "zh": "每想把不确定带压窄一半，总要付出四倍的数据代价。"
+      },
+      {
+        "en": "Now pause where Tsitsiklis pauses and admire the arc across five acts.",
+        "zh": "顺着教授的停顿，回望我们跨越五幕走过的宏伟弧线。"
+      },
+      {
+        "en": "We began with the crisp optimality of binary likelihood ratios and the Neyman-Pearson Lemma.",
+        "zh": "我们启程于二元似然比与奈曼-皮尔逊引理的严密最优性。"
+      },
+      {
+        "en": "Then we climbed into composite worlds: testing fair coins via z-scores, discrete PMFs via Pearson's chi-square,",
+        "zh": "随后步入复合世界：用 z 分数验硬币、用皮尔逊卡方验离散分布律，"
+      },
+      {
+        "en": "and continuous PDFs via the bin-free Kolmogorov-Smirnov distance.",
+        "zh": "再用无分箱 K-S 距离检验连续概率密度。"
+      },
+      {
+        "en": "Tsitsiklis remarks honestly that each step grew slightly more ad hoc, inventing a clever discrepancy metric between theory and data.",
+        "zh": "教授坦诚指出，每前进一步都更具经验巧思，不断构思理论与数据间的距离度量。"
+      },
+      {
+        "en": "Yet classical testing is merely the doorway to modern statistics and the real-world traps ahead.",
+        "zh": "然而经典检验只是现代统计的大门，门后既有前沿疆域，也有真实科研陷阱。"
+      }
+    ]
+  },
+  {
+    "id": "s41_four_modern_frontiers_of_statistics",
+    "act": 6,
+    "kind": "body",
+    "title": "Four Modern Frontiers Beyond MIT Six Zero Four One",
+    "tts": "Before closing the semester, Tsitsiklis opens a wide window onto four modern frontiers beyond Six Zero Four One. First is nonparametric density estimation: rather than testing yes or no on a known PDF, hand me raw data and ask me to smooth a histogram into an unknown PDF, guided by optimal bin-width theory. Second is real-time signal processing, demanding inference that is both statistically accurate and blazingly fast computationally. Massive data stream in continuously, forcing algorithms to update estimates and decisions on the fly. Third is model and feature selection: in regression, choosing systematically which explanatory variables belong, such as deciding whether to predict Y from X or from X squared. Fourth is high-dimensional big-data statistics, where huge datasets meet vast parameter spaces under tight compute budgets. Today data are generated everywhere at humongous scale, demanding simple algorithms that still deliver meaningful answers. Designing simple yet reliable algorithms for that high-dimensional arena defines modern machine learning and data science.",
+    "zh": "本学期收官之际，教授推开宽阔之窗，遥望 6.041 之外现代统计学的四大前沿。其一是非参数密度估计：不再只问某已知 PDF 对或不对，而是直接由原始数据平滑重构未知密度，并由最优箱宽理论保驾护航。其二是实时信号处理：推断不仅要在统计上精准，更要在计算上疾如闪电。海量数据实时涌入，迫使算法边接收边动态更新估计与决策。其三是模型与特征选择：在回归中系统决定哪些解释变量该进入模型，例如判断究竟该用 X 还是用 X² 去预测 Y。其四是高维大数据统计：海量数据撞上庞大参数空间与紧张算力预算。如今海量数据随处涌现，迫切需要简洁却依然能给出有意义答案的算法。在这片高维疆场上设计简洁可靠的算法，正塑造着当代机器学习与数据科学。",
+    "segments": [
+      {
+        "en": "Before closing the semester, Tsitsiklis opens a wide window onto four modern frontiers beyond Six Zero Four One.",
+        "zh": "本学期收官之际，教授推开宽阔之窗，遥望 6.041 之外现代统计学的四大前沿。"
+      },
+      {
+        "en": "First is nonparametric density estimation: rather than testing yes or no on a known PDF,",
+        "zh": "其一是非参数密度估计：不再只问某已知 PDF 对或不对，"
+      },
+      {
+        "en": "hand me raw data and ask me to smooth a histogram into an unknown PDF, guided by optimal bin-width theory.",
+        "zh": "而是直接由原始数据平滑重构未知密度，并由最优箱宽理论保驾护航。"
+      },
+      {
+        "en": "Second is real-time signal processing, demanding inference that is both statistically accurate and blazingly fast computationally.",
+        "zh": "其二是实时信号处理：推断不仅要在统计上精准，更要在计算上疾如闪电。"
+      },
+      {
+        "en": "Massive data stream in continuously, forcing algorithms to update estimates and decisions on the fly.",
+        "zh": "海量数据实时涌入，迫使算法边接收边动态更新估计与决策。"
+      },
+      {
+        "en": "Third is model and feature selection: in regression, choosing systematically which explanatory variables belong,",
+        "zh": "其三是模型与特征选择：在回归中系统决定哪些解释变量该进入模型，"
+      },
+      {
+        "en": "such as deciding whether to predict Y from X or from X squared.",
+        "zh": "例如判断究竟该用 X 还是用 X² 去预测 Y。"
+      },
+      {
+        "en": "Fourth is high-dimensional big-data statistics, where huge datasets meet vast parameter spaces under tight compute budgets.",
+        "zh": "其四是高维大数据统计：海量数据撞上庞大参数空间与紧张算力预算。"
+      },
+      {
+        "en": "Today data are generated everywhere at humongous scale, demanding simple algorithms that still deliver meaningful answers.",
+        "zh": "如今海量数据随处涌现，迫切需要简洁却依然能给出有意义答案的算法。"
+      },
+      {
+        "en": "Designing simple yet reliable algorithms for that high-dimensional arena defines modern machine learning and data science.",
+        "zh": "在这片高维疆场上设计简洁可靠的算法，正塑造着当代机器学习与数据科学。"
+      }
+    ]
+  },
+  {
+    "id": "s42_ioannidis_and_publication_bias",
+    "act": 6,
+    "kind": "body",
+    "title": "Ioannidis and Publication Bias: Why Published Findings Fail",
+    "tts": "Now Tsitsiklis turns to a sobering closing note you can take as a warning or a call to rigor. He cites John Ioannidis's landmark paper, already cited roughly a thousand times by twenty ten, bearing the stark title: Why Most Published Research Findings Are False. Across medicine and psychology, many headline claims that a drug cures a disease collapse later because statistics gets misapplied. Consider the first glaring mechanism: publication bias, also called the file-drawer effect. Suppose the null hypothesis H zero says a candidate drug has zero real effect. Your lab tests it at five percent, finds nothing, and as Tsitsiklis jokes, you just go home and cry. Nobody publishes a boring negative trial, so those quiet null results disappear into desk drawers unseen. Yet when another lab hits that accidental five percent outlier fluke on an equally useless drug, everyone celebrates and publishes. Selective publication floods journals with false positives lacking any real foundation.",
+    "zh": "现在，教授转入一则发人深省的结语——既可作警钟，亦可作严谨求真的召唤。他援引了 John Ioannidis 截至 2010 年已被引用约千次的名篇：《为何大多数已发表的研究发现都是错的》。在医学与心理学领域，许多药物有效的头条结论事后无法复现，根源在统计误用。先看第一个触目惊心的机制：发表偏倚，即“抽屉效应”。假设原假设 H₀ 表示某款候选新药完全无效。实验室在 5% 水平检验却一无所获，用教授的话说，你只能回家抹眼泪。没人发表乏味的阴性报告，这些平静的原假设结果悄然埋入抽屉。可当另一实验室在同样无效的药上撞上那 5% 的巧合离群值时，全员欢呼投稿。选择性发表让学术期刊充斥着毫无根基的假阳性。",
+    "segments": [
+      {
+        "en": "Now Tsitsiklis turns to a sobering closing note you can take as a warning or a call to rigor.",
+        "zh": "现在，教授转入一则发人深省的结语——既可作警钟，亦可作严谨求真的召唤。"
+      },
+      {
+        "en": "He cites John Ioannidis's landmark paper, already cited roughly a thousand times by twenty ten,",
+        "zh": "他援引了 John Ioannidis 截至 2010 年已被引用约千次的名篇："
+      },
+      {
+        "en": "bearing the stark title: Why Most Published Research Findings Are False.",
+        "zh": "《为何大多数已发表的研究发现都是错的》。"
+      },
+      {
+        "en": "Across medicine and psychology, many headline claims that a drug cures a disease collapse later because statistics gets misapplied.",
+        "zh": "在医学与心理学领域，许多药物有效的头条结论事后无法复现，根源在统计误用。"
+      },
+      {
+        "en": "Consider the first glaring mechanism: publication bias, also called the file-drawer effect.",
+        "zh": "先看第一个触目惊心的机制：发表偏倚，即“抽屉效应”。"
+      },
+      {
+        "en": "Suppose the null hypothesis H zero says a candidate drug has zero real effect.",
+        "zh": "假设原假设 H₀ 表示某款候选新药完全无效。"
+      },
+      {
+        "en": "Your lab tests it at five percent, finds nothing, and as Tsitsiklis jokes, you just go home and cry.",
+        "zh": "实验室在 5% 水平检验却一无所获，用教授的话说，你只能回家抹眼泪。"
+      },
+      {
+        "en": "Nobody publishes a boring negative trial, so those quiet null results disappear into desk drawers unseen.",
+        "zh": "没人发表乏味的阴性报告，这些平静的原假设结果悄然埋入抽屉。"
+      },
+      {
+        "en": "Yet when another lab hits that accidental five percent outlier fluke on an equally useless drug, everyone celebrates and publishes.",
+        "zh": "可当另一实验室在同样无效的药上撞上那 5% 的巧合离群值时，全员欢呼投稿。"
+      },
+      {
+        "en": "Selective publication floods journals with false positives lacking any real foundation.",
+        "zh": "选择性发表让学术期刊充斥着毫无根基的假阳性。"
+      }
+    ]
+  },
+  {
+    "id": "s43_multiple_testing_explosion_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question: The Multiple-Testing False Positive Explosion",
+    "tts": "Publication bias grows far deadlier when paired with a second trap: running many hypothesis tests at once. Let us calculate the exact math using basic independence from Unit One. Suppose twenty completely useless drugs are tested independently, so H zero is genuinely true for all twenty. Each test faithfully uses the textbook five percent significance level, alpha equals zero point zero five. Hence any single test avoids a false rejection with probability zero point nine five. By independence, avoiding a false positive across all twenty trials simultaneously requires multiplying zero point nine five twenty times. Now look across the entire collection of all twenty independent trials. What is the exact probability that at least one useless drug falsely rejects H zero by chance alone: still five percent, one minus zero point nine five to the twentieth or roughly sixty four percent, or zero percent?",
+    "zh": "发表偏倚一旦与第二道陷阱——同时开展大量假设检验——联手，威力剧增。用第一单元最基础的独立性知识，亲手算清其中的精确概率。假设 20 种完全无效的药物接受独立检验，对全部 20 种而言 H₀ 全都为真。每一项检验都一丝不苟地执行 5% 显著性水平 α = 0.05。因此，单项检验躲过错误拒绝的概率是 0.95。由独立性，20 项实验同时躲过假阳性，需要将 0.95 连续自乘二十次。现在放眼整组 20 项独立实验。这 20 种无效药物中，至少有一种凭运气错误拒绝 H₀ 的概率是多少：仍是 5%、1 − 0.95²⁰ 即约 64%，还是 0%？",
+    "segments": [
+      {
+        "en": "Publication bias grows far deadlier when paired with a second trap: running many hypothesis tests at once.",
+        "zh": "发表偏倚一旦与第二道陷阱——同时开展大量假设检验——联手，威力剧增。"
+      },
+      {
+        "en": "Let us calculate the exact math using basic independence from Unit One.",
+        "zh": "用第一单元最基础的独立性知识，亲手算清其中的精确概率。"
+      },
+      {
+        "en": "Suppose twenty completely useless drugs are tested independently, so H zero is genuinely true for all twenty.",
+        "zh": "假设 20 种完全无效的药物接受独立检验，对全部 20 种而言 H₀ 全都为真。"
+      },
+      {
+        "en": "Each test faithfully uses the textbook five percent significance level, alpha equals zero point zero five.",
+        "zh": "每一项检验都一丝不苟地执行 5% 显著性水平 α = 0.05。"
+      },
+      {
+        "en": "Hence any single test avoids a false rejection with probability zero point nine five.",
+        "zh": "因此，单项检验躲过错误拒绝的概率是 0.95。"
+      },
+      {
+        "en": "By independence, avoiding a false positive across all twenty trials simultaneously requires multiplying zero point nine five twenty times.",
+        "zh": "由独立性，20 项实验同时躲过假阳性，需要将 0.95 连续自乘二十次。"
+      },
+      {
+        "en": "Now look across the entire collection of all twenty independent trials.",
+        "zh": "现在放眼整组 20 项独立实验。"
+      },
+      {
+        "en": "What is the exact probability that at least one useless drug falsely rejects H zero by chance alone:",
+        "zh": "这 20 种无效药物中，至少有一种凭运气错误拒绝 H₀ 的概率是多少："
+      },
+      {
+        "en": "still five percent, one minus zero point nine five to the twentieth or roughly sixty four percent, or zero percent?",
+        "zh": "仍是 5%、1 − 0.95²⁰ 即约 64%，还是 0%？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s44_thousand_tests_false_discovery",
+    "act": 6,
+    "kind": "body",
+    "title": "One Thousand Tests at Five Percent: Fifty Guaranteed Mirages",
+    "tts": "The exact answer is the second choice: one minus zero point nine five to the twentieth, roughly sixty four percent. Avoiding a false alarm on all twenty tests takes zero point nine five to the twentieth, just thirty six percent. Even across just twenty honest five-percent trials, odds are nearly two to one you manufacture a fake discovery. Now scale up to Tsitsiklis's exact board example: testing one thousand different hypotheses at alpha equals five percent. You test H zero against alternative one, alternative two, all the way to alternative one thousand. Even if every null holds, roughly fifty tests flash statistically significant purely by accident. The probability of at least one false alarm leaps to one minus zero point nine five to the thousandth, practically one hundred percent. Cherry-picking and publishing only those glittering hits completely shatters the promised five percent safeguard. A five percent error rate holds strictly for one pre-planned test, never a thousand-trial fishing trip.",
+    "zh": "精确答案是第二个选项：1 − 0.95²⁰，高达约 64%。20 次检验同时躲过误报的概率只有 0.95²⁰，仅约 36%。哪怕仅做 20 次 5% 检验，从噪声中造出虚假发现的概率也已近三分之二。现在放大到教授黑板上的真实规模：在 α = 5% 下检验 1000 个假设。你将 H₀ 与备择 1、备择 2 直至备择 1000 逐一比试。哪怕原假设全为真，平均也会有约 50 项仅凭巧合亮起“统计显著”。至少一次假阳性的概率飙升至 1 − 0.95¹⁰⁰⁰，几乎就是 100%。专挑这些闪亮命中结果发表，彻底击穿了原本承诺的 5% 防线。5% 误报保证只对单次预设检验有效，绝不适用于千次捕鱼式探索。",
+    "segments": [
+      {
+        "en": "The exact answer is the second choice: one minus zero point nine five to the twentieth, roughly sixty four percent.",
+        "zh": "精确答案是第二个选项：1 − 0.95²⁰，高达约 64%。"
+      },
+      {
+        "en": "Avoiding a false alarm on all twenty tests takes zero point nine five to the twentieth, just thirty six percent.",
+        "zh": "20 次检验同时躲过误报的概率只有 0.95²⁰，仅约 36%。"
+      },
+      {
+        "en": "Even across just twenty honest five-percent trials, odds are nearly two to one you manufacture a fake discovery.",
+        "zh": "哪怕仅做 20 次 5% 检验，从噪声中造出虚假发现的概率也已近三分之二。"
+      },
+      {
+        "en": "Now scale up to Tsitsiklis's exact board example: testing one thousand different hypotheses at alpha equals five percent.",
+        "zh": "现在放大到教授黑板上的真实规模：在 α = 5% 下检验 1000 个假设。"
+      },
+      {
+        "en": "You test H zero against alternative one, alternative two, all the way to alternative one thousand.",
+        "zh": "你将 H₀ 与备择 1、备择 2 直至备择 1000 逐一比试。"
+      },
+      {
+        "en": "Even if every null holds, roughly fifty tests flash statistically significant purely by accident.",
+        "zh": "哪怕原假设全为真，平均也会有约 50 项仅凭巧合亮起“统计显著”。"
+      },
+      {
+        "en": "The probability of at least one false alarm leaps to one minus zero point nine five to the thousandth, practically one hundred percent.",
+        "zh": "至少一次假阳性的概率飙升至 1 − 0.95¹⁰⁰⁰，几乎就是 100%。"
+      },
+      {
+        "en": "Cherry-picking and publishing only those glittering hits completely shatters the promised five percent safeguard.",
+        "zh": "专挑这些闪亮命中结果发表，彻底击穿了原本承诺的 5% 防线。"
+      },
+      {
+        "en": "A five percent error rate holds strictly for one pre-planned test, never a thousand-trial fishing trip.",
+        "zh": "5% 误报保证只对单次预设检验有效，绝不适用于千次捕鱼式探索。"
+      }
+    ]
+  },
+  {
+    "id": "s45_hypothesis_first_data_second_rule",
+    "act": 6,
+    "kind": "body",
+    "title": "Data Snooping and the Golden Rule: Hypothesis First, Data Second",
+    "tts": "That leads straight to Tsitsiklis's third trap: data snooping, or hypothesizing after results are known. Lock in this ironclad scientific protocol and never reverse its arrow. Step one: choose and fix your exact hypothesis before peeking at any measurements. Step two: gather fresh independent data. Step three: execute your pre-specified test honestly. Now watch what breaks when you flip that sequence upside down. Suppose you grab a huge dataset first, scan a hundred features, and spot one strange abnormality. Then you run a formal test on that same dataset asking whether that abnormality is statistically significant. Of course the test shouts yes: given enough data, pure chance always sculpts striking anomalies somewhere. To validate any surprising pattern spotted during exploration, you must collect an independent second dataset and test fresh. Testing a pattern on the very data that inspired it is circular logic, never real statistical evidence.",
+    "zh": "这直接引出教授点破的第三道陷阱：数据窥探，即事后构造假设。请铭记这条铁打的科学规程，永远不要颠倒它的箭头方向。第一步：在偷看任何观测数据之前，先锁定要检验的具体假设。第二步：采集全新的独立数据。第三步：诚实地执行预先设定的假设检验。现在看看把这套顺序颠倒后会发生怎样的灾难。假设你先拿来一份庞大数据集，扫视一百种特征，盯上一处奇怪反常。随后在同一份数据上运行正式检验，询问那处反常是否显著。检验当然会大喊显著：只要数据够大，纯运气总会在某处造出醒目反常。要验证探索中发现的惊人规律，必须采集全新的第二份独立数据重新检验。用催生猜想的同一份数据去检验它，只是循环论证，绝非统计证据。",
+    "segments": [
+      {
+        "en": "That leads straight to Tsitsiklis's third trap: data snooping, or hypothesizing after results are known.",
+        "zh": "这直接引出教授点破的第三道陷阱：数据窥探，即事后构造假设。"
+      },
+      {
+        "en": "Lock in this ironclad scientific protocol and never reverse its arrow.",
+        "zh": "请铭记这条铁打的科学规程，永远不要颠倒它的箭头方向。"
+      },
+      {
+        "en": "Step one: choose and fix your exact hypothesis before peeking at any measurements.",
+        "zh": "第一步：在偷看任何观测数据之前，先锁定要检验的具体假设。"
+      },
+      {
+        "en": "Step two: gather fresh independent data.",
+        "zh": "第二步：采集全新的独立数据。"
+      },
+      {
+        "en": "Step three: execute your pre-specified test honestly.",
+        "zh": "第三步：诚实地执行预先设定的假设检验。"
+      },
+      {
+        "en": "Now watch what breaks when you flip that sequence upside down.",
+        "zh": "现在看看把这套顺序颠倒后会发生怎样的灾难。"
+      },
+      {
+        "en": "Suppose you grab a huge dataset first, scan a hundred features, and spot one strange abnormality.",
+        "zh": "假设你先拿来一份庞大数据集，扫视一百种特征，盯上一处奇怪反常。"
+      },
+      {
+        "en": "Then you run a formal test on that same dataset asking whether that abnormality is statistically significant.",
+        "zh": "随后在同一份数据上运行正式检验，询问那处反常是否显著。"
+      },
+      {
+        "en": "Of course the test shouts yes: given enough data, pure chance always sculpts striking anomalies somewhere.",
+        "zh": "检验当然会大喊显著：只要数据够大，纯运气总会在某处造出醒目反常。"
+      },
+      {
+        "en": "To validate any surprising pattern spotted during exploration, you must collect an independent second dataset and test fresh.",
+        "zh": "要验证探索中发现的惊人规律，必须采集全新的第二份独立数据重新检验。"
+      },
+      {
+        "en": "Testing a pattern on the very data that inspired it is circular logic, never real statistical evidence.",
+        "zh": "用催生猜想的同一份数据去检验它，只是循环论证，绝非统计证据。"
+      }
+    ]
+  },
+  {
+    "id": "s46_probability_solid_vs_statistics_art",
+    "act": 6,
+    "kind": "body",
+    "title": "Probability's Crystal Axioms vs. Statistics' Art and Craft",
+    "tts": "In the final minutes of Lecture Twenty Five, Tsitsiklis zooms out to contrast two sibling worlds sharing the same mathematics. On the left shines the deductive world of probability theory. Probability is crystalline, clean, and rock solid. You start from explicit axioms and a known model, and every well-posed question has one unique answer. After twenty five lectures of MIT Six Zero Four One, you can find those answers reliably. On the right swirls the inverse world of statistics. Statistics runs backward from noisy, incomplete data toward unknown models of reality. Every step demands artistry and judgment: organizing data, framing hypotheses, crafting statistics, and guarding against bias. As Tsitsiklis says with unforgettable candor: probability is beautiful and solid, whereas statistics is a dirty and difficult business. That very difficulty makes follow-on courses in statistics and inference so deeply rewarding to pursue. Precisely because so much craft and mystery remain, this subject is far from over.",
+    "zh": "在第25讲最后几分钟，教授拉远镜头，对比共享同一套数学的两大姊妹世界。左侧闪耀着演绎推理的概率论世界。概率论澄澈透明、井然有序、坚如磐石。从明确公理与完备模型出发，每个良定问题都拥有唯一且确切的答案。历经 MIT 6.041 二十五讲的锤炼，你已稳稳掌握可靠求解它们的利器。右侧翻涌着逆向推断的统计学世界。统计学逆流而上，从含噪残缺的数据反推未知的现实模型。每步都考验艺术与判断：组织数据、提出假设、构造统计量并严防偏倚。教授坦诚总结：概率论美丽而坚固，统计学却是一门粗糙而艰难的活计。正是这份艰难与精妙，让后续深入研习统计学与推断理论变得无比迷人。也正因前方仍有无数匠心与谜题，这门学科的探索才远未终结。",
+    "segments": [
+      {
+        "en": "In the final minutes of Lecture Twenty Five, Tsitsiklis zooms out to contrast two sibling worlds sharing the same mathematics.",
+        "zh": "在第25讲最后几分钟，教授拉远镜头，对比共享同一套数学的两大姊妹世界。"
+      },
+      {
+        "en": "On the left shines the deductive world of probability theory.",
+        "zh": "左侧闪耀着演绎推理的概率论世界。"
+      },
+      {
+        "en": "Probability is crystalline, clean, and rock solid.",
+        "zh": "概率论澄澈透明、井然有序、坚如磐石。"
+      },
+      {
+        "en": "You start from explicit axioms and a known model, and every well-posed question has one unique answer.",
+        "zh": "从明确公理与完备模型出发，每个良定问题都拥有唯一且确切的答案。"
+      },
+      {
+        "en": "After twenty five lectures of MIT Six Zero Four One, you can find those answers reliably.",
+        "zh": "历经 MIT 6.041 二十五讲的锤炼，你已稳稳掌握可靠求解它们的利器。"
+      },
+      {
+        "en": "On the right swirls the inverse world of statistics.",
+        "zh": "右侧翻涌着逆向推断的统计学世界。"
+      },
+      {
+        "en": "Statistics runs backward from noisy, incomplete data toward unknown models of reality.",
+        "zh": "统计学逆流而上，从含噪残缺的数据反推未知的现实模型。"
+      },
+      {
+        "en": "Every step demands artistry and judgment: organizing data, framing hypotheses, crafting statistics, and guarding against bias.",
+        "zh": "每步都考验艺术与判断：组织数据、提出假设、构造统计量并严防偏倚。"
+      },
+      {
+        "en": "As Tsitsiklis says with unforgettable candor: probability is beautiful and solid, whereas statistics is a dirty and difficult business.",
+        "zh": "教授坦诚总结：概率论美丽而坚固，统计学却是一门粗糙而艰难的活计。"
+      },
+      {
+        "en": "That very difficulty makes follow-on courses in statistics and inference so deeply rewarding to pursue.",
+        "zh": "正是这份艰难与精妙，让后续深入研习统计学与推断理论变得无比迷人。"
+      },
+      {
+        "en": "Precisely because so much craft and mystery remain, this subject is far from over.",
+        "zh": "也正因前方仍有无数匠心与谜题，这门学科的探索才远未终结。"
+      }
+    ]
+  },
+  {
+    "id": "s47_goodness_of_fit_pitfalls_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Codex: Continuous Goodness-of-Fit and Statistical Hygiene",
+    "tts": "Let us place our final archival cotton-paper plate as the closing ledger of Lecture Twenty Five. On the left rests continuous goodness-of-fit testing from Act Five. Quiz histograms connect continuous data to Pearson's chi-square, yet suffer the bin-width dilemma of sparse dust versus coarse blur. Pivoting from PDFs to the empirical CDF F hat sub n of x removes bins altogether. Measuring supremum gap D sub n yields the distribution-free Kolmogorov-Smirnov test, with universal five percent threshold one point three six over square root of n. On the right stand the three statistical traps from Act Six alongside Tsitsiklis's scientific compass. Guard against publication bias, multiple-testing explosions scaling as one minus one minus alpha to the m-th, and data snooping. Honor the golden arrow: fix your hypothesis first, collect independent data second, and test third. Carry both probability's crystal axioms and statistics' disciplined skepticism wherever your science leads.",
+    "zh": "让我们展开最后一张档案棉纸图版，作为第25讲的收官典藏总览。左侧铭刻着第五幕的连续分布拟合优度检验。直方图虽将连续数据连向皮尔逊卡方，却难逃过窄成尘或过宽失真的两难。从 PDF 转向经验累积分布函数 F̂ₙ(x)，彻底摆脱了分箱束缚。度量上确界纵向间距 Dₙ，即得无分布依赖的 K-S 检验，其普适 5% 临界阈值正是简洁优雅的 1.36 / √n。右侧并列着第六幕的三大统计陷阱与教授的科学罗盘。严防发表偏倚、按 1 − (1 − α)ᵐ 爆炸的多重检验陷阱与数据窥探。恪守黄金顺序：先定假设，再采独立数据，最后执行检验。无论科学引你去往何方，请兼怀概率论的澄澈公理与统计学的审慎怀疑。",
+    "segments": [
+      {
+        "en": "Let us place our final archival cotton-paper plate as the closing ledger of Lecture Twenty Five.",
+        "zh": "让我们展开最后一张档案棉纸图版，作为第25讲的收官典藏总览。"
+      },
+      {
+        "en": "On the left rests continuous goodness-of-fit testing from Act Five.",
+        "zh": "左侧铭刻着第五幕的连续分布拟合优度检验。"
+      },
+      {
+        "en": "Quiz histograms connect continuous data to Pearson's chi-square, yet suffer the bin-width dilemma of sparse dust versus coarse blur.",
+        "zh": "直方图虽将连续数据连向皮尔逊卡方，却难逃过窄成尘或过宽失真的两难。"
+      },
+      {
+        "en": "Pivoting from PDFs to the empirical CDF F hat sub n of x removes bins altogether.",
+        "zh": "从 PDF 转向经验累积分布函数 F̂ₙ(x)，彻底摆脱了分箱束缚。"
+      },
+      {
+        "en": "Measuring supremum gap D sub n yields the distribution-free Kolmogorov-Smirnov test,",
+        "zh": "度量上确界纵向间距 Dₙ，即得无分布依赖的 K-S 检验，"
+      },
+      {
+        "en": "with universal five percent threshold one point three six over square root of n.",
+        "zh": "其普适 5% 临界阈值正是简洁优雅的 1.36 / √n。"
+      },
+      {
+        "en": "On the right stand the three statistical traps from Act Six alongside Tsitsiklis's scientific compass.",
+        "zh": "右侧并列着第六幕的三大统计陷阱与教授的科学罗盘。"
+      },
+      {
+        "en": "Guard against publication bias, multiple-testing explosions scaling as one minus one minus alpha to the m-th, and data snooping.",
+        "zh": "严防发表偏倚、按 1 − (1 − α)ᵐ 爆炸的多重检验陷阱与数据窥探。"
+      },
+      {
+        "en": "Honor the golden arrow: fix your hypothesis first, collect independent data second, and test third.",
+        "zh": "恪守黄金顺序：先定假设，再采独立数据，最后执行检验。"
+      },
+      {
+        "en": "Carry both probability's crystal axioms and statistics' disciplined skepticism wherever your science leads.",
+        "zh": "无论科学引你去往何方，请兼怀概率论的澄澈公理与统计学的审慎怀疑。"
+      }
+    ]
+  },
+  {
+    "id": "s48_mit6041_grand_course_finale",
+    "act": 6,
+    "kind": "body",
+    "title": "The Grand MIT Six Zero Four One Constellation Finale",
+    "tts": "Step back one final time and gaze across the entire twenty-five-lecture constellation of MIT Six Zero Four One. We began in Lecture One with sample spaces, Kolmogorov's axioms, conditioning, independence, and Bayes' rule. We sculpted discrete mass functions and continuous densities, mastering derived distributions and convolutions. We rode transforms, Poisson arrivals, and Markov chains toward steady-state equilibrium. We watched randomness obey law through the Law of Large Numbers and the Central Limit Theorem. And in our finale unit, we inverted probability's arrow: first through Bayesian posteriors, MAP, LMS, and linear estimation, then through classical maximum likelihood, confidence intervals, Neyman-Pearson ratios, chi-square sums, and Kolmogorov-Smirnov distances. From Professor Tsitsiklis's timeless board to every animated curve we built together, you now hold a unified compass for reasoning rigorously whenever the world refuses to be certain. Thank you for completing this journey through uncertainty, and welcome to thinking clearly in the language of probability.",
+    "zh": "最后一次退后远眺，凝望 MIT 6.041 二十五讲编织而成的壮丽星图。我们从第1讲样本空间、柯尔莫哥洛夫公理、条件概率、独立性与贝叶斯法则启程。我们雕琢离散分布律与连续密度，掌握了衍生分布与卷积叠加。我们乘着变换、泊松到达过程与马尔可夫链，一路航向稳态均衡。我们见证随机性在大数定律与中心极限定理中自律成章。而在收官篇章里，我们反转概率论的箭头：先穿行于贝叶斯后验、MAP、LMS 与线性估计，最终抵达极大似然、置信区间、奈曼-皮尔逊似然比、卡方和与 K-S 距离。从 Tsitsiklis 教授历久弥新的黑板，到我们共同点亮的每一条几何曲线，如今你已握紧一枚统一罗盘，每当世界充满不确定性，皆可严谨推演。感谢你走完这场穿越不确定性的旅程，欢迎真正用概率的语言清晰思考。",
+    "segments": [
+      {
+        "en": "Step back one final time and gaze across the entire twenty-five-lecture constellation of MIT Six Zero Four One.",
+        "zh": "最后一次退后远眺，凝望 MIT 6.041 二十五讲编织而成的壮丽星图。"
+      },
+      {
+        "en": "We began in Lecture One with sample spaces, Kolmogorov's axioms, conditioning, independence, and Bayes' rule.",
+        "zh": "我们从第1讲样本空间、柯尔莫哥洛夫公理、条件概率、独立性与贝叶斯法则启程。"
+      },
+      {
+        "en": "We sculpted discrete mass functions and continuous densities, mastering derived distributions and convolutions.",
+        "zh": "我们雕琢离散分布律与连续密度，掌握了衍生分布与卷积叠加。"
+      },
+      {
+        "en": "We rode transforms, Poisson arrivals, and Markov chains toward steady-state equilibrium.",
+        "zh": "我们乘着变换、泊松到达过程与马尔可夫链，一路航向稳态均衡。"
+      },
+      {
+        "en": "We watched randomness obey law through the Law of Large Numbers and the Central Limit Theorem.",
+        "zh": "我们见证随机性在大数定律与中心极限定理中自律成章。"
+      },
+      {
+        "en": "And in our finale unit, we inverted probability's arrow: first through Bayesian posteriors, MAP, LMS, and linear estimation,",
+        "zh": "而在收官篇章里，我们反转概率论的箭头：先穿行于贝叶斯后验、MAP、LMS 与线性估计，"
+      },
+      {
+        "en": "then through classical maximum likelihood, confidence intervals, Neyman-Pearson ratios, chi-square sums, and Kolmogorov-Smirnov distances.",
+        "zh": "最终抵达极大似然、置信区间、奈曼-皮尔逊似然比、卡方和与 K-S 距离。"
+      },
+      {
+        "en": "From Professor Tsitsiklis's timeless board to every animated curve we built together,",
+        "zh": "从 Tsitsiklis 教授历久弥新的黑板，到我们共同点亮的每一条几何曲线，"
+      },
+      {
+        "en": "you now hold a unified compass for reasoning rigorously whenever the world refuses to be certain.",
+        "zh": "如今你已握紧一枚统一罗盘，每当世界充满不确定性，皆可严谨推演。"
+      },
+      {
+        "en": "Thank you for completing this journey through uncertainty, and welcome to thinking clearly in the language of probability.",
+        "zh": "感谢你走完这场穿越不确定性的旅程，欢迎真正用概率的语言清晰思考。"
+      }
+    ]
+  }
+]

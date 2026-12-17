@@ -1,0 +1,386 @@
+[
+  {
+    "id": "s01_continuum_leap",
+    "act": 1,
+    "kind": "body",
+    "title": "From Discrete Sums to Continuous Space",
+    "tts": "Up to now in probability, our random variables lived on discrete islands: coin flips, dice rolls, counts of heads, where we could assign a positive probability mass to every individual outcome and add them up. Now Professor John Tsitsiklis opens Chapter Three of Introduction to Probability by stepping onto the continuum. Imagine spinning a perfectly balanced wheel of fortune whose pointer lands anywhere along the real interval from zero to one, or throwing a dart at a smooth circular board. Suddenly there are uncountably many possible values, and discrete probability mass functions break down completely. At a conceptual level, every principle we built—expectation, variance, conditioning, independence, and Bayes' rule—will carry over intact. Yet because outcomes now fill continuous intervals and surfaces, sums must give way to calculus, and our intuition about probability at a single point needs a careful upgrade.",
+    "zh": "在此前的概率论学习中，随机变量生活在离散的孤岛上：抛硬币、掷骰子、计数问题，每个单独结果都有正的概率质量，只需把它们相加即可。现在，John Tsitsiklis 教授开启《概率导论》第三章，迈向连续统。想象转动一个完美平衡的幸运转盘，指针可以落在区间 0 到 1 上的任意实数，或者向光滑圆靶投掷飞镖。突然之间，可能的结果变成不可数无穷多个，离散概率质量函数彻底失效。从概念上讲，期望、方差、条件化、独立性与贝叶斯公式全都会保留下来；但因为结果填满了连续区间与曲面，求和必须让位于微积分，我们对「单点概率」的直觉也必须彻底升级。"
+  },
+  {
+    "id": "s02_zero_point_paradox",
+    "act": 1,
+    "kind": "body",
+    "title": "Why Every Single Point Has Probability Zero",
+    "tts": "Watch the spinning pointer on the interval from zero to one. Ask yourself what the probability is that the pointer lands on exactly zero point five zero zero zero forever, down to infinitely many decimal places. If every point on the interval carried even a tiny positive probability epsilon, then adding infinitely many copies of epsilon would explode past one. Therefore, for any continuous random variable X and any single real number little x, the probability that X equals little x must be identically zero. This feels paradoxical at first: every individual outcome has probability zero, yet the pointer certainly lands somewhere, so the probability of the whole interval equals one. The resolution is to stop asking for probabilities of isolated points and instead measure probability over intervals, shrinking a tiny window of width delta around x to read its local density.",
+    "zh": "观察区间 0 到 1 上旋转的指针。问自己一个问题：指针恰好停在 0.5000 一直到无穷多位小数的概率是多少？如果区间上的每一个点哪怕只带有一丁点正概率 epsilon，把无穷多个 epsilon 相加就会瞬间冲破 1。因此，对于任意连续随机变量 X 和任意单个实数 x，X 恰好等于 x 的概率必然严格为零。这初听起来像个悖论：每一个单独结果的概率都是 0，但指针肯定会落在某处，整个区间的总概率又是 1。破解之道在于放弃追问孤立单点的概率，转而度量区间上的概率——把 x 附近宽度为 delta 的微小窗口不断缩小，读出那里的局部密度。"
+  },
+  {
+    "id": "s03_pdf_density_area",
+    "act": 1,
+    "kind": "body",
+    "title": "Probability Density Functions as Area",
+    "tts": "This brings us to the Probability Density Function, or PDF, written f sub X of x. Instead of giving probability directly, f sub X of x represents probability per unit length near x, just as mass density in physics represents kilograms per meter along a metal rod. For any interval from a to b, the probability that X falls between a and b equals the area shaded beneath the density curve, given mathematically by the definite integral from a to b of f sub X of x dx. Because single endpoints carry zero area, strict inequalities and weak inequalities give the exact same probability: the probability that a is less than X is less than b equals the probability that a is less than or equal to X is less than or equal to b. On a tiny interval from x to x plus delta, the area is simply the rectangle height f sub X of x times its width delta.",
+    "zh": "这就引出了概率密度函数（PDF），记作 f_X(x)。它并不直接给出概率，而是表示 x 附近的「单位长度概率」，就像物理学中的线密度表示金属杆上每米的质量一样。对于任意区间 [a, b]，随机变量 X 落入其中的概率等于密度曲线下方的阴影面积，用数学表达就是 f_X(x) 从 a 到 b 的定积分。因为单个端点的面积为零，严格不等号与非严格不等号给出的概率完全相同。而在从 x 到 x+delta 的微小区间上，这块面积就近似等于矩形高度 f_X(x) 乘以宽度 delta。"
+  },
+  {
+    "id": "s04_pdf_axioms_above_one",
+    "act": 1,
+    "kind": "body",
+    "title": "Valid PDFs and Heights Above One",
+    "tts": "What makes a function f sub X of x a legitimate probability density. Only two axioms are required. First, non-negativity: f sub X of x must be greater than or equal to zero everywhere, since probabilities of intervals can never be negative. Second, normalization: the total area under the curve across the entire real line from minus infinity to plus infinity must equal exactly one. Here Tsitsiklis warns against the most common beginner mistake: thinking that a PDF cannot exceed one. Remember that f sub X of x is a density, not a probability. Consider a uniform random variable concentrated on the short interval from zero to one half. Since its base has width one half and its total area must equal one, its constant height must be two, well above one. Compress the interval to width one tenth, and the density towers to height ten while the area remains locked at one.",
+    "zh": "什么样的函数 f_X(x) 才是合法的概率密度？只需满足两条公理。第一是非负性：f_X(x) 处处大于等于 0，因为区间概率不可能为负。第二是归一化：曲线在整条实数轴上从负无穷到正无穷的总面积必须严格等于 1。这里 Tsitsiklis 特别提醒新手最常犯的错误——误以为概率密度不能超过 1。请牢记 f_X(x) 是密度而非概率。设想一个集中在短区间 [0, 0.5] 上的均匀随机变量：底边宽度只有 0.5，为保证总面积等于 1，它的恒定高度必须是 2，远大于 1。如果把区间压缩到 0.1，密度甚至会飙升到 10，而总面积始终锁死在 1。"
+  },
+  {
+    "id": "s05_expectation_gravity",
+    "act": 1,
+    "kind": "body",
+    "title": "Expectation as Center of Gravity",
+    "tts": "Once we have a continuous PDF, how do we summarize its center and spread. Just as in the discrete case, we replace sums with integrals. The expected value E of X is the integral from minus infinity to plus infinity of x times f sub X of x dx. Geometrically and physically, if you cut the region under the density curve out of a uniform thin sheet of metal, the expected value E of X is the exact balance point, the center of gravity where a triangular fulcrum supports the shape without tipping. Even better, the Expected Value Rule translates effortlessly: to compute the expectation of any function g of X, you do not need to find the PDF of g of X first. Simply integrate g of x times f sub X of x dx. Plugging in g of x equals x minus E of X squared immediately yields the variance, which also obeys the shortcut formula E of X squared minus the square of E of X.",
+    "zh": "有了连续概率密度函数，如何刻画它的中心与离散程度？与离散情形完全对应，只需把求和换成积分。数学期望 E[X] 定义为 x 乘以 f_X(x) 在全实轴上的积分。从几何与物理视角看，如果你把密度曲线下方的区域剪成一块均匀薄金属片，E[X] 就是这块薄片的精确重心——把三角支点放在这里，图形就能稳稳平衡而不倾倒。更妙的是，期望法则也无缝迁移：计算任意函数 g(X) 的期望时，根本不必先求 g(X) 的密度，只需直接积分 g(x)f_X(x) dx。令 g(x) = (x - E[X])² 立刻得到方差，且快捷公式 Var(X) = E[X²] - (E[X])² 依然严格成立。"
+  },
+  {
+    "id": "s06_uniform_continuous",
+    "act": 1,
+    "kind": "body",
+    "title": "The Continuous Uniform Distribution",
+    "tts": "Let us inspect our simplest continuous prototype: the Uniform random variable on the interval from a to b. Informally people say all values between a and b are equally likely, yet every single point has probability zero. What uniformity truly means is that any two subintervals of identical length delta inside a to b carry the exact same probability, regardless of where they sit. Consequently the PDF is constant at height one over b minus a inside the interval and zero outside. By symmetry, the center of gravity sits dead-center at the midpoint a plus b over two. Calculating the second moment by integrating x squared over b minus a from a to b and subtracting the squared mean reveals the classic variance formula: b minus a squared divided by twelve. On the unit interval zero to one, the mean is one half and the variance is one twelfth.",
+    "zh": "来看最基础的连续原型：区间 [a, b] 上的均匀随机变量。口头上常说 a 到 b 之间的每个值等可能，但每个单点概率都是零。均匀的真正含义是：[a, b] 内任意两个长度同为 delta 的子区间，无论位于何处，都带有完全相同的概率。因此其 PDF 在区间内保持恒定高度 1/(b-a)，区间外为零。由对称性，重心正好落在中点 (a+b)/2。通过积分 x²/(b-a) 算出二阶矩并减去均值平方，即可推导出经典方差公式：(b-a)² / 12。在单位区间 [0, 1] 上，均值为 1/2，方差为 1/12。"
+  },
+  {
+    "id": "s07_exponential_waiting",
+    "act": 1,
+    "kind": "body",
+    "title": "The Exponential Distribution & Waiting Times",
+    "tts": "Our second pillar is the Exponential random variable with rate parameter lambda greater than zero, the continuous twin of the discrete geometric waiting time. Its density starts at height lambda at x equals zero and decays exponentially as lambda times e to the minus lambda x for all non-negative x. Integrating from zero to infinity confirms the total area equals one, while the tail probability that X exceeds any threshold x is remarkably clean: simply e to the minus lambda x. Integrating by parts gives the mean E of X equals one over lambda—double the arrival rate lambda and your average waiting time cuts in half—and variance equals one over lambda squared. Notice how the exponential curve models the waiting time until the next meteor strike, radioactive decay, or incoming phone call in a memoryless world.",
+    "zh": "第二个支柱是参数为 lambda 大于 0 的指数随机变量，它是离散几何等待时间的连续孪生兄弟。它的密度在 x=0 处从高度 lambda 出发，对所有非负 x 按 lambda e^(-lambda x) 指数衰减。从 0 到正无穷积分可验证总面积恰好为 1，而 X 超过任意阈值 x 的尾概率异常简洁：就是 e^(-lambda x)。分部积分给出均值 E[X] = 1/lambda——到达率 lambda 翻倍，平均等待时间就减半——方差则为 1/lambda²。指数分布精准刻画了无记忆世界中下一次流星划过、放射性衰变或电话响起前的等待时间。"
+  },
+  {
+    "id": "s08_exponential_memoryless",
+    "act": 1,
+    "kind": "body",
+    "title": "Continuous Memorylessness & Tail Rescaling",
+    "tts": "Look closely at the exponential tail e to the minus lambda x to witness its astonishing memoryless property. Suppose a light bulb or server component has an exponential lifetime X, and you observe that it has already survived past time s. What is the conditional probability that it lasts at least t additional hours, meaning X exceeds s plus t given X exceeds s. Dividing the joint tail e to the minus lambda times s plus t by the conditioning tail e to the minus lambda s causes the factor e to the minus lambda s to cancel completely, leaving e to the minus lambda t—the exact same tail probability as a brand-new component starting at time zero. Geometrically, if you slice off the left portion of the exponential curve before time s and rescale the remaining tail up so its area equals one, it snaps back into the identical exponential curve.",
+    "zh": "仔细观察指数分布的尾部 e^(-lambda x)，你会看到令人惊叹的无记忆性。假设一只灯泡或服务器部件的寿命 X 服从指数分布，且你已经观测到它安全运行了 s 小时。给定 X 大于 s，它还能再撑至少 t 小时（即 X 大于 s+t）的条件概率是多少？把分子 e^(-lambda(s+t)) 除以分母 e^(-lambda s)，因子 e^(-lambda s) 瞬间约掉，只剩下 e^(-lambda t)——与一台从零时刻启用的全新部件完全相同！从几何上看，切掉 s 时刻左侧的曲线，再把剩下的右尾按比例抬高使面积恢复为 1，它会完美重合回原来的指数曲线。"
+  },
+  {
+    "id": "s09_cdf_universal_bridge",
+    "act": 2,
+    "kind": "body",
+    "title": "The Cumulative Distribution Function (CDF)",
+    "tts": "Discrete random variables use probability mass functions and sums; continuous random variables use probability density functions and integrals. Is there a single unified language that works for every random variable on Earth. Yes: the Cumulative Distribution Function, or CDF, written capital F sub X of x, defined universally as the probability that X is less than or equal to little x. Watch the CDF build from left to right. Because probability accumulates as x sweeps rightward, every CDF is monotonically non-decreasing. Far to the left as x goes to minus infinity, the CDF approaches zero; far to the right as x goes to plus infinity, it approaches one. For any continuous random variable, the CDF is simply the running integral of the PDF from minus infinity to x, and by the Fundamental Theorem of Calculus, differentiating the CDF recovers the PDF wherever it is continuous.",
+    "zh": "离散随机变量用概率质量函数与求和，连续随机变量用概率密度函数与积分，有没有一种统一语言能通吃世间一切随机变量？有，那就是累积分布函数（CDF），记作大写的 F_X(x)，统一定义为 X 小于等于 x 的概率。观察 CDF 从左向右的累积过程：随着 x 向右推进，概率不断累加，所以任何 CDF 都是单调非递减的；当 x 趋向负无穷时趋于 0，趋向正无穷时趋于 1。对于连续随机变量，CDF 就是 PDF 从负无穷到 x 的变上限积分；由微积分基本定理，在连续处对 CDF 求导即可还原出 PDF。"
+  },
+  {
+    "id": "s10_cdf_jump_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Right-Continuity at a Discrete Jump",
+    "tts": "Before moving to mixed random variables, let us test a subtle detail that John Tsitsiklis poses directly to his MIT lecture hall. Consider a fair six-sided die taking values one through six, each with probability one sixth. As x sweeps from zero toward six, its CDF forms a staircase: flat at zero until x reaches one, then jumping up by one sixth, flat until two, jumping again by one sixth, climbing step by step up to height one. Now zoom in tightly on the very first vertical cliff right at x equals one, where the lower flat segment ends at height zero and the upper flat segment begins at height one sixth. Pause for a moment and ask yourself: according to the exact definition capital F sub X of x equals the probability that X is less than or equal to x, which dot is filled at x equals one—is capital F sub X of one equal to zero, or one sixth?",
+    "zh": "在进入混合随机变量之前，先检验一个 John Tsitsiklis 在 MIT 课堂上当场抛给学生的精妙细节。考虑一枚均匀六面骰子，取值 1 到 6，各占概率 1/6。当 x 从 0 扫向 6 时，它的 CDF 呈阶梯状：在 1 之前恒为 0，在 1 处向上跃迁 1/6，之后每到整数再跳 1/6，步步攀升至高度 1。现在把镜头死死对准 x=1 处的第一道悬崖：下方平段停在高度 0，上方平段始于高度 1/6。停下来想三秒：按照严格定义 F_X(x) = P(X ≤ x)，在 x=1 这一点，究竟哪个端点是实心点——F_X(1) 等于 0，还是等于 1/6？"
+  },
+  {
+    "id": "s11_mixed_rv_coin_wheel",
+    "act": 2,
+    "kind": "body",
+    "title": "Tsitsiklis's Mixed Random Variable Game",
+    "tts": "Because the definition uses less than or equal to, the event X is less than or equal to one includes the outcome one itself, so the upper dot is filled and every CDF is right-continuous, equaling one sixth at x equals one. Now watch why the CDF is truly indispensable, using Tsitsiklis's favorite game. You flip a fair coin. With probability one half, you immediately receive an exact coin payout of one half dollar. With the other probability one half, you enter a dark room and spin a continuous wheel of fortune paying a Uniform amount between zero and one dollar. Is your total reward continuous. No, because the single point one half carries positive probability one half. Is it discrete. No, because outcomes spread continuously across the entire interval from zero to one. This is a mixed random variable, and its CDF captures both worlds effortlessly: rising smoothly with slope one half up to height one quarter at zero point five, leaping vertically by one half up to three quarters, then gliding smoothly with slope one half to height one.",
+    "zh": "由于定义里是「小于等于」，事件 X ≤ 1 包含结果 1 本身，所以上方端点是实心的，任何 CDF 都具有右连续性，在 x=1 处取 1/6。现在通过 Tsitsiklis 最爱的游戏，看 CDF 为何无可替代。你抛一枚均匀硬币：有 1/2 的概率立刻拿到恰好 0.5 美元；另 1/2 的概率走进暗室转动幸运转盘，获得区间 [0, 1] 上均匀分布的连续奖金。你的总奖金是连续随机变量吗？不是，因为单点 0.5 带有 1/2 的正概率。是离散的吗？也不是，因为结果连续铺满了 [0, 1]。这是一个混合随机变量，而 CDF 毫不费力地统一了两个世界：先以斜率 1/2 平滑升至 (0.5, 0.25)，在 x=0.5 处垂直跃升 0.5 至 0.75，再以斜率 1/2 平滑升至 (1, 1)。"
+  },
+  {
+    "id": "s12_sculpting_gaussian",
+    "act": 2,
+    "kind": "body",
+    "title": "Sculpting the Standard Normal Bell Curve",
+    "tts": "With the machinery of PDFs and CDFs in hand, Tsitsiklis introduces our most celebrated continuous friend: the Normal, or Gaussian, random variable. Instead of memorizing its formula blindly, watch how it is sculpted in four geometric moves. Start with the simple upward parabola x squared over two, zero at the origin and climbing symmetrically on both sides. Flip it upside down into minus x squared over two. Now apply the exponential function, forming e to the minus x squared over two: at x equals zero the peak equals one, and as x moves away from zero, the quadratic exponent drives the tails toward zero astonishingly fast—far faster than any simple exponential decay. Finally, how do we scale its height so the total area equals one. That brings in the famous normalization constant one over the square root of two pi.",
+    "zh": "掌握了 PDF 与 CDF 的工具后，Tsitsiklis 请出了连续世界最著名的主角：正态（高斯）随机变量。别死记硬背它的公式，看它如何用四步几何雕刻成形。先画一条简单的开口向上抛物线 x²/2，在原点取 0 并向两侧对称攀升；把它上下翻转成 -x²/2；接着套上指数函数得到 e^(-x²/2)：原点处峰值恰为 1，随着 x 远离原点，二次指数让两侧尾部以惊人的速度坠向零，比普通指数衰减快得多。最后，如何缩放高度让总面积等于 1？这就请出了著名的归一化常数 1 / √(2π)。"
+  },
+  {
+    "id": "s13_gaussian_polar_sqrt2pi",
+    "act": 2,
+    "kind": "body",
+    "title": "Where Does Square Root of Two Pi Come From",
+    "tts": "Why does the circle constant pi appear inside a bell curve on the straight real line. Because the one-dimensional integral I equals the integral of e to the minus x squared over two dx has no elementary antiderivative, calculus uses a breathtaking trick: square the integral into two dimensions. Multiply I by itself, using y as the second variable, so I squared equals the double integral of e to the minus x squared plus y squared over two dx dy. Geometrically, this is the volume beneath a circularly symmetric three-dimensional bell mountain hovering over the xy plane. Switching to polar coordinates turns x squared plus y squared into r squared and dx dy into r dr d theta. Suddenly the extra factor r unlocks an elementary antiderivative: the radial integral evaluates to exactly one, the angular sweep around the full circle gives two pi, so I squared equals two pi and I equals the square root of two pi.",
+    "zh": "直线上的一条钟形曲线，为什么会冒出圆周率 π？因为一维积分 I = ∫ e^(-x²/2) dx 没有初等原函数，微积分祭出了一记惊艳的妙招：把积分平方升入二维。将两个 I 相乘，第二个变量记作 y，于是 I² 变成 e^(-(x²+y²)/2) 的二重积分。从几何上看，这就是悬浮在 xy 平面上方的一座旋转对称三维钟形山的体积。换到极坐标后，x²+y² 化为 r²，面积元 dx dy 变成 r dr dθ。多出来的因子 r 瞬间解开了初等原函数的锁：径向积分恰好等于 1，角度扫过一整圈给出 2π，于是 I² = 2π，从而 I = √(2π)！"
+  },
+  {
+    "id": "s14_normal_linear_invariance",
+    "act": 2,
+    "kind": "body",
+    "title": "General Normal & Linear Transformation Invariance",
+    "tts": "The standard normal Z has mean zero and variance one. To obtain a general normal random variable X with arbitrary mean mu and variance sigma squared, we simply shift the center to mu and scale the horizontal width by sigma, while dividing the vertical height by sigma to keep total area equal to one. Its density is one over square root two pi times sigma, times e to the minus x minus mu squared over two sigma squared. Increasing mu slides the bell rigidly right or left without altering its shape; increasing sigma widens and flattens the bell while keeping total area locked at one. Crucially, the normal family is closed under linear transformations: if X is normal with mean mu and variance sigma squared, then for any nonzero constant a and shift b, Y equals a X plus b remains strictly normal with mean a mu plus b and variance a squared sigma squared.",
+    "zh": "标准正态分布 Z 的均值为 0、方差为 1。要得到任意均值 mu 与方差 sigma² 的一般正态随机变量 X，只需把钟形曲线中心平移到 mu、水平宽度拉伸 sigma 倍，同时将纵轴高度除以 sigma 以保持总面积为 1。其密度为 (1 / (√(2π) sigma)) e^(-(x-mu)² / (2 sigma²))。增大 mu 只会刚性平移钟形曲线而不改变形态；增大 sigma 则让钟形变宽变矮而总面积恒为 1。最关键的性质是线性不变性：只要 X 服从正态分布 N(mu, sigma²)，对任意非零常数 a 与平移 b，线性变换 Y = aX + b 依然严格服从正态分布，均值为 a*mu + b，方差为 a² sigma²。"
+  },
+  {
+    "id": "s15_normal_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Theorem: Standardization & The Phi Table",
+    "tts": "Let us enshrine this cornerstone of probability cleanly on archival cotton paper. Because the cumulative integral of the normal PDF has no closed-form elementary formula, we cannot evaluate normal probabilities by hand integration—and we certainly do not want to print an infinite library of lookup tables for every conceivable mean mu and variance sigma squared. Instead, linear invariance hands us a universal master key called standardization. Subtract the mean mu from X and divide by the standard deviation sigma to form Z equals X minus mu over sigma. Since this is a linear transformation of a normal random variable, Z always follows the standard normal distribution N zero comma one, whose cumulative area Phi of z is tabulated once and for all. By symmetry of the bell around zero, negative thresholds obey Phi of minus z equals one minus Phi of z.",
+    "zh": "让我们把概率论的这块基石庄重地铭刻在档案棉纸上。由于正态 PDF 的累积积分没有闭式初等表达式，既无法手算原函数，也不可能为世上每一种均值 mu 和方差 sigma² 各印一本厚厚的数值表。幸运的是，线性不变性交给我们一把万能钥匙——标准化。用 X 减去均值 mu 再除以标准差 sigma，构造出 Z = (X - mu)/sigma。因为这是正态随机变量的线性变换，Z 永远服从标准正态分布 N(0, 1)，其累积面积 Φ(z) 只需制表一次便可一劳永逸。利用钟形曲线关于原点的对称性，负阈值还满足 Φ(-z) = 1 - Φ(z)。"
+  },
+  {
+    "id": "s16_normal_board_example",
+    "act": 2,
+    "kind": "body",
+    "title": "Tsitsiklis's Standardization Board Calculation",
+    "tts": "Let us work through Professor Tsitsiklis's exact classroom calculation step by step. First, reading the standard normal Phi table directly: for z equals zero point six three, the cumulative shaded area from minus infinity up to zero point six three equals zero point seven three five seven. Now suppose a general normal random variable X has mean mu equals two and variance sigma squared equals sixteen, which means its standard deviation sigma equals four—be careful to take the square root of variance. We want the probability that X is less than or equal to three. Subtract the mean two from both sides and divide both sides by the standard deviation four. The event X less than or equal to three transforms cleanly into the equivalent event Z less than or equal to three minus two over four, which is zero point two five. Looking up zero point two five in the Phi table gives zero point five nine eight seven—nearly sixty percent probability.",
+    "zh": "现在一步步走完 Tsitsiklis 教授课堂上的原版板书算例。首先直接读标准正态 Φ 表：当 z = 0.63 时，从负无穷到 0.63 的累积阴影面积等于 0.7357。现在假设一个一般正态随机变量 X 的均值 mu = 2、方差 sigma² = 16，也就是标准差 sigma = 4——务必记得对方差开平方。我们要求事件 X ≤ 3 的概率。不等式两边同时减去均值 2，再同时除以标准差 4，事件 X ≤ 3 就等价变形为标准正态事件 Z ≤ (3 - 2)/4 = 0.25。查 Φ 表找到 0.25 对应的累积概率，精确答案为 0.5987，也就是接近 60% 的概率。"
+  },
+  {
+    "id": "s17_lift_to_multivariate",
+    "act": 3,
+    "kind": "body",
+    "title": "Lifting Probability Into Two Continuous Dimensions",
+    "tts": "In Lecture Nine, Professor Tsitsiklis lifts our entire probability toolkit from a single line into the two-dimensional plane, where two continuous random variables X and Y evolve together. Think of X and Y as the landing coordinates of a dart, the height and weight of a student, or the arrival times of two independent trains. Just as a single continuous variable required a one-dimensional density curve representing probability per unit length, a pair of continuous random variables requires a three-dimensional surface hovering over the xy plane: the Joint Probability Density Function f sub X comma Y of x comma y. At any point x comma y, the height of this mountain represents probability per unit area. Over a tiny square patch of side delta, the probability that X and Y land inside that patch is approximately the height f sub X comma Y of x comma y times the tiny area delta squared.",
+    "zh": "来到第九讲，Tsitsiklis 教授把整套概率工具从一维数轴抬升到了二维平面，同时刻画两个连续随机变量 X 与 Y 的联合行为。可以把 (X, Y) 想象成飞镖的落点坐标、一名学生的身高与体重，或两班列车的到达时刻。正如单个连续变量需要表示「单位长度概率」的一维密度曲线，一对连续随机变量需要悬浮在 xy 平面上方的三维曲面——联合概率密度函数 f_{X,Y}(x, y)。在任意点 (x, y) 处，这座山峰的高度代表「单位面积概率」。在边长为 delta 的微小方格内，(X, Y) 落入其中的概率就近似等于曲面高度 f_{X,Y}(x, y) 乘以微小面积 delta²。"
+  },
+  {
+    "id": "s18_joint_pdf_volume",
+    "act": 3,
+    "kind": "body",
+    "title": "Events as 3D Volumes Under the Joint Surface",
+    "tts": "For any general two-dimensional region B drawn on the xy floor—a circle, a triangle, a strip, or a curved wedge—the probability that the random pair X comma Y falls inside B equals the three-dimensional volume trapped between the floor patch B and the joint density surface above it. Mathematically, we write this as the double integral over B of f sub X comma Y of x comma y dx dy. Just like one-dimensional PDFs, every valid joint PDF obeys two simple laws: non-negativity, so the surface never dips below the xy floor, and total normalization, so the total volume under the entire mountain across all of R two equals exactly one. Notice also that any one-dimensional curve or single point on the floor has zero two-dimensional area, so the volume standing directly above a line or a point is always zero.",
+    "zh": "对于画在 xy 地面上的任意二维区域 B——无论是圆盘、三角形、窄带还是曲边扇形——随机点 (X, Y) 落入 B 的概率，严格等于底面区域 B 与上方联合密度曲面之间围出的三维体积。用数学表达就是 f_{X,Y}(x, y) 在区域 B 上的二重积分。与一维 PDF 如出一辙，合法的联合 PDF 只需满足两条公理：处处非负，曲面绝不跌穿 xy 平面；以及全局归一化，整座山峰在整个二维平面上的总体积严格等于 1。同时注意，平面上任何一维曲线或孤立单点的二维面积都为零，因此其正上方的概率体积恒为零。"
+  },
+  {
+    "id": "s19_joint_expectation",
+    "act": 3,
+    "kind": "body",
+    "title": "Joint Expectation & Functions of Two Variables",
+    "tts": "What can we compute once a joint density surface sits in our hands. Immediately, the Expected Value Rule scales smoothly into two dimensions. For any real-valued function g of X comma Y—such as their sum X plus Y, their product X times Y, or their radial distance square root of X squared plus Y squared—the expectation E of g of X comma Y is simply the double integral across the entire plane of g of x comma y times the joint density f sub X comma Y of x comma y dx dy. In particular, linearity of expectation holds automatically without even requiring independence: E of a X plus b Y plus c always equals a times E of X plus b times E of Y plus c, because double integrals are linear operators. This mirrors discrete joint PMFs line for line, merely swapping double sums for double integrals.",
+    "zh": "手里握有联合密度曲面之后，我们能算什么？首先，期望法则毫不费力地推广到二维。对于任意二元函数 g(X, Y)——例如两者的和 X+Y、乘积 XY，或到原点的径向距离 √(X²+Y²)——它的期望 E[g(X, Y)] 就是 g(x, y) 乘以联合密度 f_{X,Y}(x, y) 在全平面上的二重积分。特别地，期望的线性性无需独立性即自动成立：E[aX + bY + c] 恒等于 aE[X] + bE[Y] + c，因为二重积分本身就是线性算子。这与离散联合 PMF 逐行对应，仅仅是把双重求和换成了二重积分。"
+  },
+  {
+    "id": "s20_marginal_strip_proof",
+    "act": 3,
+    "kind": "body",
+    "title": "Marginals as Shadows: The Thin Delta-Strip Proof",
+    "tts": "Suppose we know the joint density f sub X comma Y of x comma y, and we want to recover the individual marginal PDF f sub X of x alone. Watch Tsitsiklis's crystal-clear geometric derivation on the xy plane. On the one hand, the probability that X falls inside a tiny interval from little x to x plus delta is approximately f sub X of x times delta. On the other hand, in the two-dimensional plane, that exact same event means the pair X comma Y falls inside a razor-thin infinite vertical strip of width delta running across all values of y from minus infinity to plus infinity. Integrating the joint density over that thin strip lets us treat x as essentially constant across width delta, pulling delta outside the y integral. Equating the two expressions and canceling delta leaves the marginal formula: f sub X of x equals the integral from minus infinity to plus infinity of f sub X comma Y of x comma y dy. Geometrically, the marginal PDF is the total cross-sectional wall area projecting the 3D mountain onto the x axis.",
+    "zh": "假设已知联合密度 f_{X,Y}(x, y)，如何还原出单个变量 X 的边缘密度 f_X(x)？来看 Tsitsiklis 在 xy 平面上无比清晰的几何推导。一方面，X 落在微小区间 [x, x+delta] 内的概率近似等于 f_X(x) 乘以 delta；另一方面，在二维平面上，这完全等价于点 (X, Y) 落入一条宽为 delta、沿 y 方向从负无穷延伸到正无穷的极窄竖直长带。在长带上对联合密度积分时，x 几乎恒定，可以把宽度 delta 提到 y 积分之外。令两式相等并约去 delta，立刻得到边缘密度公式：f_X(x) 等于 f_{X,Y}(x, y) 对 y 从负无穷到正无穷的积分。几何上，边缘密度就是把三维山峰沿 y 方向压扁、投影到 x 轴上的截面墙面积。"
+  },
+  {
+    "id": "s21_uniform_2d_area_ratios",
+    "act": 3,
+    "kind": "body",
+    "title": "2D Uniform Density & Pure Geometric Probability",
+    "tts": "When a joint density is uniform over a bounded two-dimensional region S on the plane, probability turns into pure geometry. Because the surface forms a flat plateau of constant height c above the footprint S and zero everywhere outside, setting the total volume c times the area of S equal to one fixes the plateau height at c equals one over the area of S. Consequently, for any subset B sitting inside S, the double integral simplifies to the height one over the area of S times the area of B—in other words, the probability of event B is simply the geometric ratio Area of B divided by Area of S. Whenever a problem places two independent uniform random variables onto a square, a triangle, or a disc, you can bypass heavy calculus and solve it with clean geometry and area subtraction.",
+    "zh": "当联合密度在平面上的有界区域 S 上均匀分布时，概率论瞬间化为纯粹的几何学。此时密度曲面是悬浮在区域 S 上方、高度恒为 c 的平顶高原，区域外高度为零。由总体积 c 乘以 S 的面积等于 1，立刻锁定高原高度 c = 1 / Area(S)。于是对于 S 内的任意子区域 B，二重积分直接化简为面积之比：P((X, Y) ∈ B) = Area(B) / Area(S)。每当问题把两个独立均匀随机变量投放到正方形、三角形或圆盘上时，你都可以绕开繁琐微积分，直接用优雅的几何图形与面积相减秒杀。"
+  },
+  {
+    "id": "s22_romeo_juliet_band",
+    "act": 3,
+    "kind": "body",
+    "title": "Romeo & Juliet: The Diagonal Meeting Band",
+    "tts": "Let us see 2D geometric probability shine on Bertsekas and Tsitsiklis's classic Romeo and Juliet meeting problem. Romeo and Juliet each arrive independently at a café at a random time uniformly distributed between zero and one hour, modeled by X and Y inside the unit square of area one. Whoever arrives first agrees to wait fifteen minutes—one quarter of an hour—before leaving. What is the probability they actually meet. They meet if and only if the absolute difference between X and Y is at most one quarter, which carves a glowing diagonal ribbon running straight through the unit square between the lines y equals x minus one quarter and y equals x plus one quarter. Rather than integrating piecewise, look at the two empty corner triangles where they miss each other: each right triangle has legs of length three quarters, so together they form a square of area nine sixteenths. Subtracting nine sixteenths from one immediately reveals the meeting probability: seven sixteenths, or forty-three point seven five percent.",
+    "zh": "来看 Bertsekas 与 Tsitsiklis 教材中经典的罗密欧与朱丽叶约会问题，感受二维几何概率的锋芒。两人各自在 0 到 1 小时内独立均匀随机抵达咖啡馆，记为面积为 1 的单位正方形内的点 (X, Y)。先到者愿意等待 15 分钟（即 1/4 小时），超时便离开。两人成功碰面的概率是多少？碰面当且仅当 |X - Y| ≤ 1/4，这在单位正方形里切出一条夹在 y = x - 1/4 与 y = x + 1/4 之间的对角发光色带。与其分段做积分，不如看他们擦肩而过的两块空白角落三角形：每个直角三角形的直角边长都是 3/4，两块拼在一起恰好是一个面积为 9/16 的正方形！用 1 减去 9/16，立刻得出碰面概率为 7/16，即 43.75%。"
+  },
+  {
+    "id": "s23_joint_cdf_quadrant",
+    "act": 3,
+    "kind": "body",
+    "title": "The Joint CDF & Mixed Partial Derivatives",
+    "tts": "Just as a single random variable has a one-dimensional CDF, a pair of continuous random variables possesses a Joint Cumulative Distribution Function, capital F sub X comma Y of x comma y, defined as the probability that simultaneously X is less than or equal to x and Y is less than or equal to y. Geometrically, anchor a corner at point x comma y on the plane and sweep the infinite lower-left quadrant stretching to minus infinity in both directions: the joint CDF equals the total 3D volume of the joint density mountain sitting above that southwest quadrant. Sending y to plus infinity sweeps out all of y and recovers the marginal CDF F sub X of x. Conversely, by applying the Fundamental Theorem of Calculus twice—differentiating first with respect to x and then with respect to y—we recover the exact local joint density surface as the mixed second partial derivative of capital F sub X comma Y.",
+    "zh": "正如单个随机变量有一维 CDF，一对连续随机变量也拥有联合累积分布函数 F_{X,Y}(x, y)，定义为 X ≤ x 且 Y ≤ y 同时成立的概率。几何上，在平面上锚定拐角点 (x, y)，向左下双方向延伸出无穷西南象限，联合 CDF 就是落在这个西南象限上方的三维密度山峰体积。让 y 趋向正无穷即可扫光整个 y 轴，还原出边缘 CDF F_X(x)。反之，连续使用两次微积分基本定理——先对 x 求偏导，再对 y 求偏导——就能以二阶混合偏导数 ∂²F_{X,Y}/(∂x∂y) 精确还原出局部联合密度曲面。"
+  },
+  {
+    "id": "s24_act3_recap_bridge",
+    "act": 3,
+    "kind": "body",
+    "title": "Independence Preview: Rectangular Factorization",
+    "tts": "Look at the two-dimensional picture we have assembled so far: a 3D joint density mountain f sub X comma Y of x comma y, its double-integral volumes over regions B, its marginal shadows f sub X and f sub Y obtained by integrating out the other variable, and its sweeping southwest joint CDF. Now Tsitsiklis asks the decisive next question: when do two continuous random variables X and Y carry zero information about each other. By direct analogy with discrete independence, X and Y are independent if and only if their joint density factors everywhere into the exact product of their two marginals: f sub X comma Y of x comma y equals f sub X of x times f sub Y of y for all x and y. Notice the dramatic geometric consequence: every cross-section along one axis is merely a scaled copy of the exact same profile, which prepares us for one of the most famous geometric probability experiments in history.",
+    "zh": "回顾我们刚刚拼出的二维全景：三维联合密度山峰 f_{X,Y}(x, y)、区域 B 上方的二重积分体积、通过积分投影得到的边缘阴影 f_X 与 f_Y，以及扫过西南象限的联合 CDF。现在 Tsitsiklis 抛出了下一个关键问题：两个连续随机变量 X 与 Y 什么时候彼此毫无信息关联？与离散独立性严格类比，X 与 Y 相互独立当且仅当联合密度在全平面处处分解为两个边缘密度的精确乘积：f_{X,Y}(x, y) = f_X(x) f_Y(y)。注意它惊人的几何含义：沿任一轴切出的每一片截面，都只是同一条轮廓线的等比缩放——这也为我们揭开概率史上最著名的几何实验做好了铺垫。"
+  },
+  {
+    "id": "s25_independence_product",
+    "act": 4,
+    "kind": "body",
+    "title": "Continuous Independence & Product Measures",
+    "tts": "Let us inspect continuous independence more closely before launching Buffon's experiment. Saying that f sub X comma Y of x comma y equals f sub X of x times f sub Y of y everywhere means that any rectangular event—X falling in set A and Y falling in set B—factors cleanly into the product of two separate one-dimensional integrals: the probability of X in A times the probability of Y in B. Equally, the joint CDF factors as F sub X of x times F sub Y of y, and expectations of products factor cleanly: E of g of X times h of Y equals E of g of X times E of h of Y. Visually, when X and Y are independent, their joint surface forms a pure tensor-product landscape whose support must be a Cartesian rectangle of the x support times the y support. Keep that rectangular-support rule in mind—it will rescue you from many traps.",
+    "zh": "在启动布丰投针实验之前，先细看连续独立性的威力。联合密度处处满足 f_{X,Y}(x, y) = f_X(x) f_Y(y)，意味着任意矩形事件（X 落入 A 且 Y 落入 B）都能干净拆成两个独立一维积分的乘积，即 P(X ∈ A) 乘以 P(Y ∈ B)。等价地，联合 CDF 分解为 F_X(x) F_Y(y)，乘积的期望也可拆开：E[g(X)h(Y)] = E[g(X)]E[h(Y)]。视觉上，独立随机变量的联合曲面是一片纯粹的张量积地貌，其非零支撑集必然是 X 支撑集与 Y 支撑集的笛卡尔矩形——牢记这条「矩形支撑」铁律，它能帮你避开无数陷阱。"
+  },
+  {
+    "id": "s26_buffon_setup",
+    "act": 4,
+    "kind": "body",
+    "title": "Buffon's Needle: Parallel Planks on the Floor",
+    "tts": "Now Professor Tsitsiklis brings out a jewel from the year 1777: the famous Needle of Buffon. Georges-Louis Leclerc, Comte de Buffon, was an eighteenth-century French naturalist who posed a remarkably playful probability question. Draw a family of equally spaced parallel lines across a flat wooden floor, separated by distance d. Take a thin needle of length l, strictly shorter than the plank spacing d, so that when the needle lands it can intersect at most one line—never two at once. Now toss the needle completely at random onto the floor. Sometimes the needle settles safely inside a single plank; other times its shaft slices right across one of the parallel lines. What is the exact probability that the needle crosses a line, and how on earth could tossing needles onto floorboards reveal the digits of pi.",
+    "zh": "现在 Tsitsiklis 教授捧出了一颗诞生于 1777 年的明珠：著名的布丰投针问题。十八世纪的法国博物学家布丰伯爵提出了一个极富巧思的概率谜题：在平整木地板上画出一组等距平行线，线距为 d；取一根长度 l 严格小于线距 d 的细针，这样针落地时最多只能跨过一条线，绝不会同时跨两条。现在把针完全随机地抛向地板：有时针安稳落在一条木板内部，有时针身恰好横跨某条平行线。针与平行线相交的精确概率究竟是多少？往地板上扔针，又怎么可能测出圆周率 π 的数字呢？"
+  },
+  {
+    "id": "s27_buffon_coordinates",
+    "act": 4,
+    "kind": "body",
+    "title": "Parameterizing a Random Needle: X and Theta",
+    "tts": "To turn the phrase completely at random into crisp mathematics, we describe a landed needle using just two continuous coordinates. First, let X be the perpendicular distance from the exact midpoint of the needle to the closest parallel line. Since the lines are spaced by distance d, the midpoint can never be farther than d over two from its nearest line, so X ranges over the interval from zero to d over two. Second, let Theta be the acute angle formed between the needle and the direction of the parallel lines, ranging from zero—parallel to the planks—up to pi over two—perfectly perpendicular to the planks. Because no position across a plank is preferred and no orientation is favored, we model X as Uniform on zero to d over two with density two over d, and Theta as Uniform on zero to pi over two with density two over pi, completely independent of each other.",
+    "zh": "为了把「完全随机」翻译成严谨数学，只需用两个连续坐标就能完全确定一根落地针的姿态。第一，记 X 为针的中点到最近那条平行线的垂直距离；由于线距为 d，中点离最近线的距离绝不会超过 d/2，因此 X 取值在 [0, d/2]。第二，记 Theta 为针身与平行线方向所夹的锐角，范围从 0（与木板平行）到 π/2（与木板完全垂直）。既然任何落点与任何朝向都没有偏好，我们便将 X 建模为 [0, d/2] 上密度为 2/d 的均匀分布，将 Theta 建模为 [0, π/2] 上密度为 2/π 的均匀分布，且两者彼此独立。"
+  },
+  {
+    "id": "s28_buffon_crossing_sine",
+    "act": 4,
+    "kind": "body",
+    "title": "The Sine-Arch Crossing Geometry",
+    "tts": "Now zoom in on the right triangle formed by the half-needle extending from its midpoint toward the nearest parallel line. The hypotenuse has length l over two, and its angle relative to the parallel line direction is Theta. Basic trigonometry tells us the perpendicular vertical reach of the needle tip toward the line is exactly l over two times sine of Theta. Therefore, the needle crosses the nearest parallel line if and only if its midpoint distance X is less than or equal to l over two times sine of Theta. Watch what this inequality draws inside our two-dimensional parameter rectangle of Theta from zero to pi over two and X from zero to d over two: it traces a graceful luminous sine arch rising from zero up to height l over two, strictly below the ceiling d over two because l is less than d. Every point beneath this glowing arch is a crossing; every point above it is a safe miss.",
+    "zh": "现在把镜头拉近到针的中点伸向最近平行线的半段针身所构成的直角三角形。斜边长度为 l/2，与平行线方向的夹角为 Theta。基础三角学告诉我们，针尖朝向平行线方向的垂直探出距离恰好等于 (l/2) sin(Theta)。因此，针与平行线相交当且仅当中点距离 X 小于等于 (l/2) sin(Theta)。看这条不等式在 (Theta, X) 二维参数矩形 [0, π/2] × [0, d/2] 中画出了什么：一道优雅发光的正弦拱门，从原点升至最高点 l/2（因 l < d 而稳稳位于天花板 d/2 之下）。拱门下方的每一点都代表相交，上方每一点都代表未相交。"
+  },
+  {
+    "id": "s29_buffon_integral",
+    "act": 4,
+    "kind": "body",
+    "title": "Integrating Under the Sine Arch: Two l Over Pi d",
+    "tts": "Because X and Theta are independent uniform random variables, their joint density across the entire parameter rectangle is a flat constant plateau: f sub X comma Theta equals two over d times two over pi, which is four over pi d. To find the crossing probability, we integrate this constant four over pi d over the glowing region beneath the sine arch. Fix an angle Theta first and integrate x from zero up to l over two times sine of Theta—the inner integral simply multiplies the constant height four over pi d by l over two times sine of Theta, giving two l over pi d times sine of Theta. Now sweep Theta from zero to pi over two. The antiderivative of sine Theta is minus cosine Theta, which evaluates cleanly from zero to pi over two to exactly one. Out drops Buffon's immortal formula: the probability of crossing equals two l divided by pi times d.",
+    "zh": "由于 X 与 Theta 独立且均匀，它们在整个参数矩形上的联合密度是一片平坦高原：f_{X,Θ} = (2/d) × (2/π) = 4/(πd)。要算相交概率，只需在正弦拱门下方的发光区域上对常数 4/(πd) 做二重积分。先固定角度 Theta，让 x 从 0 积到 (l/2) sin(Theta)，内层积分直接把常数高度乘以区间长度，得到 (2l/(πd)) sin(Theta)。接着把 Theta 从 0 扫到 π/2：sin(Theta) 的原函数是 -cos(Theta)，在 0 到 π/2 上的定积分恰好等于 1！布丰的不朽公式就此跃然眼前：相交概率精确等于 2l / (πd)。"
+  },
+  {
+    "id": "s30_buffon_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Theorem: Buffon's Needle & Pi",
+    "tts": "Let us record Buffon's Needle Theorem in archival ink on cotton paper, celebrating how pure geometry bridges probability and transcendental numbers. Given parallel lines spaced by d and a needle of length l less than d dropped uniformly and independently in midpoint X and angle Theta, the joint density on the rectangle zero to d over two by zero to pi over two is four over pi d. The crossing event X less than or equal to l over two sine Theta captures area l over two out of total rectangle area pi d over four, giving P of crossing equals two l over pi d. Rearranging this single equation solves directly for pi: pi equals two l divided by d times P of crossing. For the especially tidy choice l equals d over two, the crossing probability simplifies to exactly one over pi.",
+    "zh": "让我们用档案墨水将布丰投针定理庄重记录在棉纸上，致敬纯粹几何如何架起概率论与超越数之间的桥梁。给定线距 d 与短针长度 l < d，在中心距 X 与夹角 Theta 独立均匀的模型下，参数矩形 [0, d/2] × [0, π/2] 上的联合密度为 4/(πd)。相交区域 X ≤ (l/2) sin(Theta) 的面积恰好为 l/2，占矩形总面积 πd/4 的比例正是 2l/(πd)。把这条公式移项即可直接解出 π = 2l / (d · P(cross))。特别当针长取线距一半 l = d/2 时，相交概率更精简为优雅的 1/π。"
+  },
+  {
+    "id": "s31_buffon_monte_carlo",
+    "act": 4,
+    "kind": "body",
+    "title": "Monte Carlo Simulation & Estimating Pi",
+    "tts": "Watch what happens when we run Buffon's physical experiment live. Drop hundreds and then thousands of random needles across our parallel planks—lighting each crossing needle in gold and each non-crossing needle in cyan—and track the empirical fraction p hat of crossings. Plugging p hat into two l over d times p hat produces a live estimate pi hat that wobbles wildly at first, then settles steadily toward three point one four one five nine. As Tsitsiklis notes in class, nobody uses physical toothpicks to compute a million digits of pi, because convergence slows down like one over the square root of the number of throws. Yet this exact idea—estimating an integral by random sampling, known today as the Monte Carlo method—is one of the most powerful computational weapons in physics, Bayesian statistics, and high-dimensional machine learning.",
+    "zh": "来看布丰物理实验的实时运行效果。向平行木板上接连投下成百上千根随机细针——相交的针点亮金色，未相交的针保持青色——同时实时追踪相交比例的经验频率 p_hat。代入 2l / (d · p_hat)，估计值 pi_hat 一开始剧烈摆动，随后稳稳向 3.14159 收敛。正如 Tsitsiklis 在课堂上风趣指出的，没人会真拿牙签去算一百万位 π，因为随机误差的收敛速度只有 1/√n。但这一核心思想——用随机抽样去估算复杂积分，也就是今天的蒙特卡洛方法——已成为现代物理学、贝叶斯统计与高维机器学习最强大的计算武器之一。"
+  },
+  {
+    "id": "s32_act4_to_act5_bridge",
+    "act": 4,
+    "kind": "body",
+    "title": "When Variables Interact: Toward Conditioning",
+    "tts": "In Buffon's needle, X and Theta were completely independent, which made their joint density a flat constant roof over a neat rectangle. Yet real-world systems are rarely independent: a noisy sensor measurement Y depends on an unknown transmitted signal X; the second breaking point of a stick depends on where the first break landed; tomorrow's temperature depends on today's pressure. Whenever two continuous variables interact, observing one variable reshapes our probability landscape for the other. That brings us to the heart of multivariate probability in Lecture Nine: how do we define a conditional PDF given an event—and even trickier, how do we condition on a continuous observation Y equals little y when that exact point has probability zero.",
+    "zh": "在布丰投针中，X 与 Theta 彼此完全独立，使得联合密度成为整齐矩形上的一块平坦屋顶。然而真实世界很少彼此独立：带噪传感器的读数 Y 依赖于未知的真实信号 X；木棍第二次折断的位置依赖于第一次折断处；明天的气温依赖于今天的气压。每当两个连续变量相互作用，观测到其中一个就会重塑另一个的概率地貌。这就把我们带到了第九讲多元概率的核心：如何定义给定事件的条件密度——更棘手的是，当观测值 Y = y 本身概率为零时，我们又该如何条件化？"
+  },
+  {
+    "id": "s33_cond_on_event",
+    "act": 5,
+    "kind": "body",
+    "title": "Conditioning a Continuous RV on an Event A",
+    "tts": "Start with the gentler case from Section Three Point Four: conditioning a continuous random variable X on an event A that has strictly positive probability, such as learning that a waiting time X already exceeded two minutes, or that a measurement fell inside an interval A. Inside the allowed region A, relative likelihoods between different values of x do not change at all, while every x outside A becomes impossible with density zero. However, simply chopping off the PDF outside A leaves a truncated shape whose total area is only P of A, strictly less than one. To restore a valid probability density of total area one, we divide the surviving piece inside A by P of A: f sub X given A of x equals f sub X of x over P of A for x in A, and zero elsewhere. Visually, the surviving curve lifts straight upward like a rising tide until its area returns to one.",
+    "zh": "先从 3.4 节较温和的情形入手：给定一个具有严格正概率的事件 A 对连续随机变量 X 做条件化——比如得知等待时间 X 已经超过两分钟，或某次测量落入了区间 A。在允许区域 A 内部，不同 x 之间的相对可能性比例完全不变，而 A 以外所有点的密度都瞬间归零。不过，直接把 A 以外的曲线砍掉，剩下的截断图形面积只有 P(A)，严格小于 1。为恢复总面积等于 1 的合法密度，只需把 A 内幸存的部分整体除以 P(A)：f_{X|A}(x) = f_X(x) / P(A)（x ∈ A），其余为零。视觉上，幸存的曲线像涨潮一样整体抬升，直到面积重新回到 1。"
+  },
+  {
+    "id": "s34_cond_pdf_delta_slab",
+    "act": 5,
+    "kind": "body",
+    "title": "Conditioning on Y = y via the Thin Delta Slab",
+    "tts": "Now tackle the subtle continuous paradox: what does it mean to find the conditional PDF of X given that another continuous random variable Y took an exact value little y. Since the event Y equals little y has probability zero, we cannot literally divide by P of Y equals little y. Tsitsiklis resolves this cleanly using a razor-thin horizontal slab around y: condition instead on the positive-probability event that Y lands inside the narrow strip from y to y plus delta. The probability that X lands in x to x plus delta given Y is in y to y plus delta equals the joint probability f sub X comma Y times delta squared, divided by the marginal probability of the slab f sub Y of y times delta. One factor of delta cancels in the ratio, leaving f sub X comma Y of x comma y divided by f sub Y of y times delta. Letting delta shrink to zero defines the conditional PDF rigorously: f sub X given Y of x given y equals f sub X comma Y of x comma y over f sub Y of y.",
+    "zh": "现在攻克连续世界最微妙的悖论：给定另一个连续随机变量 Y 恰好取特定值 y，X 的条件密度究竟是什么意思？因为事件 Y = y 的概率严格为零，我们无法直接除以 P(Y = y)。Tsitsiklis 用一条围绕 y 的极薄水平切片干净化解了这一难题：改为对具有正概率的窄带事件 y ≤ Y ≤ y+delta 做条件化。给定 Y 落在该窄带内，X 落入 [x, x+delta] 的条件概率等于联合概率 f_{X,Y}·delta² 除以窄带边缘概率 f_Y(y)·delta。分子分母约去一个 delta，剩下 (f_{X,Y}(x, y) / f_Y(y)) · delta。令 delta 趋于零，就严格定义了条件概率密度函数：f_{X|Y}(x | y) = f_{X,Y}(x, y) / f_Y(y)。"
+  },
+  {
+    "id": "s35_slicing_3d_mountain",
+    "act": 5,
+    "kind": "body",
+    "title": "Slicing the 3D Joint Surface Along Y = y",
+    "tts": "Look at the unforgettable three-dimensional geometry behind f sub X given Y equals f sub X comma Y over f sub Y. Imagine our three-dimensional joint density mountain hovering over the xy floor. The moment someone tells you Y equals little y, take a glowing glass plane perpendicular to the y axis and slice straight through the mountain at coordinate y. The curve traced along that glass cross-section has the exact shape of the conditional density, yet its area is not one—in fact, by our marginal formula from Act Three, the cross-sectional area of that slice equals exactly f sub Y of y. So dividing every height on the slice by f sub Y of y simply rescales that cross-section vertically until its area becomes one. Slide the glass plane to a different value of y, and you carve out an entire family of conditional 1D curves—a picture worth a thousand equations.",
+    "zh": "来看公式 f_{X|Y} = f_{X,Y} / f_Y 背后令人过目难忘的三维几何。想象三维联合密度山峰悬浮在 xy 地面上。当你得知 Y = y 的那一刻，拿起一块垂直于 y 轴的发光玻璃平面，在坐标 y 处一刀切开山峰！玻璃截面上勾勒出的轮廓线就已经具备条件密度的精确形状，只是它的面积还不等于 1——事实上，由第三幕的边缘密度公式，这片截面的面积恰好就是 f_Y(y)。因此，把截面高度整体除以 f_Y(y)，就是将它纵向等比缩放，直到面积恰好回到 1。沿着 y 轴滑动玻璃切片，便切出一整族一维条件密度曲线——正可谓一图胜千言。"
+  },
+  {
+    "id": "s36_mult_rule_total_prob",
+    "act": 5,
+    "kind": "body",
+    "title": "Multiplication Rule & Continuous Total Probability",
+    "tts": "Multiplying both sides of the conditional PDF definition by f sub Y of y gives us the Continuous Multiplication Rule: f sub X comma Y of x comma y equals f sub Y of y times f sub X given Y of x given y, and symmetrically f sub X of x times f sub Y given X of y given x. This rule is how we construct complex multivariate models from the ground up—choosing a prior distribution for X first, then specifying the conditional distribution of Y given X, and multiplying them to erect the full 3D joint surface. Integrating both sides over y immediately yields the Continuous Total Probability Theorem: f sub X of x equals the integral of f sub Y of y times f sub X given Y of x given y dy. Every slice weighted by its marginal likelihood blends back together to rebuild the marginal shadow of X.",
+    "zh": "把条件密度定义式两边同乘 f_Y(y)，立刻得到连续乘法公式：f_{X,Y}(x, y) = f_Y(y) f_{X|Y}(x | y)，对称地也等于 f_X(x) f_{Y|X}(y | x)。这正是我们自底向上搭建复杂多元模型的引擎——先为 X 选定先验分布，再刻画给定 X 时 Y 的条件分布，两者相乘便立起完整的三维联合曲面。两边同时对 y 积分，立即推导出连续全概率公式：f_X(x) = ∫ f_Y(y) f_{X|Y}(x | y) dy。每一片条件截面按其边缘权重加权融合，便重新拼回 X 的边缘密度阴影。"
+  },
+  {
+    "id": "s37_disc_independence_question",
+    "act": 5,
+    "kind": "question",
+    "title": "The Unit Disc Independence Trap",
+    "tts": "Now let us pause for a classic MIT 6.041 intuition check that connects independence directly to our 3D slicing picture. Recall that X and Y are independent if and only if f sub X given Y of x given y equals f sub X of x—meaning every horizontal slice through the joint density has the exact same normalized shape regardless of y. Now suppose a dart lands completely uniformly inside the circular unit disc x squared plus y squared less than or equal to one, so the joint PDF is a flat circular cylinder of constant height one over pi across the disc and zero outside. The surface height is completely flat and constant everywhere inside the disc. Pause for three seconds and ask yourself: are the coordinates X and Y of this uniform dart independent?",
+    "zh": "现在暂停片刻，做一道直击 MIT 6.041 灵魂的直觉检验，把独立性与三维切片直接连起来。回想一下，X 与 Y 相互独立当且仅当 f_{X|Y}(x | y) = f_X(x)——也就是说，无论 y 取何值，沿 y 切出的每一片归一化截面都必须形状完全一致。现在假设一枚飞镖完全均匀地落在单位圆盘 x² + y² ≤ 1 内部，其联合 PDF 是圆盘上方高度恒为 1/π 的平坦圆柱，盘外为零。圆盘内曲面高度处处平直恒定。停下来思考三秒：这枚均匀飞镖的横纵坐标 X 与 Y 相互独立吗？"
+  },
+  {
+    "id": "s38_disc_trap_resolved",
+    "act": 5,
+    "kind": "body",
+    "title": "Why Non-Rectangular Support Breaks Independence",
+    "tts": "The answer is a resounding NO—X and Y are strongly dependent even though the joint density is flat inside the disc! Watch what happens when you slice the circular cylinder at two different values of x. At x equals zero, the chord spans the full diameter from minus one to plus one, so Y given X equals zero is Uniform on minus one to one. Now slide the knife to x equals zero point nine near the rim: the circle pinches tightly, crushing Y into the narrow interval from minus zero point four three six to plus zero point four three six, whose normalized density shoots way up to keep area equal to one. Knowing X near the edge drastically shrinks the possible range of Y, proving dependence instantly. Geometrically, if two continuous random variables are independent, their nonzero support domain can never be a circle or a triangle—it must be a Cartesian rectangle.",
+    "zh": "答案是斩钉截铁的「不独立」——哪怕圆盘内部密度处处平坦，X 与 Y 依然强相关！看用刀在两个不同的 x 处切开圆柱会发生什么：在 x=0 处，圆弦横跨完整直径 [-1, 1]，于是给定 X=0 时 Y 均匀分布在 [-1, 1] 上；现在把刀滑到边缘附近的 x=0.9，圆周急剧收窄，把 Y 死死挤压在窄区间 [-0.436, +0.436] 里，归一化密度高度随之飙升以维持面积为 1。得知 X 靠近边缘立刻剧烈压缩了 Y 的取值范围，瞬间证伪独立性！几何铁律：两个连续随机变量若相互独立，其非零支撑域绝不可能是圆盘或三角形，必为笛卡尔矩形。"
+  },
+  {
+    "id": "s39_cond_expectation_iterated",
+    "act": 5,
+    "kind": "body",
+    "title": "Conditional Expectation & Iterated Expectations",
+    "tts": "Once we have the conditional PDF slice f sub X given Y of x given y, we can compute its center of gravity for any fixed observation y. This defines the Conditional Expectation E of X given Y equals y as the integral of x times f sub X given Y of x given y dx. Notice that as y varies, E of X given Y equals y traces out a curve—a function of y—telling us our best average prediction for X given each observed y. Treating Y as random turns this into the random variable E of X given Y. Taking its overall average across all values of y weighted by f sub Y of y recovers the unconditional mean E of X—the celebrated Law of Iterated Expectations, E of X equals E of E of X given Y, also called the Total Expectation Theorem. We are about to see this law shine on Tsitsiklis's grand Lecture Nine finale.",
+    "zh": "有了条件密度切片 f_{X|Y}(x | y) 之后，对于任意固定的观测值 y，我们都能算出这片截面的重心。这就定义了条件期望 E[X | Y = y]，即 x 乘以 f_{X|Y}(x | y) 对 x 的积分。注意随着 y 变化，E[X | Y = y] 描出一条关于 y 的曲线，给出不同观测 y 下对 X 的最佳平均预测；把 y 还原为随机变量 Y，它本身就变成了一个随机变量 E[X | Y]。再用 f_Y(y) 加权对它取总平均，就能精准还原无条件期望 E[X]——这就是大名鼎鼎的迭代期望定律（全期望公式）：E[X] = E[E[X | Y]]。接下来它将在 Tsitsiklis 第九讲的压轴大戏中大放异彩。"
+  },
+  {
+    "id": "s40_act5_to_act6_stick_intro",
+    "act": 5,
+    "kind": "body",
+    "title": "Setting the Stage: Tsitsiklis's Broken Stick",
+    "tts": "At the climax of Lecture Nine, Professor Tsitsiklis throws every single concept we have learned—uniform densities, conditional PDFs, the multiplication rule, non-rectangular support domains, marginal integration, and iterated expectation—into one unforgettable problem. Start with a solid wooden stick of length l. First, break the stick at a completely random uniform location X anywhere between zero and l, keeping the left piece of length X. Next, take that surviving piece of length X and break it a second time at a completely random uniform location Y anywhere between zero and X. Notice immediately that Y can never exceed X, locking the pair X comma Y strictly inside a triangular domain. Let us construct the exact joint density surface over that triangle and uncover a surprising logarithmic curve.",
+    "zh": "在第九讲的高潮时刻，Tsitsiklis 教授把我们学过的全部武器——均匀密度、条件 PDF、乘法公式、非矩形支撑域、边缘积分与迭代期望——一股脑投入一道令人难忘的综合大题。拿一根长度为 l 的完整木棍：第一次在 [0, l] 上完全均匀随机地折断于 X 处，保留左侧长为 X 的一段；接着对这段长为 X 的剩余木棍，在 [0, X] 上再次完全均匀随机地折断于 Y 处。立刻就能看出 Y 绝不可能超过 X，把随机点 (X, Y) 死死锁在一个三角形区域内。现在就让我们在这片三角形上方立起精确的联合密度曲面，揭开一条意想不到的对数曲线。"
+  },
+  {
+    "id": "s41_stick_joint_triangle",
+    "act": 6,
+    "kind": "body",
+    "title": "The Broken Stick 3D Hyperbolic Joint Surface",
+    "tts": "Let us build the joint PDF f sub X comma Y of x comma y for the broken stick using the multiplication rule. The first break X is Uniform on zero to l, so its marginal density is f sub X of x equals one over l. Given that the first break landed at X equals x, the second break Y is Uniform on the surviving interval from zero to x, so its conditional density is f sub Y given X of y given x equals one over x for zero less than or equal to y less than or equal to x. Multiplying them produces the joint density f sub X comma Y of x comma y equals one over l times x—valid ONLY inside the shaded lower triangle zero less than or equal to y less than or equal to x less than or equal to l, and strictly zero above the diagonal y equals x. Look at the 3D surface rising above that triangle: it is NOT flat! As x shrinks toward zero, the remaining stick grows tiny, so probability concentrates furiously and the surface climbs into a gleaming hyperbolic ridge soaring toward infinity along x equals zero.",
+    "zh": "现在用乘法公式构建断棍子问题的联合密度 f_{X,Y}(x, y)。第一次折断点 X 在 [0, l] 上均匀分布，边缘密度为 f_X(x) = 1/l；给定第一次折断在 x 处，第二次折断点 Y 在剩余区间 [0, x] 上均匀分布，条件密度为 f_{Y|X}(y | x) = 1/x（0 ≤ y ≤ x）。两者相乘得到联合密度 f_{X,Y}(x, y) = 1/(lx)——注意它「仅仅」在下方阴影三角形 0 ≤ y ≤ x ≤ l 内成立，对角线 y = x 上方严格为零！俯瞰三角形上方隆起的三维曲面：它绝不是平的！随着 x 缩向零，剩下的木棍越来越短，概率被剧烈压缩，曲面沿 x = 0 飙升为一道直冲云霄的双曲悬崖。"
+  },
+  {
+    "id": "s42_stick_expectation_question",
+    "act": 6,
+    "kind": "question",
+    "title": "What Is the Expected Length After Two Breaks",
+    "tts": "Before we compute the marginal density of Y by calculus, pause and test your intuition on the final surviving piece length Y. The original stick starts at length l. On average, the first uniform break cuts it in half, leaving an average length of l over two. Then we break that surviving piece uniformly a second time, cutting whatever remains in half once more. Pause for three seconds and ask yourself: what is the exact expected value E of Y of the final piece—is it l over four, and is the full marginal distribution of Y uniform, or skewed sharply toward zero?",
+    "zh": "在动用微积分求 Y 的边缘密度之前，先停下来检验你对最终残段长度 Y 的直觉。原木棍长 l，第一次均匀折断平均把它砍掉一半，平均剩下 l/2；接着再对残段做第二次均匀折断，似乎又会平均砍掉一半。停下来思考三秒：最终残段长度 Y 的精确期望 E[Y] 究竟是不是 l/4？而且 Y 的完整边缘分布到底是均匀的，还是剧烈偏向零点？"
+  },
+  {
+    "id": "s43_stick_marginal_log",
+    "act": 6,
+    "kind": "body",
+    "title": "The Logarithmic Marginal & E[Y] = l/4",
+    "tts": "Watch how the geometry of the triangular support yields a stunning marginal density for Y. Fix a horizontal height y between zero and l, and integrate the joint density one over l x with respect to x. Where is the density nonzero along that horizontal line. Not from zero to l—only from the diagonal boundary x equals y out to the right edge x equals l! Integrating one over x dx gives the natural logarithm, yielding f sub Y of y equals one over l times the natural log of l over y. At y equals l, log of one vanishes to zero; as y approaches zero, the logarithm blows up toward infinity, piling probability heavily near tiny slivers! Now compute the expectation E of Y by integrating y times one over l log of l over y from zero to l: integration by parts confirms E of Y equals l over four—matching the Law of Iterated Expectations E of X over two equals l over four, while reminding us why Tsitsiklis warns never to trust sloppy symmetry guesses without checking the math.",
+    "zh": "看三角形支撑域的几何如何孕育出一条惊艳的边缘密度曲线。固定高度 y ∈ (0, l)，沿水平方向对联合密度 1/(lx) 关于 x 积分。这条水平线上哪里密度非零？绝不是从 0 到 l，而是只从对角边界 x = y 到右边界 x = l！对 1/x 积分得到自然对数，于是 f_Y(y) = (1/l) ln(l/y)。在 y = l 处 ln(1) = 0；当 y 趋近 0 时对数冲向无穷大，把大量概率堆在极短的碎木片附近！再对 y · (1/l) ln(l/y) 从 0 到 l 分部积分，精确算出 E[Y] = l/4——与全期望公式 E[X/2] = l/4 完美吻合，同时也印证了 Tsitsiklis 的告诫：切勿轻信粗糙的对称猜测，必须用严密数学核验。"
+  },
+  {
+    "id": "s44_continuous_bayes_intuition",
+    "act": 6,
+    "kind": "body",
+    "title": "Continuous Bayes' Rule: Updating Beliefs in Noise",
+    "tts": "Now we flip the direction of conditioning—the exact move powering modern Bayesian inference and signal processing. Suppose an unknown continuous quantity X—like a transmitted voltage or a physical parameter—has a prior density f sub X of x. We do not observe X directly; instead we observe a noisy measurement Y generated according to the likelihood density f sub Y given X of y given x, such as Y equals X plus Gaussian noise. Once a specific reading y arrives, how should we update our belief about X. Combine the multiplication rule in both directions: f sub X given Y of x given y times f sub Y of y equals f sub X of x times f sub Y given X of y given x. Dividing by the marginal evidence f sub Y of y—computed via total probability as the integral of f sub X of t times f sub Y given X of y given t dt—yields Continuous Bayes' Rule: posterior density is proportional to prior density times likelihood.",
+    "zh": "现在翻转条件化的方向——这正是现代贝叶斯推断与信号处理的核心动作。假设一个未知的连续量 X（例如发送电压或物理参数）带有先验密度 f_X(x)。我们无法直接观测 X，只能看到按似然密度 f_{Y|X}(y | x) 生成的带噪测量值 Y（比如 Y = X 加上高斯噪声）。一旦具体读数 y 抵达，该如何更新对 X 的信念？把两个方向的乘法公式联立：f_{X|Y}(x | y) f_Y(y) = f_X(x) f_{Y|X}(y | x)。两边除以由全概率算出的边缘证据 f_Y(y) = ∫ f_X(t) f_{Y|X}(y | t) dt，立刻得到连续贝叶斯公式：后验密度正比于先验密度乘以似然。"
+  },
+  {
+    "id": "s45_bayes_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Theorem: Continuous & Mixed Bayes' Rule",
+    "tts": "Let us inscribe the complete Continuous and Mixed Bayes' Rule framework cleanly on our final archival cotton-paper plate. In the purely continuous setting, the posterior density f sub X given Y of x given y equals the prior f sub X of x times the likelihood f sub Y given X of y given x, normalized by the integral over all t of f sub X of t times f sub Y given X of y given t dt. Remarkably, the exact same delta-slab logic handles hybrid discrete-continuous inference—for instance, deciding whether a transmitted binary bit A equals zero or one after observing a continuous noisy voltage Y equals y. There, the posterior probability P of A given Y equals y equals the discrete prior P of A times the continuous conditional density f sub Y given A of y, divided by the total density f sub Y of y. Discrete priors and continuous sensors speak the same seamless Bayesian language.",
+    "zh": "让我们在最后一张档案棉纸板上庄重铭刻完整的连续与混合贝叶斯框架。在纯连续情形下，后验密度 f_{X|Y}(x | y) 等于先验 f_X(x) 乘以似然 f_{Y|X}(y | x)，再除以对所有 t 积分得到的归一化证据 ∫ f_X(t) f_{Y|X}(y | t) dt。同样一套极薄切片逻辑还能无缝处理离散—连续混合推断：例如在观测到连续带噪电压 Y = y 之后，判断发送的离散比特事件 A 是 0 还是 1，其后验概率 P(A | Y = y) 等于离散先验 P(A) 乘以连续条件密度 f_{Y|A}(y) 再除以总密度 f_Y(y)。离散先验与连续传感器从此共用一套贝叶斯语言。"
+  },
+  {
+    "id": "s46_derived_cdf_method",
+    "act": 6,
+    "kind": "body",
+    "title": "Derived Distributions: The Universal Two-Step CDF Method",
+    "tts": "Our final pillar of Chapter Three is Section Three Point Six: Derived Distributions. Suppose we know the PDF f sub X of x of a continuous random variable X, and we pass X through a nonlinear transformation Y equals g of X—for example squaring a random velocity to compute kinetic energy Y equals X squared, or inverting a random speed to compute travel time Y equals one over X. How do we find the new PDF f sub Y of y. Never try to guess f sub Y by blindly plugging g inverse into f sub X! Instead, Bertsekas and Tsitsiklis teach the bulletproof two-step CDF method. Step one: compute the CDF capital F sub Y of y by expressing the event g of X less than or equal to y in terms of X and integrating f sub X over that preimage. Step two: differentiate capital F sub Y of y with respect to y to obtain the exact PDF f sub Y of y.",
+    "zh": "第三章的最后一座支柱来自 3.6 节：导出分布。假设已知连续随机变量 X 的密度 f_X(x)，现在把 X 送入一个非线性变换 Y = g(X)——比如把随机速度平方得到动能 Y = X²，或者把随机车速取倒数得到通行时间 Y = 1/X。如何求新变量 Y 的密度 f_Y(y)？千万别盲目把反函数直接塞进 f_X！Bertsekas 与 Tsitsiklis 传授了一套百试百灵的两步 CDF 法。第一步：先把事件 g(X) ≤ y 翻译成关于 X 的原像事件，积分 f_X 算出新变量的 CDF F_Y(y)；第二步：对 F_Y(y) 关于 y 求导，直接拿到精确的 PDF f_Y(y)。"
+  },
+  {
+    "id": "s47_jacobian_elastic_stretch",
+    "act": 6,
+    "kind": "body",
+    "title": "Monotonic Change of Variables & Elastic Density Stretch",
+    "tts": "When the transformation y equals g of x is strictly monotonic and differentiable, differentiating the CDF via the chain rule yields the iconic Change-of-Variables formula: f sub Y of y equals f sub X of g inverse of y, multiplied by the absolute value of the derivative of g inverse of y with respect to y. Why must that extra derivative factor—the one-dimensional Jacobian—appear. Picture probability mass as a glowing elastic band of total area one. A narrow slice of width dx around x gets mapped by g onto a new slice of width dy equals absolute g prime of x times dx around y. Since the same tiny chunk of probability mass must fit inside the new interval, wherever g stretches the axis so dy is wider than dx, the density height f sub Y must drop proportionally by one over absolute g prime; wherever g compresses the axis, the density spikes upward, conserving total probability area at every point.",
+    "zh": "当变换 y = g(x) 严格单调且可微时，用链式法则对 CDF 求导便得到经典的换元公式：f_Y(y) = f_X(g⁻¹(y)) · |d/dy g⁻¹(y)|。为什么必须乘上这个额外的导数因子——一维雅可比项？把概率质量想象成一根总面积恒为 1 的发光橡皮筋：x 附近宽度为 dx 的窄条，经由 g 映射到 y 附近宽度为 dy = |g'(x)| dx 的新区间。同一小块概率质量必须严丝合缝地装进新区间里：凡是 g 把数轴拉宽的地方（dy > dx），密度高度 f_Y 就必须按 1/|g'| 同比降低；凡是 g 把数轴压扁的地方，密度就必然飙高，从而在每一处都严格守恒概率面积。"
+  },
+  {
+    "id": "s48_ch03_grand_synthesis",
+    "act": 6,
+    "kind": "body",
+    "title": "Grand Synthesis: The Calculus of Uncertainty",
+    "tts": "Step back and admire the complete cathedral of Chapter Three that we have built from John Tsitsiklis's MIT lectures and Bertsekas and Tsitsiklis's textbook. Everything that lived on discrete islands now flows smoothly across continuous lines and multidimensional surfaces. Sums became integrals; probability masses became densities per unit length and volumes per unit area; CDFs unified discrete, continuous, and mixed worlds; standardization unlocked the universal Gaussian bell curve; Buffon's needle connected random geometry straight to pi; slicing 3D surfaces revealed conditional densities and why non-rectangular domains like circles and triangles break independence; and the Jacobian showed how probability mass stretches and compresses under transformation. With this continuous and multivariate calculus of uncertainty firmly in your hands, you are ready for everything that follows—from transforms and limit theorems to statistical inference and machine learning.",
+    "zh": "退后一步，俯瞰我们沿着 John Tsitsiklis 的 MIT 课堂与 Bertsekas & Tsitsiklis 教材建起的整座第三章殿堂。昔日栖息在离散孤岛上的一切，如今在连续数轴与多维曲面上自由流淌：求和化为积分，概率质量化为单位长度密度与单位面积体积；CDF 一统离散、连续与混合世界；标准化开启了普适的高斯钟形曲线；布丰投针将随机几何直连圆周率 π；三维山峰切片揭示了条件密度以及圆盘、三角形为何打破独立性；雅可比因子则刻画出概率质量在变换下的弹性伸缩。手握这套连续与多元的不确定性微积分，从变换、极限定理到统计推断与机器学习，整个现代概率世界已向你敞开大门。"
+  }
+]

@@ -1,0 +1,2414 @@
+[
+  {
+    "id": "s01_l23_opening_no_prior_world",
+    "act": 1,
+    "kind": "body",
+    "title": "Entering Classical Statistics Without Priors",
+    "tts": "Welcome to Lecture Twenty Three of MIT Six Zero Four One, opening our final three lectures. Across the previous two lectures, Bayesian inference always started from a prior distribution on every unknown. Now Professor John Tsitsiklis turns to classical statistics, built for worlds without any prior distribution. Today we focus squarely on parameter estimation, saving hypothesis testing for the next two lectures. Three core topics form today's roadmap. First, we introduce the single most versatile generic estimation engine: the Maximum Likelihood method. Second, we study the most common estimation task in practice: estimating the mean of a distribution. Third, we construct confidence intervals to quantify uncertainty around our point estimates. Tsitsiklis warns right away that confidence intervals carry a notorious verbal trap. People casually say the true parameter is ninety five percent likely to lie inside the interval. By the end of this lecture, both the formulas and their exact frequentist meaning will shine clearly.",
+    "zh": "欢迎来到 MIT 6.041 第23讲，开启本学期最后三讲。在前两讲中，贝叶斯推断总是从未知参数的先验分布出发。现在 John Tsitsiklis 教授转向经典统计学，专攻不假定先验的世界。今天我们聚焦参数估计，把假设检验留给接下来两讲。三大核心主题构成了今天的路线图。首先，我们引入最具通用性的参数估计方法：最大似然法。其次，我们剖析实战中最常见的任务：估计一个分布的未知均值。第三，我们构造置信区间，量化点估计周围的不确定性。Tsitsiklis 开篇便提醒，置信区间藏着一个著名的语言陷阱。人们常随口说真实参数有 95% 概率落在该区间内。学完本讲，每个公式及其精准的频率派含义都将一清二楚。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twenty Three of MIT Six Zero Four One, opening our final three lectures.",
+        "zh": "欢迎来到 MIT 6.041 第23讲，开启本学期最后三讲。"
+      },
+      {
+        "en": "Across the previous two lectures, Bayesian inference always started from a prior distribution on every unknown.",
+        "zh": "在前两讲中，贝叶斯推断总是从未知参数的先验分布出发。"
+      },
+      {
+        "en": "Now Professor John Tsitsiklis turns to classical statistics, built for worlds without any prior distribution.",
+        "zh": "现在 John Tsitsiklis 教授转向经典统计学，专攻不假定先验的世界。"
+      },
+      {
+        "en": "Today we focus squarely on parameter estimation, saving hypothesis testing for the next two lectures.",
+        "zh": "今天我们聚焦参数估计，把假设检验留给接下来两讲。"
+      },
+      {
+        "en": "Three core topics form today's roadmap.",
+        "zh": "三大核心主题构成了今天的路线图。"
+      },
+      {
+        "en": "First, we introduce the single most versatile generic estimation engine: the Maximum Likelihood method.",
+        "zh": "首先，我们引入最具通用性的参数估计方法：最大似然法。"
+      },
+      {
+        "en": "Second, we study the most common estimation task in practice: estimating the mean of a distribution.",
+        "zh": "其次，我们剖析实战中最常见的任务：估计一个分布的未知均值。"
+      },
+      {
+        "en": "Third, we construct confidence intervals to quantify uncertainty around our point estimates.",
+        "zh": "第三，我们构造置信区间，量化点估计周围的不确定性。"
+      },
+      {
+        "en": "Tsitsiklis warns right away that confidence intervals carry a notorious verbal trap.",
+        "zh": "Tsitsiklis 开篇便提醒，置信区间藏着一个著名的语言陷阱。"
+      },
+      {
+        "en": "People casually say the true parameter is ninety five percent likely to lie inside the interval.",
+        "zh": "人们常随口说真实参数有 95% 概率落在该区间内。"
+      },
+      {
+        "en": "By the end of this lecture, both the formulas and their exact frequentist meaning will shine clearly.",
+        "zh": "学完本讲，每个公式及其精准的频率派含义都将一清二楚。"
+      }
+    ]
+  },
+  {
+    "id": "s02_parameter_constant_semicolon",
+    "act": 1,
+    "kind": "body",
+    "title": "Deterministic Parameter Theta and the Semicolon",
+    "tts": "Begin with the big architectural framework of classical parameter estimation. Visually, the measurement diagram looks nearly identical to our Bayesian picture. An unknown parameter lowercase theta feeds a noisy device that outputs random data capital X. Naturally, the probability distribution of capital X depends on the value of theta. Here arrives the sharp philosophical break from Bayesian inference. In classical statistics, theta is simply a fixed deterministic real number, never a random variable. Nothing is random about theta, and it carries no prior probability distribution whatsoever. Because conditional distributions require two random variables, a vertical conditioning bar would be mathematically wrong. To mark this cleanly, Tsitsiklis replaces the bar with a semicolon: f sub X of x semicolon theta. For instance, capital X might follow a Normal distribution with variance one and unknown mean theta. Our job is then clear: engineer an estimator box that turns noisy observations into an estimate of theta.",
+    "zh": "先从经典参数估计的宏观框架出发。从框图看，测量流程与先前的贝叶斯图景几乎相同。未知参数小写 θ 经由含噪测量仪器，输出随机观测数据 X。显然，观测数据 X 的概率分布取决于参数 θ 的取值。而经典学派与贝叶斯学派的分水岭恰恰在此出现。在经典统计学里，θ 只是固定的确定性实数，绝非随机变量。θ 本身毫无随机性，也不附带任何先验概率分布。条件分布要求两个对象皆为随机变量，因此画条件竖线在语法上并不恰当。为标明这一区别，Tsitsiklis 把竖线换成分号，写作 f(x; θ)。例如，X 可服从方差为 1、未知均值为 θ 的正态分布。我们的任务随即明确：设计估计器，把含噪数据转化为 θ 的估计。",
+    "segments": [
+      {
+        "en": "Begin with the big architectural framework of classical parameter estimation.",
+        "zh": "先从经典参数估计的宏观框架出发。"
+      },
+      {
+        "en": "Visually, the measurement diagram looks nearly identical to our Bayesian picture.",
+        "zh": "从框图看，测量流程与先前的贝叶斯图景几乎相同。"
+      },
+      {
+        "en": "An unknown parameter lowercase theta feeds a noisy device that outputs random data capital X.",
+        "zh": "未知参数小写 θ 经由含噪测量仪器，输出随机观测数据 X。"
+      },
+      {
+        "en": "Naturally, the probability distribution of capital X depends on the value of theta.",
+        "zh": "显然，观测数据 X 的概率分布取决于参数 θ 的取值。"
+      },
+      {
+        "en": "Here arrives the sharp philosophical break from Bayesian inference.",
+        "zh": "而经典学派与贝叶斯学派的分水岭恰恰在此出现。"
+      },
+      {
+        "en": "In classical statistics, theta is simply a fixed deterministic real number, never a random variable.",
+        "zh": "在经典统计学里，θ 只是固定的确定性实数，绝非随机变量。"
+      },
+      {
+        "en": "Nothing is random about theta, and it carries no prior probability distribution whatsoever.",
+        "zh": "θ 本身毫无随机性，也不附带任何先验概率分布。"
+      },
+      {
+        "en": "Because conditional distributions require two random variables, a vertical conditioning bar would be mathematically wrong.",
+        "zh": "条件分布要求两个对象皆为随机变量，因此画条件竖线在语法上并不恰当。"
+      },
+      {
+        "en": "To mark this cleanly, Tsitsiklis replaces the bar with a semicolon: f sub X of x semicolon theta.",
+        "zh": "为标明这一区别，Tsitsiklis 把竖线换成分号，写作 f(x; θ)。"
+      },
+      {
+        "en": "For instance, capital X might follow a Normal distribution with variance one and unknown mean theta.",
+        "zh": "例如，X 可服从方差为 1、未知均值为 θ 的正态分布。"
+      },
+      {
+        "en": "Our job is then clear: engineer an estimator box that turns noisy observations into an estimate of theta.",
+        "zh": "我们的任务随即明确：设计估计器，把含噪数据转化为 θ 的估计。"
+      }
+    ]
+  },
+  {
+    "id": "s03_vector_models_candidate_family",
+    "act": 1,
+    "kind": "body",
+    "title": "Vector Data and the Family of Candidate Models",
+    "tts": "Notice an important point of generality that Tsitsiklis emphasizes right away. Although we write compact single letters capital X and lowercase theta, neither needs to be scalar. Everything we prove today holds unchanged when X and theta are vectors. In practice, you gather a vector of measurements capital X one through capital X sub n. Likewise, a model may hide multiple unknown parameters at once, such as both mean and variance. Now appreciate the deeper worldview behind refusing a prior on theta. Instead of one single joint probability space, classical statistics imagines a gallery of candidate probabilistic models. One candidate is a Normal distribution with mean zero, another has mean two, another has mean five. Each candidate real number theta spawns its own complete probability law for the observations X. Classical inference inspects observed data to judge which candidate model in the gallery governs reality.",
+    "zh": "请注意 Tsitsiklis 紧接着强调的一条重要普遍性原则。虽然我们只写单字母 X 与 θ，但它们不必是一维标量。今天证明的一切结论，在 X 与 θ 均为向量时同样完全成立。实战中，你通常采集一整组观测向量 X₁ 到 Xₙ。同样，模型也可能同时藏着多个未知参数，如均值与方差。现在体会拒绝为 θ 假定先验背后更深层的数学世界观。经典统计学不设单一联合概率空间，而是设想一整座候选概率模型长廊。一个候选模型是均值 0 的正态分布，另一个均值 2，还有一个均值 5。每个候选实数 θ 都独立对应一套支配观测数据 X 的概率律。经典推断审视观测数据，判断长廊中究竟哪个候选模型主宰现实。",
+    "segments": [
+      {
+        "en": "Notice an important point of generality that Tsitsiklis emphasizes right away.",
+        "zh": "请注意 Tsitsiklis 紧接着强调的一条重要普遍性原则。"
+      },
+      {
+        "en": "Although we write compact single letters capital X and lowercase theta, neither needs to be scalar.",
+        "zh": "虽然我们只写单字母 X 与 θ，但它们不必是一维标量。"
+      },
+      {
+        "en": "Everything we prove today holds unchanged when X and theta are vectors.",
+        "zh": "今天证明的一切结论，在 X 与 θ 均为向量时同样完全成立。"
+      },
+      {
+        "en": "In practice, you gather a vector of measurements capital X one through capital X sub n.",
+        "zh": "实战中，你通常采集一整组观测向量 X₁ 到 Xₙ。"
+      },
+      {
+        "en": "Likewise, a model may hide multiple unknown parameters at once, such as both mean and variance.",
+        "zh": "同样，模型也可能同时藏着多个未知参数，如均值与方差。"
+      },
+      {
+        "en": "Now appreciate the deeper worldview behind refusing a prior on theta.",
+        "zh": "现在体会拒绝为 θ 假定先验背后更深层的数学世界观。"
+      },
+      {
+        "en": "Instead of one single joint probability space, classical statistics imagines a gallery of candidate probabilistic models.",
+        "zh": "经典统计学不设单一联合概率空间，而是设想一整座候选概率模型长廊。"
+      },
+      {
+        "en": "One candidate is a Normal distribution with mean zero, another has mean two, another has mean five.",
+        "zh": "一个候选模型是均值 0 的正态分布，另一个均值 2，还有一个均值 5。"
+      },
+      {
+        "en": "Each candidate real number theta spawns its own complete probability law for the observations X.",
+        "zh": "每个候选实数 θ 都独立对应一套支配观测数据 X 的概率律。"
+      },
+      {
+        "en": "Classical inference inspects observed data to judge which candidate model in the gallery governs reality.",
+        "zh": "经典推断审视观测数据，判断长廊中究竟哪个候选模型主宰现实。"
+      }
+    ]
+  },
+  {
+    "id": "s04_simple_vs_composite_models",
+    "act": 1,
+    "kind": "body",
+    "title": "Simple Versus Composite Coin Models",
+    "tts": "Tsitsiklis makes this model-gallery viewpoint vivid with two crisp coin-tossing examples. First, suppose a coin has unknown bias guaranteed to be either one half or three quarters. You flip the coin several times and decide which of those two exact biases generated the data. Here your gallery contains just two specific, cleanly separated candidate models. Now consider a richer second scenario that appears constantly in real scientific testing. One hypothesis claims the coin is unbiased, pinning theta strictly to one half. The alternative hypothesis claims simply that the coin is biased, meaning theta differs from one half. Notice the sharp asymmetry between those two hypotheses. Unbiased specifies one single model, whereas biased bundles infinitely many candidate models together: zero point six, zero point seven, zero point eight, and beyond. Discriminating one model from a whole family belongs to hypothesis testing next week, while today we master continuous parameter estimation.",
+    "zh": "Tsitsiklis 用两个利落的抛硬币实例，把候选模型视角讲得活灵活现。首先，假设一枚硬币的未知正面概率 θ 只能是 1/2 或 3/4。你抛掷若干次，据此判断究竟哪个偏置生成了观测序列。此时，模型长廊里只有两个彼此孤立、明确具体的候选模型。再看第二个更丰富、也更常见于真实科学检验的场景。一个假设宣称硬币无偏，把参数 θ 钉死在 1/2。备选假设只宣称硬币有偏，即 θ 不等于 1/2。留意这两个假设之间鲜明的不对称性。无偏只指唯一模型，而有偏却把无穷多个模型捆在一起：0.6、0.7、0.8 等等。区分单模型与模型族属于下周的假设检验，今天我们专攻连续参数估计。",
+    "segments": [
+      {
+        "en": "Tsitsiklis makes this model-gallery viewpoint vivid with two crisp coin-tossing examples.",
+        "zh": "Tsitsiklis 用两个利落的抛硬币实例，把候选模型视角讲得活灵活现。"
+      },
+      {
+        "en": "First, suppose a coin has unknown bias guaranteed to be either one half or three quarters.",
+        "zh": "首先，假设一枚硬币的未知正面概率 θ 只能是 1/2 或 3/4。"
+      },
+      {
+        "en": "You flip the coin several times and decide which of those two exact biases generated the data.",
+        "zh": "你抛掷若干次，据此判断究竟哪个偏置生成了观测序列。"
+      },
+      {
+        "en": "Here your gallery contains just two specific, cleanly separated candidate models.",
+        "zh": "此时，模型长廊里只有两个彼此孤立、明确具体的候选模型。"
+      },
+      {
+        "en": "Now consider a richer second scenario that appears constantly in real scientific testing.",
+        "zh": "再看第二个更丰富、也更常见于真实科学检验的场景。"
+      },
+      {
+        "en": "One hypothesis claims the coin is unbiased, pinning theta strictly to one half.",
+        "zh": "一个假设宣称硬币无偏，把参数 θ 钉死在 1/2。"
+      },
+      {
+        "en": "The alternative hypothesis claims simply that the coin is biased, meaning theta differs from one half.",
+        "zh": "备选假设只宣称硬币有偏，即 θ 不等于 1/2。"
+      },
+      {
+        "en": "Notice the sharp asymmetry between those two hypotheses.",
+        "zh": "留意这两个假设之间鲜明的不对称性。"
+      },
+      {
+        "en": "Unbiased specifies one single model, whereas biased bundles infinitely many candidate models together: zero point six, zero point seven, zero point eight, and beyond.",
+        "zh": "无偏只指唯一模型，而有偏却把无穷多个模型捆在一起：0.6、0.7、0.8 等等。"
+      },
+      {
+        "en": "Discriminating one model from a whole family belongs to hypothesis testing next week, while today we master continuous parameter estimation.",
+        "zh": "区分单模型与模型族属于下周的假设检验，今天我们专攻连续参数估计。"
+      }
+    ]
+  },
+  {
+    "id": "s05_estimator_box_random_theta_hat",
+    "act": 1,
+    "kind": "body",
+    "title": "The Estimator Box and Randomness of Theta Hat",
+    "tts": "Zoom onto the data-processing box at the center of parameter estimation. A continuous deterministic parameter lowercase theta governs our noisy apparatus, outputting random observations capital X. We design a rule g acting on capital X to produce our estimator, denoted uppercase Theta hat. Verify the mathematical identity of capital Theta hat right away. Even though true lowercase theta is a fixed constant, the estimator capital Theta hat is unmistakably a random variable. The reason is elementary: the observations capital X are random, and any function of random variables is itself random. Follow that dependence chain one step further. The probability distribution of capital Theta hat comes from the distribution of capital X. And the distribution of capital X depends on whichever deterministic value lowercase theta actually takes. Therefore, the sampling distribution of capital Theta hat shifts whenever true theta changes. Our engineering goal is clear: keep the estimation error Theta hat minus theta small under every possible value of theta.",
+    "zh": "把镜头推向参数估计正中央的这台数据处理黑盒。连续确定性参数小写 θ 支配含噪仪器，输出随机观测数据 X。我们设计规则 g 作用于 X，输出估计量，记为大写 Θ̂。此刻立即确认大写 Θ̂ 的数学身份。哪怕真实小写 θ 是固定常数，估计量 Θ̂ 依然无可置疑地是随机变量。道理十分朴素：观测数据 X 随机，随机变量的任何函数本身也是随机变量。顺着这条依赖链再往前看一步。估计量 Θ̂ 的概率分布源自观测数据 X 的概率分布。而数据 X 的分布又取决于确定性参数 θ 究竟取了哪个真实值。因此，Θ̂ 的抽样分布会随着真实 θ 的改变而相应平移。我们的工程目标很清晰：无论 θ 取何值，都要把误差 Θ̂ − θ 压小。",
+    "segments": [
+      {
+        "en": "Zoom onto the data-processing box at the center of parameter estimation.",
+        "zh": "把镜头推向参数估计正中央的这台数据处理黑盒。"
+      },
+      {
+        "en": "A continuous deterministic parameter lowercase theta governs our noisy apparatus, outputting random observations capital X.",
+        "zh": "连续确定性参数小写 θ 支配含噪仪器，输出随机观测数据 X。"
+      },
+      {
+        "en": "We design a rule g acting on capital X to produce our estimator, denoted uppercase Theta hat.",
+        "zh": "我们设计规则 g 作用于 X，输出估计量，记为大写 Θ̂。"
+      },
+      {
+        "en": "Verify the mathematical identity of capital Theta hat right away.",
+        "zh": "此刻立即确认大写 Θ̂ 的数学身份。"
+      },
+      {
+        "en": "Even though true lowercase theta is a fixed constant, the estimator capital Theta hat is unmistakably a random variable.",
+        "zh": "哪怕真实小写 θ 是固定常数，估计量 Θ̂ 依然无可置疑地是随机变量。"
+      },
+      {
+        "en": "The reason is elementary: the observations capital X are random, and any function of random variables is itself random.",
+        "zh": "道理十分朴素：观测数据 X 随机，随机变量的任何函数本身也是随机变量。"
+      },
+      {
+        "en": "Follow that dependence chain one step further.",
+        "zh": "顺着这条依赖链再往前看一步。"
+      },
+      {
+        "en": "The probability distribution of capital Theta hat comes from the distribution of capital X.",
+        "zh": "估计量 Θ̂ 的概率分布源自观测数据 X 的概率分布。"
+      },
+      {
+        "en": "And the distribution of capital X depends on whichever deterministic value lowercase theta actually takes.",
+        "zh": "而数据 X 的分布又取决于确定性参数 θ 究竟取了哪个真实值。"
+      },
+      {
+        "en": "Therefore, the sampling distribution of capital Theta hat shifts whenever true theta changes.",
+        "zh": "因此，Θ̂ 的抽样分布会随着真实 θ 的改变而相应平移。"
+      },
+      {
+        "en": "Our engineering goal is clear: keep the estimation error Theta hat minus theta small under every possible value of theta.",
+        "zh": "我们的工程目标很清晰：无论 θ 取何值，都要把误差 Θ̂ − θ 压小。"
+      }
+    ]
+  },
+  {
+    "id": "s06_maximum_likelihood_principle",
+    "act": 1,
+    "kind": "body",
+    "title": "The Maximum Likelihood Principle",
+    "tts": "Without a prior distribution on the table, we need a principled generic method to construct good estimators. That brings us directly to the cornerstone of classical estimation: the Maximum Likelihood principle. Suppose the experiment concludes and hands us concrete observed data lowercase x. Now scan across every candidate parameter value theta in our model gallery. For any particular theta, our model tells us the probability p sub X of x semicolon theta. It measures how probable our actually observed data x would have been under that candidate theta. Test a different candidate theta, and the same observed dataset x receives a different probability. The Maximum Likelihood rule makes one irresistibly clean choice. Pick the value of theta that makes the data we actually observed most likely to have occurred. For discrete data we maximize the PMF p sub X of x semicolon theta over theta. For continuous data we apply our usual Six Zero Four One recipe and maximize the joint density f sub X of x semicolon theta.",
+    "zh": "桌面上没有先验分布时，我们需要一套有理有据的通用造估计量方法。这便直接引出经典参数估计的基石：最大似然原理。假设实验完成，交到我们手里一组具体观测数据小写 x。现在逐一扫描模型长廊中的每一个候选参数 θ。对任意特定 θ，模型都能给出观测到 x 的概率 p(x; θ)。它衡量的是：若该候选 θ 为真，手中这组数据 x 出现的可能性有多大。换一个候选 θ，同一组观测数据 x 就会对应另一个不同的出现概率。最大似然法则做出了一个干净利落的选择。挑选令我们实际观测到的数据最有可能出现的那个 θ。对离散数据，我们对 θ 最大化概率质量函数 p(x; θ)。对连续数据，照 6.041 惯例改对 θ 最大化联合概率密度 f(x; θ)。",
+    "segments": [
+      {
+        "en": "Without a prior distribution on the table, we need a principled generic method to construct good estimators.",
+        "zh": "桌面上没有先验分布时，我们需要一套有理有据的通用造估计量方法。"
+      },
+      {
+        "en": "That brings us directly to the cornerstone of classical estimation: the Maximum Likelihood principle.",
+        "zh": "这便直接引出经典参数估计的基石：最大似然原理。"
+      },
+      {
+        "en": "Suppose the experiment concludes and hands us concrete observed data lowercase x.",
+        "zh": "假设实验完成，交到我们手里一组具体观测数据小写 x。"
+      },
+      {
+        "en": "Now scan across every candidate parameter value theta in our model gallery.",
+        "zh": "现在逐一扫描模型长廊中的每一个候选参数 θ。"
+      },
+      {
+        "en": "For any particular theta, our model tells us the probability p sub X of x semicolon theta.",
+        "zh": "对任意特定 θ，模型都能给出观测到 x 的概率 p(x; θ)。"
+      },
+      {
+        "en": "It measures how probable our actually observed data x would have been under that candidate theta.",
+        "zh": "它衡量的是：若该候选 θ 为真，手中这组数据 x 出现的可能性有多大。"
+      },
+      {
+        "en": "Test a different candidate theta, and the same observed dataset x receives a different probability.",
+        "zh": "换一个候选 θ，同一组观测数据 x 就会对应另一个不同的出现概率。"
+      },
+      {
+        "en": "The Maximum Likelihood rule makes one irresistibly clean choice.",
+        "zh": "最大似然法则做出了一个干净利落的选择。"
+      },
+      {
+        "en": "Pick the value of theta that makes the data we actually observed most likely to have occurred.",
+        "zh": "挑选令我们实际观测到的数据最有可能出现的那个 θ。"
+      },
+      {
+        "en": "For discrete data we maximize the PMF p sub X of x semicolon theta over theta.",
+        "zh": "对离散数据，我们对 θ 最大化概率质量函数 p(x; θ)。"
+      },
+      {
+        "en": "For continuous data we apply our usual Six Zero Four One recipe and maximize the joint density f sub X of x semicolon theta.",
+        "zh": "对连续数据，照 6.041 惯例改对 θ 最大化联合概率密度 f(x; θ)。"
+      }
+    ]
+  },
+  {
+    "id": "s07_mle_vs_bayesian_map",
+    "act": 1,
+    "kind": "body",
+    "title": "Comparing Maximum Likelihood With Bayesian MAP",
+    "tts": "Place classical Maximum Likelihood directly beside the Bayesian MAP rule from Lecture Twenty One. First notice the striking syntactic reversal between their formulas. Classical Maximum Likelihood maximizes p sub X of x semicolon theta, the probability of data X for a candidate theta. Bayesian MAP treats Theta as random and maximizes the posterior p sub Theta given X of theta given x. The roles of X and theta stand flipped in opposite directions. Yet how deeply do the two estimates differ once we actually solve them. Expand the Bayesian posterior explicitly using Bayes' rule. It equals the prior p sub Theta of theta times the likelihood p sub X given Theta of x given theta, divided by p sub X of x. Remember what variable we maximize over: observed data x stay fixed while we search over theta. Look at the normalizing denominator p sub X of x: it does not involve theta at all. So maximizing the posterior over theta is completely identical to maximizing the numerator alone: prior times likelihood.",
+    "zh": "将经典最大似然与第21讲的贝叶斯最大后验法则并排对照。首先映入眼帘的是两个公式之间鲜明的语法反转。经典最大似然最大化 p(x; θ)，即候选参数 θ 下观测数据 X 的概率。贝叶斯 MAP 视 Θ 为随机变量，最大化后验概率 p(θ|x)。X 与 θ 的位置恰好彼此倒转。可一旦真正动手求解，这两种估计究竟相差多远。用贝叶斯公式把贝叶斯后验明确展开。它等于先验 p(θ) 乘以似然 p(x|θ)，再除以边缘概率 p(x)。记住我们对谁求最大：观测数据 x 固定，我们只对候选 θ 搜索。看归一化分母 p(x)：它压根不含 θ。因此最大化整个后验，完全等价于只最大化分子：先验乘以似然。",
+    "segments": [
+      {
+        "en": "Place classical Maximum Likelihood directly beside the Bayesian MAP rule from Lecture Twenty One.",
+        "zh": "将经典最大似然与第21讲的贝叶斯最大后验法则并排对照。"
+      },
+      {
+        "en": "First notice the striking syntactic reversal between their formulas.",
+        "zh": "首先映入眼帘的是两个公式之间鲜明的语法反转。"
+      },
+      {
+        "en": "Classical Maximum Likelihood maximizes p sub X of x semicolon theta, the probability of data X for a candidate theta.",
+        "zh": "经典最大似然最大化 p(x; θ)，即候选参数 θ 下观测数据 X 的概率。"
+      },
+      {
+        "en": "Bayesian MAP treats Theta as random and maximizes the posterior p sub Theta given X of theta given x.",
+        "zh": "贝叶斯 MAP 视 Θ 为随机变量，最大化后验概率 p(θ|x)。"
+      },
+      {
+        "en": "The roles of X and theta stand flipped in opposite directions.",
+        "zh": "X 与 θ 的位置恰好彼此倒转。"
+      },
+      {
+        "en": "Yet how deeply do the two estimates differ once we actually solve them.",
+        "zh": "可一旦真正动手求解，这两种估计究竟相差多远。"
+      },
+      {
+        "en": "Expand the Bayesian posterior explicitly using Bayes' rule.",
+        "zh": "用贝叶斯公式把贝叶斯后验明确展开。"
+      },
+      {
+        "en": "It equals the prior p sub Theta of theta times the likelihood p sub X given Theta of x given theta, divided by p sub X of x.",
+        "zh": "它等于先验 p(θ) 乘以似然 p(x|θ)，再除以边缘概率 p(x)。"
+      },
+      {
+        "en": "Remember what variable we maximize over: observed data x stay fixed while we search over theta.",
+        "zh": "记住我们对谁求最大：观测数据 x 固定，我们只对候选 θ 搜索。"
+      },
+      {
+        "en": "Look at the normalizing denominator p sub X of x: it does not involve theta at all.",
+        "zh": "看归一化分母 p(x)：它压根不含 θ。"
+      },
+      {
+        "en": "So maximizing the posterior over theta is completely identical to maximizing the numerator alone: prior times likelihood.",
+        "zh": "因此最大化整个后验，完全等价于只最大化分子：先验乘以似然。"
+      }
+    ]
+  },
+  {
+    "id": "s08_mle_as_flat_prior_map",
+    "act": 1,
+    "kind": "body",
+    "title": "Maximum Likelihood as Flat-Prior MAP",
+    "tts": "Once that theta-free denominator vanishes, both methods look remarkably alike. Bayesian MAP maximizes the prior p sub Theta of theta multiplied by the observation likelihood. Classical Maximum Likelihood maximizes that exact observation likelihood all by itself, with no prior factor. Now ask when these two maximizations return the exact same number. Suppose the Bayesian prior p sub Theta of theta is constant across all candidate values of theta. Scaling a curve by a positive constant changes its height without moving its horizontal peak. Instantly, the Bayesian MAP peak and the classical Maximum Likelihood peak lock onto the identical parameter value. This hands us Tsitsiklis's crisp conceptual interpretation of Maximum Likelihood. Maximum Likelihood gives essentially the same answer as Bayesian MAP under a flat uniform prior where every theta starts equally likely. Philosophically, classical statistics still treats theta strictly as a constant — now let us test this engine on real continuous data.",
+    "zh": "一旦那个不含 θ 的分母退场，两种方法顿时显得惊人相似。贝叶斯 MAP 最大化先验 p(θ) 与观测似然的乘积。经典最大似然则直接最大化观测似然本身，前面不乘先验因子。现在问一句：这两次最大化何时会给出完全相同的数值。假设贝叶斯先验 p(θ) 在所有候选 θ 上是一条平直常数。给曲线乘以正常数只会拉伸高度，绝不改变最高峰的横坐标。刹那间，贝叶斯 MAP 峰值与经典最大似然峰值牢牢重合于同一个 θ。这便赋予我们 Tsitsiklis 对最大似然法的精辟诠释。最大似然的结果，本质上就是贝叶斯世界假定平坦均匀先验时的 MAP 估计。哲学上经典学派仍视 θ 为常数——现在就把它投入连续实例一试身手。",
+    "segments": [
+      {
+        "en": "Once that theta-free denominator vanishes, both methods look remarkably alike.",
+        "zh": "一旦那个不含 θ 的分母退场，两种方法顿时显得惊人相似。"
+      },
+      {
+        "en": "Bayesian MAP maximizes the prior p sub Theta of theta multiplied by the observation likelihood.",
+        "zh": "贝叶斯 MAP 最大化先验 p(θ) 与观测似然的乘积。"
+      },
+      {
+        "en": "Classical Maximum Likelihood maximizes that exact observation likelihood all by itself, with no prior factor.",
+        "zh": "经典最大似然则直接最大化观测似然本身，前面不乘先验因子。"
+      },
+      {
+        "en": "Now ask when these two maximizations return the exact same number.",
+        "zh": "现在问一句：这两次最大化何时会给出完全相同的数值。"
+      },
+      {
+        "en": "Suppose the Bayesian prior p sub Theta of theta is constant across all candidate values of theta.",
+        "zh": "假设贝叶斯先验 p(θ) 在所有候选 θ 上是一条平直常数。"
+      },
+      {
+        "en": "Scaling a curve by a positive constant changes its height without moving its horizontal peak.",
+        "zh": "给曲线乘以正常数只会拉伸高度，绝不改变最高峰的横坐标。"
+      },
+      {
+        "en": "Instantly, the Bayesian MAP peak and the classical Maximum Likelihood peak lock onto the identical parameter value.",
+        "zh": "刹那间，贝叶斯 MAP 峰值与经典最大似然峰值牢牢重合于同一个 θ。"
+      },
+      {
+        "en": "This hands us Tsitsiklis's crisp conceptual interpretation of Maximum Likelihood.",
+        "zh": "这便赋予我们 Tsitsiklis 对最大似然法的精辟诠释。"
+      },
+      {
+        "en": "Maximum Likelihood gives essentially the same answer as Bayesian MAP under a flat uniform prior where every theta starts equally likely.",
+        "zh": "最大似然的结果，本质上就是贝叶斯世界假定平坦均匀先验时的 MAP 估计。"
+      },
+      {
+        "en": "Philosophically, classical statistics still treats theta strictly as a constant — now let us test this engine on real continuous data.",
+        "zh": "哲学上经典学派仍视 θ 为常数——现在就把它投入连续实例一试身手。"
+      }
+    ]
+  },
+  {
+    "id": "s09_exponential_iid_joint_pdf",
+    "act": 2,
+    "kind": "body",
+    "title": "Joint Likelihood of Independent Exponential Data",
+    "tts": "Let us work through Tsitsiklis's flagship Maximum Likelihood example on the board. Suppose observations capital X one through capital X sub n are independent, identically distributed Exponential random variables. They share one unknown positive scalar rate parameter lowercase theta. Each nonnegative observation x sub i has Exponential density theta times e to the minus theta x sub i. Notice we have a one-dimensional parameter theta paired with an n-dimensional vector of continuous measurements. Because the observations are continuous, we build the likelihood using the joint PDF f sub X of x semicolon theta. Remember Tsitsiklis's careful reminder whenever someone loosely says density given theta. That never means conditioning on a random variable — it simply evaluates the density for a candidate parameter theta. By independence, the joint density of all n measurements factors cleanly into the product of the n individual densities. Collecting powers and exponents gives our joint likelihood: theta to the n times e to the minus theta sum of x sub i.",
+    "zh": "让我们在黑板上跑通 Tsitsiklis 的旗舰最大似然算例。假设观测数据 X₁ 到 Xₙ 是独立同分布的指数随机变量。它们共享一个未知的正标量速率参数小写 θ。每个非负观测值 xᵢ 的指数密度为 θ·exp(−θxᵢ)。注意这里是一维参数 θ 配上 n 维连续观测向量。由于数据连续，我们用联合概率密度 f(x; θ) 构造似然函数。牢记 Tsitsiklis 的严谨提醒：有人随口说“给定 θ 的密度”时务必清醒。那绝非对随机变量求条件，只是把密度代入候选参数 θ 求值。由独立性，n 个观测的联合密度干净分解为 n 个单变量密度之积。合并幂次与指数，得到联合似然：θⁿ·exp(−θ∑xᵢ)。",
+    "segments": [
+      {
+        "en": "Let us work through Tsitsiklis's flagship Maximum Likelihood example on the board.",
+        "zh": "让我们在黑板上跑通 Tsitsiklis 的旗舰最大似然算例。"
+      },
+      {
+        "en": "Suppose observations capital X one through capital X sub n are independent, identically distributed Exponential random variables.",
+        "zh": "假设观测数据 X₁ 到 Xₙ 是独立同分布的指数随机变量。"
+      },
+      {
+        "en": "They share one unknown positive scalar rate parameter lowercase theta.",
+        "zh": "它们共享一个未知的正标量速率参数小写 θ。"
+      },
+      {
+        "en": "Each nonnegative observation x sub i has Exponential density theta times e to the minus theta x sub i.",
+        "zh": "每个非负观测值 xᵢ 的指数密度为 θ·exp(−θxᵢ)。"
+      },
+      {
+        "en": "Notice we have a one-dimensional parameter theta paired with an n-dimensional vector of continuous measurements.",
+        "zh": "注意这里是一维参数 θ 配上 n 维连续观测向量。"
+      },
+      {
+        "en": "Because the observations are continuous, we build the likelihood using the joint PDF f sub X of x semicolon theta.",
+        "zh": "由于数据连续，我们用联合概率密度 f(x; θ) 构造似然函数。"
+      },
+      {
+        "en": "Remember Tsitsiklis's careful reminder whenever someone loosely says density given theta.",
+        "zh": "牢记 Tsitsiklis 的严谨提醒：有人随口说“给定 θ 的密度”时务必清醒。"
+      },
+      {
+        "en": "That never means conditioning on a random variable — it simply evaluates the density for a candidate parameter theta.",
+        "zh": "那绝非对随机变量求条件，只是把密度代入候选参数 θ 求值。"
+      },
+      {
+        "en": "By independence, the joint density of all n measurements factors cleanly into the product of the n individual densities.",
+        "zh": "由独立性，n 个观测的联合密度干净分解为 n 个单变量密度之积。"
+      },
+      {
+        "en": "Collecting powers and exponents gives our joint likelihood: theta to the n times e to the minus theta sum of x sub i.",
+        "zh": "合并幂次与指数，得到联合似然：θⁿ·exp(−θ∑xᵢ)。"
+      }
+    ]
+  },
+  {
+    "id": "s10_log_likelihood_calculus_trick",
+    "act": 2,
+    "kind": "body",
+    "title": "Maximizing the Log-Likelihood by Calculus",
+    "tts": "Holding the observed waiting times x one through x sub n fixed, we now maximize this likelihood over positive theta. Rather than differentiating a clunky product directly, we deploy the cleanest calculus maneuver in statistics. Take the natural logarithm of the likelihood before differentiating. Because natural log is strictly increasing, maximizing the likelihood is completely equivalent to maximizing the log-likelihood. Immediately, the product turns into a clean sum: n times natural log of theta, minus theta times the sum of x sub i. Now differentiate with respect to theta and set the derivative equal to zero. We get n over theta minus the sum of x sub i equals zero, which means n over theta equals the sum of x sub i. Solving for theta yields the Maximum Likelihood estimate: theta hat equals n divided by the sum of x one through x sub n. Recognize what that ratio equals: it is literally the reciprocal of the sample mean of the observations. That checks out instantly: an Exponential distribution has mean one over theta, so estimating rate theta by one over the sample mean makes total sense.",
+    "zh": "固定观测到的等待时间 x₁ 到 xₙ，现在对正数 θ 最大化这个似然函数。与其笨拙地直接对乘积求导，不如祭出统计学里最清爽的微积分妙招。求导之前，先对似然函数取自然对数。由于自然对数严格递增，最大化似然与最大化对数似然完全等价。转眼间连乘化为连加：对数似然等于 n·ln(θ) − θ·∑xᵢ。现在对 θ 求导，并令导数等于零。得到 n/θ − ∑xᵢ = 0，即 n/θ = ∑xᵢ。解出 θ 便得最大似然估计：θ̂ = n / ∑xᵢ。一眼认出这个分式：它正是观测样本均值的倒数。这与直觉完全契合：指数分布均值是 1/θ，故用样本均值倒数估计 θ 合情合理。",
+    "segments": [
+      {
+        "en": "Holding the observed waiting times x one through x sub n fixed, we now maximize this likelihood over positive theta.",
+        "zh": "固定观测到的等待时间 x₁ 到 xₙ，现在对正数 θ 最大化这个似然函数。"
+      },
+      {
+        "en": "Rather than differentiating a clunky product directly, we deploy the cleanest calculus maneuver in statistics.",
+        "zh": "与其笨拙地直接对乘积求导，不如祭出统计学里最清爽的微积分妙招。"
+      },
+      {
+        "en": "Take the natural logarithm of the likelihood before differentiating.",
+        "zh": "求导之前，先对似然函数取自然对数。"
+      },
+      {
+        "en": "Because natural log is strictly increasing, maximizing the likelihood is completely equivalent to maximizing the log-likelihood.",
+        "zh": "由于自然对数严格递增，最大化似然与最大化对数似然完全等价。"
+      },
+      {
+        "en": "Immediately, the product turns into a clean sum: n times natural log of theta, minus theta times the sum of x sub i.",
+        "zh": "转眼间连乘化为连加：对数似然等于 n·ln(θ) − θ·∑xᵢ。"
+      },
+      {
+        "en": "Now differentiate with respect to theta and set the derivative equal to zero.",
+        "zh": "现在对 θ 求导，并令导数等于零。"
+      },
+      {
+        "en": "We get n over theta minus the sum of x sub i equals zero, which means n over theta equals the sum of x sub i.",
+        "zh": "得到 n/θ − ∑xᵢ = 0，即 n/θ = ∑xᵢ。"
+      },
+      {
+        "en": "Solving for theta yields the Maximum Likelihood estimate: theta hat equals n divided by the sum of x one through x sub n.",
+        "zh": "解出 θ 便得最大似然估计：θ̂ = n / ∑xᵢ。"
+      },
+      {
+        "en": "Recognize what that ratio equals: it is literally the reciprocal of the sample mean of the observations.",
+        "zh": "一眼认出这个分式：它正是观测样本均值的倒数。"
+      },
+      {
+        "en": "That checks out instantly: an Exponential distribution has mean one over theta, so estimating rate theta by one over the sample mean makes total sense.",
+        "zh": "这与直觉完全契合：指数分布均值是 1/θ，故用样本均值倒数估计 θ 合情合理。"
+      }
+    ]
+  },
+  {
+    "id": "s11_estimate_vs_estimator_subscript",
+    "act": 2,
+    "kind": "body",
+    "title": "Estimator Randomness, Unbiasedness, and Subscript Theta",
+    "tts": "Distinguish two parallel equations that Tsitsiklis writes side by side. Lowercase theta hat equals n over the sum of lowercase x sub i is an equality of concrete numbers after observing data. Uppercase Theta hat sub n equals n over the sum of uppercase X sub i is an equality of random variables defining the estimator machine. Now ask the fundamental statistical question: is this estimator good or flawed. Because capital Theta hat sub n is random, it lands above true theta on some samples and below on others. A natural first wish is zero systematic error: on average, our estimator should equal true theta. We define bias as E sub theta of capital Theta hat sub n minus theta, and call an estimator unbiased when that bias is zero for every theta. Pay close attention to the tiny subscript theta on the expectation symbol. Because the density of capital Theta hat depends on the density of X, which depends on true theta, every candidate model theta produces its own expectation integral. Unbiasedness demands zero systematic tilt no matter which candidate value of theta is truly active.",
+    "zh": "区分 Tsitsiklis 并排写在黑板上的两条平行等式。小写 θ̂ = n / ∑xᵢ 是拿到具体观测值之后的数值等式。大写 Θ̂ₙ = n / ∑Xᵢ 则是定义估计机器的随机变量等式。此刻发问最核心的统计问题：这个估计量到底优良还是有瑕疵。由于 Θ̂ₙ 随机，它在不同样本里时而偏高、时而偏低。第一个自然愿望便是没有系统误差：平均而言恰好等于真实 θ。偏差定义为 Θ̂ₙ 在参数 θ 下的期望减去 θ；若对一切 θ 偏差皆为零，则称无偏。请高度关注期望符号右下角那个小小的下标 θ。因为 Θ̂ 的密度取决于 X 的密度，而 X 取决于真实 θ，每个候选模型都有专属期望积分。无偏性要求无论自然界激活哪个候选 θ，估计量都绝不系统性偏斜。",
+    "segments": [
+      {
+        "en": "Distinguish two parallel equations that Tsitsiklis writes side by side.",
+        "zh": "区分 Tsitsiklis 并排写在黑板上的两条平行等式。"
+      },
+      {
+        "en": "Lowercase theta hat equals n over the sum of lowercase x sub i is an equality of concrete numbers after observing data.",
+        "zh": "小写 θ̂ = n / ∑xᵢ 是拿到具体观测值之后的数值等式。"
+      },
+      {
+        "en": "Uppercase Theta hat sub n equals n over the sum of uppercase X sub i is an equality of random variables defining the estimator machine.",
+        "zh": "大写 Θ̂ₙ = n / ∑Xᵢ 则是定义估计机器的随机变量等式。"
+      },
+      {
+        "en": "Now ask the fundamental statistical question: is this estimator good or flawed.",
+        "zh": "此刻发问最核心的统计问题：这个估计量到底优良还是有瑕疵。"
+      },
+      {
+        "en": "Because capital Theta hat sub n is random, it lands above true theta on some samples and below on others.",
+        "zh": "由于 Θ̂ₙ 随机，它在不同样本里时而偏高、时而偏低。"
+      },
+      {
+        "en": "A natural first wish is zero systematic error: on average, our estimator should equal true theta.",
+        "zh": "第一个自然愿望便是没有系统误差：平均而言恰好等于真实 θ。"
+      },
+      {
+        "en": "We define bias as E sub theta of capital Theta hat sub n minus theta, and call an estimator unbiased when that bias is zero for every theta.",
+        "zh": "偏差定义为 Θ̂ₙ 在参数 θ 下的期望减去 θ；若对一切 θ 偏差皆为零，则称无偏。"
+      },
+      {
+        "en": "Pay close attention to the tiny subscript theta on the expectation symbol.",
+        "zh": "请高度关注期望符号右下角那个小小的下标 θ。"
+      },
+      {
+        "en": "Because the density of capital Theta hat depends on the density of X, which depends on true theta, every candidate model theta produces its own expectation integral.",
+        "zh": "因为 Θ̂ 的密度取决于 X 的密度，而 X 取决于真实 θ，每个候选模型都有专属期望积分。"
+      },
+      {
+        "en": "Unbiasedness demands zero systematic tilt no matter which candidate value of theta is truly active.",
+        "zh": "无偏性要求无论自然界激活哪个候选 θ，估计量都绝不系统性偏斜。"
+      }
+    ]
+  },
+  {
+    "id": "s12_exponential_n1_bias_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question: Bias of the Exponential MLE at Sample Size One",
+    "tts": "Now put our Exponential Maximum Likelihood estimator to an immediate sharp test. Does Maximum Likelihood automatically guarantee an unbiased estimator. Follow Tsitsiklis's boldest diagnostic test: shrink the sample size all the way down to n equals one. With just one observation capital X one, our Maximum Likelihood estimator collapses to one over capital X one. Picture the Exponential density theta times e to the minus theta x along the positive ray. Look closely right beside x equals zero. Rather than vanishing at the origin, the Exponential density climbs right up to its peak height theta. Thus capital X one carries significant probability right next to zero, sending one over capital X one shooting enormously high. Pause for three seconds and test your calculus intuition before we integrate. At sample size one, what is the exact expected value of one over capital X one: equal to theta, strictly less than theta, or positive infinity?",
+    "zh": "现在把指数最大似然估计量放进一场立竿见影的犀利检验。最大似然法则究竟会不会自动保证估计量无偏。跟随 Tsitsiklis 最犀利的诊断捷径：把样本量直接压到 n = 1。仅有一个观测值 X₁ 时，最大似然估计量瞬间化作 1/X₁。想象正半轴上的指数概率密度曲线 θ·exp(−θx)。紧盯 x = 0 紧邻的那一小片区域。指数密度在原点处绝不归零，反而一路升至最高峰值 θ。因此 X₁ 在 0 附近拥有可观概率质量，令 1/X₁ 极易飙升到极大值。停顿三秒，在我们动笔积分前检验你的微积分直觉。在样本量为 1 时，1/X₁ 的精确数学期望等于 θ、严格小于 θ，还是正无穷大？",
+    "segments": [
+      {
+        "en": "Now put our Exponential Maximum Likelihood estimator to an immediate sharp test.",
+        "zh": "现在把指数最大似然估计量放进一场立竿见影的犀利检验。"
+      },
+      {
+        "en": "Does Maximum Likelihood automatically guarantee an unbiased estimator.",
+        "zh": "最大似然法则究竟会不会自动保证估计量无偏。"
+      },
+      {
+        "en": "Follow Tsitsiklis's boldest diagnostic test: shrink the sample size all the way down to n equals one.",
+        "zh": "跟随 Tsitsiklis 最犀利的诊断捷径：把样本量直接压到 n = 1。"
+      },
+      {
+        "en": "With just one observation capital X one, our Maximum Likelihood estimator collapses to one over capital X one.",
+        "zh": "仅有一个观测值 X₁ 时，最大似然估计量瞬间化作 1/X₁。"
+      },
+      {
+        "en": "Picture the Exponential density theta times e to the minus theta x along the positive ray.",
+        "zh": "想象正半轴上的指数概率密度曲线 θ·exp(−θx)。"
+      },
+      {
+        "en": "Look closely right beside x equals zero.",
+        "zh": "紧盯 x = 0 紧邻的那一小片区域。"
+      },
+      {
+        "en": "Rather than vanishing at the origin, the Exponential density climbs right up to its peak height theta.",
+        "zh": "指数密度在原点处绝不归零，反而一路升至最高峰值 θ。"
+      },
+      {
+        "en": "Thus capital X one carries significant probability right next to zero, sending one over capital X one shooting enormously high.",
+        "zh": "因此 X₁ 在 0 附近拥有可观概率质量，令 1/X₁ 极易飙升到极大值。"
+      },
+      {
+        "en": "Pause for three seconds and test your calculus intuition before we integrate.",
+        "zh": "停顿三秒，在我们动笔积分前检验你的微积分直觉。"
+      },
+      {
+        "en": "At sample size one, what is the exact expected value of one over capital X one: equal to theta, strictly less than theta, or positive infinity?",
+        "zh": "在样本量为 1 时，1/X₁ 的精确数学期望等于 θ、严格小于 θ，还是正无穷大？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s13_exponential_bias_resolution",
+    "act": 2,
+    "kind": "body",
+    "title": "Infinite Upward Bias and Asymptotic Unbiasedness",
+    "tts": "The exact answer is positive infinity — wildly biased upward. Write the expectation integral explicitly: integral from zero to infinity of one over x times theta e to the minus theta x dx. Right near zero, e to the minus theta x sits essentially at one, leaving theta over x. And the integral of one over x near zero diverges logarithmically to infinity. Infinity is certainly not theta, proving decisively that Maximum Likelihood estimators are, in general, biased. For any sample size n at least two, an exact Gamma calculation gives expected value n over n minus one times theta. Notice that factor stays strictly above one at every finite n, biasing our estimate upward. Yet as independent data accumulate and n grows large, n over n minus one glides smoothly down toward one. Our estimator's expected value converges straight onto true theta. Under mild regularity conditions, Maximum Likelihood estimators enjoy this gentler guarantee: they are asymptotically unbiased.",
+    "zh": "精确答案是正无穷大——向上偏差大得惊人。直接写下期望积分：从 0 到无穷积分 (1/x)·θ·exp(−θx) dx。在 0 附近，exp(−θx) 几乎等于 1，被积函数表现如 θ/x。而 1/x 在 0 附近的积分呈对数发散至无穷大。正无穷绝非 θ，这干脆利落地证明：最大似然估计量通常是有偏的。对任意样本量 n ≥ 2，精确计算可得其期望为 [n/(n−1)]·θ。对任何有限 n，这个系数都严格大于 1，令估计量系统偏高。但随着独立样本不断累积、n 趋大，n/(n−1) 平滑滑向 1。估计量的期望值稳稳收敛向真实参数 θ。在温和正则条件下，最大似然估计量享有这份更温和的保障：渐近无偏性。",
+    "segments": [
+      {
+        "en": "The exact answer is positive infinity — wildly biased upward.",
+        "zh": "精确答案是正无穷大——向上偏差大得惊人。"
+      },
+      {
+        "en": "Write the expectation integral explicitly: integral from zero to infinity of one over x times theta e to the minus theta x dx.",
+        "zh": "直接写下期望积分：从 0 到无穷积分 (1/x)·θ·exp(−θx) dx。"
+      },
+      {
+        "en": "Right near zero, e to the minus theta x sits essentially at one, leaving theta over x.",
+        "zh": "在 0 附近，exp(−θx) 几乎等于 1，被积函数表现如 θ/x。"
+      },
+      {
+        "en": "And the integral of one over x near zero diverges logarithmically to infinity.",
+        "zh": "而 1/x 在 0 附近的积分呈对数发散至无穷大。"
+      },
+      {
+        "en": "Infinity is certainly not theta, proving decisively that Maximum Likelihood estimators are, in general, biased.",
+        "zh": "正无穷绝非 θ，这干脆利落地证明：最大似然估计量通常是有偏的。"
+      },
+      {
+        "en": "For any sample size n at least two, an exact Gamma calculation gives expected value n over n minus one times theta.",
+        "zh": "对任意样本量 n ≥ 2，精确计算可得其期望为 [n/(n−1)]·θ。"
+      },
+      {
+        "en": "Notice that factor stays strictly above one at every finite n, biasing our estimate upward.",
+        "zh": "对任何有限 n，这个系数都严格大于 1，令估计量系统偏高。"
+      },
+      {
+        "en": "Yet as independent data accumulate and n grows large, n over n minus one glides smoothly down toward one.",
+        "zh": "但随着独立样本不断累积、n 趋大，n/(n−1) 平滑滑向 1。"
+      },
+      {
+        "en": "Our estimator's expected value converges straight onto true theta.",
+        "zh": "估计量的期望值稳稳收敛向真实参数 θ。"
+      },
+      {
+        "en": "Under mild regularity conditions, Maximum Likelihood estimators enjoy this gentler guarantee: they are asymptotically unbiased.",
+        "zh": "在温和正则条件下，最大似然估计量享有这份更温和的保障：渐近无偏性。"
+      }
+    ]
+  },
+  {
+    "id": "s14_consistency_convergence_in_prob",
+    "act": 2,
+    "kind": "body",
+    "title": "Consistency Through Convergence in Probability",
+    "tts": "Large-sample behavior leads naturally to our second major quality property: consistency. If you collect more and more independent data, a trustworthy estimator ought to home in on the true parameter. To make that precise, we invoke convergence in probability, the exact convergence law mastered in Six Zero Four One. Just like our pollster problem, larger sample sizes should make us increasingly confident that error stays tiny. Formally, capital Theta hat sub n is consistent if, for every theta and positive epsilon, the probability of erring by at least epsilon vanishes as n goes to infinity. Imagine a thin horizontal corridor from theta minus epsilon to theta plus epsilon around true theta. As sample size n climbs, the sampling density of capital Theta hat sub n pinches into a sharp needle completely inside that corridor. Even if an estimator carries finite-sample bias, consistency promises exact recovery in the limit of abundant data. And crucially, under mild conditions with independent data, Maximum Likelihood estimators are guaranteed to be consistent.",
+    "zh": "大样本行为自然引出优秀估计量的第二项核心品格：相合性。如果不断收集更多独立数据，靠谱的估计量应当精准锁定真实参数。为严谨刻画这一点，我们调用 6.041 早已掌握的依概率收敛。正如民调问题那样，样本量越大，我们越有把握将误差压得极小。形式上，若对每个 θ 与任意正 ε，误差达到 ε 的概率在 n→∞ 时趋于零，则称该估计量序列相合。想象围绕真实 θ 水平展开一条狭窄通道 [θ−ε, θ+ε]。随着样本量 n 攀升，Θ̂ₙ 的抽样密度收束成一根锐针，完全落入通道之内。即便估计量在有限样本下有偏，相合性仍许诺数据充沛时精准还原真相。关键在于：在独立数据与温和正则条件下，最大似然估计量保证相合。",
+    "segments": [
+      {
+        "en": "Large-sample behavior leads naturally to our second major quality property: consistency.",
+        "zh": "大样本行为自然引出优秀估计量的第二项核心品格：相合性。"
+      },
+      {
+        "en": "If you collect more and more independent data, a trustworthy estimator ought to home in on the true parameter.",
+        "zh": "如果不断收集更多独立数据，靠谱的估计量应当精准锁定真实参数。"
+      },
+      {
+        "en": "To make that precise, we invoke convergence in probability, the exact convergence law mastered in Six Zero Four One.",
+        "zh": "为严谨刻画这一点，我们调用 6.041 早已掌握的依概率收敛。"
+      },
+      {
+        "en": "Just like our pollster problem, larger sample sizes should make us increasingly confident that error stays tiny.",
+        "zh": "正如民调问题那样，样本量越大，我们越有把握将误差压得极小。"
+      },
+      {
+        "en": "Formally, capital Theta hat sub n is consistent if, for every theta and positive epsilon,",
+        "zh": "形式上，若对每个 θ 与任意正 ε，"
+      },
+      {
+        "en": "the probability of erring by at least epsilon vanishes as n goes to infinity.",
+        "zh": "误差达到 ε 的概率在 n→∞ 时趋于零，则称该估计量序列相合。"
+      },
+      {
+        "en": "Imagine a thin horizontal corridor from theta minus epsilon to theta plus epsilon around true theta.",
+        "zh": "想象围绕真实 θ 水平展开一条狭窄通道 [θ−ε, θ+ε]。"
+      },
+      {
+        "en": "As sample size n climbs, the sampling density of capital Theta hat sub n pinches into a sharp needle completely inside that corridor.",
+        "zh": "随着样本量 n 攀升，Θ̂ₙ 的抽样密度收束成一根锐针，完全落入通道之内。"
+      },
+      {
+        "en": "Even if an estimator carries finite-sample bias, consistency promises exact recovery in the limit of abundant data.",
+        "zh": "即便估计量在有限样本下有偏，相合性仍许诺数据充沛时精准还原真相。"
+      },
+      {
+        "en": "And crucially, under mild conditions with independent data, Maximum Likelihood estimators are guaranteed to be consistent.",
+        "zh": "关键在于：在独立数据与温和正则条件下，最大似然估计量保证相合。"
+      }
+    ]
+  },
+  {
+    "id": "s15_exponential_consistency_wlln",
+    "act": 2,
+    "kind": "body",
+    "title": "Proving Consistency of the Exponential MLE via WLLN",
+    "tts": "Let us verify consistency directly on our Exponential Maximum Likelihood estimator. Our estimator is capital Theta hat sub n equals n divided by the sum of capital X one through capital X sub n. Rewrite it cleanly as the reciprocal of the sample mean of capital X one through capital X sub n. Focus on that denominator: the sample mean of independent identically distributed Exponential observations. By the Weak Law of Large Numbers, this sample mean converges in probability to the true mean of one observation, which equals one over theta. Now notice a subtle mathematical step that Tsitsiklis highlights carefully. For deterministic numbers, if a sequence converges to a nonzero limit, its reciprocal trivially converges to the reciprocal limit. Convergence in probability of random variables is subtler than numerical convergence, yet fortunately continuous mappings preserve it. Taking the reciprocal maps the limit one over theta straight back to theta. Thus our Exponential Maximum Likelihood estimator converges in probability to theta, proving consistency for every positive theta.",
+    "zh": "现在直接在刚才的指数最大似然估计量上亲自验证相合性。我们的估计量是 Θ̂ₙ = n / ∑Xᵢ。将其利落地改写为 X₁ 到 Xₙ 样本均值的倒数。聚焦于分母：独立同分布指数观测的样本均值。由弱大数定律，该样本均值依概率收敛至单次观测的真实期望，即 1/θ。现在留意 Tsitsiklis 特别点出的一步精妙过渡。对普通数列而言，若数列收敛到非零极限，其倒数理所当然收敛到极限的倒数。随机变量的依概率收敛比数列收敛更微妙，但幸运的是连续映射同样保持依概率收敛。取倒数便把极限 1/θ 精准映射回真实参数 θ。由此证得指数最大似然估计量依概率收敛至 θ，对一切正 θ 皆严格相合。",
+    "segments": [
+      {
+        "en": "Let us verify consistency directly on our Exponential Maximum Likelihood estimator.",
+        "zh": "现在直接在刚才的指数最大似然估计量上亲自验证相合性。"
+      },
+      {
+        "en": "Our estimator is capital Theta hat sub n equals n divided by the sum of capital X one through capital X sub n.",
+        "zh": "我们的估计量是 Θ̂ₙ = n / ∑Xᵢ。"
+      },
+      {
+        "en": "Rewrite it cleanly as the reciprocal of the sample mean of capital X one through capital X sub n.",
+        "zh": "将其利落地改写为 X₁ 到 Xₙ 样本均值的倒数。"
+      },
+      {
+        "en": "Focus on that denominator: the sample mean of independent identically distributed Exponential observations.",
+        "zh": "聚焦于分母：独立同分布指数观测的样本均值。"
+      },
+      {
+        "en": "By the Weak Law of Large Numbers, this sample mean converges in probability to the true mean of one observation, which equals one over theta.",
+        "zh": "由弱大数定律，该样本均值依概率收敛至单次观测的真实期望，即 1/θ。"
+      },
+      {
+        "en": "Now notice a subtle mathematical step that Tsitsiklis highlights carefully.",
+        "zh": "现在留意 Tsitsiklis 特别点出的一步精妙过渡。"
+      },
+      {
+        "en": "For deterministic numbers, if a sequence converges to a nonzero limit, its reciprocal trivially converges to the reciprocal limit.",
+        "zh": "对普通数列而言，若数列收敛到非零极限，其倒数理所当然收敛到极限的倒数。"
+      },
+      {
+        "en": "Convergence in probability of random variables is subtler than numerical convergence, yet fortunately continuous mappings preserve it.",
+        "zh": "随机变量的依概率收敛比数列收敛更微妙，但幸运的是连续映射同样保持依概率收敛。"
+      },
+      {
+        "en": "Taking the reciprocal maps the limit one over theta straight back to theta.",
+        "zh": "取倒数便把极限 1/θ 精准映射回真实参数 θ。"
+      },
+      {
+        "en": "Thus our Exponential Maximum Likelihood estimator converges in probability to theta, proving consistency for every positive theta.",
+        "zh": "由此证得指数最大似然估计量依概率收敛至 θ，对一切正 θ 皆严格相合。"
+      }
+    ]
+  },
+  {
+    "id": "s16_classical_mle_exponential_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate One: Classical Foundations and Exponential MLE",
+    "tts": "Pause at our first archival cotton-paper specimen plate to anchor everything in Acts One and Two. On the left column sits the classical paradigm separating Chapter Nine from Chapter Eight. Parameter lowercase theta is a fixed constant carrying no prior, so observation laws wear a semicolon instead of a conditioning bar. An estimator capital Theta hat equals g of X remains a random variable whose distribution shifts with true theta. Maximum Likelihood picks the candidate theta maximizing the observed likelihood, coinciding with Bayesian MAP whenever a prior is flat. On the right column sits our worked Exponential rate showcase. Turning the joint density product into a log-likelihood sum delivers capital Theta hat sub n equals n over the sum of X sub i. At sample size one, density near zero sends E sub theta of one over X one to infinity, proving Maximum Likelihood estimates can be biased. Yet asymptotic unbiasedness and Weak Law consistency still guarantee accurate recovery at large n. Next in Act Three, we move from qualitative wishes to quantitative error: Mean Squared Error and the Bias-Variance tradeoff.",
+    "zh": "驻足第一张档案棉纸标本卡前，将前两幕的全部基石牢牢定格。左侧栏呈现将第 9 章与第 8 章泾渭分明的经典范式。参数小写 θ 是不带先验的确定常数，因此观测分布律改用分号而非竖线。估计量 Θ̂ = g(X) 仍是随机变量，其抽样分布随真实 θ 改变。最大似然挑选使观测似然最大的 θ，并在均匀平坦先验下与贝叶斯 MAP 完全重合。右侧栏收录了完整的指数速率旗舰算例。把联合密度连乘化为对数似然连加，直接解得 Θ̂ₙ = n / ∑Xᵢ。在 n = 1 时，原点附近的密度令 1/X₁ 期望发散至无穷，证明最大似然未必无偏。然而渐近无偏与弱大数定律相合性，依然保证大样本下精准还原真相。接下来在第三幕，我们从定性愿望跃升至定量误差：均方误差与偏差方差权衡。",
+    "segments": [
+      {
+        "en": "Pause at our first archival cotton-paper specimen plate to anchor everything in Acts One and Two.",
+        "zh": "驻足第一张档案棉纸标本卡前，将前两幕的全部基石牢牢定格。"
+      },
+      {
+        "en": "On the left column sits the classical paradigm separating Chapter Nine from Chapter Eight.",
+        "zh": "左侧栏呈现将第 9 章与第 8 章泾渭分明的经典范式。"
+      },
+      {
+        "en": "Parameter lowercase theta is a fixed constant carrying no prior, so observation laws wear a semicolon instead of a conditioning bar.",
+        "zh": "参数小写 θ 是不带先验的确定常数，因此观测分布律改用分号而非竖线。"
+      },
+      {
+        "en": "An estimator capital Theta hat equals g of X remains a random variable whose distribution shifts with true theta.",
+        "zh": "估计量 Θ̂ = g(X) 仍是随机变量，其抽样分布随真实 θ 改变。"
+      },
+      {
+        "en": "Maximum Likelihood picks the candidate theta maximizing the observed likelihood, coinciding with Bayesian MAP whenever a prior is flat.",
+        "zh": "最大似然挑选使观测似然最大的 θ，并在均匀平坦先验下与贝叶斯 MAP 完全重合。"
+      },
+      {
+        "en": "On the right column sits our worked Exponential rate showcase.",
+        "zh": "右侧栏收录了完整的指数速率旗舰算例。"
+      },
+      {
+        "en": "Turning the joint density product into a log-likelihood sum delivers capital Theta hat sub n equals n over the sum of X sub i.",
+        "zh": "把联合密度连乘化为对数似然连加，直接解得 Θ̂ₙ = n / ∑Xᵢ。"
+      },
+      {
+        "en": "At sample size one, density near zero sends E sub theta of one over X one to infinity, proving Maximum Likelihood estimates can be biased.",
+        "zh": "在 n = 1 时，原点附近的密度令 1/X₁ 期望发散至无穷，证明最大似然未必无偏。"
+      },
+      {
+        "en": "Yet asymptotic unbiasedness and Weak Law consistency still guarantee accurate recovery at large n.",
+        "zh": "然而渐近无偏与弱大数定律相合性，依然保证大样本下精准还原真相。"
+      },
+      {
+        "en": "Next in Act Three, we move from qualitative wishes to quantitative error: Mean Squared Error and the Bias-Variance tradeoff.",
+        "zh": "接下来在第三幕，我们从定性愿望跃升至定量误差：均方误差与偏差方差权衡。"
+      }
+    ]
+  },
+  {
+    "id": "s17_mse_bias_variance_decomposition",
+    "act": 3,
+    "kind": "body",
+    "title": "Mean Squared Error and the Bias-Variance Identity",
+    "tts": "Unbiasedness and consistency give us qualitative reassurance, yet engineering also demands a quantitative error metric. Tsitsiklis turns next to the Mean Squared Error, evaluated for each fixed candidate parameter theta. Formally, Mean Squared Error equals E sub theta of capital Theta hat minus theta, quantity squared. Now apply our favorite second-moment identity from the first weeks of Six Zero Four One. For any random variable Y, the expected value of Y squared equals variance of Y plus expected value of Y squared. Plug in the estimation error random variable Y equals capital Theta hat minus theta. Remember that in classical statistics, true lowercase theta is a fixed constant. Subtracting a constant never changes spread, so the variance of Theta hat minus theta equals simply the variance of Theta hat. Meanwhile, the expected value of Theta hat minus theta is literally our bias b sub theta, now squared. Thus Mean Squared Error equals variance plus bias squared, and keeping MSE small requires controlling both terms simultaneously.",
+    "zh": "无偏性与相合性提供了定性安心，但工程实践还需要定量误差标尺。Tsitsiklis 接着转向均方误差，对每个固定候选参数 θ 逐一评估。形式化地，均方误差就是参数 θ 下 (Θ̂ − θ)² 的数学期望。现在祭出 6.041 开篇几周便烂熟于心的二阶矩恒等式。对任意随机变量 Y，Y² 的期望等于 Y 的方差加上 Y 期望的平方。将估计误差随机变量 Y = Θ̂ − θ 代入该恒等式。牢记在经典统计学里，真实小写 θ 只是一个固定常数。减去常数不改离散度，因此 Θ̂ − θ 的方差直接等于 Θ̂ 的方差。与此同时，Θ̂ − θ 的期望正是偏差，这里再取平方。由此得到黄金分解式：均方误差等于方差加偏差平方，二者必须同时压小。",
+    "segments": [
+      {
+        "en": "Unbiasedness and consistency give us qualitative reassurance, yet engineering also demands a quantitative error metric.",
+        "zh": "无偏性与相合性提供了定性安心，但工程实践还需要定量误差标尺。"
+      },
+      {
+        "en": "Tsitsiklis turns next to the Mean Squared Error, evaluated for each fixed candidate parameter theta.",
+        "zh": "Tsitsiklis 接着转向均方误差，对每个固定候选参数 θ 逐一评估。"
+      },
+      {
+        "en": "Formally, Mean Squared Error equals E sub theta of capital Theta hat minus theta, quantity squared.",
+        "zh": "形式化地，均方误差就是参数 θ 下 (Θ̂ − θ)² 的数学期望。"
+      },
+      {
+        "en": "Now apply our favorite second-moment identity from the first weeks of Six Zero Four One.",
+        "zh": "现在祭出 6.041 开篇几周便烂熟于心的二阶矩恒等式。"
+      },
+      {
+        "en": "For any random variable Y, the expected value of Y squared equals variance of Y plus expected value of Y squared.",
+        "zh": "对任意随机变量 Y，Y² 的期望等于 Y 的方差加上 Y 期望的平方。"
+      },
+      {
+        "en": "Plug in the estimation error random variable Y equals capital Theta hat minus theta.",
+        "zh": "将估计误差随机变量 Y = Θ̂ − θ 代入该恒等式。"
+      },
+      {
+        "en": "Remember that in classical statistics, true lowercase theta is a fixed constant.",
+        "zh": "牢记在经典统计学里，真实小写 θ 只是一个固定常数。"
+      },
+      {
+        "en": "Subtracting a constant never changes spread, so the variance of Theta hat minus theta equals simply the variance of Theta hat.",
+        "zh": "减去常数不改离散度，因此 Θ̂ − θ 的方差直接等于 Θ̂ 的方差。"
+      },
+      {
+        "en": "Meanwhile, the expected value of Theta hat minus theta is literally our bias b sub theta, now squared.",
+        "zh": "与此同时，Θ̂ − θ 的期望正是偏差，这里再取平方。"
+      },
+      {
+        "en": "Thus Mean Squared Error equals variance plus bias squared, and keeping MSE small requires controlling both terms simultaneously.",
+        "zh": "由此得到黄金分解式：均方误差等于方差加偏差平方，二者必须同时压小。"
+      }
+    ]
+  },
+  {
+    "id": "s18_dumb_constant_100_estimator",
+    "act": 3,
+    "kind": "body",
+    "title": "The Zero-Variance Trap of a Constant Estimator",
+    "tts": "To make that Bias-Variance identity unforgettable, Tsitsiklis offers a famously blunt counterexample. Suppose observations follow a Normal distribution with unknown mean theta and variance one. Now construct what Tsitsiklis candidly calls a very dumb estimator. Ignore every single measurement from the lab and always report the fixed constant one hundred. Score this constant estimator on both halves of the Mean Squared Error decomposition. On the variance axis, it looks flawless: because the reported value never fluctuates, its variance is strictly zero. Now inspect the bias term: bias equals one hundred minus the true value of theta. Unless true theta magically happens to sit right beside one hundred, your bias is terrible. When true theta equals zero, bias equals one hundred and squared bias explodes to ten thousand. Zero variance bought nothing, because ignoring data pushed squared bias through the roof.",
+    "zh": "为了把偏差方差分解式刻骨铭心，Tsitsiklis 抛出了一个直截了当的反例。假设观测值服从未知均值为 θ、方差为 1 的正态分布。现在构造一个被 Tsitsiklis 坦率称作“极蠢”的估计量。无视实验室测出的全部数据，永远只汇报固定常数 100。用均方误差分解式的两半，分别给这个常数估计量打分。在方差一项上它堪称满分：由于输出纹丝不动，方差严格等于 0。再看偏差一项：偏差等于 100 减去真实参数 θ。除非真实 θ 奇迹般恰好落在 100 附近，否则偏差将惨不忍睹。当真实 θ 等于 0 时，偏差高达 100，偏差平方瞬间飙升到 10000。零方差一无所获，因为无视数据把偏差平方推上了天。",
+    "segments": [
+      {
+        "en": "To make that Bias-Variance identity unforgettable, Tsitsiklis offers a famously blunt counterexample.",
+        "zh": "为了把偏差方差分解式刻骨铭心，Tsitsiklis 抛出了一个直截了当的反例。"
+      },
+      {
+        "en": "Suppose observations follow a Normal distribution with unknown mean theta and variance one.",
+        "zh": "假设观测值服从未知均值为 θ、方差为 1 的正态分布。"
+      },
+      {
+        "en": "Now construct what Tsitsiklis candidly calls a very dumb estimator.",
+        "zh": "现在构造一个被 Tsitsiklis 坦率称作“极蠢”的估计量。"
+      },
+      {
+        "en": "Ignore every single measurement from the lab and always report the fixed constant one hundred.",
+        "zh": "无视实验室测出的全部数据，永远只汇报固定常数 100。"
+      },
+      {
+        "en": "Score this constant estimator on both halves of the Mean Squared Error decomposition.",
+        "zh": "用均方误差分解式的两半，分别给这个常数估计量打分。"
+      },
+      {
+        "en": "On the variance axis, it looks flawless: because the reported value never fluctuates, its variance is strictly zero.",
+        "zh": "在方差一项上它堪称满分：由于输出纹丝不动，方差严格等于 0。"
+      },
+      {
+        "en": "Now inspect the bias term: bias equals one hundred minus the true value of theta.",
+        "zh": "再看偏差一项：偏差等于 100 减去真实参数 θ。"
+      },
+      {
+        "en": "Unless true theta magically happens to sit right beside one hundred, your bias is terrible.",
+        "zh": "除非真实 θ 奇迹般恰好落在 100 附近，否则偏差将惨不忍睹。"
+      },
+      {
+        "en": "When true theta equals zero, bias equals one hundred and squared bias explodes to ten thousand.",
+        "zh": "当真实 θ 等于 0 时，偏差高达 100，偏差平方瞬间飙升到 10000。"
+      },
+      {
+        "en": "Zero variance bought nothing, because ignoring data pushed squared bias through the roof.",
+        "zh": "零方差一无所获，因为无视数据把偏差平方推上了天。"
+      }
+    ]
+  },
+  {
+    "id": "s19_bias_variance_tradeoff_landscape",
+    "act": 3,
+    "kind": "body",
+    "title": "The Bias-Variance Landscape and Course Roadmap",
+    "tts": "Step into three dimensions to view the complete Mean Squared Error landscape. Plot bias along one horizontal axis, standard deviation along the other, and total Mean Squared Error rising vertically as a smooth paraboloid bowl. Our constant one hundred estimator sits at zero standard deviation, yet climbs disastrously high up the steep bias wall. Meanwhile, an overly jumpy unbiased estimator hugs the zero-bias line while climbing high up the variance wall. The lesson cuts across all of statistics and modern machine learning. Squeezing variance blindly almost always forces you to pay a steep price in bias. Strong estimators balance both terms together, gliding cleanly down toward the emerald floor at the bottom of the bowl. Sophisticated shrinkage estimators belong to advanced statistics courses beyond Six Zero Four One. In this class, we anchor on two clean workhorse methods: Maximum Likelihood showcases from Section Nine Point One and the universal Sample Mean.",
+    "zh": "步入三维空间，俯瞰完整的均方误差几何地貌。横轴标出偏差，纵轴标出标准差，垂直高度便是光滑的抛物面碗——总均方误差。常数 100 估计量贴在零标准差边壁，却在陡峭的偏差高墙上爬得极高。而过度敏感的无偏估计量虽紧贴零偏差线，却沿着方差峭壁攀得老高。这条教训横贯整个统计学与现代机器学习。盲目压缩方差，几乎必然在偏差上付出惨重代价。优秀估计量双管齐下，平稳滑向碗底那片翠绿低谷。精巧的收缩估计属于 6.041 之后的进阶统计课程。本课程锚定两大清爽主力：第 9.1 节的经典最大似然案例与通用的样本均值。",
+    "segments": [
+      {
+        "en": "Step into three dimensions to view the complete Mean Squared Error landscape.",
+        "zh": "步入三维空间，俯瞰完整的均方误差几何地貌。"
+      },
+      {
+        "en": "Plot bias along one horizontal axis, standard deviation along the other, and total Mean Squared Error rising vertically as a smooth paraboloid bowl.",
+        "zh": "横轴标出偏差，纵轴标出标准差，垂直高度便是光滑的抛物面碗——总均方误差。"
+      },
+      {
+        "en": "Our constant one hundred estimator sits at zero standard deviation, yet climbs disastrously high up the steep bias wall.",
+        "zh": "常数 100 估计量贴在零标准差边壁，却在陡峭的偏差高墙上爬得极高。"
+      },
+      {
+        "en": "Meanwhile, an overly jumpy unbiased estimator hugs the zero-bias line while climbing high up the variance wall.",
+        "zh": "而过度敏感的无偏估计量虽紧贴零偏差线，却沿着方差峭壁攀得老高。"
+      },
+      {
+        "en": "The lesson cuts across all of statistics and modern machine learning.",
+        "zh": "这条教训横贯整个统计学与现代机器学习。"
+      },
+      {
+        "en": "Squeezing variance blindly almost always forces you to pay a steep price in bias.",
+        "zh": "盲目压缩方差，几乎必然在偏差上付出惨重代价。"
+      },
+      {
+        "en": "Strong estimators balance both terms together, gliding cleanly down toward the emerald floor at the bottom of the bowl.",
+        "zh": "优秀估计量双管齐下，平稳滑向碗底那片翠绿低谷。"
+      },
+      {
+        "en": "Sophisticated shrinkage estimators belong to advanced statistics courses beyond Six Zero Four One.",
+        "zh": "精巧的收缩估计属于 6.041 之后的进阶统计课程。"
+      },
+      {
+        "en": "In this class, we anchor on two clean workhorse methods: Maximum Likelihood showcases from Section Nine Point One and the universal Sample Mean.",
+        "zh": "本课程锚定两大清爽主力：第 9.1 节的经典最大似然案例与通用的样本均值。"
+      }
+    ]
+  },
+  {
+    "id": "s20_mle_coin_bias_bernoulli",
+    "act": 3,
+    "kind": "body",
+    "title": "Classic MLE Showcase: Coin Bias and Bernoulli Trials",
+    "tts": "Open our Section Nine Point One gallery of Maximum Likelihood showcases with the classic biased coin. Let capital X one through capital X sub n be independent Bernoulli trials with unknown heads probability theta. Suppose our observed binary sequence records k heads and n minus k tails. By independence, the joint likelihood equals theta to the k times one minus theta to the n minus k. Take natural logs immediately to turn products into a crisp sum: k log theta plus n minus k log one minus theta. Differentiate with respect to theta and set the slope to zero: k over theta minus n minus k over one minus theta equals zero. Cross-multiplying cancels the k theta terms cleanly, yielding theta hat sub M L equals k over n. Checking our scorecard shows perfection across all three metrics. The empirical frequency is strictly unbiased with expected value theta and consistent by the Weak Law. Its Mean Squared Error equals pure variance: theta times one minus theta divided by n.",
+    "zh": "翻开教材第 9.1 节的最大似然画廊，首件展品便是经典的偏置硬币。设 X₁ 到 Xₙ 为独立伯努利试验，未知正面概率为 θ。假设观测到的 0-1 序列中恰好出现 k 次正面与 n−k 次反面。由独立性，联合似然等于 θ 的 k 次方乘以 (1−θ) 的 n−k 次方。立刻取自然对数化乘为加：k·ln(θ) + (n−k)·ln(1−θ)。对 θ 求导令斜率为零，得 k/θ − (n−k)/(1−θ) = 0。交叉相乘干净消去 kθ 项，直接解得最大似然估计 θ̂ = k/n。对照成绩单，三项指标悉数满分。经验频率严格无偏（期望为 θ），且由弱大数定律保证相合。其均方误差等于纯方差：θ(1−θ)/n。",
+    "segments": [
+      {
+        "en": "Open our Section Nine Point One gallery of Maximum Likelihood showcases with the classic biased coin.",
+        "zh": "翻开教材第 9.1 节的最大似然画廊，首件展品便是经典的偏置硬币。"
+      },
+      {
+        "en": "Let capital X one through capital X sub n be independent Bernoulli trials with unknown heads probability theta.",
+        "zh": "设 X₁ 到 Xₙ 为独立伯努利试验，未知正面概率为 θ。"
+      },
+      {
+        "en": "Suppose our observed binary sequence records k heads and n minus k tails.",
+        "zh": "假设观测到的 0-1 序列中恰好出现 k 次正面与 n−k 次反面。"
+      },
+      {
+        "en": "By independence, the joint likelihood equals theta to the k times one minus theta to the n minus k.",
+        "zh": "由独立性，联合似然等于 θ 的 k 次方乘以 (1−θ) 的 n−k 次方。"
+      },
+      {
+        "en": "Take natural logs immediately to turn products into a crisp sum: k log theta plus n minus k log one minus theta.",
+        "zh": "立刻取自然对数化乘为加：k·ln(θ) + (n−k)·ln(1−θ)。"
+      },
+      {
+        "en": "Differentiate with respect to theta and set the slope to zero: k over theta minus n minus k over one minus theta equals zero.",
+        "zh": "对 θ 求导令斜率为零，得 k/θ − (n−k)/(1−θ) = 0。"
+      },
+      {
+        "en": "Cross-multiplying cancels the k theta terms cleanly, yielding theta hat sub M L equals k over n.",
+        "zh": "交叉相乘干净消去 kθ 项，直接解得最大似然估计 θ̂ = k/n。"
+      },
+      {
+        "en": "Checking our scorecard shows perfection across all three metrics.",
+        "zh": "对照成绩单，三项指标悉数满分。"
+      },
+      {
+        "en": "The empirical frequency is strictly unbiased with expected value theta and consistent by the Weak Law.",
+        "zh": "经验频率严格无偏（期望为 θ），且由弱大数定律保证相合。"
+      },
+      {
+        "en": "Its Mean Squared Error equals pure variance: theta times one minus theta divided by n.",
+        "zh": "其均方误差等于纯方差：θ(1−θ)/n。"
+      }
+    ]
+  },
+  {
+    "id": "s21_mle_uniform_boundary_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Classic MLE Showcase: Uniform Zero to Theta",
+    "tts": "Now move to the second exhibit in Section Nine Point One, where Maximum Likelihood springs a dramatic geometric surprise. Suppose capital X one through capital X sub n are independent Uniform random variables on the interval zero to theta. Here the upper endpoint theta is an unknown positive constant — imagine observing random serial numbers stamped up to an unknown factory ceiling theta. Each reading x sub i carries density one over theta when x sub i lies between zero and theta, and strictly zero otherwise. Multiply all n densities to assemble the joint likelihood f sub X of x semicolon theta. Never overlook the hidden support constraints inside each factor. The joint likelihood stays nonzero only if EVERY observed value x sub i satisfies x sub i less than or equal to theta. That single joint condition is identical to requiring theta greater than or equal to the sample maximum of x one through x sub n. Thus likelihood equals one over theta to the n whenever theta reaches at least the sample maximum, and crashes identically to zero for every smaller candidate theta.",
+    "zh": "现在来到第 9.1 节画廊的第二件展品，最大似然法将在此献上戏剧性的几何反转。设 X₁ 到 Xₙ 独立同分布于区间 [0, θ] 上的均匀分布。上端点 θ 是未知正常数——好比截获从 0 到未知工厂总产量上限 θ 均匀编号的序列号。每个读数 xᵢ 只要落在 [0, θ] 内密度就是 1/θ，区间外则严格为零。把全部 n 个密度相乘，拼出联合似然 f(x; θ)。切莫漏看每个因子里暗藏的支撑集约束。只有当每一个观测值 xᵢ 都满足 xᵢ ≤ θ 时，联合似然才不为零。这条联合条件完全等价于单一门槛：θ ≥ max(x₁,…,xₙ)。因此只要 θ 不小于样本最大值，似然就等于 1/θⁿ；一旦 θ 更小，似然瞬间归零。",
+    "segments": [
+      {
+        "en": "Now move to the second exhibit in Section Nine Point One, where Maximum Likelihood springs a dramatic geometric surprise.",
+        "zh": "现在来到第 9.1 节画廊的第二件展品，最大似然法将在此献上戏剧性的几何反转。"
+      },
+      {
+        "en": "Suppose capital X one through capital X sub n are independent Uniform random variables on the interval zero to theta.",
+        "zh": "设 X₁ 到 Xₙ 独立同分布于区间 [0, θ] 上的均匀分布。"
+      },
+      {
+        "en": "Here the upper endpoint theta is an unknown positive constant — imagine observing random serial numbers stamped up to an unknown factory ceiling theta.",
+        "zh": "上端点 θ 是未知正常数——好比截获从 0 到未知工厂总产量上限 θ 均匀编号的序列号。"
+      },
+      {
+        "en": "Each reading x sub i carries density one over theta when x sub i lies between zero and theta, and strictly zero otherwise.",
+        "zh": "每个读数 xᵢ 只要落在 [0, θ] 内密度就是 1/θ，区间外则严格为零。"
+      },
+      {
+        "en": "Multiply all n densities to assemble the joint likelihood f sub X of x semicolon theta.",
+        "zh": "把全部 n 个密度相乘，拼出联合似然 f(x; θ)。"
+      },
+      {
+        "en": "Never overlook the hidden support constraints inside each factor.",
+        "zh": "切莫漏看每个因子里暗藏的支撑集约束。"
+      },
+      {
+        "en": "The joint likelihood stays nonzero only if EVERY observed value x sub i satisfies x sub i less than or equal to theta.",
+        "zh": "只有当每一个观测值 xᵢ 都满足 xᵢ ≤ θ 时，联合似然才不为零。"
+      },
+      {
+        "en": "That single joint condition is identical to requiring theta greater than or equal to the sample maximum of x one through x sub n.",
+        "zh": "这条联合条件完全等价于单一门槛：θ ≥ max(x₁,…,xₙ)。"
+      },
+      {
+        "en": "Thus likelihood equals one over theta to the n whenever theta reaches at least the sample maximum, and crashes identically to zero for every smaller candidate theta.",
+        "zh": "因此只要 θ 不小于样本最大值，似然就等于 1/θⁿ；一旦 θ 更小，似然瞬间归零。"
+      }
+    ]
+  },
+  {
+    "id": "s22_mle_uniform_calculus_trap",
+    "act": 3,
+    "kind": "body",
+    "title": "Why Blind Calculus Fails on Uniform Zero to Theta",
+    "tts": "Watch what happens when an autopilot student attacks this Uniform likelihood with blind calculus. Ignoring the support boundary, they write the log-likelihood as minus n times natural log of theta. Differentiating and setting the derivative to zero gives minus n over theta equals zero. Stop and stare at that equation: minus n over theta can NEVER equal zero for any finite theta. Blind differentiation collapses completely, offering no stationary point at all. One glance at the graph of the likelihood versus theta explains the puzzle instantly. Starting from zero on the left, the likelihood hugs the floor at zero all the way to the largest observed reading, max of x sub i. Exactly at theta equals the sample maximum, the curve leaps vertically up a sheer golden cliff. To the right of that cliff, one over theta to the n slopes strictly downward forever because widening the interval dilutes density. Whenever a parameter controls a distribution's support boundary, always graph the likelihood instead of trusting zero derivatives.",
+    "zh": "看看习惯套路的学生盲目用微积分攻打这个均匀似然时会发生什么。他无视支撑集边界，把对数似然直接写成 −n·ln(θ)。求导并令导数为零，得到 −n/θ = 0。停下来盯住这个方程：对任何有限 θ，−n/θ 都绝不可能等于零。盲目求导彻底哑火，交不出任何驻点。只需扫一眼似然函数随 θ 变化的图像，谜底便瞬间揭晓。从左侧 0 出发，似然函数一路死贴地面保持为零，直到撞上最大读数 max(xᵢ)。恰在 θ 等于样本最大值处，曲线顺着笔直的金色悬崖垂直跃升。悬崖右侧，1/θⁿ 永远严格下滑——拉宽区间只会稀释密度。每当参数掌管分布支撑集边界，务必画出似然曲线，绝不轻信导数为零。",
+    "segments": [
+      {
+        "en": "Watch what happens when an autopilot student attacks this Uniform likelihood with blind calculus.",
+        "zh": "看看习惯套路的学生盲目用微积分攻打这个均匀似然时会发生什么。"
+      },
+      {
+        "en": "Ignoring the support boundary, they write the log-likelihood as minus n times natural log of theta.",
+        "zh": "他无视支撑集边界，把对数似然直接写成 −n·ln(θ)。"
+      },
+      {
+        "en": "Differentiating and setting the derivative to zero gives minus n over theta equals zero.",
+        "zh": "求导并令导数为零，得到 −n/θ = 0。"
+      },
+      {
+        "en": "Stop and stare at that equation: minus n over theta can NEVER equal zero for any finite theta.",
+        "zh": "停下来盯住这个方程：对任何有限 θ，−n/θ 都绝不可能等于零。"
+      },
+      {
+        "en": "Blind differentiation collapses completely, offering no stationary point at all.",
+        "zh": "盲目求导彻底哑火，交不出任何驻点。"
+      },
+      {
+        "en": "One glance at the graph of the likelihood versus theta explains the puzzle instantly.",
+        "zh": "只需扫一眼似然函数随 θ 变化的图像，谜底便瞬间揭晓。"
+      },
+      {
+        "en": "Starting from zero on the left, the likelihood hugs the floor at zero all the way to the largest observed reading, max of x sub i.",
+        "zh": "从左侧 0 出发，似然函数一路死贴地面保持为零，直到撞上最大读数 max(xᵢ)。"
+      },
+      {
+        "en": "Exactly at theta equals the sample maximum, the curve leaps vertically up a sheer golden cliff.",
+        "zh": "恰在 θ 等于样本最大值处，曲线顺着笔直的金色悬崖垂直跃升。"
+      },
+      {
+        "en": "To the right of that cliff, one over theta to the n slopes strictly downward forever because widening the interval dilutes density.",
+        "zh": "悬崖右侧，1/θⁿ 永远严格下滑——拉宽区间只会稀释密度。"
+      },
+      {
+        "en": "Whenever a parameter controls a distribution's support boundary, always graph the likelihood instead of trusting zero derivatives.",
+        "zh": "每当参数掌管分布支撑集边界，务必画出似然曲线，绝不轻信导数为零。"
+      }
+    ]
+  },
+  {
+    "id": "s23_uniform_mle_boundary_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Question: Maximum Likelihood Estimate for Uniform Data",
+    "tts": "Test this boundary-likelihood insight right now on five concrete observations. Suppose five independent draws from Uniform zero to theta arrive as one point two, four point seven, two point nine, six point four, and three point eight. Look at three natural summary numbers sitting along the axis. First, the sample mean of these five readings is three point eight. Second, the largest reading in our sample — the sample maximum — is six point four. Third, since Uniform zero to theta has true mean theta over two, doubling the sample mean gives seven point six. Recall the strict rule of Maximum Likelihood: maximize f sub X of x semicolon theta over all candidate theta. Check which candidates clear the vertical cliff and which sits highest on the descending curve one over theta to the fifth. Take three seconds to pick the exact Maximum Likelihood estimate. For these five Uniform readings, which value of theta maximizes the likelihood: three point eight, six point four, or seven point six?",
+    "zh": "现在就用五个具体观测值检验这份边界似然直觉。假设从 [0, θ] 均匀分布独立抽出五个数：1.2、4.7、2.9、6.4 与 3.8。数轴上摆着三个看起来都很合理的候选汇总数。第一，这五个读数的样本均值是 3.8。第二，样本中的最大读数——样本最大值——是 6.4。第三，因 [0, θ] 均匀分布理论均值为 θ/2，两倍样本均值给出 7.6。牢记最大似然的铁律：在一切候选 θ 上最大化 f(x; θ)。看看谁越过了垂直悬崖，谁又稳居 1/θ⁵ 下滑坡道的最高点。留出三秒，选出精确的最大似然估计。针对这五个均匀读数，哪一个 θ 值令似然函数最大：3.8、6.4，还是 7.6？",
+    "segments": [
+      {
+        "en": "Test this boundary-likelihood insight right now on five concrete observations.",
+        "zh": "现在就用五个具体观测值检验这份边界似然直觉。"
+      },
+      {
+        "en": "Suppose five independent draws from Uniform zero to theta arrive as one point two, four point seven, two point nine, six point four, and three point eight.",
+        "zh": "假设从 [0, θ] 均匀分布独立抽出五个数：1.2、4.7、2.9、6.4 与 3.8。"
+      },
+      {
+        "en": "Look at three natural summary numbers sitting along the axis.",
+        "zh": "数轴上摆着三个看起来都很合理的候选汇总数。"
+      },
+      {
+        "en": "First, the sample mean of these five readings is three point eight.",
+        "zh": "第一，这五个读数的样本均值是 3.8。"
+      },
+      {
+        "en": "Second, the largest reading in our sample — the sample maximum — is six point four.",
+        "zh": "第二，样本中的最大读数——样本最大值——是 6.4。"
+      },
+      {
+        "en": "Third, since Uniform zero to theta has true mean theta over two, doubling the sample mean gives seven point six.",
+        "zh": "第三，因 [0, θ] 均匀分布理论均值为 θ/2，两倍样本均值给出 7.6。"
+      },
+      {
+        "en": "Recall the strict rule of Maximum Likelihood: maximize f sub X of x semicolon theta over all candidate theta.",
+        "zh": "牢记最大似然的铁律：在一切候选 θ 上最大化 f(x; θ)。"
+      },
+      {
+        "en": "Check which candidates clear the vertical cliff and which sits highest on the descending curve one over theta to the fifth.",
+        "zh": "看看谁越过了垂直悬崖，谁又稳居 1/θ⁵ 下滑坡道的最高点。"
+      },
+      {
+        "en": "Take three seconds to pick the exact Maximum Likelihood estimate.",
+        "zh": "留出三秒，选出精确的最大似然估计。"
+      },
+      {
+        "en": "For these five Uniform readings, which value of theta maximizes the likelihood: three point eight, six point four, or seven point six?",
+        "zh": "针对这五个均匀读数，哪一个 θ 值令似然函数最大：3.8、6.4，还是 7.6？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s24_uniform_mle_resolution_bias",
+    "act": 3,
+    "kind": "body",
+    "title": "Uniform Sample Maximum, Downward Bias, and Rapid Precision",
+    "tts": "The exact Maximum Likelihood estimate is six point four — the sample maximum of capital X one through capital X sub n. Three point eight lies below six point four, making the observed reading six point four impossible with likelihood zero. Meanwhile seven point six is feasible, yet one over seven point six to the fifth sits strictly below one over six point four to the fifth. Now inspect the quality of the estimator capital Theta hat equals max of X one through X sub n. Since every reading obeys X sub i less than or equal to theta, their maximum is virtually always strictly less than theta. Integrating its density n m to the n minus one over theta to the n yields expected value n over n plus one times theta. So its bias equals minus theta over n plus one — downward biased at finite n, yet asymptotically unbiased and consistent. Even better, compare Mean Squared Error against the unbiased rival twice the sample mean. Twice the sample mean shrinks error at order one over n, whereas the biased sample maximum converges dramatically faster at order one over n squared.",
+    "zh": "精确的最大似然估计是 6.4——也就是样本最大值 max(X₁,…,Xₙ)。3.8 小于 6.4，令已观测到的 6.4 成为不可能事件，似然直接归零。7.6 虽可行，但 1/7.6⁵ 严格低于崖顶处的 1/6.4⁵。接着审查估计量 Θ̂ = max(X₁,…,Xₙ) 的统计品质。因每个读数都满足 Xᵢ ≤ θ，它们的最大值几乎必然严格小于真实上限 θ。对其密度积分可得精确期望为 [n/(n+1)]·θ，系统性偏低。其偏差为 −θ/(n+1)——有限样本下偏小，但依然渐近无偏且相合。更惊艳的是把它与无偏对手“两倍样本均值”比拼均方误差。两倍样本均值仅按 1/n 衰减，而有偏的样本最大值竟以 1/n² 的惊人速度收敛。",
+    "segments": [
+      {
+        "en": "The exact Maximum Likelihood estimate is six point four — the sample maximum of capital X one through capital X sub n.",
+        "zh": "精确的最大似然估计是 6.4——也就是样本最大值 max(X₁,…,Xₙ)。"
+      },
+      {
+        "en": "Three point eight lies below six point four, making the observed reading six point four impossible with likelihood zero.",
+        "zh": "3.8 小于 6.4，令已观测到的 6.4 成为不可能事件，似然直接归零。"
+      },
+      {
+        "en": "Meanwhile seven point six is feasible, yet one over seven point six to the fifth sits strictly below one over six point four to the fifth.",
+        "zh": "7.6 虽可行，但 1/7.6⁵ 严格低于崖顶处的 1/6.4⁵。"
+      },
+      {
+        "en": "Now inspect the quality of the estimator capital Theta hat equals max of X one through X sub n.",
+        "zh": "接着审查估计量 Θ̂ = max(X₁,…,Xₙ) 的统计品质。"
+      },
+      {
+        "en": "Since every reading obeys X sub i less than or equal to theta, their maximum is virtually always strictly less than theta.",
+        "zh": "因每个读数都满足 Xᵢ ≤ θ，它们的最大值几乎必然严格小于真实上限 θ。"
+      },
+      {
+        "en": "Integrating its density n m to the n minus one over theta to the n yields expected value n over n plus one times theta.",
+        "zh": "对其密度积分可得精确期望为 [n/(n+1)]·θ，系统性偏低。"
+      },
+      {
+        "en": "So its bias equals minus theta over n plus one — downward biased at finite n, yet asymptotically unbiased and consistent.",
+        "zh": "其偏差为 −θ/(n+1)——有限样本下偏小，但依然渐近无偏且相合。"
+      },
+      {
+        "en": "Even better, compare Mean Squared Error against the unbiased rival twice the sample mean.",
+        "zh": "更惊艳的是把它与无偏对手“两倍样本均值”比拼均方误差。"
+      },
+      {
+        "en": "Twice the sample mean shrinks error at order one over n, whereas the biased sample maximum converges dramatically faster at order one over n squared.",
+        "zh": "两倍样本均值仅按 1/n 衰减，而有偏的样本最大值竟以 1/n² 的惊人速度收敛。"
+      }
+    ]
+  },
+  {
+    "id": "s25_mle_normal_mean_derivation",
+    "act": 4,
+    "kind": "body",
+    "title": "Maximum Likelihood for the Normal Mean",
+    "tts": "Apply Maximum Likelihood to independent observations from a Normal distribution with mean theta and variance sigma squared. In lecture, Tsitsiklis notes that for Normal data, Maximum Likelihood recovers the sample mean identically. Let us verify that derivation cleanly following Section Nine Point One. Multiplying n independent Normal densities gives two pi sigma squared to the minus n over two times an exponential. Inside the exponent sits minus one over two sigma squared times the sum of x sub i minus theta squared. Take natural logarithms to split the Gaussian log-likelihood cleanly. First come two theta-free terms: minus n over two log two pi minus n over two log sigma squared. Only the final term involves theta: minus one over two sigma squared times the sum of x sub i minus theta squared. Maximizing over theta is identical to minimizing the sum of squared residuals around theta. Differentiating gives sum of x sub i minus theta equals zero, locking onto sample mean x bar regardless of sigma squared.",
+    "zh": "现在把最大似然法施展到均值为 θ、方差为 σ² 的正态独立观测上。课上 Tsitsiklis 指出，对正态数据而言，最大似然与样本均值完全一致。让我们遵循教材第 9.1 节，利落地验证这段推导。n 个独立正态密度相乘，得到 (2πσ²) 的 −n/2 次方乘以指数因子。指数内部是 −[1/(2σ²)] 乘以平方残差之和 ∑(xᵢ − θ)²。取自然对数，把正态对数似然干净拆开。前两项不含 θ：−(n/2)ln(2π) − (n/2)ln(σ²)。只有最后一项含 θ：−[1/(2σ²)]∑(xᵢ−θ)²。因此对 θ 求最大，完全等价于最小化围绕 θ 的残差平方和。求导得 ∑(xᵢ−θ) = 0，无论 σ² 取何值都精准锁定样本均值 x̄。",
+    "segments": [
+      {
+        "en": "Apply Maximum Likelihood to independent observations from a Normal distribution with mean theta and variance sigma squared.",
+        "zh": "现在把最大似然法施展到均值为 θ、方差为 σ² 的正态独立观测上。"
+      },
+      {
+        "en": "In lecture, Tsitsiklis notes that for Normal data, Maximum Likelihood recovers the sample mean identically.",
+        "zh": "课上 Tsitsiklis 指出，对正态数据而言，最大似然与样本均值完全一致。"
+      },
+      {
+        "en": "Let us verify that derivation cleanly following Section Nine Point One.",
+        "zh": "让我们遵循教材第 9.1 节，利落地验证这段推导。"
+      },
+      {
+        "en": "Multiplying n independent Normal densities gives two pi sigma squared to the minus n over two times an exponential.",
+        "zh": "n 个独立正态密度相乘，得到 (2πσ²) 的 −n/2 次方乘以指数因子。"
+      },
+      {
+        "en": "Inside the exponent sits minus one over two sigma squared times the sum of x sub i minus theta squared.",
+        "zh": "指数内部是 −[1/(2σ²)] 乘以平方残差之和 ∑(xᵢ − θ)²。"
+      },
+      {
+        "en": "Take natural logarithms to split the Gaussian log-likelihood cleanly.",
+        "zh": "取自然对数，把正态对数似然干净拆开。"
+      },
+      {
+        "en": "First come two theta-free terms: minus n over two log two pi minus n over two log sigma squared.",
+        "zh": "前两项不含 θ：−(n/2)ln(2π) − (n/2)ln(σ²)。"
+      },
+      {
+        "en": "Only the final term involves theta: minus one over two sigma squared times the sum of x sub i minus theta squared.",
+        "zh": "只有最后一项含 θ：−[1/(2σ²)]∑(xᵢ−θ)²。"
+      },
+      {
+        "en": "Maximizing over theta is identical to minimizing the sum of squared residuals around theta.",
+        "zh": "因此对 θ 求最大，完全等价于最小化围绕 θ 的残差平方和。"
+      },
+      {
+        "en": "Differentiating gives sum of x sub i minus theta equals zero, locking onto sample mean x bar regardless of sigma squared.",
+        "zh": "求导得 ∑(xᵢ−θ) = 0，无论 σ² 取何值都精准锁定样本均值 x̄。"
+      }
+    ]
+  },
+  {
+    "id": "s26_mle_normal_variance_surface",
+    "act": 4,
+    "kind": "body",
+    "title": "Simultaneous Maximum Likelihood for the Normal Variance",
+    "tts": "Now lift that curve into a two-parameter three-dimensional log-likelihood mountain. Suppose BOTH the Normal mean theta and variance v equals sigma squared are unknown constants. Above the theta-v plane rises minus n over two log two pi minus n over two log v, minus one over two v times the sum of x sub i minus theta squared. Because optimal theta equals x bar for every positive v, the ridge runs straight along theta equals x bar. Plug in theta equals x bar and differentiate cleanly with respect to v. The derivative equals minus n over two v plus one over two v squared times sum of x sub i minus x bar squared. Setting this to zero yields n times v equals sum of x sub i minus x bar squared. Dividing by n gives the Normal variance Maximum Likelihood estimate: one over n times sum of x sub i minus x bar squared. Bookmark that factor one over n: Act Six proves why it biases variance slightly downward, while one over n minus one restores unbiasedness.",
+    "zh": "现在把曲线抬升为双参数的三维对数似然山峰。假设正态分布的均值 θ 与方差 v = σ² 同时未知。在 (θ, v) 平面上，曲面高度为 −(n/2)ln(2π) − (n/2)ln(v)，再减去 [1/(2v)]∑(xᵢ−θ)²。对任意正 v 最优 θ 恒为 x̄，因此山脊笔直落在切片 θ = x̄ 上。代入 θ = x̄，对变量 v 干净求导。导数为 −n/(2v) + [1/(2v²)]∑(xᵢ−x̄)²。令导数为零，立得 n·v = ∑(xᵢ−x̄)²。除以 n 即得正态方差最大似然估计：σ̂² = (1/n)∑(xᵢ−x̄)²。记下这里的 1/n：第六幕将证它略微偏小，而 1/(n−1) 才真正无偏。",
+    "segments": [
+      {
+        "en": "Now lift that curve into a two-parameter three-dimensional log-likelihood mountain.",
+        "zh": "现在把曲线抬升为双参数的三维对数似然山峰。"
+      },
+      {
+        "en": "Suppose BOTH the Normal mean theta and variance v equals sigma squared are unknown constants.",
+        "zh": "假设正态分布的均值 θ 与方差 v = σ² 同时未知。"
+      },
+      {
+        "en": "Above the theta-v plane rises minus n over two log two pi minus n over two log v,",
+        "zh": "在 (θ, v) 平面上，曲面高度为 −(n/2)ln(2π) − (n/2)ln(v)，"
+      },
+      {
+        "en": "minus one over two v times the sum of x sub i minus theta squared.",
+        "zh": "再减去 [1/(2v)]∑(xᵢ−θ)²。"
+      },
+      {
+        "en": "Because optimal theta equals x bar for every positive v, the ridge runs straight along theta equals x bar.",
+        "zh": "对任意正 v 最优 θ 恒为 x̄，因此山脊笔直落在切片 θ = x̄ 上。"
+      },
+      {
+        "en": "Plug in theta equals x bar and differentiate cleanly with respect to v.",
+        "zh": "代入 θ = x̄，对变量 v 干净求导。"
+      },
+      {
+        "en": "The derivative equals minus n over two v plus one over two v squared times sum of x sub i minus x bar squared.",
+        "zh": "导数为 −n/(2v) + [1/(2v²)]∑(xᵢ−x̄)²。"
+      },
+      {
+        "en": "Setting this to zero yields n times v equals sum of x sub i minus x bar squared.",
+        "zh": "令导数为零，立得 n·v = ∑(xᵢ−x̄)²。"
+      },
+      {
+        "en": "Dividing by n gives the Normal variance Maximum Likelihood estimate: one over n times sum of x sub i minus x bar squared.",
+        "zh": "除以 n 即得正态方差最大似然估计：σ̂² = (1/n)∑(xᵢ−x̄)²。"
+      },
+      {
+        "en": "Bookmark that factor one over n: Act Six proves why it biases variance slightly downward, while one over n minus one restores unbiasedness.",
+        "zh": "记下这里的 1/n：第六幕将证它略微偏小，而 1/(n−1) 才真正无偏。"
+      }
+    ]
+  },
+  {
+    "id": "s27_mle_invariance_property",
+    "act": 4,
+    "kind": "body",
+    "title": "The Invariance Property of Maximum Likelihood",
+    "tts": "Uncover one more jewel from Section Nine Point One: the Invariance Property of Maximum Likelihood. Suppose you already found the Maximum Likelihood estimate theta hat sub M L for theta. Now someone asks for the Maximum Likelihood estimate of a transformed parameter phi equals h of theta. You never need to rebuild the likelihood or differentiate again. Invariance guarantees that the Maximum Likelihood estimate of h of theta is simply h of theta hat sub M L. See the geometry instantaneously. Re-labeling the horizontal axis via a one-to-one mapping phi equals h of theta leaves every vertical likelihood height unchanged. Whichever parameter point sat at the highest peak beforehand still sits at the exact same peak afterward. For Exponential rate theta with estimate one over x bar, mean mu equals one over theta automatically gets estimate x bar. Likewise, Normal standard deviation sigma automatically gets Maximum Likelihood estimate square root of sigma hat squared sub M L.",
+    "zh": "再发掘第 9.1 节的又一颗明珠：最大似然估计的不变性。假设你已求得参数 θ 的最大似然估计 θ̂。此时有人改要你求变换参数 φ = h(θ) 的最大似然估计。你根本不必重写似然函数，也无需再次求导。不变性保证：h(θ) 的最大似然估计直接就是 h(θ̂)。背后的几何一目了然。用一一映射 φ = h(θ) 重标横轴，绝不改变任何一点的似然高度。重标之前稳居山巅的参数点，重标之后依然稳居最高巅。指数速率 θ 估计为 1/x̄，故均值 μ = 1/θ 的估计自动为 x̄。同理，正态标准差 σ 的最大似然估计自动就是 √(σ̂²)。",
+    "segments": [
+      {
+        "en": "Uncover one more jewel from Section Nine Point One: the Invariance Property of Maximum Likelihood.",
+        "zh": "再发掘第 9.1 节的又一颗明珠：最大似然估计的不变性。"
+      },
+      {
+        "en": "Suppose you already found the Maximum Likelihood estimate theta hat sub M L for theta.",
+        "zh": "假设你已求得参数 θ 的最大似然估计 θ̂。"
+      },
+      {
+        "en": "Now someone asks for the Maximum Likelihood estimate of a transformed parameter phi equals h of theta.",
+        "zh": "此时有人改要你求变换参数 φ = h(θ) 的最大似然估计。"
+      },
+      {
+        "en": "You never need to rebuild the likelihood or differentiate again.",
+        "zh": "你根本不必重写似然函数，也无需再次求导。"
+      },
+      {
+        "en": "Invariance guarantees that the Maximum Likelihood estimate of h of theta is simply h of theta hat sub M L.",
+        "zh": "不变性保证：h(θ) 的最大似然估计直接就是 h(θ̂)。"
+      },
+      {
+        "en": "See the geometry instantaneously.",
+        "zh": "背后的几何一目了然。"
+      },
+      {
+        "en": "Re-labeling the horizontal axis via a one-to-one mapping phi equals h of theta leaves every vertical likelihood height unchanged.",
+        "zh": "用一一映射 φ = h(θ) 重标横轴，绝不改变任何一点的似然高度。"
+      },
+      {
+        "en": "Whichever parameter point sat at the highest peak beforehand still sits at the exact same peak afterward.",
+        "zh": "重标之前稳居山巅的参数点，重标之后依然稳居最高巅。"
+      },
+      {
+        "en": "For Exponential rate theta with estimate one over x bar, mean mu equals one over theta automatically gets estimate x bar.",
+        "zh": "指数速率 θ 估计为 1/x̄，故均值 μ = 1/θ 的估计自动为 x̄。"
+      },
+      {
+        "en": "Likewise, Normal standard deviation sigma automatically gets Maximum Likelihood estimate square root of sigma hat squared sub M L.",
+        "zh": "同理，正态标准差 σ 的最大似然估计自动就是 √(σ̂²)。"
+      }
+    ]
+  },
+  {
+    "id": "s28_sample_mean_additive_noise",
+    "act": 4,
+    "kind": "body",
+    "title": "The Sample Mean and the Additive-Noise Lab Model",
+    "tts": "Now step into Tsitsiklis's second core estimation method for Six Zero Four One. Suppose independent readings capital X one through capital X sub n come from a distribution with unknown mean theta. As Tsitsiklis jokes fondly, imagine you were still in high school knowing zero probability. Faced with n readings, you would simply add them up and divide by n. Frame that instinct cleanly inside the laboratory additive-noise model. Write each observation as capital X sub i equals theta plus capital W sub i. Lowercase theta is the fixed true quantity, while capital W sub i is zero-mean noise with variance sigma squared. Every reading carries random noise pushing it slightly above or below theta. Collecting n independent readings, we compute the sample mean capital M sub n: one over n times the sum of X one through X sub n, letting positive and negative noise cancel out.",
+    "zh": "现在步入 Tsitsiklis 在 6.041 中主推的第二大估计方法。假设独立观测 X₁ 到 Xₙ 来自一个均值 θ 未知的分布。正如 Tsitsiklis 笑着打趣：想象你还念高中、一点概率论都没学过。面对 n 个读数，你会直接全部相加再除以 n。把这份直觉装入实验室加性噪声模型。把每次观测写作 Xᵢ = θ + Wᵢ。θ 是固定的真实量，Wᵢ 是均值为零、方差为 σ² 的随机噪声。每次读数都带着随机噪声，略微偏高于或偏低于 θ。采集 n 次独立读数后，我们计算样本均值 Mₙ：即 (1/n)∑Xᵢ，让正负噪声在平均中彼此抵消，显露真实 θ。",
+    "segments": [
+      {
+        "en": "Now step into Tsitsiklis's second core estimation method for Six Zero Four One.",
+        "zh": "现在步入 Tsitsiklis 在 6.041 中主推的第二大估计方法。"
+      },
+      {
+        "en": "Suppose independent readings capital X one through capital X sub n come from a distribution with unknown mean theta.",
+        "zh": "假设独立观测 X₁ 到 Xₙ 来自一个均值 θ 未知的分布。"
+      },
+      {
+        "en": "As Tsitsiklis jokes fondly, imagine you were still in high school knowing zero probability.",
+        "zh": "正如 Tsitsiklis 笑着打趣：想象你还念高中、一点概率论都没学过。"
+      },
+      {
+        "en": "Faced with n readings, you would simply add them up and divide by n.",
+        "zh": "面对 n 个读数，你会直接全部相加再除以 n。"
+      },
+      {
+        "en": "Frame that instinct cleanly inside the laboratory additive-noise model.",
+        "zh": "把这份直觉装入实验室加性噪声模型。"
+      },
+      {
+        "en": "Write each observation as capital X sub i equals theta plus capital W sub i.",
+        "zh": "把每次观测写作 Xᵢ = θ + Wᵢ。"
+      },
+      {
+        "en": "Lowercase theta is the fixed true quantity, while capital W sub i is zero-mean noise with variance sigma squared.",
+        "zh": "θ 是固定的真实量，Wᵢ 是均值为零、方差为 σ² 的随机噪声。"
+      },
+      {
+        "en": "Every reading carries random noise pushing it slightly above or below theta.",
+        "zh": "每次读数都带着随机噪声，略微偏高于或偏低于 θ。"
+      },
+      {
+        "en": "Collecting n independent readings, we compute the sample mean capital M sub n:",
+        "zh": "采集 n 次独立读数后，我们计算样本均值 Mₙ："
+      },
+      {
+        "en": "one over n times the sum of X one through X sub n, letting positive and negative noise cancel out.",
+        "zh": "即 (1/n)∑Xᵢ，让正负噪声在平均中彼此抵消，显露真实 θ。"
+      }
+    ]
+  },
+  {
+    "id": "s29_sample_mean_distribution_free",
+    "act": 4,
+    "kind": "body",
+    "title": "Distribution-Free Power and Unbiasedness of the Sample Mean",
+    "tts": "Pause and admire one extraordinary practical advantage of the sample mean capital M sub n. Maximum Likelihood required knowing an exact probability density or mass function formula first. The sample mean, by contrast, is completely distribution-free. You never need to know whether observations are Normal, Uniform, Exponential, or some complicated empirical shape. You do not even need to know variance sigma squared — it never enters the formula for M sub n. Now run capital M sub n through our classical checklist, starting with unbiasedness. Take expected value E sub theta of one over n times sum of capital X one through capital X sub n. By linearity of expectation, pull one over n outside and sum the expectations of each X sub i. Since every X sub i has mean theta, n copies of theta divided by n return theta identically. Thus the sample mean is strictly unbiased for every theta and every finite-mean distribution.",
+    "zh": "停下来细品样本均值 Mₙ 一项非凡的实战优势。最大似然要求你先写出精确的概率密度或质量函数。相比之下，样本均值彻底不依赖分布形态。你不必知道观测值服从正态、均匀、指数，还是某种复杂的经验曲线。你甚至不必知道方差 σ²——它根本没在 Mₙ 的公式里出现过。现在把 Mₙ 送进经典质量清单，先检验无偏性。对 (1/n)∑Xᵢ 求参数 θ 下的数学期望。由期望的线性性，把 1/n 提到外头，逐项求和。每个 Xᵢ 的期望皆为 θ，n 个 θ 相加再除以 n，精准还原出 θ。因此，对一切 θ 与一切有限期望分布，样本均值都严格无偏。",
+    "segments": [
+      {
+        "en": "Pause and admire one extraordinary practical advantage of the sample mean capital M sub n.",
+        "zh": "停下来细品样本均值 Mₙ 一项非凡的实战优势。"
+      },
+      {
+        "en": "Maximum Likelihood required knowing an exact probability density or mass function formula first.",
+        "zh": "最大似然要求你先写出精确的概率密度或质量函数。"
+      },
+      {
+        "en": "The sample mean, by contrast, is completely distribution-free.",
+        "zh": "相比之下，样本均值彻底不依赖分布形态。"
+      },
+      {
+        "en": "You never need to know whether observations are Normal, Uniform, Exponential, or some complicated empirical shape.",
+        "zh": "你不必知道观测值服从正态、均匀、指数，还是某种复杂的经验曲线。"
+      },
+      {
+        "en": "You do not even need to know variance sigma squared — it never enters the formula for M sub n.",
+        "zh": "你甚至不必知道方差 σ²——它根本没在 Mₙ 的公式里出现过。"
+      },
+      {
+        "en": "Now run capital M sub n through our classical checklist, starting with unbiasedness.",
+        "zh": "现在把 Mₙ 送进经典质量清单，先检验无偏性。"
+      },
+      {
+        "en": "Take expected value E sub theta of one over n times sum of capital X one through capital X sub n.",
+        "zh": "对 (1/n)∑Xᵢ 求参数 θ 下的数学期望。"
+      },
+      {
+        "en": "By linearity of expectation, pull one over n outside and sum the expectations of each X sub i.",
+        "zh": "由期望的线性性，把 1/n 提到外头，逐项求和。"
+      },
+      {
+        "en": "Since every X sub i has mean theta, n copies of theta divided by n return theta identically.",
+        "zh": "每个 Xᵢ 的期望皆为 θ，n 个 θ 相加再除以 n，精准还原出 θ。"
+      },
+      {
+        "en": "Thus the sample mean is strictly unbiased for every theta and every finite-mean distribution.",
+        "zh": "因此，对一切 θ 与一切有限期望分布，样本均值都严格无偏。"
+      }
+    ]
+  },
+  {
+    "id": "s30_sample_mean_consistency_mse",
+    "act": 4,
+    "kind": "body",
+    "title": "Consistency and Mean Squared Error of the Sample Mean",
+    "tts": "Verify the remaining two properties of capital M sub n: consistency and Mean Squared Error. Consistency follows immediately from the Weak Law of Large Numbers. As sample size n grows to infinity, capital M sub n converges in probability directly to true theta. For any positive tolerance epsilon, enough independent measurements drive escape probability down to zero. Next compute the exact Mean Squared Error of capital M sub n. Because the sample mean is unbiased, its squared bias is strictly zero. Hence Mean Squared Error equals purely the variance of capital M sub n. With n independent terms of variance sigma squared, scaling their sum by one over n multiplies n sigma squared by one over n squared, giving Mean Squared Error sigma squared divided by n. Error vanishes cleanly like one over n — quadrupling n cuts typical root error precisely in half.",
+    "zh": "继续验证 Mₙ 的另两项性质：相合性与均方误差。相合性由弱大数定律瞬间确立。随着样本量 n 趋于无穷，样本均值 Mₙ 直接依概率收敛至真实 θ。对任意正容差 ε，只要独立样本足够多，越界概率必然归零。接着精确计算 Mₙ 的均方误差。由于样本均值无偏，偏差平方项严格为零。于是均方误差纯然等于 Mₙ 自身的方差。n 个独立项的总方差为 nσ²，乘以 1/n 会将其缩放 1/n² 倍。约去一个 n，得到标志性公式：均方误差等于 σ²/n。误差按 1/n 稳步衰减——样本量翻作四倍，典型均方根误差精准减半。",
+    "segments": [
+      {
+        "en": "Verify the remaining two properties of capital M sub n: consistency and Mean Squared Error.",
+        "zh": "继续验证 Mₙ 的另两项性质：相合性与均方误差。"
+      },
+      {
+        "en": "Consistency follows immediately from the Weak Law of Large Numbers.",
+        "zh": "相合性由弱大数定律瞬间确立。"
+      },
+      {
+        "en": "As sample size n grows to infinity, capital M sub n converges in probability directly to true theta.",
+        "zh": "随着样本量 n 趋于无穷，样本均值 Mₙ 直接依概率收敛至真实 θ。"
+      },
+      {
+        "en": "For any positive tolerance epsilon, enough independent measurements drive escape probability down to zero.",
+        "zh": "对任意正容差 ε，只要独立样本足够多，越界概率必然归零。"
+      },
+      {
+        "en": "Next compute the exact Mean Squared Error of capital M sub n.",
+        "zh": "接着精确计算 Mₙ 的均方误差。"
+      },
+      {
+        "en": "Because the sample mean is unbiased, its squared bias is strictly zero.",
+        "zh": "由于样本均值无偏，偏差平方项严格为零。"
+      },
+      {
+        "en": "Hence Mean Squared Error equals purely the variance of capital M sub n.",
+        "zh": "于是均方误差纯然等于 Mₙ 自身的方差。"
+      },
+      {
+        "en": "With n independent terms of variance sigma squared, scaling their sum by one over n",
+        "zh": "n 个独立项的总方差为 nσ²，乘以 1/n 会将其缩放 1/n² 倍。"
+      },
+      {
+        "en": "multiplies n sigma squared by one over n squared, giving Mean Squared Error sigma squared divided by n.",
+        "zh": "约去一个 n，得到标志性公式：均方误差等于 σ²/n。"
+      },
+      {
+        "en": "Error vanishes cleanly like one over n — quadrupling n cuts typical root error precisely in half.",
+        "zh": "误差按 1/n 稳步衰减——样本量翻作四倍，典型均方根误差精准减半。"
+      }
+    ]
+  },
+  {
+    "id": "s31_sample_mean_vs_mle_comparison",
+    "act": 4,
+    "kind": "body",
+    "title": "When the Sample Mean Meets or Parts Ways With MLE",
+    "tts": "Step back and compare our two classical workhorses: Maximum Likelihood versus the Sample Mean. In our most familiar models, both methods agree and output the identical formula. For Normal data with unknown mean theta, Maximum Likelihood equals the sample mean. For Bernoulli coin flips, Maximum Likelihood equals k over n — once again the exact sample mean. Even for Exponential data parameterized by mean mu equals one over theta, Invariance yields the sample mean. In other distributions, however, the two methods diverge sharply. In Uniform zero to theta, Maximum Likelihood chooses the sample maximum rather than twice the sample mean, winning easily on MSE. When they differ in practice, you face an honest modeling choice. Tsitsiklis offers pragmatic wisdom: in most reasonable situations estimating a mean, use the sample mean. It is simple, effortless to compute, and resilient without relying on fragile density assumptions.",
+    "zh": "后退一步，并排对照两大经典主力：最大似然估计与样本均值。在最熟悉的几类模型中，两种方法握手言和，输出完全一致的公式。对均值未知的正态观测，最大似然恰好等于样本均值。对伯努利抛币，最大似然为 k/n——再次与样本均值重合。哪怕按均值 μ = 1/θ 参数化的指数分布，不变性也给出样本均值。然而在其他一些分布里，二者则会清晰分叉。在 [0, θ] 均匀分布中，最大似然选样本最大值而非两倍样本均值，均方误差完胜。实战中二者分叉时，你就面临真正的建模抉择。Tsitsiklis 给出务实忠告：多数合理场景下就用样本均值。它简单易算，且无需依赖脆弱的密度假设。",
+    "segments": [
+      {
+        "en": "Step back and compare our two classical workhorses: Maximum Likelihood versus the Sample Mean.",
+        "zh": "后退一步，并排对照两大经典主力：最大似然估计与样本均值。"
+      },
+      {
+        "en": "In our most familiar models, both methods agree and output the identical formula.",
+        "zh": "在最熟悉的几类模型中，两种方法握手言和，输出完全一致的公式。"
+      },
+      {
+        "en": "For Normal data with unknown mean theta, Maximum Likelihood equals the sample mean.",
+        "zh": "对均值未知的正态观测，最大似然恰好等于样本均值。"
+      },
+      {
+        "en": "For Bernoulli coin flips, Maximum Likelihood equals k over n — once again the exact sample mean.",
+        "zh": "对伯努利抛币，最大似然为 k/n——再次与样本均值重合。"
+      },
+      {
+        "en": "Even for Exponential data parameterized by mean mu equals one over theta, Invariance yields the sample mean.",
+        "zh": "哪怕按均值 μ = 1/θ 参数化的指数分布，不变性也给出样本均值。"
+      },
+      {
+        "en": "In other distributions, however, the two methods diverge sharply.",
+        "zh": "然而在其他一些分布里，二者则会清晰分叉。"
+      },
+      {
+        "en": "In Uniform zero to theta, Maximum Likelihood chooses the sample maximum rather than twice the sample mean, winning easily on MSE.",
+        "zh": "在 [0, θ] 均匀分布中，最大似然选样本最大值而非两倍样本均值，均方误差完胜。"
+      },
+      {
+        "en": "When they differ in practice, you face an honest modeling choice.",
+        "zh": "实战中二者分叉时，你就面临真正的建模抉择。"
+      },
+      {
+        "en": "Tsitsiklis offers pragmatic wisdom: in most reasonable situations estimating a mean, use the sample mean.",
+        "zh": "Tsitsiklis 给出务实忠告：多数合理场景下就用样本均值。"
+      },
+      {
+        "en": "It is simple, effortless to compute, and resilient without relying on fragile density assumptions.",
+        "zh": "它简单易算，且无需依赖脆弱的密度假设。"
+      }
+    ]
+  },
+  {
+    "id": "s32_mse_mle_gallery_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate Two: MSE Decomposition, MLE Gallery, and Sample Mean",
+    "tts": "Rest at our second archival cotton-paper plate, uniting all of classical point estimation. At top left gleams the Pythagorean error law: Mean Squared Error equals variance plus bias squared. Beside it stands Tsitsiklis's constant one hundred warning, proving zero variance fails when bias explodes. Below runs our complete Section Nine Point One Maximum Likelihood gallery. Bernoulli trials yield unbiased k over n, while Normal data yield x bar for theta and one over n squared deviation for variance. Exponential rate yields n over sum of X sub i, biased upward yet consistent. Uniform zero to theta leaps to the sample maximum cliff with bias minus theta over n plus one, yet shrinks Mean Squared Error rapidly at order one over n squared. On the right shine MLE Invariance and the distribution-free Sample Mean capital M sub n, unbiased with MSE sigma squared over n. Next in Act Five, we answer a skeptical boss by upgrading to rigorous confidence intervals.",
+    "zh": "驻足第二张档案棉纸标本卡前，将经典点估计体系尽数归档。左上角闪耀着误差的勾股法则：均方误差等于方差加偏差平方。其旁立着 Tsitsiklis 的常数 100 警示，证明偏差爆炸时零方差毫无用处。下方铺展着第 9.1 节完整的最大似然估计画廊。伯努利试验给出无偏的 k/n，正态数据给出 x̄ 与除以 n 的方差估计。指数速率给出 n/∑Xᵢ，有限样本偏高但严格相合。[0, θ] 均匀分布跃上样本最大值悬崖，虽带 −θ/(n+1) 负偏，均方误差却以 1/n² 的惊人速度迅速衰减。右侧闪耀最大似然不变性与分布无关样本均值 Mₙ，无偏且均方误差为 σ²/n。接下来在第五幕，我们升级为严谨的置信区间，回应老板的追问。",
+    "segments": [
+      {
+        "en": "Rest at our second archival cotton-paper plate, uniting all of classical point estimation.",
+        "zh": "驻足第二张档案棉纸标本卡前，将经典点估计体系尽数归档。"
+      },
+      {
+        "en": "At top left gleams the Pythagorean error law: Mean Squared Error equals variance plus bias squared.",
+        "zh": "左上角闪耀着误差的勾股法则：均方误差等于方差加偏差平方。"
+      },
+      {
+        "en": "Beside it stands Tsitsiklis's constant one hundred warning, proving zero variance fails when bias explodes.",
+        "zh": "其旁立着 Tsitsiklis 的常数 100 警示，证明偏差爆炸时零方差毫无用处。"
+      },
+      {
+        "en": "Below runs our complete Section Nine Point One Maximum Likelihood gallery.",
+        "zh": "下方铺展着第 9.1 节完整的最大似然估计画廊。"
+      },
+      {
+        "en": "Bernoulli trials yield unbiased k over n, while Normal data yield x bar for theta and one over n squared deviation for variance.",
+        "zh": "伯努利试验给出无偏的 k/n，正态数据给出 x̄ 与除以 n 的方差估计。"
+      },
+      {
+        "en": "Exponential rate yields n over sum of X sub i, biased upward yet consistent.",
+        "zh": "指数速率给出 n/∑Xᵢ，有限样本偏高但严格相合。"
+      },
+      {
+        "en": "Uniform zero to theta leaps to the sample maximum cliff with bias minus theta over n plus one,",
+        "zh": "[0, θ] 均匀分布跃上样本最大值悬崖，虽带 −θ/(n+1) 负偏，"
+      },
+      {
+        "en": "yet shrinks Mean Squared Error rapidly at order one over n squared.",
+        "zh": "均方误差却以 1/n² 的惊人速度迅速衰减。"
+      },
+      {
+        "en": "On the right shine MLE Invariance and the distribution-free Sample Mean capital M sub n, unbiased with MSE sigma squared over n.",
+        "zh": "右侧闪耀最大似然不变性与分布无关样本均值 Mₙ，无偏且均方误差为 σ²/n。"
+      },
+      {
+        "en": "Next in Act Five, we answer a skeptical boss by upgrading to rigorous confidence intervals.",
+        "zh": "接下来在第五幕，我们升级为严谨的置信区间，回应老板的追问。"
+      }
+    ]
+  },
+  {
+    "id": "s33_boss_asks_about_237",
+    "act": 5,
+    "kind": "body",
+    "title": "Reporting Two Point Three Seven to Your Boss",
+    "tts": "Picture walking out of the laboratory after finishing your measurements and stepping into your boss's office. You hand over your report and announce proudly: I averaged the observations, and my sample mean is two point three seven. Stop and ask how informative that solitary number two point three seven really is. Your boss looks right back and asks the universal question every engineer faces. I know true theta is not literally two point three seven, so how much can I trust that number. Give me a realistic range of plausible values for theta, not just one naked dot. Look at the scattered cloud of raw measurements that produced that average two point three seven. Were they packed tightly near two point four, or scattered wildly from zero to five. A bare point estimate hides that spread completely. To convey uncertainty honestly, we upgrade from point estimation to interval estimation: constructing a confidence interval.",
+    "zh": "想象你在实验室做完所有测量，迈步走进老板的办公室。你递交报告，自豪地宣布：全部观测取平均后，我的样本均值是 2.37。停下来想一想，孤零零的 2.37 这个数字究竟有多大信息量。老板抬眼发问，道出每位工程师都会面对的经典追问。我知道真实 θ 不会恰好等于 2.37，那我到底能多信任这个数字。给我一个 θ 可能落入的合理区间，别只交来一个光秃秃的点。看看催生出平均值 2.37 的那群原始实验读数。这些读数是紧紧簇拥在 2.4 附近，还是狂野散落在 0 到 5 之间。孤立的点估计把这些离散度藏得严严实实。为了诚实呈现不确定性，我们从点估计跃升至区间估计：构筑置信区间。",
+    "segments": [
+      {
+        "en": "Picture walking out of the laboratory after finishing your measurements and stepping into your boss's office.",
+        "zh": "想象你在实验室做完所有测量，迈步走进老板的办公室。"
+      },
+      {
+        "en": "You hand over your report and announce proudly: I averaged the observations, and my sample mean is two point three seven.",
+        "zh": "你递交报告，自豪地宣布：全部观测取平均后，我的样本均值是 2.37。"
+      },
+      {
+        "en": "Stop and ask how informative that solitary number two point three seven really is.",
+        "zh": "停下来想一想，孤零零的 2.37 这个数字究竟有多大信息量。"
+      },
+      {
+        "en": "Your boss looks right back and asks the universal question every engineer faces.",
+        "zh": "老板抬眼发问，道出每位工程师都会面对的经典追问。"
+      },
+      {
+        "en": "I know true theta is not literally two point three seven, so how much can I trust that number.",
+        "zh": "我知道真实 θ 不会恰好等于 2.37，那我到底能多信任这个数字。"
+      },
+      {
+        "en": "Give me a realistic range of plausible values for theta, not just one naked dot.",
+        "zh": "给我一个 θ 可能落入的合理区间，别只交来一个光秃秃的点。"
+      },
+      {
+        "en": "Look at the scattered cloud of raw measurements that produced that average two point three seven.",
+        "zh": "看看催生出平均值 2.37 的那群原始实验读数。"
+      },
+      {
+        "en": "Were they packed tightly near two point four, or scattered wildly from zero to five.",
+        "zh": "这些读数是紧紧簇拥在 2.4 附近，还是狂野散落在 0 到 5 之间。"
+      },
+      {
+        "en": "A bare point estimate hides that spread completely.",
+        "zh": "孤立的点估计把这些离散度藏得严严实实。"
+      },
+      {
+        "en": "To convey uncertainty honestly, we upgrade from point estimation to interval estimation: constructing a confidence interval.",
+        "zh": "为了诚实呈现不确定性，我们从点估计跃升至区间估计：构筑置信区间。"
+      }
+    ]
+  },
+  {
+    "id": "s34_random_endpoints_theta_minus_plus",
+    "act": 5,
+    "kind": "body",
+    "title": "Random Interval Endpoints Theta Minus and Theta Plus",
+    "tts": "Upgrade our classical estimator box on the board to answer the boss's demand. Before, our box ingested random data capital X one through capital X sub n and emitted one point estimate capital Theta hat sub n. Now it ALSO computes two interval endpoints from the data: Theta hat sub n minus and Theta hat sub n plus. The subscript n simply tracks how many observations built the bracket. Here Tsitsiklis pauses and throws a sharp notation question to the class. Should those two interval endpoints be written as uppercase letters or lowercase letters. Remember how you construct them: you compute the endpoints directly from random observations capital X. Because functions of random variables are random, the endpoints MUST be uppercase random variables: Theta hat sub n minus and Theta hat sub n plus. Only after plugging in observed numbers x do they freeze into lowercase numbers like one point nine seven to two point five six.",
+    "zh": "在黑板上升级经典估计器，正面回应老板的要求。先前，它吃进随机数据 X₁ 到 Xₙ，只吐出一个点估计 Θ̂ₙ。现在它同时依据数据算出两个端点：下端点 Θ̂ₙ⁻ 与上端点 Θ̂ₙ⁺。下标 n 只是标明构造这条区间一共用上了多少个样本。讲到这里，Tsitsiklis 停步向全场抛出一记犀利的符号拷问。这两个区间端点，究竟应该写成大写字母还是小写字母。回想它们的诞生过程：你直接用随机观测数据 X 算出这两个端点。随机变量的函数仍是随机变量，故端点必为大写 Θ̂ₙ⁻ 与 Θ̂ₙ⁺。直到代入具体实数 x 后，它们才定格为具体数字区间 [1.97, 2.56]。",
+    "segments": [
+      {
+        "en": "Upgrade our classical estimator box on the board to answer the boss's demand.",
+        "zh": "在黑板上升级经典估计器，正面回应老板的要求。"
+      },
+      {
+        "en": "Before, our box ingested random data capital X one through capital X sub n and emitted one point estimate capital Theta hat sub n.",
+        "zh": "先前，它吃进随机数据 X₁ 到 Xₙ，只吐出一个点估计 Θ̂ₙ。"
+      },
+      {
+        "en": "Now it ALSO computes two interval endpoints from the data: Theta hat sub n minus and Theta hat sub n plus.",
+        "zh": "现在它同时依据数据算出两个端点：下端点 Θ̂ₙ⁻ 与上端点 Θ̂ₙ⁺。"
+      },
+      {
+        "en": "The subscript n simply tracks how many observations built the bracket.",
+        "zh": "下标 n 只是标明构造这条区间一共用上了多少个样本。"
+      },
+      {
+        "en": "Here Tsitsiklis pauses and throws a sharp notation question to the class.",
+        "zh": "讲到这里，Tsitsiklis 停步向全场抛出一记犀利的符号拷问。"
+      },
+      {
+        "en": "Should those two interval endpoints be written as uppercase letters or lowercase letters.",
+        "zh": "这两个区间端点，究竟应该写成大写字母还是小写字母。"
+      },
+      {
+        "en": "Remember how you construct them: you compute the endpoints directly from random observations capital X.",
+        "zh": "回想它们的诞生过程：你直接用随机观测数据 X 算出这两个端点。"
+      },
+      {
+        "en": "Because functions of random variables are random, the endpoints MUST be uppercase random variables: Theta hat sub n minus and Theta hat sub n plus.",
+        "zh": "随机变量的函数仍是随机变量，故端点必为大写 Θ̂ₙ⁻ 与 Θ̂ₙ⁺。"
+      },
+      {
+        "en": "Only after plugging in observed numbers x do they freeze into lowercase numbers like one point nine seven to two point five six.",
+        "zh": "直到代入具体实数 x 后，它们才定格为具体数字区间 [1.97, 2.56]。"
+      }
+    ]
+  },
+  {
+    "id": "s35_confidence_level_spec_alpha",
+    "act": 5,
+    "kind": "body",
+    "title": "The One Minus Alpha Confidence Specification",
+    "tts": "Once our upgraded machine outputs the random bracket from Theta hat sub n minus to Theta hat sub n plus, what guarantee should we require. Intuitively, we want our random interval to capture the true unknown constant lowercase theta with high probability. To make that wish precise, choose a small error tolerance probability lowercase alpha. Think of alpha as our acceptable chance of a major miss — letting the interval fail to enclose theta. The classic benchmark is alpha equals zero point zero five, setting confidence level one minus alpha to ninety five percent. Now write down the formal specification for a one minus alpha confidence interval. For every possible true value of theta, the probability P sub theta that theta lies between Theta hat sub n minus and Theta hat sub n plus must be at least one minus alpha — holding no matter which constant theta governs reality. Yet this sleek inequality hides the single most frequently botched interpretation in all of statistics.",
+    "zh": "升级后的机器吐出随机区间 [Θ̂ₙ⁻, Θ̂ₙ⁺]，我们该对它提出什么保证。直观上，我们希望随机区间以极高概率稳稳套住未知常数 θ。为精确落地，先选定一个很小的容错概率 α。把 α 视作允许失手的风险上限——即区间未能框住 θ 的概率。最经典的基准取 α = 0.05，置信水平 1−α 正是 95%。写下 1−α 置信区间的正式数学规格。对每一个可能的真实 θ，θ 落入 [Θ̂ₙ⁻, Θ̂ₙ⁺] 的概率，必须不低于 1−α——无论现实由哪个常数 θ 主宰皆须成立。然而这条利落的不等式，却藏着统计学里最常被说错的一句解读。",
+    "segments": [
+      {
+        "en": "Once our upgraded machine outputs the random bracket from Theta hat sub n minus to Theta hat sub n plus, what guarantee should we require.",
+        "zh": "升级后的机器吐出随机区间 [Θ̂ₙ⁻, Θ̂ₙ⁺]，我们该对它提出什么保证。"
+      },
+      {
+        "en": "Intuitively, we want our random interval to capture the true unknown constant lowercase theta with high probability.",
+        "zh": "直观上，我们希望随机区间以极高概率稳稳套住未知常数 θ。"
+      },
+      {
+        "en": "To make that wish precise, choose a small error tolerance probability lowercase alpha.",
+        "zh": "为精确落地，先选定一个很小的容错概率 α。"
+      },
+      {
+        "en": "Think of alpha as our acceptable chance of a major miss — letting the interval fail to enclose theta.",
+        "zh": "把 α 视作允许失手的风险上限——即区间未能框住 θ 的概率。"
+      },
+      {
+        "en": "The classic benchmark is alpha equals zero point zero five, setting confidence level one minus alpha to ninety five percent.",
+        "zh": "最经典的基准取 α = 0.05，置信水平 1−α 正是 95%。"
+      },
+      {
+        "en": "Now write down the formal specification for a one minus alpha confidence interval.",
+        "zh": "写下 1−α 置信区间的正式数学规格。"
+      },
+      {
+        "en": "For every possible true value of theta, the probability P sub theta that theta lies between Theta hat sub n minus and Theta hat sub n plus",
+        "zh": "对每一个可能的真实 θ，θ 落入 [Θ̂ₙ⁻, Θ̂ₙ⁺] 的概率，"
+      },
+      {
+        "en": "must be at least one minus alpha — holding no matter which constant theta governs reality.",
+        "zh": "必须不低于 1−α——无论现实由哪个常数 θ 主宰皆须成立。"
+      },
+      {
+        "en": "Yet this sleek inequality hides the single most frequently botched interpretation in all of statistics.",
+        "zh": "然而这条利落的不等式，却藏着统计学里最常被说错的一句解读。"
+      }
+    ]
+  },
+  {
+    "id": "s36_ci_interpretation_trap_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Question: The Ninety Five Percent Confidence Interval Trap",
+    "tts": "Stop right here and face Tsitsiklis's celebrated frequentist confidence-interval trap. Suppose your confidence-interval procedure genuinely obeys the ninety five percent coverage specification. You run the experiment, plug in your lab numbers, and obtain the realized interval one point nine seven to two point five six. Walking back into your boss's office, you feel tempted to utter one smooth sentence. Boss, with probability ninety five percent, the true value of theta lies between one point nine seven and two point five six. Freeze that sentence on the chalkboard and inspect every symbol inside it. Where lowercase theta is a fixed constant, ask yourself what object in that realized sentence is still random. Take three full seconds to weigh your verdict before answering. After computing one point nine seven to two point five six, is saying theta lies inside with ninety five percent probability valid: yes ninety five percent chance, no nothing is random now, or only for large n?",
+    "zh": "在此驻足，直面 Tsitsiklis 久负盛名的频率派置信区间陷阱。假设你的置信区间构造法严格满足 95% 覆盖率规格。你做完实验、代入实测数据，算出具体区间 [1.97, 2.56]。走回老板办公室，你心头涌起冲动，想说出那句极顺口的话。老板，真实参数 θ 有 95% 的概率落在 1.97 到 2.56 之间。把这句话定格在黑板上，逐一拷问里面的每个符号。在小写 θ 为固定常数的框架下，反问自己：这句话里还有哪个对象随机。留出整整三秒，慎重斟酌你的裁决。算出具体区间 [1.97, 2.56] 后，说“θ 以 95% 概率落于其内”是否成立：成立（95%概率）、不成立（此刻毫无随机性），还是仅对大 n 成立？",
+    "segments": [
+      {
+        "en": "Stop right here and face Tsitsiklis's celebrated frequentist confidence-interval trap.",
+        "zh": "在此驻足，直面 Tsitsiklis 久负盛名的频率派置信区间陷阱。"
+      },
+      {
+        "en": "Suppose your confidence-interval procedure genuinely obeys the ninety five percent coverage specification.",
+        "zh": "假设你的置信区间构造法严格满足 95% 覆盖率规格。"
+      },
+      {
+        "en": "You run the experiment, plug in your lab numbers, and obtain the realized interval one point nine seven to two point five six.",
+        "zh": "你做完实验、代入实测数据，算出具体区间 [1.97, 2.56]。"
+      },
+      {
+        "en": "Walking back into your boss's office, you feel tempted to utter one smooth sentence.",
+        "zh": "走回老板办公室，你心头涌起冲动，想说出那句极顺口的话。"
+      },
+      {
+        "en": "Boss, with probability ninety five percent, the true value of theta lies between one point nine seven and two point five six.",
+        "zh": "老板，真实参数 θ 有 95% 的概率落在 1.97 到 2.56 之间。"
+      },
+      {
+        "en": "Freeze that sentence on the chalkboard and inspect every symbol inside it.",
+        "zh": "把这句话定格在黑板上，逐一拷问里面的每个符号。"
+      },
+      {
+        "en": "Where lowercase theta is a fixed constant, ask yourself what object in that realized sentence is still random.",
+        "zh": "在小写 θ 为固定常数的框架下，反问自己：这句话里还有哪个对象随机。"
+      },
+      {
+        "en": "Take three full seconds to weigh your verdict before answering.",
+        "zh": "留出整整三秒，慎重斟酌你的裁决。"
+      },
+      {
+        "en": "After computing one point nine seven to two point five six, is saying theta lies inside with ninety five percent probability valid:",
+        "zh": "算出具体区间 [1.97, 2.56] 后，说“θ 以 95% 概率落于其内”是否成立："
+      },
+      {
+        "en": "yes ninety five percent chance, no nothing is random now, or only for large n?",
+        "zh": "成立（95%概率）、不成立（此刻毫无随机性），还是仅对大 n 成立？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s37_repeated_days_lucky_interval",
+    "act": 5,
+    "kind": "body",
+    "title": "The Interval Moves, Never Theta: Repeated Experimental Days",
+    "tts": "The exact verdict is: no — nothing is random in that statement anymore. Inspect every piece of the realized claim theta belongs to one point nine seven to two point five six. True lowercase theta is a fixed constant, one point nine seven is a fixed number, and two point five six is a fixed number. Either theta sits inside that bracket or it sits outside — zero probabilities attach to theta. Syntactically, lowercase theta itself flashes a warning: theta is not random. Where does the ninety five percent probability live: inside the RANDOM INTERVAL generated by our procedure. Step into Tsitsiklis's repeated-days picture unfolding in three dimensions. True theta stands motionless like a vertical cyan laser pillar down the corridor. Day one you get lucky and capture theta, day two lucky again, day three unlucky and your interval misses completely. Ninety five percent confidence means on ninety five percent of experimental days, our random interval lands on top of fixed theta.",
+    "zh": "确凿的裁决是：不成立——那句话里此刻已不存在任何随机性。检查落定命题“θ 属于 [1.97, 2.56]”的每一项成分。真实小写 θ 是固定常数，1.97 与 2.56 也都是固定实数。θ 要么在区间里，要么不在——绝无概率可言。单看语法，小写 θ 本身就在闪烁警示：θ 不是随机变量。95% 的概率究竟栖身何处：栖身于程序生成的“随机区间”本身。走进 Tsitsiklis 在三维空间铺开的“重复实验日”图景。真实 θ 如同一根笔直青色激光柱，在时间长廊中纹丝不动。第一天走运套中 θ，第二天再次走运，第三天运气欠佳彻底偏离。95% 置信度意味着：在 95% 的实验日里，随机区间会幸运地罩住固定 θ。",
+    "segments": [
+      {
+        "en": "The exact verdict is: no — nothing is random in that statement anymore.",
+        "zh": "确凿的裁决是：不成立——那句话里此刻已不存在任何随机性。"
+      },
+      {
+        "en": "Inspect every piece of the realized claim theta belongs to one point nine seven to two point five six.",
+        "zh": "检查落定命题“θ 属于 [1.97, 2.56]”的每一项成分。"
+      },
+      {
+        "en": "True lowercase theta is a fixed constant, one point nine seven is a fixed number, and two point five six is a fixed number.",
+        "zh": "真实小写 θ 是固定常数，1.97 与 2.56 也都是固定实数。"
+      },
+      {
+        "en": "Either theta sits inside that bracket or it sits outside — zero probabilities attach to theta.",
+        "zh": "θ 要么在区间里，要么不在——绝无概率可言。"
+      },
+      {
+        "en": "Syntactically, lowercase theta itself flashes a warning: theta is not random.",
+        "zh": "单看语法，小写 θ 本身就在闪烁警示：θ 不是随机变量。"
+      },
+      {
+        "en": "Where does the ninety five percent probability live: inside the RANDOM INTERVAL generated by our procedure.",
+        "zh": "95% 的概率究竟栖身何处：栖身于程序生成的“随机区间”本身。"
+      },
+      {
+        "en": "Step into Tsitsiklis's repeated-days picture unfolding in three dimensions.",
+        "zh": "走进 Tsitsiklis 在三维空间铺开的“重复实验日”图景。"
+      },
+      {
+        "en": "True theta stands motionless like a vertical cyan laser pillar down the corridor.",
+        "zh": "真实 θ 如同一根笔直青色激光柱，在时间长廊中纹丝不动。"
+      },
+      {
+        "en": "Day one you get lucky and capture theta, day two lucky again, day three unlucky and your interval misses completely.",
+        "zh": "第一天走运套中 θ，第二天再次走运，第三天运气欠佳彻底偏离。"
+      },
+      {
+        "en": "Ninety five percent confidence means on ninety five percent of experimental days, our random interval lands on top of fixed theta.",
+        "zh": "95% 置信度意味着：在 95% 的实验日里，随机区间会幸运地罩住固定 θ。"
+      }
+    ]
+  },
+  {
+    "id": "s38_clt_pivot_196_derivation",
+    "act": 5,
+    "kind": "body",
+    "title": "Constructing the Ninety Five Percent Confidence Interval via CLT",
+    "tts": "With the frequentist meaning rock-solid, let us build a ninety five percent confidence interval for unknown mean theta. Tsitsiklis reassures the class: calculationally, this uses nothing beyond the Central Limit Theorem from Lecture Twenty. Only the statistical language and interpretation are new. Take sample mean capital M sub n from n independent readings with unknown mean theta and known standard deviation sigma. Standardize capital M sub n by subtracting theta and dividing by sigma over square root of n. By the Central Limit Theorem, this standardized pivot Z sub n is approximately standard Normal with mean zero and variance one. From the standard Normal table, recall the familiar threshold one point nine six. Two point five percent of standard Normal area lies above plus one point nine six, and by symmetry another two point five percent lies below minus one point nine six. Hence the standardized ratio M sub n minus theta over sigma over root n falls between minus and plus one point nine six with probability about zero point nine five.",
+    "zh": "频率派含义既已稳固，现在动手为未知均值 θ 构造 95% 置信区间。Tsitsiklis 宽慰全班：计算上全无新花样，只需第20讲的中心极限定理。崭新的只是统计语言与诠释视角。取 n 个独立观测的样本均值 Mₙ，未知均值为 θ，已知标准差为 σ。把 Mₙ 减去 θ，再除以标准差 σ/√n 完成标准化。由中心极限定理，标准化量 Zₙ 近似服从均值 0、方差 1 的标准正态分布。查阅标准正态分布表，唤起那个耳熟能详的临界值 1.96。标准正态在 +1.96 右侧尾区占 2.5%，由对称性 −1.96 左侧尾区同样占 2.5%。于是标准化比值 (Mₙ−θ)/(σ/√n)落在 −1.96 与 +1.96 之间的概率近似等于 0.95。",
+    "segments": [
+      {
+        "en": "With the frequentist meaning rock-solid, let us build a ninety five percent confidence interval for unknown mean theta.",
+        "zh": "频率派含义既已稳固，现在动手为未知均值 θ 构造 95% 置信区间。"
+      },
+      {
+        "en": "Tsitsiklis reassures the class: calculationally, this uses nothing beyond the Central Limit Theorem from Lecture Twenty.",
+        "zh": "Tsitsiklis 宽慰全班：计算上全无新花样，只需第20讲的中心极限定理。"
+      },
+      {
+        "en": "Only the statistical language and interpretation are new.",
+        "zh": "崭新的只是统计语言与诠释视角。"
+      },
+      {
+        "en": "Take sample mean capital M sub n from n independent readings with unknown mean theta and known standard deviation sigma.",
+        "zh": "取 n 个独立观测的样本均值 Mₙ，未知均值为 θ，已知标准差为 σ。"
+      },
+      {
+        "en": "Standardize capital M sub n by subtracting theta and dividing by sigma over square root of n.",
+        "zh": "把 Mₙ 减去 θ，再除以标准差 σ/√n 完成标准化。"
+      },
+      {
+        "en": "By the Central Limit Theorem, this standardized pivot Z sub n is approximately standard Normal with mean zero and variance one.",
+        "zh": "由中心极限定理，标准化量 Zₙ 近似服从均值 0、方差 1 的标准正态分布。"
+      },
+      {
+        "en": "From the standard Normal table, recall the familiar threshold one point nine six.",
+        "zh": "查阅标准正态分布表，唤起那个耳熟能详的临界值 1.96。"
+      },
+      {
+        "en": "Two point five percent of standard Normal area lies above plus one point nine six,",
+        "zh": "标准正态在 +1.96 右侧尾区占 2.5%，"
+      },
+      {
+        "en": "and by symmetry another two point five percent lies below minus one point nine six.",
+        "zh": "由对称性 −1.96 左侧尾区同样占 2.5%。"
+      },
+      {
+        "en": "Hence the standardized ratio M sub n minus theta over sigma over root n",
+        "zh": "于是标准化比值 (Mₙ−θ)/(σ/√n)"
+      },
+      {
+        "en": "falls between minus and plus one point nine six with probability about zero point nine five.",
+        "zh": "落在 −1.96 与 +1.96 之间的概率近似等于 0.95。"
+      }
+    ]
+  },
+  {
+    "id": "s39_inverting_inequality_interval_width",
+    "act": 5,
+    "kind": "body",
+    "title": "Inverting the Inequality and Geometry of Interval Width",
+    "tts": "Execute one crisp algebraic pivot to turn that Central Limit Theorem event into our confidence interval. Start from M sub n minus theta divided by sigma over square root of n lying between minus and plus one point nine six. Multiply all three sides by the positive standard error sigma over square root of n. Now rearrange cleanly to isolate unknown lowercase theta right in the middle. True theta lies at least M sub n minus one point nine six sigma over square root of n, and at most M sub n plus one point nine six sigma over square root of n. Our ninety five percent confidence interval stands clear: sample mean M sub n plus or minus one point nine six sigma over square root of n. Watch how interval width responds to experimental quality. More data raises n, shrinking width like one over square root of n while preserving ninety five percent coverage. Lower measurement noise shrinks sigma linearly — cleaner sensors deliver sharper confidence intervals.",
+    "zh": "做一次利落的代数翻转，把中心极限定理事件化作置信区间。从双边不等式 −1.96 ≤ (Mₙ−θ)/(σ/√n) ≤ +1.96 出发。三边同乘以正的标准误 σ/√n。接着移项整理，把未知常数 θ 单独留在正中央。真实 θ 不小于 Mₙ − 1.96·σ/√n，且不大于 Mₙ + 1.96·σ/√n。95% 置信区间跃然纸上：Mₙ ± 1.96·σ/√n。观察区间宽度如何随实验条件动态伸缩。更多样本会增大 n，宽度按 1/√n 收窄，同时牢守 95% 覆盖率。噪声更小则 σ 线性收缩——更精准的仪器带来更锐利的区间。",
+    "segments": [
+      {
+        "en": "Execute one crisp algebraic pivot to turn that Central Limit Theorem event into our confidence interval.",
+        "zh": "做一次利落的代数翻转，把中心极限定理事件化作置信区间。"
+      },
+      {
+        "en": "Start from M sub n minus theta divided by sigma over square root of n lying between minus and plus one point nine six.",
+        "zh": "从双边不等式 −1.96 ≤ (Mₙ−θ)/(σ/√n) ≤ +1.96 出发。"
+      },
+      {
+        "en": "Multiply all three sides by the positive standard error sigma over square root of n.",
+        "zh": "三边同乘以正的标准误 σ/√n。"
+      },
+      {
+        "en": "Now rearrange cleanly to isolate unknown lowercase theta right in the middle.",
+        "zh": "接着移项整理，把未知常数 θ 单独留在正中央。"
+      },
+      {
+        "en": "True theta lies at least M sub n minus one point nine six sigma over square root of n,",
+        "zh": "真实 θ 不小于 Mₙ − 1.96·σ/√n，"
+      },
+      {
+        "en": "and at most M sub n plus one point nine six sigma over square root of n.",
+        "zh": "且不大于 Mₙ + 1.96·σ/√n。"
+      },
+      {
+        "en": "Our ninety five percent confidence interval stands clear: sample mean M sub n plus or minus one point nine six sigma over square root of n.",
+        "zh": "95% 置信区间跃然纸上：Mₙ ± 1.96·σ/√n。"
+      },
+      {
+        "en": "Watch how interval width responds to experimental quality.",
+        "zh": "观察区间宽度如何随实验条件动态伸缩。"
+      },
+      {
+        "en": "More data raises n, shrinking width like one over square root of n while preserving ninety five percent coverage.",
+        "zh": "更多样本会增大 n，宽度按 1/√n 收窄，同时牢守 95% 覆盖率。"
+      },
+      {
+        "en": "Lower measurement noise shrinks sigma linearly — cleaner sensors deliver sharper confidence intervals.",
+        "zh": "噪声更小则 σ 线性收缩——更精准的仪器带来更锐利的区间。"
+      }
+    ]
+  },
+  {
+    "id": "s40_general_alpha_and_clt_approx",
+    "act": 5,
+    "kind": "body",
+    "title": "General Alpha Confidence Levels and the CLT Approximation",
+    "tts": "Ninety five percent is merely one popular choice corresponding to alpha equals zero point zero five. For any other target confidence level one minus alpha, the identical recipe carries right through. Consult the standard Normal table for critical value z sub alpha over two leaving tail area alpha over two on each side. Replace one point nine six by z sub alpha over two: one point six four five for ninety percent, one point nine six for ninety five percent, and two point five eight for ninety nine percent. Notice the clean tradeoff: higher confidence widens the bracket, while a tighter bracket at fixed n sacrifices confidence. Now keep Tsitsiklis's honest mathematical caveat firmly in mind. Strictly speaking, this yields an APPROXIMATE ninety five percent confidence interval rather than an exact one. Because we invoked the Central Limit Theorem, true finite-n coverage might be ninety five point five percent instead of literally ninety five. At reasonable n it works superbly — except for one huge practical catch waiting in Act Six.",
+    "zh": "95% 只是对应 α = 0.05 的一种常用设定。对任意其他置信水平 1−α，完全相同的配方照样通行无阻。查标准正态表，找出两侧各留尾面积 α/2 的临界值 z(α/2)。把 1.96 换成 z(α/2)：90% 取 1.645，95% 取 1.96，99% 取 2.58。权衡清晰明了：置信度越高区间越宽；固定 n 强行收窄则牺牲置信度。此刻务必牢记 Tsitsiklis 坦诚的数学提醒。严格来说，这给出的是“近似”95% 置信区间，而非精确值。由于用了中心极限定理，有限 n 下的真实覆盖率可能是 95.5% 而非恰好 95%。样本量合理时它表现极佳——只差第六幕正迎面走来的实战死结。",
+    "segments": [
+      {
+        "en": "Ninety five percent is merely one popular choice corresponding to alpha equals zero point zero five.",
+        "zh": "95% 只是对应 α = 0.05 的一种常用设定。"
+      },
+      {
+        "en": "For any other target confidence level one minus alpha, the identical recipe carries right through.",
+        "zh": "对任意其他置信水平 1−α，完全相同的配方照样通行无阻。"
+      },
+      {
+        "en": "Consult the standard Normal table for critical value z sub alpha over two leaving tail area alpha over two on each side.",
+        "zh": "查标准正态表，找出两侧各留尾面积 α/2 的临界值 z(α/2)。"
+      },
+      {
+        "en": "Replace one point nine six by z sub alpha over two: one point six four five for ninety percent,",
+        "zh": "把 1.96 换成 z(α/2)：90% 取 1.645，"
+      },
+      {
+        "en": "one point nine six for ninety five percent, and two point five eight for ninety nine percent.",
+        "zh": "95% 取 1.96，99% 取 2.58。"
+      },
+      {
+        "en": "Notice the clean tradeoff: higher confidence widens the bracket, while a tighter bracket at fixed n sacrifices confidence.",
+        "zh": "权衡清晰明了：置信度越高区间越宽；固定 n 强行收窄则牺牲置信度。"
+      },
+      {
+        "en": "Now keep Tsitsiklis's honest mathematical caveat firmly in mind.",
+        "zh": "此刻务必牢记 Tsitsiklis 坦诚的数学提醒。"
+      },
+      {
+        "en": "Strictly speaking, this yields an APPROXIMATE ninety five percent confidence interval rather than an exact one.",
+        "zh": "严格来说，这给出的是“近似”95% 置信区间，而非精确值。"
+      },
+      {
+        "en": "Because we invoked the Central Limit Theorem, true finite-n coverage might be ninety five point five percent instead of literally ninety five.",
+        "zh": "由于用了中心极限定理，有限 n 下的真实覆盖率可能是 95.5% 而非恰好 95%。"
+      },
+      {
+        "en": "At reasonable n it works superbly — except for one huge practical catch waiting in Act Six.",
+        "zh": "样本量合理时它表现极佳——只差第六幕正迎面走来的实战死结。"
+      }
+    ]
+  },
+  {
+    "id": "s41_unknown_sigma_catch_and_bound",
+    "act": 6,
+    "kind": "body",
+    "title": "The Unknown Sigma Catch and Conservative Upper Bounds",
+    "tts": "You compute sample mean M sub n, grab one point nine six from the standard Normal table, and prepare to report your interval. Suddenly one glaring catch blocks the road inside M sub n plus or minus one point nine six sigma over square root of n. You know sample size n and M sub n, yet in real life you rarely know true standard deviation sigma. Without sigma, we still need concrete endpoints for our boss. Tsitsiklis maps three clean remedies, moving from most conservative to fully general. Remedy one borrows our pollster trick: plug in a guaranteed upper bound on sigma. For Bernoulli data with unknown mean theta, true standard deviation equals square root of theta times one minus theta. Across zero to one, that arch peaks at one half, so sigma never exceeds one half. Plugging in one half guarantees coverage at least ninety five percent, at the honest price of a wider interval.",
+    "zh": "你算好样本均值 Mₙ，从标准正态表取出 1.96，准备交出区间。突然，公式 Mₙ ± 1.96·σ/√n 里一道实战死结挡住了去路。你知道 n 与 Mₙ，但在现实中几乎从不知道真实标准差 σ。缺少 σ，我们依然得替老板算出具体数字端点。Tsitsiklis 给出三条清晰解药，从最保守稳妥一路走向完全通用。第一味解药沿用民调问题的妙招：代入 σ 的已知保守上界。对未知均值为 θ 的伯努利观测，真实标准差为 √(θ(1−θ))。在 [0, 1] 上这条拱形最高只到 1/2，因此 σ 绝不超过 1/2。代入 1/2 能稳保覆盖率至少 95%，代价只是区间比必需的略宽。",
+    "segments": [
+      {
+        "en": "You compute sample mean M sub n, grab one point nine six from the standard Normal table, and prepare to report your interval.",
+        "zh": "你算好样本均值 Mₙ，从标准正态表取出 1.96，准备交出区间。"
+      },
+      {
+        "en": "Suddenly one glaring catch blocks the road inside M sub n plus or minus one point nine six sigma over square root of n.",
+        "zh": "突然，公式 Mₙ ± 1.96·σ/√n 里一道实战死结挡住了去路。"
+      },
+      {
+        "en": "You know sample size n and M sub n, yet in real life you rarely know true standard deviation sigma.",
+        "zh": "你知道 n 与 Mₙ，但在现实中几乎从不知道真实标准差 σ。"
+      },
+      {
+        "en": "Without sigma, we still need concrete endpoints for our boss.",
+        "zh": "缺少 σ，我们依然得替老板算出具体数字端点。"
+      },
+      {
+        "en": "Tsitsiklis maps three clean remedies, moving from most conservative to fully general.",
+        "zh": "Tsitsiklis 给出三条清晰解药，从最保守稳妥一路走向完全通用。"
+      },
+      {
+        "en": "Remedy one borrows our pollster trick: plug in a guaranteed upper bound on sigma.",
+        "zh": "第一味解药沿用民调问题的妙招：代入 σ 的已知保守上界。"
+      },
+      {
+        "en": "For Bernoulli data with unknown mean theta, true standard deviation equals square root of theta times one minus theta.",
+        "zh": "对未知均值为 θ 的伯努利观测，真实标准差为 √(θ(1−θ))。"
+      },
+      {
+        "en": "Across zero to one, that arch peaks at one half, so sigma never exceeds one half.",
+        "zh": "在 [0, 1] 上这条拱形最高只到 1/2，因此 σ 绝不超过 1/2。"
+      },
+      {
+        "en": "Plugging in one half guarantees coverage at least ninety five percent, at the honest price of a wider interval.",
+        "zh": "代入 1/2 能稳保覆盖率至少 95%，代价只是区间比必需的略宽。"
+      }
+    ]
+  },
+  {
+    "id": "s42_bernoulli_plugin_sigma_hat",
+    "act": 6,
+    "kind": "body",
+    "title": "Remedy Two: Analytical Plug-In for Sigma Hat",
+    "tts": "Conservative ceilings guarantee safety, yet suppose the true Bernoulli fraction theta sits near zero point one rather than one half. There true sigma is only zero point three, so substituting one half wastes forty percent of your sharpness. That motivates Tsitsiklis's second remedy: estimate sigma directly from the observed data. In Bernoulli trials, sigma follows a clean analytical formula of theta: square root of theta times one minus theta. We do not know true theta — that is the very parameter we are estimating. Yet we ALREADY have our sample mean estimate theta hat equals M sub n. Plug theta hat directly in to build sigma hat equals square root of theta hat times one minus theta hat. Insert sigma hat into the confidence interval, treating it as our standard deviation. By the Weak Law of Large Numbers, at large n theta hat hugs theta tightly, so sigma hat hugs sigma tightly — delivering a much sharper valid interval.",
+    "zh": "保守上界固然稳妥，但假如真实伯努利比例 θ 其实靠近 0.1 而非 0.5 呢。那里真实 σ 只有 0.3，硬代 0.5 会白白浪费四成锐度。这引出了 Tsitsiklis 的第二味解药：直接利用观测数据估计 σ。在伯努利试验里，σ 是 θ 的简洁解析函数：√(θ(1−θ))。我们不知道真实 θ——那本来就是我们要估计的对象。但我们早已算出了样本均值估计 θ̂ = Mₙ。把 θ̂ 代进公式，便得到 σ̂ = √(θ̂(1−θ̂))。把 σ̂ 代入置信区间公式，视作标准差来使用。凭弱大数定律，大样本下 θ̂ 紧贴 θ，σ̂ 也紧贴 σ，换来锐利得多的有效区间。",
+    "segments": [
+      {
+        "en": "Conservative ceilings guarantee safety, yet suppose the true Bernoulli fraction theta sits near zero point one rather than one half.",
+        "zh": "保守上界固然稳妥，但假如真实伯努利比例 θ 其实靠近 0.1 而非 0.5 呢。"
+      },
+      {
+        "en": "There true sigma is only zero point three, so substituting one half wastes forty percent of your sharpness.",
+        "zh": "那里真实 σ 只有 0.3，硬代 0.5 会白白浪费四成锐度。"
+      },
+      {
+        "en": "That motivates Tsitsiklis's second remedy: estimate sigma directly from the observed data.",
+        "zh": "这引出了 Tsitsiklis 的第二味解药：直接利用观测数据估计 σ。"
+      },
+      {
+        "en": "In Bernoulli trials, sigma follows a clean analytical formula of theta: square root of theta times one minus theta.",
+        "zh": "在伯努利试验里，σ 是 θ 的简洁解析函数：√(θ(1−θ))。"
+      },
+      {
+        "en": "We do not know true theta — that is the very parameter we are estimating.",
+        "zh": "我们不知道真实 θ——那本来就是我们要估计的对象。"
+      },
+      {
+        "en": "Yet we ALREADY have our sample mean estimate theta hat equals M sub n.",
+        "zh": "但我们早已算出了样本均值估计 θ̂ = Mₙ。"
+      },
+      {
+        "en": "Plug theta hat directly in to build sigma hat equals square root of theta hat times one minus theta hat.",
+        "zh": "把 θ̂ 代进公式，便得到 σ̂ = √(θ̂(1−θ̂))。"
+      },
+      {
+        "en": "Insert sigma hat into the confidence interval, treating it as our standard deviation.",
+        "zh": "把 σ̂ 代入置信区间公式，视作标准差来使用。"
+      },
+      {
+        "en": "By the Weak Law of Large Numbers, at large n theta hat hugs theta tightly, so sigma hat hugs sigma tightly — delivering a much sharper valid interval.",
+        "zh": "凭弱大数定律，大样本下 θ̂ 紧贴 θ，σ̂ 也紧贴 σ，换来锐利得多的有效区间。"
+      }
+    ]
+  },
+  {
+    "id": "s43_generic_variance_vicious_circle",
+    "act": 6,
+    "kind": "body",
+    "title": "Remedy Three: Generic Variance Estimation and Breaking the Circle",
+    "tts": "Bernoulli trials handed us a lucky formula tying sigma directly to theta. Now ask the universal question: what if our distribution offers no neat formula for sigma. We need a generic, distribution-free method to estimate variance sigma squared. Recall the definition: sigma squared equals the expected value of capital X sub i minus theta squared. Variance is literally the MEAN of the random variable X sub i minus theta squared. If theta were known, averaging those n squared deviations would converge straight to sigma squared by the Weak Law. Yet we seem stuck in a vicious circle: estimating variance appears to require unknown theta. Break that circle cleanly by substituting our sample mean capital M sub n in place of theta. This defines plug-in variance S bar sub n squared equals one over n times sum of X sub i minus M sub n squared, which remains a consistent estimator of sigma squared as n grows large.",
+    "zh": "伯努利试验给了我们一条把 σ 与 θ 直接绑定的幸运公式。现在面对普适情形：若分布没有现成的 σ 公式，该怎么办。我们需要一种不依赖分布形态的通用方法，去估计方差 σ²。回想定义：σ² 正是随机变量 (Xᵢ − θ)² 的数学期望。方差字面意义上就是随机变量 (Xᵢ − θ)² 的均值。若 θ 已知，平均这 n 个平方离差便由弱大数定律直接收敛至 σ²。可我们似乎陷入恶性循环：估计方差竟然需要先知道未知的 θ。把样本均值 Mₙ 代入顶替 θ，干脆打破怪圈。由此定义代入样本方差 S̄ₙ² = (1/n)∑(Xᵢ−Mₙ)²，随着 n 增大，它依然是 σ² 的相合估计量。",
+    "segments": [
+      {
+        "en": "Bernoulli trials handed us a lucky formula tying sigma directly to theta.",
+        "zh": "伯努利试验给了我们一条把 σ 与 θ 直接绑定的幸运公式。"
+      },
+      {
+        "en": "Now ask the universal question: what if our distribution offers no neat formula for sigma.",
+        "zh": "现在面对普适情形：若分布没有现成的 σ 公式，该怎么办。"
+      },
+      {
+        "en": "We need a generic, distribution-free method to estimate variance sigma squared.",
+        "zh": "我们需要一种不依赖分布形态的通用方法，去估计方差 σ²。"
+      },
+      {
+        "en": "Recall the definition: sigma squared equals the expected value of capital X sub i minus theta squared.",
+        "zh": "回想定义：σ² 正是随机变量 (Xᵢ − θ)² 的数学期望。"
+      },
+      {
+        "en": "Variance is literally the MEAN of the random variable X sub i minus theta squared.",
+        "zh": "方差字面意义上就是随机变量 (Xᵢ − θ)² 的均值。"
+      },
+      {
+        "en": "If theta were known, averaging those n squared deviations would converge straight to sigma squared by the Weak Law.",
+        "zh": "若 θ 已知，平均这 n 个平方离差便由弱大数定律直接收敛至 σ²。"
+      },
+      {
+        "en": "Yet we seem stuck in a vicious circle: estimating variance appears to require unknown theta.",
+        "zh": "可我们似乎陷入恶性循环：估计方差竟然需要先知道未知的 θ。"
+      },
+      {
+        "en": "Break that circle cleanly by substituting our sample mean capital M sub n in place of theta.",
+        "zh": "把样本均值 Mₙ 代入顶替 θ，干脆打破怪圈。"
+      },
+      {
+        "en": "This defines plug-in variance S bar sub n squared equals one over n times sum of X sub i minus M sub n squared,",
+        "zh": "由此定义代入样本方差 S̄ₙ² = (1/n)∑(Xᵢ−Mₙ)²，"
+      },
+      {
+        "en": "which remains a consistent estimator of sigma squared as n grows large.",
+        "zh": "随着 n 增大，它依然是 σ² 的相合估计量。"
+      }
+    ]
+  },
+  {
+    "id": "s44_bessel_bias_intuition_algebra",
+    "act": 6,
+    "kind": "body",
+    "title": "Why Sample Mean Hugs Data Tighter: Bessel's Identity",
+    "tts": "Now Tsitsiklis highlights one famous little detail right in front of that variance sum. Our plug-in estimator divided by n, matching the Normal Maximum Likelihood variance from Act Four. Yet textbooks define standard sample variance S hat sub n squared by dividing by n minus one. See the physical intuition first. Because capital M sub n is the sample's own center of gravity, observed dots X one through X sub n always hug M sub n slightly tighter than they hug the external true mean theta. Now prove that exact deficit cleanly from Section Nine Point One. Insert minus M sub n plus M sub n inside sum of X sub i minus theta squared and expand. You get sum of X sub i minus M sub n squared, plus a cross-term carrying sum of X sub i minus M sub n, plus the final shift term n times M sub n minus theta squared. Since sample deviations sum to zero, the cross-term vanishes: sum of X sub i minus M sub n squared equals sum of X sub i minus theta squared minus n times M sub n minus theta squared.",
+    "zh": "此刻 Tsitsiklis 点出方差求和号前面那个著名小细节。刚才的代入估计量除以 n，与第四幕的正态最大似然方差一致。但教材却把标准样本方差 Ŝₙ² 定义为除以 n−1。先看清背后的物理直觉。因为 Mₙ 是样点 X₁ 到 Xₙ 自身的重心，样点离自家重心 Mₙ 总比离外部真实均值 θ 更紧贴。现在用第 9.1 节的代数恒等式精确证出这段差额。在 ∑(Xᵢ − θ)² 中插入 −Mₙ + Mₙ 并展开。展开得 ∑(Xᵢ−Mₙ)²，加上含 ∑(Xᵢ−Mₙ) 的交叉项，以及末尾平移项 n(Mₙ−θ)²。因相对样本均值的离差之和恒为零，交叉项彻底归零：得 ∑(Xᵢ−Mₙ)² = ∑(Xᵢ−θ)² − n(Mₙ−θ)²。",
+    "segments": [
+      {
+        "en": "Now Tsitsiklis highlights one famous little detail right in front of that variance sum.",
+        "zh": "此刻 Tsitsiklis 点出方差求和号前面那个著名小细节。"
+      },
+      {
+        "en": "Our plug-in estimator divided by n, matching the Normal Maximum Likelihood variance from Act Four.",
+        "zh": "刚才的代入估计量除以 n，与第四幕的正态最大似然方差一致。"
+      },
+      {
+        "en": "Yet textbooks define standard sample variance S hat sub n squared by dividing by n minus one.",
+        "zh": "但教材却把标准样本方差 Ŝₙ² 定义为除以 n−1。"
+      },
+      {
+        "en": "See the physical intuition first.",
+        "zh": "先看清背后的物理直觉。"
+      },
+      {
+        "en": "Because capital M sub n is the sample's own center of gravity, observed dots X one through X sub n",
+        "zh": "因为 Mₙ 是样点 X₁ 到 Xₙ 自身的重心，"
+      },
+      {
+        "en": "always hug M sub n slightly tighter than they hug the external true mean theta.",
+        "zh": "样点离自家重心 Mₙ 总比离外部真实均值 θ 更紧贴。"
+      },
+      {
+        "en": "Now prove that exact deficit cleanly from Section Nine Point One.",
+        "zh": "现在用第 9.1 节的代数恒等式精确证出这段差额。"
+      },
+      {
+        "en": "Insert minus M sub n plus M sub n inside sum of X sub i minus theta squared and expand.",
+        "zh": "在 ∑(Xᵢ − θ)² 中插入 −Mₙ + Mₙ 并展开。"
+      },
+      {
+        "en": "You get sum of X sub i minus M sub n squared, plus a cross-term carrying sum of X sub i minus M sub n,",
+        "zh": "展开得 ∑(Xᵢ−Mₙ)²，加上含 ∑(Xᵢ−Mₙ) 的交叉项，"
+      },
+      {
+        "en": "plus the final shift term n times M sub n minus theta squared.",
+        "zh": "以及末尾平移项 n(Mₙ−θ)²。"
+      },
+      {
+        "en": "Since sample deviations sum to zero, the cross-term vanishes:",
+        "zh": "因相对样本均值的离差之和恒为零，交叉项彻底归零："
+      },
+      {
+        "en": "sum of X sub i minus M sub n squared equals sum of X sub i minus theta squared minus n times M sub n minus theta squared.",
+        "zh": "得 ∑(Xᵢ−Mₙ)² = ∑(Xᵢ−θ)² − n(Mₙ−θ)²。"
+      }
+    ]
+  },
+  {
+    "id": "s45_sample_variance_bias_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question: Exact Bias of the One Over n Sample Variance",
+    "tts": "Freeze that exact identity on center stage and take expected values term by term. On the right sits the true sum around theta minus the nonnegative gap n times M sub n minus theta squared. First take the expectation of the true sum: each of the n terms averages sigma squared, giving n times sigma squared. Next evaluate the expectation of the subtracted gap n times M sub n minus theta squared. From Act Four, expected value of M sub n minus theta squared is the variance of M sub n, equal to sigma squared over n. Multiplying sigma squared over n by n cancels n completely, leaving one full copy of sigma squared. Subtract one copy from n copies, then divide both sides by n to inspect S bar sub n squared. Pause for three seconds and compute its exact expected value. What is the exact expected value of the one over n sample variance S bar sub n squared: greater than sigma squared, equal to n minus one over n times sigma squared, or equal to sigma squared?",
+    "zh": "把这条精确恒等式定格在舞台中央，让我们逐项求期望。右侧是围绕真实 θ 的平方和，减去非负差额 n(Mₙ−θ)²。先求第一项期望：n 项每一项期望都是 σ²，总和期望为 nσ²。再求被减去的差额项 n(Mₙ − θ)² 的期望。由第四幕可知，(Mₙ−θ)² 的期望即 Mₙ 的方差，等于 σ²/n。把 σ²/n 乘以 n 彻底约去 n，恰好剩下一整份 σ²。从 n 份 σ² 里减去这一份，再除以 n 检视 S̄ₙ²。停顿三秒，算出它的精确数学期望。除以 n 的样本方差 S̄ₙ² 的精确期望究竟如何：大于 σ²、等于 [(n−1)/n]·σ²，还是无偏地恰好等于 σ²？",
+    "segments": [
+      {
+        "en": "Freeze that exact identity on center stage and take expected values term by term.",
+        "zh": "把这条精确恒等式定格在舞台中央，让我们逐项求期望。"
+      },
+      {
+        "en": "On the right sits the true sum around theta minus the nonnegative gap n times M sub n minus theta squared.",
+        "zh": "右侧是围绕真实 θ 的平方和，减去非负差额 n(Mₙ−θ)²。"
+      },
+      {
+        "en": "First take the expectation of the true sum: each of the n terms averages sigma squared, giving n times sigma squared.",
+        "zh": "先求第一项期望：n 项每一项期望都是 σ²，总和期望为 nσ²。"
+      },
+      {
+        "en": "Next evaluate the expectation of the subtracted gap n times M sub n minus theta squared.",
+        "zh": "再求被减去的差额项 n(Mₙ − θ)² 的期望。"
+      },
+      {
+        "en": "From Act Four, expected value of M sub n minus theta squared is the variance of M sub n, equal to sigma squared over n.",
+        "zh": "由第四幕可知，(Mₙ−θ)² 的期望即 Mₙ 的方差，等于 σ²/n。"
+      },
+      {
+        "en": "Multiplying sigma squared over n by n cancels n completely, leaving one full copy of sigma squared.",
+        "zh": "把 σ²/n 乘以 n 彻底约去 n，恰好剩下一整份 σ²。"
+      },
+      {
+        "en": "Subtract one copy from n copies, then divide both sides by n to inspect S bar sub n squared.",
+        "zh": "从 n 份 σ² 里减去这一份，再除以 n 检视 S̄ₙ²。"
+      },
+      {
+        "en": "Pause for three seconds and compute its exact expected value.",
+        "zh": "停顿三秒，算出它的精确数学期望。"
+      },
+      {
+        "en": "What is the exact expected value of the one over n sample variance S bar sub n squared:",
+        "zh": "除以 n 的样本方差 S̄ₙ² 的精确期望究竟如何："
+      },
+      {
+        "en": "greater than sigma squared, equal to n minus one over n times sigma squared, or equal to sigma squared?",
+        "zh": "大于 σ²、等于 [(n−1)/n]·σ²，还是无偏地恰好等于 σ²？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s46_bessel_n_minus_1_proof_and_quip",
+    "act": 6,
+    "kind": "body",
+    "title": "Bessel's One Over n Minus One Proof and Tsitsiklis's Quip",
+    "tts": "The exact expected value is n minus one over n times sigma squared — strictly underestimating true variance. Two clean lines of algebra solve one of statistics' most famous puzzles. Because sum of X sub i minus M sub n squared averages n minus one times sigma squared, dividing by n loses one part in n. To restore exact unbiasedness, simply divide by n minus one instead. Define Bessel's sample variance S hat sub n squared equals one over n minus one times sum of X sub i minus M sub n squared. Taking expectations cancels n minus one identically, proving E sub theta of S hat sub n squared equals sigma squared for every n at least two. At n equals one, a single point equals its own mean with zero spread — reflecting n minus one degrees of freedom. Now savor Tsitsiklis's wry closing quip to the lecture hall. With one hundred data points, dividing by one hundred versus ninety nine barely nudges sigma hat at all. Practically it barely matters at large n — yet to show off your deeper statistics knowledge, throw in that one over n minus one.",
+    "zh": "精确期望正是 [(n−1)/n]·σ²——系统性地低估了真实方差。短短两行代数，便利落解开了统计学最著名的谜团之一。由于 ∑(Xᵢ−Mₙ)² 的期望等于 (n−1)σ²，除以 n 便少了一份。要恢复精确无偏，只需改除以 n−1。定义贝塞尔样本方差 Ŝₙ² = [1/(n−1)]·∑(Xᵢ−Mₙ)²。求期望时 n−1 严丝合缝抵消，证得对一切 n ≥ 2 期望恒等于 σ²。看 n = 1：单个点离自身均值距离为零，有效自由度正是 n−1。再来回味 Tsitsiklis 留在讲堂里的那句俏皮妙语。手握 100 个样本时，除以 100 还是 99，对标准差估计几乎毫厘无差。大样本下差别微乎其微——不过想炫耀深厚统计功底，那就大方放进 1/(n−1) 吧。",
+    "segments": [
+      {
+        "en": "The exact expected value is n minus one over n times sigma squared — strictly underestimating true variance.",
+        "zh": "精确期望正是 [(n−1)/n]·σ²——系统性地低估了真实方差。"
+      },
+      {
+        "en": "Two clean lines of algebra solve one of statistics' most famous puzzles.",
+        "zh": "短短两行代数，便利落解开了统计学最著名的谜团之一。"
+      },
+      {
+        "en": "Because sum of X sub i minus M sub n squared averages n minus one times sigma squared, dividing by n loses one part in n.",
+        "zh": "由于 ∑(Xᵢ−Mₙ)² 的期望等于 (n−1)σ²，除以 n 便少了一份。"
+      },
+      {
+        "en": "To restore exact unbiasedness, simply divide by n minus one instead.",
+        "zh": "要恢复精确无偏，只需改除以 n−1。"
+      },
+      {
+        "en": "Define Bessel's sample variance S hat sub n squared equals one over n minus one times sum of X sub i minus M sub n squared.",
+        "zh": "定义贝塞尔样本方差 Ŝₙ² = [1/(n−1)]·∑(Xᵢ−Mₙ)²。"
+      },
+      {
+        "en": "Taking expectations cancels n minus one identically, proving E sub theta of S hat sub n squared equals sigma squared for every n at least two.",
+        "zh": "求期望时 n−1 严丝合缝抵消，证得对一切 n ≥ 2 期望恒等于 σ²。"
+      },
+      {
+        "en": "At n equals one, a single point equals its own mean with zero spread — reflecting n minus one degrees of freedom.",
+        "zh": "看 n = 1：单个点离自身均值距离为零，有效自由度正是 n−1。"
+      },
+      {
+        "en": "Now savor Tsitsiklis's wry closing quip to the lecture hall.",
+        "zh": "再来回味 Tsitsiklis 留在讲堂里的那句俏皮妙语。"
+      },
+      {
+        "en": "With one hundred data points, dividing by one hundred versus ninety nine barely nudges sigma hat at all.",
+        "zh": "手握 100 个样本时，除以 100 还是 99，对标准差估计几乎毫厘无差。"
+      },
+      {
+        "en": "Practically it barely matters at large n — yet to show off your deeper statistics knowledge, throw in that one over n minus one.",
+        "zh": "大样本下差别微乎其微——不过想炫耀深厚统计功底，那就大方放进 1/(n−1) 吧。"
+      }
+    ]
+  },
+  {
+    "id": "s47_confidence_bessel_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate Three: Confidence Intervals and Bessel's Correction",
+    "tts": "Pause at our third and final archival cotton-paper plate, uniting interval and variance estimation. On the left column shines the frequentist heart of confidence intervals. True parameter theta stands fixed, while data-driven endpoints Theta hat sub n minus and Theta hat sub n plus are random. Across repeated days, a ninety five percent procedure lands on fixed theta ninety five percent of days — never calling theta random once realized. Using the Central Limit Theorem and standard Normal critical value z sub alpha over two, our symmetric interval reads M sub n plus or minus z sub alpha over two times sigma over square root of n. On the right sit three remedies for unknown sigma: conservative bounds, Bernoulli plug-in, and generic sample variance. Crowning the corner stands Bessel's identity: sum of X sub i minus M sub n squared equals sum of X sub i minus theta squared minus n times M sub n minus theta squared. Taking expectations proves one over n has bias factor n minus one over n, whereas one over n minus one makes S hat sub n squared unbiased.",
+    "zh": "驻足第三张、也是最后一张档案棉纸标本卡前，将区间与方差估计融会贯通。左侧栏闪耀着置信区间的频率派核心真谛。真实参数 θ 纹丝不动，数据算出的端点 Θ̂ₙ⁻ 与 Θ̂ₙ⁺ 才是随机变量。在重复实验日里，95% 程序有 95% 的日子罩住 θ——区间落定后绝不说 θ 随机。借助中心极限定理与标准正态临界值 z(α/2)，对称置信区间写作 Mₙ ± z(α/2)·σ/√n。右侧齐聚未知 σ 的三大解药：保守上界、伯努利代入与通用样本方差。右下角高悬贝塞尔恒等式：∑(Xᵢ−Mₙ)²等于 ∑(Xᵢ−θ)² 减去 n(Mₙ−θ)²。求期望即证 1/n 带 (n−1)/n 缩水偏差，而 1/(n−1) 令 Ŝₙ² 严格无偏。",
+    "segments": [
+      {
+        "en": "Pause at our third and final archival cotton-paper plate, uniting interval and variance estimation.",
+        "zh": "驻足第三张、也是最后一张档案棉纸标本卡前，将区间与方差估计融会贯通。"
+      },
+      {
+        "en": "On the left column shines the frequentist heart of confidence intervals.",
+        "zh": "左侧栏闪耀着置信区间的频率派核心真谛。"
+      },
+      {
+        "en": "True parameter theta stands fixed, while data-driven endpoints Theta hat sub n minus and Theta hat sub n plus are random.",
+        "zh": "真实参数 θ 纹丝不动，数据算出的端点 Θ̂ₙ⁻ 与 Θ̂ₙ⁺ 才是随机变量。"
+      },
+      {
+        "en": "Across repeated days, a ninety five percent procedure lands on fixed theta ninety five percent of days — never calling theta random once realized.",
+        "zh": "在重复实验日里，95% 程序有 95% 的日子罩住 θ——区间落定后绝不说 θ 随机。"
+      },
+      {
+        "en": "Using the Central Limit Theorem and standard Normal critical value z sub alpha over two,",
+        "zh": "借助中心极限定理与标准正态临界值 z(α/2)，"
+      },
+      {
+        "en": "our symmetric interval reads M sub n plus or minus z sub alpha over two times sigma over square root of n.",
+        "zh": "对称置信区间写作 Mₙ ± z(α/2)·σ/√n。"
+      },
+      {
+        "en": "On the right sit three remedies for unknown sigma: conservative bounds, Bernoulli plug-in, and generic sample variance.",
+        "zh": "右侧齐聚未知 σ 的三大解药：保守上界、伯努利代入与通用样本方差。"
+      },
+      {
+        "en": "Crowning the corner stands Bessel's identity: sum of X sub i minus M sub n squared",
+        "zh": "右下角高悬贝塞尔恒等式：∑(Xᵢ−Mₙ)²"
+      },
+      {
+        "en": "equals sum of X sub i minus theta squared minus n times M sub n minus theta squared.",
+        "zh": "等于 ∑(Xᵢ−θ)² 减去 n(Mₙ−θ)²。"
+      },
+      {
+        "en": "Taking expectations proves one over n has bias factor n minus one over n, whereas one over n minus one makes S hat sub n squared unbiased.",
+        "zh": "求期望即证 1/n 带 (n−1)/n 缩水偏差，而 1/(n−1) 令 Ŝₙ² 严格无偏。"
+      }
+    ]
+  },
+  {
+    "id": "s48_full_pipeline_two_approximations_finale",
+    "act": 6,
+    "kind": "body",
+    "title": "The Complete Pipeline, Two Approximations, and Exam Milestone",
+    "tts": "Now assemble all of Lecture Twenty Three into the complete end-to-end statistical estimation workflow. First, collect independent measurements capital X one through capital X sub n and compute sample mean M sub n. Second, compute Bessel's unbiased sample variance S hat sub n squared with one over n minus one, and take its root S hat sub n. Third, pick confidence level one minus alpha and read standard Normal threshold z sub alpha over two, reporting the confidence interval M sub n plus or minus z sub alpha over two times S hat sub n over square root of n. As Tsitsiklis stresses in closing, stay honest about the TWO approximations stacked inside. Approximation one treats the standardized sample mean as standard Normal via the Central Limit Theorem. Approximation two replaces unknown true sigma with data estimate S hat sub n via Weak Law consistency. Six landmarks now orbit together: deterministic theta, Maximum Likelihood and Invariance, Bias-Variance-MSE, Sample Mean, confidence intervals, and Bessel's correction. With Tsitsiklis's closing milestone, everything through here completes the MIT Six Zero Four One final exam, opening the curtain onto classical hypothesis testing in Lectures Twenty Four and Twenty Five.",
+    "zh": "现在把第23讲的全部拼图组装为完整的端到端统计估计工作流。第一步，收集独立观测 X₁ 到 Xₙ，计算样本均值 Mₙ。第二步，用 1/(n−1) 算出贝塞尔无偏样本方差 Ŝₙ²，开平方得 Ŝₙ。第三步，选定置信水平 1−α 并查阅标准正态临界值 z(α/2)，汇报置信区间 Mₙ ± z(α/2)·Ŝₙ/√n。正如 Tsitsiklis 收尾强调的，务必清醒铭记其中叠加的“两重近似”。第一重近似借助中心极限定理，将标准化样本均值视作标准正态。第二重近似借助弱大数定律相合性，用数据估计 Ŝₙ 顶替未知的真实 σ。六大地标和谐环绕：确定性 θ、最大似然与不变性、偏差方差、样本均值、置信区间与贝塞尔校正。伴随 Tsitsiklis 的里程碑结语，截至此处圆满划定了 MIT 6.041 期末考试全纲，也为第24与第25讲的经典假设检验拉开大幕。",
+    "segments": [
+      {
+        "en": "Now assemble all of Lecture Twenty Three into the complete end-to-end statistical estimation workflow.",
+        "zh": "现在把第23讲的全部拼图组装为完整的端到端统计估计工作流。"
+      },
+      {
+        "en": "First, collect independent measurements capital X one through capital X sub n and compute sample mean M sub n.",
+        "zh": "第一步，收集独立观测 X₁ 到 Xₙ，计算样本均值 Mₙ。"
+      },
+      {
+        "en": "Second, compute Bessel's unbiased sample variance S hat sub n squared with one over n minus one, and take its root S hat sub n.",
+        "zh": "第二步，用 1/(n−1) 算出贝塞尔无偏样本方差 Ŝₙ²，开平方得 Ŝₙ。"
+      },
+      {
+        "en": "Third, pick confidence level one minus alpha and read standard Normal threshold z sub alpha over two,",
+        "zh": "第三步，选定置信水平 1−α 并查阅标准正态临界值 z(α/2)，"
+      },
+      {
+        "en": "reporting the confidence interval M sub n plus or minus z sub alpha over two times S hat sub n over square root of n.",
+        "zh": "汇报置信区间 Mₙ ± z(α/2)·Ŝₙ/√n。"
+      },
+      {
+        "en": "As Tsitsiklis stresses in closing, stay honest about the TWO approximations stacked inside.",
+        "zh": "正如 Tsitsiklis 收尾强调的，务必清醒铭记其中叠加的“两重近似”。"
+      },
+      {
+        "en": "Approximation one treats the standardized sample mean as standard Normal via the Central Limit Theorem.",
+        "zh": "第一重近似借助中心极限定理，将标准化样本均值视作标准正态。"
+      },
+      {
+        "en": "Approximation two replaces unknown true sigma with data estimate S hat sub n via Weak Law consistency.",
+        "zh": "第二重近似借助弱大数定律相合性，用数据估计 Ŝₙ 顶替未知的真实 σ。"
+      },
+      {
+        "en": "Six landmarks now orbit together: deterministic theta, Maximum Likelihood and Invariance, Bias-Variance-MSE, Sample Mean, confidence intervals, and Bessel's correction.",
+        "zh": "六大地标和谐环绕：确定性 θ、最大似然与不变性、偏差方差、样本均值、置信区间与贝塞尔校正。"
+      },
+      {
+        "en": "With Tsitsiklis's closing milestone, everything through here completes the MIT Six Zero Four One final exam,",
+        "zh": "伴随 Tsitsiklis 的里程碑结语，截至此处圆满划定了 MIT 6.041 期末考试全纲，"
+      },
+      {
+        "en": "opening the curtain onto classical hypothesis testing in Lectures Twenty Four and Twenty Five.",
+        "zh": "也为第24与第25讲的经典假设检验拉开大幕。"
+      }
+    ]
+  }
+]

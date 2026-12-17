@@ -1,0 +1,2538 @@
+[
+  {
+    "id": "s01_l12_opening_agenda",
+    "act": 1,
+    "kind": "body",
+    "title": "Finishing Core Probability: Three Pillars of Lecture Twelve",
+    "tts": "Welcome to Lecture Twelve of MIT Six Zero Four One, where Professor John Tsitsiklis closes the core general theory of Chapter Four. After today, the semester shifts toward stochastic models and statistical inference. One small core module will still arrive later in the term, yet today essentially finishes Chapter Four. Before leaving general probability, Tsitsiklis hands us three interlocking tools from Sections Four Point Three through Four Point Five. First, we revisit conditional expectation from a sharper angle, lifting it from a plain number into a genuine random variable. That elevation unlocks the Law of Iterated Expectations, turning tedious integrals into two-line wins. Second, we define conditional variance and prove the two-term Law of Total Variance. Finally, we apply both engines to sum a random number N of independent random variables. Watch how one subtle shift in abstraction makes multi-stage randomness effortless. Every example and formula ahead comes straight from Tsitsiklis's Fall Twenty Ten lecture.",
+    "zh": "欢迎来到 MIT 6.041 第12讲，John Tsitsiklis 教授将圆满收官第四章的通用概率核心理论。本讲之后，课程将转向随机过程模型与统计推断。学期末虽还有一小块核心基础，但今天基本宣告第四章收官。收官之际，教授为我们奉上教材 §4.3 至 §4.5 的三大联动利器。其一，以更深邃的视角重审条件期望，将它从普通数值升格为真正的随机变量。这一步抽象解锁重期望法则，把冗长积分化作两行速解。其二，定义条件方差并证明两项全方差法则。最后，用两大引擎攻克随机个数 N 个独立随机变量之和。请细看一步精妙抽象，如何让多阶段随机性化繁为简。接下来的每道例题与推导，皆原汁原味源自教授的课堂讲授。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twelve of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第12讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis closes the core general theory of Chapter Four.",
+        "zh": "John Tsitsiklis 教授将圆满收官第四章的通用概率核心理论。"
+      },
+      {
+        "en": "After today, the semester shifts toward stochastic models and statistical inference.",
+        "zh": "本讲之后，课程将转向随机过程模型与统计推断。"
+      },
+      {
+        "en": "One small core module will still arrive later in the term, yet today essentially finishes Chapter Four.",
+        "zh": "学期末虽还有一小块核心基础，但今天基本宣告第四章收官。"
+      },
+      {
+        "en": "Before leaving general probability, Tsitsiklis hands us three interlocking tools from Sections Four Point Three through Four Point Five.",
+        "zh": "收官之际，教授为我们奉上教材 §4.3 至 §4.5 的三大联动利器。"
+      },
+      {
+        "en": "First, we revisit conditional expectation from a sharper angle,",
+        "zh": "其一，以更深邃的视角重审条件期望，"
+      },
+      {
+        "en": "lifting it from a plain number into a genuine random variable.",
+        "zh": "将它从普通数值升格为真正的随机变量。"
+      },
+      {
+        "en": "That elevation unlocks the Law of Iterated Expectations, turning tedious integrals into two-line wins.",
+        "zh": "这一步抽象解锁重期望法则，把冗长积分化作两行速解。"
+      },
+      {
+        "en": "Second, we define conditional variance and prove the two-term Law of Total Variance.",
+        "zh": "其二，定义条件方差并证明两项全方差法则。"
+      },
+      {
+        "en": "Finally, we apply both engines to sum a random number N of independent random variables.",
+        "zh": "最后，用两大引擎攻克随机个数 N 个独立随机变量之和。"
+      },
+      {
+        "en": "Watch how one subtle shift in abstraction makes multi-stage randomness effortless.",
+        "zh": "请细看一步精妙抽象，如何让多阶段随机性化繁为简。"
+      },
+      {
+        "en": "Every example and formula ahead comes straight from Tsitsiklis's Fall Twenty Ten lecture.",
+        "zh": "接下来的每道例题与推导，皆原汁原味源自教授的课堂讲授。"
+      }
+    ]
+  },
+  {
+    "id": "s02_cond_exp_familiar_number",
+    "act": 1,
+    "kind": "body",
+    "title": "Familiar Conditional Expectation as a Fixed Number",
+    "tts": "Let us start on familiar ground with the conditional expectation you already know. Suppose X and Y are discrete random variables, and I tell you that capital Y took a specific value little y. How do we compute the expected value of X given Y equals little y. The recipe mirrors ordinary expectation exactly, except every probability comes from the conditional universe where Y equals little y. In the discrete world, we sum x times the conditional PMF p sub X given Y of x given y. In the continuous world, the sum glides into an integral against conditional density f sub X given Y. Picture our three-dimensional joint surface sliced vertically at fixed coordinate little y. An emerald fulcrum balances that sliced curve right at its center of mass. Once little y is fixed, that center of mass is simply one concrete number. Change little y to a new slice, and that balance point slides smoothly to a brand-new number.",
+    "zh": "先从前几讲早已熟悉的条件期望稳步起步。设 X 与 Y 为离散随机变量，且我告诉你大写 Y 取到了某个具体值 y。已知 Y = y 时，如何计算 X 的条件期望。做法与普通期望完全一致，只是所有概率都换用 Y = y 这一条件宇宙中的条件分布。在离散世界里，对所有 x 计算 x 乘以条件质量函数 p_(X|Y)(x|y) 求和。步入连续世界，求和过渡为对条件密度 f_(X|Y)(x|y) 乘以 x 的积分。想象三维联合密度曲面在固定坐标 y 处被竖直切开。翠绿支点稳稳托住这条切片曲线的精确质心。只要 y 一旦锁定，这个质心就只是一个确定的实数。换一个切片位置 y，这个平衡支点便顺滑移向另一个新数值。",
+    "segments": [
+      {
+        "en": "Let us start on familiar ground with the conditional expectation you already know.",
+        "zh": "先从前几讲早已熟悉的条件期望稳步起步。"
+      },
+      {
+        "en": "Suppose X and Y are discrete random variables,",
+        "zh": "设 X 与 Y 为离散随机变量，"
+      },
+      {
+        "en": "and I tell you that capital Y took a specific value little y.",
+        "zh": "且我告诉你大写 Y 取到了某个具体值 y。"
+      },
+      {
+        "en": "How do we compute the expected value of X given Y equals little y.",
+        "zh": "已知 Y = y 时，如何计算 X 的条件期望。"
+      },
+      {
+        "en": "The recipe mirrors ordinary expectation exactly,",
+        "zh": "做法与普通期望完全一致，"
+      },
+      {
+        "en": "except every probability comes from the conditional universe where Y equals little y.",
+        "zh": "只是所有概率都换用 Y = y 这一条件宇宙中的条件分布。"
+      },
+      {
+        "en": "In the discrete world, we sum x times the conditional PMF p sub X given Y of x given y.",
+        "zh": "在离散世界里，对所有 x 计算 x 乘以条件质量函数 p_(X|Y)(x|y) 求和。"
+      },
+      {
+        "en": "In the continuous world, the sum glides into an integral against conditional density f sub X given Y.",
+        "zh": "步入连续世界，求和过渡为对条件密度 f_(X|Y)(x|y) 乘以 x 的积分。"
+      },
+      {
+        "en": "Picture our three-dimensional joint surface sliced vertically at fixed coordinate little y.",
+        "zh": "想象三维联合密度曲面在固定坐标 y 处被竖直切开。"
+      },
+      {
+        "en": "An emerald fulcrum balances that sliced curve right at its center of mass.",
+        "zh": "翠绿支点稳稳托住这条切片曲线的精确质心。"
+      },
+      {
+        "en": "Once little y is fixed, that center of mass is simply one concrete number.",
+        "zh": "只要 y 一旦锁定，这个质心就只是一个确定的实数。"
+      },
+      {
+        "en": "Change little y to a new slice, and that balance point slides smoothly to a brand-new number.",
+        "zh": "换一个切片位置 y，这个平衡支点便顺滑移向另一个新数值。"
+      }
+    ]
+  },
+  {
+    "id": "s03_broken_stick_setup",
+    "act": 1,
+    "kind": "body",
+    "title": "The Broken Stick: Equality Between Two Numbers",
+    "tts": "To introduce our conceptual leap gently, Tsitsiklis returns to Lecture Eleven's broken stick. Take a straight wooden stick of total length l stretching from zero to l. First, break the stick at a point capital Y chosen uniformly between zero and l, leaving a surviving segment from zero to capital Y. Second, break that remaining piece once more at a point capital X chosen uniformly between zero and Y. Now suppose I announce the exact numerical value little y where the first break landed. Inside that conditional universe, X is uniform on the interval from zero to little y. Its expected value sits at the exact midpoint: E of X given Y equals little y is little y over two. Plug in Tsitsiklis's concrete number: if Y equals three point five, the conditional mean is one point seven five. Notice carefully that both sides are plain real numbers, forming an equality between numbers.",
+    "zh": "为温和引入这次思维跃迁，Tsitsiklis 请回第11讲的折断木棍。取一根总长为 l 的直木棍，从 0 延伸至 l。第一步，在 [0, l] 上均匀随机选点 Y 折断木棍，留下一段从 0 到 Y 的剩余木棍。第二步，再在 0 到 Y 之间均匀随机选点 X 折断一次。现假设第一折已完成，我告诉你它落下的具体数值 y。在这个条件宇宙里，X 是在区间 [0, y] 上的均匀分布。其期望稳落中点，即 E[X | Y = y] = y/2。代入教授的具体数字：若 Y = 3.5，条件期望就是 1.75。请留心：等号两边都是普通实数，这只是一条数与数的等式。",
+    "segments": [
+      {
+        "en": "To introduce our conceptual leap gently, Tsitsiklis returns to Lecture Eleven's broken stick.",
+        "zh": "为温和引入这次思维跃迁，Tsitsiklis 请回第11讲的折断木棍。"
+      },
+      {
+        "en": "Take a straight wooden stick of total length l stretching from zero to l.",
+        "zh": "取一根总长为 l 的直木棍，从 0 延伸至 l。"
+      },
+      {
+        "en": "First, break the stick at a point capital Y chosen uniformly between zero and l,",
+        "zh": "第一步，在 [0, l] 上均匀随机选点 Y 折断木棍，"
+      },
+      {
+        "en": "leaving a surviving segment from zero to capital Y.",
+        "zh": "留下一段从 0 到 Y 的剩余木棍。"
+      },
+      {
+        "en": "Second, break that remaining piece once more at a point capital X chosen uniformly between zero and Y.",
+        "zh": "第二步，再在 0 到 Y 之间均匀随机选点 X 折断一次。"
+      },
+      {
+        "en": "Now suppose I announce the exact numerical value little y where the first break landed.",
+        "zh": "现假设第一折已完成，我告诉你它落下的具体数值 y。"
+      },
+      {
+        "en": "Inside that conditional universe, X is uniform on the interval from zero to little y.",
+        "zh": "在这个条件宇宙里，X 是在区间 [0, y] 上的均匀分布。"
+      },
+      {
+        "en": "Its expected value sits at the exact midpoint: E of X given Y equals little y is little y over two.",
+        "zh": "其期望稳落中点，即 E[X | Y = y] = y/2。"
+      },
+      {
+        "en": "Plug in Tsitsiklis's concrete number: if Y equals three point five, the conditional mean is one point seven five.",
+        "zh": "代入教授的具体数字：若 Y = 3.5，条件期望就是 1.75。"
+      },
+      {
+        "en": "Notice carefully that both sides are plain real numbers, forming an equality between numbers.",
+        "zh": "请留心：等号两边都是普通实数，这只是一条数与数的等式。"
+      }
+    ]
+  },
+  {
+    "id": "s04_numbers_to_random_variables",
+    "act": 1,
+    "kind": "body",
+    "title": "Unfreezing Y: Lifting Numbers Into Random Variables",
+    "tts": "Now rewind the clock to the moment before we ever touch the stick. Before the experiment begins, nobody knows where that first break capital Y will land. Suppose I ask you right now for the conditional expectation of X given Y. Your only honest answer is: I do not know yet, it depends on whatever capital Y turns out to be. If capital Y turns out to be four, our conditional expectation becomes two. If capital Y turns out to be one, our conditional expectation shrinks to one half. Because this quantity is unknown beforehand and fluctuates with capital Y, it is random itself. Watch lowercase y unfreeze and elevate cleanly into uppercase capital Y. The numerical rule E of X given Y equals little y becomes an equality between random variables. We write E of X given capital Y equals capital Y over two. No matter where capital Y lands, E of X given Y shadows it at exact half distance.",
+    "zh": "现在把时间倒回至我们尚未动手折棍之前。实验尚未开始，没人知道第一折 Y 会落在哪里。假如此刻我问你，给定 Y 时 X 的条件期望是多少。你最诚实的回答只能是：我现在不知道，它取决于大写 Y 落成什么值。若 Y 落成 4，条件期望就是 2。若 Y 落成 1，条件期望就缩为 1/2。既然该量事前未知且随 Y 起伏变化，它本身就是随机的。看小写 y 解冻并利落升格为大写 Y。数值等式 E[X | Y = y] = y/2 由此升华为随机变量之等式。写作 E[X | Y] = Y/2。无论 Y 落在木棍何处，E[X | Y] 始终以精确半程如影随形。",
+    "segments": [
+      {
+        "en": "Now rewind the clock to the moment before we ever touch the stick.",
+        "zh": "现在把时间倒回至我们尚未动手折棍之前。"
+      },
+      {
+        "en": "Before the experiment begins, nobody knows where that first break capital Y will land.",
+        "zh": "实验尚未开始，没人知道第一折 Y 会落在哪里。"
+      },
+      {
+        "en": "Suppose I ask you right now for the conditional expectation of X given Y.",
+        "zh": "假如此刻我问你，给定 Y 时 X 的条件期望是多少。"
+      },
+      {
+        "en": "Your only honest answer is: I do not know yet, it depends on whatever capital Y turns out to be.",
+        "zh": "你最诚实的回答只能是：我现在不知道，它取决于大写 Y 落成什么值。"
+      },
+      {
+        "en": "If capital Y turns out to be four, our conditional expectation becomes two.",
+        "zh": "若 Y 落成 4，条件期望就是 2。"
+      },
+      {
+        "en": "If capital Y turns out to be one, our conditional expectation shrinks to one half.",
+        "zh": "若 Y 落成 1，条件期望就缩为 1/2。"
+      },
+      {
+        "en": "Because this quantity is unknown beforehand and fluctuates with capital Y, it is random itself.",
+        "zh": "既然该量事前未知且随 Y 起伏变化，它本身就是随机的。"
+      },
+      {
+        "en": "Watch lowercase y unfreeze and elevate cleanly into uppercase capital Y.",
+        "zh": "看小写 y 解冻并利落升格为大写 Y。"
+      },
+      {
+        "en": "The numerical rule E of X given Y equals little y becomes an equality between random variables.",
+        "zh": "数值等式 E[X | Y = y] = y/2 由此升华为随机变量之等式。"
+      },
+      {
+        "en": "We write E of X given capital Y equals capital Y over two.",
+        "zh": "写作 E[X | Y] = Y/2。"
+      },
+      {
+        "en": "No matter where capital Y lands, E of X given Y shadows it at exact half distance.",
+        "zh": "无论 Y 落在木棍何处，E[X | Y] 始终以精确半程如影随形。"
+      }
+    ]
+  },
+  {
+    "id": "s05_formal_rv_definition",
+    "act": 1,
+    "kind": "body",
+    "title": "Formal Definition of E[X | Y] as a Function g(Y)",
+    "tts": "Let us crystallize this subtle leap into a rigorous formal definition. When we write E of X given capital Y without fixing a number, we are naming a random variable. Which exact random variable is it. It is the random variable that takes the numerical value E of X given Y equals little y, whenever capital Y happens to realize that specific value little y. In particular, E of X given Y is a deterministic function g of the random variable capital Y. For our broken stick, the formula is simply g of little y equals little y over two. In richer models, g of y may be far more intricate, yet the architecture never changes. Before observing Y, this object lives as an uncertain distribution driven entirely by Y. Once Y is revealed as little y, it collapses cleanly into one realized number g of little y. Tsitsiklis calls this abstraction subtle yet indispensable, and its payoff arrives right now.",
+    "zh": "让我们把这份微妙跃迁凝炼为严格定义。写下 E[X | Y] 而不代入具体数时，我们在命名一个随机变量。它究竟是哪一个随机变量呢。按定义，该随机变量取数值 E[X | Y = y]，每当大写 Y 恰好实现为具体数值 y。具体而言，E[X | Y] 就是随机变量 Y 的某个确定函数 g(Y)。在折断木棍里，函数简洁至极：g(y) = y/2。在更复杂模型中 g(y) 可以很繁复，但底层架构丝毫不变。观测 Y 之前，它以随机分布的形式存在，不确定性全来自 Y。一旦 Y 揭晓为 y，它便坍缩为单个实数实现值 g(y)。教授称这一抽象精微却不可或缺，回报此刻即刻兑现。",
+    "segments": [
+      {
+        "en": "Let us crystallize this subtle leap into a rigorous formal definition.",
+        "zh": "让我们把这份微妙跃迁凝炼为严格定义。"
+      },
+      {
+        "en": "When we write E of X given capital Y without fixing a number, we are naming a random variable.",
+        "zh": "写下 E[X | Y] 而不代入具体数时，我们在命名一个随机变量。"
+      },
+      {
+        "en": "Which exact random variable is it.",
+        "zh": "它究竟是哪一个随机变量呢。"
+      },
+      {
+        "en": "It is the random variable that takes the numerical value E of X given Y equals little y,",
+        "zh": "按定义，该随机变量取数值 E[X | Y = y]，"
+      },
+      {
+        "en": "whenever capital Y happens to realize that specific value little y.",
+        "zh": "每当大写 Y 恰好实现为具体数值 y。"
+      },
+      {
+        "en": "In particular, E of X given Y is a deterministic function g of the random variable capital Y.",
+        "zh": "具体而言，E[X | Y] 就是随机变量 Y 的某个确定函数 g(Y)。"
+      },
+      {
+        "en": "For our broken stick, the formula is simply g of little y equals little y over two.",
+        "zh": "在折断木棍里，函数简洁至极：g(y) = y/2。"
+      },
+      {
+        "en": "In richer models, g of y may be far more intricate, yet the architecture never changes.",
+        "zh": "在更复杂模型中 g(y) 可以很繁复，但底层架构丝毫不变。"
+      },
+      {
+        "en": "Before observing Y, this object lives as an uncertain distribution driven entirely by Y.",
+        "zh": "观测 Y 之前，它以随机分布的形式存在，不确定性全来自 Y。"
+      },
+      {
+        "en": "Once Y is revealed as little y, it collapses cleanly into one realized number g of little y.",
+        "zh": "一旦 Y 揭晓为 y，它便坍缩为单个实数实现值 g(y)。"
+      },
+      {
+        "en": "Tsitsiklis calls this abstraction subtle yet indispensable, and its payoff arrives right now.",
+        "zh": "教授称这一抽象精微却不可或缺，回报此刻即刻兑现。"
+      }
+    ]
+  },
+  {
+    "id": "s06_iterated_expectation_proof",
+    "act": 1,
+    "kind": "body",
+    "title": "Deriving the Law of Iterated Expectations",
+    "tts": "Follow the immediate consequence of elevating conditional expectation into a random variable. Because E of X given Y is a genuine random variable, it possesses an expectation of its own. Let us compute the expected value of the conditional expectation, E of E of X given Y. Write the inner random variable cleanly as g of capital Y. How do we find the expectation of a function g of a random variable Y. We apply the Expected Value Rule directly. In the discrete case, E of g of Y sums g of little y times probability p sub Y of y over all y. Now substitute g of little y equals E of X given Y equals little y straight back in. We obtain the sum over all y of E of X given Y equals little y times p sub Y of y. You instantly recognize our old friend: the Total Expectation Theorem, dividing the world into scenarios by Y and taking the weighted average to recover E of X. In continuous worlds, the matching integral yields the identical punchline: E of E of X given Y equals E of X.",
+    "zh": "顺着将条件期望升格为随机变量的思路再推进一步。既然 E[X | Y] 是货真价实的随机变量，它自有其期望。让我们来算这个“条件期望的期望”：E[E[X | Y]]。把内层随机变量简洁记为 g(Y)。怎样求随机变量函数 g(Y) 的期望。直接搬出期望值法则即可。离散情形下，E[g(Y)] 等于对所有 y 求和：g(y) 乘以 p_Y(y)。把 g(y) = E[X | Y = y] 原样代回求和式。眼前正是 ∑ E[X | Y = y] p_Y(y)。你一眼认出老朋友：这正是全期望定理，按 Y 划分情景并加权平均，直接还原无条件期望 E[X]。连续情形下同类积分得出同一精髓：E[E[X | Y]] = E[X]。",
+    "segments": [
+      {
+        "en": "Follow the immediate consequence of elevating conditional expectation into a random variable.",
+        "zh": "顺着将条件期望升格为随机变量的思路再推进一步。"
+      },
+      {
+        "en": "Because E of X given Y is a genuine random variable, it possesses an expectation of its own.",
+        "zh": "既然 E[X | Y] 是货真价实的随机变量，它自有其期望。"
+      },
+      {
+        "en": "Let us compute the expected value of the conditional expectation, E of E of X given Y.",
+        "zh": "让我们来算这个“条件期望的期望”：E[E[X | Y]]。"
+      },
+      {
+        "en": "Write the inner random variable cleanly as g of capital Y.",
+        "zh": "把内层随机变量简洁记为 g(Y)。"
+      },
+      {
+        "en": "How do we find the expectation of a function g of a random variable Y.",
+        "zh": "怎样求随机变量函数 g(Y) 的期望。"
+      },
+      {
+        "en": "We apply the Expected Value Rule directly.",
+        "zh": "直接搬出期望值法则即可。"
+      },
+      {
+        "en": "In the discrete case, E of g of Y sums g of little y times probability p sub Y of y over all y.",
+        "zh": "离散情形下，E[g(Y)] 等于对所有 y 求和：g(y) 乘以 p_Y(y)。"
+      },
+      {
+        "en": "Now substitute g of little y equals E of X given Y equals little y straight back in.",
+        "zh": "把 g(y) = E[X | Y = y] 原样代回求和式。"
+      },
+      {
+        "en": "We obtain the sum over all y of E of X given Y equals little y times p sub Y of y.",
+        "zh": "眼前正是 ∑ E[X | Y = y] p_Y(y)。"
+      },
+      {
+        "en": "You instantly recognize our old friend: the Total Expectation Theorem,",
+        "zh": "你一眼认出老朋友：这正是全期望定理，"
+      },
+      {
+        "en": "dividing the world into scenarios by Y and taking the weighted average to recover E of X.",
+        "zh": "按 Y 划分情景并加权平均，直接还原无条件期望 E[X]。"
+      },
+      {
+        "en": "In continuous worlds, the matching integral yields the identical punchline: E of E of X given Y equals E of X.",
+        "zh": "连续情形下同类积分得出同一精髓：E[E[X | Y]] = E[X]。"
+      }
+    ]
+  },
+  {
+    "id": "s07_broken_stick_two_line_win",
+    "act": 1,
+    "kind": "body",
+    "title": "Two-Line Victory on the Broken Stick",
+    "tts": "Test our sleek new Law of Iterated Expectations on the broken stick right away. In Lecture Eleven, finding E of X took a long joint density integration across a triangle. Look at that three-dimensional joint surface hovering above zero to y and zero to l. Every vertical slice at height y balances at its conditional midpoint x equals y over two, tracing a glowing diagonal spine across the triangle. Now watch our abstract notation crush the whole problem in two lines. First, invoke the Law of Iterated Expectations: E of X equals E of E of X given Y. Substitute our random variable equality E of X given Y equals capital Y over two. Pulling one half outside yields one half times E of Y. Because Y is uniform on zero to l, E of Y equals l over two. Multiply by one half and lock E of X equals l over four in two heartbeats.",
+    "zh": "立刻把重期望法则放到折断木棍上实战演练。第11讲求 E[X]，曾不得不在三角形区域上苦算联合密度积分。看这片悬浮在 0 ≤ x ≤ y ≤ l 三角形上的三维联合曲面。每个高度 y 处的截面都在中点 x = y/2 处平衡，在三角形上勾勒出一条发光对角脊线。现在看抽象符号如何仅用两行一举破题。第一行用重期望法则：E[X] = E[E[X | Y]]。代入随机变量等式 E[X | Y] = Y/2。把常数 1/2 提出，立刻得到 (1/2) E[Y]。由于 Y 在 [0, l] 均匀分布，E[Y] = l/2。再乘 1/2，转瞬锁死 E[X] = l/4，零二重积分。",
+    "segments": [
+      {
+        "en": "Test our sleek new Law of Iterated Expectations on the broken stick right away.",
+        "zh": "立刻把重期望法则放到折断木棍上实战演练。"
+      },
+      {
+        "en": "In Lecture Eleven, finding E of X took a long joint density integration across a triangle.",
+        "zh": "第11讲求 E[X]，曾不得不在三角形区域上苦算联合密度积分。"
+      },
+      {
+        "en": "Look at that three-dimensional joint surface hovering above zero to y and zero to l.",
+        "zh": "看这片悬浮在 0 ≤ x ≤ y ≤ l 三角形上的三维联合曲面。"
+      },
+      {
+        "en": "Every vertical slice at height y balances at its conditional midpoint x equals y over two,",
+        "zh": "每个高度 y 处的截面都在中点 x = y/2 处平衡，"
+      },
+      {
+        "en": "tracing a glowing diagonal spine across the triangle.",
+        "zh": "在三角形上勾勒出一条发光对角脊线。"
+      },
+      {
+        "en": "Now watch our abstract notation crush the whole problem in two lines.",
+        "zh": "现在看抽象符号如何仅用两行一举破题。"
+      },
+      {
+        "en": "First, invoke the Law of Iterated Expectations: E of X equals E of E of X given Y.",
+        "zh": "第一行用重期望法则：E[X] = E[E[X | Y]]。"
+      },
+      {
+        "en": "Substitute our random variable equality E of X given Y equals capital Y over two.",
+        "zh": "代入随机变量等式 E[X | Y] = Y/2。"
+      },
+      {
+        "en": "Pulling one half outside yields one half times E of Y.",
+        "zh": "把常数 1/2 提出，立刻得到 (1/2) E[Y]。"
+      },
+      {
+        "en": "Because Y is uniform on zero to l, E of Y equals l over two.",
+        "zh": "由于 Y 在 [0, l] 均匀分布，E[Y] = l/2。"
+      },
+      {
+        "en": "Multiply by one half and lock E of X equals l over four in two heartbeats.",
+        "zh": "再乘 1/2，转瞬锁死 E[X] = l/4，零二重积分。"
+      }
+    ]
+  },
+  {
+    "id": "s08_act1_abstraction_bridge",
+    "act": 1,
+    "kind": "body",
+    "title": "Why Treating Conditional Quantities as RVs Unlocks Variance",
+    "tts": "A sharp student might wonder if E of E of X given Y equals E of X is just fancy shorthand. For a first moment alone, it is indeed a wonderfully compact repackaging of the Total Expectation Theorem. Yet viewing E of X given Y as a bona fide random variable unlocks far deeper power. Ask yourself: what else can we compute for any random variable besides its mean. We can compute its variance, measuring how wildly E of X given Y swings as Y varies. Even better, inside each conditional universe where Y equals little y, the conditional distribution of X has both a center and a spread. That spread spawns a brand-new sister random variable: conditional variance, var of X given Y. In Act Two, Tsitsiklis raises the bar and unites both random variables to govern total variance. Hold tight to this mental shift from numbers to random variables, because every proof ahead relies on it.",
+    "zh": "敏锐的同学或许会想：E[E[X | Y]] = E[X] 岂不只是时髦缩写。若只算期望，它确实是把全期望定理浓缩成了极简包装。但把 E[X | Y] 视作真正的随机变量，却能推开更深广的代数大门。不妨自问：除了均值之外，对任意随机变量还能算什么。我们可以算它的方差 var(E[X | Y])，衡量条件期望随 Y 摆动的幅度。更妙的是，在每个固定 Y = y 的条件宇宙里，X 的条件分布既有质心，也有离散展宽。这份展宽催生出姊妹随机变量：条件方差 var(X | Y)。第二幕里，Tsitsiklis 将拔高难度，把两大随机变量合龙为全方差法则。牢牢抓紧从实数到随机变量的跃迁，后面每一步推导全靠它撑起。",
+    "segments": [
+      {
+        "en": "A sharp student might wonder if E of E of X given Y equals E of X is just fancy shorthand.",
+        "zh": "敏锐的同学或许会想：E[E[X | Y]] = E[X] 岂不只是时髦缩写。"
+      },
+      {
+        "en": "For a first moment alone, it is indeed a wonderfully compact repackaging of the Total Expectation Theorem.",
+        "zh": "若只算期望，它确实是把全期望定理浓缩成了极简包装。"
+      },
+      {
+        "en": "Yet viewing E of X given Y as a bona fide random variable unlocks far deeper power.",
+        "zh": "但把 E[X | Y] 视作真正的随机变量，却能推开更深广的代数大门。"
+      },
+      {
+        "en": "Ask yourself: what else can we compute for any random variable besides its mean.",
+        "zh": "不妨自问：除了均值之外，对任意随机变量还能算什么。"
+      },
+      {
+        "en": "We can compute its variance, measuring how wildly E of X given Y swings as Y varies.",
+        "zh": "我们可以算它的方差 var(E[X | Y])，衡量条件期望随 Y 摆动的幅度。"
+      },
+      {
+        "en": "Even better, inside each conditional universe where Y equals little y,",
+        "zh": "更妙的是，在每个固定 Y = y 的条件宇宙里，"
+      },
+      {
+        "en": "the conditional distribution of X has both a center and a spread.",
+        "zh": "X 的条件分布既有质心，也有离散展宽。"
+      },
+      {
+        "en": "That spread spawns a brand-new sister random variable: conditional variance, var of X given Y.",
+        "zh": "这份展宽催生出姊妹随机变量：条件方差 var(X | Y)。"
+      },
+      {
+        "en": "In Act Two, Tsitsiklis raises the bar and unites both random variables to govern total variance.",
+        "zh": "第二幕里，Tsitsiklis 将拔高难度，把两大随机变量合龙为全方差法则。"
+      },
+      {
+        "en": "Hold tight to this mental shift from numbers to random variables, because every proof ahead relies on it.",
+        "zh": "牢牢抓紧从实数到随机变量的跃迁，后面每一步推导全靠它撑起。"
+      }
+    ]
+  },
+  {
+    "id": "s09_cond_var_as_number",
+    "act": 2,
+    "kind": "body",
+    "title": "Conditional Variance as a Concrete Number",
+    "tts": "Having mastered conditional expectations, Tsitsiklis raises the bar one notch to conditional variances. Step once more into the conditional universe where I have revealed capital Y equals little y. Inside that universe, X obeys its conditional PMF or conditional PDF. That conditional curve carries a mean, which is the conditional expectation E of X given Y equals little y. It also carries a spread around that mean: its variance in the conditional universe. Formally, var of X given Y equals little y averages squared deviations from that conditional mean, computed strictly using conditional probabilities. Picture a violet caliper measuring how wide that single sliced curve stretches around its emerald fulcrum. Check the object's type carefully: once little y is fixed, you plot one curve and compute one nonnegative number. So var of X given Y equals little y is once again an equality between numbers. Tell me little y, and you immediately compute one definite measure of conditional spread around that slice's mean.",
+    "zh": "吃透条件期望后，Tsitsiklis 抬高门槛，正式引入条件方差。再次步入已揭晓观测值 Y = y 的条件宇宙。在此宇宙中，X 服从相应的条件质量函数或条件密度函数。这条条件曲线既有均值，即条件期望 E[X | Y = y]，也有围绕该均值的离散度，即条件宇宙内部的方差。严格定义：var(X | Y = y) 是偏离条件均值之平方的期望，一切概率皆取自该条件宇宙。想象紫色卡尺正在丈量这张切片曲线围绕翠绿支点的展宽。盯紧类型：只要 y 钉死，画出的是一条曲线，算出的是一个非负实数。因此 var(X | Y = y) 同样只是一条数值等式。只要给定 y，你就能立刻算出该切片围绕条件均值的确定离散度。",
+    "segments": [
+      {
+        "en": "Having mastered conditional expectations, Tsitsiklis raises the bar one notch to conditional variances.",
+        "zh": "吃透条件期望后，Tsitsiklis 抬高门槛，正式引入条件方差。"
+      },
+      {
+        "en": "Step once more into the conditional universe where I have revealed capital Y equals little y.",
+        "zh": "再次步入已揭晓观测值 Y = y 的条件宇宙。"
+      },
+      {
+        "en": "Inside that universe, X obeys its conditional PMF or conditional PDF.",
+        "zh": "在此宇宙中，X 服从相应的条件质量函数或条件密度函数。"
+      },
+      {
+        "en": "That conditional curve carries a mean, which is the conditional expectation E of X given Y equals little y.",
+        "zh": "这条条件曲线既有均值，即条件期望 E[X | Y = y]，"
+      },
+      {
+        "en": "It also carries a spread around that mean: its variance in the conditional universe.",
+        "zh": "也有围绕该均值的离散度，即条件宇宙内部的方差。"
+      },
+      {
+        "en": "Formally, var of X given Y equals little y averages squared deviations from that conditional mean,",
+        "zh": "严格定义：var(X | Y = y) 是偏离条件均值之平方的期望，"
+      },
+      {
+        "en": "computed strictly using conditional probabilities.",
+        "zh": "一切概率皆取自该条件宇宙。"
+      },
+      {
+        "en": "Picture a violet caliper measuring how wide that single sliced curve stretches around its emerald fulcrum.",
+        "zh": "想象紫色卡尺正在丈量这张切片曲线围绕翠绿支点的展宽。"
+      },
+      {
+        "en": "Check the object's type carefully: once little y is fixed, you plot one curve and compute one nonnegative number.",
+        "zh": "盯紧类型：只要 y 钉死，画出的是一条曲线，算出的是一个非负实数。"
+      },
+      {
+        "en": "So var of X given Y equals little y is once again an equality between numbers.",
+        "zh": "因此 var(X | Y = y) 同样只是一条数值等式。"
+      },
+      {
+        "en": "Tell me little y, and you immediately compute one definite measure of conditional spread around that slice's mean.",
+        "zh": "只要给定 y，你就能立刻算出该切片围绕条件均值的确定离散度。"
+      }
+    ]
+  },
+  {
+    "id": "s10_cond_var_as_rv",
+    "act": 2,
+    "kind": "body",
+    "title": "Mental Gymnastics Repeated: var(X | Y) as a Random Variable",
+    "tts": "Now repeat the exact same mental gymnastics we used in Act One. Rewind to before the experiment runs, leaving capital Y completely unspecified. Look across three conditional slices at y sub one, y sub two, and y sub three. One slice can be tall and narrow with tiny variance, while another spreads flat with huge variance. Ask ahead of time what the conditional variance will be, and the honest reply is: it depends on Y. So writing var of X given capital Y in capital letters defines an abstract random variable. Its value is completely determined the instant capital Y is revealed. Whenever capital Y realizes little y, this random variable takes the exact number var of X given Y equals little y. Like E of X given Y, it is a function of Y with its own full probability distribution. Because it is a random variable, we can immediately ask what happens when we take its expectation.",
+    "zh": "现在把第一幕那套思维体操原样重演。倒带至实验启动前，不对大写 Y 指定任何具体数。放眼观察 y₁、y₂ 与 y₃ 处的三张条件切片。有的切片高耸纤细、方差极小，有的低平宽阔、方差巨大。事前追问条件方差是多少，诚实的回答只能是：它取决于 Y。于是只用大写字母写出的 var(X | Y) 便定义了一个抽象随机变量。只要 Y 一旦揭晓，它的取值便随之彻底确定。每当 Y 实现为 y，该随机变量就取对应数值 var(X | Y = y)。正如 E[X | Y] 一样，它是 Y 的函数，自带完整概率分布。正因它是随机变量，我们马上可以追问：对它求期望会得到什么。",
+    "segments": [
+      {
+        "en": "Now repeat the exact same mental gymnastics we used in Act One.",
+        "zh": "现在把第一幕那套思维体操原样重演。"
+      },
+      {
+        "en": "Rewind to before the experiment runs, leaving capital Y completely unspecified.",
+        "zh": "倒带至实验启动前，不对大写 Y 指定任何具体数。"
+      },
+      {
+        "en": "Look across three conditional slices at y sub one, y sub two, and y sub three.",
+        "zh": "放眼观察 y₁、y₂ 与 y₃ 处的三张条件切片。"
+      },
+      {
+        "en": "One slice can be tall and narrow with tiny variance, while another spreads flat with huge variance.",
+        "zh": "有的切片高耸纤细、方差极小，有的低平宽阔、方差巨大。"
+      },
+      {
+        "en": "Ask ahead of time what the conditional variance will be, and the honest reply is: it depends on Y.",
+        "zh": "事前追问条件方差是多少，诚实的回答只能是：它取决于 Y。"
+      },
+      {
+        "en": "So writing var of X given capital Y in capital letters defines an abstract random variable.",
+        "zh": "于是只用大写字母写出的 var(X | Y) 便定义了一个抽象随机变量。"
+      },
+      {
+        "en": "Its value is completely determined the instant capital Y is revealed.",
+        "zh": "只要 Y 一旦揭晓，它的取值便随之彻底确定。"
+      },
+      {
+        "en": "Whenever capital Y realizes little y, this random variable takes the exact number var of X given Y equals little y.",
+        "zh": "每当 Y 实现为 y，该随机变量就取对应数值 var(X | Y = y)。"
+      },
+      {
+        "en": "Like E of X given Y, it is a function of Y with its own full probability distribution.",
+        "zh": "正如 E[X | Y] 一样，它是 Y 的函数，自带完整概率分布。"
+      },
+      {
+        "en": "Because it is a random variable, we can immediately ask what happens when we take its expectation.",
+        "zh": "正因它是随机变量，我们马上可以追问：对它求期望会得到什么。"
+      }
+    ]
+  },
+  {
+    "id": "s11_naive_variance_trap_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question Hold 1: Does Iterated Variance Equal Total Variance",
+    "tts": "Pause here and test your intuition against a classic probability trap. Moments ago, we proved E of E of X given Y equals unconditional E of X. By analogy, it is fiercely tempting to guess the same one-term rule governs variance. Before answering, inspect the glowing geometric clue on our canvas. Picture two razor-thin cyan spikes sitting far apart, one near ten and the other near ninety. Inside either conditional spike, X barely moves, so conditional variance is nearly zero in both worlds. Yet across the full experiment, X leaps back and forth across an eighty-unit chasm. Compare the tiny spread inside either narrow spike against the massive global spread of X overall. Think carefully: is total variance var of X always equal to E of var of X given Y?",
+    "zh": "在此暂停，用一道经典概率陷阱检验直觉。刚才我们证出 E[E[X | Y]] = E[X]。顺着类比，人很容易猜测方差也服从同样的单项法则。作答前，仔细端详画布上悬浮的几何线索。想象两根极细青色尖峰遥遥相望，一根在 10，一根在 90。在各自尖峰内部，X 几乎纹丝不动，两个条件方差都近乎为零。可纵观整个实验，X 却在 80 个单位的鸿沟两端剧烈跳动。对比细峰内部微不足道的晃动，与全局 X 跨越鸿沟的巨大跨度。请仔细思考：总方差 var(X) 是否总等于 E[var(X | Y)]？",
+    "segments": [
+      {
+        "en": "Pause here and test your intuition against a classic probability trap.",
+        "zh": "在此暂停，用一道经典概率陷阱检验直觉。"
+      },
+      {
+        "en": "Moments ago, we proved E of E of X given Y equals unconditional E of X.",
+        "zh": "刚才我们证出 E[E[X | Y]] = E[X]。"
+      },
+      {
+        "en": "By analogy, it is fiercely tempting to guess the same one-term rule governs variance.",
+        "zh": "顺着类比，人很容易猜测方差也服从同样的单项法则。"
+      },
+      {
+        "en": "Before answering, inspect the glowing geometric clue on our canvas.",
+        "zh": "作答前，仔细端详画布上悬浮的几何线索。"
+      },
+      {
+        "en": "Picture two razor-thin cyan spikes sitting far apart, one near ten and the other near ninety.",
+        "zh": "想象两根极细青色尖峰遥遥相望，一根在 10，一根在 90。"
+      },
+      {
+        "en": "Inside either conditional spike, X barely moves, so conditional variance is nearly zero in both worlds.",
+        "zh": "在各自尖峰内部，X 几乎纹丝不动，两个条件方差都近乎为零。"
+      },
+      {
+        "en": "Yet across the full experiment, X leaps back and forth across an eighty-unit chasm.",
+        "zh": "可纵观整个实验，X 却在 80 个单位的鸿沟两端剧烈跳动。"
+      },
+      {
+        "en": "Compare the tiny spread inside either narrow spike against the massive global spread of X overall.",
+        "zh": "对比细峰内部微不足道的晃动，与全局 X 跨越鸿沟的巨大跨度。"
+      },
+      {
+        "en": "Think carefully: is total variance var of X always equal to E of var of X given Y?",
+        "zh": "请仔细思考：总方差 var(X) 是否总等于 E[var(X | Y)]？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s12_ltv_statement_and_setup",
+    "act": 2,
+    "kind": "body",
+    "title": "Unveiling the Two-Term Law of Total Variance",
+    "tts": "The answer is a resounding no, and those twin spikes expose instantly why. Averaging two near-zero conditional variances returns nearly zero, missing the huge gap between the spikes. To capture all spread in X, probability demands a second term. Here stands the Law of Total Variance: var of X equals E of var of X given Y, plus var of E of X given Y. Notice the crisp slogan: expected conditional variance plus variance of conditional expectation. Unlike the Law of Iterated Expectations, variance splits cleanly across two distinct terms instead of one. Before building physical intuition from examples, Tsitsiklis runs a crisp four-and-a-half-line algebraic proof. The algebra is short, yet each line tests whether we truly master every nested symbol. Watch carefully what kind of object each expression is, whether a plain number or a random variable. We launch from Line A, our familiar variance shortcut: var of X equals E of X squared minus the square of E of X.",
+    "zh": "答案是斩钉截铁的“否”，那两根细峰瞬间戳破幻象。把两个近零条件方差求平均仍近乎为零，完全漏掉了双峰间距。想捕捉 X 的全部离散度，必须补上第二项。这便是大名鼎鼎的全方差法则：var(X) = E[var(X | Y)] + var(E[X | Y])。记牢口诀：条件方差的期望，加上条件期望的方差。与重期望法则不同，全方差法则需要两项合力，而非孤零零的一项。在借助实例建立直觉前，Tsitsiklis 先带我们走一遍四行半的精炼证明。代数很短，但每一行都在检验我们是否真正驾驭了嵌套符号。步步盯紧每个式子的身份，分辨它究竟是实数还是随机变量。我们从公式 (a)，也就是熟悉的方差捷径起步：var(X) = E[X²] - (E[X])²。",
+    "segments": [
+      {
+        "en": "The answer is a resounding no, and those twin spikes expose instantly why.",
+        "zh": "答案是斩钉截铁的“否”，那两根细峰瞬间戳破幻象。"
+      },
+      {
+        "en": "Averaging two near-zero conditional variances returns nearly zero, missing the huge gap between the spikes.",
+        "zh": "把两个近零条件方差求平均仍近乎为零，完全漏掉了双峰间距。"
+      },
+      {
+        "en": "To capture all spread in X, probability demands a second term.",
+        "zh": "想捕捉 X 的全部离散度，必须补上第二项。"
+      },
+      {
+        "en": "Here stands the Law of Total Variance:",
+        "zh": "这便是大名鼎鼎的全方差法则："
+      },
+      {
+        "en": "var of X equals E of var of X given Y, plus var of E of X given Y.",
+        "zh": "var(X) = E[var(X | Y)] + var(E[X | Y])。"
+      },
+      {
+        "en": "Notice the crisp slogan: expected conditional variance plus variance of conditional expectation.",
+        "zh": "记牢口诀：条件方差的期望，加上条件期望的方差。"
+      },
+      {
+        "en": "Unlike the Law of Iterated Expectations, variance splits cleanly across two distinct terms instead of one.",
+        "zh": "与重期望法则不同，全方差法则需要两项合力，而非孤零零的一项。"
+      },
+      {
+        "en": "Before building physical intuition from examples, Tsitsiklis runs a crisp four-and-a-half-line algebraic proof.",
+        "zh": "在借助实例建立直觉前，Tsitsiklis 先带我们走一遍四行半的精炼证明。"
+      },
+      {
+        "en": "The algebra is short, yet each line tests whether we truly master every nested symbol.",
+        "zh": "代数很短，但每一行都在检验我们是否真正驾驭了嵌套符号。"
+      },
+      {
+        "en": "Watch carefully what kind of object each expression is, whether a plain number or a random variable.",
+        "zh": "步步盯紧每个式子的身份，分辨它究竟是实数还是随机变量。"
+      },
+      {
+        "en": "We launch from Line A, our familiar variance shortcut:",
+        "zh": "我们从公式 (a)，也就是熟悉的方差捷径起步："
+      },
+      {
+        "en": "var of X equals E of X squared minus the square of E of X.",
+        "zh": "var(X) = E[X²] - (E[X])²。"
+      }
+    ]
+  },
+  {
+    "id": "s13_ltv_proof_step1_cond_universe",
+    "act": 2,
+    "kind": "body",
+    "title": "Proof Lines B and C: Entering the Conditional Universe",
+    "tts": "Line A holds for every random variable in every valid probability universe. Therefore, the identical math must work inside the conditional universe given capital Y. Writing Line A conditionally as random variables produces Line B: var of X given Y equals E of X squared given Y, minus the square of E of X given Y. Both sides of Line B are equal random variables depending on Y, so their expectations must match. Take the outer expectation E across both sides. On the left sits our exact first term: E of var of X given Y. On the right, the Law of Iterated Expectations collapses E of E of X squared given Y straight into E of X squared. That locks Line C: E of var of X given Y equals E of X squared minus E of the square of E of X given Y. Notice that strange coral trailing term waiting for its exact twin.",
+    "zh": "公式 (a) 对一切合法概率宇宙中的随机变量普遍成立。因此，在给定 Y 的条件宇宙里，同一套数学必然同样奏效。把 (a) 改写为随机变量形式的条件版本，得公式 (b)：var(X | Y) = E[X² | Y] - (E[X | Y])²。公式 (b) 两端是相等的随机变量，故其期望必然相等。对等式两边整体套上外层期望 E[·]。左侧立刻浮现我们要的第一项：E[var(X | Y)]。右侧第一项借重期望法则，将 E[E[X² | Y]] 干净坍缩为 E[X²]。公式 (c)：E[var(X | Y)] = E[X²] - E[(E[X | Y])²]。留意末尾泛着珊瑚红光的古怪负项，它正等待孪生兄弟登场。",
+    "segments": [
+      {
+        "en": "Line A holds for every random variable in every valid probability universe.",
+        "zh": "公式 (a) 对一切合法概率宇宙中的随机变量普遍成立。"
+      },
+      {
+        "en": "Therefore, the identical math must work inside the conditional universe given capital Y.",
+        "zh": "因此，在给定 Y 的条件宇宙里，同一套数学必然同样奏效。"
+      },
+      {
+        "en": "Writing Line A conditionally as random variables produces Line B:",
+        "zh": "把 (a) 改写为随机变量形式的条件版本，得公式 (b)："
+      },
+      {
+        "en": "var of X given Y equals E of X squared given Y, minus the square of E of X given Y.",
+        "zh": "var(X | Y) = E[X² | Y] - (E[X | Y])²。"
+      },
+      {
+        "en": "Both sides of Line B are equal random variables depending on Y, so their expectations must match.",
+        "zh": "公式 (b) 两端是相等的随机变量，故其期望必然相等。"
+      },
+      {
+        "en": "Take the outer expectation E across both sides.",
+        "zh": "对等式两边整体套上外层期望 E[·]。"
+      },
+      {
+        "en": "On the left sits our exact first term: E of var of X given Y.",
+        "zh": "左侧立刻浮现我们要的第一项：E[var(X | Y)]。"
+      },
+      {
+        "en": "On the right, the Law of Iterated Expectations collapses E of E of X squared given Y straight into E of X squared.",
+        "zh": "右侧第一项借重期望法则，将 E[E[X² | Y]] 干净坍缩为 E[X²]。"
+      },
+      {
+        "en": "That locks Line C: E of var of X given Y equals E of X squared minus E of the square of E of X given Y.",
+        "zh": "公式 (c)：E[var(X | Y)] = E[X²] - E[(E[X | Y])²]。"
+      },
+      {
+        "en": "Notice that strange coral trailing term waiting for its exact twin.",
+        "zh": "留意末尾泛着珊瑚红光的古怪负项，它正等待孪生兄弟登场。"
+      }
+    ]
+  },
+  {
+    "id": "s14_ltv_proof_step2_cancellation",
+    "act": 2,
+    "kind": "body",
+    "title": "Proof Lines D and E: The Clean Cancellation",
+    "tts": "Now summon that twin by viewing the random variable E of X given Y simply as one variable Z. Apply our variance shortcut var of Z equals E of Z squared minus the square of E of Z. Replacing Z by E of X given Y makes the first term E of the square of E of X given Y. What about E of Z in the second term. By the Law of Iterated Expectations once more, E of E of X given Y equals unconditional E of X. Thus Line D locks cleanly: var of E of X given Y equals E of the square of E of X given Y, minus the square of E of X. Now stack Line C directly above Line D and add them term by term. The minus and plus copies of E of the square of E of X given Y annihilate cleanly to zero. All that survives is E of X squared minus the square of E of X, which equals var of X. Four and a half crisp lines of algebra, and the Law of Total Variance is proved.",
+    "zh": "现在把随机变量 E[X | Y] 暂且记作单字母 Z，唤出它的孪生项。直接套用方差捷径：var(Z) = E[Z²] - (E[Z])²。把 Z 换回 E[X | Y]，第一项正是 E[(E[X | Y])²]。那第二项里的 E[Z] 又是多少。再度施展重期望法则，E[E[X | Y]] 就等于无条件期望 E[X]。由此干净锁死公式 (d)：var(E[X | Y]) = E[(E[X | Y])²] - (E[X])²。现在把公式 (c) 与公式 (d) 上下对齐，逐项相加。一正一负两个 E[(E[X | Y])²] 精准抵消归零。右侧只余 E[X²] - (E[X])²，恰好就是 var(X)。四行半干脆利落的代数，全方差法则严密告成。",
+    "segments": [
+      {
+        "en": "Now summon that twin by viewing the random variable E of X given Y simply as one variable Z.",
+        "zh": "现在把随机变量 E[X | Y] 暂且记作单字母 Z，唤出它的孪生项。"
+      },
+      {
+        "en": "Apply our variance shortcut var of Z equals E of Z squared minus the square of E of Z.",
+        "zh": "直接套用方差捷径：var(Z) = E[Z²] - (E[Z])²。"
+      },
+      {
+        "en": "Replacing Z by E of X given Y makes the first term E of the square of E of X given Y.",
+        "zh": "把 Z 换回 E[X | Y]，第一项正是 E[(E[X | Y])²]。"
+      },
+      {
+        "en": "What about E of Z in the second term.",
+        "zh": "那第二项里的 E[Z] 又是多少。"
+      },
+      {
+        "en": "By the Law of Iterated Expectations once more, E of E of X given Y equals unconditional E of X.",
+        "zh": "再度施展重期望法则，E[E[X | Y]] 就等于无条件期望 E[X]。"
+      },
+      {
+        "en": "Thus Line D locks cleanly:",
+        "zh": "由此干净锁死公式 (d)："
+      },
+      {
+        "en": "var of E of X given Y equals E of the square of E of X given Y, minus the square of E of X.",
+        "zh": "var(E[X | Y]) = E[(E[X | Y])²] - (E[X])²。"
+      },
+      {
+        "en": "Now stack Line C directly above Line D and add them term by term.",
+        "zh": "现在把公式 (c) 与公式 (d) 上下对齐，逐项相加。"
+      },
+      {
+        "en": "The minus and plus copies of E of the square of E of X given Y annihilate cleanly to zero.",
+        "zh": "一正一负两个 E[(E[X | Y])²] 精准抵消归零。"
+      },
+      {
+        "en": "All that survives is E of X squared minus the square of E of X, which equals var of X.",
+        "zh": "右侧只余 E[X²] - (E[X])²，恰好就是 var(X)。"
+      },
+      {
+        "en": "Four and a half crisp lines of algebra, and the Law of Total Variance is proved.",
+        "zh": "四行半干脆利落的代数，全方差法则严密告成。"
+      }
+    ]
+  },
+  {
+    "id": "s15_proof_without_intuition_bridge",
+    "act": 2,
+    "kind": "body",
+    "title": "Tsitsiklis's Reflection: Proof Fluency vs. Living Intuition",
+    "tts": "Stepping back from the board, Tsitsiklis offers a refreshingly honest remark. This, he laughs, is one of those proofs that conveys almost zero intuition. Walking through the four and a half lines was a workout in symbol fluency, proving we never confuse a random variable with a fixed number. Yet chalkboard cancellations rarely tell you what a law feels like in the real world. Tsitsiklis previews one deep interpretation awaiting us later in statistical inference: viewing E of X given Y as an optimal estimator of X from measurement Y, where conditional variance measures mean squared estimation error. That statistical-inference viewpoint turns total variance into signal variance plus irreducible noise variance. Even before inference, Act Three brings a vivid classroom quiz example to make both terms click right now. Watch how thirty ordinary students turn nested expectations into crystal-clear everyday meaning.",
+    "zh": "退后一步，Tsitsiklis 给出一句令人会心一笑的坦率点评。他笑着说，这正属于那种几乎传达不出直觉的证明。走完这四行半是一场绝佳的符号掌控训练，确保我们绝不把随机变量与普通实数混为一谈。但黑板上的符号抵消，很难告诉你定理在现实中的真实质感。教授剧透了学期末统计推断中的深层诠释：把 E[X | Y] 视作依据观测 Y 对未知 X 的最优估计，而条件方差直接刻画均方估计误差。在统计推断视角下，总方差将拆解为信号方差与不可约噪声方差。不过无需苦等，第三幕的课堂小测实例将立刻让这两项豁然开朗。且看 30 名普通学生，如何把层层嵌套的期望化作一目了然的日常洞见。",
+    "segments": [
+      {
+        "en": "Stepping back from the board, Tsitsiklis offers a refreshingly honest remark.",
+        "zh": "退后一步，Tsitsiklis 给出一句令人会心一笑的坦率点评。"
+      },
+      {
+        "en": "This, he laughs, is one of those proofs that conveys almost zero intuition.",
+        "zh": "他笑着说，这正属于那种几乎传达不出直觉的证明。"
+      },
+      {
+        "en": "Walking through the four and a half lines was a workout in symbol fluency,",
+        "zh": "走完这四行半是一场绝佳的符号掌控训练，"
+      },
+      {
+        "en": "proving we never confuse a random variable with a fixed number.",
+        "zh": "确保我们绝不把随机变量与普通实数混为一谈。"
+      },
+      {
+        "en": "Yet chalkboard cancellations rarely tell you what a law feels like in the real world.",
+        "zh": "但黑板上的符号抵消，很难告诉你定理在现实中的真实质感。"
+      },
+      {
+        "en": "Tsitsiklis previews one deep interpretation awaiting us later in statistical inference:",
+        "zh": "教授剧透了学期末统计推断中的深层诠释："
+      },
+      {
+        "en": "viewing E of X given Y as an optimal estimator of X from measurement Y,",
+        "zh": "把 E[X | Y] 视作依据观测 Y 对未知 X 的最优估计，"
+      },
+      {
+        "en": "where conditional variance measures mean squared estimation error.",
+        "zh": "而条件方差直接刻画均方估计误差。"
+      },
+      {
+        "en": "That statistical-inference viewpoint turns total variance into signal variance plus irreducible noise variance.",
+        "zh": "在统计推断视角下，总方差将拆解为信号方差与不可约噪声方差。"
+      },
+      {
+        "en": "Even before inference, Act Three brings a vivid classroom quiz example to make both terms click right now.",
+        "zh": "不过无需苦等，第三幕的课堂小测实例将立刻让这两项豁然开朗。"
+      },
+      {
+        "en": "Watch how thirty ordinary students turn nested expectations into crystal-clear everyday meaning.",
+        "zh": "且看 30 名普通学生，如何把层层嵌套的期望化作一目了然的日常洞见。"
+      }
+    ]
+  },
+  {
+    "id": "s16_lie_ltv_laws_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate 1: Iterated Expectations & Total Variance Codex",
+    "tts": "Rest on our first archival three-hundred-gram cotton-paper plate to seal Section Four Point Three into memory. The left column preserves the leap from fixed numbers to random variables. Fixing Y equals little y yields a number, while leaving capital Y open defines the random variable g of Y. Averaging via the Expected Value Rule locks the Law of Iterated Expectations: E of E of X given Y equals E of X. Below sits the hand-inked broken stick triangle, solving E of X equals l over four in two lines. The right column houses the sister random variable var of X given Y and the complete cancellation proof. Vermilion slashes highlight the vanishing cross-term, locking var of X equals E of var of X given Y plus var of E of X given Y. Keep both columns side by side as a single mental compass: expectation iterates in one term, while variance demands two. With the machinery sealed in ink, let us turn both laws onto real classroom quiz scores.",
+    "zh": "停驻第一张 300 克档案棉纸定理卡，将教材 §4.3 核心理论铭刻于心。左栏铭刻着由普通数值升格为随机变量的奠基一跃。固定 Y = y 得实数，放开大写 Y 则定义出随机变量 g(Y)。借期望值法则再求平均，锁死重期望法则 E[E[X | Y]] = E[X]。下方手绘折断木棍三角形，两行速解 E[X] = l/4。右栏安放姊妹随机变量 var(X | Y) 与完整的抵消证明。朱红斜线标出交叉项抵消，稳稳锁住全方差法则。将左右两栏并置作思想罗盘：期望只需一项迭代，方差则必分两项合龙。理论引擎已定格棉纸，接下来投向真实课堂小测成绩的实战。",
+    "segments": [
+      {
+        "en": "Rest on our first archival three-hundred-gram cotton-paper plate to seal Section Four Point Three into memory.",
+        "zh": "停驻第一张 300 克档案棉纸定理卡，将教材 §4.3 核心理论铭刻于心。"
+      },
+      {
+        "en": "The left column preserves the leap from fixed numbers to random variables.",
+        "zh": "左栏铭刻着由普通数值升格为随机变量的奠基一跃。"
+      },
+      {
+        "en": "Fixing Y equals little y yields a number, while leaving capital Y open defines the random variable g of Y.",
+        "zh": "固定 Y = y 得实数，放开大写 Y 则定义出随机变量 g(Y)。"
+      },
+      {
+        "en": "Averaging via the Expected Value Rule locks the Law of Iterated Expectations: E of E of X given Y equals E of X.",
+        "zh": "借期望值法则再求平均，锁死重期望法则 E[E[X | Y]] = E[X]。"
+      },
+      {
+        "en": "Below sits the hand-inked broken stick triangle, solving E of X equals l over four in two lines.",
+        "zh": "下方手绘折断木棍三角形，两行速解 E[X] = l/4。"
+      },
+      {
+        "en": "The right column houses the sister random variable var of X given Y and the complete cancellation proof.",
+        "zh": "右栏安放姊妹随机变量 var(X | Y) 与完整的抵消证明。"
+      },
+      {
+        "en": "Vermilion slashes highlight the vanishing cross-term, locking var of X equals E of var of X given Y plus var of E of X given Y.",
+        "zh": "朱红斜线标出交叉项抵消，稳稳锁住全方差法则。"
+      },
+      {
+        "en": "Keep both columns side by side as a single mental compass: expectation iterates in one term, while variance demands two.",
+        "zh": "将左右两栏并置作思想罗盘：期望只需一项迭代，方差则必分两项合龙。"
+      },
+      {
+        "en": "With the machinery sealed in ink, let us turn both laws onto real classroom quiz scores.",
+        "zh": "理论引擎已定格棉纸，接下来投向真实课堂小测成绩的实战。"
+      }
+    ]
+  },
+  {
+    "id": "s17_quiz_sections_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Tsitsiklis's Baby Example: Quiz Scores Across Two Sections",
+    "tts": "To make both terms of the Law of Total Variance vivid, Tsitsiklis introduces a baby classroom example. Picture giving a quiz to a class split into two recitation sections. Section One has ten students, and their quiz average is ninety. Section Two has twenty students, and their quiz average is sixty. Altogether, thirty students sit in the course. Our experiment picks one student uniformly at random out of all thirty. We track two random variables: capital X is that student's quiz score, and capital Y is their section number. First, calculate the ordinary unconditional mean E of X directly. Ten students in Section One total nine hundred points, and twenty in Section Two total twelve hundred. Dividing twenty-one hundred by thirty equally likely students places the class average cleanly at seventy. Notice that seventy does not sit halfway between ninety and sixty, because the larger section pulls the mean downward. With that benchmark seventy locked in, let us now watch our abstract conditional machinery recover it effortlessly.",
+    "zh": "为让全方差法则的两项跃然眼前，Tsitsiklis 举了一道课堂小测实例。设想给一门分成两个习题班的课程组织小测。第一班有 10 名学生，小测均分为 90。第二班有 20 名学生，小测均分为 60。全班合计 30 名学生。随机实验是从这 30 人中等概率随机抽选一人。记录两个随机变量：X 为该生小测分数，Y 为其所在班号。先直接算出普通的无条件均值 E[X]。第一班 10 人共得 900 分，第二班 20 人共得 1200 分。总分 2100 除以 30 名等概率学生，全班总均分稳落 70。留意 70 并不在 90 与 60 的正中，人数更多的第二班把均分往下拉。基准均分 70 既已锁定，且看抽象条件工具如何轻松将它还原。",
+    "segments": [
+      {
+        "en": "To make both terms of the Law of Total Variance vivid, Tsitsiklis introduces a baby classroom example.",
+        "zh": "为让全方差法则的两项跃然眼前，Tsitsiklis 举了一道课堂小测实例。"
+      },
+      {
+        "en": "Picture giving a quiz to a class split into two recitation sections.",
+        "zh": "设想给一门分成两个习题班的课程组织小测。"
+      },
+      {
+        "en": "Section One has ten students, and their quiz average is ninety.",
+        "zh": "第一班有 10 名学生，小测均分为 90。"
+      },
+      {
+        "en": "Section Two has twenty students, and their quiz average is sixty.",
+        "zh": "第二班有 20 名学生，小测均分为 60。"
+      },
+      {
+        "en": "Altogether, thirty students sit in the course.",
+        "zh": "全班合计 30 名学生。"
+      },
+      {
+        "en": "Our experiment picks one student uniformly at random out of all thirty.",
+        "zh": "随机实验是从这 30 人中等概率随机抽选一人。"
+      },
+      {
+        "en": "We track two random variables: capital X is that student's quiz score, and capital Y is their section number.",
+        "zh": "记录两个随机变量：X 为该生小测分数，Y 为其所在班号。"
+      },
+      {
+        "en": "First, calculate the ordinary unconditional mean E of X directly.",
+        "zh": "先直接算出普通的无条件均值 E[X]。"
+      },
+      {
+        "en": "Ten students in Section One total nine hundred points, and twenty in Section Two total twelve hundred.",
+        "zh": "第一班 10 人共得 900 分，第二班 20 人共得 1200 分。"
+      },
+      {
+        "en": "Dividing twenty-one hundred by thirty equally likely students places the class average cleanly at seventy.",
+        "zh": "总分 2100 除以 30 名等概率学生，全班总均分稳落 70。"
+      },
+      {
+        "en": "Notice that seventy does not sit halfway between ninety and sixty, because the larger section pulls the mean downward.",
+        "zh": "留意 70 并不在 90 与 60 的正中，人数更多的第二班把均分往下拉。"
+      },
+      {
+        "en": "With that benchmark seventy locked in, let us now watch our abstract conditional machinery recover it effortlessly.",
+        "zh": "基准均分 70 既已锁定，且看抽象条件工具如何轻松将它还原。"
+      }
+    ]
+  },
+  {
+    "id": "s18_section_cond_exp_rv",
+    "act": 3,
+    "kind": "body",
+    "title": "Section Means as Numbers vs. the Random Variable E[X | Y]",
+    "tts": "Now watch the contrast between numbers and random variables spring alive on these thirty students. Start with the elementary numerical version of conditional expectation. If I tell you our chosen student came from Section One, capital Y equals one. We are then picking uniformly inside Section One, whose average score is ninety. So E of X given Y equals one is the number ninety, and E of X given Y equals two is sixty. Now step back to the abstract random variable version, before knowing which section we hit. Since ten of thirty students sit in Section One, capital Y equals one with probability one third. Since twenty of thirty sit in Section Two, capital Y equals two with probability two thirds. Thus E of X given Y is a crisp two-valued random variable: it equals ninety with probability one third, and sixty with probability two thirds. Two glowing stems now capture its entire distribution cleanly. Depending purely on which section we draw, the conditional expectation takes one value or the other with those exact weights.",
+    "zh": "现在看数值与随机变量的反差在这 30 名学生身上鲜活展现。先看最基础的数值版条件期望。若告知你抽中的学生来自第一班，即 Y = 1。此时相当于在第一班内均匀抽人，平均分正是 90。故 E[X | Y = 1] = 90，同理 E[X | Y = 2] = 60。现在退回抽人之前，转向抽象随机变量视角。30 人中有 10 人在第一班，故 P(Y = 1) = 1/3。其余 20 人在第二班，故 P(Y = 2) = 2/3。于是 E[X | Y] 是一个明快的二值随机变量：以 1/3 概率取 90，以 2/3 概率取 60。两根发光概率柱便完整刻画了它的全部分布。完全取决于抽中哪一班，条件期望便按此精确概率取其一。",
+    "segments": [
+      {
+        "en": "Now watch the contrast between numbers and random variables spring alive on these thirty students.",
+        "zh": "现在看数值与随机变量的反差在这 30 名学生身上鲜活展现。"
+      },
+      {
+        "en": "Start with the elementary numerical version of conditional expectation.",
+        "zh": "先看最基础的数值版条件期望。"
+      },
+      {
+        "en": "If I tell you our chosen student came from Section One, capital Y equals one.",
+        "zh": "若告知你抽中的学生来自第一班，即 Y = 1。"
+      },
+      {
+        "en": "We are then picking uniformly inside Section One, whose average score is ninety.",
+        "zh": "此时相当于在第一班内均匀抽人，平均分正是 90。"
+      },
+      {
+        "en": "So E of X given Y equals one is the number ninety, and E of X given Y equals two is sixty.",
+        "zh": "故 E[X | Y = 1] = 90，同理 E[X | Y = 2] = 60。"
+      },
+      {
+        "en": "Now step back to the abstract random variable version, before knowing which section we hit.",
+        "zh": "现在退回抽人之前，转向抽象随机变量视角。"
+      },
+      {
+        "en": "Since ten of thirty students sit in Section One, capital Y equals one with probability one third.",
+        "zh": "30 人中有 10 人在第一班，故 P(Y = 1) = 1/3。"
+      },
+      {
+        "en": "Since twenty of thirty sit in Section Two, capital Y equals two with probability two thirds.",
+        "zh": "其余 20 人在第二班，故 P(Y = 2) = 2/3。"
+      },
+      {
+        "en": "Thus E of X given Y is a crisp two-valued random variable:",
+        "zh": "于是 E[X | Y] 是一个明快的二值随机变量："
+      },
+      {
+        "en": "it equals ninety with probability one third, and sixty with probability two thirds.",
+        "zh": "以 1/3 概率取 90，以 2/3 概率取 60。"
+      },
+      {
+        "en": "Two glowing stems now capture its entire distribution cleanly.",
+        "zh": "两根发光概率柱便完整刻画了它的全部分布。"
+      },
+      {
+        "en": "Depending purely on which section we draw, the conditional expectation takes one value or the other with those exact weights.",
+        "zh": "完全取决于抽中哪一班，条件期望便按此精确概率取其一。"
+      }
+    ]
+  },
+  {
+    "id": "s19_section_lie_verification",
+    "act": 3,
+    "kind": "body",
+    "title": "Verifying the Law of Iterated Expectations on Section Means",
+    "tts": "With the exact PMF of E of X given Y before our eyes, let us compute its expectation. Weight each value of this random variable by its exact probability. Probability one third times ninety contributes thirty. Probability two thirds times sixty contributes forty. Add thirty plus forty, and the golden fulcrum balances squarely at seventy. Miraculously, that matches the direct class average seventy computed from all thirty students. Watch how completely this demystifies the Law of Iterated Expectations. There is no arcane symbol magic hidden inside it. It simply states that you can find a large class average by combining section averages, weighting each section strictly according to its share of students. Section One holds one third of the class, while Section Two holds two thirds and pulls twice as hard. On the balance beam, lever arm twenty times one third equals lever arm ten times two thirds, balancing perfectly at seventy.",
+    "zh": "E[X | Y] 的精确分布已摆在眼前，立刻来算它的期望。把每个可能取值乘以对应概率后求和。1/3 乘以 90 贡献 30。2/3 乘以 60 贡献 40。30 加 40，金色支点稳稳平衡在 70 处。它与直接累加 30 人算出的总均分 70 分毫不差。看这一步如何彻底卸下重期望法则的神秘面纱。背后根本没有什么晦涩的符号魔法。它无非说明：大班总均分可由各小班均分汇总求得，只需按各班人数占比赋予精确权重。第一班占 1/3 权重，第二班占 2/3 因而拥有双倍拉力。杠杆两端，20 乘 1/3 恰等于 10 乘 2/3，正好在 70 处稳稳平衡。",
+    "segments": [
+      {
+        "en": "With the exact PMF of E of X given Y before our eyes, let us compute its expectation.",
+        "zh": "E[X | Y] 的精确分布已摆在眼前，立刻来算它的期望。"
+      },
+      {
+        "en": "Weight each value of this random variable by its exact probability.",
+        "zh": "把每个可能取值乘以对应概率后求和。"
+      },
+      {
+        "en": "Probability one third times ninety contributes thirty.",
+        "zh": "1/3 乘以 90 贡献 30。"
+      },
+      {
+        "en": "Probability two thirds times sixty contributes forty.",
+        "zh": "2/3 乘以 60 贡献 40。"
+      },
+      {
+        "en": "Add thirty plus forty, and the golden fulcrum balances squarely at seventy.",
+        "zh": "30 加 40，金色支点稳稳平衡在 70 处。"
+      },
+      {
+        "en": "Miraculously, that matches the direct class average seventy computed from all thirty students.",
+        "zh": "它与直接累加 30 人算出的总均分 70 分毫不差。"
+      },
+      {
+        "en": "Watch how completely this demystifies the Law of Iterated Expectations.",
+        "zh": "看这一步如何彻底卸下重期望法则的神秘面纱。"
+      },
+      {
+        "en": "There is no arcane symbol magic hidden inside it.",
+        "zh": "背后根本没有什么晦涩的符号魔法。"
+      },
+      {
+        "en": "It simply states that you can find a large class average by combining section averages,",
+        "zh": "它无非说明：大班总均分可由各小班均分汇总求得，"
+      },
+      {
+        "en": "weighting each section strictly according to its share of students.",
+        "zh": "只需按各班人数占比赋予精确权重。"
+      },
+      {
+        "en": "Section One holds one third of the class, while Section Two holds two thirds and pulls twice as hard.",
+        "zh": "第一班占 1/3 权重，第二班占 2/3 因而拥有双倍拉力。"
+      },
+      {
+        "en": "On the balance beam, lever arm twenty times one third equals lever arm ten times two thirds, balancing perfectly at seventy.",
+        "zh": "杠杆两端，20 乘 1/3 恰等于 10 乘 2/3，正好在 70 处稳稳平衡。"
+      }
+    ]
+  },
+  {
+    "id": "s20_var_of_cond_exp_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Measuring Spread of the Section Means: var(E[X | Y])",
+    "tts": "Because E of X given Y is a genuine discrete random variable, we need not stop at its mean. Like any random variable on stage, it also carries a variance: var of E of X given Y. Apply the textbook definition of variance directly to our two glowing stems. First, anchor the mean of this random variable: we just found seventy. Next, measure each stem's distance from seventy. With probability one third, E of X given Y hits ninety, which sits twenty units above seventy. Squaring that twenty-unit arm builds a glowing square of area four hundred. With probability two thirds, it hits sixty, sitting ten units below seventy. Squaring that ten-unit arm builds a smaller glowing square of area one hundred. All that remains is weighting both squared distances by their exact section probabilities. Notice how this calculation completely ignores individual student scores inside either room, focusing strictly on section averages.",
+    "zh": "正因 E[X | Y] 是名副其实的随机变量，我们不必止步于均值。如同任意随机变量，它自有专属方差：var(E[X | Y])。直接把方差定义套用到这两根发光概率柱上。先钉牢它的均值：刚算出的正是 70。再丈量两根柱子偏离 70 的距离。以 1/3 概率取 90，比 70 高出 20。长 20 的力臂平方，化作面积 400 的发光正方形。以 2/3 概率取 60，比 70 低出 10。长 10 的力臂平方，化作面积 100 的小正方形。剩下的只需把两块平方距离按班级概率加权求和。留意这笔计算完全不看班内个人成绩，只聚焦于两个班级均分本身。",
+    "segments": [
+      {
+        "en": "Because E of X given Y is a genuine discrete random variable, we need not stop at its mean.",
+        "zh": "正因 E[X | Y] 是名副其实的随机变量，我们不必止步于均值。"
+      },
+      {
+        "en": "Like any random variable on stage, it also carries a variance: var of E of X given Y.",
+        "zh": "如同任意随机变量，它自有专属方差：var(E[X | Y])。"
+      },
+      {
+        "en": "Apply the textbook definition of variance directly to our two glowing stems.",
+        "zh": "直接把方差定义套用到这两根发光概率柱上。"
+      },
+      {
+        "en": "First, anchor the mean of this random variable: we just found seventy.",
+        "zh": "先钉牢它的均值：刚算出的正是 70。"
+      },
+      {
+        "en": "Next, measure each stem's distance from seventy.",
+        "zh": "再丈量两根柱子偏离 70 的距离。"
+      },
+      {
+        "en": "With probability one third, E of X given Y hits ninety, which sits twenty units above seventy.",
+        "zh": "以 1/3 概率取 90，比 70 高出 20。"
+      },
+      {
+        "en": "Squaring that twenty-unit arm builds a glowing square of area four hundred.",
+        "zh": "长 20 的力臂平方，化作面积 400 的发光正方形。"
+      },
+      {
+        "en": "With probability two thirds, it hits sixty, sitting ten units below seventy.",
+        "zh": "以 2/3 概率取 60，比 70 低出 10。"
+      },
+      {
+        "en": "Squaring that ten-unit arm builds a smaller glowing square of area one hundred.",
+        "zh": "长 10 的力臂平方，化作面积 100 的小正方形。"
+      },
+      {
+        "en": "All that remains is weighting both squared distances by their exact section probabilities.",
+        "zh": "剩下的只需把两块平方距离按班级概率加权求和。"
+      },
+      {
+        "en": "Notice how this calculation completely ignores individual student scores inside either room, focusing strictly on section averages.",
+        "zh": "留意这笔计算完全不看班内个人成绩，只聚焦于两个班级均分本身。"
+      }
+    ]
+  },
+  {
+    "id": "s21_section_variance_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Question Hold 2: Computing var(E[X | Y]) for the Two Sections",
+    "tts": "Pause here and finish the exact arithmetic before we reveal Tsitsiklis's number. Our random variable E of X given Y takes ninety with probability one third, and sixty with probability two thirds, centered at mean seventy. Its variance weights ninety minus seventy squared by one third, plus sixty minus seventy squared by two thirds. Watch carefully not to mix up the uneven weights one third and two thirds. Notice both pieces share a single clean denominator of three. Square twenty to get four hundred, square ten to get one hundred, then combine their weighted thirds. Notice that taking a simple unweighted average of four hundred and one hundred would be a classic error. What is the exact value of var of E of X given Y: is it one hundred, two hundred, or two hundred twenty-five?",
+    "zh": "在此停顿，在揭晓教授答案前亲手完成这笔精算。随机变量 E[X | Y] 以 1/3 概率取 90，以 2/3 概率取 60，质心稳在 70。方差等于 1/3 乘以 (90 - 70)²，加上 2/3 乘以 (60 - 70)²。切莫弄混 1/3 与 2/3 这两个不均等权重。留意两项恰好共享同一个干净分母 3。20 平方得 400，10 平方得 100，再按三分之一与三分之二合算。留意若不加权直接把 400 与 100 取平均，便会落入经典陷阱。var(E[X | Y]) 的精确值究竟是多少：100、200，还是 225？",
+    "segments": [
+      {
+        "en": "Pause here and finish the exact arithmetic before we reveal Tsitsiklis's number.",
+        "zh": "在此停顿，在揭晓教授答案前亲手完成这笔精算。"
+      },
+      {
+        "en": "Our random variable E of X given Y takes ninety with probability one third,",
+        "zh": "随机变量 E[X | Y] 以 1/3 概率取 90，"
+      },
+      {
+        "en": "and sixty with probability two thirds, centered at mean seventy.",
+        "zh": "以 2/3 概率取 60，质心稳在 70。"
+      },
+      {
+        "en": "Its variance weights ninety minus seventy squared by one third,",
+        "zh": "方差等于 1/3 乘以 (90 - 70)²，"
+      },
+      {
+        "en": "plus sixty minus seventy squared by two thirds.",
+        "zh": "加上 2/3 乘以 (60 - 70)²。"
+      },
+      {
+        "en": "Watch carefully not to mix up the uneven weights one third and two thirds.",
+        "zh": "切莫弄混 1/3 与 2/3 这两个不均等权重。"
+      },
+      {
+        "en": "Notice both pieces share a single clean denominator of three.",
+        "zh": "留意两项恰好共享同一个干净分母 3。"
+      },
+      {
+        "en": "Square twenty to get four hundred, square ten to get one hundred, then combine their weighted thirds.",
+        "zh": "20 平方得 400，10 平方得 100，再按三分之一与三分之二合算。"
+      },
+      {
+        "en": "Notice that taking a simple unweighted average of four hundred and one hundred would be a classic error.",
+        "zh": "留意若不加权直接把 400 与 100 取平均，便会落入经典陷阱。"
+      },
+      {
+        "en": "What is the exact value of var of E of X given Y: is it one hundred, two hundred, or two hundred twenty-five?",
+        "zh": "var(E[X | Y]) 的精确值究竟是多少：100、200，还是 225？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s22_cond_var_rv_call_it_z",
+    "act": 3,
+    "kind": "body",
+    "title": "Within-Section Spread & Tsitsiklis's Call-It-Z Rule",
+    "tts": "Four hundred thirds plus two hundred thirds equals six hundred thirds, locking var of E of X given Y at two hundred. Now bring in the within-section spreads needed for the Law of Total Variance. Suppose Section One's scores cluster tightly around ninety with variance ten. And Section Two's scores spread slightly wider around sixty with variance twenty. Even after knowing the section, the individual student stays random, so their conditional score has variance ten or twenty. Unfreeze capital Y again: var of X given Y is a random variable taking ten with probability one third and twenty with probability two thirds. Here Tsitsiklis offers a wonderfully reassuring piece of advice. Never get intimidated just because a random variable is written as a string of seven or eight symbols. Simply rename the whole string var of X given Y as one calm letter Z. Z simply takes ten with probability one third and twenty with probability two thirds.",
+    "zh": "400/3 加 200/3 等于 600/3，精确锁定 var(E[X | Y]) = 200。现在引入全方差法则所需的班内离散数据。设第一班成绩紧簇 90 附近，班内条件方差为 10。第二班围绕 60 略微分散，班内条件方差为 20。即便得知班号，具体学生仍未揭晓，故条件分数方差分别为 10 或 20。再次解冻 Y：var(X | Y) 以 1/3 概率取 10，以 2/3 概率取 20。在此，Tsitsiklis 给出了一句极度暖心的忠告。别因某个随机变量写成七八个字符的长串就心生畏惧。干脆把整串 var(X | Y) 改名为平静的单字母 Z。Z 不过是以 1/3 概率取 10、以 2/3 概率取 20 而已。",
+    "segments": [
+      {
+        "en": "Four hundred thirds plus two hundred thirds equals six hundred thirds, locking var of E of X given Y at two hundred.",
+        "zh": "400/3 加 200/3 等于 600/3，精确锁定 var(E[X | Y]) = 200。"
+      },
+      {
+        "en": "Now bring in the within-section spreads needed for the Law of Total Variance.",
+        "zh": "现在引入全方差法则所需的班内离散数据。"
+      },
+      {
+        "en": "Suppose Section One's scores cluster tightly around ninety with variance ten.",
+        "zh": "设第一班成绩紧簇 90 附近，班内条件方差为 10。"
+      },
+      {
+        "en": "And Section Two's scores spread slightly wider around sixty with variance twenty.",
+        "zh": "第二班围绕 60 略微分散，班内条件方差为 20。"
+      },
+      {
+        "en": "Even after knowing the section, the individual student stays random, so their conditional score has variance ten or twenty.",
+        "zh": "即便得知班号，具体学生仍未揭晓，故条件分数方差分别为 10 或 20。"
+      },
+      {
+        "en": "Unfreeze capital Y again: var of X given Y is a random variable taking ten with probability one third and twenty with probability two thirds.",
+        "zh": "再次解冻 Y：var(X | Y) 以 1/3 概率取 10，以 2/3 概率取 20。"
+      },
+      {
+        "en": "Here Tsitsiklis offers a wonderfully reassuring piece of advice.",
+        "zh": "在此，Tsitsiklis 给出了一句极度暖心的忠告。"
+      },
+      {
+        "en": "Never get intimidated just because a random variable is written as a string of seven or eight symbols.",
+        "zh": "别因某个随机变量写成七八个字符的长串就心生畏惧。"
+      },
+      {
+        "en": "Simply rename the whole string var of X given Y as one calm letter Z.",
+        "zh": "干脆把整串 var(X | Y) 改名为平静的单字母 Z。"
+      },
+      {
+        "en": "Z simply takes ten with probability one third and twenty with probability two thirds.",
+        "zh": "Z 不过是以 1/3 概率取 10、以 2/3 概率取 20 而已。"
+      }
+    ]
+  },
+  {
+    "id": "s23_total_quiz_variance_assembly",
+    "act": 3,
+    "kind": "body",
+    "title": "Assembling Total Quiz Variance: 50/3 Plus 200",
+    "tts": "Once you view var of X given Y as our friendly variable Z, taking its mean takes seconds. Multiply ten by one third, add twenty times two thirds. Ten thirds plus forty thirds yields fifty thirds, or roughly sixteen point six seven. Now check both pieces against the Law of Total Variance. Expected conditional variance E of var of X given Y equals fifty thirds. Variance of the conditional expectation var of E of X given Y equals two hundred. Summing both locks total quiz variance at six hundred fifty thirds, roughly two hundred sixteen point six seven. Inspect the proportional variance bar spanning the screen. The violet within-section bar of sixteen point six seven is dwarfed twelve to one by the emerald between-section bar of two hundred. Dropping the second term would miss over ninety-two percent of the class's true variability. Even when students cluster tightly inside each room, separating the rooms by thirty points creates massive overall spread.",
+    "zh": "把 var(X | Y) 当成亲切的 Z 后，求期望只需几秒。10 乘以 1/3，加上 20 乘以 2/3。10/3 加 40/3 得 50/3，约合 16.67。现在对照全方差法则清点两块拼图。条件方差的期望 E[var(X | Y)] = 50/3。条件期望的方差 var(E[X | Y]) = 200。两者相加锁死总方差 650/3，约合 216.67。凝视横贯画布的方差比例条。紫色班内方差条 16.67，在 12 倍长的翠绿班间条 200 面前显得微不足道。若漏掉第二项，就会错失全班超过九成二的真实变异。即便各班内部成绩再紧凑，两个班均分相差 30 分依然造就巨大的总体离散。",
+    "segments": [
+      {
+        "en": "Once you view var of X given Y as our friendly variable Z, taking its mean takes seconds.",
+        "zh": "把 var(X | Y) 当成亲切的 Z 后，求期望只需几秒。"
+      },
+      {
+        "en": "Multiply ten by one third, add twenty times two thirds.",
+        "zh": "10 乘以 1/3，加上 20 乘以 2/3。"
+      },
+      {
+        "en": "Ten thirds plus forty thirds yields fifty thirds, or roughly sixteen point six seven.",
+        "zh": "10/3 加 40/3 得 50/3，约合 16.67。"
+      },
+      {
+        "en": "Now check both pieces against the Law of Total Variance.",
+        "zh": "现在对照全方差法则清点两块拼图。"
+      },
+      {
+        "en": "Expected conditional variance E of var of X given Y equals fifty thirds.",
+        "zh": "条件方差的期望 E[var(X | Y)] = 50/3。"
+      },
+      {
+        "en": "Variance of the conditional expectation var of E of X given Y equals two hundred.",
+        "zh": "条件期望的方差 var(E[X | Y]) = 200。"
+      },
+      {
+        "en": "Summing both locks total quiz variance at six hundred fifty thirds, roughly two hundred sixteen point six seven.",
+        "zh": "两者相加锁死总方差 650/3，约合 216.67。"
+      },
+      {
+        "en": "Inspect the proportional variance bar spanning the screen.",
+        "zh": "凝视横贯画布的方差比例条。"
+      },
+      {
+        "en": "The violet within-section bar of sixteen point six seven is dwarfed twelve to one by the emerald between-section bar of two hundred.",
+        "zh": "紫色班内方差条 16.67，在 12 倍长的翠绿班间条 200 面前显得微不足道。"
+      },
+      {
+        "en": "Dropping the second term would miss over ninety-two percent of the class's true variability.",
+        "zh": "若漏掉第二项，就会错失全班超过九成二的真实变异。"
+      },
+      {
+        "en": "Even when students cluster tightly inside each room, separating the rooms by thirty points creates massive overall spread.",
+        "zh": "即便各班内部成绩再紧凑，两个班均分相差 30 分依然造就巨大的总体离散。"
+      }
+    ]
+  },
+  {
+    "id": "s24_within_vs_between_anatomy",
+    "act": 3,
+    "kind": "body",
+    "title": "Within-Section vs. Between-Section Variability in 3D",
+    "tts": "Step back and read the deep physical story Tsitsiklis draws from these two numbers. Picture a three-dimensional score landscape spanning three dramatically different sections. On the left sit undergraduates, in the middle sits Section Two, and far right sit post-doctoral students. Each separate peak carries its own mean and its own internal spread. The first term E of var of X given Y takes a weighted average of those internal widths. It quantifies within-section variability: how widely scores scatter inside any single room. Yet across the full course, a second powerful force enters. The three section means themselves sit far apart across the score axis. That is exactly what var of E of X given Y measures: between-section variability. Total variability splits cleanly into two additive parts: spread within groups plus spread between groups. Both forces contribute orthogonally, and Tsitsiklis's Law of Total Variance lets us quantify and add them with exact precision.",
+    "zh": "退后一步，品读 Tsitsiklis 从这两个数字里提炼的物理图景。想象一片跨越三个迥异习题班的三维成绩地形。左侧是本科生班，中央是第二班，远端则是博士后班。每座独立山峰都有各自的均值与内部展宽。第一项 E[var(X | Y)] 对三座山峰的内部展宽做加权平均。它度量“组内变异”：同班同学之间的成绩离散度。但纵览全班总变异，第二股强劲力量随之入场。三个班级的平均分本身在分数轴上相距甚远。这正是 var(E[X | Y]) 所刻画的“组间变异”。总变异利落拆成两项之和：组内离散度，加上组间离散度。两股力量正交叠加，全方差法则让我们精准量化并直接相加。",
+    "segments": [
+      {
+        "en": "Step back and read the deep physical story Tsitsiklis draws from these two numbers.",
+        "zh": "退后一步，品读 Tsitsiklis 从这两个数字里提炼的物理图景。"
+      },
+      {
+        "en": "Picture a three-dimensional score landscape spanning three dramatically different sections.",
+        "zh": "想象一片跨越三个迥异习题班的三维成绩地形。"
+      },
+      {
+        "en": "On the left sit undergraduates, in the middle sits Section Two, and far right sit post-doctoral students.",
+        "zh": "左侧是本科生班，中央是第二班，远端则是博士后班。"
+      },
+      {
+        "en": "Each separate peak carries its own mean and its own internal spread.",
+        "zh": "每座独立山峰都有各自的均值与内部展宽。"
+      },
+      {
+        "en": "The first term E of var of X given Y takes a weighted average of those internal widths.",
+        "zh": "第一项 E[var(X | Y)] 对三座山峰的内部展宽做加权平均。"
+      },
+      {
+        "en": "It quantifies within-section variability: how widely scores scatter inside any single room.",
+        "zh": "它度量“组内变异”：同班同学之间的成绩离散度。"
+      },
+      {
+        "en": "Yet across the full course, a second powerful force enters.",
+        "zh": "但纵览全班总变异，第二股强劲力量随之入场。"
+      },
+      {
+        "en": "The three section means themselves sit far apart across the score axis.",
+        "zh": "三个班级的平均分本身在分数轴上相距甚远。"
+      },
+      {
+        "en": "That is exactly what var of E of X given Y measures: between-section variability.",
+        "zh": "这正是 var(E[X | Y]) 所刻画的“组间变异”。"
+      },
+      {
+        "en": "Total variability splits cleanly into two additive parts: spread within groups plus spread between groups.",
+        "zh": "总变异利落拆成两项之和：组内离散度，加上组间离散度。"
+      },
+      {
+        "en": "Both forces contribute orthogonally, and Tsitsiklis's Law of Total Variance lets us quantify and add them with exact precision.",
+        "zh": "两股力量正交叠加，全方差法则让我们精准量化并直接相加。"
+      }
+    ]
+  },
+  {
+    "id": "s25_piecewise_pdf_problem",
+    "act": 4,
+    "kind": "body",
+    "title": "Divide and Conquer on a Continuous Staircase PDF",
+    "tts": "For variety, Tsitsiklis now applies the Law of Total Variance to a continuous random variable. Suppose someone hands you a two-step staircase density f sub X of x across zero to two. On zero to one, the density stays flat at height one third. On one to two, the density doubles cleanly to height two thirds, and vanishes outside zero to two. Quick check: area one third plus area two thirds equals exact probability one. Now somebody asks you for the exact variance var of X. Glancing at brute-force calculus means piecewise integrals for E of X and E of X squared. Too messy, says Tsitsiklis: I do not want to do integrals, so let us divide and conquer. With the Law of Total Variance, we can compute var of X with zero calculus. All it takes is inventing one smart auxiliary variable right at x equals one. Watch how cleanly conditioning turns a jagged piecewise density into two textbook uniform blocks.",
+    "zh": "为增添变化，Tsitsiklis 立刻将全方差法则施展于一个连续随机变量。设某人递给你一个定义在 [0, 2] 上的两级台阶密度 f_X(x)。在区间 [0, 1] 上，密度恒定为高度 1/3。在 (1, 2] 上，密度翻倍至 2/3，在 [0, 2] 外均为 0。速检总面积：1/3 加 2/3 恰好等于 1。现在对方要求算出精确方差 var(X)。硬走微积分意味着分段积出 E[X] 与 E[X²]，繁琐易错。Tsitsiklis 笑道：太麻烦了，我不想做积分，不如分而治之。凭借全方差法则，我们将零积分拿下精确方差。只需在台阶分界点 x = 1 处巧设一个辅助变量。请看条件化如何利落地把锯齿分段密度化作两块教科书级均匀分布。",
+    "segments": [
+      {
+        "en": "For variety, Tsitsiklis now applies the Law of Total Variance to a continuous random variable.",
+        "zh": "为增添变化，Tsitsiklis 立刻将全方差法则施展于一个连续随机变量。"
+      },
+      {
+        "en": "Suppose someone hands you a two-step staircase density f sub X of x across zero to two.",
+        "zh": "设某人递给你一个定义在 [0, 2] 上的两级台阶密度 f_X(x)。"
+      },
+      {
+        "en": "On zero to one, the density stays flat at height one third.",
+        "zh": "在区间 [0, 1] 上，密度恒定为高度 1/3。"
+      },
+      {
+        "en": "On one to two, the density doubles cleanly to height two thirds, and vanishes outside zero to two.",
+        "zh": "在 (1, 2] 上，密度翻倍至 2/3，在 [0, 2] 外均为 0。"
+      },
+      {
+        "en": "Quick check: area one third plus area two thirds equals exact probability one.",
+        "zh": "速检总面积：1/3 加 2/3 恰好等于 1。"
+      },
+      {
+        "en": "Now somebody asks you for the exact variance var of X.",
+        "zh": "现在对方要求算出精确方差 var(X)。"
+      },
+      {
+        "en": "Glancing at brute-force calculus means piecewise integrals for E of X and E of X squared.",
+        "zh": "硬走微积分意味着分段积出 E[X] 与 E[X²]，繁琐易错。"
+      },
+      {
+        "en": "Too messy, says Tsitsiklis: I do not want to do integrals, so let us divide and conquer.",
+        "zh": "Tsitsiklis 笑道：太麻烦了，我不想做积分，不如分而治之。"
+      },
+      {
+        "en": "With the Law of Total Variance, we can compute var of X with zero calculus.",
+        "zh": "凭借全方差法则，我们将零积分拿下精确方差。"
+      },
+      {
+        "en": "All it takes is inventing one smart auxiliary variable right at x equals one.",
+        "zh": "只需在台阶分界点 x = 1 处巧设一个辅助变量。"
+      },
+      {
+        "en": "Watch how cleanly conditioning turns a jagged piecewise density into two textbook uniform blocks.",
+        "zh": "请看条件化如何利落地把锯齿分段密度化作两块教科书级均匀分布。"
+      }
+    ]
+  },
+  {
+    "id": "s26_inventing_indicator_y",
+    "act": 4,
+    "kind": "body",
+    "title": "Inventing an Auxiliary Indicator Y as a Function of X",
+    "tts": "See why this staircase looks awkward as one curve, yet effortless in two pieces. Drop a golden vertical divider straight onto x equals one, splitting the staircase into two slabs. Invent a discrete random variable capital Y recording which slab X lands inside. Set Y equal to one when X falls in zero to one, and Y equal to two when X falls in one to two. Pause and appreciate a subtle gem Tsitsiklis emphasizes here. Notice that Y was not even in the problem statement, and Y is a deterministic function of X. Does the Law of Total Variance care whether Y is external or engineered from X. Not at all: it holds universally for any pair of random variables on the same space. Reading slab areas directly off the plot gives P of Y equals one is one third, and P of Y equals two is two thirds. Notice how inventing Y splits one awkward problem into two remarkably calm conditional universes.",
+    "zh": "看清为何整条台阶显得别扭，一拆为二却易如反掌。在 x = 1 处落下一道金色分界线，把台阶切成左右两块。构造一个离散随机变量 Y，专门记录 X 落进了哪一块。当 X 落在 [0, 1] 时令 Y = 1，落在 (1, 2] 时令 Y = 2。驻足品味教授在此特意点出的一颗概念明珠。原题里根本没有 Y，而且这里的 Y 完全由 X 确定，是 X 的函数。全方差法则会介意 Y 是外部给定还是我们由 X 构造的吗。丝毫不介意：它对同一概率空间上的任意变量对皆普适成立。直接读出两块面积即得分布：P(Y = 1) = 1/3，P(Y = 2) = 2/3。看清构造 Y 如何把一道棘手难题拆成两个从容清爽的条件宇宙。",
+    "segments": [
+      {
+        "en": "See why this staircase looks awkward as one curve, yet effortless in two pieces.",
+        "zh": "看清为何整条台阶显得别扭，一拆为二却易如反掌。"
+      },
+      {
+        "en": "Drop a golden vertical divider straight onto x equals one, splitting the staircase into two slabs.",
+        "zh": "在 x = 1 处落下一道金色分界线，把台阶切成左右两块。"
+      },
+      {
+        "en": "Invent a discrete random variable capital Y recording which slab X lands inside.",
+        "zh": "构造一个离散随机变量 Y，专门记录 X 落进了哪一块。"
+      },
+      {
+        "en": "Set Y equal to one when X falls in zero to one, and Y equal to two when X falls in one to two.",
+        "zh": "当 X 落在 [0, 1] 时令 Y = 1，落在 (1, 2] 时令 Y = 2。"
+      },
+      {
+        "en": "Pause and appreciate a subtle gem Tsitsiklis emphasizes here.",
+        "zh": "驻足品味教授在此特意点出的一颗概念明珠。"
+      },
+      {
+        "en": "Notice that Y was not even in the problem statement, and Y is a deterministic function of X.",
+        "zh": "原题里根本没有 Y，而且这里的 Y 完全由 X 确定，是 X 的函数。"
+      },
+      {
+        "en": "Does the Law of Total Variance care whether Y is external or engineered from X.",
+        "zh": "全方差法则会介意 Y 是外部给定还是我们由 X 构造的吗。"
+      },
+      {
+        "en": "Not at all: it holds universally for any pair of random variables on the same space.",
+        "zh": "丝毫不介意：它对同一概率空间上的任意变量对皆普适成立。"
+      },
+      {
+        "en": "Reading slab areas directly off the plot gives P of Y equals one is one third, and P of Y equals two is two thirds.",
+        "zh": "直接读出两块面积即得分布：P(Y = 1) = 1/3，P(Y = 2) = 2/3。"
+      },
+      {
+        "en": "Notice how inventing Y splits one awkward problem into two remarkably calm conditional universes.",
+        "zh": "看清构造 Y 如何把一道棘手难题拆成两个从容清爽的条件宇宙。"
+      }
+    ]
+  },
+  {
+    "id": "s27_conditional_uniform_universes",
+    "act": 4,
+    "kind": "body",
+    "title": "Two Effortless Conditional Uniform Universes",
+    "tts": "Now step inside each conditional universe carved out by our auxiliary indicator Y. First, condition on capital Y equals one, knowing X fell inside zero to one. Because the original slab was flat, renormalizing it to unit area lifts its height cleanly to one. Inside this universe, X is simply uniform on the unit interval from zero to one. We read both moments on sight: conditional mean is one half, and conditional variance is one twelfth. Next, condition on capital Y equals two, knowing X fell inside one to two. Renormalizing the taller golden slab produces an identical unit square sitting over one to two. Its conditional mean sits right at the midpoint three halves. What about its conditional variance var of X given Y equals two. Since variance ignores shifts and one to two still has length one, var of X given Y equals two is again one twelfth. Recall the general uniform variance formula: length squared over twelve, giving one squared over twelve in both slabs.",
+    "zh": "现在分别踏入指示变量 Y 辟出的两个条件宇宙。先给定 Y = 1，已知 X 落在 [0, 1] 内。原板块本就平直，归一化至单位面积后高度利落升至 1。在此宇宙中，X 就是再标准不过的 [0, 1] 均匀分布。两阶矩一眼读出：条件均值为 1/2，条件方差为单位均匀经典值 1/12。再给定 Y = 2，已知 X 落在 (1, 2] 内。把较高的金色板块归一化，同样得到坐落在 [1, 2] 上的单位正方形均匀分布。它的条件均值稳落中点 3/2。那它的条件方差 var(X | Y = 2) 又是多少。方差不受平移影响且区间长度仍为 1，故 var(X | Y = 2) 同样恰好是 1/12。回想均匀分布方差公式：区间长平方除以 12，两块均得 1²/12。",
+    "segments": [
+      {
+        "en": "Now step inside each conditional universe carved out by our auxiliary indicator Y.",
+        "zh": "现在分别踏入指示变量 Y 辟出的两个条件宇宙。"
+      },
+      {
+        "en": "First, condition on capital Y equals one, knowing X fell inside zero to one.",
+        "zh": "先给定 Y = 1，已知 X 落在 [0, 1] 内。"
+      },
+      {
+        "en": "Because the original slab was flat, renormalizing it to unit area lifts its height cleanly to one.",
+        "zh": "原板块本就平直，归一化至单位面积后高度利落升至 1。"
+      },
+      {
+        "en": "Inside this universe, X is simply uniform on the unit interval from zero to one.",
+        "zh": "在此宇宙中，X 就是再标准不过的 [0, 1] 均匀分布。"
+      },
+      {
+        "en": "We read both moments on sight: conditional mean is one half, and conditional variance is one twelfth.",
+        "zh": "两阶矩一眼读出：条件均值为 1/2，条件方差为单位均匀经典值 1/12。"
+      },
+      {
+        "en": "Next, condition on capital Y equals two, knowing X fell inside one to two.",
+        "zh": "再给定 Y = 2，已知 X 落在 (1, 2] 内。"
+      },
+      {
+        "en": "Renormalizing the taller golden slab produces an identical unit square sitting over one to two.",
+        "zh": "把较高的金色板块归一化，同样得到坐落在 [1, 2] 上的单位正方形均匀分布。"
+      },
+      {
+        "en": "Its conditional mean sits right at the midpoint three halves.",
+        "zh": "它的条件均值稳落中点 3/2。"
+      },
+      {
+        "en": "What about its conditional variance var of X given Y equals two.",
+        "zh": "那它的条件方差 var(X | Y = 2) 又是多少。"
+      },
+      {
+        "en": "Since variance ignores shifts and one to two still has length one, var of X given Y equals two is again one twelfth.",
+        "zh": "方差不受平移影响且区间长度仍为 1，故 var(X | Y = 2) 同样恰好是 1/12。"
+      },
+      {
+        "en": "Recall the general uniform variance formula: length squared over twelve, giving one squared over twelve in both slabs.",
+        "zh": "回想均匀分布方差公式：区间长平方除以 12，两块均得 1²/12。"
+      }
+    ]
+  },
+  {
+    "id": "s28_piecewise_overall_mean",
+    "act": 4,
+    "kind": "body",
+    "title": "Finding Overall Mean E[X] = 7/6 Without Calculus",
+    "tts": "Before computing variance, we need one crisp number: the overall unconditional mean E of X. Skip piecewise integration completely and call the Law of Iterated Expectations. Our random variable E of X given Y takes just two values: one half with probability one third, and three halves with probability two thirds. Weight both values cleanly on the board. One third times one half gives one sixth. Two thirds times three halves cancels to one, or six sixths. Add one sixth plus six sixths, and our emerald fulcrum lands squarely at seven sixths. Check that geometrically: because the right step carries twice the mass, the balance point must sit right of one, matching seven sixths or one point one six seven. Exact continuous center of mass, achieved with zero integral signs. Watch how quickly that number seven sixths now feeds directly into our between-piece variance calculation.",
+    "zh": "算方差前，先备好一个干脆的数字：无条件总均值 E[X]。彻底跳过分段积分，直接调用重期望法则。随机变量 E[X | Y] 只取两个值：以 1/3 概率取 1/2，以 2/3 概率取 3/2。在黑板上利落求加权平均。1/3 乘以 1/2 得 1/6。2/3 乘以 3/2 约去得 1，即 6/6。1/6 加 6/6，翠绿支点精准落定在 7/6。做一眼几何检验：右侧台阶质量是左侧两倍，平衡点必然偏于 1 的右方，与 7/6 约 1.167 完美吻合。连一个积分号都没写，便精准锁定连续分布质心。且看 7/6 这个干脆的数字如何立刻喂进接下来的块间方差计算。",
+    "segments": [
+      {
+        "en": "Before computing variance, we need one crisp number: the overall unconditional mean E of X.",
+        "zh": "算方差前，先备好一个干脆的数字：无条件总均值 E[X]。"
+      },
+      {
+        "en": "Skip piecewise integration completely and call the Law of Iterated Expectations.",
+        "zh": "彻底跳过分段积分，直接调用重期望法则。"
+      },
+      {
+        "en": "Our random variable E of X given Y takes just two values:",
+        "zh": "随机变量 E[X | Y] 只取两个值："
+      },
+      {
+        "en": "one half with probability one third, and three halves with probability two thirds.",
+        "zh": "以 1/3 概率取 1/2，以 2/3 概率取 3/2。"
+      },
+      {
+        "en": "Weight both values cleanly on the board.",
+        "zh": "在黑板上利落求加权平均。"
+      },
+      {
+        "en": "One third times one half gives one sixth.",
+        "zh": "1/3 乘以 1/2 得 1/6。"
+      },
+      {
+        "en": "Two thirds times three halves cancels to one, or six sixths.",
+        "zh": "2/3 乘以 3/2 约去得 1，即 6/6。"
+      },
+      {
+        "en": "Add one sixth plus six sixths, and our emerald fulcrum lands squarely at seven sixths.",
+        "zh": "1/6 加 6/6，翠绿支点精准落定在 7/6。"
+      },
+      {
+        "en": "Check that geometrically: because the right step carries twice the mass,",
+        "zh": "做一眼几何检验：右侧台阶质量是左侧两倍，"
+      },
+      {
+        "en": "the balance point must sit right of one, matching seven sixths or one point one six seven.",
+        "zh": "平衡点必然偏于 1 的右方，与 7/6 约 1.167 完美吻合。"
+      },
+      {
+        "en": "Exact continuous center of mass, achieved with zero integral signs.",
+        "zh": "连一个积分号都没写，便精准锁定连续分布质心。"
+      },
+      {
+        "en": "Watch how quickly that number seven sixths now feeds directly into our between-piece variance calculation.",
+        "zh": "且看 7/6 这个干脆的数字如何立刻喂进接下来的块间方差计算。"
+      }
+    ]
+  },
+  {
+    "id": "s29_piecewise_var_of_cond_exp",
+    "act": 4,
+    "kind": "body",
+    "title": "Between-Piece Variance: var(E[X | Y]) = 2/9",
+    "tts": "Now compute our first Law of Total Variance ingredient: var of E of X given Y. E of X given Y equals one half with probability one third, and three halves with probability two thirds. Its mean is unconditional E of X, which we just locked at seven sixths. Measure both deviations from seven sixths carefully. First, one half minus seven sixths equals three sixths minus seven sixths, simplifying to minus two thirds. Squaring minus two thirds gives four ninths, times weight one third yields four twenty-sevenths. Second, three halves minus seven sixths equals nine sixths minus seven sixths, simplifying to plus one third. Squaring one third gives one ninth, times weight two thirds yields two twenty-sevenths. Add four twenty-sevenths plus two twenty-sevenths to obtain six twenty-sevenths. Reducing by three locks var of E of X given Y cleanly at two ninths. That two ninths captures every drop of spread arising because the two uniform steps sit centered one unit apart.",
+    "zh": "现在计算全方差法则的首块拼图：var(E[X | Y])。E[X | Y] 以 1/3 概率取 1/2，以 2/3 概率取 3/2。其均值就是无条件期望 E[X]，刚锁定为 7/6。仔细量出两值偏离 7/6 的距离。其一，1/2 减 7/6 即 3/6 减 7/6，化简为 -2/3。-2/3 平方得 4/9，乘权重 1/3 贡献 4/27。其二，3/2 减 7/6 即 9/6 减 7/6，化简为 +1/3。1/3 平方得 1/9，乘权重 2/3 贡献 2/27。4/27 加 2/27 等于 6/27。约去公因子 3，利落锁定 var(E[X | Y]) = 2/9。这 2/9 精准囊括了因两级台阶中心相距一个单位而催生的全部块间变异。",
+    "segments": [
+      {
+        "en": "Now compute our first Law of Total Variance ingredient: var of E of X given Y.",
+        "zh": "现在计算全方差法则的首块拼图：var(E[X | Y])。"
+      },
+      {
+        "en": "E of X given Y equals one half with probability one third, and three halves with probability two thirds.",
+        "zh": "E[X | Y] 以 1/3 概率取 1/2，以 2/3 概率取 3/2。"
+      },
+      {
+        "en": "Its mean is unconditional E of X, which we just locked at seven sixths.",
+        "zh": "其均值就是无条件期望 E[X]，刚锁定为 7/6。"
+      },
+      {
+        "en": "Measure both deviations from seven sixths carefully.",
+        "zh": "仔细量出两值偏离 7/6 的距离。"
+      },
+      {
+        "en": "First, one half minus seven sixths equals three sixths minus seven sixths, simplifying to minus two thirds.",
+        "zh": "其一，1/2 减 7/6 即 3/6 减 7/6，化简为 -2/3。"
+      },
+      {
+        "en": "Squaring minus two thirds gives four ninths, times weight one third yields four twenty-sevenths.",
+        "zh": "-2/3 平方得 4/9，乘权重 1/3 贡献 4/27。"
+      },
+      {
+        "en": "Second, three halves minus seven sixths equals nine sixths minus seven sixths, simplifying to plus one third.",
+        "zh": "其二，3/2 减 7/6 即 9/6 减 7/6，化简为 +1/3。"
+      },
+      {
+        "en": "Squaring one third gives one ninth, times weight two thirds yields two twenty-sevenths.",
+        "zh": "1/3 平方得 1/9，乘权重 2/3 贡献 2/27。"
+      },
+      {
+        "en": "Add four twenty-sevenths plus two twenty-sevenths to obtain six twenty-sevenths.",
+        "zh": "4/27 加 2/27 等于 6/27。"
+      },
+      {
+        "en": "Reducing by three locks var of E of X given Y cleanly at two ninths.",
+        "zh": "约去公因子 3，利落锁定 var(E[X | Y]) = 2/9。"
+      },
+      {
+        "en": "That two ninths captures every drop of spread arising because the two uniform steps sit centered one unit apart.",
+        "zh": "这 2/9 精准囊括了因两级台阶中心相距一个单位而催生的全部块间变异。"
+      }
+    ]
+  },
+  {
+    "id": "s30_constant_cond_var_question",
+    "act": 4,
+    "kind": "question",
+    "title": "Question Hold 3: Expected Value of a Constant Conditional Variance",
+    "tts": "Pause right where Tsitsiklis turns to the MIT lecture hall and quizzes the room. We already locked var of E of X given Y at two ninths. Now we need the companion term: E of var of X given Y. Look closely at the two unit uniform squares glowing side by side. When Y equals one, with probability one third, var of X given Y equals one is one twelfth. When Y equals two, with probability two thirds, var of X given Y equals two is also one twelfth. Notice what happens when a random variable takes the identical value in every possible outcome. Even though one third and two thirds are unequal weights, they still sum to exact probability one. Any guesses for E of var of X given Y: is it one twelfth, one sixth, or five thirty-sixths?",
+    "zh": "在此停顿，正如 Tsitsiklis 在 MIT 阶梯教室转身考问全场。我们已把 var(E[X | Y]) 稳稳锁在 2/9。此刻只差搭档项：E[var(X | Y)]。仔细端详并排发光的两块单位均匀分布方台。当 Y = 1（概率 1/3）时，var(X | Y = 1) = 1/12。当 Y = 2（概率 2/3）时，var(X | Y = 2) 同样等于 1/12。留心当一个随机变量在每种结果下都取完全相同数值时会怎样。尽管 1/3 与 2/3 权重不等，两者之和依然恰好等于 1。猜一猜 E[var(X | Y)] 等于多少：1/12、1/6，还是 5/36？",
+    "segments": [
+      {
+        "en": "Pause right where Tsitsiklis turns to the MIT lecture hall and quizzes the room.",
+        "zh": "在此停顿，正如 Tsitsiklis 在 MIT 阶梯教室转身考问全场。"
+      },
+      {
+        "en": "We already locked var of E of X given Y at two ninths.",
+        "zh": "我们已把 var(E[X | Y]) 稳稳锁在 2/9。"
+      },
+      {
+        "en": "Now we need the companion term: E of var of X given Y.",
+        "zh": "此刻只差搭档项：E[var(X | Y)]。"
+      },
+      {
+        "en": "Look closely at the two unit uniform squares glowing side by side.",
+        "zh": "仔细端详并排发光的两块单位均匀分布方台。"
+      },
+      {
+        "en": "When Y equals one, with probability one third, var of X given Y equals one is one twelfth.",
+        "zh": "当 Y = 1（概率 1/3）时，var(X | Y = 1) = 1/12。"
+      },
+      {
+        "en": "When Y equals two, with probability two thirds, var of X given Y equals two is also one twelfth.",
+        "zh": "当 Y = 2（概率 2/3）时，var(X | Y = 2) 同样等于 1/12。"
+      },
+      {
+        "en": "Notice what happens when a random variable takes the identical value in every possible outcome.",
+        "zh": "留心当一个随机变量在每种结果下都取完全相同数值时会怎样。"
+      },
+      {
+        "en": "Even though one third and two thirds are unequal weights, they still sum to exact probability one.",
+        "zh": "尽管 1/3 与 2/3 权重不等，两者之和依然恰好等于 1。"
+      },
+      {
+        "en": "Any guesses for E of var of X given Y: is it one twelfth, one sixth, or five thirty-sixths?",
+        "zh": "猜一猜 E[var(X | Y)] 等于多少：1/12、1/6，还是 5/36？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s31_piecewise_total_variance_win",
+    "act": 4,
+    "kind": "body",
+    "title": "Zero-Integral Triumph: 1/12 Plus 2/9 Equals 11/36",
+    "tts": "It is simply one twelfth, zero arithmetic needed. Because conditional variance happens to equal one twelfth whether Y lands on one or two, var of X given Y is a deterministic constant random variable always equal to one twelfth. Naturally, one third times one twelfth plus two thirds times one twelfth collapses right back to one twelfth. Now assemble both terms via the Law of Total Variance. Convert cleanly to denominator thirty-six: one twelfth is three thirty-sixths, and two ninths is eight thirty-sixths. Add three plus eight to lock var of X equals eleven thirty-sixths. Check by brute-force calculus if you like: sixty thirty-sixths minus forty-nine thirty-sixths confirms eleven thirty-sixths exactly. Tsitsiklis calls this an academic warm-up to sharpen our reflexes, before unleashing these tools on a far richer model in Act Five. Every time a continuous density decomposes into simpler uniform or Gaussian pieces, this exact trick saves pages of calculus.",
+    "zh": "答案就是简简单单的 1/12，毫不费力。因为无论 Y 取 1 还是取 2，条件方差都恰好恒等于 1/12，var(X | Y) 退化成了恒取 1/12 的确定常数随机变量。显然，1/3 乘 1/12 加 2/3 乘 1/12 立刻塌缩回 1/12。现在借全方差法则将两项合龙。通分至分母 36：1/12 为 3/36，2/9 为 8/36。3 加 8，一举锁死精确方差 var(X) = 11/36。若硬积分验算，60/36 减 49/36 同样分毫不差印证 11/36。教授称这只是练手热身以磨利直觉，进入第五幕，我们将把它们投向更迷人的随机模型。每逢连续密度能拆成均匀或正态等简单积木，这招便能省下整页微积分。",
+    "segments": [
+      {
+        "en": "It is simply one twelfth, zero arithmetic needed.",
+        "zh": "答案就是简简单单的 1/12，毫不费力。"
+      },
+      {
+        "en": "Because conditional variance happens to equal one twelfth whether Y lands on one or two,",
+        "zh": "因为无论 Y 取 1 还是取 2，条件方差都恰好恒等于 1/12，"
+      },
+      {
+        "en": "var of X given Y is a deterministic constant random variable always equal to one twelfth.",
+        "zh": "var(X | Y) 退化成了恒取 1/12 的确定常数随机变量。"
+      },
+      {
+        "en": "Naturally, one third times one twelfth plus two thirds times one twelfth collapses right back to one twelfth.",
+        "zh": "显然，1/3 乘 1/12 加 2/3 乘 1/12 立刻塌缩回 1/12。"
+      },
+      {
+        "en": "Now assemble both terms via the Law of Total Variance.",
+        "zh": "现在借全方差法则将两项合龙。"
+      },
+      {
+        "en": "Convert cleanly to denominator thirty-six: one twelfth is three thirty-sixths, and two ninths is eight thirty-sixths.",
+        "zh": "通分至分母 36：1/12 为 3/36，2/9 为 8/36。"
+      },
+      {
+        "en": "Add three plus eight to lock var of X equals eleven thirty-sixths.",
+        "zh": "3 加 8，一举锁死精确方差 var(X) = 11/36。"
+      },
+      {
+        "en": "Check by brute-force calculus if you like: sixty thirty-sixths minus forty-nine thirty-sixths confirms eleven thirty-sixths exactly.",
+        "zh": "若硬积分验算，60/36 减 49/36 同样分毫不差印证 11/36。"
+      },
+      {
+        "en": "Tsitsiklis calls this an academic warm-up to sharpen our reflexes,",
+        "zh": "教授称这只是练手热身以磨利直觉，"
+      },
+      {
+        "en": "before unleashing these tools on a far richer model in Act Five.",
+        "zh": "进入第五幕，我们将把它们投向更迷人的随机模型。"
+      },
+      {
+        "en": "Every time a continuous density decomposes into simpler uniform or Gaussian pieces, this exact trick saves pages of calculus.",
+        "zh": "每逢连续密度能拆成均匀或正态等简单积木，这招便能省下整页微积分。"
+      }
+    ]
+  },
+  {
+    "id": "s32_variance_decomposition_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate 2: Variance Decomposition & Divide-and-Conquer Codex",
+    "tts": "Pause on our second archival cotton-paper plate to cement both faces of Section Four Point Three. The left column preserves our classroom quiz blueprint in archival ink and watercolor wash. Ten students averaging ninety with variance ten join twenty averaging sixty with variance twenty. Mean seventy emerges from LIE, while variance splits into fifty thirds within-section plus two hundred between-section. Below, our fountain-ink sketch of undergraduate and post-doctoral curves anchors the slogan: within-group plus between-group. The right column captures our zero-integral divide-and-conquer victory on the two-step staircase density. Auxiliary indicator Y yields twin unit uniform intervals of variance one twelfth, locking mean seven sixths and exact total variance eleven thirty-sixths. Whether partitioning discrete sections or slicing continuous densities, the same two-term decomposition rules both worlds seamlessly. Now our tools are honed for Lecture Twelve's grand finale: summing a random number of random variables.",
+    "zh": "驻足第二张档案棉纸定理卡，定格教材 §4.3 的两副实用面孔。左栏以钢笔墨水与水彩晕染定格课堂小测蓝图。均分 90 方差 10 的 10 人班，汇合均分 60 方差 20 的 20 人班。重期望法则得总均分 70，总方差拆为 50/3 组内加 200 组间。下方本科生与博士后曲线牢记口诀：组内加组间。右栏刻录两级台阶密度上零积分分治法的大胜。指示变量 Y 辟出两块方差同为 1/12 的单位均匀区间，零积分锁死均值 7/6 与总方差 11/36。无论拆分离散班级还是切分连续密度，同一双项法则通吃两大世界。利器已磨锋，正式迎战压轴大戏：随机个数随机变量之和。",
+    "segments": [
+      {
+        "en": "Pause on our second archival cotton-paper plate to cement both faces of Section Four Point Three.",
+        "zh": "驻足第二张档案棉纸定理卡，定格教材 §4.3 的两副实用面孔。"
+      },
+      {
+        "en": "The left column preserves our classroom quiz blueprint in archival ink and watercolor wash.",
+        "zh": "左栏以钢笔墨水与水彩晕染定格课堂小测蓝图。"
+      },
+      {
+        "en": "Ten students averaging ninety with variance ten join twenty averaging sixty with variance twenty.",
+        "zh": "均分 90 方差 10 的 10 人班，汇合均分 60 方差 20 的 20 人班。"
+      },
+      {
+        "en": "Mean seventy emerges from LIE, while variance splits into fifty thirds within-section plus two hundred between-section.",
+        "zh": "重期望法则得总均分 70，总方差拆为 50/3 组内加 200 组间。"
+      },
+      {
+        "en": "Below, our fountain-ink sketch of undergraduate and post-doctoral curves anchors the slogan: within-group plus between-group.",
+        "zh": "下方本科生与博士后曲线牢记口诀：组内加组间。"
+      },
+      {
+        "en": "The right column captures our zero-integral divide-and-conquer victory on the two-step staircase density.",
+        "zh": "右栏刻录两级台阶密度上零积分分治法的大胜。"
+      },
+      {
+        "en": "Auxiliary indicator Y yields twin unit uniform intervals of variance one twelfth,",
+        "zh": "指示变量 Y 辟出两块方差同为 1/12 的单位均匀区间，"
+      },
+      {
+        "en": "locking mean seven sixths and exact total variance eleven thirty-sixths.",
+        "zh": "零积分锁死均值 7/6 与总方差 11/36。"
+      },
+      {
+        "en": "Whether partitioning discrete sections or slicing continuous densities, the same two-term decomposition rules both worlds seamlessly.",
+        "zh": "无论拆分离散班级还是切分连续密度，同一双项法则通吃两大世界。"
+      },
+      {
+        "en": "Now our tools are honed for Lecture Twelve's grand finale: summing a random number of random variables.",
+        "zh": "利器已磨锋，正式迎战压轴大戏：随机个数随机变量之和。"
+      }
+    ]
+  },
+  {
+    "id": "s33_bookstore_spree_story",
+    "act": 5,
+    "kind": "body",
+    "title": "The Weekend Bookstore Spree: Summing a Random Number of RVs",
+    "tts": "Tsitsiklis opens Section Four Point Five with a charmingly MIT story. By now, he jokes, you are all deeply in love with probability. So over the weekend, you visit bookstores around town to buy probability books. Ahead of time, you do not even know how many bookstores you will visit. Let capital N be the number of stores visited, a nonnegative integer random variable with known distribution. Inside each bookstore i, you spend a random amount of money X sub i. Your total weekend bill is capital Y, equal to X sub one plus X sub two up to X sub capital N. If N turns out to be zero, you stay home and total spending Y is zero. Stare closely at the glowing twist perched atop that summation. Not only is every term X sub i random, the very number of terms capital N is itself chosen at random. Finding the exact mean and variance of this double-layered randomness is the centerpiece of Section Four Point Five.",
+    "zh": "Tsitsiklis 用一段极具 MIT 气息的故事开启教材 §4.5。他打趣道，学到这里，大家想必都深深爱上了概率论。于是周末你出门逛书店，专门搜罗概率论好书。连你事前都不知道自己究竟会逛几家书店。记大写 N 为逛店家数，它是分布已知的非负整数随机变量。每进第 i 家书店，你都会随机花掉一笔钱 Xᵢ。周末总花费记为 Y，等于 X₁ + X₂ + … + X_N。若 N 为 0，你宅在家中，总花费 Y 自然为 0。紧盯求和式顶端闪烁的微妙机关。不仅每个加项 Xᵢ 随机，连一共加多少项的上限 N 本身也随机。求出这层双重随机和的精确均值与方差，正是教材 §4.5 的核心。",
+    "segments": [
+      {
+        "en": "Tsitsiklis opens Section Four Point Five with a charmingly MIT story.",
+        "zh": "Tsitsiklis 用一段极具 MIT 气息的故事开启教材 §4.5。"
+      },
+      {
+        "en": "By now, he jokes, you are all deeply in love with probability.",
+        "zh": "他打趣道，学到这里，大家想必都深深爱上了概率论。"
+      },
+      {
+        "en": "So over the weekend, you visit bookstores around town to buy probability books.",
+        "zh": "于是周末你出门逛书店，专门搜罗概率论好书。"
+      },
+      {
+        "en": "Ahead of time, you do not even know how many bookstores you will visit.",
+        "zh": "连你事前都不知道自己究竟会逛几家书店。"
+      },
+      {
+        "en": "Let capital N be the number of stores visited, a nonnegative integer random variable with known distribution.",
+        "zh": "记大写 N 为逛店家数，它是分布已知的非负整数随机变量。"
+      },
+      {
+        "en": "Inside each bookstore i, you spend a random amount of money X sub i.",
+        "zh": "每进第 i 家书店，你都会随机花掉一笔钱 Xᵢ。"
+      },
+      {
+        "en": "Your total weekend bill is capital Y, equal to X sub one plus X sub two up to X sub capital N.",
+        "zh": "周末总花费记为 Y，等于 X₁ + X₂ + … + X_N。"
+      },
+      {
+        "en": "If N turns out to be zero, you stay home and total spending Y is zero.",
+        "zh": "若 N 为 0，你宅在家中，总花费 Y 自然为 0。"
+      },
+      {
+        "en": "Stare closely at the glowing twist perched atop that summation.",
+        "zh": "紧盯求和式顶端闪烁的微妙机关。"
+      },
+      {
+        "en": "Not only is every term X sub i random, the very number of terms capital N is itself chosen at random.",
+        "zh": "不仅每个加项 Xᵢ 随机，连一共加多少项的上限 N 本身也随机。"
+      },
+      {
+        "en": "Finding the exact mean and variance of this double-layered randomness is the centerpiece of Section Four Point Five.",
+        "zh": "求出这层双重随机和的精确均值与方差，正是教材 §4.5 的核心。"
+      }
+    ]
+  },
+  {
+    "id": "s34_three_independence_pillars",
+    "act": 5,
+    "kind": "body",
+    "title": "Brand-New Person Every Store: Three Independence Assumptions",
+    "tts": "Before deriving any formula for Y, Tsitsiklis nails down the exact model assumptions. Each time you walk into a bookstore, imagine your mind wipes clean from earlier stops. You enter as a brand-new person, spending without caring how much you bought before or how many stores remain. Mathematically, that picture rests on three crisp independence pillars. Pillar one: all store expenses X sub i share the identical distribution, carrying one common mean E of X and one common variance var of X. Pillar two: the store expenses X sub i are mutually independent from store to store. Pillar three, equally crucial: random store count capital N is completely independent of every X sub i. That forbids stopping early just because store one emptied your wallet. With all three pillars locked, let us derive E of Y and var of Y in full generality. This exact structure also models insurance claims, queueing traffic, and server requests arriving in random batches.",
+    "zh": "推导 Y 的公式前，Tsitsiklis 先把模型假设钉得严丝合缝。想象每踏进一家新书店，脑海便彻底清空此前的记忆。你宛如全新顾客，眼下开销既不管之前买了几本，也不管后面还有几家。译作数学语言，这幅图景稳立于三大独立性支柱之上。支柱一：各店花费 Xᵢ 具有完全相同的分布，共享同一均值 E[X] 与同一方差 var(X)。支柱二：各家书店的花费 Xᵢ 彼此相互独立。支柱三同样关键：随机店数 N 与所有花费 Xᵢ 完全独立。这排除了因第一家店花光钱包就临时收手的情形。三大支柱落锁，现在推导总花费 Y 的一般均值与方差。这套结构同样刻画保险理赔、排队客流与随机批次抵达的服务器请求。",
+    "segments": [
+      {
+        "en": "Before deriving any formula for Y, Tsitsiklis nails down the exact model assumptions.",
+        "zh": "推导 Y 的公式前，Tsitsiklis 先把模型假设钉得严丝合缝。"
+      },
+      {
+        "en": "Each time you walk into a bookstore, imagine your mind wipes clean from earlier stops.",
+        "zh": "想象每踏进一家新书店，脑海便彻底清空此前的记忆。"
+      },
+      {
+        "en": "You enter as a brand-new person, spending without caring how much you bought before or how many stores remain.",
+        "zh": "你宛如全新顾客，眼下开销既不管之前买了几本，也不管后面还有几家。"
+      },
+      {
+        "en": "Mathematically, that picture rests on three crisp independence pillars.",
+        "zh": "译作数学语言，这幅图景稳立于三大独立性支柱之上。"
+      },
+      {
+        "en": "Pillar one: all store expenses X sub i share the identical distribution,",
+        "zh": "支柱一：各店花费 Xᵢ 具有完全相同的分布，"
+      },
+      {
+        "en": "carrying one common mean E of X and one common variance var of X.",
+        "zh": "共享同一均值 E[X] 与同一方差 var(X)。"
+      },
+      {
+        "en": "Pillar two: the store expenses X sub i are mutually independent from store to store.",
+        "zh": "支柱二：各家书店的花费 Xᵢ 彼此相互独立。"
+      },
+      {
+        "en": "Pillar three, equally crucial: random store count capital N is completely independent of every X sub i.",
+        "zh": "支柱三同样关键：随机店数 N 与所有花费 Xᵢ 完全独立。"
+      },
+      {
+        "en": "That forbids stopping early just because store one emptied your wallet.",
+        "zh": "这排除了因第一家店花光钱包就临时收手的情形。"
+      },
+      {
+        "en": "With all three pillars locked, let us derive E of Y and var of Y in full generality.",
+        "zh": "三大支柱落锁，现在推导总花费 Y 的一般均值与方差。"
+      },
+      {
+        "en": "This exact structure also models insurance claims, queueing traffic, and server requests arriving in random batches.",
+        "zh": "这套结构同样刻画保险理赔、排队客流与随机批次抵达的服务器请求。"
+      }
+    ]
+  },
+  {
+    "id": "s35_why_fixed_linearity_fails",
+    "act": 5,
+    "kind": "body",
+    "title": "Why Ordinary Fixed-Sum Linearity Cannot Jump a Random Upper Limit",
+    "tts": "How do we calculate expected total spending E of Y when Y sums up to random capital N. Your first instinct may be linearity of expectation: expectation of a sum equals sum of expectations. Hold on, cautions Tsitsiklis: recall what we actually proved earlier. We proved E of X plus Y plus Z equals E of X plus E of Y plus E of Z strictly for a fixed number of terms. You cannot even list a fixed sum of expectations when the upper index capital N fluctuates randomly. Behold our three-dimensional branching bookstore manifold: parallel spending floors hover above integer store counts N equals zero, one, two, three, and beyond. The moment a golden slicing plane locks onto floor capital N equals little n, the number of summands freezes solid. So we divide and conquer: solve inside the fixed-n universe, then apply the Law of Iterated Expectations. Conditioning on the random store count N turns an unfamiliar variable-length sum straight back into familiar territory.",
+    "zh": "当 Y 求和至随机上限 N 时，如何计算期望总花费 E[Y]。第一直觉或许是期望线性性：和的期望等于期望的和。慢着，Tsitsiklis 提醒我们：回想之前真正证过的定理。我们证过和的期望等于期望之和，前提是项数必须为固定常数。当上限 N 在随机跳动时，你甚至列不出一串固定长度的期望之和。仰望眼前三维分叉书店流形：一层层平行消费平面悬浮在店数 N = 0, 1, 2, 3 等整数之上。金色切片平面一旦锁在楼层 N = n 上，加项个数瞬间凝固。由此分而治之：先在固定 n 的条件宇宙求解，再用重期望法则跃回全景。对店数 N 作条件化，能把陌生的变长求和瞬间拉回熟悉领地。",
+    "segments": [
+      {
+        "en": "How do we calculate expected total spending E of Y when Y sums up to random capital N.",
+        "zh": "当 Y 求和至随机上限 N 时，如何计算期望总花费 E[Y]。"
+      },
+      {
+        "en": "Your first instinct may be linearity of expectation: expectation of a sum equals sum of expectations.",
+        "zh": "第一直觉或许是期望线性性：和的期望等于期望的和。"
+      },
+      {
+        "en": "Hold on, cautions Tsitsiklis: recall what we actually proved earlier.",
+        "zh": "慢着，Tsitsiklis 提醒我们：回想之前真正证过的定理。"
+      },
+      {
+        "en": "We proved E of X plus Y plus Z equals E of X plus E of Y plus E of Z strictly for a fixed number of terms.",
+        "zh": "我们证过和的期望等于期望之和，前提是项数必须为固定常数。"
+      },
+      {
+        "en": "You cannot even list a fixed sum of expectations when the upper index capital N fluctuates randomly.",
+        "zh": "当上限 N 在随机跳动时，你甚至列不出一串固定长度的期望之和。"
+      },
+      {
+        "en": "Behold our three-dimensional branching bookstore manifold:",
+        "zh": "仰望眼前三维分叉书店流形："
+      },
+      {
+        "en": "parallel spending floors hover above integer store counts N equals zero, one, two, three, and beyond.",
+        "zh": "一层层平行消费平面悬浮在店数 N = 0, 1, 2, 3 等整数之上。"
+      },
+      {
+        "en": "The moment a golden slicing plane locks onto floor capital N equals little n, the number of summands freezes solid.",
+        "zh": "金色切片平面一旦锁在楼层 N = n 上，加项个数瞬间凝固。"
+      },
+      {
+        "en": "So we divide and conquer: solve inside the fixed-n universe, then apply the Law of Iterated Expectations.",
+        "zh": "由此分而治之：先在固定 n 的条件宇宙求解，再用重期望法则跃回全景。"
+      },
+      {
+        "en": "Conditioning on the random store count N turns an unfamiliar variable-length sum straight back into familiar territory.",
+        "zh": "对店数 N 作条件化，能把陌生的变长求和瞬间拉回熟悉领地。"
+      }
+    ]
+  },
+  {
+    "id": "s36_freezing_n_and_dropping_cond",
+    "act": 5,
+    "kind": "body",
+    "title": "Freezing N = n and Dropping Independent Conditioning",
+    "tts": "Step cleanly onto a frozen floor where you visited exactly little n bookstores, say ten. We seek the conditional expectation E of Y given capital N equals little n. Watch two surgical algebraic moves make the proof airtight. Move one: knowing capital N equals little n lets us replace capital N by fixed little n atop the sum. We now hold E of X sub one plus dot dot dot plus X sub little n, given capital N equals little n. Move two unleashes our third independence pillar. Because capital N is completely independent of X sub one through X sub little n, learning N equals ten reveals zero news about those expenses, so we drop the conditioning bar cleanly. Now ordinary fixed-sum linearity across little n identically distributed stores yields little n times E of X. Common sense agrees: visiting ten stores expects ten times the average spend per store. Yet notice how essential independence was: without N independent of every X sub i, dropping the conditioning would fail.",
+    "zh": "利落踏上凝固楼层：已知你恰好逛了 n 家书店，比如 n = 10。我们要算条件期望 E[Y | N = n]。看两记外科手术式步骤如何令证明滴水不漏。第一刀：已知 N = n，直接把求和上限大写 N 换成固定整数 n。此时手握 E[X₁ + … + Xₙ | N = n]。第二刀释放第三大独立性支柱。由于 N 与所有花费 X₁, …, Xₙ 完全独立，得知 N = 10 不带任何新信息，于是把 “| N = n” 干净抹去。此刻固定 n 项同分布求和直接由线性性给出 n · E[X]。常识也点头赞同：逛 10 家店，期望花费正是单店均值的 10 倍。但独立性不可或缺：若 N 与 Xᵢ 不独立，抹去条件便无法成立。",
+    "segments": [
+      {
+        "en": "Step cleanly onto a frozen floor where you visited exactly little n bookstores, say ten.",
+        "zh": "利落踏上凝固楼层：已知你恰好逛了 n 家书店，比如 n = 10。"
+      },
+      {
+        "en": "We seek the conditional expectation E of Y given capital N equals little n.",
+        "zh": "我们要算条件期望 E[Y | N = n]。"
+      },
+      {
+        "en": "Watch two surgical algebraic moves make the proof airtight.",
+        "zh": "看两记外科手术式步骤如何令证明滴水不漏。"
+      },
+      {
+        "en": "Move one: knowing capital N equals little n lets us replace capital N by fixed little n atop the sum.",
+        "zh": "第一刀：已知 N = n，直接把求和上限大写 N 换成固定整数 n。"
+      },
+      {
+        "en": "We now hold E of X sub one plus dot dot dot plus X sub little n, given capital N equals little n.",
+        "zh": "此时手握 E[X₁ + … + Xₙ | N = n]。"
+      },
+      {
+        "en": "Move two unleashes our third independence pillar.",
+        "zh": "第二刀释放第三大独立性支柱。"
+      },
+      {
+        "en": "Because capital N is completely independent of X sub one through X sub little n,",
+        "zh": "由于 N 与所有花费 X₁, …, Xₙ 完全独立，"
+      },
+      {
+        "en": "learning N equals ten reveals zero news about those expenses, so we drop the conditioning bar cleanly.",
+        "zh": "得知 N = 10 不带任何新信息，于是把 “| N = n” 干净抹去。"
+      },
+      {
+        "en": "Now ordinary fixed-sum linearity across little n identically distributed stores yields little n times E of X.",
+        "zh": "此刻固定 n 项同分布求和直接由线性性给出 n · E[X]。"
+      },
+      {
+        "en": "Common sense agrees: visiting ten stores expects ten times the average spend per store.",
+        "zh": "常识也点头赞同：逛 10 家店，期望花费正是单店均值的 10 倍。"
+      },
+      {
+        "en": "Yet notice how essential independence was: without N independent of every X sub i, dropping the conditioning would fail.",
+        "zh": "但独立性不可或缺：若 N 与 Xᵢ 不独立，抹去条件便无法成立。"
+      }
+    ]
+  },
+  {
+    "id": "s37_cond_mean_promoted_to_rv",
+    "act": 5,
+    "kind": "body",
+    "title": "Promoting E[Y | N = n] = n E[X] Into a Random Variable Equality",
+    "tts": "Check the exact type of equation standing on the board right now. E of Y given capital N equals little n, equals little n times E of X. For any fixed integer like ten, both sides are concrete numbers. Now execute our signature Act One elevation into random variables. Compare two random variables side by side: E of Y given capital N on the left, and capital N times the constant E of X on the right. Check them realization by realization across every integer little n. Whenever capital N equals little n, E of Y given N takes the value E of Y given N equals little n. And capital N times E of X takes the exact matching value little n times E of X. Because they match in every outcome of N, they are identical as random variables: E of Y given N equals N times E of X.",
+    "zh": "核对此刻写在黑板上的这条等式究竟是什么类型。E[Y | N = n] = n · E[X]。对任意固定整数如 10，等式两边都是具体数值。现在再度施展第一幕的招牌绝活：升华为随机变量等式。并排比对两个随机变量：左侧是条件期望 E[Y | N]，右侧是随机变量 N 与常数 E[X] 之积 N · E[X]。沿着每个整数实现值 n 逐一核验。每当 N = n，左侧按定义取数值 E[Y | N = n]。而右侧 N · E[X] 恰好取同样的数值 n · E[X]。在 N 的每种结果下皆丝毫不差，故随机变量恒等：E[Y | N] = N · E[X]。",
+    "segments": [
+      {
+        "en": "Check the exact type of equation standing on the board right now.",
+        "zh": "核对此刻写在黑板上的这条等式究竟是什么类型。"
+      },
+      {
+        "en": "E of Y given capital N equals little n, equals little n times E of X.",
+        "zh": "E[Y | N = n] = n · E[X]。"
+      },
+      {
+        "en": "For any fixed integer like ten, both sides are concrete numbers.",
+        "zh": "对任意固定整数如 10，等式两边都是具体数值。"
+      },
+      {
+        "en": "Now execute our signature Act One elevation into random variables.",
+        "zh": "现在再度施展第一幕的招牌绝活：升华为随机变量等式。"
+      },
+      {
+        "en": "Compare two random variables side by side: E of Y given capital N on the left,",
+        "zh": "并排比对两个随机变量：左侧是条件期望 E[Y | N]，"
+      },
+      {
+        "en": "and capital N times the constant E of X on the right.",
+        "zh": "右侧是随机变量 N 与常数 E[X] 之积 N · E[X]。"
+      },
+      {
+        "en": "Check them realization by realization across every integer little n.",
+        "zh": "沿着每个整数实现值 n 逐一核验。"
+      },
+      {
+        "en": "Whenever capital N equals little n, E of Y given N takes the value E of Y given N equals little n.",
+        "zh": "每当 N = n，左侧按定义取数值 E[Y | N = n]。"
+      },
+      {
+        "en": "And capital N times E of X takes the exact matching value little n times E of X.",
+        "zh": "而右侧 N · E[X] 恰好取同样的数值 n · E[X]。"
+      },
+      {
+        "en": "Because they match in every outcome of N, they are identical as random variables: E of Y given N equals N times E of X.",
+        "zh": "在 N 的每种结果下皆丝毫不差，故随机变量恒等：E[Y | N] = N · E[X]。"
+      }
+    ]
+  },
+  {
+    "id": "s38_lie_pulls_constant_out",
+    "act": 5,
+    "kind": "body",
+    "title": "Applying LIE: Pulling the Deterministic Constant E[X] Outside",
+    "tts": "Now unleash the Law of Iterated Expectations on our new random variable equality. By LIE, unconditional E of Y equals E of E of Y given capital N. Substitute E of Y given N equals capital N times E of X straight inside the outer brackets. We stare at E of capital N times E of X. Pause for a vital type check that prevents endless mistakes. Inside those outer brackets sit two factors: capital N and E of X. Capital N is a random variable glowing gold, fluctuating from weekend to weekend. What about E of X. E of X is NOT random at all: it is one deterministic constant representing average spend per store. Pulling that constant straight outside the expectation yields E of N times E of X. Notice how our careful distinction between random capital N and deterministic constant E of X did all the heavy lifting.",
+    "zh": "现在对着刚证出的随机变量等式释放重期望法则。由重期望法则，无条件期望 E[Y] = E[E[Y | N]]。将 E[Y | N] = N · E[X] 直接代入外层期望括号内。眼前正是 E[N · E[X]]。停顿做一次防错利器的类型检查。外层括号里站着两个因子：N 与 E[X]。大写 N 是闪耀金光的随机变量，每周都在波动。那 E[X] 呢。E[X] 根本不随机，它只是一个代表单店均价的确定常数。将该常数滑出期望括号外，立刻得到 E[N] · E[X]。细看正是对随机 N 与确定常数 E[X] 的清晰区分，撑起了整步推导。",
+    "segments": [
+      {
+        "en": "Now unleash the Law of Iterated Expectations on our new random variable equality.",
+        "zh": "现在对着刚证出的随机变量等式释放重期望法则。"
+      },
+      {
+        "en": "By LIE, unconditional E of Y equals E of E of Y given capital N.",
+        "zh": "由重期望法则，无条件期望 E[Y] = E[E[Y | N]]。"
+      },
+      {
+        "en": "Substitute E of Y given N equals capital N times E of X straight inside the outer brackets.",
+        "zh": "将 E[Y | N] = N · E[X] 直接代入外层期望括号内。"
+      },
+      {
+        "en": "We stare at E of capital N times E of X.",
+        "zh": "眼前正是 E[N · E[X]]。"
+      },
+      {
+        "en": "Pause for a vital type check that prevents endless mistakes.",
+        "zh": "停顿做一次防错利器的类型检查。"
+      },
+      {
+        "en": "Inside those outer brackets sit two factors: capital N and E of X.",
+        "zh": "外层括号里站着两个因子：N 与 E[X]。"
+      },
+      {
+        "en": "Capital N is a random variable glowing gold, fluctuating from weekend to weekend.",
+        "zh": "大写 N 是闪耀金光的随机变量，每周都在波动。"
+      },
+      {
+        "en": "What about E of X.",
+        "zh": "那 E[X] 呢。"
+      },
+      {
+        "en": "E of X is NOT random at all: it is one deterministic constant representing average spend per store.",
+        "zh": "E[X] 根本不随机，它只是一个代表单店均价的确定常数。"
+      },
+      {
+        "en": "Pulling that constant straight outside the expectation yields E of N times E of X.",
+        "zh": "将该常数滑出期望括号外，立刻得到 E[N] · E[X]。"
+      },
+      {
+        "en": "Notice how our careful distinction between random capital N and deterministic constant E of X did all the heavy lifting.",
+        "zh": "细看正是对随机 N 与确定常数 E[X] 的清晰区分，撑起了整步推导。"
+      }
+    ]
+  },
+  {
+    "id": "s39_wald_mean_formula",
+    "act": 5,
+    "kind": "body",
+    "title": "Expected Total Spend: E[Y] = E[N] E[X] and the $1,000 Check",
+    "tts": "Behold the first master law of Section Four Point Five glowing at center stage. When Y sums a random number N of independent identically distributed variables X sub i independent of N, its overall mean is simply E of Y equals E of N times E of X. Read this mathematical poetry in plain English. Expected total spending equals expected stores visited times expected spending inside a typical store. Plug in Tsitsiklis's exact numbers from the lecture board. Expect ten bookstores on average, so E of N equals ten. Expect to spend one hundred dollars per store, so E of X equals one hundred. Multiplying ten by one hundred predicts an expected weekend bill of one thousand dollars. Rigorous conditional proof validates a wonderfully crisp, intuitive answer. Best of all, this mean formula requires zero knowledge of the full shape of N or X beyond their averages.",
+    "zh": "瞻仰舞台中央熠熠生辉的 §4.5 首条主公式。当 Y 是独立同分布且与 N 独立的随机个数之和时，总均值简洁至极：E[Y] = E[N] · E[X]。把这句精炼诗行译成平实语言。预计总花费等于预计逛店家数，乘以单家书店的平均花销。代入 Tsitsiklis 在黑板上举出的具体数字。假设平均预计逛 10 家书店，即 E[N] = 10。再设每家店平均花 100 美元，即 E[X] = 100。10 乘以 100，精确预测你的周末期望总账单为 1000 美元。严密的条件证明，利落印证了这个直觉上再自然不过的结果。更妙的是，这条均值公式只需两者期望，无需知晓完整分布形状。",
+    "segments": [
+      {
+        "en": "Behold the first master law of Section Four Point Five glowing at center stage.",
+        "zh": "瞻仰舞台中央熠熠生辉的 §4.5 首条主公式。"
+      },
+      {
+        "en": "When Y sums a random number N of independent identically distributed variables X sub i independent of N,",
+        "zh": "当 Y 是独立同分布且与 N 独立的随机个数之和时，"
+      },
+      {
+        "en": "its overall mean is simply E of Y equals E of N times E of X.",
+        "zh": "总均值简洁至极：E[Y] = E[N] · E[X]。"
+      },
+      {
+        "en": "Read this mathematical poetry in plain English.",
+        "zh": "把这句精炼诗行译成平实语言。"
+      },
+      {
+        "en": "Expected total spending equals expected stores visited times expected spending inside a typical store.",
+        "zh": "预计总花费等于预计逛店家数，乘以单家书店的平均花销。"
+      },
+      {
+        "en": "Plug in Tsitsiklis's exact numbers from the lecture board.",
+        "zh": "代入 Tsitsiklis 在黑板上举出的具体数字。"
+      },
+      {
+        "en": "Expect ten bookstores on average, so E of N equals ten.",
+        "zh": "假设平均预计逛 10 家书店，即 E[N] = 10。"
+      },
+      {
+        "en": "Expect to spend one hundred dollars per store, so E of X equals one hundred.",
+        "zh": "再设每家店平均花 100 美元，即 E[X] = 100。"
+      },
+      {
+        "en": "Multiplying ten by one hundred predicts an expected weekend bill of one thousand dollars.",
+        "zh": "10 乘以 100，精确预测你的周末期望总账单为 1000 美元。"
+      },
+      {
+        "en": "Rigorous conditional proof validates a wonderfully crisp, intuitive answer.",
+        "zh": "严密的条件证明，利落印证了这个直觉上再自然不过的结果。"
+      },
+      {
+        "en": "Best of all, this mean formula requires zero knowledge of the full shape of N or X beyond their averages.",
+        "zh": "更妙的是，这条均值公式只需两者期望，无需知晓完整分布形状。"
+      }
+    ]
+  },
+  {
+    "id": "s40_harvard_friends_teaser",
+    "act": 5,
+    "kind": "body",
+    "title": "Tsitsiklis's Harvard Friends Teaser: Why Variance Is the Real Prize",
+    "tts": "Right after that thousand-dollar bill, Tsitsiklis flashes his trademark MIT dry humor. You are not going to impress your Harvard friends, he smiles, by bragging about that mean formula. Why not. Because E of Y equals E of N times E of X is one of those lucky cases, where naive reasoning on the average happens to guess the right answer. Wait until you try guessing the variance of weekend spending by intuition alone. Could var of Y be var of N times var of X, or E of N times var of X, or something deeper. Here naive guessing crashes hard, and even dimensional units fail. Tell your Harvard friends you can derive the exact variance of a random sum, and now you will impress them. In Act Six, the Law of Total Variance conquers var of Y step by step. Watch how cleanly our two-term decomposition captures both store-count swings and per-store randomness at once.",
+    "zh": "刚算完那笔 1000 美元账单，Tsitsiklis 立刻展露标志性的 MIT 冷幽默。他笑道：你可别指望拿这条均值公式去向哈佛朋友炫耀。为什么呢。因为 E[Y] = E[N] E[X] 恰好属于那种幸运特例，光靠“拿平均值大概一乘”就能歪打正着蒙对答案。可一旦轮到猜周末总花费的方差，直觉就彻底不够用了。var(Y) 是 var(N) var(X)，还是 E[N] var(X)，抑或别有洞天。此处朴素猜测瞬间碰壁，连量纲都对不上。若告诉哈佛朋友你能亲手推出随机和的精确方差，这下就能彻底折服他们。进入第六幕，全方差法则步步攻克 var(Y)。请看双项分解如何一举收服店数起伏与单店消费随机性。",
+    "segments": [
+      {
+        "en": "Right after that thousand-dollar bill, Tsitsiklis flashes his trademark MIT dry humor.",
+        "zh": "刚算完那笔 1000 美元账单，Tsitsiklis 立刻展露标志性的 MIT 冷幽默。"
+      },
+      {
+        "en": "You are not going to impress your Harvard friends, he smiles, by bragging about that mean formula.",
+        "zh": "他笑道：你可别指望拿这条均值公式去向哈佛朋友炫耀。"
+      },
+      {
+        "en": "Why not. Because E of Y equals E of N times E of X is one of those lucky cases,",
+        "zh": "为什么呢。因为 E[Y] = E[N] E[X] 恰好属于那种幸运特例，"
+      },
+      {
+        "en": "where naive reasoning on the average happens to guess the right answer.",
+        "zh": "光靠“拿平均值大概一乘”就能歪打正着蒙对答案。"
+      },
+      {
+        "en": "Wait until you try guessing the variance of weekend spending by intuition alone.",
+        "zh": "可一旦轮到猜周末总花费的方差，直觉就彻底不够用了。"
+      },
+      {
+        "en": "Could var of Y be var of N times var of X, or E of N times var of X, or something deeper.",
+        "zh": "var(Y) 是 var(N) var(X)，还是 E[N] var(X)，抑或别有洞天。"
+      },
+      {
+        "en": "Here naive guessing crashes hard, and even dimensional units fail.",
+        "zh": "此处朴素猜测瞬间碰壁，连量纲都对不上。"
+      },
+      {
+        "en": "Tell your Harvard friends you can derive the exact variance of a random sum, and now you will impress them.",
+        "zh": "若告诉哈佛朋友你能亲手推出随机和的精确方差，这下就能彻底折服他们。"
+      },
+      {
+        "en": "In Act Six, the Law of Total Variance conquers var of Y step by step.",
+        "zh": "进入第六幕，全方差法则步步攻克 var(Y)。"
+      },
+      {
+        "en": "Watch how cleanly our two-term decomposition captures both store-count swings and per-store randomness at once.",
+        "zh": "请看双项分解如何一举收服店数起伏与单店消费随机性。"
+      }
+    ]
+  },
+  {
+    "id": "s41_random_sum_ltv_blueprint",
+    "act": 6,
+    "kind": "body",
+    "title": "Law of Total Variance Blueprint for Total Spending Y",
+    "tts": "Welcome to Lecture Twelve's final derivation: the exact variance var of Y of a random sum. Once again, condition on random store count capital N and invoke the Law of Total Variance. Write our blueprint cleanly across the top: var of Y equals E of var of Y given N, plus var of E of Y given N. Before turning any algebraic cranks, read the physical story of those two channels. Two distinct sources of randomness make your weekend bill uncertain. The left violet channel E of var of Y given N captures spending variation inside individual stores once N is fixed. The right emerald channel var of E of Y given N captures spending swings caused by visiting more or fewer stores. Tsitsiklis notes the sole challenge is sorting which symbols are random and which are constants. Let us crack the right channel first, since Act Five already gave us E of Y given N.",
+    "zh": "欢迎来到第12讲压轴推导：求解随机和的精确方差 var(Y)。制胜招式依旧是对店数 N 作条件化，并祭出全方差法则。在黑板上方工整写下总蓝图：var(Y) = E[var(Y | N)] + var(E[Y | N])。动笔推演前，先读懂两条通道背后的物理故事。两股迥异的随机力量令你的周末账单起伏不定。左侧紫色通道 E[var(Y | N)] 刻画固定店数 N 后，各店内部花销波动。右侧翠绿通道 var(E[Y | N]) 刻画逛店家数 N 时多时少引发的账单起伏。教授提醒：唯一难点在于分清哪些符号随机、哪些只是常数。第五幕已交出 E[Y | N]，我们先攻克右侧通道。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twelve's final derivation: the exact variance var of Y of a random sum.",
+        "zh": "欢迎来到第12讲压轴推导：求解随机和的精确方差 var(Y)。"
+      },
+      {
+        "en": "Once again, condition on random store count capital N and invoke the Law of Total Variance.",
+        "zh": "制胜招式依旧是对店数 N 作条件化，并祭出全方差法则。"
+      },
+      {
+        "en": "Write our blueprint cleanly across the top:",
+        "zh": "在黑板上方工整写下总蓝图："
+      },
+      {
+        "en": "var of Y equals E of var of Y given N, plus var of E of Y given N.",
+        "zh": "var(Y) = E[var(Y | N)] + var(E[Y | N])。"
+      },
+      {
+        "en": "Before turning any algebraic cranks, read the physical story of those two channels.",
+        "zh": "动笔推演前，先读懂两条通道背后的物理故事。"
+      },
+      {
+        "en": "Two distinct sources of randomness make your weekend bill uncertain.",
+        "zh": "两股迥异的随机力量令你的周末账单起伏不定。"
+      },
+      {
+        "en": "The left violet channel E of var of Y given N captures spending variation inside individual stores once N is fixed.",
+        "zh": "左侧紫色通道 E[var(Y | N)] 刻画固定店数 N 后，各店内部花销波动。"
+      },
+      {
+        "en": "The right emerald channel var of E of Y given N captures spending swings caused by visiting more or fewer stores.",
+        "zh": "右侧翠绿通道 var(E[Y | N]) 刻画逛店家数 N 时多时少引发的账单起伏。"
+      },
+      {
+        "en": "Tsitsiklis notes the sole challenge is sorting which symbols are random and which are constants.",
+        "zh": "教授提醒：唯一难点在于分清哪些符号随机、哪些只是常数。"
+      },
+      {
+        "en": "Let us crack the right channel first, since Act Five already gave us E of Y given N.",
+        "zh": "第五幕已交出 E[Y | N]，我们先攻克右侧通道。"
+      }
+    ]
+  },
+  {
+    "id": "s42_bookstore_variance_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question Hold 4: Scaling Variance by the Constant E[X]",
+    "tts": "Pause here and clear the most famous algebraic checkpoint in Section Four Point Five. Act Five proved the random variable equality E of Y given N equals capital N times E of X. Now the Law of Total Variance asks for its variance: var of capital N times E of X. Spot the steady cyan badge beneath E of X on our stage. Remember that E of X is NOT random: it is one deterministic constant c, like one hundred dollars. So we are simply computing var of constant c times random variable capital N. Recall how any deterministic constant pulls out of variance. Three candidates float before you: E of X times var of N, E of X squared times var of N, or var of X times var of N. Which exact expression equals var of capital N times E of X?",
+    "zh": "在此暂停，把稳教材 §4.5 最著名的代数关卡。第五幕已证出随机变量等式 E[Y | N] = N · E[X]。此刻全方差法则要算它的方差：var(N · E[X])。盯紧舞台上标注在 E[X] 下方的沉稳青色标签。切记 E[X] 绝不随机，它只是一个确定常数 c，譬如 100 美元。因此我们算的不过是常数 c 乘以随机变量 N 的方差 var(cN)。回想确定常数滑出方差括号时的缩放法则。三项候选：E[X] var(N)、(E[X])² var(N) 或 var(X) var(N)。哪一个精确等于 var(N · E[X])？",
+    "segments": [
+      {
+        "en": "Pause here and clear the most famous algebraic checkpoint in Section Four Point Five.",
+        "zh": "在此暂停，把稳教材 §4.5 最著名的代数关卡。"
+      },
+      {
+        "en": "Act Five proved the random variable equality E of Y given N equals capital N times E of X.",
+        "zh": "第五幕已证出随机变量等式 E[Y | N] = N · E[X]。"
+      },
+      {
+        "en": "Now the Law of Total Variance asks for its variance: var of capital N times E of X.",
+        "zh": "此刻全方差法则要算它的方差：var(N · E[X])。"
+      },
+      {
+        "en": "Spot the steady cyan badge beneath E of X on our stage.",
+        "zh": "盯紧舞台上标注在 E[X] 下方的沉稳青色标签。"
+      },
+      {
+        "en": "Remember that E of X is NOT random: it is one deterministic constant c, like one hundred dollars.",
+        "zh": "切记 E[X] 绝不随机，它只是一个确定常数 c，譬如 100 美元。"
+      },
+      {
+        "en": "So we are simply computing var of constant c times random variable capital N.",
+        "zh": "因此我们算的不过是常数 c 乘以随机变量 N 的方差 var(cN)。"
+      },
+      {
+        "en": "Recall how any deterministic constant pulls out of variance.",
+        "zh": "回想确定常数滑出方差括号时的缩放法则。"
+      },
+      {
+        "en": "Three candidates float before you: E of X times var of N, E of X squared times var of N, or var of X times var of N.",
+        "zh": "三项候选：E[X] var(N)、(E[X])² var(N) 或 var(X) var(N)。"
+      },
+      {
+        "en": "Which exact expression equals var of capital N times E of X?",
+        "zh": "哪一个精确等于 var(N · E[X])？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s43_between_store_count_term",
+    "act": 6,
+    "kind": "body",
+    "title": "Between-Store-Count Term: (E[X])² var(N)",
+    "tts": "The constant squares as it leaves variance, locking var of E of Y given N cleanly. It equals the square of E of X, multiplied by var of N. Check both the algebra and the dollar units immediately. For any constant c, var of c times N equals c squared times var of N. Setting c equal to E of X pulls out E of X squared. Units agree too: Y is in dollars, so var of Y must carry dollars squared. Dimensionless var of N times dollars-squared E of X squared matches to perfection. Even if every bookstore sold one fixed hundred-dollar bundle with zero internal spread, random store visits N still swing your bill with variance one hundred squared times var of N. This term captures the exact uncertainty driven by fluctuating store count N. Now one half of our variance puzzle glows finished, leaving only the within-store term to solve.",
+    "zh": "常数滑出方差必须取平方，稳稳锁死 var(E[Y | N])。它等于 (E[X])² · var(N)。立刻同时核对代数与货币量纲。对任意常数 c 皆有 var(cN) = c² var(N)。代入 c = E[X]，便稳稳提出 (E[X])²。量纲同样严丝合缝：Y 单位是美元，故 var(Y) 必为平方美元。无量纲的 var(N) 乘以平方美元的 (E[X])² 完美吻合。哪怕每家店只卖 100 美元固定礼盒、毫无店内波动，随机店数 N 仍会带来 100² · var(N) 的账单方差。这一项精准量化了逛店家数波动贡献的总方差。至此方差拼图已点亮一半，只剩店内波动这一项待解。",
+    "segments": [
+      {
+        "en": "The constant squares as it leaves variance, locking var of E of Y given N cleanly.",
+        "zh": "常数滑出方差必须取平方，稳稳锁死 var(E[Y | N])。"
+      },
+      {
+        "en": "It equals the square of E of X, multiplied by var of N.",
+        "zh": "它等于 (E[X])² · var(N)。"
+      },
+      {
+        "en": "Check both the algebra and the dollar units immediately.",
+        "zh": "立刻同时核对代数与货币量纲。"
+      },
+      {
+        "en": "For any constant c, var of c times N equals c squared times var of N.",
+        "zh": "对任意常数 c 皆有 var(cN) = c² var(N)。"
+      },
+      {
+        "en": "Setting c equal to E of X pulls out E of X squared.",
+        "zh": "代入 c = E[X]，便稳稳提出 (E[X])²。"
+      },
+      {
+        "en": "Units agree too: Y is in dollars, so var of Y must carry dollars squared.",
+        "zh": "量纲同样严丝合缝：Y 单位是美元，故 var(Y) 必为平方美元。"
+      },
+      {
+        "en": "Dimensionless var of N times dollars-squared E of X squared matches to perfection.",
+        "zh": "无量纲的 var(N) 乘以平方美元的 (E[X])² 完美吻合。"
+      },
+      {
+        "en": "Even if every bookstore sold one fixed hundred-dollar bundle with zero internal spread,",
+        "zh": "哪怕每家店只卖 100 美元固定礼盒、毫无店内波动，"
+      },
+      {
+        "en": "random store visits N still swing your bill with variance one hundred squared times var of N.",
+        "zh": "随机店数 N 仍会带来 100² · var(N) 的账单方差。"
+      },
+      {
+        "en": "This term captures the exact uncertainty driven by fluctuating store count N.",
+        "zh": "这一项精准量化了逛店家数波动贡献的总方差。"
+      },
+      {
+        "en": "Now one half of our variance puzzle glows finished, leaving only the within-store term to solve.",
+        "zh": "至此方差拼图已点亮一半，只剩店内波动这一项待解。"
+      }
+    ]
+  },
+  {
+    "id": "s44_within_store_cond_variance",
+    "act": 6,
+    "kind": "body",
+    "title": "Within-Store Conditional Variance: var(Y | N) = N var(X)",
+    "tts": "Now take the second half slowly: finding the conditional variance var of Y given N. Step back into the frozen conditional universe where you visited exactly little n bookstores. Replace capital N with fixed integer little n atop the sum: we hold var of X sub one plus dot dot dot plus X sub little n, given capital N equals little n. Because capital N is independent of every X sub i, drop the conditioning bar N equals little n cleanly. That leaves the variance of a fixed sum of little n mutually independent random variables. By independence, the variance of that sum equals the sum of their individual variances. Since all little n stores share variance var of X, we obtain little n times var of X. Because both sides equal little n times var of X for every realization N equals little n, promoting to random variables locks var of Y given N equals capital N times var of X.",
+    "zh": "现在稳步攻克另一半：条件方差 var(Y | N)。再次步入恰好逛了 n 家书店的凝固条件宇宙。把求和上限大写 N 替换为固定整数 n：此时手握 var(X₁ + … + Xₙ | N = n)。由于 N 与所有 Xᵢ 独立，干净抹去条件 “| N = n”。眼前只剩固定 n 个相互独立随机变量之和的方差。由独立性，和的方差等于各自方差之和。这 n 家店共享同一方差 var(X)，相加立得 n · var(X)。对每个实现值 N = n，两端皆等于 n · var(X)，升华为随机变量即锁死 var(Y | N) = N · var(X)。",
+    "segments": [
+      {
+        "en": "Now take the second half slowly: finding the conditional variance var of Y given N.",
+        "zh": "现在稳步攻克另一半：条件方差 var(Y | N)。"
+      },
+      {
+        "en": "Step back into the frozen conditional universe where you visited exactly little n bookstores.",
+        "zh": "再次步入恰好逛了 n 家书店的凝固条件宇宙。"
+      },
+      {
+        "en": "Replace capital N with fixed integer little n atop the sum:",
+        "zh": "把求和上限大写 N 替换为固定整数 n："
+      },
+      {
+        "en": "we hold var of X sub one plus dot dot dot plus X sub little n, given capital N equals little n.",
+        "zh": "此时手握 var(X₁ + … + Xₙ | N = n)。"
+      },
+      {
+        "en": "Because capital N is independent of every X sub i, drop the conditioning bar N equals little n cleanly.",
+        "zh": "由于 N 与所有 Xᵢ 独立，干净抹去条件 “| N = n”。"
+      },
+      {
+        "en": "That leaves the variance of a fixed sum of little n mutually independent random variables.",
+        "zh": "眼前只剩固定 n 个相互独立随机变量之和的方差。"
+      },
+      {
+        "en": "By independence, the variance of that sum equals the sum of their individual variances.",
+        "zh": "由独立性，和的方差等于各自方差之和。"
+      },
+      {
+        "en": "Since all little n stores share variance var of X, we obtain little n times var of X.",
+        "zh": "这 n 家店共享同一方差 var(X)，相加立得 n · var(X)。"
+      },
+      {
+        "en": "Because both sides equal little n times var of X for every realization N equals little n,",
+        "zh": "对每个实现值 N = n，两端皆等于 n · var(X)，"
+      },
+      {
+        "en": "promoting to random variables locks var of Y given N equals capital N times var of X.",
+        "zh": "升华为随机变量即锁死 var(Y | N) = N · var(X)。"
+      }
+    ]
+  },
+  {
+    "id": "s45_expected_cond_var_constant",
+    "act": 6,
+    "kind": "body",
+    "title": "Taking the Outer Expectation: Pulling Constant var(X) Outside",
+    "tts": "One final gentle step unlocks the complete Law of Total Variance formula. We just proved the random variable equality var of Y given N equals capital N times var of X. Take the unconditional expectation of both sides to build our first LTV term. That writes E of var of Y given N equals E of capital N times var of X. Tsitsiklis smiles reassuringly: seeing E of var of something can briefly make students blink. Simply check the type of each symbol inside those brackets. Capital N is a random variable. Unconditional var of X is NOT random: it is a fixed constant number measuring spread per store. By linearity, var of X slides right outside the expectation: locking E of var of Y given N equals E of N times var of X. Units check cleanly again: dimensionless E of N times dollars-squared var of X yields dollars squared.",
+    "zh": "只差最后轻盈一步，全方差最终公式便彻底竣工。我们刚证出随机变量等式 var(Y | N) = N · var(X)。对等式两边取无条件期望，填满全方差法则的首项。写出 E[var(Y | N)] = E[N · var(X)]。Tsitsiklis 宽慰地笑道：见到期望套方差难免一时恍惚。只需紧盯括号里每个符号的类型。大写 N 是随机变量。而无条件方差 var(X) 绝非随机变量，它只是刻画单店离散度的固定常数。借线性性质，var(X) 轻松滑出期望括号：稳稳锁死 E[var(Y | N)] = E[N] · var(X)。量纲再度满分：无量纲 E[N] 乘平方美元 var(X) 得平方美元。",
+    "segments": [
+      {
+        "en": "One final gentle step unlocks the complete Law of Total Variance formula.",
+        "zh": "只差最后轻盈一步，全方差最终公式便彻底竣工。"
+      },
+      {
+        "en": "We just proved the random variable equality var of Y given N equals capital N times var of X.",
+        "zh": "我们刚证出随机变量等式 var(Y | N) = N · var(X)。"
+      },
+      {
+        "en": "Take the unconditional expectation of both sides to build our first LTV term.",
+        "zh": "对等式两边取无条件期望，填满全方差法则的首项。"
+      },
+      {
+        "en": "That writes E of var of Y given N equals E of capital N times var of X.",
+        "zh": "写出 E[var(Y | N)] = E[N · var(X)]。"
+      },
+      {
+        "en": "Tsitsiklis smiles reassuringly: seeing E of var of something can briefly make students blink.",
+        "zh": "Tsitsiklis 宽慰地笑道：见到期望套方差难免一时恍惚。"
+      },
+      {
+        "en": "Simply check the type of each symbol inside those brackets.",
+        "zh": "只需紧盯括号里每个符号的类型。"
+      },
+      {
+        "en": "Capital N is a random variable.",
+        "zh": "大写 N 是随机变量。"
+      },
+      {
+        "en": "Unconditional var of X is NOT random: it is a fixed constant number measuring spread per store.",
+        "zh": "而无条件方差 var(X) 绝非随机变量，它只是刻画单店离散度的固定常数。"
+      },
+      {
+        "en": "By linearity, var of X slides right outside the expectation:",
+        "zh": "借线性性质，var(X) 轻松滑出期望括号："
+      },
+      {
+        "en": "locking E of var of Y given N equals E of N times var of X.",
+        "zh": "稳稳锁死 E[var(Y | N)] = E[N] · var(X)。"
+      },
+      {
+        "en": "Units check cleanly again: dimensionless E of N times dollars-squared var of X yields dollars squared.",
+        "zh": "量纲再度满分：无量纲 E[N] 乘平方美元 var(X) 得平方美元。"
+      }
+    ]
+  },
+  {
+    "id": "s46_master_random_sum_variance",
+    "act": 6,
+    "kind": "body",
+    "title": "The Crown Jewel Formula & Dual Deterministic Sanity Limits",
+    "tts": "Bring both completed channels together at center stage to behold Section Four Point Five's crown jewel. For random sum Y equal to X sub one through X sub capital N: var of Y equals E of N times var of X, plus the square of E of X times var of N. Savor the physical clarity of both terms. E of N times var of X reflects expected stores times spending uncertainty inside a typical store. E of X squared times var of N reflects squared average store spend times uncertainty in store count. Stress-test both extreme deterministic boundaries right now. Check one: fix deterministic N equals little n, so E of N equals little n and var of N equals zero. The second term vanishes, returning var of Y equals little n times var of X exactly. Check two: fix every store's spend at constant c, so var of X equals zero. The first term vanishes, returning var of c times N equals c squared times var of N cleanly.",
+    "zh": "让两条通道在舞台中央汇合，瞻仰教材 §4.5 的皇冠明珠。对于随机和 Y = X₁ + … + X_N：var(Y) = E[N] var(X) + (E[X])² var(N)。细品两项令人叹服的物理澄澈感。E[N] var(X) 体现平均逛店数乘以单店消费不确定性。(E[X])² var(N) 体现单店均价平方乘以逛店家数波动。立刻用两大极端确定性边界做压力检验。检验一：固定店数 N = n，此时 E[N] = n 且 var(N) = 0。第二项归零，精准还原固定项独立和方差 n · var(X)。检验二：固定每店消费为常数 c，此时 var(X) = 0。第一项归零，丝毫不差还原 var(cN) = c² var(N)。",
+    "segments": [
+      {
+        "en": "Bring both completed channels together at center stage to behold Section Four Point Five's crown jewel.",
+        "zh": "让两条通道在舞台中央汇合，瞻仰教材 §4.5 的皇冠明珠。"
+      },
+      {
+        "en": "For random sum Y equal to X sub one through X sub capital N:",
+        "zh": "对于随机和 Y = X₁ + … + X_N："
+      },
+      {
+        "en": "var of Y equals E of N times var of X, plus the square of E of X times var of N.",
+        "zh": "var(Y) = E[N] var(X) + (E[X])² var(N)。"
+      },
+      {
+        "en": "Savor the physical clarity of both terms.",
+        "zh": "细品两项令人叹服的物理澄澈感。"
+      },
+      {
+        "en": "E of N times var of X reflects expected stores times spending uncertainty inside a typical store.",
+        "zh": "E[N] var(X) 体现平均逛店数乘以单店消费不确定性。"
+      },
+      {
+        "en": "E of X squared times var of N reflects squared average store spend times uncertainty in store count.",
+        "zh": "(E[X])² var(N) 体现单店均价平方乘以逛店家数波动。"
+      },
+      {
+        "en": "Stress-test both extreme deterministic boundaries right now.",
+        "zh": "立刻用两大极端确定性边界做压力检验。"
+      },
+      {
+        "en": "Check one: fix deterministic N equals little n, so E of N equals little n and var of N equals zero.",
+        "zh": "检验一：固定店数 N = n，此时 E[N] = n 且 var(N) = 0。"
+      },
+      {
+        "en": "The second term vanishes, returning var of Y equals little n times var of X exactly.",
+        "zh": "第二项归零，精准还原固定项独立和方差 n · var(X)。"
+      },
+      {
+        "en": "Check two: fix every store's spend at constant c, so var of X equals zero.",
+        "zh": "检验二：固定每店消费为常数 c，此时 var(X) = 0。"
+      },
+      {
+        "en": "The first term vanishes, returning var of c times N equals c squared times var of N cleanly.",
+        "zh": "第一项归零，丝毫不差还原 var(cN) = c² var(N)。"
+      }
+    ]
+  },
+  {
+    "id": "s47_random_sum_master_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate 3: Sum of a Random Number of Independent RVs Codex",
+    "tts": "Rest on our third archival cotton-paper plate to seal Section Four Point Five in enduring ink. The left column frames the bookstore random-sum model Y equals X sub one through X sub capital N. All three independence pillars stand clear: identically distributed expenses X sub i, mutually independent, and independent of N. Beneath sits the conditioning-and-dropping proof locking E of Y equals E of N times E of X, annotated with ten stores times one hundred dollars equals one thousand dollars. The right column displays the full Law of Total Variance proof: var of Y equals E of N times var of X plus the square of E of X times var of N. A two-tone watercolor bar splits within-store spending noise from store-count fluctuation. At the base rest both deterministic limits, var of N equals zero and var of X equals zero, ready for instant exam checks. You now hold a theorem guaranteed to impress mathematicians on both sides of the Charles River.",
+    "zh": "停驻第三张档案棉纸定理卡，以隽永墨迹铭刻教材 §4.5。左栏定格书店随机和模型 Y = X₁ + … + X_N。三大独立性支柱赫然列明：Xᵢ 同分布、彼此独立，且整体独立于 N。下方陈列条件化与去条件证明，锁定 E[Y] = E[N] E[X]，并附注 10 家店乘 100 美元等于 1000 美元。右栏完整展现全方差法则推导：var(Y) = E[N] var(X) + (E[X])² var(N)。双色水彩条直观切分了店内波动与店数起伏。底部安放 var(N) = 0 与 var(X) = 0 两大极限，随时可供考场一键验真。此刻你手握的定理，足以令查尔斯河两岸的数学家齐声赞叹。",
+    "segments": [
+      {
+        "en": "Rest on our third archival cotton-paper plate to seal Section Four Point Five in enduring ink.",
+        "zh": "停驻第三张档案棉纸定理卡，以隽永墨迹铭刻教材 §4.5。"
+      },
+      {
+        "en": "The left column frames the bookstore random-sum model Y equals X sub one through X sub capital N.",
+        "zh": "左栏定格书店随机和模型 Y = X₁ + … + X_N。"
+      },
+      {
+        "en": "All three independence pillars stand clear: identically distributed expenses X sub i, mutually independent, and independent of N.",
+        "zh": "三大独立性支柱赫然列明：Xᵢ 同分布、彼此独立，且整体独立于 N。"
+      },
+      {
+        "en": "Beneath sits the conditioning-and-dropping proof locking E of Y equals E of N times E of X,",
+        "zh": "下方陈列条件化与去条件证明，锁定 E[Y] = E[N] E[X]，"
+      },
+      {
+        "en": "annotated with ten stores times one hundred dollars equals one thousand dollars.",
+        "zh": "并附注 10 家店乘 100 美元等于 1000 美元。"
+      },
+      {
+        "en": "The right column displays the full Law of Total Variance proof:",
+        "zh": "右栏完整展现全方差法则推导："
+      },
+      {
+        "en": "var of Y equals E of N times var of X plus the square of E of X times var of N.",
+        "zh": "var(Y) = E[N] var(X) + (E[X])² var(N)。"
+      },
+      {
+        "en": "A two-tone watercolor bar splits within-store spending noise from store-count fluctuation.",
+        "zh": "双色水彩条直观切分了店内波动与店数起伏。"
+      },
+      {
+        "en": "At the base rest both deterministic limits, var of N equals zero and var of X equals zero, ready for instant exam checks.",
+        "zh": "底部安放 var(N) = 0 与 var(X) = 0 两大极限，随时可供考场一键验真。"
+      },
+      {
+        "en": "You now hold a theorem guaranteed to impress mathematicians on both sides of the Charles River.",
+        "zh": "此刻你手握的定理，足以令查尔斯河两岸的数学家齐声赞叹。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l12_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Chapter 4 Complete: The Lecture 12 Grand Constellation",
+    "tts": "As our final star-field unfolds across pure black, behold Lecture Twelve united in one constellation. West glows our boldest conceptual leap: lifting conditional expectation and variance into random variables. From that elevation sprang the Law of Iterated Expectations, solving the broken stick l over four in two lines. At center shines the Law of Total Variance, proved in four and a half lines and lit by two vivid playgrounds. Classroom quiz scores split into fifty thirds within-section plus two hundred between-section, while our staircase density yielded exact variance eleven thirty-sixths with zero integrals. East blazes Section Four Point Five's twin random-sum laws: mean E of N times E of X, and variance E of N times var of X plus E of X squared times var of N. With this constellation complete, Professor Tsitsiklis closes the core general probability foundations of Chapter Four. Next lecture changes subjects radically, launching into Bernoulli processes, Poisson processes, and statistical inference.",
+    "zh": "终章星幕在深黑画布上铺展，第12讲的宏伟蓝图汇作一片璀璨星图。西侧闪耀着最核心的思维跃迁：将条件期望与条件方差升格为随机变量。由此催生重期望法则，仅用两行破解折断木棍期望 l/4。舞台中央辉映全方差法则：四行半证明严密无瑕，两道实例照亮本质。课堂小测拆作 50/3 组内加 200 组间，两级台阶密度更以零积分算出精确方差 11/36。东侧恒星映照 §4.5 随机和双子定理：均值 E[N] E[X]，以及方差 E[N] var(X) + (E[X])² var(N)。随着星图圆满点亮，Tsitsiklis 教授为第四章通用概率核心奠基收官。下一讲将迎来全新转向，带着今日利器奔赴伯努利过程、泊松过程与统计推断。",
+    "segments": [
+      {
+        "en": "As our final star-field unfolds across pure black, behold Lecture Twelve united in one constellation.",
+        "zh": "终章星幕在深黑画布上铺展，第12讲的宏伟蓝图汇作一片璀璨星图。"
+      },
+      {
+        "en": "West glows our boldest conceptual leap: lifting conditional expectation and variance into random variables.",
+        "zh": "西侧闪耀着最核心的思维跃迁：将条件期望与条件方差升格为随机变量。"
+      },
+      {
+        "en": "From that elevation sprang the Law of Iterated Expectations, solving the broken stick l over four in two lines.",
+        "zh": "由此催生重期望法则，仅用两行破解折断木棍期望 l/4。"
+      },
+      {
+        "en": "At center shines the Law of Total Variance, proved in four and a half lines and lit by two vivid playgrounds.",
+        "zh": "舞台中央辉映全方差法则：四行半证明严密无瑕，两道实例照亮本质。"
+      },
+      {
+        "en": "Classroom quiz scores split into fifty thirds within-section plus two hundred between-section,",
+        "zh": "课堂小测拆作 50/3 组内加 200 组间，"
+      },
+      {
+        "en": "while our staircase density yielded exact variance eleven thirty-sixths with zero integrals.",
+        "zh": "两级台阶密度更以零积分算出精确方差 11/36。"
+      },
+      {
+        "en": "East blazes Section Four Point Five's twin random-sum laws:",
+        "zh": "东侧恒星映照 §4.5 随机和双子定理："
+      },
+      {
+        "en": "mean E of N times E of X, and variance E of N times var of X plus E of X squared times var of N.",
+        "zh": "均值 E[N] E[X]，以及方差 E[N] var(X) + (E[X])² var(N)。"
+      },
+      {
+        "en": "With this constellation complete, Professor Tsitsiklis closes the core general probability foundations of Chapter Four.",
+        "zh": "随着星图圆满点亮，Tsitsiklis 教授为第四章通用概率核心奠基收官。"
+      },
+      {
+        "en": "Next lecture changes subjects radically, launching into Bernoulli processes, Poisson processes, and statistical inference.",
+        "zh": "下一讲将迎来全新转向，带着今日利器奔赴伯努利过程、泊松过程与统计推断。"
+      }
+    ]
+  }
+]

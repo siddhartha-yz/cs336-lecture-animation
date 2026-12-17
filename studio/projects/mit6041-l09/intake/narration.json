@@ -1,0 +1,2494 @@
+[
+  {
+    "id": "s01_l09_opening_roadmap",
+    "act": 1,
+    "kind": "body",
+    "title": "From One Variable to Many",
+    "tts": "Welcome to Lecture Nine of MIT Six Zero Four One, where Professor John Tsitsiklis extends continuous probability into multiple dimensions. Last lecture, we opened Unit Two by introducing the probability density function of a single continuous random variable. Today, we take every major concept built for discrete random variables in Chapter Two and build its continuous counterpart. Several ideas already bridge both worlds seamlessly, including the cumulative distribution function and expected value. The overarching translation dictionary is strikingly simple: discrete sums become integrals, and probability mass functions become probability density functions. With that dictionary in hand, today introduces three essential new pillars for continuous models. First comes the joint density function describing two related continuous random variables simultaneously. Second comes the conditional density describing one variable after we learn the value of another. Third comes the conditional density given an event, updating a single random variable into a new universe after that event occurs. Students already glimpsed that third idea in recitation and tutorial, and today all three pieces snap cleanly into place.",
+    "zh": "欢迎来到 MIT 6.041 第9讲，John Tsitsiklis 教授将连续概率拓展到多维。上一讲我们步入第二单元，引入了单个连续随机变量的概率密度函数。今天，我们把第二章的每个离散核心概念，逐一构建出对应的连续版本。不少概念已无缝贯通两个世界，包括累积分布函数与数学期望。贯穿全章的翻译字典格外简洁：离散求和化为积分，质量函数化为密度函数。手握这本字典，今天将引入连续概率模型的三大核心支柱。首先是联合密度函数，用于同时刻画两个相互关联的连续随机变量。其次是已知另一变量取值时的条件密度，用来更新目标变量的分布。最后是给定某事件发生时的条件密度，将单个随机变量更新至新样本宇宙。同学们在习题课已初识第三点，今天这三块拼图将严丝合缝地融为一体。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Nine of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第9讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis extends continuous probability into multiple dimensions.",
+        "zh": "John Tsitsiklis 教授将连续概率拓展到多维。"
+      },
+      {
+        "en": "Last lecture, we opened Unit Two by introducing the probability density function of a single continuous random variable.",
+        "zh": "上一讲我们步入第二单元，引入了单个连续随机变量的概率密度函数。"
+      },
+      {
+        "en": "Today, we take every major concept built for discrete random variables in Chapter Two and build its continuous counterpart.",
+        "zh": "今天，我们把第二章的每个离散核心概念，逐一构建出对应的连续版本。"
+      },
+      {
+        "en": "Several ideas already bridge both worlds seamlessly, including the cumulative distribution function and expected value.",
+        "zh": "不少概念已无缝贯通两个世界，包括累积分布函数与数学期望。"
+      },
+      {
+        "en": "The overarching translation dictionary is strikingly simple: discrete sums become integrals, and probability mass functions become probability density functions.",
+        "zh": "贯穿全章的翻译字典格外简洁：离散求和化为积分，质量函数化为密度函数。"
+      },
+      {
+        "en": "With that dictionary in hand, today introduces three essential new pillars for continuous models.",
+        "zh": "手握这本字典，今天将引入连续概率模型的三大核心支柱。"
+      },
+      {
+        "en": "First comes the joint density function describing two related continuous random variables simultaneously.",
+        "zh": "首先是联合密度函数，用于同时刻画两个相互关联的连续随机变量。"
+      },
+      {
+        "en": "Second comes the conditional density describing one variable after we learn the value of another.",
+        "zh": "其次是已知另一变量取值时的条件密度，用来更新目标变量的分布。"
+      },
+      {
+        "en": "Third comes the conditional density given an event, updating a single random variable into a new universe after that event occurs.",
+        "zh": "最后是给定某事件发生时的条件密度，将单个随机变量更新至新样本宇宙。"
+      },
+      {
+        "en": "Students already glimpsed that third idea in recitation and tutorial, and today all three pieces snap cleanly into place.",
+        "zh": "同学们在习题课已初识第三点，今天这三块拼图将严丝合缝地融为一体。"
+      }
+    ]
+  },
+  {
+    "id": "s02_single_rv_recap",
+    "act": 1,
+    "kind": "body",
+    "title": "Single-Variable Density Recap",
+    "tts": "Before entering two dimensions, Tsitsiklis runs a crisp recap of a single continuous random variable capital X. Formally, capital X is continuous when a density function f sub X of x computes every interval probability as area under the curve, written as the definite integral from a to b of f sub X of x dx. Three formal properties follow immediately from this integral definition. First, because probabilities are non-negative, f sub X of x is greater than or equal to zero everywhere. Second, integrating across the entire real line from minus infinity to plus infinity yields total area equal to one. Third, letting a equal b collapses the integral to zero, so any single point carries probability zero. Intuitively, focus on a narrow delta strip from x to x plus delta where the curve is nearly flat. Its probability is approximately f sub X of x times delta, making density probability per unit length. Finally, the Expected Value Rule averages g of x weighted by f sub X of x dx across the real line.",
+    "zh": "迈入二维之前，Tsitsiklis 先利落地回顾单个连续随机变量 X。定义上，若密度函数 f_X(x) 能以曲线下面积给出任意区间概率，则 X 连续，即写作 f_X(x) 从 a 到 b 的定积分。这条积分定义立刻导出三条基本性质。第一，由于概率非负，f_X(x) 在全实轴处处大于等于 0。第二，沿整条实轴从负无穷到正无穷积分，总面积严格等于 1。第三，令 a 等于 b 时积分坍缩为 0，故任意单点概率恒为 0。直观上，聚焦宽为 δ 的极窄区间 [x, x+δ]，曲线在此近乎平坦。落入概率约等于 f_X(x) 乘以 δ，因此密度即单位长度概率。最后，期望法则将 g(x) 按 f_X(x) dx 加权，在全实轴积分求平均。",
+    "segments": [
+      {
+        "en": "Before entering two dimensions, Tsitsiklis runs a crisp recap of a single continuous random variable capital X.",
+        "zh": "迈入二维之前，Tsitsiklis 先利落地回顾单个连续随机变量 X。"
+      },
+      {
+        "en": "Formally, capital X is continuous when a density function f sub X of x computes every interval probability as area under the curve,",
+        "zh": "定义上，若密度函数 f_X(x) 能以曲线下面积给出任意区间概率，则 X 连续，"
+      },
+      {
+        "en": "written as the definite integral from a to b of f sub X of x dx.",
+        "zh": "即写作 f_X(x) 从 a 到 b 的定积分。"
+      },
+      {
+        "en": "Three formal properties follow immediately from this integral definition.",
+        "zh": "这条积分定义立刻导出三条基本性质。"
+      },
+      {
+        "en": "First, because probabilities are non-negative, f sub X of x is greater than or equal to zero everywhere.",
+        "zh": "第一，由于概率非负，f_X(x) 在全实轴处处大于等于 0。"
+      },
+      {
+        "en": "Second, integrating across the entire real line from minus infinity to plus infinity yields total area equal to one.",
+        "zh": "第二，沿整条实轴从负无穷到正无穷积分，总面积严格等于 1。"
+      },
+      {
+        "en": "Third, letting a equal b collapses the integral to zero, so any single point carries probability zero.",
+        "zh": "第三，令 a 等于 b 时积分坍缩为 0，故任意单点概率恒为 0。"
+      },
+      {
+        "en": "Intuitively, focus on a narrow delta strip from x to x plus delta where the curve is nearly flat.",
+        "zh": "直观上，聚焦宽为 δ 的极窄区间 [x, x+δ]，曲线在此近乎平坦。"
+      },
+      {
+        "en": "Its probability is approximately f sub X of x times delta, making density probability per unit length.",
+        "zh": "落入概率约等于 f_X(x) 乘以 δ，因此密度即单位长度概率。"
+      },
+      {
+        "en": "Finally, the Expected Value Rule averages g of x weighted by f sub X of x dx across the real line.",
+        "zh": "最后，期望法则将 g(x) 按 f_X(x) dx 加权，在全实轴积分求平均。"
+      }
+    ]
+  },
+  {
+    "id": "s03_joint_pdf_3d_surface",
+    "act": 1,
+    "kind": "body",
+    "title": "Jointly Continuous RVs and 3D Volume",
+    "tts": "Now we step onto brand-new ground: modeling two continuous random variables capital X and capital Y simultaneously. Mirroring our single-variable definition directly, we call capital X and capital Y jointly continuous when probabilities are computed by integrating a two-argument joint density function f sub X comma Y of x and y. Picture this leap unfolding cleanly in three-dimensional space. Our one-dimensional real axis opens out into the flat two-dimensional x y plane. An event capital S is no longer an interval, but a subset carved directly onto that floor. Hovering above the plane sits the joint density f sub X comma Y of x and y as a smooth three-dimensional surface. To find the probability that the pair capital X comma capital Y falls inside S, we raise vertical walls straight up from the boundary of S until they meet the surface above. The trapped three-dimensional volume equals our probability: the double integral over S of f sub X comma Y of x and y dx dy.",
+    "zh": "现在踏入全新领域：同时刻画两个连续随机变量 X 与 Y。直接沿用单变量定义的模板，我们称 X 与 Y 是联合连续的，当且仅当事件概率可通过对二元联合密度 f_(X,Y)(x, y) 积分求得。不妨想象这场维度跃升在三维空间中清晰展开。原本的一维实轴铺展成平坦的二维 xy 平面。事件 S 不再是一段区间，而是直接刻画在平面地板上的子集。悬浮在平面上方的联合密度 f_(X,Y)(x, y)，构成一座光滑的三维曲面。要求随机点 (X, Y) 落入子集 S 的概率，我们沿 S 的边界竖直立起高墙，直至触及上方的曲面。围出的三维体积就是概率：即 f_(X,Y)(x, y) 在 S 上的二重积分。",
+    "segments": [
+      {
+        "en": "Now we step onto brand-new ground: modeling two continuous random variables capital X and capital Y simultaneously.",
+        "zh": "现在踏入全新领域：同时刻画两个连续随机变量 X 与 Y。"
+      },
+      {
+        "en": "Mirroring our single-variable definition directly, we call capital X and capital Y jointly continuous",
+        "zh": "直接沿用单变量定义的模板，我们称 X 与 Y 是联合连续的，"
+      },
+      {
+        "en": "when probabilities are computed by integrating a two-argument joint density function f sub X comma Y of x and y.",
+        "zh": "当且仅当事件概率可通过对二元联合密度 f_(X,Y)(x, y) 积分求得。"
+      },
+      {
+        "en": "Picture this leap unfolding cleanly in three-dimensional space.",
+        "zh": "不妨想象这场维度跃升在三维空间中清晰展开。"
+      },
+      {
+        "en": "Our one-dimensional real axis opens out into the flat two-dimensional x y plane.",
+        "zh": "原本的一维实轴铺展成平坦的二维 xy 平面。"
+      },
+      {
+        "en": "An event capital S is no longer an interval, but a subset carved directly onto that floor.",
+        "zh": "事件 S 不再是一段区间，而是直接刻画在平面地板上的子集。"
+      },
+      {
+        "en": "Hovering above the plane sits the joint density f sub X comma Y of x and y as a smooth three-dimensional surface.",
+        "zh": "悬浮在平面上方的联合密度 f_(X,Y)(x, y)，构成一座光滑的三维曲面。"
+      },
+      {
+        "en": "To find the probability that the pair capital X comma capital Y falls inside S,",
+        "zh": "要求随机点 (X, Y) 落入子集 S 的概率，"
+      },
+      {
+        "en": "we raise vertical walls straight up from the boundary of S until they meet the surface above.",
+        "zh": "我们沿 S 的边界竖直立起高墙，直至触及上方的曲面。"
+      },
+      {
+        "en": "The trapped three-dimensional volume equals our probability: the double integral over S of f sub X comma Y of x and y dx dy.",
+        "zh": "围出的三维体积就是概率：即 f_(X,Y)(x, y) 在 S 上的二重积分。"
+      }
+    ]
+  },
+  {
+    "id": "s04_joint_axioms_and_mass",
+    "act": 1,
+    "kind": "body",
+    "title": "One Pound of Mass Across the Plane",
+    "tts": "Not just any surface hovering above the x y plane qualifies as a legitimate joint density. Because trapped volumes represent probabilities, two strict axioms govern f sub X comma Y of x and y. First, non-negativity forbids the surface from ever dipping beneath the plane, so f sub X comma Y is at least zero everywhere. Second, normalization demands total probability one across the entire plane, meaning the double integral over all x and y from minus infinity to plus infinity equals exact volume one. Tsitsiklis revives his tactile physical picture to make this concrete. Imagine spreading exactly one pound of probability mass across the two-dimensional floor. Tall mountain peaks signal neighborhoods of x y pairs that are highly likely to occur, while shallow valleys mark regions that occur much less often. We already met the simplest example at the start of the course: the uniform distribution on the unit square, a flat tabletop of height one where every location is equally likely.",
+    "zh": "并非悬浮在 xy 平面上的任意曲面，都能成为合法的联合密度。由于截出的体积代表概率，f_(X,Y)(x, y) 必须服从两条严格公理。第一是非负性：曲面绝不能跌穿平面，即 f_(X,Y) 处处大于等于 0。第二是归一化：落入整个平面的总概率必为 1，即对全平面所有 x 与 y 积分得到的总体积严格等于 1。Tsitsiklis 重提他极富触感的物理比喻，让公理变得直观可感。想象把整整 1 磅概率质量平滑铺展在二维地板上。高耸的山峰标示出最容易出现的 (x, y) 邻域，而低矮的山谷则对应较少出现的稀疏区域。课程伊始我们已见过最简单的特例：单位正方形上的均匀分布，那是一块高度恒为 1 的平坦桌面，处处同等可能。",
+    "segments": [
+      {
+        "en": "Not just any surface hovering above the x y plane qualifies as a legitimate joint density.",
+        "zh": "并非悬浮在 xy 平面上的任意曲面，都能成为合法的联合密度。"
+      },
+      {
+        "en": "Because trapped volumes represent probabilities, two strict axioms govern f sub X comma Y of x and y.",
+        "zh": "由于截出的体积代表概率，f_(X,Y)(x, y) 必须服从两条严格公理。"
+      },
+      {
+        "en": "First, non-negativity forbids the surface from ever dipping beneath the plane, so f sub X comma Y is at least zero everywhere.",
+        "zh": "第一是非负性：曲面绝不能跌穿平面，即 f_(X,Y) 处处大于等于 0。"
+      },
+      {
+        "en": "Second, normalization demands total probability one across the entire plane,",
+        "zh": "第二是归一化：落入整个平面的总概率必为 1，"
+      },
+      {
+        "en": "meaning the double integral over all x and y from minus infinity to plus infinity equals exact volume one.",
+        "zh": "即对全平面所有 x 与 y 积分得到的总体积严格等于 1。"
+      },
+      {
+        "en": "Tsitsiklis revives his tactile physical picture to make this concrete.",
+        "zh": "Tsitsiklis 重提他极富触感的物理比喻，让公理变得直观可感。"
+      },
+      {
+        "en": "Imagine spreading exactly one pound of probability mass across the two-dimensional floor.",
+        "zh": "想象把整整 1 磅概率质量平滑铺展在二维地板上。"
+      },
+      {
+        "en": "Tall mountain peaks signal neighborhoods of x y pairs that are highly likely to occur,",
+        "zh": "高耸的山峰标示出最容易出现的 (x, y) 邻域，"
+      },
+      {
+        "en": "while shallow valleys mark regions that occur much less often.",
+        "zh": "而低矮的山谷则对应较少出现的稀疏区域。"
+      },
+      {
+        "en": "We already met the simplest example at the start of the course: the uniform distribution on the unit square,",
+        "zh": "课程伊始我们已见过最简单的特例：单位正方形上的均匀分布，"
+      },
+      {
+        "en": "a flat tabletop of height one where every location is equally likely.",
+        "zh": "那是一块高度恒为 1 的平坦桌面，处处同等可能。"
+      }
+    ]
+  },
+  {
+    "id": "s05_delta_square_area_rate",
+    "act": 1,
+    "kind": "body",
+    "title": "Probability per Unit Area",
+    "tts": "Given a joint density function, we can compute the probability of any subset in the plane. To grasp what the value f sub X comma Y of x and y signifies, zoom onto a tiny event. Mark a small interval from x to x plus delta along the horizontal axis. Pair it with a matching interval from y to y plus delta along the vertical axis. Requiring capital X in the first interval and capital Y in the second defines a tiny delta by delta square. Its exact probability equals the volume standing directly above that microscopic patch. Because the square is vanishingly small, a smooth density surface barely changes across its roof. Treating height as constant at f sub X comma Y of x and y turns volume into height times base area, giving probability approximately f sub X comma Y of x and y times delta squared. Thus the units of a joint density are probability per unit area near x comma y.",
+    "zh": "给定联合密度函数后，原则上便能算出平面上任意子集的概率。为直观把握 f_(X,Y)(x, y) 的真实含义，让我们放大一个微小事件。先在水平轴上标出一段极窄区间 [x, x+δ]。再在竖直轴上配对一段同样极窄的区间 [y, y+δ]。要求 X 落入前者且 Y 落入后者，就框出边长为 δ 的微小方格。该事件的精确概率，正等于矗立在微小方格上方的立体柱体积。由于方格极小，光滑密度曲面在顶盖上几乎没有起伏。将顶面高度视为常数 f_(X,Y)(x, y)，体积便化为高乘底面积，由此得到概率约等于 f_(X,Y)(x, y) 乘以 δ 的平方。因此，联合密度的物理量纲正是 (x, y) 邻域内的单位面积概率。",
+    "segments": [
+      {
+        "en": "Given a joint density function, we can compute the probability of any subset in the plane.",
+        "zh": "给定联合密度函数后，原则上便能算出平面上任意子集的概率。"
+      },
+      {
+        "en": "To grasp what the value f sub X comma Y of x and y signifies, zoom onto a tiny event.",
+        "zh": "为直观把握 f_(X,Y)(x, y) 的真实含义，让我们放大一个微小事件。"
+      },
+      {
+        "en": "Mark a small interval from x to x plus delta along the horizontal axis.",
+        "zh": "先在水平轴上标出一段极窄区间 [x, x+δ]。"
+      },
+      {
+        "en": "Pair it with a matching interval from y to y plus delta along the vertical axis.",
+        "zh": "再在竖直轴上配对一段同样极窄的区间 [y, y+δ]。"
+      },
+      {
+        "en": "Requiring capital X in the first interval and capital Y in the second defines a tiny delta by delta square.",
+        "zh": "要求 X 落入前者且 Y 落入后者，就框出边长为 δ 的微小方格。"
+      },
+      {
+        "en": "Its exact probability equals the volume standing directly above that microscopic patch.",
+        "zh": "该事件的精确概率，正等于矗立在微小方格上方的立体柱体积。"
+      },
+      {
+        "en": "Because the square is vanishingly small, a smooth density surface barely changes across its roof.",
+        "zh": "由于方格极小，光滑密度曲面在顶盖上几乎没有起伏。"
+      },
+      {
+        "en": "Treating height as constant at f sub X comma Y of x and y turns volume into height times base area,",
+        "zh": "将顶面高度视为常数 f_(X,Y)(x, y)，体积便化为高乘底面积，"
+      },
+      {
+        "en": "giving probability approximately f sub X comma Y of x and y times delta squared.",
+        "zh": "由此得到概率约等于 f_(X,Y)(x, y) 乘以 δ 的平方。"
+      },
+      {
+        "en": "Thus the units of a joint density are probability per unit area near x comma y.",
+        "zh": "因此，联合密度的物理量纲正是 (x, y) 邻域内的单位面积概率。"
+      }
+    ]
+  },
+  {
+    "id": "s06_2d_expected_value_rule",
+    "act": 1,
+    "kind": "body",
+    "title": "Two-Dimensional Expected Value Rule",
+    "tts": "Once we hold the joint density f sub X comma Y of x and y, we can compute expectations directly. Suppose we care about a function g of capital X and capital Y built from our pair. One clumsy route would first derive the entire distribution of g of capital X and capital Y, and only afterward apply the ordinary single-variable definition of expectation. Far cleaner is the two-dimensional Expected Value Rule, which skips that detour completely. We compute the expected value of g of capital X and capital Y straight from the joint density. Integrate g of x and y times f sub X comma Y dx dy over the entire x y plane, running both x and y from minus infinity to plus infinity. Notice the exact parallel with our discrete formula, which used a double sum and a joint PMF. The intuition is identical, averaging each value by its local patch probability, while calculus handles the mechanics.",
+    "zh": "手握联合密度 f_(X,Y)(x, y) 后，我们就能直接计算期望。假设我们关心由这对变量构成的二元函数 g(X, Y)。一条笨拙的路线是先推导出 g(X, Y) 自身的完整概率分布，之后再套用普通单变量期望的定义来求解。远更利落的是二维期望法则，它彻底省去了这步绕路。直接利用原始联合密度，即可一步算出 g(X, Y) 的数学期望。在全 xy 平面上对 g(x, y) 乘以 f_(X,Y) dx dy 积分，令 x 与 y 均从负无穷延伸到正无穷。注意它与离散公式的精确对应：离散情形采用双重求和与联合 PMF。直觉完全一致，都是按微元概率对取值加权平均，只是换由微积分操刀。",
+    "segments": [
+      {
+        "en": "Once we hold the joint density f sub X comma Y of x and y, we can compute expectations directly.",
+        "zh": "手握联合密度 f_(X,Y)(x, y) 后，我们就能直接计算期望。"
+      },
+      {
+        "en": "Suppose we care about a function g of capital X and capital Y built from our pair.",
+        "zh": "假设我们关心由这对变量构成的二元函数 g(X, Y)。"
+      },
+      {
+        "en": "One clumsy route would first derive the entire distribution of g of capital X and capital Y,",
+        "zh": "一条笨拙的路线是先推导出 g(X, Y) 自身的完整概率分布，"
+      },
+      {
+        "en": "and only afterward apply the ordinary single-variable definition of expectation.",
+        "zh": "之后再套用普通单变量期望的定义来求解。"
+      },
+      {
+        "en": "Far cleaner is the two-dimensional Expected Value Rule, which skips that detour completely.",
+        "zh": "远更利落的是二维期望法则，它彻底省去了这步绕路。"
+      },
+      {
+        "en": "We compute the expected value of g of capital X and capital Y straight from the joint density.",
+        "zh": "直接利用原始联合密度，即可一步算出 g(X, Y) 的数学期望。"
+      },
+      {
+        "en": "Integrate g of x and y times f sub X comma Y dx dy over the entire x y plane,",
+        "zh": "在全 xy 平面上对 g(x, y) 乘以 f_(X,Y) dx dy 积分，"
+      },
+      {
+        "en": "running both x and y from minus infinity to plus infinity.",
+        "zh": "令 x 与 y 均从负无穷延伸到正无穷。"
+      },
+      {
+        "en": "Notice the exact parallel with our discrete formula, which used a double sum and a joint PMF.",
+        "zh": "注意它与离散公式的精确对应：离散情形采用双重求和与联合 PMF。"
+      },
+      {
+        "en": "The intuition is identical, averaging each value by its local patch probability, while calculus handles the mechanics.",
+        "zh": "直觉完全一致，都是按微元概率对取值加权平均，只是换由微积分操刀。"
+      }
+    ]
+  },
+  {
+    "id": "s07_marginal_pdf_thin_strip",
+    "act": 1,
+    "kind": "body",
+    "title": "Integrating Out Y via a Thin Strip",
+    "tts": "Next we extract the marginal density f sub X of x from the joint density of capital X and Y. Tsitsiklis derives this rule by measuring one simple event two ways. Consider capital X falling between x and x plus delta, with capital Y unrestricted. Using the density of capital X alone, that probability is approximately f sub X of x times delta. On the x y plane, this same event forms a vertical strip of width delta along x, stretching along y from minus infinity to plus infinity. Integrating f sub X comma Y over this strip, hold y fixed and integrate across x first. Because x barely varies across delta, that inner integral equals delta times f sub X comma Y of x and y. Integrating over all y and canceling delta from both sides yields our marginal law: f sub X of x equals the integral of f sub X comma Y of x and y dy, and symmetrically integrating out x recovers f sub Y of y.",
+    "zh": "接下来从 X 与 Y 的联合密度出发，提取 X 的边缘密度 f_X(x)。Tsitsiklis 用两种方式度量同一简单事件，导出精确公式。考察事件「X 落入 [x, x+δ]」，而 Y 不受限制。按单变量 X 的密度计算，该概率约等于 f_X(x) 乘以 δ。在 xy 平面上，同一事件形成沿 x 宽为 δ 的竖直窄带，沿 y 方向从负无穷一直延伸到正无穷。在这条窄带上积分时，先固定 y 并沿极窄的 x 区间积分。因 x 变动极微，内层积分即为 δ 乘以 f_(X,Y)(x, y)。对所有 y 积分并约去两边公因子 δ，便得到边缘密度法则：f_X(x) 等于 f_(X,Y)(x, y) 对 y 的全实轴积分，对称地积掉 x 即可还原边缘密度 f_Y(y)。",
+    "segments": [
+      {
+        "en": "Next we extract the marginal density f sub X of x from the joint density of capital X and Y.",
+        "zh": "接下来从 X 与 Y 的联合密度出发，提取 X 的边缘密度 f_X(x)。"
+      },
+      {
+        "en": "Tsitsiklis derives this rule by measuring one simple event two ways.",
+        "zh": "Tsitsiklis 用两种方式度量同一简单事件，导出精确公式。"
+      },
+      {
+        "en": "Consider capital X falling between x and x plus delta, with capital Y unrestricted.",
+        "zh": "考察事件「X 落入 [x, x+δ]」，而 Y 不受限制。"
+      },
+      {
+        "en": "Using the density of capital X alone, that probability is approximately f sub X of x times delta.",
+        "zh": "按单变量 X 的密度计算，该概率约等于 f_X(x) 乘以 δ。"
+      },
+      {
+        "en": "On the x y plane, this same event forms a vertical strip of width delta along x,",
+        "zh": "在 xy 平面上，同一事件形成沿 x 宽为 δ 的竖直窄带，"
+      },
+      {
+        "en": "stretching along y from minus infinity to plus infinity.",
+        "zh": "沿 y 方向从负无穷一直延伸到正无穷。"
+      },
+      {
+        "en": "Integrating f sub X comma Y over this strip, hold y fixed and integrate across x first.",
+        "zh": "在这条窄带上积分时，先固定 y 并沿极窄的 x 区间积分。"
+      },
+      {
+        "en": "Because x barely varies across delta, that inner integral equals delta times f sub X comma Y of x and y.",
+        "zh": "因 x 变动极微，内层积分即为 δ 乘以 f_(X,Y)(x, y)。"
+      },
+      {
+        "en": "Integrating over all y and canceling delta from both sides yields our marginal law:",
+        "zh": "对所有 y 积分并约去两边公因子 δ，便得到边缘密度法则："
+      },
+      {
+        "en": "f sub X of x equals the integral of f sub X comma Y of x and y dy,",
+        "zh": "f_X(x) 等于 f_(X,Y)(x, y) 对 y 的全实轴积分，"
+      },
+      {
+        "en": "and symmetrically integrating out x recovers f sub Y of y.",
+        "zh": "对称地积掉 x 即可还原边缘密度 f_Y(y)。"
+      }
+    ]
+  },
+  {
+    "id": "s08_joint_marginal_plate",
+    "act": 1,
+    "kind": "body",
+    "title": "Archival Plate: Joint and Marginal Laws",
+    "tts": "Pause on our first archival cotton-paper plate to unite the complete joint and marginal laws of Section Three Point Four. Four foundational equations now anchor every two-dimensional continuous probability model. First stand the joint axioms: f sub X comma Y of x and y is non-negative everywhere, and its double integral over the entire plane equals exact unit volume one. Second sits the volume law: event probability equals the double integral of f sub X comma Y over S, with microscopic square probability approximately f sub X comma Y times delta squared. Third come the twin marginalization integrals, integrating out y to recover f sub X of x and symmetrically integrating out x to recover f sub Y of y. Fourth sits the two-dimensional Expected Value Rule, integrating g of x and y against f sub X comma Y directly. Placed beside their Chapter Two discrete double-sum twins, every single law obeys one unbroken translation: double sums become double integrals, and joint PMFs become joint PDFs.",
+    "zh": "停驻在这张档案棉纸板上，汇总第 3.4 节完整的联合与边缘法则。如今有四条基础方程稳稳托起所有二维连续概率模型。第一是联合公理：f_(X,Y)(x, y) 在全平面处处非负，且它在整个平面上的二重积分总体积严格等于 1。第二是体积法则：事件概率等于 f_(X,Y) 在区域 S 上的二重积分，微小方格上的概率则近似为 f_(X,Y) 乘以 δ 的平方。第三是成对的边缘化积分：积掉 y 即可还原 f_X(x)，对称地积掉 x 即可还原 f_Y(y)。第四是二维期望法则，直接将 g(x, y) 与 f_(X,Y) 相乘并在全平面积分。与第二章的离散双重求和公式并排对照，每条定律都恪守同一转换：双重求和化为二重积分，联合 PMF 化为联合 PDF。",
+    "segments": [
+      {
+        "en": "Pause on our first archival cotton-paper plate to unite the complete joint and marginal laws of Section Three Point Four.",
+        "zh": "停驻在这张档案棉纸板上，汇总第 3.4 节完整的联合与边缘法则。"
+      },
+      {
+        "en": "Four foundational equations now anchor every two-dimensional continuous probability model.",
+        "zh": "如今有四条基础方程稳稳托起所有二维连续概率模型。"
+      },
+      {
+        "en": "First stand the joint axioms: f sub X comma Y of x and y is non-negative everywhere,",
+        "zh": "第一是联合公理：f_(X,Y)(x, y) 在全平面处处非负，"
+      },
+      {
+        "en": "and its double integral over the entire plane equals exact unit volume one.",
+        "zh": "且它在整个平面上的二重积分总体积严格等于 1。"
+      },
+      {
+        "en": "Second sits the volume law: event probability equals the double integral of f sub X comma Y over S,",
+        "zh": "第二是体积法则：事件概率等于 f_(X,Y) 在区域 S 上的二重积分，"
+      },
+      {
+        "en": "with microscopic square probability approximately f sub X comma Y times delta squared.",
+        "zh": "微小方格上的概率则近似为 f_(X,Y) 乘以 δ 的平方。"
+      },
+      {
+        "en": "Third come the twin marginalization integrals, integrating out y to recover f sub X of x",
+        "zh": "第三是成对的边缘化积分：积掉 y 即可还原 f_X(x)，"
+      },
+      {
+        "en": "and symmetrically integrating out x to recover f sub Y of y.",
+        "zh": "对称地积掉 x 即可还原 f_Y(y)。"
+      },
+      {
+        "en": "Fourth sits the two-dimensional Expected Value Rule, integrating g of x and y against f sub X comma Y directly.",
+        "zh": "第四是二维期望法则，直接将 g(x, y) 与 f_(X,Y) 相乘并在全平面积分。"
+      },
+      {
+        "en": "Placed beside their Chapter Two discrete double-sum twins, every single law obeys one unbroken translation:",
+        "zh": "与第二章的离散双重求和公式并排对照，每条定律都恪守同一转换："
+      },
+      {
+        "en": "double sums become double integrals, and joint PMFs become joint PDFs.",
+        "zh": "双重求和化为二重积分，联合 PMF 化为联合 PDF。"
+      }
+    ]
+  },
+  {
+    "id": "s09_continuous_independence",
+    "act": 2,
+    "kind": "body",
+    "title": "Factoring the Joint Density",
+    "tts": "Continuing down our Chapter Two checklist, we now define independence for two continuous random variables. By exact analogy with discrete joint mass functions, capital X and capital Y are declared independent if and only if their joint density factors into the product of their two marginal densities: f sub X comma Y of x and y equals f sub X of x times f sub Y of y, and this factorization must hold universally for every real pair x and y. Notice what this equation sculpts geometrically in three dimensions. Instead of twisting freely across the plane, the entire surface forms a separable product of one x curve and one y curve. Every vertical slice taken at a fixed x carries the exact same y profile shape, merely scaled taller or shorter by the factor f sub X of x. Intuitively, independence carries the exact same meaning as before: knowing capital X never alters our probability beliefs about capital Y.",
+    "zh": "顺着第二章的对照清单继续推进，我们迎来连续随机变量的独立性定义。与离散联合质量函数严格类比，称 X 与 Y 相互独立，当且仅当它们的联合密度分解为两个边缘密度的精确乘积：即 f_(X,Y)(x, y) 等于 f_X(x) 乘以 f_Y(y)，且这一等式必须对全平面每一对实数 (x, y) 普遍成立。不妨细看这条方程在三维空间中雕塑出的几何形态。曲面不再任意扭曲，而是由一条 x 曲线与一条 y 曲线相乘构成的可分离曲面。在任意固定 x 处切出的纵截面，都拥有完全相同的 y 方向轮廓，只是整体高度按因子 f_X(x) 等比例缩放。直觉上含义一如既往：获知 X 的信息，绝不会改变我们对 Y 的概率信念。",
+    "segments": [
+      {
+        "en": "Continuing down our Chapter Two checklist, we now define independence for two continuous random variables.",
+        "zh": "顺着第二章的对照清单继续推进，我们迎来连续随机变量的独立性定义。"
+      },
+      {
+        "en": "By exact analogy with discrete joint mass functions, capital X and capital Y are declared independent",
+        "zh": "与离散联合质量函数严格类比，称 X 与 Y 相互独立，"
+      },
+      {
+        "en": "if and only if their joint density factors into the product of their two marginal densities:",
+        "zh": "当且仅当它们的联合密度分解为两个边缘密度的精确乘积："
+      },
+      {
+        "en": "f sub X comma Y of x and y equals f sub X of x times f sub Y of y,",
+        "zh": "即 f_(X,Y)(x, y) 等于 f_X(x) 乘以 f_Y(y)，"
+      },
+      {
+        "en": "and this factorization must hold universally for every real pair x and y.",
+        "zh": "且这一等式必须对全平面每一对实数 (x, y) 普遍成立。"
+      },
+      {
+        "en": "Notice what this equation sculpts geometrically in three dimensions.",
+        "zh": "不妨细看这条方程在三维空间中雕塑出的几何形态。"
+      },
+      {
+        "en": "Instead of twisting freely across the plane, the entire surface forms a separable product of one x curve and one y curve.",
+        "zh": "曲面不再任意扭曲，而是由一条 x 曲线与一条 y 曲线相乘构成的可分离曲面。"
+      },
+      {
+        "en": "Every vertical slice taken at a fixed x carries the exact same y profile shape,",
+        "zh": "在任意固定 x 处切出的纵截面，都拥有完全相同的 y 方向轮廓，"
+      },
+      {
+        "en": "merely scaled taller or shorter by the factor f sub X of x.",
+        "zh": "只是整体高度按因子 f_X(x) 等比例缩放。"
+      },
+      {
+        "en": "Intuitively, independence carries the exact same meaning as before: knowing capital X never alters our probability beliefs about capital Y.",
+        "zh": "直觉上含义一如既往：获知 X 的信息，绝不会改变我们对 Y 的概率信念。"
+      }
+    ]
+  },
+  {
+    "id": "s10_product_of_event_probs",
+    "act": 2,
+    "kind": "body",
+    "title": "Multiplying Independent Probabilities",
+    "tts": "Factoring the joint density immediately unlocks the operational rule we rely on most: multiplying event probabilities. Suppose capital X and capital Y are independent continuous random variables. We want the joint probability that capital X falls in some set A while capital Y falls in some set B. By our volume rule, we integrate the joint density over the Cartesian product region A cross B. Now substitute the factored product f sub X of x times f sub Y of y directly into the double integral. Because f sub X of x never depends on y, it slides cleanly outside the inner integral over B. The double integral splits effortlessly into two separate one-dimensional integrals multiplied together: the integral of f sub X over A times the integral of f sub Y over B. Those two factors are simply the probability that capital X lies in A times the probability that capital Y lies in B. In two crisp lines, calculus reconnects density factorization to our classic rule: operationally, independence means multiplying probabilities.",
+    "zh": "联合密度的因子分解，立刻解锁了最实用的操作法则：事件概率直接相乘。假设 X 与 Y 是两个相互独立的连续随机变量。我们想求 X 落入集合 A、同时 Y 落入集合 B 的联合概率。按照体积法则，我们在笛卡尔乘积区域 A × B 上对联合密度做二重积分。将分解后的乘积 f_X(x) 乘以 f_Y(y) 直接代入这个二重积分。由于 f_X(x) 不含 y，它可以直接滑出对集合 B 的内层积分。于是二重积分利落地拆成两个彼此独立的一维积分之积：即 f_X 在 A 上的积分，乘以 f_Y 在 B 上的积分。这两项正是 X 落入 A 的概率乘以 Y 落入 B 的概率。仅凭两行推导，微积分便接通经典法则：操作上，独立性就是概率相乘。",
+    "segments": [
+      {
+        "en": "Factoring the joint density immediately unlocks the operational rule we rely on most: multiplying event probabilities.",
+        "zh": "联合密度的因子分解，立刻解锁了最实用的操作法则：事件概率直接相乘。"
+      },
+      {
+        "en": "Suppose capital X and capital Y are independent continuous random variables.",
+        "zh": "假设 X 与 Y 是两个相互独立的连续随机变量。"
+      },
+      {
+        "en": "We want the joint probability that capital X falls in some set A while capital Y falls in some set B.",
+        "zh": "我们想求 X 落入集合 A、同时 Y 落入集合 B 的联合概率。"
+      },
+      {
+        "en": "By our volume rule, we integrate the joint density over the Cartesian product region A cross B.",
+        "zh": "按照体积法则，我们在笛卡尔乘积区域 A × B 上对联合密度做二重积分。"
+      },
+      {
+        "en": "Now substitute the factored product f sub X of x times f sub Y of y directly into the double integral.",
+        "zh": "将分解后的乘积 f_X(x) 乘以 f_Y(y) 直接代入这个二重积分。"
+      },
+      {
+        "en": "Because f sub X of x never depends on y, it slides cleanly outside the inner integral over B.",
+        "zh": "由于 f_X(x) 不含 y，它可以直接滑出对集合 B 的内层积分。"
+      },
+      {
+        "en": "The double integral splits effortlessly into two separate one-dimensional integrals multiplied together:",
+        "zh": "于是二重积分利落地拆成两个彼此独立的一维积分之积："
+      },
+      {
+        "en": "the integral of f sub X over A times the integral of f sub Y over B.",
+        "zh": "即 f_X 在 A 上的积分，乘以 f_Y 在 B 上的积分。"
+      },
+      {
+        "en": "Those two factors are simply the probability that capital X lies in A times the probability that capital Y lies in B.",
+        "zh": "这两项正是 X 落入 A 的概率乘以 Y 落入 B 的概率。"
+      },
+      {
+        "en": "In two crisp lines, calculus reconnects density factorization to our classic rule: operationally, independence means multiplying probabilities.",
+        "zh": "仅凭两行推导，微积分便接通经典法则：操作上，独立性就是概率相乘。"
+      }
+    ]
+  },
+  {
+    "id": "s11_buffon_needle_intro",
+    "act": 2,
+    "kind": "body",
+    "title": "Buffon's Classical Needle Problem",
+    "tts": "Now let us put joint densities and independence to work on a celebrated classic reaching back over two centuries: the famous Needle problem of Buffon, an eighteenth-century French naturalist who also loved exploring probability. Start with a flat two-dimensional plane ruled with an infinite grid of parallel lines spaced by a fixed distance d. Next, take a thin needle of length little l and toss it onto the ruled plane completely at random. We impose one vital geometric assumption: the needle is strictly shorter than the line spacing, so little l is less than d. Because the needle is shorter than d, it can never bridge two parallel lines at the same time. When it comes to rest, only two outcomes can occur: either it misses every line cleanly, or it crosses exactly one line. Buffon's famous challenge is to determine the exact probability that the needle intersects a line. Before any integration begins, however, we must first translate the phrase completely at random into a precise mathematical model.",
+    "zh": "现在把联合密度与独立性投入实战，求解流传两百余年的经典名题：由 18 世纪法国博物学家布丰提出的著名布丰投针问题。先在平坦的二维平面上，画出一族等距排列、间距为 d 的平行线。接着拿起一根长度为 l 的细针，将它完全随机地抛向画满平行线的平面。这里有一条关键几何条件：针长严格小于平行线间距，即 l 小于 d。正因针长小于 d，它绝不可能同时触碰两条相邻平行线。落地静止后只有两种可能：要么完全落空零相交，要么恰好跨越一条线。布丰留下的著名挑战，正是算出细针与直线相交的精确概率。但在动笔积分之前，必须先把「完全随机」翻译成严谨的数学模型。",
+    "segments": [
+      {
+        "en": "Now let us put joint densities and independence to work on a celebrated classic reaching back over two centuries:",
+        "zh": "现在把联合密度与独立性投入实战，求解流传两百余年的经典名题："
+      },
+      {
+        "en": "the famous Needle problem of Buffon, an eighteenth-century French naturalist who also loved exploring probability.",
+        "zh": "由 18 世纪法国博物学家布丰提出的著名布丰投针问题。"
+      },
+      {
+        "en": "Start with a flat two-dimensional plane ruled with an infinite grid of parallel lines spaced by a fixed distance d.",
+        "zh": "先在平坦的二维平面上，画出一族等距排列、间距为 d 的平行线。"
+      },
+      {
+        "en": "Next, take a thin needle of length little l and toss it onto the ruled plane completely at random.",
+        "zh": "接着拿起一根长度为 l 的细针，将它完全随机地抛向画满平行线的平面。"
+      },
+      {
+        "en": "We impose one vital geometric assumption: the needle is strictly shorter than the line spacing, so little l is less than d.",
+        "zh": "这里有一条关键几何条件：针长严格小于平行线间距，即 l 小于 d。"
+      },
+      {
+        "en": "Because the needle is shorter than d, it can never bridge two parallel lines at the same time.",
+        "zh": "正因针长小于 d，它绝不可能同时触碰两条相邻平行线。"
+      },
+      {
+        "en": "When it comes to rest, only two outcomes can occur: either it misses every line cleanly, or it crosses exactly one line.",
+        "zh": "落地静止后只有两种可能：要么完全落空零相交，要么恰好跨越一条线。"
+      },
+      {
+        "en": "Buffon's famous challenge is to determine the exact probability that the needle intersects a line.",
+        "zh": "布丰留下的著名挑战，正是算出细针与直线相交的精确概率。"
+      },
+      {
+        "en": "Before any integration begins, however, we must first translate the phrase completely at random into a precise mathematical model.",
+        "zh": "但在动笔积分之前，必须先把「完全随机」翻译成严谨的数学模型。"
+      }
+    ]
+  },
+  {
+    "id": "s12_four_step_sample_space",
+    "act": 2,
+    "kind": "body",
+    "title": "Four-Step Modeling and Coordinates",
+    "tts": "Tsitsiklis approaches Buffon's Needle using our disciplined four-step modeling procedure: set up the sample space, specify a probability model, identify the event of interest, and finally calculate. Step One chooses two minimal coordinates that capture everything relevant about how the needle lands. First, track position through the needle's center: let capital X be the perpendicular distance from the center to the nearest line. Because adjacent lines sit distance d apart, the nearest line can never lie farther than halfway across the gap. Therefore capital X always lies within the interval from zero to d over two. Second, track orientation with capital Theta, the acute angle formed between the needle and the parallel line direction. Measured as an acute angle, capital Theta ranges cleanly from zero when parallel up to pi over two when perpendicular. Collecting every valid pair x comma theta yields our rectangular sample space: zero to d over two cross zero to pi over two.",
+    "zh": "Tsitsiklis 遵循标准四步建模流程，有条不紊地拆解布丰投针问题：建立样本空间、指定概率模型、识别目标事件，最后展开计算。第一步挑选两个最精简的坐标，完整刻画细针落地时的关键状态。首先用针中心记录位置：令 X 为中心到最近一条平行线的垂直距离。由于相邻平行线相距 d，最近直线绝不会超出间距中线以外。因此 X 始终稳稳落在区间 [0, d/2] 之内。其次用 Θ 记录朝向，即细针与平行线方向所夹的锐角。作为锐角，Θ 从完全平行的 0 变化到完全垂直的 π/2。所有数对 (x, θ) 构成矩形 [0, d/2] × [0, π/2]。",
+    "segments": [
+      {
+        "en": "Tsitsiklis approaches Buffon's Needle using our disciplined four-step modeling procedure:",
+        "zh": "Tsitsiklis 遵循标准四步建模流程，有条不紊地拆解布丰投针问题："
+      },
+      {
+        "en": "set up the sample space, specify a probability model, identify the event of interest, and finally calculate.",
+        "zh": "建立样本空间、指定概率模型、识别目标事件，最后展开计算。"
+      },
+      {
+        "en": "Step One chooses two minimal coordinates that capture everything relevant about how the needle lands.",
+        "zh": "第一步挑选两个最精简的坐标，完整刻画细针落地时的关键状态。"
+      },
+      {
+        "en": "First, track position through the needle's center: let capital X be the perpendicular distance from the center to the nearest line.",
+        "zh": "首先用针中心记录位置：令 X 为中心到最近一条平行线的垂直距离。"
+      },
+      {
+        "en": "Because adjacent lines sit distance d apart, the nearest line can never lie farther than halfway across the gap.",
+        "zh": "由于相邻平行线相距 d，最近直线绝不会超出间距中线以外。"
+      },
+      {
+        "en": "Therefore capital X always lies within the interval from zero to d over two.",
+        "zh": "因此 X 始终稳稳落在区间 [0, d/2] 之内。"
+      },
+      {
+        "en": "Second, track orientation with capital Theta, the acute angle formed between the needle and the parallel line direction.",
+        "zh": "其次用 Θ 记录朝向，即细针与平行线方向所夹的锐角。"
+      },
+      {
+        "en": "Measured as an acute angle, capital Theta ranges cleanly from zero when parallel up to pi over two when perpendicular.",
+        "zh": "作为锐角，Θ 从完全平行的 0 变化到完全垂直的 π/2。"
+      },
+      {
+        "en": "Collecting every valid pair x comma theta yields our rectangular sample space: zero to d over two cross zero to pi over two.",
+        "zh": "所有数对 (x, θ) 构成矩形 [0, d/2] × [0, π/2]。"
+      }
+    ]
+  },
+  {
+    "id": "s13_buffon_uniform_model",
+    "act": 2,
+    "kind": "body",
+    "title": "Modeling Complete Randomness",
+    "tts": "With the sample space pinned down, Step Two builds a probability model translating completely at random into densities. Imagine closing your eyes completely and tossing the needle with total ignorance and zero physical bias. Every center distance should be equally plausible, so we model capital X as uniform across zero to d over two. To integrate to one over length d over two, its constant marginal density f sub X of x must equal two over d. Likewise, spinning the needle freely leaves no preferred angle, making capital Theta uniform on zero to pi over two, with constant marginal density f sub Theta of theta equal to two over pi. Finally, landing location should carry zero connection to rotation angle, so we model capital X and capital Theta as independent. Tsitsiklis pauses with trademark candor: we are not deriving this model from thin air. It is an explicit modeling assumption chosen because uniform independence best reflects complete symmetry when no extra information exists.",
+    "zh": "样本空间敲定后，第二步建立概率模型，把「完全随机」翻译成密度函数。想象彻底闭上双眼，在毫无偏心的完全对称状态下松手抛针。每个中心距离应当机会均等，因此将 X 建模为 [0, d/2] 上的均匀分布。为使宽度 d/2 上总面积为 1，常数边缘密度 f_X(x) 必为 2/d。同理，自由旋转无任何偏好，使 Θ 服从 [0, π/2] 上的均匀分布，其常数边缘密度 f_Θ(θ) 锁定为 2/π。最后，落点位置与旋转角度互不关联，故建模为 X 与 Θ 相互独立。Tsitsiklis 坦诚提醒：这个模型并非凭空推导出的数学定理。它是显式建模假设，因为在毫无额外信息时，均匀独立最贴合完全对称。",
+    "segments": [
+      {
+        "en": "With the sample space pinned down, Step Two builds a probability model translating completely at random into densities.",
+        "zh": "样本空间敲定后，第二步建立概率模型，把「完全随机」翻译成密度函数。"
+      },
+      {
+        "en": "Imagine closing your eyes completely and tossing the needle with total ignorance and zero physical bias.",
+        "zh": "想象彻底闭上双眼，在毫无偏心的完全对称状态下松手抛针。"
+      },
+      {
+        "en": "Every center distance should be equally plausible, so we model capital X as uniform across zero to d over two.",
+        "zh": "每个中心距离应当机会均等，因此将 X 建模为 [0, d/2] 上的均匀分布。"
+      },
+      {
+        "en": "To integrate to one over length d over two, its constant marginal density f sub X of x must equal two over d.",
+        "zh": "为使宽度 d/2 上总面积为 1，常数边缘密度 f_X(x) 必为 2/d。"
+      },
+      {
+        "en": "Likewise, spinning the needle freely leaves no preferred angle, making capital Theta uniform on zero to pi over two,",
+        "zh": "同理，自由旋转无任何偏好，使 Θ 服从 [0, π/2] 上的均匀分布，"
+      },
+      {
+        "en": "with constant marginal density f sub Theta of theta equal to two over pi.",
+        "zh": "其常数边缘密度 f_Θ(θ) 锁定为 2/π。"
+      },
+      {
+        "en": "Finally, landing location should carry zero connection to rotation angle, so we model capital X and capital Theta as independent.",
+        "zh": "最后，落点位置与旋转角度互不关联，故建模为 X 与 Θ 相互独立。"
+      },
+      {
+        "en": "Tsitsiklis pauses with trademark candor: we are not deriving this model from thin air.",
+        "zh": "Tsitsiklis 坦诚提醒：这个模型并非凭空推导出的数学定理。"
+      },
+      {
+        "en": "It is an explicit modeling assumption chosen because uniform independence best reflects complete symmetry when no extra information exists.",
+        "zh": "它是显式建模假设，因为在毫无额外信息时，均匀独立最贴合完全对称。"
+      }
+    ]
+  },
+  {
+    "id": "s14_buffon_joint_tabletop",
+    "act": 2,
+    "kind": "body",
+    "title": "The Flat Joint Density Rectangle",
+    "tts": "Continuous independence now hands us the joint density of capital X and capital Theta in one clean line. Because capital X and capital Theta are independent, their joint density equals the product of their marginals. Multiplying f sub X of x, equal to two over d, by f sub Theta of theta, equal to two over pi, gives one flat constant across the entire rectangle: four over pi d. Outside the valid rectangle, whenever x leaves zero to d over two or theta leaves zero to pi over two, the joint density f sub X comma Theta of x and theta equals zero. Notice how effortlessly the normalization axiom verifies itself right away. The rectangular base spans d over two by pi over two, enclosing exact area pi d over four. Multiplying that base area by tabletop height four over pi d locks total volume cleanly to one. Step Two is finished, and Step Three now identifies the crossing event.",
+    "zh": "连续独立性定义只用一行，就给出了 X 与 Θ 的联合密度。由于 X 与 Θ 相互独立，联合密度等于两边缘密度之积。把 f_X(x) = 2/d 与 f_Θ(θ) = 2/π 直接相乘，便在整个矩形定义域上得到单一平坦常数：4/(πd)。矩形之外，若 x 超出 [0, d/2] 或 θ 超出 [0, π/2]，联合密度 f_(X,Θ)(x, θ) 一律严格等于 0。不妨一眼检验这里的归一化公理是否严丝合缝。矩形底面宽 d/2、长 π/2，围出的精确底面积恰好为 πd/4。底面积乘以平坦桌面的高度 4/(πd)，总体积恰好精确锁死在 1。第二步圆满完成，现在迈入第三步：精准刻画相交事件。",
+    "segments": [
+      {
+        "en": "Continuous independence now hands us the joint density of capital X and capital Theta in one clean line.",
+        "zh": "连续独立性定义只用一行，就给出了 X 与 Θ 的联合密度。"
+      },
+      {
+        "en": "Because capital X and capital Theta are independent, their joint density equals the product of their marginals.",
+        "zh": "由于 X 与 Θ 相互独立，联合密度等于两边缘密度之积。"
+      },
+      {
+        "en": "Multiplying f sub X of x, equal to two over d, by f sub Theta of theta, equal to two over pi,",
+        "zh": "把 f_X(x) = 2/d 与 f_Θ(θ) = 2/π 直接相乘，"
+      },
+      {
+        "en": "gives one flat constant across the entire rectangle: four over pi d.",
+        "zh": "便在整个矩形定义域上得到单一平坦常数：4/(πd)。"
+      },
+      {
+        "en": "Outside the valid rectangle, whenever x leaves zero to d over two or theta leaves zero to pi over two,",
+        "zh": "矩形之外，若 x 超出 [0, d/2] 或 θ 超出 [0, π/2]，"
+      },
+      {
+        "en": "the joint density f sub X comma Theta of x and theta equals zero.",
+        "zh": "联合密度 f_(X,Θ)(x, θ) 一律严格等于 0。"
+      },
+      {
+        "en": "Notice how effortlessly the normalization axiom verifies itself right away.",
+        "zh": "不妨一眼检验这里的归一化公理是否严丝合缝。"
+      },
+      {
+        "en": "The rectangular base spans d over two by pi over two, enclosing exact area pi d over four.",
+        "zh": "矩形底面宽 d/2、长 π/2，围出的精确底面积恰好为 πd/4。"
+      },
+      {
+        "en": "Multiplying that base area by tabletop height four over pi d locks total volume cleanly to one.",
+        "zh": "底面积乘以平坦桌面的高度 4/(πd)，总体积恰好精确锁死在 1。"
+      },
+      {
+        "en": "Step Two is finished, and Step Three now identifies the crossing event.",
+        "zh": "第二步圆满完成，现在迈入第三步：精准刻画相交事件。"
+      }
+    ]
+  },
+  {
+    "id": "s15_buffon_crossing_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question: When Does the Needle Cross?",
+    "tts": "Step Three translates needle crossing into a sharp inequality linking capital X and capital Theta. As Tsitsiklis remarks, this geometric condition is clearest directly in a diagram. Focus on the needle half pointing toward the nearest line, measuring length l over two from center to tip. Drop a vertical segment from that tip to the horizontal line through the center, forming a right triangle with hypotenuse l over two and acute angle capital Theta. Basic trigonometry gives the vertical half-reach toward the nearest line as l over two times sine theta. Compare the center-to-line distance capital X directly against that vertical half-reach. Pause three seconds and check the picture for the crossing condition: is it capital X less than or equal to l over two times sine theta, or capital X greater than or equal to l over two times sine theta?",
+    "zh": "第三步把细针相交翻译成连接 X 与 Θ 的精确不等式。正如 Tsitsiklis 所言，这个几何条件画在图上最一目了然。聚焦指向最近直线的半根针，从中心到针尖的长度为 l/2。从针尖向过中心的水平线作垂线，构成斜边为 l/2、锐角为 Θ 的清晰直角三角形。基础三角学给出针朝向最近直线的垂直半伸展：(l/2) sin(Θ)。现在直接比较中心到直线的距离 X 与这段垂直半伸展。停下来思考三秒并对照图形，判断相交条件：是 X ≤ (l/2) sin(Θ)，还是 X ≥ (l/2) sin(Θ)？",
+    "segments": [
+      {
+        "en": "Step Three translates needle crossing into a sharp inequality linking capital X and capital Theta.",
+        "zh": "第三步把细针相交翻译成连接 X 与 Θ 的精确不等式。"
+      },
+      {
+        "en": "As Tsitsiklis remarks, this geometric condition is clearest directly in a diagram.",
+        "zh": "正如 Tsitsiklis 所言，这个几何条件画在图上最一目了然。"
+      },
+      {
+        "en": "Focus on the needle half pointing toward the nearest line, measuring length l over two from center to tip.",
+        "zh": "聚焦指向最近直线的半根针，从中心到针尖的长度为 l/2。"
+      },
+      {
+        "en": "Drop a vertical segment from that tip to the horizontal line through the center,",
+        "zh": "从针尖向过中心的水平线作垂线，"
+      },
+      {
+        "en": "forming a right triangle with hypotenuse l over two and acute angle capital Theta.",
+        "zh": "构成斜边为 l/2、锐角为 Θ 的清晰直角三角形。"
+      },
+      {
+        "en": "Basic trigonometry gives the vertical half-reach toward the nearest line as l over two times sine theta.",
+        "zh": "基础三角学给出针朝向最近直线的垂直半伸展：(l/2) sin(Θ)。"
+      },
+      {
+        "en": "Compare the center-to-line distance capital X directly against that vertical half-reach.",
+        "zh": "现在直接比较中心到直线的距离 X 与这段垂直半伸展。"
+      },
+      {
+        "en": "Pause three seconds and check the picture for the crossing condition:",
+        "zh": "停下来思考三秒并对照图形，判断相交条件："
+      },
+      {
+        "en": "is it capital X less than or equal to l over two times sine theta,",
+        "zh": "是 X ≤ (l/2) sin(Θ)，"
+      },
+      {
+        "en": "or capital X greater than or equal to l over two times sine theta?",
+        "zh": "还是 X ≥ (l/2) sin(Θ)？"
+      }
+    ]
+  },
+  {
+    "id": "s16_buffon_sine_region",
+    "act": 2,
+    "kind": "body",
+    "title": "Carving the Crossing Region in (x, theta) Space",
+    "tts": "The needle crosses a line whenever its vertical half-reach meets or exceeds center distance capital X, giving the crossing inequality capital X less than or equal to l over two times sine theta. Whenever capital X exceeds l over two times sine theta, the tip falls short and misses cleanly. Now draw this inequality on our sample rectangle, plotting theta horizontally from zero to pi over two and plotting x vertically from zero up to d over two. Trace the boundary curve x equals l over two times sine theta across the rectangle. Starting at zero when theta is zero, it climbs smoothly along a quarter sine arch, reaching its peak height l over two right at theta equal to pi over two. Because our short-needle assumption guarantees l is less than d, peak height l over two stays strictly below d over two, keeping the entire sine arch cleanly tucked inside our rectangle without clipping. The shaded zone beneath this arch is our exact crossing event, ready for double integration next.",
+    "zh": "只要针的垂直半伸展达到或超过中心距离 X，细针便跨越直线，即精确相交不等式 X ≤ (l/2) sin(Θ)。一旦 X 大于 (l/2) sin(Θ)，针尖止步于线前，安稳落空。现在把不等式画在样本矩形中：横轴绘制 0 到 π/2 的 θ，纵轴绘制从 0 到 d/2 的 x。在矩形内描出边界曲线 x = (l/2) sin(θ)。它在 θ = 0 处从原点出发，沿四分之一正弦拱平滑抬升，并在 θ = π/2 处抵达最高点 l/2。由于短针假设保证 l 小于 d，最高点 l/2 严格低于顶边 d/2，使整条正弦拱完整留在样本矩形内部，绝不越界。拱形下方的阴影区域正是精确相交事件，静待下一幕展开二重积分。",
+    "segments": [
+      {
+        "en": "The needle crosses a line whenever its vertical half-reach meets or exceeds center distance capital X,",
+        "zh": "只要针的垂直半伸展达到或超过中心距离 X，细针便跨越直线，"
+      },
+      {
+        "en": "giving the crossing inequality capital X less than or equal to l over two times sine theta.",
+        "zh": "即精确相交不等式 X ≤ (l/2) sin(Θ)。"
+      },
+      {
+        "en": "Whenever capital X exceeds l over two times sine theta, the tip falls short and misses cleanly.",
+        "zh": "一旦 X 大于 (l/2) sin(Θ)，针尖止步于线前，安稳落空。"
+      },
+      {
+        "en": "Now draw this inequality on our sample rectangle, plotting theta horizontally from zero to pi over two",
+        "zh": "现在把不等式画在样本矩形中：横轴绘制 0 到 π/2 的 θ，"
+      },
+      {
+        "en": "and plotting x vertically from zero up to d over two.",
+        "zh": "纵轴绘制从 0 到 d/2 的 x。"
+      },
+      {
+        "en": "Trace the boundary curve x equals l over two times sine theta across the rectangle.",
+        "zh": "在矩形内描出边界曲线 x = (l/2) sin(θ)。"
+      },
+      {
+        "en": "Starting at zero when theta is zero, it climbs smoothly along a quarter sine arch,",
+        "zh": "它在 θ = 0 处从原点出发，沿四分之一正弦拱平滑抬升，"
+      },
+      {
+        "en": "reaching its peak height l over two right at theta equal to pi over two.",
+        "zh": "并在 θ = π/2 处抵达最高点 l/2。"
+      },
+      {
+        "en": "Because our short-needle assumption guarantees l is less than d, peak height l over two stays strictly below d over two,",
+        "zh": "由于短针假设保证 l 小于 d，最高点 l/2 严格低于顶边 d/2，"
+      },
+      {
+        "en": "keeping the entire sine arch cleanly tucked inside our rectangle without clipping.",
+        "zh": "使整条正弦拱完整留在样本矩形内部，绝不越界。"
+      },
+      {
+        "en": "The shaded zone beneath this arch is our exact crossing event, ready for double integration next.",
+        "zh": "拱形下方的阴影区域正是精确相交事件，静待下一幕展开二重积分。"
+      }
+    ]
+  },
+  {
+    "id": "s17_buffon_double_integral",
+    "act": 3,
+    "kind": "body",
+    "title": "Setting Up Buffon's Double Integral",
+    "tts": "With Buffon's crossing condition now drawn in geometry, we enter the final step of our four step procedure: calculating the probability. Earlier we showed that a needle intersects a line precisely when its center distance x is at most l over two times sine of theta. Inside our rectangular sample space, theta runs from zero to pi over two while x runs from zero to d over two. That inequality carves out a smooth sine arch along the horizontal theta axis. To compute the crossing probability, we integrate our joint density over the entire region beneath that arch. Recall from our uniform independent model that the joint density is flat across the rectangle, taking the constant value four over pi d everywhere inside. To write the iterated double integral, fix any angle theta between zero and pi over two. Along that vertical slice, x sweeps from zero up to l over two times sine of theta, and the outer integral sweeps theta from zero to pi over two.",
+    "zh": "既然布丰的相交条件已经化为几何图形，我们便进入四步法的最后一步：计算概率。此前我们证明，针与平行线相交的条件非常清晰，即中心距 x 不超过 (l/2)sinθ。在我们的矩形样本空间里，θ 取自 [0, π/2]，而 x 取自 [0, d/2]。这一不等式沿水平 θ 轴勾勒出一道平滑的正弦拱形。要求相交概率，只需在拱形下方的整个区域上对联合密度积分。回想均匀独立模型：联合密度在矩形内平坦如桌，处处等于常数 4/(πd)。为了写出累次二重积分，先在 [0, π/2] 间固定一个角度 θ。沿这条竖直切片，x 从 0 扫到 (l/2)sinθ，外层积分再让 θ 从 0 扫到 π/2。",
+    "segments": [
+      {
+        "en": "With Buffon's crossing condition now drawn in geometry,",
+        "zh": "既然布丰的相交条件已经化为几何图形，"
+      },
+      {
+        "en": "we enter the final step of our four step procedure: calculating the probability.",
+        "zh": "我们便进入四步法的最后一步：计算概率。"
+      },
+      {
+        "en": "Earlier we showed that a needle intersects a line precisely when its center distance x",
+        "zh": "此前我们证明，针与平行线相交的条件非常清晰，"
+      },
+      {
+        "en": "is at most l over two times sine of theta.",
+        "zh": "即中心距 x 不超过 (l/2)sinθ。"
+      },
+      {
+        "en": "Inside our rectangular sample space, theta runs from zero to pi over two while x runs from zero to d over two.",
+        "zh": "在我们的矩形样本空间里，θ 取自 [0, π/2]，而 x 取自 [0, d/2]。"
+      },
+      {
+        "en": "That inequality carves out a smooth sine arch along the horizontal theta axis.",
+        "zh": "这一不等式沿水平 θ 轴勾勒出一道平滑的正弦拱形。"
+      },
+      {
+        "en": "To compute the crossing probability, we integrate our joint density over the entire region beneath that arch.",
+        "zh": "要求相交概率，只需在拱形下方的整个区域上对联合密度积分。"
+      },
+      {
+        "en": "Recall from our uniform independent model that the joint density is flat across the rectangle,",
+        "zh": "回想均匀独立模型：联合密度在矩形内平坦如桌，"
+      },
+      {
+        "en": "taking the constant value four over pi d everywhere inside.",
+        "zh": "处处等于常数 4/(πd)。"
+      },
+      {
+        "en": "To write the iterated double integral, fix any angle theta between zero and pi over two.",
+        "zh": "为了写出累次二重积分，先在 [0, π/2] 间固定一个角度 θ。"
+      },
+      {
+        "en": "Along that vertical slice, x sweeps from zero up to l over two times sine of theta,",
+        "zh": "沿这条竖直切片，x 从 0 扫到 (l/2)sinθ，"
+      },
+      {
+        "en": "and the outer integral sweeps theta from zero to pi over two.",
+        "zh": "外层积分再让 θ 从 0 扫到 π/2。"
+      }
+    ]
+  },
+  {
+    "id": "s18_buffon_gem_2l_over_pid",
+    "act": 3,
+    "kind": "body",
+    "title": "Evaluating to 2l / (pi d)",
+    "tts": "Fortunately, Buffon's double integral turns out to be remarkably pleasant to evaluate by hand. Start with the inner integral over x while holding the angle theta fixed. Because the joint density four over pi d does not depend on x, it pulls cleanly outside the integral sign. All that remains inside is the integral of one dx from zero to l over two times sine of theta. Integrating one over any interval simply returns its length, giving l over two times sine of theta. Multiply that factor by our constant height four over pi d, and a factor of two cancels out. That leaves two l over pi d multiplying the outer integral of sine of theta d theta from zero to pi over two. From basic calculus, an antiderivative of sine of theta is minus cosine of theta. Evaluating at the two endpoints yields zero minus negative one, which equals one. Everything collapses into an astonishingly clean closed form: the crossing probability equals two l over pi d.",
+    "zh": "令人欣喜的是，布丰的二重积分手算起来格外顺畅。先固定角度 θ，计算对 x 的内层积分。由于联合密度 4/(πd) 不依赖 x，它可以干脆地提到积分号外。括号里只剩下 1 在 0 到 (l/2)sinθ 上对 x 积分。对 1 积分的结果正是区间长度，也就是 (l/2)sinθ。把它与常高度 4/(πd) 相乘，因子 2 恰好约去。外层便化为常数 2l/(πd) 乘以 sinθ 在 [0, π/2] 上的积分。由基础微积分可知，sinθ 的原函数是 -cosθ。代入上下限相减得到 0 减去 -1，结果恰好等于 1。一切瞬间收束为惊人简洁的解析式：相交概率等于 2l/(πd)。",
+    "segments": [
+      {
+        "en": "Fortunately, Buffon's double integral turns out to be remarkably pleasant to evaluate by hand.",
+        "zh": "令人欣喜的是，布丰的二重积分手算起来格外顺畅。"
+      },
+      {
+        "en": "Start with the inner integral over x while holding the angle theta fixed.",
+        "zh": "先固定角度 θ，计算对 x 的内层积分。"
+      },
+      {
+        "en": "Because the joint density four over pi d does not depend on x, it pulls cleanly outside the integral sign.",
+        "zh": "由于联合密度 4/(πd) 不依赖 x，它可以干脆地提到积分号外。"
+      },
+      {
+        "en": "All that remains inside is the integral of one dx from zero to l over two times sine of theta.",
+        "zh": "括号里只剩下 1 在 0 到 (l/2)sinθ 上对 x 积分。"
+      },
+      {
+        "en": "Integrating one over any interval simply returns its length, giving l over two times sine of theta.",
+        "zh": "对 1 积分的结果正是区间长度，也就是 (l/2)sinθ。"
+      },
+      {
+        "en": "Multiply that factor by our constant height four over pi d, and a factor of two cancels out.",
+        "zh": "把它与常高度 4/(πd) 相乘，因子 2 恰好约去。"
+      },
+      {
+        "en": "That leaves two l over pi d multiplying the outer integral of sine of theta d theta from zero to pi over two.",
+        "zh": "外层便化为常数 2l/(πd) 乘以 sinθ 在 [0, π/2] 上的积分。"
+      },
+      {
+        "en": "From basic calculus, an antiderivative of sine of theta is minus cosine of theta.",
+        "zh": "由基础微积分可知，sinθ 的原函数是 -cosθ。"
+      },
+      {
+        "en": "Evaluating at the two endpoints yields zero minus negative one, which equals one.",
+        "zh": "代入上下限相减得到 0 减去 -1，结果恰好等于 1。"
+      },
+      {
+        "en": "Everything collapses into an astonishingly clean closed form: the crossing probability equals two l over pi d.",
+        "zh": "一切瞬间收束为惊人简洁的解析式：相交概率等于 2l/(πd)。"
+      }
+    ]
+  },
+  {
+    "id": "s19_measuring_pi_civil_war",
+    "act": 3,
+    "kind": "body",
+    "title": "Measuring Pi by Throwing Needles",
+    "tts": "Staring at that compact answer, probability p equals two l over pi d, thinkers long ago spotted a delightful reversal. Ordinarily we plug in the known constant pi to predict a probability. Here, however, pi sits inside the denominator alongside two physical lengths measurable with any ruler: needle length l and line spacing d. Rearranging gives pi equals two l divided by p times d, offering a surprising way to measure pi experimentally without ever drawing a circle. Fix l and d, toss a million needles completely at random onto a ruled page, and record the fraction that intersect a line. That empirical hit frequency estimates p, and substituting it back yields an experimental estimate of pi. Professor Tsitsiklis shares a famous apocryphal tale of a wounded soldier recovering in a hospital after the American Civil War. Having heard of Buffon's formula, he supposedly spent his long hospital days tossing needles onto ruled paper to estimate pi. Whether the story truly happened or not, the mathematics behind it is rock solid.",
+    "zh": "凝视着简洁的公式 p = 2l/(πd)，早年的学者立刻发现了绝妙的反转。通常我们代入已知的常数 π 去预测概率。但在这里，π 藏在分母里，身旁只有两个用直尺就能量出的物理量：针长 l 与线距 d。移项即得 π = 2l/(pd)，无需画圆，仅凭实验就能测量圆周率 π。固定 l 与 d，往横格纸上完全随机地投掷一百万根针，并统计其中与直线相交的频率。这个经验命中率用来估计 p，代回公式便得出 π 的实验估计值。Tsitsiklis 教授分享了一则流传甚广的轶事：美国南北战争后，一位负伤住院的士兵听说布丰公式后，据说在漫长的养伤日子里靠往横格纸上投针来估算 π。无论这则故事是否属实，背后的数学原理却坚如磐石。",
+    "segments": [
+      {
+        "en": "Staring at that compact answer, probability p equals two l over pi d, thinkers long ago spotted a delightful reversal.",
+        "zh": "凝视着简洁的公式 p = 2l/(πd)，早年的学者立刻发现了绝妙的反转。"
+      },
+      {
+        "en": "Ordinarily we plug in the known constant pi to predict a probability.",
+        "zh": "通常我们代入已知的常数 π 去预测概率。"
+      },
+      {
+        "en": "Here, however, pi sits inside the denominator alongside two physical lengths measurable with any ruler:",
+        "zh": "但在这里，π 藏在分母里，身旁只有两个用直尺就能量出的物理量："
+      },
+      {
+        "en": "needle length l and line spacing d. Rearranging gives pi equals two l divided by p times d,",
+        "zh": "针长 l 与线距 d。移项即得 π = 2l/(pd)，"
+      },
+      {
+        "en": "offering a surprising way to measure pi experimentally without ever drawing a circle.",
+        "zh": "无需画圆，仅凭实验就能测量圆周率 π。"
+      },
+      {
+        "en": "Fix l and d, toss a million needles completely at random onto a ruled page,",
+        "zh": "固定 l 与 d，往横格纸上完全随机地投掷一百万根针，"
+      },
+      {
+        "en": "and record the fraction that intersect a line.",
+        "zh": "并统计其中与直线相交的频率。"
+      },
+      {
+        "en": "That empirical hit frequency estimates p, and substituting it back yields an experimental estimate of pi.",
+        "zh": "这个经验命中率用来估计 p，代回公式便得出 π 的实验估计值。"
+      },
+      {
+        "en": "Professor Tsitsiklis shares a famous apocryphal tale of a wounded soldier recovering in a hospital after the American Civil War.",
+        "zh": "Tsitsiklis 教授分享了一则流传甚广的轶事：美国南北战争后，一位负伤住院的士兵"
+      },
+      {
+        "en": "Having heard of Buffon's formula, he supposedly spent his long hospital days tossing needles onto ruled paper to estimate pi.",
+        "zh": "听说布丰公式后，据说在漫长的养伤日子里靠往横格纸上投针来估算 π。"
+      },
+      {
+        "en": "Whether the story truly happened or not, the mathematics behind it is rock solid.",
+        "zh": "无论这则故事是否属实，背后的数学原理却坚如磐石。"
+      }
+    ]
+  },
+  {
+    "id": "s20_tsitsiklis_paper_clips",
+    "act": 3,
+    "kind": "body",
+    "title": "MIT Classroom Paper-Clip Experiment",
+    "tts": "Right inside his MIT lecture hall, Professor Tsitsiklis runs Buffon's experiment live on his overhead projector. First he simplifies the algebra by choosing line spacing d equal to twice the needle length l. Plugging d equals two l into p equals two l over pi d cancels two l cleanly, leaving p equals one over pi. With that single choice, estimating pi requires only taking the reciprocal of the hit fraction. To match his printed parallel grid, Tsitsiklis needed needles measuring three point one centimeters long. Unable to find sewing needles of that length, he improvised with everyday paper clips measuring three point one centimeters long. Tossing eight paper clips at random onto the lines, he tallied every crossing before the class. Exactly four out of eight paper clips intersected a line, giving an empirical probability of one half. Inverting one half yielded an estimate for pi equal to two, which Tsitsiklis laughed off as right in the ballpark within an engineering approximation.",
+    "zh": "就在 MIT 阶梯教室里，Tsitsiklis 教授把布丰实验搬上投影仪现场演示。他先简化代数，将平行线间距 d 选为针长 l 的两倍。把 d = 2l 代入 p = 2l/(πd)，上下约去 2l，干脆只留下 p = 1/π。仅凭这一选择，估算 π 只需对相交频率直接取倒数。为匹配印好的平行网格，他需要长度恰好 3.1 厘米的针。手头找不到这样长的缝衣针，他便改用同样长 3.1 厘米的普通回形针。他把八枚回形针随机抛向直线，当着全班面逐一清点相交数。八枚回形针中恰好有四枚压中直线，得出经验概率为 1/2。将 1/2 取倒数算出 π 的估计值为 2。Tsitsiklis 笑着调侃，按工程近似标准，这正落在合理范围内。",
+    "segments": [
+      {
+        "en": "Right inside his MIT lecture hall, Professor Tsitsiklis runs Buffon's experiment live on his overhead projector.",
+        "zh": "就在 MIT 阶梯教室里，Tsitsiklis 教授把布丰实验搬上投影仪现场演示。"
+      },
+      {
+        "en": "First he simplifies the algebra by choosing line spacing d equal to twice the needle length l.",
+        "zh": "他先简化代数，将平行线间距 d 选为针长 l 的两倍。"
+      },
+      {
+        "en": "Plugging d equals two l into p equals two l over pi d cancels two l cleanly,",
+        "zh": "把 d = 2l 代入 p = 2l/(πd)，上下约去 2l，"
+      },
+      {
+        "en": "leaving p equals one over pi.",
+        "zh": "干脆只留下 p = 1/π。"
+      },
+      {
+        "en": "With that single choice, estimating pi requires only taking the reciprocal of the hit fraction.",
+        "zh": "仅凭这一选择，估算 π 只需对相交频率直接取倒数。"
+      },
+      {
+        "en": "To match his printed parallel grid, Tsitsiklis needed needles measuring three point one centimeters long.",
+        "zh": "为匹配印好的平行网格，他需要长度恰好 3.1 厘米的针。"
+      },
+      {
+        "en": "Unable to find sewing needles of that length, he improvised with everyday paper clips measuring three point one centimeters long.",
+        "zh": "手头找不到这样长的缝衣针，他便改用同样长 3.1 厘米的普通回形针。"
+      },
+      {
+        "en": "Tossing eight paper clips at random onto the lines, he tallied every crossing before the class.",
+        "zh": "他把八枚回形针随机抛向直线，当着全班面逐一清点相交数。"
+      },
+      {
+        "en": "Exactly four out of eight paper clips intersected a line, giving an empirical probability of one half.",
+        "zh": "八枚回形针中恰好有四枚压中直线，得出经验概率为 1/2。"
+      },
+      {
+        "en": "Inverting one half yielded an estimate for pi equal to two,",
+        "zh": "将 1/2 取倒数算出 π 的估计值为 2。"
+      },
+      {
+        "en": "which Tsitsiklis laughed off as right in the ballpark within an engineering approximation.",
+        "zh": "Tsitsiklis 笑着调侃，按工程近似标准，这正落在合理范围内。"
+      }
+    ]
+  },
+  {
+    "id": "s21_lln_buffon_convergence",
+    "act": 3,
+    "kind": "body",
+    "title": "From Eight Paper Clips to Ten Thousand",
+    "tts": "Of course, landing on two instead of three point one four one five nine reveals why small samples are so noisy. With only eight paper clips dropped onto the grid, our empirical fraction moves in coarse steps of one eighth. Because one over pi is roughly zero point three one eight, two hits out of eight already jump the estimate to four, three hits give two point six seven, and four hits pulled the estimate down to two. Random fluctuation easily dominates eight trials. Watch what unfolds, however, when we scale the exact same independent Buffon experiment far upward. At one hundred needles, wild early swings calm down as the hit fraction hovers near zero point three two and the estimate settles near three. At one thousand independent drops, the running ratio tightens cleanly around three point one four. By ten thousand needles, random jitter fades away and the empirical reciprocal locks steadily onto three point one four one five nine, validating Buffon's exact integral through sheer repetition.",
+    "zh": "当然，结果落到 2 而非 3.14159，恰恰说明小样本噪声有多大。只投掷八枚回形针时，经验频率只能以 1/8 为步长粗糙跳跃。由于 1/π 约为 0.318，八次中命中两次就会把估计推到 4，命中三次是 2.67，而四次则拉低到了 2。区区八次试验里，随机涨落轻而易举占了上风。但请看，把完全相同的独立投针实验不断放大规模后，奇迹如何显现。投到一百根针时，早期的剧烈摆动平息下来，相交频率靠近 0.32，估计值稳在 3 附近。推进到一千次独立投掷，动态比值紧凑地收拢在 3.14 上下。等到一万根针落下，抽样抖动渐次消散，经验频率的倒数稳稳锁定 3.14159，用纯粹重复印证了布丰的精确积分。",
+    "segments": [
+      {
+        "en": "Of course, landing on two instead of three point one four one five nine reveals why small samples are so noisy.",
+        "zh": "当然，结果落到 2 而非 3.14159，恰恰说明小样本噪声有多大。"
+      },
+      {
+        "en": "With only eight paper clips dropped onto the grid, our empirical fraction moves in coarse steps of one eighth.",
+        "zh": "只投掷八枚回形针时，经验频率只能以 1/8 为步长粗糙跳跃。"
+      },
+      {
+        "en": "Because one over pi is roughly zero point three one eight, two hits out of eight already jump the estimate to four,",
+        "zh": "由于 1/π 约为 0.318，八次中命中两次就会把估计推到 4，"
+      },
+      {
+        "en": "three hits give two point six seven, and four hits pulled the estimate down to two.",
+        "zh": "命中三次是 2.67，而四次则拉低到了 2。"
+      },
+      {
+        "en": "Random fluctuation easily dominates eight trials.",
+        "zh": "区区八次试验里，随机涨落轻而易举占了上风。"
+      },
+      {
+        "en": "Watch what unfolds, however, when we scale the exact same independent Buffon experiment far upward.",
+        "zh": "但请看，把完全相同的独立投针实验不断放大规模后，奇迹如何显现。"
+      },
+      {
+        "en": "At one hundred needles, wild early swings calm down as the hit fraction hovers near zero point three two",
+        "zh": "投到一百根针时，早期的剧烈摆动平息下来，相交频率靠近 0.32，"
+      },
+      {
+        "en": "and the estimate settles near three.",
+        "zh": "估计值稳在 3 附近。"
+      },
+      {
+        "en": "At one thousand independent drops, the running ratio tightens cleanly around three point one four.",
+        "zh": "推进到一千次独立投掷，动态比值紧凑地收拢在 3.14 上下。"
+      },
+      {
+        "en": "By ten thousand needles, random jitter fades away and the empirical reciprocal locks steadily onto three point one four one five nine,",
+        "zh": "等到一万根针落下，抽样抖动渐次消散，经验频率的倒数稳稳锁定 3.14159，"
+      },
+      {
+        "en": "validating Buffon's exact integral through sheer repetition.",
+        "zh": "用纯粹重复印证了布丰的精确积分。"
+      }
+    ]
+  },
+  {
+    "id": "s22_curse_of_100_dimensions",
+    "act": 3,
+    "kind": "body",
+    "title": "When Integrals Climb to 100 Dimensions",
+    "tts": "Estimating pi with paper clips looks like a playful classroom stunt, and Professor Tsitsiklis candidly admits it is a silly way to compute pi. After all, Buffon's integral over x and theta involved only two variables and yielded cleanly to three lines of chalkboard calculus. Real problems in physics and statistics are rarely so kind. Often the integrand is far too intricate for closed form antiderivatives, and even more dramatically, the dimension climbs far beyond two. Instead of two random variables, imagine a scientific model involving one hundred random variables at once, demanding a full one hundred fold integral. Try evaluating that integral with a standard deterministic computer grid. Even a crude mesh placing just ten sample points along each coordinate axis needs ten points in one dimension, one hundred in two, one thousand in three, and ten to the one hundredth power in one hundred dimensions. That grid dwarfs every atom in the observable universe, completely breaking deterministic numerical integration on any computer.",
+    "zh": "靠抛回形针估算 π 仿佛只是课堂上的趣味演练，Tsitsiklis 教授也坦承拿它来算 π 确实有点笨拙。毕竟，布丰在 x 与 θ 上的积分只含两个变量，三行黑板微积分就能算得清清楚楚。但物理学与统计学里的真实难题极少如此友善。被积函数常常复杂到根本写不出解析原函数，更严峻的是维度远远不止二维。设想某个科学模型同时牵涉一百个随机变量，要求解的是一道完整的一百重积分。若试图用常规确定性网格在计算机上硬算，哪怕每条轴只粗糙地取十个采样点，一维是 10 个，二维是 100 个，三维是 1000 个，到了一百维便是 10 的 100 次方。这个网格规模远超可观测宇宙的原子总数，彻底击垮了任何计算机上的确定性数值积分。",
+    "segments": [
+      {
+        "en": "Estimating pi with paper clips looks like a playful classroom stunt,",
+        "zh": "靠抛回形针估算 π 仿佛只是课堂上的趣味演练，"
+      },
+      {
+        "en": "and Professor Tsitsiklis candidly admits it is a silly way to compute pi.",
+        "zh": "Tsitsiklis 教授也坦承拿它来算 π 确实有点笨拙。"
+      },
+      {
+        "en": "After all, Buffon's integral over x and theta involved only two variables and yielded cleanly to three lines of chalkboard calculus.",
+        "zh": "毕竟，布丰在 x 与 θ 上的积分只含两个变量，三行黑板微积分就能算得清清楚楚。"
+      },
+      {
+        "en": "Real problems in physics and statistics are rarely so kind.",
+        "zh": "但物理学与统计学里的真实难题极少如此友善。"
+      },
+      {
+        "en": "Often the integrand is far too intricate for closed form antiderivatives,",
+        "zh": "被积函数常常复杂到根本写不出解析原函数，"
+      },
+      {
+        "en": "and even more dramatically, the dimension climbs far beyond two.",
+        "zh": "更严峻的是维度远远不止二维。"
+      },
+      {
+        "en": "Instead of two random variables, imagine a scientific model involving one hundred random variables at once, demanding a full one hundred fold integral.",
+        "zh": "设想某个科学模型同时牵涉一百个随机变量，要求解的是一道完整的一百重积分。"
+      },
+      {
+        "en": "Try evaluating that integral with a standard deterministic computer grid.",
+        "zh": "若试图用常规确定性网格在计算机上硬算，"
+      },
+      {
+        "en": "Even a crude mesh placing just ten sample points along each coordinate axis needs ten points in one dimension,",
+        "zh": "哪怕每条轴只粗糙地取十个采样点，一维是 10 个，"
+      },
+      {
+        "en": "one hundred in two, one thousand in three, and ten to the one hundredth power in one hundred dimensions.",
+        "zh": "二维是 100 个，三维是 1000 个，到了一百维便是 10 的 100 次方。"
+      },
+      {
+        "en": "That grid dwarfs every atom in the observable universe, completely breaking deterministic numerical integration on any computer.",
+        "zh": "这个网格规模远超可观测宇宙的原子总数，彻底击垮了任何计算机上的确定性数值积分。"
+      }
+    ]
+  },
+  {
+    "id": "s23_monte_carlo_integration",
+    "act": 3,
+    "kind": "body",
+    "title": "The Monte Carlo Method",
+    "tts": "Here is where Buffon's idea transforms from a classroom curiosity into a true engine of modern science. When a hundred dimensional integral defeats both hand calculus and deterministic grids, you turn the problem completely around. Reinterpret that intractable integral as the probability of an event, or as an expected value, over those one hundred continuous random variables. Once the integral wears the guise of a probability, you never march across ten to the one hundredth grid cells. Instead, you instruct a computer to draw independent random samples of all one hundred variables, repeating the simulated experiment thousands or millions of times. On each random draw, you test whether the sample lands in your target set, or evaluate the integrand directly, and average the outcomes. That empirical average estimates the probability, giving a sharp numerical estimate of the integral itself. Called the Monte Carlo method for evaluating integrals, this simulation strategy sits at the core of everyday work in physics, statistics, and computer science.",
+    "zh": "正是在这里，布丰的思想从课堂趣谈蜕变为现代科学的真正引擎。当一百维积分同时击退手算微积分与确定性网格时，你可以把问题彻底倒转过来。把这道棘手的积分重新诠释为这一百个连续随机变量上的某个事件概率或期望值。一旦积分披上了概率的外衣，你便再也不用遍历 10 的 100 次方个网格单元。相反，只需让计算机独立抽取这一百个变量的随机样本，把模拟试验成千上万乃至上百万次地重复执行。每次随机抽样时，检验样本是否落入目标集合，或者直接计算被积函数值，再对所有结果求平均。这个经验均值估计出概率，从而给出了原积分的精准数值近似。这就是著名的蒙特卡洛积分法，如今已成为物理学、统计学与计算机科学日常研究的核心工具。",
+    "segments": [
+      {
+        "en": "Here is where Buffon's idea transforms from a classroom curiosity into a true engine of modern science.",
+        "zh": "正是在这里，布丰的思想从课堂趣谈蜕变为现代科学的真正引擎。"
+      },
+      {
+        "en": "When a hundred dimensional integral defeats both hand calculus and deterministic grids, you turn the problem completely around.",
+        "zh": "当一百维积分同时击退手算微积分与确定性网格时，你可以把问题彻底倒转过来。"
+      },
+      {
+        "en": "Reinterpret that intractable integral as the probability of an event, or as an expected value,",
+        "zh": "把这道棘手的积分重新诠释为这一百个连续随机变量上的"
+      },
+      {
+        "en": "over those one hundred continuous random variables.",
+        "zh": "某个事件概率或期望值。"
+      },
+      {
+        "en": "Once the integral wears the guise of a probability, you never march across ten to the one hundredth grid cells.",
+        "zh": "一旦积分披上了概率的外衣，你便再也不用遍历 10 的 100 次方个网格单元。"
+      },
+      {
+        "en": "Instead, you instruct a computer to draw independent random samples of all one hundred variables,",
+        "zh": "相反，只需让计算机独立抽取这一百个变量的随机样本，"
+      },
+      {
+        "en": "repeating the simulated experiment thousands or millions of times.",
+        "zh": "把模拟试验成千上万乃至上百万次地重复执行。"
+      },
+      {
+        "en": "On each random draw, you test whether the sample lands in your target set, or evaluate the integrand directly,",
+        "zh": "每次随机抽样时，检验样本是否落入目标集合，或者直接计算被积函数值，"
+      },
+      {
+        "en": "and average the outcomes. That empirical average estimates the probability, giving a sharp numerical estimate of the integral itself.",
+        "zh": "再对所有结果求平均。这个经验均值估计出概率，从而给出了原积分的精准数值近似。"
+      },
+      {
+        "en": "Called the Monte Carlo method for evaluating integrals,",
+        "zh": "这就是著名的蒙特卡洛积分法，"
+      },
+      {
+        "en": "this simulation strategy sits at the core of everyday work in physics, statistics, and computer science.",
+        "zh": "如今已成为物理学、统计学与计算机科学日常研究的核心工具。"
+      }
+    ]
+  },
+  {
+    "id": "s24_buffon_montecarlo_plate",
+    "act": 3,
+    "kind": "body",
+    "title": "Archival Plate: Buffon and Monte Carlo",
+    "tts": "Let us pause on our second archival cotton paper plate to anchor both landmarks of Section Three Point Four. On the left rests the complete four step Buffon derivation for a needle of length l shorter than spacing d. First, define the continuous sample space: center distance x in zero to d over two and angle theta in zero to pi over two. Second, express pure symmetry through uniform independent coordinates, giving flat joint density four over pi d. Third, isolate the crossing region beneath the sine arch x at most l over two times sine of theta. Fourth, integrate over x then theta to land cleanly on two l over pi d, reducing to one over pi when d equals two l. Beside it stands the Monte Carlo principle: recast an intractable high dimensional integral as a probability, then simulate independent random draws to bypass exponential grid explosion. With joint densities and independence secured, we enter the subtlest concept of today: continuous conditioning.",
+    "zh": "让我们在第二张档案棉纸原理板上停驻片刻，将第 3.4 节的两座里程碑牢牢定格。左侧完整记录了当针长 l 小于线距 d 时，布丰投针问题的四步推导。第一步，划定连续样本空间：中心距 x 取自 [0, d/2]，夹角 θ 取自 [0, π/2]。第二步，将完全对称性化为均匀独立坐标，得到平坦联合密度 4/(πd)。第三步，标出正弦拱形 x ≤ (l/2)sinθ 下方的相交区域。第四步，先对 x 再对 θ 积分，稳稳算出 2l/(πd)，当 d = 2l 时即化为 1/π。右侧则是蒙特卡洛原理：把棘手的高维积分改写为概率，借独立随机模拟绕开指数级网格爆炸。掌握了联合密度与独立性之后，现在我们步入今天最微妙的概念：连续条件分布。",
+    "segments": [
+      {
+        "en": "Let us pause on our second archival cotton paper plate to anchor both landmarks of Section Three Point Four.",
+        "zh": "让我们在第二张档案棉纸原理板上停驻片刻，将第 3.4 节的两座里程碑牢牢定格。"
+      },
+      {
+        "en": "On the left rests the complete four step Buffon derivation for a needle of length l shorter than spacing d.",
+        "zh": "左侧完整记录了当针长 l 小于线距 d 时，布丰投针问题的四步推导。"
+      },
+      {
+        "en": "First, define the continuous sample space: center distance x in zero to d over two",
+        "zh": "第一步，划定连续样本空间：中心距 x 取自 [0, d/2]，"
+      },
+      {
+        "en": "and angle theta in zero to pi over two.",
+        "zh": "夹角 θ 取自 [0, π/2]。"
+      },
+      {
+        "en": "Second, express pure symmetry through uniform independent coordinates, giving flat joint density four over pi d.",
+        "zh": "第二步，将完全对称性化为均匀独立坐标，得到平坦联合密度 4/(πd)。"
+      },
+      {
+        "en": "Third, isolate the crossing region beneath the sine arch x at most l over two times sine of theta.",
+        "zh": "第三步，标出正弦拱形 x ≤ (l/2)sinθ 下方的相交区域。"
+      },
+      {
+        "en": "Fourth, integrate over x then theta to land cleanly on two l over pi d,",
+        "zh": "第四步，先对 x 再对 θ 积分，稳稳算出 2l/(πd)，"
+      },
+      {
+        "en": "reducing to one over pi when d equals two l.",
+        "zh": "当 d = 2l 时即化为 1/π。"
+      },
+      {
+        "en": "Beside it stands the Monte Carlo principle: recast an intractable high dimensional integral as a probability,",
+        "zh": "右侧则是蒙特卡洛原理：把棘手的高维积分改写为概率，"
+      },
+      {
+        "en": "then simulate independent random draws to bypass exponential grid explosion.",
+        "zh": "借独立随机模拟绕开指数级网格爆炸。"
+      },
+      {
+        "en": "With joint densities and independence secured, we enter the subtlest concept of today: continuous conditioning.",
+        "zh": "掌握了联合密度与独立性之后，现在我们步入今天最微妙的概念：连续条件分布。"
+      }
+    ]
+  },
+  {
+    "id": "s25_zero_prob_conditioning",
+    "act": 4,
+    "kind": "body",
+    "title": "The Zero-Probability Conditioning Subtlety",
+    "tts": "Now Professor Tsitsiklis enters the hardest concept of the day: conditioning one continuous random variable X on the observed value of another variable Y. Recall what any ordinary density really tells us. It gives probabilities of tiny intervals: the probability that X lands between x and x plus delta is approximately f sub X of x times delta. Naturally, we want a conditional density f sub X given Y of x given y to play that exact same role inside a conditional universe where Y is known. Multiplying that conditional density by delta should approximate the probability that X lands near x given Y equals y. Notice carefully, however, that Tsitsiklis writes an approximately equal sign rather than exact equality. Classical conditional probability divides P of A intersect B by P of B, and that ratio breaks down whenever P of B equals zero. For continuous Y, the exact point Y equals little y carries probability zero, collapsing naive division into zero over zero.",
+    "zh": "现在 Tsitsiklis 教授迈入今天最棘手的概念：在已知另一连续变量 Y 的条件下，对连续随机变量 X 求条件分布。回想普通密度函数的真实含义：它给出微小区间上的概率，X 落在 [x, x+δ] 内的概率近似等于 f_X(x)δ。自然地，我们希望条件密度 f_(X|Y)(x|y) 能在已知 Y 的条件宇宙里扮演完全相同的角色。把这个条件密度乘以 δ，应当近似给出给定 Y = y 时 X 落在 x 附近的概率。但请仔细留意：Tsitsiklis 写下的是约等号而非严格等号。经典条件概率把 P(A∩B) 除以 P(B)，可只要 P(B) 为零，这一商式便立刻失效。对连续变量 Y 而言，精确单点 Y = y 的概率恰为零，直接相除只会撞上 0/0。",
+    "segments": [
+      {
+        "en": "Now Professor Tsitsiklis enters the hardest concept of the day:",
+        "zh": "现在 Tsitsiklis 教授迈入今天最棘手的概念："
+      },
+      {
+        "en": "conditioning one continuous random variable X on the observed value of another variable Y.",
+        "zh": "在已知另一连续变量 Y 的条件下，对连续随机变量 X 求条件分布。"
+      },
+      {
+        "en": "Recall what any ordinary density really tells us. It gives probabilities of tiny intervals:",
+        "zh": "回想普通密度函数的真实含义：它给出微小区间上的概率，"
+      },
+      {
+        "en": "the probability that X lands between x and x plus delta is approximately f sub X of x times delta.",
+        "zh": "X 落在 [x, x+δ] 内的概率近似等于 f_X(x)δ。"
+      },
+      {
+        "en": "Naturally, we want a conditional density f sub X given Y of x given y to play that exact same role",
+        "zh": "自然地，我们希望条件密度 f_(X|Y)(x|y) 能"
+      },
+      {
+        "en": "inside a conditional universe where Y is known.",
+        "zh": "在已知 Y 的条件宇宙里扮演完全相同的角色。"
+      },
+      {
+        "en": "Multiplying that conditional density by delta should approximate the probability that X lands near x given Y equals y.",
+        "zh": "把这个条件密度乘以 δ，应当近似给出给定 Y = y 时 X 落在 x 附近的概率。"
+      },
+      {
+        "en": "Notice carefully, however, that Tsitsiklis writes an approximately equal sign rather than exact equality.",
+        "zh": "但请仔细留意：Tsitsiklis 写下的是约等号而非严格等号。"
+      },
+      {
+        "en": "Classical conditional probability divides P of A intersect B by P of B,",
+        "zh": "经典条件概率把 P(A∩B) 除以 P(B)，"
+      },
+      {
+        "en": "and that ratio breaks down whenever P of B equals zero.",
+        "zh": "可只要 P(B) 为零，这一商式便立刻失效。"
+      },
+      {
+        "en": "For continuous Y, the exact point Y equals little y carries probability zero, collapsing naive division into zero over zero.",
+        "zh": "对连续变量 Y 而言，精确单点 Y = y 的概率恰为零，直接相除只会撞上 0/0。"
+      }
+    ]
+  },
+  {
+    "id": "s26_infinitesimal_band_limit",
+    "act": 4,
+    "kind": "body",
+    "title": "Conditioning on an Infinitesimal Band",
+    "tts": "To rescue conditioning from zero over zero, we replace the exact point with a positive probability neighborhood. Instead of asserting capital Y equals little y to infinite precision, we condition on Y landing very close to y, inside a thin horizontal band from y to y plus delta two. In practice, Tsitsiklis remarks, you casually say Y equals one point three and ask for X's distribution. Formally, however, you mean Y landed infinitesimally close to one point three, tracking the limit as delta two shrinks toward zero. Because this narrow band holds positive probability, ordinary conditional probability works cleanly. Now inspect the ratio. The numerator is the joint probability that X lands in x to x plus delta one while Y lands in y to y plus delta two: a tiny rectangular patch of probability approximately f sub X comma Y of x comma y times delta one delta two. The denominator is the band's marginal probability, approximately f sub Y of y times delta two.",
+    "zh": "为了把条件概率从 0/0 中解救出来，我们用正概率邻域取代精确单点。不再要求 Y 无限精确地等于 y，而是改以 Y 落入贴近 y 的狭窄水平带 [y, y+δ_2] 为条件。Tsitsiklis 指出，实战中人们常顺口说 Y = 1.3，直接求解 X 的分布。但严格而言，这代表 Y 无限接近 1.3，我们在带宽 δ_2 趋于零时考察极限。正因这条细带具有正概率，经典条件概率得以顺畅运作。现在检视这个比值：分子是 X 落在 [x, x+δ_1] 内、同时 Y 落在 [y, y+δ_2] 内的联合概率，即微小矩形块的概率，近似为 f_(X,Y)(x,y) δ_1 δ_2。分母则是细带的边缘概率，近似为 f_Y(y) δ_2。",
+    "segments": [
+      {
+        "en": "To rescue conditioning from zero over zero, we replace the exact point with a positive probability neighborhood.",
+        "zh": "为了把条件概率从 0/0 中解救出来，我们用正概率邻域取代精确单点。"
+      },
+      {
+        "en": "Instead of asserting capital Y equals little y to infinite precision,",
+        "zh": "不再要求 Y 无限精确地等于 y，"
+      },
+      {
+        "en": "we condition on Y landing very close to y, inside a thin horizontal band from y to y plus delta two.",
+        "zh": "而是改以 Y 落入贴近 y 的狭窄水平带 [y, y+δ_2] 为条件。"
+      },
+      {
+        "en": "In practice, Tsitsiklis remarks, you casually say Y equals one point three and ask for X's distribution.",
+        "zh": "Tsitsiklis 指出，实战中人们常顺口说 Y = 1.3，直接求解 X 的分布。"
+      },
+      {
+        "en": "Formally, however, you mean Y landed infinitesimally close to one point three,",
+        "zh": "但严格而言，这代表 Y 无限接近 1.3，"
+      },
+      {
+        "en": "tracking the limit as delta two shrinks toward zero.",
+        "zh": "我们在带宽 δ_2 趋于零时考察极限。"
+      },
+      {
+        "en": "Because this narrow band holds positive probability, ordinary conditional probability works cleanly.",
+        "zh": "正因这条细带具有正概率，经典条件概率得以顺畅运作。"
+      },
+      {
+        "en": "Now inspect the ratio. The numerator is the joint probability that X lands in x to x plus delta one",
+        "zh": "现在检视这个比值：分子是 X 落在 [x, x+δ_1] 内、"
+      },
+      {
+        "en": "while Y lands in y to y plus delta two:",
+        "zh": "同时 Y 落在 [y, y+δ_2] 内的联合概率，"
+      },
+      {
+        "en": "a tiny rectangular patch of probability approximately f sub X comma Y of x comma y times delta one delta two.",
+        "zh": "即微小矩形块的概率，近似为 f_(X,Y)(x,y) δ_1 δ_2。"
+      },
+      {
+        "en": "The denominator is the band's marginal probability, approximately f sub Y of y times delta two.",
+        "zh": "分母则是细带的边缘概率，近似为 f_Y(y) δ_2。"
+      }
+    ]
+  },
+  {
+    "id": "s27_conditional_pdf_formula",
+    "act": 4,
+    "kind": "body",
+    "title": "The Conditional PDF Law",
+    "tts": "Now watch both infinitesimal widths cancel cleanly away. On the left sits our desired conditional interval probability, f sub X given Y of x given y times delta one. On the right sits our patch over band ratio: the joint density times delta one delta two, divided by f sub Y of y times delta two. First, band thickness delta two cancels immediately between top and bottom. Next, interval width delta one cancels from both sides. Taking the limit as both deltas vanish defines the conditional PDF: f sub X given Y of x given y equals the joint density f sub X comma Y of x comma y over f sub Y of y, whenever f sub Y of y is strictly positive. As Tsitsiklis smiles, that long careful limit arrives exactly where our discrete dictionary hinted: replace every discrete PMF letter p with a continuous PDF letter f. Syntactically it looks like a one letter swap, yet its meaning rests on that infinitesimal neighborhood limit.",
+    "zh": "现在请看两个无穷小宽度如何干脆地约消。左边是我们期待的条件区间概率 f_(X|Y)(x|y) δ_1。右边则是矩形块与水平带之比：联合密度乘以 δ_1 δ_2，除以 f_Y(y) δ_2。首先，带宽 δ_2 在分子分母间瞬间抵消。接着，区间宽度 δ_1 也从两侧同时约去。令两个 δ 趋于零取极限，条件 PDF 正式落定：条件密度 f_(X|Y)(x|y) 即等于联合密度 f_(X,Y)(x,y) 除以 f_Y(y)，前提是 f_Y(y) 严格大于 0。正如 Tsitsiklis 笑着总结的，漫长严谨的极限恰恰落回离散词典暗示的位置：把每个离散 PMF 字母 p 换成连续 PDF 字母 f。形式上宛如单字母替换，内涵却扎根于无穷小邻域极限。",
+    "segments": [
+      {
+        "en": "Now watch both infinitesimal widths cancel cleanly away.",
+        "zh": "现在请看两个无穷小宽度如何干脆地约消。"
+      },
+      {
+        "en": "On the left sits our desired conditional interval probability, f sub X given Y of x given y times delta one.",
+        "zh": "左边是我们期待的条件区间概率 f_(X|Y)(x|y) δ_1。"
+      },
+      {
+        "en": "On the right sits our patch over band ratio: the joint density times delta one delta two,",
+        "zh": "右边则是矩形块与水平带之比：联合密度乘以 δ_1 δ_2，"
+      },
+      {
+        "en": "divided by f sub Y of y times delta two.",
+        "zh": "除以 f_Y(y) δ_2。"
+      },
+      {
+        "en": "First, band thickness delta two cancels immediately between top and bottom.",
+        "zh": "首先，带宽 δ_2 在分子分母间瞬间抵消。"
+      },
+      {
+        "en": "Next, interval width delta one cancels from both sides.",
+        "zh": "接着，区间宽度 δ_1 也从两侧同时约去。"
+      },
+      {
+        "en": "Taking the limit as both deltas vanish defines the conditional PDF: f sub X given Y of x given y",
+        "zh": "令两个 δ 趋于零取极限，条件 PDF 正式落定：条件密度 f_(X|Y)(x|y) 即"
+      },
+      {
+        "en": "equals the joint density f sub X comma Y of x comma y over f sub Y of y,",
+        "zh": "等于联合密度 f_(X,Y)(x,y) 除以 f_Y(y)，"
+      },
+      {
+        "en": "whenever f sub Y of y is strictly positive.",
+        "zh": "前提是 f_Y(y) 严格大于 0。"
+      },
+      {
+        "en": "As Tsitsiklis smiles, that long careful limit arrives exactly where our discrete dictionary hinted:",
+        "zh": "正如 Tsitsiklis 笑着总结的，漫长严谨的极限恰恰落回离散词典暗示的位置："
+      },
+      {
+        "en": "replace every discrete PMF letter p with a continuous PDF letter f.",
+        "zh": "把每个离散 PMF 字母 p 换成连续 PDF 字母 f。"
+      },
+      {
+        "en": "Syntactically it looks like a one letter swap, yet its meaning rests on that infinitesimal neighborhood limit.",
+        "zh": "形式上宛如单字母替换，内涵却扎根于无穷小邻域极限。"
+      }
+    ]
+  },
+  {
+    "id": "s28_independence_via_conditioning",
+    "act": 4,
+    "kind": "body",
+    "title": "Independence Through Conditioning",
+    "tts": "Before entering three dimensional geometry, our new conditional density law fulfills a promise from Act Two. Earlier, we defined continuous variables X and Y to be independent when their joint density factors into their marginals: f sub X comma Y of x comma y equals f sub X of x times f sub Y of y. We claimed intuitively that independence means knowing Y never alters our beliefs about X. Now two quick lines of algebra confirm that claim rigorously. Begin with our conditional density formula, dividing the joint density by the marginal f sub Y of y. Substitute the product f sub X of x times f sub Y of y straight into the numerator. Wherever f sub Y of y is positive, the factor f sub Y of y cancels cleanly above and below. All that remains is f sub X given Y of x given y equals f sub X of x. Conditional and marginal densities match identically, proving mathematically that learning Y leaves beliefs about X completely unchanged.",
+    "zh": "在迈入三维几何前，崭新的条件密度公式先兑现了第二幕的承诺。此前我们把连续变量 X 与 Y 的独立性定义为联合密度可拆成边缘密度之积：f_(X,Y)(x,y) = f_X(x)f_Y(y)。当时我们凭直觉说，独立意味着获知 Y 绝不改变对 X 的信念。现在短短两行代数就能给出严密证明。取出条件密度公式，用联合密度除以边缘密度 f_Y(y)。把乘积 f_X(x)f_Y(y) 直接代进分子。只要 f_Y(y) 为正，分子分母里相同的因子 f_Y(y) 便干净利落地约消。最终只剩下 f_(X|Y)(x|y) = f_X(x)。条件密度与边缘密度分毫不差，从数学上证明了得知 Y 丝毫不改变对 X 的信念。",
+    "segments": [
+      {
+        "en": "Before entering three dimensional geometry, our new conditional density law fulfills a promise from Act Two.",
+        "zh": "在迈入三维几何前，崭新的条件密度公式先兑现了第二幕的承诺。"
+      },
+      {
+        "en": "Earlier, we defined continuous variables X and Y to be independent when their joint density factors into their marginals:",
+        "zh": "此前我们把连续变量 X 与 Y 的独立性定义为联合密度可拆成边缘密度之积："
+      },
+      {
+        "en": "f sub X comma Y of x comma y equals f sub X of x times f sub Y of y.",
+        "zh": "f_(X,Y)(x,y) = f_X(x)f_Y(y)。"
+      },
+      {
+        "en": "We claimed intuitively that independence means knowing Y never alters our beliefs about X.",
+        "zh": "当时我们凭直觉说，独立意味着获知 Y 绝不改变对 X 的信念。"
+      },
+      {
+        "en": "Now two quick lines of algebra confirm that claim rigorously.",
+        "zh": "现在短短两行代数就能给出严密证明。"
+      },
+      {
+        "en": "Begin with our conditional density formula, dividing the joint density by the marginal f sub Y of y.",
+        "zh": "取出条件密度公式，用联合密度除以边缘密度 f_Y(y)。"
+      },
+      {
+        "en": "Substitute the product f sub X of x times f sub Y of y straight into the numerator.",
+        "zh": "把乘积 f_X(x)f_Y(y) 直接代进分子。"
+      },
+      {
+        "en": "Wherever f sub Y of y is positive, the factor f sub Y of y cancels cleanly above and below.",
+        "zh": "只要 f_Y(y) 为正，分子分母里相同的因子 f_Y(y) 便干净利落地约消。"
+      },
+      {
+        "en": "All that remains is f sub X given Y of x given y equals f sub X of x.",
+        "zh": "最终只剩下 f_(X|Y)(x|y) = f_X(x)。"
+      },
+      {
+        "en": "Conditional and marginal densities match identically, proving mathematically that learning Y leaves beliefs about X completely unchanged.",
+        "zh": "条件密度与边缘密度分毫不差，从数学上证明了得知 Y 丝毫不改变对 X 的信念。"
+      }
+    ]
+  },
+  {
+    "id": "s29_3d_slicing_theater",
+    "act": 4,
+    "kind": "body",
+    "title": "Slicing the 3D Joint Surface",
+    "tts": "Now let us step into three dimensions and watch conditional densities take vivid geometric form. Floating above the horizontal x y plane stands our three dimensional joint density surface, z equals f sub X comma Y of x comma y. Its total volume above the plane equals one, and every ridge and basin shows where probability mass gathers densely or thins out. Now suppose someone informs us that capital X has landed at one specific fixed value, little x. Geometrically, fixing x drives a translucent vertical slicing plane straight through the three dimensional mountain along the line of constant x. Along that glowing cut curve, x is locked completely still while y ranges freely over all real numbers. Notice what that silhouette immediately communicates. Inside the conditional universe restricted to this fixed line, tall peaks along the cut highlight values of y that are relatively likely alongside this x, whereas low troughs mark unlikely values of y. That vertical slice already captures the exact relative shape of Y given X.",
+    "zh": "现在让我们步入三维空间，亲眼观看条件密度如何化作鲜活的几何形态。悬浮在水平 x-y 平面上方的，是三维联合密度曲面 z = f_(X,Y)(x,y)。它在平面上方的总体积等于 1，每一道山脊与盆地都标示着概率质量的聚散疏密。现在假设有人告知我们，随机变量 X 落在了某个具体的定值 x。在几何上，固定 x 相当于沿常值 x 直线，将一张半透明竖直切面径直劈入这座三维山峰。在这道发光的交线上，x 被彻底锁死，而 y 仍在全体实数上自由延展。请看这道剪影瞬间传递了什么信息。在局限于这条定值直线的条件宇宙里，切片上的高峰标出与此 x 相伴时较易出现的 y 值，而低谷则代表不易出现的 y 值。这道竖直切片已经精确勾勒出 Y 给定 X 时的相对形状。",
+    "segments": [
+      {
+        "en": "Now let us step into three dimensions and watch conditional densities take vivid geometric form.",
+        "zh": "现在让我们步入三维空间，亲眼观看条件密度如何化作鲜活的几何形态。"
+      },
+      {
+        "en": "Floating above the horizontal x y plane stands our three dimensional joint density surface, z equals f sub X comma Y of x comma y.",
+        "zh": "悬浮在水平 x-y 平面上方的，是三维联合密度曲面 z = f_(X,Y)(x,y)。"
+      },
+      {
+        "en": "Its total volume above the plane equals one, and every ridge and basin shows where probability mass gathers densely or thins out.",
+        "zh": "它在平面上方的总体积等于 1，每一道山脊与盆地都标示着概率质量的聚散疏密。"
+      },
+      {
+        "en": "Now suppose someone informs us that capital X has landed at one specific fixed value, little x.",
+        "zh": "现在假设有人告知我们，随机变量 X 落在了某个具体的定值 x。"
+      },
+      {
+        "en": "Geometrically, fixing x drives a translucent vertical slicing plane straight through the three dimensional mountain along the line of constant x.",
+        "zh": "在几何上，固定 x 相当于沿常值 x 直线，将一张半透明竖直切面径直劈入这座三维山峰。"
+      },
+      {
+        "en": "Along that glowing cut curve, x is locked completely still while y ranges freely over all real numbers.",
+        "zh": "在这道发光的交线上，x 被彻底锁死，而 y 仍在全体实数上自由延展。"
+      },
+      {
+        "en": "Notice what that silhouette immediately communicates.",
+        "zh": "请看这道剪影瞬间传递了什么信息。"
+      },
+      {
+        "en": "Inside the conditional universe restricted to this fixed line, tall peaks along the cut highlight values of y",
+        "zh": "在局限于这条定值直线的条件宇宙里，切片上的高峰标出"
+      },
+      {
+        "en": "that are relatively likely alongside this x, whereas low troughs mark unlikely values of y.",
+        "zh": "与此 x 相伴时较易出现的 y 值，而低谷则代表不易出现的 y 值。"
+      },
+      {
+        "en": "That vertical slice already captures the exact relative shape of Y given X.",
+        "zh": "这道竖直切片已经精确勾勒出 Y 给定 X 时的相对形状。"
+      }
+    ]
+  },
+  {
+    "id": "s30_slice_area_is_marginal",
+    "act": 4,
+    "kind": "body",
+    "title": "Raw Slice Area Equals the Marginal",
+    "tts": "Yet a raw vertical slice carved from the joint surface is not yet a valid probability density for Y. To see why, compute the area underneath that slice by integrating the joint density f sub X comma Y across all y from minus infinity to plus infinity. We already evaluated that exact integral in Act One during marginalization. Integrating across all y yields the marginal density f sub X of x, and in general that area is not equal to one. Sweep our slicing plane steadily across the x axis to see the contrast vividly. Near the heart of the three dimensional mountain, the slice rises wide and tall, enclosing a substantial area f sub X of x that tells us those central x values occur frequently. Slide the plane far into the outer tail, and the raw slice shrinks into a tiny ripple with minuscule area f sub X of x. Every raw slice carries the right silhouette along y, yet fails the unit area axiom.",
+    "zh": "然而，直接从联合曲面切出的原始竖直切片，还不是 Y 的合法概率密度。想看清原因，只需对联合密度 f_(X,Y)，沿所有 y 从负无穷积分到正无穷，算出切片下的面积。早在第一幕推导边缘化时，我们就已经算过这个积分。对全部 y 积分得到的是边缘密度 f_X(x)，而一般而言这个面积并不等于 1。让切面沿 x 轴稳步扫过，反差便一目了然。靠近三维山峰腹地时，切片高大宽广，围出可观的面积 f_X(x)，说明这些中心 x 值相当常见。把切面推向遥远尾部，原始切片便缩水成一道微小波纹，面积 f_X(x) 极小。每道原始切片沿 y 的轮廓都对，却都不满足单位面积公理。",
+    "segments": [
+      {
+        "en": "Yet a raw vertical slice carved from the joint surface is not yet a valid probability density for Y.",
+        "zh": "然而，直接从联合曲面切出的原始竖直切片，还不是 Y 的合法概率密度。"
+      },
+      {
+        "en": "To see why, compute the area underneath that slice by integrating the joint density f sub X comma Y",
+        "zh": "想看清原因，只需对联合密度 f_(X,Y)，"
+      },
+      {
+        "en": "across all y from minus infinity to plus infinity.",
+        "zh": "沿所有 y 从负无穷积分到正无穷，算出切片下的面积。"
+      },
+      {
+        "en": "We already evaluated that exact integral in Act One during marginalization.",
+        "zh": "早在第一幕推导边缘化时，我们就已经算过这个积分。"
+      },
+      {
+        "en": "Integrating across all y yields the marginal density f sub X of x,",
+        "zh": "对全部 y 积分得到的是边缘密度 f_X(x)，"
+      },
+      {
+        "en": "and in general that area is not equal to one.",
+        "zh": "而一般而言这个面积并不等于 1。"
+      },
+      {
+        "en": "Sweep our slicing plane steadily across the x axis to see the contrast vividly.",
+        "zh": "让切面沿 x 轴稳步扫过，反差便一目了然。"
+      },
+      {
+        "en": "Near the heart of the three dimensional mountain, the slice rises wide and tall,",
+        "zh": "靠近三维山峰腹地时，切片高大宽广，"
+      },
+      {
+        "en": "enclosing a substantial area f sub X of x that tells us those central x values occur frequently.",
+        "zh": "围出可观的面积 f_X(x)，说明这些中心 x 值相当常见。"
+      },
+      {
+        "en": "Slide the plane far into the outer tail, and the raw slice shrinks into a tiny ripple with minuscule area f sub X of x.",
+        "zh": "把切面推向遥远尾部，原始切片便缩水成一道微小波纹，面积 f_X(x) 极小。"
+      },
+      {
+        "en": "Every raw slice carries the right silhouette along y, yet fails the unit area axiom.",
+        "zh": "每道原始切片沿 y 的轮廓都对，却都不满足单位面积公理。"
+      }
+    ]
+  },
+  {
+    "id": "s31_renormalizing_every_slice",
+    "act": 4,
+    "kind": "body",
+    "title": "Renormalizing Slices to Unit Area",
+    "tts": "Now the denominator of our conditional PDF formula springs to life as pure geometry. Inside the conditional universe where X equals x, total probability across all y must equal one, so we divide each raw slice by its own area, the constant f sub X of x. Dividing by that positive constant never distorts the relative profile along y. It purely scales the curve vertically until the area underneath locks onto exact unit measure one. Watch the entire family of slices renormalize together across the stage. Best of all, look far out in the tail where the original joint slice was so flat it was almost invisible on the three dimensional surface. Dividing that whisper thin curve by its tiny marginal area f sub X of x lifts it dramatically into a tall, razor sharp spike of area one. As Professor Tsitsiklis tells his class, this single picture of slicing and renormalizing to unit area is worth about as much as anything else in this chapter.",
+    "zh": "此刻，条件 PDF 公式的分母瞬间化作了纯粹的几何动作。在 X = x 的条件宇宙中，对所有 y 的总概率必须等于 1，因此我们把每道原始切片除以自身的面积常数 f_X(x)。除以这个正常数绝不会扭曲曲线沿 y 方向的相对轮廓。它纯粹沿竖直方向缩放曲线，直至下方围出的面积精准锁定在 1。请看整族切片在舞台上同步完成归一化。最精彩的一幕发生在遥远的尾部，那里的原始切片原本扁平得在三维曲面上几乎隐形。把这道极薄的曲线除以自身微小的边缘面积 f_X(x)，它竟骤然拔地而起，化作一座面积为 1 的细长尖峰。正如 Tsitsiklis 教授对全班所说，这幅切开并重标定为单位面积的图景，分量几乎抵得上整章的任何内容。",
+    "segments": [
+      {
+        "en": "Now the denominator of our conditional PDF formula springs to life as pure geometry.",
+        "zh": "此刻，条件 PDF 公式的分母瞬间化作了纯粹的几何动作。"
+      },
+      {
+        "en": "Inside the conditional universe where X equals x, total probability across all y must equal one,",
+        "zh": "在 X = x 的条件宇宙中，对所有 y 的总概率必须等于 1，"
+      },
+      {
+        "en": "so we divide each raw slice by its own area, the constant f sub X of x.",
+        "zh": "因此我们把每道原始切片除以自身的面积常数 f_X(x)。"
+      },
+      {
+        "en": "Dividing by that positive constant never distorts the relative profile along y.",
+        "zh": "除以这个正常数绝不会扭曲曲线沿 y 方向的相对轮廓。"
+      },
+      {
+        "en": "It purely scales the curve vertically until the area underneath locks onto exact unit measure one.",
+        "zh": "它纯粹沿竖直方向缩放曲线，直至下方围出的面积精准锁定在 1。"
+      },
+      {
+        "en": "Watch the entire family of slices renormalize together across the stage.",
+        "zh": "请看整族切片在舞台上同步完成归一化。"
+      },
+      {
+        "en": "Best of all, look far out in the tail where the original joint slice was so flat",
+        "zh": "最精彩的一幕发生在遥远的尾部，那里的原始切片原本扁平得"
+      },
+      {
+        "en": "it was almost invisible on the three dimensional surface.",
+        "zh": "在三维曲面上几乎隐形。"
+      },
+      {
+        "en": "Dividing that whisper thin curve by its tiny marginal area f sub X of x lifts it dramatically",
+        "zh": "把这道极薄的曲线除以自身微小的边缘面积 f_X(x)，它竟骤然拔地而起，"
+      },
+      {
+        "en": "into a tall, razor sharp spike of area one.",
+        "zh": "化作一座面积为 1 的细长尖峰。"
+      },
+      {
+        "en": "As Professor Tsitsiklis tells his class, this single picture of slicing and renormalizing to unit area",
+        "zh": "正如 Tsitsiklis 教授对全班所说，这幅切开并重标定为单位面积的图景，"
+      },
+      {
+        "en": "is worth about as much as anything else in this chapter.",
+        "zh": "分量几乎抵得上整章的任何内容。"
+      }
+    ]
+  },
+  {
+    "id": "s32_conditional_pdf_given_event",
+    "act": 4,
+    "kind": "body",
+    "title": "Conditioning a Density on an Event",
+    "tts": "To close Act Four, let us connect back to a simpler cousin Tsitsiklis previewed in his opening roadmap: conditioning a single continuous variable X on an event A with positive probability. Because P of A exceeds zero, no zero over zero subtlety ever arises here. Begin with the unconditional density curve f sub X of x enclosing total area one along the real axis. Now you learn that event A has occurred, meaning X landed inside a specified interval or subset A. Immediately your universe contracts onto A alone. Every outcome x outside A becomes impossible, so the conditional density drops flat to zero outside A. Inside the surviving region A, relative likelihoods stay unchanged, preserving the exact silhouette of f sub X of x. Because that surviving piece holds area P of A instead of one, we divide by P of A. That lifts total area right back to one: f sub X given A of x equals f sub X of x over P of A inside A, and zero otherwise.",
+    "zh": "在第四幕收官之际，我们回到 Tsitsiklis 开场导览中点出的简明近亲：将单个连续变量 X 条件化在正概率事件 A 上。由于 P(A) 严格大于 0，这里绝不会出现 0/0 的微妙难题。先看实轴上总面积为 1 的无条件密度曲线 f_X(x)。现在你得知事件 A 已经发生，也就是 X 落进了某个特定区间或子集 A。瞬间，你的概率宇宙便收缩到了 A 之中。A 以外的每个结果 x 都变为不可能，因此条件密度在 A 外处处归零。在幸存区域 A 内，各点间的相对可能性毫无变化，完整保留着 f_X(x) 的轮廓。由于幸存部分围出的面积是 P(A) 而非 1，我们便将其除以 P(A)。这把总面积稳稳抬回 1：在 A 内条件密度 f_(X|A)(x) 即等于 f_X(x)/P(A)，而在 A 外处处为 0。",
+    "segments": [
+      {
+        "en": "To close Act Four, let us connect back to a simpler cousin Tsitsiklis previewed in his opening roadmap:",
+        "zh": "在第四幕收官之际，我们回到 Tsitsiklis 开场导览中点出的简明近亲："
+      },
+      {
+        "en": "conditioning a single continuous variable X on an event A with positive probability.",
+        "zh": "将单个连续变量 X 条件化在正概率事件 A 上。"
+      },
+      {
+        "en": "Because P of A exceeds zero, no zero over zero subtlety ever arises here.",
+        "zh": "由于 P(A) 严格大于 0，这里绝不会出现 0/0 的微妙难题。"
+      },
+      {
+        "en": "Begin with the unconditional density curve f sub X of x enclosing total area one along the real axis.",
+        "zh": "先看实轴上总面积为 1 的无条件密度曲线 f_X(x)。"
+      },
+      {
+        "en": "Now you learn that event A has occurred, meaning X landed inside a specified interval or subset A.",
+        "zh": "现在你得知事件 A 已经发生，也就是 X 落进了某个特定区间或子集 A。"
+      },
+      {
+        "en": "Immediately your universe contracts onto A alone.",
+        "zh": "瞬间，你的概率宇宙便收缩到了 A 之中。"
+      },
+      {
+        "en": "Every outcome x outside A becomes impossible, so the conditional density drops flat to zero outside A.",
+        "zh": "A 以外的每个结果 x 都变为不可能，因此条件密度在 A 外处处归零。"
+      },
+      {
+        "en": "Inside the surviving region A, relative likelihoods stay unchanged, preserving the exact silhouette of f sub X of x.",
+        "zh": "在幸存区域 A 内，各点间的相对可能性毫无变化，完整保留着 f_X(x) 的轮廓。"
+      },
+      {
+        "en": "Because that surviving piece holds area P of A instead of one, we divide by P of A.",
+        "zh": "由于幸存部分围出的面积是 P(A) 而非 1，我们便将其除以 P(A)。"
+      },
+      {
+        "en": "That lifts total area right back to one: f sub X given A of x",
+        "zh": "这把总面积稳稳抬回 1：在 A 内条件密度 f_(X|A)(x) 即"
+      },
+      {
+        "en": "equals f sub X of x over P of A inside A, and zero otherwise.",
+        "zh": "等于 f_X(x)/P(A)，而在 A 外处处为 0。"
+      }
+    ]
+  },
+  {
+    "id": "s33_broken_stick_first_break",
+    "act": 5,
+    "kind": "body",
+    "title": "Breaking a Stick of Length l",
+    "tts": "In the closing stretch of Lecture Nine, Professor Tsitsiklis throws every tool of the day into one unified bucket. This is the celebrated broken stick problem, uniting joint densities, conditional densities, marginals, and expectations in one crisp story. Begin with a slender physical stick of total length l, laid neatly along the horizontal axis from zero to l. We snap this stick once at a completely random point along its span, calling that break location capital X. Because every point along the stick is equally likely, capital X follows a Uniform distribution over zero to l. Its marginal density f sub X of x forms a flat horizontal slab standing above zero to l. Since total probability area must equal one across base length l, the slab height locks cleanly to one over l. Outside zero to l, the density vanishes identically to zero. Once the snap occurs at X, we keep the left surviving piece of length X for a second break.",
+    "zh": "在第九讲的尾声，Tsitsiklis 教授把今天的全部工具汇入同一道综合例题。这便是著名的断棍子问题，将联合密度、条件密度、边缘密度与期望融为一体。从一根总长度为 l 的细木棍出发，沿横轴整齐摆放在 0 到 l 之间。我们在木棍上完全随机地折断一次，把第一次折断点的位置记作随机变量 X。因为木棍上每一点都等可能被折断，X 在区间 [0, l] 上服从均匀分布。它的边缘密度 f_X(x) 在区间 [0, l] 上方立起一块平坦的水平台面。由于底边长为 l 且总概率面积必须为 1，台面高度便精确锁定为 1/l。在区间 [0, l] 之外，密度恒等于 0。木棍在 X 处折断后，我们保留左侧长为 X 的剩余木段，准备第二次折断。",
+    "segments": [
+      {
+        "en": "In the closing stretch of Lecture Nine, Professor Tsitsiklis throws every tool of the day into one unified bucket.",
+        "zh": "在第九讲的尾声，Tsitsiklis 教授把今天的全部工具汇入同一道综合例题。"
+      },
+      {
+        "en": "This is the celebrated broken stick problem, uniting joint densities, conditional densities, marginals, and expectations in one crisp story.",
+        "zh": "这便是著名的断棍子问题，将联合密度、条件密度、边缘密度与期望融为一体。"
+      },
+      {
+        "en": "Begin with a slender physical stick of total length l, laid neatly along the horizontal axis from zero to l.",
+        "zh": "从一根总长度为 l 的细木棍出发，沿横轴整齐摆放在 0 到 l 之间。"
+      },
+      {
+        "en": "We snap this stick once at a completely random point along its span, calling that break location capital X.",
+        "zh": "我们在木棍上完全随机地折断一次，把第一次折断点的位置记作随机变量 X。"
+      },
+      {
+        "en": "Because every point along the stick is equally likely, capital X follows a Uniform distribution over zero to l.",
+        "zh": "因为木棍上每一点都等可能被折断，X 在区间 [0, l] 上服从均匀分布。"
+      },
+      {
+        "en": "Its marginal density f sub X of x forms a flat horizontal slab standing above zero to l.",
+        "zh": "它的边缘密度 f_X(x) 在区间 [0, l] 上方立起一块平坦的水平台面。"
+      },
+      {
+        "en": "Since total probability area must equal one across base length l, the slab height locks cleanly to one over l.",
+        "zh": "由于底边长为 l 且总概率面积必须为 1，台面高度便精确锁定为 1/l。"
+      },
+      {
+        "en": "Outside zero to l, the density vanishes identically to zero.",
+        "zh": "在区间 [0, l] 之外，密度恒等于 0。"
+      },
+      {
+        "en": "Once the snap occurs at X, we keep the left surviving piece of length X for a second break.",
+        "zh": "木棍在 X 处折断后，我们保留左侧长为 X 的剩余木段，准备第二次折断。"
+      }
+    ]
+  },
+  {
+    "id": "s34_second_break_conditional",
+    "act": 5,
+    "kind": "body",
+    "title": "The Second Break Conditioned on X",
+    "tts": "Now condition on the outcome of that first break. Suppose someone reveals that capital X landed at a specific location little x between zero and l, leaving us holding a surviving stick from zero to little x. We now break this surviving piece a second time at a completely random point, and call that second break location capital Y. Because we can only snap the segment still in our hands, Y must fall inside zero to little x, with every point along that segment equally likely. Conditioned on X equals little x, therefore, Y is Uniform across zero to x. Its conditional density f sub Y given X of y given x equals one over x on zero to x, and vanishes identically to zero everywhere outside that surviving piece. Notice the vivid inverse scaling: when x is small, the surviving stub shrinks tightly, forcing the conditional plateau height one over x to surge skyward so area stays locked at one.",
+    "zh": "现在对第一次折断的结果做条件化。假设得知 X 恰好落在 0 到 l 之间的某点 x，于是我们手头只剩下 [0, x] 这一段木棍。接着我们在剩余木段上完全随机地折断第二次，并把第二次折断点的位置记作随机变量 Y。由于只能折断手中尚存的木段，Y 必然落在 0 到 x 之间，且剩余木段上的每一点都等可能被选中。因此在给定 X = x 的条件下，Y 在区间 [0, x] 上服从均匀分布。条件密度 f_(Y|X)(y|x) 在 0 ≤ y ≤ x 内等于 1/x，在剩余木段之外的其余区域处处为 0。留意鲜明的反比缩放：当 x 很小时，剩余短棍急剧收窄，迫使条件台面高度 1/x 骤然飙升，确保其面积始终锁死为 1。",
+    "segments": [
+      {
+        "en": "Now condition on the outcome of that first break.",
+        "zh": "现在对第一次折断的结果做条件化。"
+      },
+      {
+        "en": "Suppose someone reveals that capital X landed at a specific location little x between zero and l,",
+        "zh": "假设得知 X 恰好落在 0 到 l 之间的某点 x，"
+      },
+      {
+        "en": "leaving us holding a surviving stick from zero to little x.",
+        "zh": "于是我们手头只剩下 [0, x] 这一段木棍。"
+      },
+      {
+        "en": "We now break this surviving piece a second time at a completely random point,",
+        "zh": "接着我们在剩余木段上完全随机地折断第二次，"
+      },
+      {
+        "en": "and call that second break location capital Y.",
+        "zh": "并把第二次折断点的位置记作随机变量 Y。"
+      },
+      {
+        "en": "Because we can only snap the segment still in our hands, Y must fall inside zero to little x,",
+        "zh": "由于只能折断手中尚存的木段，Y 必然落在 0 到 x 之间，"
+      },
+      {
+        "en": "with every point along that segment equally likely.",
+        "zh": "且剩余木段上的每一点都等可能被选中。"
+      },
+      {
+        "en": "Conditioned on X equals little x, therefore, Y is Uniform across zero to x.",
+        "zh": "因此在给定 X = x 的条件下，Y 在区间 [0, x] 上服从均匀分布。"
+      },
+      {
+        "en": "Its conditional density f sub Y given X of y given x equals one over x on zero to x,",
+        "zh": "条件密度 f_(Y|X)(y|x) 在 0 ≤ y ≤ x 内等于 1/x，"
+      },
+      {
+        "en": "and vanishes identically to zero everywhere outside that surviving piece.",
+        "zh": "在剩余木段之外的其余区域处处为 0。"
+      },
+      {
+        "en": "Notice the vivid inverse scaling: when x is small, the surviving stub shrinks tightly,",
+        "zh": "留意鲜明的反比缩放：当 x 很小时，剩余短棍急剧收窄，"
+      },
+      {
+        "en": "forcing the conditional plateau height one over x to surge skyward so area stays locked at one.",
+        "zh": "迫使条件台面高度 1/x 骤然飙升，确保其面积始终锁死为 1。"
+      }
+    ]
+  },
+  {
+    "id": "s35_continuous_multiplication",
+    "act": 5,
+    "kind": "body",
+    "title": "Continuous Multiplication Rule",
+    "tts": "We now hold two ingredients of our model: marginal density f sub X of x equals one over l, and conditional density f sub Y given X of y given x equals one over x. Next we combine them into the joint density f sub X comma Y of x comma y. Recall from Act Four how we defined conditional density as a ratio: the joint density divided by the marginal density f sub X of x. Rearranging that definition immediately yields the Continuous Multiplication Rule: f sub X comma Y of x comma y equals f sub X of x times f sub Y given X of y given x. As Tsitsiklis underscores, this mirrors the discrete multiplication rule word for word, simply turning probability mass functions into continuous density functions. Multiplying one over l by one over x yields one over l x. Notice that y never appears in one over l x, yet y still governs where this formula lives.",
+    "zh": "此刻我们手握模型的两块拼图：边缘密度 f_X(x) = 1/l，以及条件密度 f_(Y|X)(y|x) = 1/x。下一步将两者合成为联合密度 f_(X,Y)(x,y)。回想第四幕中条件密度的比值定义：联合密度除以边缘密度 f_X(x)。将该定义移项整理，立刻浮现连续乘法公式：f_(X,Y)(x,y) = f_X(x) f_(Y|X)(y|x)。正如 Tsitsiklis 所强调，这与离散乘法法则一脉相承，只是把概率质量函数 p 换成了连续密度函数 f。将 1/l 与 1/x 相乘，立刻得到 1/(lx)。留意 y 并未出现在 1/(lx) 中，却决定了公式的生效区域。",
+    "segments": [
+      {
+        "en": "We now hold two ingredients of our model: marginal density f sub X of x equals one over l,",
+        "zh": "此刻我们手握模型的两块拼图：边缘密度 f_X(x) = 1/l，"
+      },
+      {
+        "en": "and conditional density f sub Y given X of y given x equals one over x.",
+        "zh": "以及条件密度 f_(Y|X)(y|x) = 1/x。"
+      },
+      {
+        "en": "Next we combine them into the joint density f sub X comma Y of x comma y.",
+        "zh": "下一步将两者合成为联合密度 f_(X,Y)(x,y)。"
+      },
+      {
+        "en": "Recall from Act Four how we defined conditional density as a ratio:",
+        "zh": "回想第四幕中条件密度的比值定义："
+      },
+      {
+        "en": "the joint density divided by the marginal density f sub X of x.",
+        "zh": "联合密度除以边缘密度 f_X(x)。"
+      },
+      {
+        "en": "Rearranging that definition immediately yields the Continuous Multiplication Rule:",
+        "zh": "将该定义移项整理，立刻浮现连续乘法公式："
+      },
+      {
+        "en": "f sub X comma Y of x comma y equals f sub X of x times f sub Y given X of y given x.",
+        "zh": "f_(X,Y)(x,y) = f_X(x) f_(Y|X)(y|x)。"
+      },
+      {
+        "en": "As Tsitsiklis underscores, this mirrors the discrete multiplication rule word for word,",
+        "zh": "正如 Tsitsiklis 所强调，这与离散乘法法则一脉相承，"
+      },
+      {
+        "en": "simply turning probability mass functions into continuous density functions.",
+        "zh": "只是把概率质量函数 p 换成了连续密度函数 f。"
+      },
+      {
+        "en": "Multiplying one over l by one over x yields one over l x.",
+        "zh": "将 1/l 与 1/x 相乘，立刻得到 1/(lx)。"
+      },
+      {
+        "en": "Notice that y never appears in one over l x, yet y still governs where this formula lives.",
+        "zh": "留意 y 并未出现在 1/(lx) 中，却决定了公式的生效区域。"
+      }
+    ]
+  },
+  {
+    "id": "s36_stick_domain_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Question: Where Does 1/(lx) Live?",
+    "tts": "Right after multiplying out one over l x, Professor Tsitsiklis issues a crucial warning. This formula is not valid everywhere on the plane, nor even across the whole square zero to l squared. A joint density is incomplete until you state the exact set of possible pairs x and y, setting the density identically to zero everywhere outside. Inspect the square from zero to l on both axes, split cleanly by the diagonal line y equals x. The first break x lands anywhere in zero to l, while the second break y falls on zero to x. Pause for three seconds and pinpoint which region of the square carries nonzero density one over l x: is it the entire square, the lower triangle zero at most y at most x at most l, or the upper triangle where zero is at most x at most y at most l?",
+    "zh": "刚乘出 1/(lx)，Tsitsiklis 教授便发出一条至关重要的警告。这个公式绝非在全平面处处有效，甚至在正方形 [0, l]² 内也不处处成立。联合密度只有配齐物理上可能的点集 (x, y) 才算完整，区域之外的密度必须严格归零。细看横纵轴均为 [0, l] 的正方形，它被对角线 y = x 一分为二。第一次折断 x 落在 [0, l] 内，而第二次折断 y 严格落在 [0, x] 上。停下来思考 3 秒，正方形哪块区域承载非零密度 1/(lx)：是整个正方形、下方三角形 0 ≤ y ≤ x ≤ l，还是上方三角形 0 ≤ x ≤ y ≤ l？",
+    "segments": [
+      {
+        "en": "Right after multiplying out one over l x, Professor Tsitsiklis issues a crucial warning.",
+        "zh": "刚乘出 1/(lx)，Tsitsiklis 教授便发出一条至关重要的警告。"
+      },
+      {
+        "en": "This formula is not valid everywhere on the plane, nor even across the whole square zero to l squared.",
+        "zh": "这个公式绝非在全平面处处有效，甚至在正方形 [0, l]² 内也不处处成立。"
+      },
+      {
+        "en": "A joint density is incomplete until you state the exact set of possible pairs x and y,",
+        "zh": "联合密度只有配齐物理上可能的点集 (x, y) 才算完整，"
+      },
+      {
+        "en": "setting the density identically to zero everywhere outside.",
+        "zh": "区域之外的密度必须严格归零。"
+      },
+      {
+        "en": "Inspect the square from zero to l on both axes, split cleanly by the diagonal line y equals x.",
+        "zh": "细看横纵轴均为 [0, l] 的正方形，它被对角线 y = x 一分为二。"
+      },
+      {
+        "en": "The first break x lands anywhere in zero to l, while the second break y falls on zero to x.",
+        "zh": "第一次折断 x 落在 [0, l] 内，而第二次折断 y 严格落在 [0, x] 上。"
+      },
+      {
+        "en": "Pause for three seconds and pinpoint which region of the square carries nonzero density one over l x:",
+        "zh": "停下来思考 3 秒，正方形哪块区域承载非零密度 1/(lx)："
+      },
+      {
+        "en": "is it the entire square, the lower triangle zero at most y at most x at most l,",
+        "zh": "是整个正方形、下方三角形 0 ≤ y ≤ x ≤ l，"
+      },
+      {
+        "en": "or the upper triangle where zero is at most x at most y at most l?",
+        "zh": "还是上方三角形 0 ≤ x ≤ y ≤ l？"
+      }
+    ]
+  },
+  {
+    "id": "s37_3d_sail_surface",
+    "act": 5,
+    "kind": "body",
+    "title": "The Triangular Support and 3D Sail",
+    "tts": "The nonzero density lives strictly inside the lower triangle where zero is at most y, y at most x, and x at most l. Because the second break can never exceed the surviving piece of length x, every point in the upper triangle above the diagonal y equals x is impossible and carries zero density. Now lift smoothly into three dimensions to witness Tsitsiklis's striking geometric picture of the surface z equals one over l x hovering over that lower triangle. Notice first that y does not appear in one over l x at all: moving along y at any fixed x traces a level ridge of constant height one over l x. Near the far edge x equals l, the surface rests low at height one over l squared. As x approaches zero, however, the triangle pinches narrowly while one over l x rockets toward infinity, sculpting a raised curved sail that still encloses exact total volume one.",
+    "zh": "非零密度严格栖身于下方三角形 0 ≤ y ≤ x ≤ l 之内。因为第二次折断绝不可能超出长为 x 的剩余木段，对角线 y = x 上方的整个上三角形在物理上不可能发生，密度恒为 0。现在平稳升入三维空间，一睹 Tsitsiklis 描绘的生动几何画面：悬浮在下方三角形之上的曲面 z = 1/(lx)。首先留意，变量 y 根本没有出现在 1/(lx) 的公式里：固定任意 x 沿 y 方向移动，曲面勾勒出高度恒为 1/(lx) 的水平直线。在右端 x = l 附近，曲面低伏在 1/l² 的高度。然而当 x 趋近 0 时，三角形收束成尖角，1/(lx) 则直冲无穷大，雕琢出一张高耸弯曲的风帆，却依然围出恰好等于 1 的总体积。",
+    "segments": [
+      {
+        "en": "The nonzero density lives strictly inside the lower triangle where zero is at most y, y at most x, and x at most l.",
+        "zh": "非零密度严格栖身于下方三角形 0 ≤ y ≤ x ≤ l 之内。"
+      },
+      {
+        "en": "Because the second break can never exceed the surviving piece of length x,",
+        "zh": "因为第二次折断绝不可能超出长为 x 的剩余木段，"
+      },
+      {
+        "en": "every point in the upper triangle above the diagonal y equals x is impossible and carries zero density.",
+        "zh": "对角线 y = x 上方的整个上三角形在物理上不可能发生，密度恒为 0。"
+      },
+      {
+        "en": "Now lift smoothly into three dimensions to witness Tsitsiklis's striking geometric picture",
+        "zh": "现在平稳升入三维空间，一睹 Tsitsiklis 描绘的生动几何画面："
+      },
+      {
+        "en": "of the surface z equals one over l x hovering over that lower triangle.",
+        "zh": "悬浮在下方三角形之上的曲面 z = 1/(lx)。"
+      },
+      {
+        "en": "Notice first that y does not appear in one over l x at all:",
+        "zh": "首先留意，变量 y 根本没有出现在 1/(lx) 的公式里："
+      },
+      {
+        "en": "moving along y at any fixed x traces a level ridge of constant height one over l x.",
+        "zh": "固定任意 x 沿 y 方向移动，曲面勾勒出高度恒为 1/(lx) 的水平直线。"
+      },
+      {
+        "en": "Near the far edge x equals l, the surface rests low at height one over l squared.",
+        "zh": "在右端 x = l 附近，曲面低伏在 1/l² 的高度。"
+      },
+      {
+        "en": "As x approaches zero, however, the triangle pinches narrowly while one over l x rockets toward infinity,",
+        "zh": "然而当 x 趋近 0 时，三角形收束成尖角，1/(lx) 则直冲无穷大，"
+      },
+      {
+        "en": "sculpting a raised curved sail that still encloses exact total volume one.",
+        "zh": "雕琢出一张高耸弯曲的风帆，却依然围出恰好等于 1 的总体积。"
+      }
+    ]
+  },
+  {
+    "id": "s38_conditional_expectation_def",
+    "act": 5,
+    "kind": "body",
+    "title": "Defining Conditional Expectation",
+    "tts": "As Professor Tsitsiklis remarks, once you hold a complete joint density in your hands, you can in principle answer any probabilistic question simply by setting up the right integral. Next he introduces a natural quantity not yet defined in the continuous realm: the conditional expectation of capital Y given capital X equals little x, written E of Y given X equals x. Its definition follows the exact same philosophy as ordinary expectation, with one natural shift. Ordinary expectation averages every possible value y against the distribution governing Y. Once someone tells us that capital X landed at little x, we step into the conditional universe governed by the conditional density f sub Y given X of y given x. Inside that conditional universe, we simply evaluate the ordinary expectation integral with the conditional density: the integral from minus infinity to plus infinity of y times f sub Y given X of y given x dy.",
+    "zh": "正如 Tsitsiklis 教授所言，一旦手握完整的联合密度，原则上只需列好恰当的积分，就能回答任何概率问题。接下来他顺势引入连续情形下尚未正式定义的新概念：给定 X = x 时 Y 的条件期望，记作 E[Y | X = x]。它的定义与普通期望一脉相承，只需做一处自然的视角切换。普通期望是用 Y 自身的概率分布对所有可能取值 y 做加权平均。一旦得知 X 取定了具体值 x，我们便步入由条件密度 f_(Y|X)(y|x) 支配的条件宇宙。在这个条件宇宙中，只需把条件密度代入普通期望公式：即 y 乘以 f_(Y|X)(y|x) 从负无穷到正无穷对 y 积分。",
+    "segments": [
+      {
+        "en": "As Professor Tsitsiklis remarks, once you hold a complete joint density in your hands,",
+        "zh": "正如 Tsitsiklis 教授所言，一旦手握完整的联合密度，"
+      },
+      {
+        "en": "you can in principle answer any probabilistic question simply by setting up the right integral.",
+        "zh": "原则上只需列好恰当的积分，就能回答任何概率问题。"
+      },
+      {
+        "en": "Next he introduces a natural quantity not yet defined in the continuous realm:",
+        "zh": "接下来他顺势引入连续情形下尚未正式定义的新概念："
+      },
+      {
+        "en": "the conditional expectation of capital Y given capital X equals little x, written E of Y given X equals x.",
+        "zh": "给定 X = x 时 Y 的条件期望，记作 E[Y | X = x]。"
+      },
+      {
+        "en": "Its definition follows the exact same philosophy as ordinary expectation, with one natural shift.",
+        "zh": "它的定义与普通期望一脉相承，只需做一处自然的视角切换。"
+      },
+      {
+        "en": "Ordinary expectation averages every possible value y against the distribution governing Y.",
+        "zh": "普通期望是用 Y 自身的概率分布对所有可能取值 y 做加权平均。"
+      },
+      {
+        "en": "Once someone tells us that capital X landed at little x,",
+        "zh": "一旦得知 X 取定了具体值 x，"
+      },
+      {
+        "en": "we step into the conditional universe governed by the conditional density f sub Y given X of y given x.",
+        "zh": "我们便步入由条件密度 f_(Y|X)(y|x) 支配的条件宇宙。"
+      },
+      {
+        "en": "Inside that conditional universe, we simply evaluate the ordinary expectation integral with the conditional density:",
+        "zh": "在这个条件宇宙中，只需把条件密度代入普通期望公式："
+      },
+      {
+        "en": "the integral from minus infinity to plus infinity of y times f sub Y given X of y given x dy.",
+        "zh": "即 y 乘以 f_(Y|X)(y|x) 从负无穷到正无穷对 y 积分。"
+      }
+    ]
+  },
+  {
+    "id": "s39_broken_stick_cond_mean",
+    "act": 5,
+    "kind": "body",
+    "title": "Computing E[Y | X = x] = x/2",
+    "tts": "Now let us compute the conditional expectation E of Y given X equals x for our broken stick two ways: first by direct calculus, and second by immediate geometric symmetry. Given that the first break occurred at little x, the conditional density f sub Y given X of y given x equals one over x on zero to x and vanishes everywhere outside. The infinite integral therefore collapses cleanly to the active interval from zero to x. We evaluate the integral from zero to x of y times one over x dy. Since x is fixed inside this conditional universe, pull one over x cleanly outside. Integrating y gives y squared over two, so y squared over two x from zero to x yields x squared over two x, simplifying straight to x over two. Symmetry confirms this on sight: conditioned on X equals x, Y is Uniform on zero to x, so its center of mass sits right on the midpoint x over two.",
+    "zh": "现在我们用两种方法计算断棍子问题的条件期望 E[Y | X = x]：先直接做微积分，再用直观的几何对称性加以印证。给定第一次折断在 x 处，条件密度 f_(Y|X)(y|x)在区间 [0, x] 上等于 1/x，在区间之外恒为 0。于是无穷积分区间干净地收缩到有效区间 [0, x] 上。我们计算 y 乘以 1/x 从 0 到 x 对 y 的定积分。因为在这个条件宇宙里 x 是固定常数，可直接把 1/x 提到外侧。对 y 积分得 y²/2，把 y²/(2x) 在 0 到 x 之间取值相减，得到 x²/(2x)，立刻约简为 x/2。对称性一眼便能印证：给定 X = x 时，Y 在 [0, x] 上均匀分布，因此它的重心必然稳稳落在区间中点 x/2 上。",
+    "segments": [
+      {
+        "en": "Now let us compute the conditional expectation E of Y given X equals x for our broken stick two ways:",
+        "zh": "现在我们用两种方法计算断棍子问题的条件期望 E[Y | X = x]："
+      },
+      {
+        "en": "first by direct calculus, and second by immediate geometric symmetry.",
+        "zh": "先直接做微积分，再用直观的几何对称性加以印证。"
+      },
+      {
+        "en": "Given that the first break occurred at little x, the conditional density f sub Y given X of y given x",
+        "zh": "给定第一次折断在 x 处，条件密度 f_(Y|X)(y|x)"
+      },
+      {
+        "en": "equals one over x on zero to x and vanishes everywhere outside.",
+        "zh": "在区间 [0, x] 上等于 1/x，在区间之外恒为 0。"
+      },
+      {
+        "en": "The infinite integral therefore collapses cleanly to the active interval from zero to x.",
+        "zh": "于是无穷积分区间干净地收缩到有效区间 [0, x] 上。"
+      },
+      {
+        "en": "We evaluate the integral from zero to x of y times one over x dy.",
+        "zh": "我们计算 y 乘以 1/x 从 0 到 x 对 y 的定积分。"
+      },
+      {
+        "en": "Since x is fixed inside this conditional universe, pull one over x cleanly outside.",
+        "zh": "因为在这个条件宇宙里 x 是固定常数，可直接把 1/x 提到外侧。"
+      },
+      {
+        "en": "Integrating y gives y squared over two, so y squared over two x from zero to x",
+        "zh": "对 y 积分得 y²/2，把 y²/(2x) 在 0 到 x 之间取值相减，"
+      },
+      {
+        "en": "yields x squared over two x, simplifying straight to x over two.",
+        "zh": "得到 x²/(2x)，立刻约简为 x/2。"
+      },
+      {
+        "en": "Symmetry confirms this on sight: conditioned on X equals x, Y is Uniform on zero to x,",
+        "zh": "对称性一眼便能印证：给定 X = x 时，Y 在 [0, x] 上均匀分布，"
+      },
+      {
+        "en": "so its center of mass sits right on the midpoint x over two.",
+        "zh": "因此它的重心必然稳稳落在区间中点 x/2 上。"
+      }
+    ]
+  },
+  {
+    "id": "s40_cond_mean_ridge",
+    "act": 5,
+    "kind": "body",
+    "title": "The Linear Ridge y = x/2",
+    "tts": "Pause to appreciate a subtle geometric insight inside the clean formula E of Y given X equals x equals x over two. This conditional expectation is not a single frozen number, because its value glides smoothly as the first break location x changes along the stick. Return to our lower triangular support zero at most y at most x at most l and watch this conditional mean sweep across the plane. Pick any vertical slice standing above a point x along the horizontal axis. Along that vertical segment, y runs evenly from floor y equals zero up to diagonal ceiling y equals x, placing a glowing golden midpoint right at coordinate x comma x over two. Now sweep x smoothly from zero all the way to l. Those midpoints trace a crisp straight ridge, the line y equals x over two, bisecting the lower triangle cleanly from the origin up to l comma l over two.",
+    "zh": "停下来体会简洁公式 E[Y | X = x] = x/2 背后精妙的几何图景。这个条件期望并非一个固定不变的常数，它的数值会随第一次折断点 x 沿木棍滑动而平滑变化。回到 xy 平面上的下方三角形支集 0 ≤ y ≤ x ≤ l，观察这条条件均值如何横扫整个平面。在横轴上任取一点 x，观察其上方的垂直截面线段。在这条线段上，y 从底边 y = 0 均匀伸展到对角线顶端 y = x，并在垂直中点 (x, x/2) 处点亮一颗金色重心。现在让 x 从 0 一路平滑扫到 l。这些中点连成一道笔直的脊线 y = x/2，从原点延伸至 (l, l/2)，将下方三角形的垂直截面精准平分。",
+    "segments": [
+      {
+        "en": "Pause to appreciate a subtle geometric insight inside the clean formula E of Y given X equals x equals x over two.",
+        "zh": "停下来体会简洁公式 E[Y | X = x] = x/2 背后精妙的几何图景。"
+      },
+      {
+        "en": "This conditional expectation is not a single frozen number,",
+        "zh": "这个条件期望并非一个固定不变的常数，"
+      },
+      {
+        "en": "because its value glides smoothly as the first break location x changes along the stick.",
+        "zh": "它的数值会随第一次折断点 x 沿木棍滑动而平滑变化。"
+      },
+      {
+        "en": "Return to our lower triangular support zero at most y at most x at most l",
+        "zh": "回到 xy 平面上的下方三角形支集 0 ≤ y ≤ x ≤ l，"
+      },
+      {
+        "en": "and watch this conditional mean sweep across the plane.",
+        "zh": "观察这条条件均值如何横扫整个平面。"
+      },
+      {
+        "en": "Pick any vertical slice standing above a point x along the horizontal axis.",
+        "zh": "在横轴上任取一点 x，观察其上方的垂直截面线段。"
+      },
+      {
+        "en": "Along that vertical segment, y runs evenly from floor y equals zero up to diagonal ceiling y equals x,",
+        "zh": "在这条线段上，y 从底边 y = 0 均匀伸展到对角线顶端 y = x，"
+      },
+      {
+        "en": "placing a glowing golden midpoint right at coordinate x comma x over two.",
+        "zh": "并在垂直中点 (x, x/2) 处点亮一颗金色重心。"
+      },
+      {
+        "en": "Now sweep x smoothly from zero all the way to l.",
+        "zh": "现在让 x 从 0 一路平滑扫到 l。"
+      },
+      {
+        "en": "Those midpoints trace a crisp straight ridge, the line y equals x over two,",
+        "zh": "这些中点连成一道笔直的脊线 y = x/2，"
+      },
+      {
+        "en": "bisecting the lower triangle cleanly from the origin up to l comma l over two.",
+        "zh": "从原点延伸至 (l, l/2)，将下方三角形的垂直截面精准平分。"
+      }
+    ]
+  },
+  {
+    "id": "s41_marginal_y_limits",
+    "act": 6,
+    "kind": "body",
+    "title": "Finding Marginal f_Y: Respect the Support!",
+    "tts": "Now Professor Tsitsiklis tackles a richer calculation: after breaking the stick twice at random, we seek the marginal density f sub Y of y of the final piece Y. By Act One's marginalization rule, we take the joint density f sub X comma Y of x comma y and integrate out the unwanted variable x from minus infinity to plus infinity. A specific final length y can arise alongside many different first breaks x, so we accumulate every compatible x. Here comes Tsitsiklis's most famous exam warning: never blindly copy one over l x into an integral over all x, or even from zero to l. Fix a horizontal slice at height y between zero and l across our triangle. To the left of the diagonal line x equals y, the joint density is strictly zero because x cannot be shorter than y. Excluding that zero density region locks our horizontal integration strictly from x equals y up to x equals l.",
+    "zh": "现在 Tsitsiklis 教授迈向更精彩的计算：把木棍随机折断两次后，我们求最终残段 Y 的无条件边缘密度 f_Y(y)。依据第一幕的边缘化法则，取出联合密度 f_(X,Y)(x,y)，把无关变量 x 从负无穷到正无穷积分消去。同一个最终长度 y 可与许多不同的首次折断 x 相伴，因此要累加所有相容的 x。就在这里，Tsitsiklis 给出了最著名的考试警示：绝不能把公式 1/(lx) 盲目塞进全体实数甚至 [0, l] 的积分里。在三角形上固定一条高度为 y（0 < y ≤ l）的水平切片。在对角线 x = y 左侧，由于 x 不可能短于 y，联合密度严格为 0。排除这一零密度区后，水平积分必须严格锁定为从 x = y 积到 x = l。",
+    "segments": [
+      {
+        "en": "Now Professor Tsitsiklis tackles a richer calculation:",
+        "zh": "现在 Tsitsiklis 教授迈向更精彩的计算："
+      },
+      {
+        "en": "after breaking the stick twice at random, we seek the marginal density f sub Y of y of the final piece Y.",
+        "zh": "把木棍随机折断两次后，我们求最终残段 Y 的无条件边缘密度 f_Y(y)。"
+      },
+      {
+        "en": "By Act One's marginalization rule, we take the joint density f sub X comma Y of x comma y",
+        "zh": "依据第一幕的边缘化法则，取出联合密度 f_(X,Y)(x,y)，"
+      },
+      {
+        "en": "and integrate out the unwanted variable x from minus infinity to plus infinity.",
+        "zh": "把无关变量 x 从负无穷到正无穷积分消去。"
+      },
+      {
+        "en": "A specific final length y can arise alongside many different first breaks x, so we accumulate every compatible x.",
+        "zh": "同一个最终长度 y 可与许多不同的首次折断 x 相伴，因此要累加所有相容的 x。"
+      },
+      {
+        "en": "Here comes Tsitsiklis's most famous exam warning:",
+        "zh": "就在这里，Tsitsiklis 给出了最著名的考试警示："
+      },
+      {
+        "en": "never blindly copy one over l x into an integral over all x, or even from zero to l.",
+        "zh": "绝不能把公式 1/(lx) 盲目塞进全体实数甚至 [0, l] 的积分里。"
+      },
+      {
+        "en": "Fix a horizontal slice at height y between zero and l across our triangle.",
+        "zh": "在三角形上固定一条高度为 y（0 < y ≤ l）的水平切片。"
+      },
+      {
+        "en": "To the left of the diagonal line x equals y, the joint density is strictly zero because x cannot be shorter than y.",
+        "zh": "在对角线 x = y 左侧，由于 x 不可能短于 y，联合密度严格为 0。"
+      },
+      {
+        "en": "Excluding that zero density region locks our horizontal integration strictly from x equals y up to x equals l.",
+        "zh": "排除这一零密度区后，水平积分必须严格锁定为从 x = y 积到 x = l。"
+      }
+    ]
+  },
+  {
+    "id": "s42_logarithmic_marginal_pdf",
+    "act": 6,
+    "kind": "body",
+    "title": "Integrating 1/(lx) into a Logarithm",
+    "tts": "Once we respect the triangular support and lock the bounds from x equals y to x equals l, the marginal integral unfolds in three clean lines of calculus. Fix any final length y strictly greater than zero and at most l, and write f sub Y of y as the integral from y to l of one over l x dx. Since original length l is constant with respect to x, pull one over l cleanly outside the integral. That leaves the classic elementary integral of one over x dx from y to l. Its antiderivative is the natural logarithm of x, evaluated between lower limit y and upper limit l. Substituting those endpoints yields one over l times natural log of l minus natural log of y. By the quotient rule of logarithms, that collapses to one over l times natural log of l over y for zero less than y less than or equal to l, and zero everywhere else.",
+    "zh": "只要尊重三角形支集，将积分上下限锁定在 x = y 到 x = l，边缘积分便在三行清爽的微积分中迎刃而解。任取满足 0 < y ≤ l 的最终长度 y，将 f_Y(y) 写为 1/(lx) 从 y 到 l 对 x 的定积分。由于原始长度 l 与变量 x 无关，可直接将常数 1/l 提到积分号外。剩下的正是经典基本积分：1/x 从 y 到 l 对 x 积分。其原函数是自然对数 ln x，在下限 y 与上限 l 之间取值相减。代入两端点后，得到 (1/l)(ln l - ln y)。由对数的商法则合并，即 f_Y(y) = (1/l) ln(l/y)，仅在 0 < y ≤ l 上成立，其余区域处处为 0。",
+    "segments": [
+      {
+        "en": "Once we respect the triangular support and lock the bounds from x equals y to x equals l,",
+        "zh": "只要尊重三角形支集，将积分上下限锁定在 x = y 到 x = l，"
+      },
+      {
+        "en": "the marginal integral unfolds in three clean lines of calculus.",
+        "zh": "边缘积分便在三行清爽的微积分中迎刃而解。"
+      },
+      {
+        "en": "Fix any final length y strictly greater than zero and at most l,",
+        "zh": "任取满足 0 < y ≤ l 的最终长度 y，"
+      },
+      {
+        "en": "and write f sub Y of y as the integral from y to l of one over l x dx.",
+        "zh": "将 f_Y(y) 写为 1/(lx) 从 y 到 l 对 x 的定积分。"
+      },
+      {
+        "en": "Since original length l is constant with respect to x, pull one over l cleanly outside the integral.",
+        "zh": "由于原始长度 l 与变量 x 无关，可直接将常数 1/l 提到积分号外。"
+      },
+      {
+        "en": "That leaves the classic elementary integral of one over x dx from y to l.",
+        "zh": "剩下的正是经典基本积分：1/x 从 y 到 l 对 x 积分。"
+      },
+      {
+        "en": "Its antiderivative is the natural logarithm of x, evaluated between lower limit y and upper limit l.",
+        "zh": "其原函数是自然对数 ln x，在下限 y 与上限 l 之间取值相减。"
+      },
+      {
+        "en": "Substituting those endpoints yields one over l times natural log of l minus natural log of y.",
+        "zh": "代入两端点后，得到 (1/l)(ln l - ln y)。"
+      },
+      {
+        "en": "By the quotient rule of logarithms, that collapses to one over l times natural log of l over y",
+        "zh": "由对数的商法则合并，即 f_Y(y) = (1/l) ln(l/y)，"
+      },
+      {
+        "en": "for zero less than y less than or equal to l, and zero everywhere else.",
+        "zh": "仅在 0 < y ≤ l 上成立，其余区域处处为 0。"
+      }
+    ]
+  },
+  {
+    "id": "s43_log_singularity_shape",
+    "act": 6,
+    "kind": "body",
+    "title": "Zero at l, Blowing Up at Zero",
+    "tts": "Plot our new marginal density f sub Y of y equals one over l times natural log of l over y across zero to l, and behold a genuinely unexpected silhouette. Two completely flat uniform breaks produced neither a flat roof nor even a straight triangle. Check the right endpoint at y equals l: l over l equals one, and natural log of one is zero, so the density touches down cleanly to zero at y equals l. Keeping nearly the whole stick requires both random snaps to fall near the far right tip. Now glide leftward toward zero from the positive side. As y shrinks toward zero, the ratio l over y explodes without bound, sending the density climbing steeply toward plus infinity right along the vertical axis. Echoing Lecture Eight's density above one lesson, this vertical singularity is completely legal: its total area from zero to l still equals exact probability one, concentrating mass near short stubs.",
+    "zh": "把边缘密度 f_Y(y) = (1/l) ln(l/y) 画在 [0, l] 上，一幅出人意料的曲线轮廓跃然眼前。两次完全平坦的均匀折断，既没得到平顶常数，也没得到直线三角形。先看右端点 y = l：比值 l/l 等于 1，而 ln 1 = 0，因此密度曲线在 y = l 处干净地回落到 0。想保住几乎整根木棍，两次随机折断都必须落在最右端附近。现在沿曲线从正侧一路向左逼近 0。随着 y 缩向 0，比值 l/y 无限膨胀，推动密度曲线紧贴纵轴陡然飙升至正无穷。这正呼应第八讲「密度可大于 1」的一课，这道奇点完全合法：它在 [0, l] 下的总面积仍精确等于 1，把质量密集压向极短残段。",
+    "segments": [
+      {
+        "en": "Plot our new marginal density f sub Y of y equals one over l times natural log of l over y across zero to l,",
+        "zh": "把边缘密度 f_Y(y) = (1/l) ln(l/y) 画在 [0, l] 上，"
+      },
+      {
+        "en": "and behold a genuinely unexpected silhouette.",
+        "zh": "一幅出人意料的曲线轮廓跃然眼前。"
+      },
+      {
+        "en": "Two completely flat uniform breaks produced neither a flat roof nor even a straight triangle.",
+        "zh": "两次完全平坦的均匀折断，既没得到平顶常数，也没得到直线三角形。"
+      },
+      {
+        "en": "Check the right endpoint at y equals l: l over l equals one, and natural log of one is zero,",
+        "zh": "先看右端点 y = l：比值 l/l 等于 1，而 ln 1 = 0，"
+      },
+      {
+        "en": "so the density touches down cleanly to zero at y equals l.",
+        "zh": "因此密度曲线在 y = l 处干净地回落到 0。"
+      },
+      {
+        "en": "Keeping nearly the whole stick requires both random snaps to fall near the far right tip.",
+        "zh": "想保住几乎整根木棍，两次随机折断都必须落在最右端附近。"
+      },
+      {
+        "en": "Now glide leftward toward zero from the positive side.",
+        "zh": "现在沿曲线从正侧一路向左逼近 0。"
+      },
+      {
+        "en": "As y shrinks toward zero, the ratio l over y explodes without bound,",
+        "zh": "随着 y 缩向 0，比值 l/y 无限膨胀，"
+      },
+      {
+        "en": "sending the density climbing steeply toward plus infinity right along the vertical axis.",
+        "zh": "推动密度曲线紧贴纵轴陡然飙升至正无穷。"
+      },
+      {
+        "en": "Echoing Lecture Eight's density above one lesson, this vertical singularity is completely legal:",
+        "zh": "这正呼应第八讲「密度可大于 1」的一课，这道奇点完全合法："
+      },
+      {
+        "en": "its total area from zero to l still equals exact probability one, concentrating mass near short stubs.",
+        "zh": "它在 [0, l] 下的总面积仍精确等于 1，把质量密集压向极短残段。"
+      }
+    ]
+  },
+  {
+    "id": "s44_conditioning_stick_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate: Conditioning and the Broken Stick",
+    "tts": "Before computing our final expectation, pause to inspect our third archival cotton paper plate, collecting all of Section Three Point Five onto one unified reference sheet. Across the upper ledger stand the three pillars of continuous conditioning: conditional PDF f sub Y given X equals joint density divided by marginal f sub X, the Continuous Multiplication Rule f sub X comma Y equals f sub X times f sub Y given X, and conditional expectation E of Y given X equals x as the integral of y times the conditional density. Beneath the booktabs rule stands the complete Broken Stick quartet with ink sketches of the triangle and log spike: joint density one over l x on zero at most y at most x at most l, conditional mean x over two, marginal density one over l times natural log of l over y, and unconditional mean E of Y equals l over four, whose exact derivation comes next.",
+    "zh": "在计算最后一步期望前，先细览我们的第三张档案棉纸图版，将第 3.5 节的全部核心公式凝聚于同一页蓝图。上方陈列着连续条件化的三大核心支柱：条件密度 f_(Y|X) 等于联合密度除以边缘密度 f_X，连续乘法公式 f_(X,Y) = f_X(x) f_(Y|X)(y|x)，以及用条件密度加权积分定义的条件期望 E[Y | X = x]。三线表下完整列出断棍子四大成果，并附三角形与对数尖峰的钢笔图：0 ≤ y ≤ x ≤ l 上的联合密度 1/(lx)、条件均值 x/2，边缘密度 f_Y(y) = (1/l) ln(l/y)，以及无条件期望 E[Y] = l/4，下一幕我们将用微积分亲手推导。",
+    "segments": [
+      {
+        "en": "Before computing our final expectation, pause to inspect our third archival cotton paper plate,",
+        "zh": "在计算最后一步期望前，先细览我们的第三张档案棉纸图版，"
+      },
+      {
+        "en": "collecting all of Section Three Point Five onto one unified reference sheet.",
+        "zh": "将第 3.5 节的全部核心公式凝聚于同一页蓝图。"
+      },
+      {
+        "en": "Across the upper ledger stand the three pillars of continuous conditioning:",
+        "zh": "上方陈列着连续条件化的三大核心支柱："
+      },
+      {
+        "en": "conditional PDF f sub Y given X equals joint density divided by marginal f sub X,",
+        "zh": "条件密度 f_(Y|X) 等于联合密度除以边缘密度 f_X，"
+      },
+      {
+        "en": "the Continuous Multiplication Rule f sub X comma Y equals f sub X times f sub Y given X,",
+        "zh": "连续乘法公式 f_(X,Y) = f_X(x) f_(Y|X)(y|x)，"
+      },
+      {
+        "en": "and conditional expectation E of Y given X equals x as the integral of y times the conditional density.",
+        "zh": "以及用条件密度加权积分定义的条件期望 E[Y | X = x]。"
+      },
+      {
+        "en": "Beneath the booktabs rule stands the complete Broken Stick quartet with ink sketches of the triangle and log spike:",
+        "zh": "三线表下完整列出断棍子四大成果，并附三角形与对数尖峰的钢笔图："
+      },
+      {
+        "en": "joint density one over l x on zero at most y at most x at most l, conditional mean x over two,",
+        "zh": "0 ≤ y ≤ x ≤ l 上的联合密度 1/(lx)、条件均值 x/2，"
+      },
+      {
+        "en": "marginal density one over l times natural log of l over y,",
+        "zh": "边缘密度 f_Y(y) = (1/l) ln(l/y)，"
+      },
+      {
+        "en": "and unconditional mean E of Y equals l over four, whose exact derivation comes next.",
+        "zh": "以及无条件期望 E[Y] = l/4，下一幕我们将用微积分亲手推导。"
+      }
+    ]
+  },
+  {
+    "id": "s45_expected_y_by_parts",
+    "act": 6,
+    "kind": "body",
+    "title": "Computing E[Y] = l/4 by Parts",
+    "tts": "Equipped with our marginal density f sub Y of y equals one over l times natural log of l over y, we can compute the unconditional expectation E of Y straight from the definition. We integrate y times one over l times natural log of l over y dy from zero to l. As Tsitsiklis notes, this classic y log y integral yields cleanly to integration by parts. Pull one over l outside, choose u equals natural log of l over y, and set dv equals y dy. Differentiating gives du equals minus one over y dy, while integrating gives v equals y squared over two. Applying integration by parts gives the antiderivative y squared over two l times natural log of l over y plus y squared over four l, evaluated from zero to l. At y equals l, natural log of one vanishes, and near zero, y squared crushes the logarithm to zero, leaving purely l squared over four l, which simplifies to the gem l over four.",
+    "zh": "手握边缘密度 f_Y(y) = (1/l) ln(l/y) 后，我们便可直接由期望定义算出最终残段的无条件期望 E[Y]。即将 y 乘以 (1/l) ln(l/y) 从 0 到 l 对 y 积分。正如 Tsitsiklis 所说，这道经典的 y ln y 积分可用分部积分轻松攻克。先把 1/l 提出积分号，令 u = ln(l/y)，并令 dv = y dy。求导得 du = -(1/y) dy，积分得 v = y²/2。套用分部积分，原函数化为 [y²/(2l)] ln(l/y)加上 y²/(4l)，并在 0 与 l 之间取差值。在 y = l 处 ln 1 = 0，趋近 0 时 y² 压倒对数同样归零，最终只剩 l²/(4l)，干净化简为晶莹的答案 l/4。",
+    "segments": [
+      {
+        "en": "Equipped with our marginal density f sub Y of y equals one over l times natural log of l over y,",
+        "zh": "手握边缘密度 f_Y(y) = (1/l) ln(l/y) 后，"
+      },
+      {
+        "en": "we can compute the unconditional expectation E of Y straight from the definition.",
+        "zh": "我们便可直接由期望定义算出最终残段的无条件期望 E[Y]。"
+      },
+      {
+        "en": "We integrate y times one over l times natural log of l over y dy from zero to l.",
+        "zh": "即将 y 乘以 (1/l) ln(l/y) 从 0 到 l 对 y 积分。"
+      },
+      {
+        "en": "As Tsitsiklis notes, this classic y log y integral yields cleanly to integration by parts.",
+        "zh": "正如 Tsitsiklis 所说，这道经典的 y ln y 积分可用分部积分轻松攻克。"
+      },
+      {
+        "en": "Pull one over l outside, choose u equals natural log of l over y, and set dv equals y dy.",
+        "zh": "先把 1/l 提出积分号，令 u = ln(l/y)，并令 dv = y dy。"
+      },
+      {
+        "en": "Differentiating gives du equals minus one over y dy, while integrating gives v equals y squared over two.",
+        "zh": "求导得 du = -(1/y) dy，积分得 v = y²/2。"
+      },
+      {
+        "en": "Applying integration by parts gives the antiderivative y squared over two l times natural log of l over y",
+        "zh": "套用分部积分，原函数化为 [y²/(2l)] ln(l/y)"
+      },
+      {
+        "en": "plus y squared over four l, evaluated from zero to l.",
+        "zh": "加上 y²/(4l)，并在 0 与 l 之间取差值。"
+      },
+      {
+        "en": "At y equals l, natural log of one vanishes, and near zero, y squared crushes the logarithm to zero,",
+        "zh": "在 y = l 处 ln 1 = 0，趋近 0 时 y² 压倒对数同样归零，"
+      },
+      {
+        "en": "leaving purely l squared over four l, which simplifies to the gem l over four.",
+        "zh": "最终只剩 l²/(4l)，干净化简为晶莹的答案 l/4。"
+      }
+    ]
+  },
+  {
+    "id": "s46_reasoning_average_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question: Does Reasoning on the Average Always Work?",
+    "tts": "Staring at that strikingly clean answer, l over four, Professor Tsitsiklis voices the immediate reaction in every listener's mind. After a curved three dimensional sail, a singular logarithm, and integration by parts, the final mean lands right on one quarter of the original stick. Look at the tempting shortcut: break a stick of length l once at random, and on average you keep l over two. Break that average piece a second time at random, and on average you keep half again: one half times one half equals one quarter, giving l over four in two seconds flat. Tsitsiklis gives this tempting shortcut a crisp name: reasoning on the average, plugging E of X directly into a formula. Pause for three seconds and test your probabilistic instincts: does reasoning on the average always yield the exact expectation for every function of a random variable?",
+    "zh": "凝视着简洁惊人的答案 l/4，Tsitsiklis 教授道出了每位听众的第一反应。历经弯曲的三维风帆、发散的对数曲线与分部积分之后，最终的平均值竟恰好落在原始木棍的四分之一处。看那道诱人捷径：把长为 l 的木棍随机折断一次，平均剩下 l/2。再把这根平均木棍随机折断一次，平均又剩下一半：1/2 乘以 1/2 等于 1/4，两秒钟就算出 l/4。Tsitsiklis 称此捷径为「按平均值推理」，即直接把期望 E[X] 代入公式。停下来思考 3 秒，检验你的概率直觉：按平均值推理、把期望直接代入公式，对任意函数都总能给出精确期望吗？",
+    "segments": [
+      {
+        "en": "Staring at that strikingly clean answer, l over four, Professor Tsitsiklis voices the immediate reaction in every listener's mind.",
+        "zh": "凝视着简洁惊人的答案 l/4，Tsitsiklis 教授道出了每位听众的第一反应。"
+      },
+      {
+        "en": "After a curved three dimensional sail, a singular logarithm, and integration by parts,",
+        "zh": "历经弯曲的三维风帆、发散的对数曲线与分部积分之后，"
+      },
+      {
+        "en": "the final mean lands right on one quarter of the original stick.",
+        "zh": "最终的平均值竟恰好落在原始木棍的四分之一处。"
+      },
+      {
+        "en": "Look at the tempting shortcut: break a stick of length l once at random, and on average you keep l over two.",
+        "zh": "看那道诱人捷径：把长为 l 的木棍随机折断一次，平均剩下 l/2。"
+      },
+      {
+        "en": "Break that average piece a second time at random, and on average you keep half again:",
+        "zh": "再把这根平均木棍随机折断一次，平均又剩下一半："
+      },
+      {
+        "en": "one half times one half equals one quarter, giving l over four in two seconds flat.",
+        "zh": "1/2 乘以 1/2 等于 1/4，两秒钟就算出 l/4。"
+      },
+      {
+        "en": "Tsitsiklis gives this tempting shortcut a crisp name: reasoning on the average, plugging E of X directly into a formula.",
+        "zh": "Tsitsiklis 称此捷径为「按平均值推理」，即直接把期望 E[X] 代入公式。"
+      },
+      {
+        "en": "Pause for three seconds and test your probabilistic instincts:",
+        "zh": "停下来思考 3 秒，检验你的概率直觉："
+      },
+      {
+        "en": "does reasoning on the average always yield the exact expectation for every function of a random variable?",
+        "zh": "按平均值推理、把期望直接代入公式，对任意函数都总能给出精确期望吗？"
+      }
+    ]
+  },
+  {
+    "id": "s47_linearity_warning",
+    "act": 6,
+    "kind": "body",
+    "title": "Why Linearity Saved Us — and When It Fails",
+    "tts": "The verdict is an emphatic no, and Tsitsiklis closes Lecture Nine with a stern warning against trusting averages blindly. To see why half of a half succeeded cleanly here, look back at the straight ridge from Act Five: our conditional expectation E of Y given X equals one half times X. Crucially, one half times X is strictly linear in X. Because expectation passes straight through linear maps, averaging via iterated expectations gives one half times E of X, which is one half times l over two, equaling l over four. Linearity alone saved the shortcut for the broken stick. The moment a relationship bends into a nonlinear curve, reasoning on the average fails completely. For nonlinear functions like one over X or X squared, E of g of X does not equal g of E of X: whenever X has positive variance, E of X squared strictly exceeds the square of E of X. Stay vigilant whenever a formula curves.",
+    "zh": "答案是斩钉截铁的「不」，Tsitsiklis 在第九讲尾声告诫切勿盲信平均捷径。想看清「一半的一半」为何恰好奏效，只需回望第五幕那道笔直脊线：我们的条件期望 E[Y | X] 恰好等于 (1/2) X。关键在于，(1/2) X 是关于 X 的严格线性函数。由于期望能直接穿透线性映射，通过迭代期望取总平均，便得到 (1/2) E[X] = (1/2)(l/2) = l/4。在断棍子问题中，唯独线性性挽救了这道捷径。一旦函数关系弯曲成非线性曲线，按平均值推理便会彻底失灵。对于 1/X 或 X² 等非线性函数，E[g(X)] 一般绝不等于 g(E[X])：只要 X 方差为正，E[X²] 就严格大于 (E[X])²。每当公式出现弯曲，务必保持高度警惕。",
+    "segments": [
+      {
+        "en": "The verdict is an emphatic no, and Tsitsiklis closes Lecture Nine with a stern warning against trusting averages blindly.",
+        "zh": "答案是斩钉截铁的「不」，Tsitsiklis 在第九讲尾声告诫切勿盲信平均捷径。"
+      },
+      {
+        "en": "To see why half of a half succeeded cleanly here, look back at the straight ridge from Act Five:",
+        "zh": "想看清「一半的一半」为何恰好奏效，只需回望第五幕那道笔直脊线："
+      },
+      {
+        "en": "our conditional expectation E of Y given X equals one half times X.",
+        "zh": "我们的条件期望 E[Y | X] 恰好等于 (1/2) X。"
+      },
+      {
+        "en": "Crucially, one half times X is strictly linear in X.",
+        "zh": "关键在于，(1/2) X 是关于 X 的严格线性函数。"
+      },
+      {
+        "en": "Because expectation passes straight through linear maps, averaging via iterated expectations",
+        "zh": "由于期望能直接穿透线性映射，通过迭代期望取总平均，"
+      },
+      {
+        "en": "gives one half times E of X, which is one half times l over two, equaling l over four.",
+        "zh": "便得到 (1/2) E[X] = (1/2)(l/2) = l/4。"
+      },
+      {
+        "en": "Linearity alone saved the shortcut for the broken stick.",
+        "zh": "在断棍子问题中，唯独线性性挽救了这道捷径。"
+      },
+      {
+        "en": "The moment a relationship bends into a nonlinear curve, reasoning on the average fails completely.",
+        "zh": "一旦函数关系弯曲成非线性曲线，按平均值推理便会彻底失灵。"
+      },
+      {
+        "en": "For nonlinear functions like one over X or X squared, E of g of X does not equal g of E of X:",
+        "zh": "对于 1/X 或 X² 等非线性函数，E[g(X)] 一般绝不等于 g(E[X])："
+      },
+      {
+        "en": "whenever X has positive variance, E of X squared strictly exceeds the square of E of X.",
+        "zh": "只要 X 方差为正，E[X²] 就严格大于 (E[X])²。"
+      },
+      {
+        "en": "Stay vigilant whenever a formula curves.",
+        "zh": "每当公式出现弯曲，务必保持高度警惕。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l09_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "The Complete 2D Continuous Map",
+    "tts": "As Lecture Nine concludes, step back and survey the complete two dimensional continuous probability map we built with Tsitsiklis. Everything began by lifting probability from a line into three dimensions, viewing the joint density f sub X comma Y of x comma y as a sculpted surface whose trapped volumes measure event probabilities under one total pound of mass. Integrating along thin strips recovered the marginal densities f sub X of x and f sub Y of y, while factoring the joint density into f sub X times f sub Y defined continuous independence. Independence powered Buffon's classic needle probability two l over pi d, Tsitsiklis's lively eight paper clip demonstration, and the Monte Carlo method for hundred dimensional integrals. Finally, slicing the joint surface and renormalizing each slice to area one unlocked continuous conditioning, the Continuous Multiplication Rule, and the complete Broken Stick triumph, linking the soaring one over l x sail, the logarithmic marginal, and exact mean l over four into one glowing Chapter Three map.",
+    "zh": "随着第九讲落幕，退后一步，俯瞰我们与 Tsitsiklis 共建的二维连续概率地图。一切始于将概率从一维直线抬升至三维空间，把联合密度 f_(X,Y)(x,y) 视作一座起伏的地形曲面，在一磅总质量之下，事件概率即是曲面围出的体积。沿细窄条带积分还原出边缘密度 f_X(x) 与 f_Y(y)，而联合密度分解为 f_X 与 f_Y 之积便刻画了连续独立性。独立性驱动了布丰投针的经典概率 2l/(πd)，Tsitsiklis 妙趣横生的 8 枚回形针实验，以及攻克百维积分的蒙特卡洛方法。最后，切开三维曲面并将每片截面归一化至面积 1，解锁了连续条件化、连续乘法公式与断棍子问题的全面凯旋，将高耸的 1/(lx) 风帆、对数边缘与精确均值 l/4 联结成璀璨的第三章多元星图。",
+    "segments": [
+      {
+        "en": "As Lecture Nine concludes, step back and survey the complete two dimensional continuous probability map we built with Tsitsiklis.",
+        "zh": "随着第九讲落幕，退后一步，俯瞰我们与 Tsitsiklis 共建的二维连续概率地图。"
+      },
+      {
+        "en": "Everything began by lifting probability from a line into three dimensions,",
+        "zh": "一切始于将概率从一维直线抬升至三维空间，"
+      },
+      {
+        "en": "viewing the joint density f sub X comma Y of x comma y as a sculpted surface",
+        "zh": "把联合密度 f_(X,Y)(x,y) 视作一座起伏的地形曲面，"
+      },
+      {
+        "en": "whose trapped volumes measure event probabilities under one total pound of mass.",
+        "zh": "在一磅总质量之下，事件概率即是曲面围出的体积。"
+      },
+      {
+        "en": "Integrating along thin strips recovered the marginal densities f sub X of x and f sub Y of y,",
+        "zh": "沿细窄条带积分还原出边缘密度 f_X(x) 与 f_Y(y)，"
+      },
+      {
+        "en": "while factoring the joint density into f sub X times f sub Y defined continuous independence.",
+        "zh": "而联合密度分解为 f_X 与 f_Y 之积便刻画了连续独立性。"
+      },
+      {
+        "en": "Independence powered Buffon's classic needle probability two l over pi d,",
+        "zh": "独立性驱动了布丰投针的经典概率 2l/(πd)，"
+      },
+      {
+        "en": "Tsitsiklis's lively eight paper clip demonstration, and the Monte Carlo method for hundred dimensional integrals.",
+        "zh": "Tsitsiklis 妙趣横生的 8 枚回形针实验，以及攻克百维积分的蒙特卡洛方法。"
+      },
+      {
+        "en": "Finally, slicing the joint surface and renormalizing each slice to area one unlocked continuous conditioning,",
+        "zh": "最后，切开三维曲面并将每片截面归一化至面积 1，解锁了连续条件化、"
+      },
+      {
+        "en": "the Continuous Multiplication Rule, and the complete Broken Stick triumph,",
+        "zh": "连续乘法公式与断棍子问题的全面凯旋，"
+      },
+      {
+        "en": "linking the soaring one over l x sail, the logarithmic marginal, and exact mean l over four into one glowing Chapter Three map.",
+        "zh": "将高耸的 1/(lx) 风帆、对数边缘与精确均值 l/4 联结成璀璨的第三章多元星图。"
+      }
+    ]
+  }
+]

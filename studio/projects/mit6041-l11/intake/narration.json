@@ -1,0 +1,2470 @@
+[
+  {
+    "id": "s01_l11_opening_agenda",
+    "act": 1,
+    "kind": "body",
+    "title": "Chapter Four Roadmap and Study Warning",
+    "tts": "Welcome to Lecture Eleven of MIT Six Zero Four One with Professor John Tsitsiklis. Last time, we derived distributions for a function of a single variable, Y equals g of X. Today we step into two dimensions and cover three core pillars of Chapter Four. First, we derive the ratio Z equals Y over X on the unit square. Next, we unlock a direct density shortcut for strictly monotonic maps. Then comes our centerpiece: the sum of two independent variables, W equals X plus Y. That sum reveals flip-and-slide convolution and proves independent normals add to a normal. Finally, Section Four Point Two measures linear dependence via covariance and correlation. Before starting, Tsitsiklis gives the lecture hall one candid piece of advice. Chapter Four is conceptually subtler than earlier units. So read the textbook carefully before jumping into the problem sets.",
+    "zh": "欢迎来到 MIT 6.041 第11讲，继续跟随 John Tsitsiklis 教授前行。上一讲，我们学习了单变量函数 Y = g(X) 的导出分布。今天我们迈入二维世界，拿下第四章的三大核心支柱。首先，在单位正方形上求出比值 Z = Y/X 的精确分布。接着，解锁严格单调变换的密度直达捷径。随后迎来核心重头戏：两个独立随机变量之和 W = X + Y。求和引出翻转平移卷积，并证明独立正态相加仍服从正态分布。最后步入 §4.2，用协方差与相关系数刻画线性关联。开讲前，Tsitsiklis 先给全班同学送上了一句坦诚忠告。第四章的概念比前面几章更细腻深邃。因此动笔刷习题集前，务必先把教材正文精读一遍。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Eleven of MIT Six Zero Four One with Professor John Tsitsiklis.",
+        "zh": "欢迎来到 MIT 6.041 第11讲，继续跟随 John Tsitsiklis 教授前行。"
+      },
+      {
+        "en": "Last time, we derived distributions for a function of a single variable, Y equals g of X.",
+        "zh": "上一讲，我们学习了单变量函数 Y = g(X) 的导出分布。"
+      },
+      {
+        "en": "Today we step into two dimensions and cover three core pillars of Chapter Four.",
+        "zh": "今天我们迈入二维世界，拿下第四章的三大核心支柱。"
+      },
+      {
+        "en": "First, we derive the ratio Z equals Y over X on the unit square.",
+        "zh": "首先，在单位正方形上求出比值 Z = Y/X 的精确分布。"
+      },
+      {
+        "en": "Next, we unlock a direct density shortcut for strictly monotonic maps.",
+        "zh": "接着，解锁严格单调变换的密度直达捷径。"
+      },
+      {
+        "en": "Then comes our centerpiece: the sum of two independent variables, W equals X plus Y.",
+        "zh": "随后迎来核心重头戏：两个独立随机变量之和 W = X + Y。"
+      },
+      {
+        "en": "That sum reveals flip-and-slide convolution and proves independent normals add to a normal.",
+        "zh": "求和引出翻转平移卷积，并证明独立正态相加仍服从正态分布。"
+      },
+      {
+        "en": "Finally, Section Four Point Two measures linear dependence via covariance and correlation.",
+        "zh": "最后步入 §4.2，用协方差与相关系数刻画线性关联。"
+      },
+      {
+        "en": "Before starting, Tsitsiklis gives the lecture hall one candid piece of advice.",
+        "zh": "开讲前，Tsitsiklis 先给全班同学送上了一句坦诚忠告。"
+      },
+      {
+        "en": "Chapter Four is conceptually subtler than earlier units.",
+        "zh": "第四章的概念比前面几章更细腻深邃。"
+      },
+      {
+        "en": "So read the textbook carefully before jumping into the problem sets.",
+        "zh": "因此动笔刷习题集前，务必先把教材正文精读一遍。"
+      }
+    ]
+  },
+  {
+    "id": "s02_ratio_unit_square_setup",
+    "act": 1,
+    "kind": "body",
+    "title": "Ratio Z = Y/X on the Unit Square",
+    "tts": "Our opening example solves the two-variable ratio Tsitsiklis previewed in Lecture Ten. Let X and Y be jointly continuous and uniform on the unit square. Their joint PDF is a flat tabletop of height one over zero to one squared. In particular, X and Y are independent, and each is uniform on zero to one. Because the density equals one inside the square, every event's probability is just its area. Now define a new random variable as their ratio: Z equals Y over X. How do we find the density f sub Z when two variables enter at once. Tsitsiklis confirms our exact same two-step cookbook still works without change. Step one computes the cumulative distribution F sub Z of z for every real z. Step two differentiates F sub Z with respect to z to extract f sub Z of z. Let us sweep a golden ray across the unit square and measure areas directly.",
+    "zh": "开场例题正式解开第10讲埋下的二元比值悬念。设 X 与 Y 联合连续，在单位正方形 [0, 1] × [0, 1] 上均匀分布。联合密度是悬浮在单位正方形上方、高为 1 的平坦桌面。特别地，X 与 Y 相互独立，各自服从 [0, 1] 上的均匀分布。正方形内密度恒为 1，任意事件的概率就是它的平面面积。现在构造新随机变量，取二者的比值：Z = Y / X。两个变量同时登场时，怎样求出密度函数 f_Z(z)。Tsitsiklis 告诉我们：第10讲的两步万能食谱依然原样适用。第一步，先对全体实数 z 算出累积分布函数 F_Z(z) = P(Z ≤ z)。第二步，对 F_Z(z) 关于 z 求导，直接提取密度 f_Z(z)。让我们挥动金色射线扫过单位正方形，直接量出各区面积。",
+    "segments": [
+      {
+        "en": "Our opening example solves the two-variable ratio Tsitsiklis previewed in Lecture Ten.",
+        "zh": "开场例题正式解开第10讲埋下的二元比值悬念。"
+      },
+      {
+        "en": "Let X and Y be jointly continuous and uniform on the unit square.",
+        "zh": "设 X 与 Y 联合连续，在单位正方形 [0, 1] × [0, 1] 上均匀分布。"
+      },
+      {
+        "en": "Their joint PDF is a flat tabletop of height one over zero to one squared.",
+        "zh": "联合密度是悬浮在单位正方形上方、高为 1 的平坦桌面。"
+      },
+      {
+        "en": "In particular, X and Y are independent, and each is uniform on zero to one.",
+        "zh": "特别地，X 与 Y 相互独立，各自服从 [0, 1] 上的均匀分布。"
+      },
+      {
+        "en": "Because the density equals one inside the square, every event's probability is just its area.",
+        "zh": "正方形内密度恒为 1，任意事件的概率就是它的平面面积。"
+      },
+      {
+        "en": "Now define a new random variable as their ratio: Z equals Y over X.",
+        "zh": "现在构造新随机变量，取二者的比值：Z = Y / X。"
+      },
+      {
+        "en": "How do we find the density f sub Z when two variables enter at once.",
+        "zh": "两个变量同时登场时，怎样求出密度函数 f_Z(z)。"
+      },
+      {
+        "en": "Tsitsiklis confirms our exact same two-step cookbook still works without change.",
+        "zh": "Tsitsiklis 告诉我们：第10讲的两步万能食谱依然原样适用。"
+      },
+      {
+        "en": "Step one computes the cumulative distribution F sub Z of z for every real z.",
+        "zh": "第一步，先对全体实数 z 算出累积分布函数 F_Z(z) = P(Z ≤ z)。"
+      },
+      {
+        "en": "Step two differentiates F sub Z with respect to z to extract f sub Z of z.",
+        "zh": "第二步，对 F_Z(z) 关于 z 求导，直接提取密度 f_Z(z)。"
+      },
+      {
+        "en": "Let us sweep a golden ray across the unit square and measure areas directly.",
+        "zh": "让我们挥动金色射线扫过单位正方形，直接量出各区面积。"
+      }
+    ]
+  },
+  {
+    "id": "s03_ratio_case1_slope_le_1",
+    "act": 1,
+    "kind": "body",
+    "title": "Case One: Slope Between Zero and One",
+    "tts": "Begin step one by translating the event Z less than or equal to z. Substituting Z equals Y over X gives Y over X less than or equal to z. Since X is positive inside the square, multiplying by X keeps the inequality direction. The event becomes capital Y less than or equal to z times capital X. Draw the boundary line y equals z x passing through the origin with slope z. A pair x comma y satisfies Y over X at most z precisely when it falls below this ray. First examine slopes z between zero and one, lying below the main diagonal. This ray hits the right wall x equals one at vertical height y equals z. Below the ray sits a clean right triangle of base one and height z. Its area is one half times one times z, which equals z over two. So F sub Z of z equals z over two throughout zero to one.",
+    "zh": "第一步，先把事件 Z ≤ z 翻译回二维坐标平面。代入 Z = Y/X，即要求比值 Y/X ≤ z。正方形内 X 严格为正，两边同乘 X 不等号方向不变。于是该事件干净化作不等式 Y ≤ zX。画出过原点、斜率为 z 的分界直线 y = zx。点 (x, y) 满足比值不超 z，当且仅当它落在这条射线下方。先看 0 ≤ z ≤ 1 的情形，此时射线位于主对角线下方。射线在右边墙 x = 1 处相交，交点高度恰为 y = z。射线下方围出一个底为 1、高为 z 的规整直角三角形。其面积为 (1/2) × 1 × z，正好等于 z/2。因此，在区间 [0, 1] 内 F_Z(z) = z/2。",
+    "segments": [
+      {
+        "en": "Begin step one by translating the event Z less than or equal to z.",
+        "zh": "第一步，先把事件 Z ≤ z 翻译回二维坐标平面。"
+      },
+      {
+        "en": "Substituting Z equals Y over X gives Y over X less than or equal to z.",
+        "zh": "代入 Z = Y/X，即要求比值 Y/X ≤ z。"
+      },
+      {
+        "en": "Since X is positive inside the square, multiplying by X keeps the inequality direction.",
+        "zh": "正方形内 X 严格为正，两边同乘 X 不等号方向不变。"
+      },
+      {
+        "en": "The event becomes capital Y less than or equal to z times capital X.",
+        "zh": "于是该事件干净化作不等式 Y ≤ zX。"
+      },
+      {
+        "en": "Draw the boundary line y equals z x passing through the origin with slope z.",
+        "zh": "画出过原点、斜率为 z 的分界直线 y = zx。"
+      },
+      {
+        "en": "A pair x comma y satisfies Y over X at most z precisely when it falls below this ray.",
+        "zh": "点 (x, y) 满足比值不超 z，当且仅当它落在这条射线下方。"
+      },
+      {
+        "en": "First examine slopes z between zero and one, lying below the main diagonal.",
+        "zh": "先看 0 ≤ z ≤ 1 的情形，此时射线位于主对角线下方。"
+      },
+      {
+        "en": "This ray hits the right wall x equals one at vertical height y equals z.",
+        "zh": "射线在右边墙 x = 1 处相交，交点高度恰为 y = z。"
+      },
+      {
+        "en": "Below the ray sits a clean right triangle of base one and height z.",
+        "zh": "射线下方围出一个底为 1、高为 z 的规整直角三角形。"
+      },
+      {
+        "en": "Its area is one half times one times z, which equals z over two.",
+        "zh": "其面积为 (1/2) × 1 × z，正好等于 z/2。"
+      },
+      {
+        "en": "So F sub Z of z equals z over two throughout zero to one.",
+        "zh": "因此，在区间 [0, 1] 内 F_Z(z) = z/2。"
+      }
+    ]
+  },
+  {
+    "id": "s04_ratio_case2_slope_gt_1",
+    "act": 1,
+    "kind": "body",
+    "title": "Case Two: Slope Greater Than One and Zero Floor",
+    "tts": "Right away, Tsitsiklis asks whether z over two holds for every positive slope z. No, because once z exceeds one, the ray swings past corner one comma one. Now the line exits through the top wall y equals one instead of the right wall. The shaded area below the ray becomes a four-sided shape filling most of the square. Instead of splitting that shape, subtract the small white triangle in the upper-left corner. Where does the line of slope z intersect top wall y equals one. Setting y over x equals z with y equals one yields x equals one over z. Tsitsiklis even catches a quick board slip from one over x to one over z. That upper-left triangle has height one and base one over z, giving area one over two z. Subtracting from one locks F sub Z of z equals one minus one over two z for z above one. Finally, since X and Y are positive, a negative ratio is impossible, so F sub Z equals zero below zero.",
+    "zh": "刚写完 z/2，Tsitsiklis 立刻追问：这公式对所有正 z 都成立吗。不成立，一旦斜率 z 超过 1，射线便越过右上顶点 (1, 1)。此时直线不再穿出右边墙，而是直接撞穿顶部边墙 y = 1。射线下方阴影变成占满大半个正方形的四边形。不必硬切这个四边形，只需用面积 1 减去左上角留白三角形。斜率为 z 的直线究竟在哪里撞上顶边 y = 1。令 y/x = z 且 y = 1，解得横坐标 x = 1/z。教授还在黑板上顺手纠正了 1/x 到 1/z 的口误。左上角三角形高为 1、底为 1/z，面积恰为 1/(2z)。用 1 减去它，即得 z > 1 时 F_Z(z) = 1 - 1/(2z)。最后，X 与 Y 皆正使负比值不可能发生，故 z < 0 时 F_Z(z) = 0。",
+    "segments": [
+      {
+        "en": "Right away, Tsitsiklis asks whether z over two holds for every positive slope z.",
+        "zh": "刚写完 z/2，Tsitsiklis 立刻追问：这公式对所有正 z 都成立吗。"
+      },
+      {
+        "en": "No, because once z exceeds one, the ray swings past corner one comma one.",
+        "zh": "不成立，一旦斜率 z 超过 1，射线便越过右上顶点 (1, 1)。"
+      },
+      {
+        "en": "Now the line exits through the top wall y equals one instead of the right wall.",
+        "zh": "此时直线不再穿出右边墙，而是直接撞穿顶部边墙 y = 1。"
+      },
+      {
+        "en": "The shaded area below the ray becomes a four-sided shape filling most of the square.",
+        "zh": "射线下方阴影变成占满大半个正方形的四边形。"
+      },
+      {
+        "en": "Instead of splitting that shape, subtract the small white triangle in the upper-left corner.",
+        "zh": "不必硬切这个四边形，只需用面积 1 减去左上角留白三角形。"
+      },
+      {
+        "en": "Where does the line of slope z intersect top wall y equals one.",
+        "zh": "斜率为 z 的直线究竟在哪里撞上顶边 y = 1。"
+      },
+      {
+        "en": "Setting y over x equals z with y equals one yields x equals one over z.",
+        "zh": "令 y/x = z 且 y = 1，解得横坐标 x = 1/z。"
+      },
+      {
+        "en": "Tsitsiklis even catches a quick board slip from one over x to one over z.",
+        "zh": "教授还在黑板上顺手纠正了 1/x 到 1/z 的口误。"
+      },
+      {
+        "en": "That upper-left triangle has height one and base one over z, giving area one over two z.",
+        "zh": "左上角三角形高为 1、底为 1/z，面积恰为 1/(2z)。"
+      },
+      {
+        "en": "Subtracting from one locks F sub Z of z equals one minus one over two z for z above one.",
+        "zh": "用 1 减去它，即得 z > 1 时 F_Z(z) = 1 - 1/(2z)。"
+      },
+      {
+        "en": "Finally, since X and Y are positive, a negative ratio is impossible, so F sub Z equals zero below zero.",
+        "zh": "最后，X 与 Y 皆正使负比值不可能发生，故 z < 0 时 F_Z(z) = 0。"
+      }
+    ]
+  },
+  {
+    "id": "s05_ratio_cdf_to_pdf",
+    "act": 1,
+    "kind": "body",
+    "title": "From Piecewise CDF to the Inverse-Square Tail",
+    "tts": "Now plot our finished cumulative distribution F sub Z across the entire real line. For every negative z, the curve sits completely flat along zero. From zero to one, it climbs linearly at slope one half up to height one half. Beyond one, one minus one over two z bends smoothly toward asymptote one. At z equals one, both pieces give one half, confirming continuity with zero jump. Step two simply differentiates each smooth piece with respect to z. Below zero, the derivative stays zero. Between zero and one, differentiating z over two yields a flat plateau of height one half. For z above one, differentiating one minus one over two z produces plus one over two z squared. Even the density joins continuously at one, gliding down an inverse-square tail. Checking total area confirms exact normalization: one half on zero to one plus one half in the tail equals one.",
+    "zh": "现在把完整的累积分布函数 F_Z(z) 画在整个实数轴上。在全体负半轴上，曲线紧紧贴在零高度处。从 0 到 1，它以斜率 1/2 直线攀升到高度 1/2。越过 1 后，1 - 1/(2z) 平滑上弯，渐近逼近高度 1。在 z = 1 处两段均等于 1/2，曲线无缝衔接、毫无跳跃。第二步，只需对三段光滑表达式逐段关于 z 求导。负半轴上，导数恒为零。在 [0, 1] 内，对 z/2 求导得高为 1/2 的平坦台地。在 z > 1 处，对 1 - 1/(2z) 求导得正尾 1/(2z²)。连密度函数也在 z = 1 处平滑连接，沿平方反比缓缓垂落。核算总面积恰为 1：[0, 1] 占 1/2，无穷长尾同样占 1/2。",
+    "segments": [
+      {
+        "en": "Now plot our finished cumulative distribution F sub Z across the entire real line.",
+        "zh": "现在把完整的累积分布函数 F_Z(z) 画在整个实数轴上。"
+      },
+      {
+        "en": "For every negative z, the curve sits completely flat along zero.",
+        "zh": "在全体负半轴上，曲线紧紧贴在零高度处。"
+      },
+      {
+        "en": "From zero to one, it climbs linearly at slope one half up to height one half.",
+        "zh": "从 0 到 1，它以斜率 1/2 直线攀升到高度 1/2。"
+      },
+      {
+        "en": "Beyond one, one minus one over two z bends smoothly toward asymptote one.",
+        "zh": "越过 1 后，1 - 1/(2z) 平滑上弯，渐近逼近高度 1。"
+      },
+      {
+        "en": "At z equals one, both pieces give one half, confirming continuity with zero jump.",
+        "zh": "在 z = 1 处两段均等于 1/2，曲线无缝衔接、毫无跳跃。"
+      },
+      {
+        "en": "Step two simply differentiates each smooth piece with respect to z.",
+        "zh": "第二步，只需对三段光滑表达式逐段关于 z 求导。"
+      },
+      {
+        "en": "Below zero, the derivative stays zero.",
+        "zh": "负半轴上，导数恒为零。"
+      },
+      {
+        "en": "Between zero and one, differentiating z over two yields a flat plateau of height one half.",
+        "zh": "在 [0, 1] 内，对 z/2 求导得高为 1/2 的平坦台地。"
+      },
+      {
+        "en": "For z above one, differentiating one minus one over two z produces plus one over two z squared.",
+        "zh": "在 z > 1 处，对 1 - 1/(2z) 求导得正尾 1/(2z²)。"
+      },
+      {
+        "en": "Even the density joins continuously at one, gliding down an inverse-square tail.",
+        "zh": "连密度函数也在 z = 1 处平滑连接，沿平方反比缓缓垂落。"
+      },
+      {
+        "en": "Checking total area confirms exact normalization: one half on zero to one plus one half in the tail equals one.",
+        "zh": "核算总面积恰为 1：[0, 1] 占 1/2，无穷长尾同样占 1/2。"
+      }
+    ]
+  },
+  {
+    "id": "s06_ratio_infinite_expectation",
+    "act": 1,
+    "kind": "body",
+    "title": "Heavy Tails and Infinite Expected Value",
+    "tts": "Notice that functions of two variables are no harder conceptually than single-variable maps. The only added work is computing a planar probability area during step one. Before moving on, Tsitsiklis poses a fascinating follow-up on our ratio Z equals Y over X. What is the expected value E of Z according to our fresh density f sub Z. By definition, E of Z integrates z times f sub Z of z from zero to infinity. Split that integral cleanly at z equals one into two pieces. From zero to one, integrating z times one half gives the finite number one fourth. From one to infinity, z times one over two z squared simplifies to one over two z. The integral of one over z is the natural logarithm of z, which climbs to infinity. Therefore the expected value of our ratio Z equals plus infinity. Tsitsiklis reassures us nothing is wrong: any slowly decaying density tail naturally yields an infinite mean.",
+    "zh": "可见二元导出分布在思路上并不比一元变换更难。多出的唯一功夫，只是第一步里在二维平面求面积。翻篇之前，Tsitsiklis 针对比值 Z = Y/X 提出了一个耐人寻味的追问。用刚刚导出的密度 f_Z(z) 计算，随机变量 Z 的数学期望是多少。按定义，E[Z] 需对 z · f_Z(z) 从 0 到正无穷积分。顺着分段密度的分界点，在 z = 1 处把积分拆成两段。在 [0, 1] 上，对 (1/2) z 积分得完全有限的数值 1/4。在 [1, ∞) 上，z 乘 1/(2z²) 约简为 1/(2z)。1/z 的原函数是自然对数 ln z，随 z 增大无休止地奔向无穷。因此，这个比值随机变量 Z 的期望竟然等于正无穷大。教授提醒这毫无怪异之处：只要尾部衰减得足够慢，期望积分自然发散。",
+    "segments": [
+      {
+        "en": "Notice that functions of two variables are no harder conceptually than single-variable maps.",
+        "zh": "可见二元导出分布在思路上并不比一元变换更难。"
+      },
+      {
+        "en": "The only added work is computing a planar probability area during step one.",
+        "zh": "多出的唯一功夫，只是第一步里在二维平面求面积。"
+      },
+      {
+        "en": "Before moving on, Tsitsiklis poses a fascinating follow-up on our ratio Z equals Y over X.",
+        "zh": "翻篇之前，Tsitsiklis 针对比值 Z = Y/X 提出了一个耐人寻味的追问。"
+      },
+      {
+        "en": "What is the expected value E of Z according to our fresh density f sub Z.",
+        "zh": "用刚刚导出的密度 f_Z(z) 计算，随机变量 Z 的数学期望是多少。"
+      },
+      {
+        "en": "By definition, E of Z integrates z times f sub Z of z from zero to infinity.",
+        "zh": "按定义，E[Z] 需对 z · f_Z(z) 从 0 到正无穷积分。"
+      },
+      {
+        "en": "Split that integral cleanly at z equals one into two pieces.",
+        "zh": "顺着分段密度的分界点，在 z = 1 处把积分拆成两段。"
+      },
+      {
+        "en": "From zero to one, integrating z times one half gives the finite number one fourth.",
+        "zh": "在 [0, 1] 上，对 (1/2) z 积分得完全有限的数值 1/4。"
+      },
+      {
+        "en": "From one to infinity, z times one over two z squared simplifies to one over two z.",
+        "zh": "在 [1, ∞) 上，z 乘 1/(2z²) 约简为 1/(2z)。"
+      },
+      {
+        "en": "The integral of one over z is the natural logarithm of z, which climbs to infinity.",
+        "zh": "1/z 的原函数是自然对数 ln z，随 z 增大无休止地奔向无穷。"
+      },
+      {
+        "en": "Therefore the expected value of our ratio Z equals plus infinity.",
+        "zh": "因此，这个比值随机变量 Z 的期望竟然等于正无穷大。"
+      },
+      {
+        "en": "Tsitsiklis reassures us nothing is wrong: any slowly decaying density tail naturally yields an infinite mean.",
+        "zh": "教授提醒这毫无怪异之处：只要尾部衰减得足够慢，期望积分自然发散。"
+      }
+    ]
+  },
+  {
+    "id": "s07_ratio_average_vote_question",
+    "act": 1,
+    "kind": "question",
+    "title": "Question: Classroom Vote on E[Y/X]",
+    "tts": "Stay inside this exact ratio example for a memorable MIT classroom poll. Recall X and Y are independent uniform variables on zero to one, with Z equals Y over X. Tsitsiklis writes three candidate statements about E of Y over X on the board. Option A reasons on the averages, claiming E of Y over X equals E of Y over E of X. Option B factors the product, claiming E of Y over X equals E of Y times E of one over X. Option C rejects both formulas and says none of the above is true. Keep our freshly proved fact that E of Z equals infinity close at hand. Think carefully about what independence does and does not allow inside expectations. Which statement is true: Option A, Option B, or Option C?",
+    "zh": "暂留在这个比值例题中，迎接一记经典的 MIT 课堂现场投票。记住：X 与 Y 是 [0, 1] 上独立均匀变量，且 Z = Y/X。Tsitsiklis 在黑板上写下关于 E[Y/X] 的三条候选断言。选项 A 直接用均值相除，宣称 E[Y/X] = E[Y] / E[X]。选项 B 拆成乘积，宣称 E[Y/X] = E[Y] · E[1/X]。选项 C 全盘否决，宣称以上两条等式都不成立。检验每个选项时，把刚证明的 E[Z] = ∞ 牢记在心。仔细想想，独立性在数学期望里究竟允许什么、禁止什么。究竟哪一条断言正确：选项 A、选项 B，还是选项 C？",
+    "segments": [
+      {
+        "en": "Stay inside this exact ratio example for a memorable MIT classroom poll.",
+        "zh": "暂留在这个比值例题中，迎接一记经典的 MIT 课堂现场投票。"
+      },
+      {
+        "en": "Recall X and Y are independent uniform variables on zero to one, with Z equals Y over X.",
+        "zh": "记住：X 与 Y 是 [0, 1] 上独立均匀变量，且 Z = Y/X。"
+      },
+      {
+        "en": "Tsitsiklis writes three candidate statements about E of Y over X on the board.",
+        "zh": "Tsitsiklis 在黑板上写下关于 E[Y/X] 的三条候选断言。"
+      },
+      {
+        "en": "Option A reasons on the averages, claiming E of Y over X equals E of Y over E of X.",
+        "zh": "选项 A 直接用均值相除，宣称 E[Y/X] = E[Y] / E[X]。"
+      },
+      {
+        "en": "Option B factors the product, claiming E of Y over X equals E of Y times E of one over X.",
+        "zh": "选项 B 拆成乘积，宣称 E[Y/X] = E[Y] · E[1/X]。"
+      },
+      {
+        "en": "Option C rejects both formulas and says none of the above is true.",
+        "zh": "选项 C 全盘否决，宣称以上两条等式都不成立。"
+      },
+      {
+        "en": "Keep our freshly proved fact that E of Z equals infinity close at hand.",
+        "zh": "检验每个选项时，把刚证明的 E[Z] = ∞ 牢记在心。"
+      },
+      {
+        "en": "Think carefully about what independence does and does not allow inside expectations.",
+        "zh": "仔细想想，独立性在数学期望里究竟允许什么、禁止什么。"
+      },
+      {
+        "en": "Which statement is true: Option A, Option B, or Option C?",
+        "zh": "究竟哪一条断言正确：选项 A、选项 B，还是选项 C？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s08_ratio_vote_resolution",
+    "act": 1,
+    "kind": "body",
+    "title": "Functions of Independent Variables Stay Independent",
+    "tts": "In the MIT lecture hall, Option C won the student vote, yet Tsitsiklis flips the script. Option B is strictly true, so Option C is actually false. Option A fails immediately: E of Y over E of X gives one half over one half, equaling one. You can never reason on the average for nonlinear functions, only for linear ones. Now examine Option B, writing Y over X as the product Y times one over X. By assumption, X and Y are independent, so Y reveals zero information about X. Therefore Y reveals zero information about one over X either: Y and one over X are independent. In general, whenever X is independent of Y, any g of X is independent of any h of Y. For independent variables, the expectation of a product equals the product of expectations. Checking values seals it: one half times the divergent integral of one over x reproduces infinity.",
+    "zh": "在 MIT 课堂上，选项 C 赢得了多数票，但教授随即揭晓反转。选项 B 严格正确，因此最多人选的选项 C 其实是错的。选项 A 一碰即碎：E[Y]/E[X] = (1/2)/(1/2) = 1，绝非无穷。只有线性函数能直接代均值，非线性函数绝不可凭均值套算。再看选项 B，把 Y/X 改写成乘积 Y · (1/X)。由题设 X 与 Y 独立，得知 Y 对 X 一无所知。因此得知 Y 对 1/X 同样一无所知：Y 与 1/X 依然相互独立。更普遍地，只要 X ⊥ Y，任意函数 g(X) 与 h(Y) 必仍相互独立。独立变量乘积的期望等于期望之积，故选项 B 精确成立。代入验算完美吻合：1/2 乘以 1/x 的发散积分，再度得出正无穷。",
+    "segments": [
+      {
+        "en": "In the MIT lecture hall, Option C won the student vote, yet Tsitsiklis flips the script.",
+        "zh": "在 MIT 课堂上，选项 C 赢得了多数票，但教授随即揭晓反转。"
+      },
+      {
+        "en": "Option B is strictly true, so Option C is actually false.",
+        "zh": "选项 B 严格正确，因此最多人选的选项 C 其实是错的。"
+      },
+      {
+        "en": "Option A fails immediately: E of Y over E of X gives one half over one half, equaling one.",
+        "zh": "选项 A 一碰即碎：E[Y]/E[X] = (1/2)/(1/2) = 1，绝非无穷。"
+      },
+      {
+        "en": "You can never reason on the average for nonlinear functions, only for linear ones.",
+        "zh": "只有线性函数能直接代均值，非线性函数绝不可凭均值套算。"
+      },
+      {
+        "en": "Now examine Option B, writing Y over X as the product Y times one over X.",
+        "zh": "再看选项 B，把 Y/X 改写成乘积 Y · (1/X)。"
+      },
+      {
+        "en": "By assumption, X and Y are independent, so Y reveals zero information about X.",
+        "zh": "由题设 X 与 Y 独立，得知 Y 对 X 一无所知。"
+      },
+      {
+        "en": "Therefore Y reveals zero information about one over X either: Y and one over X are independent.",
+        "zh": "因此得知 Y 对 1/X 同样一无所知：Y 与 1/X 依然相互独立。"
+      },
+      {
+        "en": "In general, whenever X is independent of Y, any g of X is independent of any h of Y.",
+        "zh": "更普遍地，只要 X ⊥ Y，任意函数 g(X) 与 h(Y) 必仍相互独立。"
+      },
+      {
+        "en": "For independent variables, the expectation of a product equals the product of expectations.",
+        "zh": "独立变量乘积的期望等于期望之积，故选项 B 精确成立。"
+      },
+      {
+        "en": "Checking values seals it: one half times the divergent integral of one over x reproduces infinity.",
+        "zh": "代入验算完美吻合：1/2 乘以 1/x 的发散积分，再度得出正无穷。"
+      }
+    ]
+  },
+  {
+    "id": "s09_monotonic_shortcut_motivation",
+    "act": 2,
+    "kind": "body",
+    "title": "A Direct Shortcut From Density to Density",
+    "tts": "Our two-step CDF method solves every derived distribution across one or many variables. Yet Tsitsiklis now asks: are there special cases where we can bypass the CDF completely. Yes: when Y equals g of X is strictly monotonic, one formula leaps straight from f sub X to f sub Y. This shortcut is far more than an algebraic convenience. It reveals deep geometric intuition about what sculpts the shape of a transformed density. Why does strict monotonicity allow direct density-to-density reasoning. Because strictly monotonic curves establish a strict one-to-one pairing between x values and y values. Every reachable y traces back to a single unique x through an inverse function x equals h of y. No distant regions of x ever fold on top of each other inside y. That clean one-to-one geometry lets us track tiny probability intervals directly across the curve.",
+    "zh": "两步 CDF 法能通吃单变量与多变量的全部导出分布。但 Tsitsiklis 接着发问：有没有特殊结构能直接跳过 CDF。有：当 Y = g(X) 严格单调时，一条公式即可由 f_X 直达 f_Y。这条捷径的意义远不止省去几步代数计算。它更直观揭示出，函数究竟如何重塑一条密度曲线的形态。严格单调性究竟凭什么支撑起密度到密度的直接推演。因为严格单调曲线在 x 与 y 之间建立了严格的一一对应。每个可达的 y 都通过反函数 x = h(y) 唯一回溯到一个 x。不同区段的 x 绝不会折叠撞进同一个 y 值。这种干净的一一对应，让我们能直接沿着曲线追踪微小概率区间。",
+    "segments": [
+      {
+        "en": "Our two-step CDF method solves every derived distribution across one or many variables.",
+        "zh": "两步 CDF 法能通吃单变量与多变量的全部导出分布。"
+      },
+      {
+        "en": "Yet Tsitsiklis now asks: are there special cases where we can bypass the CDF completely.",
+        "zh": "但 Tsitsiklis 接着发问：有没有特殊结构能直接跳过 CDF。"
+      },
+      {
+        "en": "Yes: when Y equals g of X is strictly monotonic, one formula leaps straight from f sub X to f sub Y.",
+        "zh": "有：当 Y = g(X) 严格单调时，一条公式即可由 f_X 直达 f_Y。"
+      },
+      {
+        "en": "This shortcut is far more than an algebraic convenience.",
+        "zh": "这条捷径的意义远不止省去几步代数计算。"
+      },
+      {
+        "en": "It reveals deep geometric intuition about what sculpts the shape of a transformed density.",
+        "zh": "它更直观揭示出，函数究竟如何重塑一条密度曲线的形态。"
+      },
+      {
+        "en": "Why does strict monotonicity allow direct density-to-density reasoning.",
+        "zh": "严格单调性究竟凭什么支撑起密度到密度的直接推演。"
+      },
+      {
+        "en": "Because strictly monotonic curves establish a strict one-to-one pairing between x values and y values.",
+        "zh": "因为严格单调曲线在 x 与 y 之间建立了严格的一一对应。"
+      },
+      {
+        "en": "Every reachable y traces back to a single unique x through an inverse function x equals h of y.",
+        "zh": "每个可达的 y 都通过反函数 x = h(y) 唯一回溯到一个 x。"
+      },
+      {
+        "en": "No distant regions of x ever fold on top of each other inside y.",
+        "zh": "不同区段的 x 绝不会折叠撞进同一个 y 值。"
+      },
+      {
+        "en": "That clean one-to-one geometry lets us track tiny probability intervals directly across the curve.",
+        "zh": "这种干净的一一对应，让我们能直接沿着曲线追踪微小概率区间。"
+      }
+    ]
+  },
+  {
+    "id": "s10_interval_stretch_derivation",
+    "act": 2,
+    "kind": "body",
+    "title": "Micro-Interval Stretch and Local Slope",
+    "tts": "Start with a strictly increasing curve y equals g of x over the horizontal axis. Pick a tiny blue interval on the x-axis from x to x plus delta. Map both endpoints up through g of x onto a matching red interval on the y-axis. Because g is one-to-one, X falls in the blue strip if and only if Y falls in the red strip. Identical events must carry identical probability mass. The blue strip's probability equals density f sub X of x times its length delta. The red strip's probability equals density f sub Y of y times the red length. Does the red strip still have length delta. No, the curve's local slope stretches or shrinks it. By calculus, moving x by delta shifts y by roughly delta times slope dg by dx. Equating both interval probabilities gives f sub X of x times delta equals f sub Y of y times delta times dg by dx. Canceling delta from both sides locks f sub X of x equals f sub Y of y times dg by dx.",
+    "zh": "先在横轴上方画出一条严格递增的光滑曲线 y = g(x)。在 x 轴上取一段极小的蓝色微元区间 [x, x + δ]。把两端点经曲线映射到 y 轴，得到对应的红色微元区间。因 g 一一对应，X 落蓝条的充要条件正是 Y 落红条。等价事件必然承载分毫不差的概率质量。蓝色微条的概率约等于密度 f_X(x) 乘以长度 δ。红色微条的概率约等于密度 f_Y(y) 乘以红条长度。红条长度还是 δ 吗。不是，曲线在该点的局部斜率会将其拉伸或压窄。由微积分线性近似，x 变动 δ 会令 y 约变动 δ · (dg/dx)。令两微元概率相等：f_X(x) δ ≈ f_Y(y) · δ (dg/dx)。两边消去 δ，立刻锁定核心平衡式 f_X(x) = f_Y(y) · (dg/dx)。",
+    "segments": [
+      {
+        "en": "Start with a strictly increasing curve y equals g of x over the horizontal axis.",
+        "zh": "先在横轴上方画出一条严格递增的光滑曲线 y = g(x)。"
+      },
+      {
+        "en": "Pick a tiny blue interval on the x-axis from x to x plus delta.",
+        "zh": "在 x 轴上取一段极小的蓝色微元区间 [x, x + δ]。"
+      },
+      {
+        "en": "Map both endpoints up through g of x onto a matching red interval on the y-axis.",
+        "zh": "把两端点经曲线映射到 y 轴，得到对应的红色微元区间。"
+      },
+      {
+        "en": "Because g is one-to-one, X falls in the blue strip if and only if Y falls in the red strip.",
+        "zh": "因 g 一一对应，X 落蓝条的充要条件正是 Y 落红条。"
+      },
+      {
+        "en": "Identical events must carry identical probability mass.",
+        "zh": "等价事件必然承载分毫不差的概率质量。"
+      },
+      {
+        "en": "The blue strip's probability equals density f sub X of x times its length delta.",
+        "zh": "蓝色微条的概率约等于密度 f_X(x) 乘以长度 δ。"
+      },
+      {
+        "en": "The red strip's probability equals density f sub Y of y times the red length.",
+        "zh": "红色微条的概率约等于密度 f_Y(y) 乘以红条长度。"
+      },
+      {
+        "en": "Does the red strip still have length delta. No, the curve's local slope stretches or shrinks it.",
+        "zh": "红条长度还是 δ 吗。不是，曲线在该点的局部斜率会将其拉伸或压窄。"
+      },
+      {
+        "en": "By calculus, moving x by delta shifts y by roughly delta times slope dg by dx.",
+        "zh": "由微积分线性近似，x 变动 δ 会令 y 约变动 δ · (dg/dx)。"
+      },
+      {
+        "en": "Equating both interval probabilities gives f sub X of x times delta equals f sub Y of y times delta times dg by dx.",
+        "zh": "令两微元概率相等：f_X(x) δ ≈ f_Y(y) · δ (dg/dx)。"
+      },
+      {
+        "en": "Canceling delta from both sides locks f sub X of x equals f sub Y of y times dg by dx.",
+        "zh": "两边消去 δ，立刻锁定核心平衡式 f_X(x) = f_Y(y) · (dg/dx)。"
+      }
+    ]
+  },
+  {
+    "id": "s11_eliminating_x_via_inverse",
+    "act": 2,
+    "kind": "body",
+    "title": "Eliminating X Through the Inverse Function",
+    "tts": "Look carefully at our fresh identity f sub X of x equals f sub Y of y times dg by dx. Notice that both little x and little y sit inside the same equation. Tsitsiklis cautions that x and y are never free independent arguments here. They form a locked pair tied directly together by y equals g of x. Fix any x, and y is fixed at g of x. Conversely, fix any y, and x is recovered through the inverse function x equals h of y. Ultimately we want an explicit formula for f sub Y purely as a function of y. Move the slope dg by dx to the denominator and replace every x with h of y. That delivers f sub Y of y equals f sub X of h of y divided by g prime of h of y. By the inverse derivative rule, this also reads f sub X of h of y times dh by dy.",
+    "zh": "仔细审视刚导出的恒等式 f_X(x) = f_Y(y) · (dg/dx)。留意小写的 x 与 y 同时出现在同一条等式里。Tsitsiklis 叮嘱：这里的 x 与 y 绝不是彼此独立的自由变量。它们是通过 y = g(x) 牢牢绑定的一对对应点。定下一个 x，对应的 y 便唯一锁定为 g(x)。反之定下 y，对应的 x 由反函数 x = h(y) 唯一还原。最终我们需要把 f_Y(y) 写成只含单变量 y 的显式公式。把斜率 dg/dx 移至分母，再将每个 x 统一替换为 h(y)。由此得到 f_Y(y) = f_X(h(y)) / g'(h(y))。由反函数求导法则，它也等价写作 f_X(h(y)) · (dh/dy)。",
+    "segments": [
+      {
+        "en": "Look carefully at our fresh identity f sub X of x equals f sub Y of y times dg by dx.",
+        "zh": "仔细审视刚导出的恒等式 f_X(x) = f_Y(y) · (dg/dx)。"
+      },
+      {
+        "en": "Notice that both little x and little y sit inside the same equation.",
+        "zh": "留意小写的 x 与 y 同时出现在同一条等式里。"
+      },
+      {
+        "en": "Tsitsiklis cautions that x and y are never free independent arguments here.",
+        "zh": "Tsitsiklis 叮嘱：这里的 x 与 y 绝不是彼此独立的自由变量。"
+      },
+      {
+        "en": "They form a locked pair tied directly together by y equals g of x.",
+        "zh": "它们是通过 y = g(x) 牢牢绑定的一对对应点。"
+      },
+      {
+        "en": "Fix any x, and y is fixed at g of x.",
+        "zh": "定下一个 x，对应的 y 便唯一锁定为 g(x)。"
+      },
+      {
+        "en": "Conversely, fix any y, and x is recovered through the inverse function x equals h of y.",
+        "zh": "反之定下 y，对应的 x 由反函数 x = h(y) 唯一还原。"
+      },
+      {
+        "en": "Ultimately we want an explicit formula for f sub Y purely as a function of y.",
+        "zh": "最终我们需要把 f_Y(y) 写成只含单变量 y 的显式公式。"
+      },
+      {
+        "en": "Move the slope dg by dx to the denominator and replace every x with h of y.",
+        "zh": "把斜率 dg/dx 移至分母，再将每个 x 统一替换为 h(y)。"
+      },
+      {
+        "en": "That delivers f sub Y of y equals f sub X of h of y divided by g prime of h of y.",
+        "zh": "由此得到 f_Y(y) = f_X(h(y)) / g'(h(y))。"
+      },
+      {
+        "en": "By the inverse derivative rule, this also reads f sub X of h of y times dh by dy.",
+        "zh": "由反函数求导法则，它也等价写作 f_X(h(y)) · (dh/dy)。"
+      }
+    ]
+  },
+  {
+    "id": "s12_cubic_direct_recheck",
+    "act": 2,
+    "kind": "body",
+    "title": "Direct Recheck on the Cubic Map Y = X Cubed",
+    "tts": "Let us test our shortcut right away on Lecture Ten's cubic map, Y equals X cubed. Here g of x equals x cubed is strictly increasing across the entire real axis. Inverting y equals x cubed gives the unique inverse x equals y to the one third. Differentiating x cubed gives the local slope dg by dx equals three x squared. Write our balance relation: f sub X of x equals f sub Y of y times three x squared. Send three x squared to the denominator so f sub Y equals f sub X over three x squared. Now eliminate x by substituting x equals y to the one third everywhere. Since x squared becomes y to the two thirds, we get f sub X of y to the one third over three y to the two thirds. For X uniform on zero to two, f sub X equals one half for y between zero and eight. Dividing gives one over six y to the two thirds on zero to eight, and zero outside. It matches Lecture Ten's CDF answer without a single integral.",
+    "zh": "立刻拿第10讲的立方映射 Y = X³ 来检验这条直达捷径。这里 g(x) = x³ 在整个实数轴上严格递增。反解 y = x³，立得唯一反函数 x = y¹/³。对 x³ 求导，得局部斜率 dg/dx = 3x²。代入平衡式：f_X(x) = f_Y(y) · 3x²。把 3x² 移入分母，得 f_Y(y) = f_X(x) / (3x²)。接着把所有 x 替换为 y¹/³，彻底消去变量 x。x² 化作 y²/³，立得 f_Y(y) = f_X(y¹/³) / (3 y²/³)。代入 [0, 2] 均匀分布，仅在 0 < y ≤ 8 内 f_X = 1/2。相除立得 1/(6 y²/³)，区间外严格为零。与第10讲 CDF 法答案分毫不差，免去一次积分。",
+    "segments": [
+      {
+        "en": "Let us test our shortcut right away on Lecture Ten's cubic map, Y equals X cubed.",
+        "zh": "立刻拿第10讲的立方映射 Y = X³ 来检验这条直达捷径。"
+      },
+      {
+        "en": "Here g of x equals x cubed is strictly increasing across the entire real axis.",
+        "zh": "这里 g(x) = x³ 在整个实数轴上严格递增。"
+      },
+      {
+        "en": "Inverting y equals x cubed gives the unique inverse x equals y to the one third.",
+        "zh": "反解 y = x³，立得唯一反函数 x = y¹/³。"
+      },
+      {
+        "en": "Differentiating x cubed gives the local slope dg by dx equals three x squared.",
+        "zh": "对 x³ 求导，得局部斜率 dg/dx = 3x²。"
+      },
+      {
+        "en": "Write our balance relation: f sub X of x equals f sub Y of y times three x squared.",
+        "zh": "代入平衡式：f_X(x) = f_Y(y) · 3x²。"
+      },
+      {
+        "en": "Send three x squared to the denominator so f sub Y equals f sub X over three x squared.",
+        "zh": "把 3x² 移入分母，得 f_Y(y) = f_X(x) / (3x²)。"
+      },
+      {
+        "en": "Now eliminate x by substituting x equals y to the one third everywhere.",
+        "zh": "接着把所有 x 替换为 y¹/³，彻底消去变量 x。"
+      },
+      {
+        "en": "Since x squared becomes y to the two thirds, we get f sub X of y to the one third over three y to the two thirds.",
+        "zh": "x² 化作 y²/³，立得 f_Y(y) = f_X(y¹/³) / (3 y²/³)。"
+      },
+      {
+        "en": "For X uniform on zero to two, f sub X equals one half for y between zero and eight.",
+        "zh": "代入 [0, 2] 均匀分布，仅在 0 < y ≤ 8 内 f_X = 1/2。"
+      },
+      {
+        "en": "Dividing gives one over six y to the two thirds on zero to eight, and zero outside.",
+        "zh": "相除立得 1/(6 y²/³)，区间外严格为零。"
+      },
+      {
+        "en": "It matches Lecture Ten's CDF answer without a single integral.",
+        "zh": "与第10讲 CDF 法答案分毫不差，免去一次积分。"
+      }
+    ]
+  },
+  {
+    "id": "s13_flat_steep_sigmoid_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question: Flat-Steep-Flat Transformation Intuition",
+    "tts": "To make the inverse-slope law unforgettable, Tsitsiklis sketches a vivid S-shaped curve. Suppose input X has a broad, flat uniform density across its horizontal domain. Pass X through a strictly increasing S-curve g of x rising smoothly from zero to two. Look closely at the curve's three distinct stretches from left to right. On the left, g of x runs very flat near height zero across a long span of x. In the middle, g of x shoots steeply upward through intermediate heights near one. On the right, g of x flattens out again near height two over another wide span. Imagine dropping uniform darts onto the x-axis and recording their heights Y equals g of X. Where will f sub Y pile up tallest: at one central peak, uniformly, or at two peaks near zero and two?",
+    "zh": "为了让反比斜率定律刻骨铭心，Tsitsiklis 在黑板上画了条 S 形曲线。设输入变量 X 在横轴区间上呈平坦均匀分布。让 X 通过一条从 0 爬升到 2 的严格递增 S 形曲线 g(x)。从左到右细看这条曲线的三段鲜明走势。左侧很长一段 x 上，g(x) 紧贴高度 0 平缓延展。正中窄段上，g(x) 陡峭攀升，飞速穿过高度 1 附近。右侧宽广区间上，g(x) 再度铺平，紧贴高度 2。想象在 x 轴均匀投掷飞镖，再读出对应的纵坐标 Y = g(X)。f_Y(y) 会在哪里堆出最高峰：中间单峰、全程均匀，还是在 0 与 2 两端拱出双峰？",
+    "segments": [
+      {
+        "en": "To make the inverse-slope law unforgettable, Tsitsiklis sketches a vivid S-shaped curve.",
+        "zh": "为了让反比斜率定律刻骨铭心，Tsitsiklis 在黑板上画了条 S 形曲线。"
+      },
+      {
+        "en": "Suppose input X has a broad, flat uniform density across its horizontal domain.",
+        "zh": "设输入变量 X 在横轴区间上呈平坦均匀分布。"
+      },
+      {
+        "en": "Pass X through a strictly increasing S-curve g of x rising smoothly from zero to two.",
+        "zh": "让 X 通过一条从 0 爬升到 2 的严格递增 S 形曲线 g(x)。"
+      },
+      {
+        "en": "Look closely at the curve's three distinct stretches from left to right.",
+        "zh": "从左到右细看这条曲线的三段鲜明走势。"
+      },
+      {
+        "en": "On the left, g of x runs very flat near height zero across a long span of x.",
+        "zh": "左侧很长一段 x 上，g(x) 紧贴高度 0 平缓延展。"
+      },
+      {
+        "en": "In the middle, g of x shoots steeply upward through intermediate heights near one.",
+        "zh": "正中窄段上，g(x) 陡峭攀升，飞速穿过高度 1 附近。"
+      },
+      {
+        "en": "On the right, g of x flattens out again near height two over another wide span.",
+        "zh": "右侧宽广区间上，g(x) 再度铺平，紧贴高度 2。"
+      },
+      {
+        "en": "Imagine dropping uniform darts onto the x-axis and recording their heights Y equals g of X.",
+        "zh": "想象在 x 轴均匀投掷飞镖，再读出对应的纵坐标 Y = g(X)。"
+      },
+      {
+        "en": "Where will f sub Y pile up tallest: at one central peak, uniformly, or at two peaks near zero and two?",
+        "zh": "f_Y(y) 会在哪里堆出最高峰：中间单峰、全程均匀，还是在 0 与 2 两端拱出双峰？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s14_inverse_slope_bimodal_reveal",
+    "act": 2,
+    "kind": "body",
+    "title": "Inverse Slope Geometry: Flat Means Tall Density",
+    "tts": "Watch evenly spaced cyan beads lift off the x-axis, strike the S-curve, and land on the y-axis. The result is striking: f sub Y builds two tall U-shaped peaks near zero and two. Between them sits a low, wide valley across intermediate values near one. The geometry explains everything without a line of algebra. Across the wide left plateau, huge numbers of x values cram tightly beside y equals zero. Across the wide right plateau, another crowd of x values jams tightly beside y equals two. Only a thin strip of x lies beneath the steep center climb, yielding sparse intermediate outcomes. Compare this picture directly with our formula: f sub Y is inversely proportional to the slope dg by dx. Where g is flat, slope is tiny and density skyrockets. Where g is steep, slope is huge and density spreads thin, explaining why X cubed spiked at zero too.",
+    "zh": "看等距排开的青色珠子从 x 轴升起，撞上 S 曲线后弹射到 y 轴。结果震撼呈现：f_Y(y) 在 0 与 2 附近堆出两座高耸的 U 形双峰。两峰之间，1 附近的中间地带塌陷成一道低矮宽谷。无须一行代数，几何画面本身就道破了全部天机。宽广的左平坦台将大片 x 死死压进紧贴 y = 0 的窄缝。宽广的右平坦台又将另一大批 x 密集推向 y = 2 附近。陡峭中段下方只占极窄一条 x，使得中间值寥寥无几。回头对照公式：密度 f_Y(y) 严格反比于局部斜率 dg/dx。曲线平缓处斜率极小，密度随之冲天而起。曲线陡峭处斜率极大，密度被摊薄，这也解释了 X³ 在零点冲向无穷。",
+    "segments": [
+      {
+        "en": "Watch evenly spaced cyan beads lift off the x-axis, strike the S-curve, and land on the y-axis.",
+        "zh": "看等距排开的青色珠子从 x 轴升起，撞上 S 曲线后弹射到 y 轴。"
+      },
+      {
+        "en": "The result is striking: f sub Y builds two tall U-shaped peaks near zero and two.",
+        "zh": "结果震撼呈现：f_Y(y) 在 0 与 2 附近堆出两座高耸的 U 形双峰。"
+      },
+      {
+        "en": "Between them sits a low, wide valley across intermediate values near one.",
+        "zh": "两峰之间，1 附近的中间地带塌陷成一道低矮宽谷。"
+      },
+      {
+        "en": "The geometry explains everything without a line of algebra.",
+        "zh": "无须一行代数，几何画面本身就道破了全部天机。"
+      },
+      {
+        "en": "Across the wide left plateau, huge numbers of x values cram tightly beside y equals zero.",
+        "zh": "宽广的左平坦台将大片 x 死死压进紧贴 y = 0 的窄缝。"
+      },
+      {
+        "en": "Across the wide right plateau, another crowd of x values jams tightly beside y equals two.",
+        "zh": "宽广的右平坦台又将另一大批 x 密集推向 y = 2 附近。"
+      },
+      {
+        "en": "Only a thin strip of x lies beneath the steep center climb, yielding sparse intermediate outcomes.",
+        "zh": "陡峭中段下方只占极窄一条 x，使得中间值寥寥无几。"
+      },
+      {
+        "en": "Compare this picture directly with our formula: f sub Y is inversely proportional to the slope dg by dx.",
+        "zh": "回头对照公式：密度 f_Y(y) 严格反比于局部斜率 dg/dx。"
+      },
+      {
+        "en": "Where g is flat, slope is tiny and density skyrockets.",
+        "zh": "曲线平缓处斜率极小，密度随之冲天而起。"
+      },
+      {
+        "en": "Where g is steep, slope is huge and density spreads thin, explaining why X cubed spiked at zero too.",
+        "zh": "曲线陡峭处斜率极大，密度被摊薄，这也解释了 X³ 在零点冲向无穷。"
+      }
+    ]
+  },
+  {
+    "id": "s15_decreasing_abs_jacobian",
+    "act": 2,
+    "kind": "body",
+    "title": "Decreasing Maps and the Absolute Value Jacobian",
+    "tts": "So far we assumed g of x is strictly increasing, so slope dg by dx stays positive. What if g of x is strictly decreasing instead, like trip time two hundred over V. Every micro-interval on the x-axis still maps one-to-one onto a micro-interval on the y-axis. Advancing x by positive delta now moves y downward by negative displacement delta times dg by dx. Yet lengths and densities can never be negative. So the positive length of the red y-interval equals delta times absolute value of dg by dx. Wrapping the derivative in absolute value bars unifies all strictly monotonic maps in one law. Namely, f sub Y of y equals f sub X of h of y over absolute value of g prime of h of y. Equivalently, f sub Y of y equals f sub X of h of y times absolute value of dh by dy. Test linear map Y equals a X plus b: slope is a and inverse is y minus b over a. Immediately we recover Lecture Ten's law: one over absolute a times f sub X of y minus b over a.",
+    "zh": "迄今我们假设 g(x) 严格递增，导数 dg/dx 处处为正。如果 g(x) 改为严格递减，例如车程 200/V，又该如何处理。x 轴上的微元区间依然一一对应映射到 y 轴的微元区间。x 右移正步长 δ 时，y 向下产生负位移 δ · (dg/dx)。然而区间长度与概率密度绝不能取负值。于是红色 y 区间的正长度等于 δ 乘以斜率绝对值 |dg/dx|。给导数加上绝对值，就把递增与递减单调变换统合进一条总法则。即 f_Y(y) = f_X(h(y)) / |g'(h(y))|。等价写法为 f_Y(y) = f_X(h(y)) · |dh/dy|。代入线性映射 Y = aX + b：斜率为 a，反函数为 (y - b)/a。一步便还原出第10讲线性总法则：(1/|a|) f_X((y - b)/a)。",
+    "segments": [
+      {
+        "en": "So far we assumed g of x is strictly increasing, so slope dg by dx stays positive.",
+        "zh": "迄今我们假设 g(x) 严格递增，导数 dg/dx 处处为正。"
+      },
+      {
+        "en": "What if g of x is strictly decreasing instead, like trip time two hundred over V.",
+        "zh": "如果 g(x) 改为严格递减，例如车程 200/V，又该如何处理。"
+      },
+      {
+        "en": "Every micro-interval on the x-axis still maps one-to-one onto a micro-interval on the y-axis.",
+        "zh": "x 轴上的微元区间依然一一对应映射到 y 轴的微元区间。"
+      },
+      {
+        "en": "Advancing x by positive delta now moves y downward by negative displacement delta times dg by dx.",
+        "zh": "x 右移正步长 δ 时，y 向下产生负位移 δ · (dg/dx)。"
+      },
+      {
+        "en": "Yet lengths and densities can never be negative.",
+        "zh": "然而区间长度与概率密度绝不能取负值。"
+      },
+      {
+        "en": "So the positive length of the red y-interval equals delta times absolute value of dg by dx.",
+        "zh": "于是红色 y 区间的正长度等于 δ 乘以斜率绝对值 |dg/dx|。"
+      },
+      {
+        "en": "Wrapping the derivative in absolute value bars unifies all strictly monotonic maps in one law.",
+        "zh": "给导数加上绝对值，就把递增与递减单调变换统合进一条总法则。"
+      },
+      {
+        "en": "Namely, f sub Y of y equals f sub X of h of y over absolute value of g prime of h of y.",
+        "zh": "即 f_Y(y) = f_X(h(y)) / |g'(h(y))|。"
+      },
+      {
+        "en": "Equivalently, f sub Y of y equals f sub X of h of y times absolute value of dh by dy.",
+        "zh": "等价写法为 f_Y(y) = f_X(h(y)) · |dh/dy|。"
+      },
+      {
+        "en": "Test linear map Y equals a X plus b: slope is a and inverse is y minus b over a.",
+        "zh": "代入线性映射 Y = aX + b：斜率为 a，反函数为 (y - b)/a。"
+      },
+      {
+        "en": "Immediately we recover Lecture Ten's law: one over absolute a times f sub X of y minus b over a.",
+        "zh": "一步便还原出第10讲线性总法则：(1/|a|) f_X((y - b)/a)。"
+      }
+    ]
+  },
+  {
+    "id": "s16_ratio_monotonic_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate: Two-Variable Ratios and Monotonic Maps",
+    "tts": "Rest on our first archival cotton-paper plate to seal the opening half of Section Four Point One. The left column preserves our two-variable unit-square derivation for Z equals Y over X. For slopes up to one, the lower right triangle gives F sub Z equals z over two and flat density one half. Above one, subtracting the upper-left corner gives one minus one over two z and tail one over two z squared. Beside it sit two sharp insights: E of Z diverges to infinity, while independence of X and Y keeps Y and one over X independent. The right column anchors the direct density shortcut for strictly monotonic maps. Micro-interval conservation locks f sub Y of y equals f sub X of h of y over absolute value of g prime of h of y. Tsitsiklis's U-shaped watercolor sketch reminds us that flat stretches concentrate density into tall peaks. Keep the scope clear: monotonicity powers the shortcut, while the two-step CDF cookbook works everywhere. Next we enter the most celebrated two-variable operation in probability: sums of independent variables by convolution.",
+    "zh": "驻足第一张档案棉纸定理卡，定格教材 §4.1 前半段的全部精粹。左栏完整记录了单位正方形上比值 Z = Y/X 的二元推导。斜率不超 1 时，下方三角形给出 F_Z(z) = z/2 与平坦密度 1/2。超过 1 时，扣除左上角得 1 - 1/(2z) 与平方反比尾 1/(2z²)。一旁铭记两条精妙洞见：E[Z] = ∞，且 X ⊥ Y 保证 Y ⊥ (1/X)。右栏锚定严格单调变换的密度直达法则。微元概率守恒锁死 f_Y(y) = f_X(h(y)) / |g'(h(y))|。水彩 U 形双峰图时刻提醒：曲线越平缓，导出密度越陡高。分清边界：捷径要求严格单调，而两步 CDF 法通用于一切变换。接下来迈入概率论最耀眼的二元运算：用卷积求解独立随机变量之和。",
+    "segments": [
+      {
+        "en": "Rest on our first archival cotton-paper plate to seal the opening half of Section Four Point One.",
+        "zh": "驻足第一张档案棉纸定理卡，定格教材 §4.1 前半段的全部精粹。"
+      },
+      {
+        "en": "The left column preserves our two-variable unit-square derivation for Z equals Y over X.",
+        "zh": "左栏完整记录了单位正方形上比值 Z = Y/X 的二元推导。"
+      },
+      {
+        "en": "For slopes up to one, the lower right triangle gives F sub Z equals z over two and flat density one half.",
+        "zh": "斜率不超 1 时，下方三角形给出 F_Z(z) = z/2 与平坦密度 1/2。"
+      },
+      {
+        "en": "Above one, subtracting the upper-left corner gives one minus one over two z and tail one over two z squared.",
+        "zh": "超过 1 时，扣除左上角得 1 - 1/(2z) 与平方反比尾 1/(2z²)。"
+      },
+      {
+        "en": "Beside it sit two sharp insights: E of Z diverges to infinity, while independence of X and Y keeps Y and one over X independent.",
+        "zh": "一旁铭记两条精妙洞见：E[Z] = ∞，且 X ⊥ Y 保证 Y ⊥ (1/X)。"
+      },
+      {
+        "en": "The right column anchors the direct density shortcut for strictly monotonic maps.",
+        "zh": "右栏锚定严格单调变换的密度直达法则。"
+      },
+      {
+        "en": "Micro-interval conservation locks f sub Y of y equals f sub X of h of y over absolute value of g prime of h of y.",
+        "zh": "微元概率守恒锁死 f_Y(y) = f_X(h(y)) / |g'(h(y))|。"
+      },
+      {
+        "en": "Tsitsiklis's U-shaped watercolor sketch reminds us that flat stretches concentrate density into tall peaks.",
+        "zh": "水彩 U 形双峰图时刻提醒：曲线越平缓，导出密度越陡高。"
+      },
+      {
+        "en": "Keep the scope clear: monotonicity powers the shortcut, while the two-step CDF cookbook works everywhere.",
+        "zh": "分清边界：捷径要求严格单调，而两步 CDF 法通用于一切变换。"
+      },
+      {
+        "en": "Next we enter the most celebrated two-variable operation in probability: sums of independent variables by convolution.",
+        "zh": "接下来迈入概率论最耀眼的二元运算：用卷积求解独立随机变量之和。"
+      }
+    ]
+  },
+  {
+    "id": "s17_sum_independent_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Adding Two Independent Random Variables",
+    "tts": "We now reach the centerpiece two-variable case of Lecture Eleven: adding two independent random variables. Define W equals X plus Y, where X and Y are strictly independent. Why does this sum show up across nearly every branch of science and engineering. Sequential service times add delays, noisy receivers add signal plus noise, and portfolios add independent returns. Given the distributions of X and Y, our goal is the exact distribution of W. Ultimately we are heading toward the continuous density f sub W of w. Yet Tsitsiklis opens with a discrete warm-up on the two-dimensional integer lattice. In discrete probability, every step carries crystal-clear counting intuition with zero measure-theoretic fog. Once discrete geometry locks in, our dictionary will lift it straight into continuous integrals. Let us step onto the integer lattice and slice right across the sum event.",
+    "zh": "现在迎来第11讲二元变换的重头戏：两个独立随机变量相加。定义新变量 W = X + Y，并假定 X 与 Y 严格相互独立。为什么这个加法几乎遍及科学与工程的每一个领域。串联服务累加延迟，接收机叠加信号与噪声，组合叠加独立收益。已知 X 与 Y 各自的分布，我们要精确导出和变量 W 的分布。我们的最终目标，是拿下连续情形的密度公式 f_W(w)。但 Tsitsiklis 依旧先从二维整数格点上的离散情形热身。在离散世界里，每一步都有明晰的计数直觉，毫无测度论迷雾。吃透离散几何后，熟悉的对应词典就能将其一键升入连续积分。让我们踏上整数格点，看清求和事件如何在平面上切出斜线。",
+    "segments": [
+      {
+        "en": "We now reach the centerpiece two-variable case of Lecture Eleven: adding two independent random variables.",
+        "zh": "现在迎来第11讲二元变换的重头戏：两个独立随机变量相加。"
+      },
+      {
+        "en": "Define W equals X plus Y, where X and Y are strictly independent.",
+        "zh": "定义新变量 W = X + Y，并假定 X 与 Y 严格相互独立。"
+      },
+      {
+        "en": "Why does this sum show up across nearly every branch of science and engineering.",
+        "zh": "为什么这个加法几乎遍及科学与工程的每一个领域。"
+      },
+      {
+        "en": "Sequential service times add delays, noisy receivers add signal plus noise, and portfolios add independent returns.",
+        "zh": "串联服务累加延迟，接收机叠加信号与噪声，组合叠加独立收益。"
+      },
+      {
+        "en": "Given the distributions of X and Y, our goal is the exact distribution of W.",
+        "zh": "已知 X 与 Y 各自的分布，我们要精确导出和变量 W 的分布。"
+      },
+      {
+        "en": "Ultimately we are heading toward the continuous density f sub W of w.",
+        "zh": "我们的最终目标，是拿下连续情形的密度公式 f_W(w)。"
+      },
+      {
+        "en": "Yet Tsitsiklis opens with a discrete warm-up on the two-dimensional integer lattice.",
+        "zh": "但 Tsitsiklis 依旧先从二维整数格点上的离散情形热身。"
+      },
+      {
+        "en": "In discrete probability, every step carries crystal-clear counting intuition with zero measure-theoretic fog.",
+        "zh": "在离散世界里，每一步都有明晰的计数直觉，毫无测度论迷雾。"
+      },
+      {
+        "en": "Once discrete geometry locks in, our dictionary will lift it straight into continuous integrals.",
+        "zh": "吃透离散几何后，熟悉的对应词典就能将其一键升入连续积分。"
+      },
+      {
+        "en": "Let us step onto the integer lattice and slice right across the sum event.",
+        "zh": "让我们踏上整数格点，看清求和事件如何在平面上切出斜线。"
+      }
+    ]
+  },
+  {
+    "id": "s18_discrete_diagonal_sum",
+    "act": 3,
+    "kind": "body",
+    "title": "Summing Along the Anti-Diagonal Line",
+    "tts": "Let X and Y be independent discrete variables taking integer values. To illustrate concretely, Tsitsiklis asks for the probability that X plus Y equals three. Plot every possible integer pair x comma y as dots on the two-dimensional lattice. Which dots produce a sum equal to three. Pairs such as zero three, one two, two one, and three zero line up along one anti-diagonal. Every point on this line satisfies x plus y equals three, and no point off it can. Since distinct pairs are disjoint outcomes, we simply add the probabilities along this diagonal. Generalize from three to any integer w by sliding the diagonal to x plus y equals w. Along that line, once X takes value x, Y must take the exact complement w minus x. Every pair x comma w minus x sums to w, reducing our search to a clean sum over x.",
+    "zh": "设 X 与 Y 为取整数值的独立离散随机变量。为具体演示，Tsitsiklis 先问：X + Y 等于 3 的概率是多少。把所有整数取值对 (x, y) 描绘成二维坐标平面上的离散格点。究竟哪些格点能让横纵坐标相加等于 3。诸如 (0,3)、(1,2)、(2,1)、(3,0) 等格点齐齐排在一条反斜线上。线上每一点满足 x + y = 3，线外任何点都绝无可能凑出 3。各格点彼此互斥，因此只需累加这条斜线上全部点的概率。将 3 推广至任意整数 w，把斜线平移到 x + y = w。线上只要 X 取定 x，Y 就必须取唯一的互补值 w - x。每对 (x, w - x) 之和恰为 w，搜寻就此化作关于 x 的一维求和。",
+    "segments": [
+      {
+        "en": "Let X and Y be independent discrete variables taking integer values.",
+        "zh": "设 X 与 Y 为取整数值的独立离散随机变量。"
+      },
+      {
+        "en": "To illustrate concretely, Tsitsiklis asks for the probability that X plus Y equals three.",
+        "zh": "为具体演示，Tsitsiklis 先问：X + Y 等于 3 的概率是多少。"
+      },
+      {
+        "en": "Plot every possible integer pair x comma y as dots on the two-dimensional lattice.",
+        "zh": "把所有整数取值对 (x, y) 描绘成二维坐标平面上的离散格点。"
+      },
+      {
+        "en": "Which dots produce a sum equal to three.",
+        "zh": "究竟哪些格点能让横纵坐标相加等于 3。"
+      },
+      {
+        "en": "Pairs such as zero three, one two, two one, and three zero line up along one anti-diagonal.",
+        "zh": "诸如 (0,3)、(1,2)、(2,1)、(3,0) 等格点齐齐排在一条反斜线上。"
+      },
+      {
+        "en": "Every point on this line satisfies x plus y equals three, and no point off it can.",
+        "zh": "线上每一点满足 x + y = 3，线外任何点都绝无可能凑出 3。"
+      },
+      {
+        "en": "Since distinct pairs are disjoint outcomes, we simply add the probabilities along this diagonal.",
+        "zh": "各格点彼此互斥，因此只需累加这条斜线上全部点的概率。"
+      },
+      {
+        "en": "Generalize from three to any integer w by sliding the diagonal to x plus y equals w.",
+        "zh": "将 3 推广至任意整数 w，把斜线平移到 x + y = w。"
+      },
+      {
+        "en": "Along that line, once X takes value x, Y must take the exact complement w minus x.",
+        "zh": "线上只要 X 取定 x，Y 就必须取唯一的互补值 w - x。"
+      },
+      {
+        "en": "Every pair x comma w minus x sums to w, reducing our search to a clean sum over x.",
+        "zh": "每对 (x, w - x) 之和恰为 w，搜寻就此化作关于 x 的一维求和。"
+      }
+    ]
+  },
+  {
+    "id": "s19_discrete_convolution_formula",
+    "act": 3,
+    "kind": "body",
+    "title": "Independence Unlocks the Discrete Convolution Formula",
+    "tts": "We have expressed W equals w as the disjoint union of pairs X equals x and Y equals w minus x. So p sub W of w sums the joint probabilities of x comma w minus x over all x. Now comes the key step where independence turns this sum into a master formula. Because X and Y are independent, each joint probability factors cleanly into a product. For sum three, the point two comma one contributes p sub X of two times p sub Y of one. In general, every diagonal point contributes p sub X of x times p sub Y of w minus x. Summing across all x yields the celebrated discrete convolution formula. Namely, p sub W of w equals the sum over x of p sub X of x times p sub Y of w minus x. Tsitsiklis frames convolution as a binary operator: feed in two PMFs and get one new PMF. Best of all, evaluating it follows a vivid graphical recipe with a pair of scissors.",
+    "zh": "事件 W = w 已拆解为所有互斥点对 (X = x, Y = w - x) 的并集。因此 p_W(w) 等于对所有 x 累加联合概率 P(X = x, Y = w - x)。现在迎来关键一步：独立性假设将彻底点石成金。由于 X 与 Y 相互独立，每个联合概率都干净拆成各自边缘概率之积。例如凑和为 3 时，格点 (2, 1) 贡献 p_X(2) 乘以 p_Y(1)。一般而言，斜线上每一点贡献 p_X(x) · p_Y(w - x)。对全部 x 求和，赫赫有名的离散卷积公式就此诞生。即 p_W(w) = ∑_x p_X(x) p_Y(w - x)。教授把卷积看作二元算子：输入两个质量函数，合成为一个新分布。更绝妙的是，计算这套求和有一套手持剪刀的生动图形动作。",
+    "segments": [
+      {
+        "en": "We have expressed W equals w as the disjoint union of pairs X equals x and Y equals w minus x.",
+        "zh": "事件 W = w 已拆解为所有互斥点对 (X = x, Y = w - x) 的并集。"
+      },
+      {
+        "en": "So p sub W of w sums the joint probabilities of x comma w minus x over all x.",
+        "zh": "因此 p_W(w) 等于对所有 x 累加联合概率 P(X = x, Y = w - x)。"
+      },
+      {
+        "en": "Now comes the key step where independence turns this sum into a master formula.",
+        "zh": "现在迎来关键一步：独立性假设将彻底点石成金。"
+      },
+      {
+        "en": "Because X and Y are independent, each joint probability factors cleanly into a product.",
+        "zh": "由于 X 与 Y 相互独立，每个联合概率都干净拆成各自边缘概率之积。"
+      },
+      {
+        "en": "For sum three, the point two comma one contributes p sub X of two times p sub Y of one.",
+        "zh": "例如凑和为 3 时，格点 (2, 1) 贡献 p_X(2) 乘以 p_Y(1)。"
+      },
+      {
+        "en": "In general, every diagonal point contributes p sub X of x times p sub Y of w minus x.",
+        "zh": "一般而言，斜线上每一点贡献 p_X(x) · p_Y(w - x)。"
+      },
+      {
+        "en": "Summing across all x yields the celebrated discrete convolution formula.",
+        "zh": "对全部 x 求和，赫赫有名的离散卷积公式就此诞生。"
+      },
+      {
+        "en": "Namely, p sub W of w equals the sum over x of p sub X of x times p sub Y of w minus x.",
+        "zh": "即 p_W(w) = ∑_x p_X(x) p_Y(w - x)。"
+      },
+      {
+        "en": "Tsitsiklis frames convolution as a binary operator: feed in two PMFs and get one new PMF.",
+        "zh": "教授把卷积看作二元算子：输入两个质量函数，合成为一个新分布。"
+      },
+      {
+        "en": "Best of all, evaluating it follows a vivid graphical recipe with a pair of scissors.",
+        "zh": "更绝妙的是，计算这套求和有一套手持剪刀的生动图形动作。"
+      }
+    ]
+  },
+  {
+    "id": "s20_flip_scissors_w0",
+    "act": 3,
+    "kind": "body",
+    "title": "Tsitsiklis's Scissors Demo: Flipping at w = 0",
+    "tts": "To illustrate convolution mechanically, Tsitsiklis brings out an imaginary pair of scissors at the board. Suppose we are handed two PMF sketches: p sub X of x on top and p sub Y of y below. We must evaluate the convolution sum for every single integer w to map out p sub W. Begin with the simplest anchor case: set w equals zero. Plugging w equals zero asks for the sum over x of p sub X of x times p sub Y of minus x. Notice the minus sign inside p sub Y of minus x: the argument of Y is completely reversed. How do you graph p sub Y of minus x mechanically without index headaches. Cut out p sub Y with your scissors and flip it horizontally across the vertical axis. Next, cross-multiply every top stem with the flipped stem sitting right beneath it and add. At w equals zero on positive supports, the flipped graph sits left of zero with zero overlap. With every product zero, we record p sub W of zero equals zero right away.",
+    "zh": "为演示卷积的机械流程，Tsitsiklis 在黑板前拿出一把假想剪刀。假设我们拿到两幅质量函数图：上方是 p_X(x)，下方是 p_Y(y)。要绘出完整的 p_W(w)，必须逐一对每个整数 w 计算卷积和。先从最简洁的锚点出发：令 w = 0。代入 w = 0，需要计算 ∑_x p_X(x) p_Y(-x)。盯紧 p_Y(-x) 中的负号：Y 分布的横轴自变量被彻底反向了。不用纠结下标代数，怎样机械地画出 p_Y(-x)。用剪刀把 p_Y 剪下来，绕纵轴水平翻转一百八十度。接着将上方每根竖条与正下方翻转后的竖条逐一相乘并求和。对正支撑分布，w = 0 时翻转图像全落负半轴，毫无重叠。全部乘积均为零，立刻记下 p_W(0) = 0。",
+    "segments": [
+      {
+        "en": "To illustrate convolution mechanically, Tsitsiklis brings out an imaginary pair of scissors at the board.",
+        "zh": "为演示卷积的机械流程，Tsitsiklis 在黑板前拿出一把假想剪刀。"
+      },
+      {
+        "en": "Suppose we are handed two PMF sketches: p sub X of x on top and p sub Y of y below.",
+        "zh": "假设我们拿到两幅质量函数图：上方是 p_X(x)，下方是 p_Y(y)。"
+      },
+      {
+        "en": "We must evaluate the convolution sum for every single integer w to map out p sub W.",
+        "zh": "要绘出完整的 p_W(w)，必须逐一对每个整数 w 计算卷积和。"
+      },
+      {
+        "en": "Begin with the simplest anchor case: set w equals zero.",
+        "zh": "先从最简洁的锚点出发：令 w = 0。"
+      },
+      {
+        "en": "Plugging w equals zero asks for the sum over x of p sub X of x times p sub Y of minus x.",
+        "zh": "代入 w = 0，需要计算 ∑_x p_X(x) p_Y(-x)。"
+      },
+      {
+        "en": "Notice the minus sign inside p sub Y of minus x: the argument of Y is completely reversed.",
+        "zh": "盯紧 p_Y(-x) 中的负号：Y 分布的横轴自变量被彻底反向了。"
+      },
+      {
+        "en": "How do you graph p sub Y of minus x mechanically without index headaches.",
+        "zh": "不用纠结下标代数，怎样机械地画出 p_Y(-x)。"
+      },
+      {
+        "en": "Cut out p sub Y with your scissors and flip it horizontally across the vertical axis.",
+        "zh": "用剪刀把 p_Y 剪下来，绕纵轴水平翻转一百八十度。"
+      },
+      {
+        "en": "Next, cross-multiply every top stem with the flipped stem sitting right beneath it and add.",
+        "zh": "接着将上方每根竖条与正下方翻转后的竖条逐一相乘并求和。"
+      },
+      {
+        "en": "At w equals zero on positive supports, the flipped graph sits left of zero with zero overlap.",
+        "zh": "对正支撑分布，w = 0 时翻转图像全落负半轴，毫无重叠。"
+      },
+      {
+        "en": "With every product zero, we record p sub W of zero equals zero right away.",
+        "zh": "全部乘积均为零，立刻记下 p_W(0) = 0。"
+      }
+    ]
+  },
+  {
+    "id": "s21_shift_and_multiply_w5",
+    "act": 3,
+    "kind": "body",
+    "title": "Sliding the Flipped Plot to w = 5",
+    "tts": "Now move from w equals zero to Tsitsiklis's exact classroom example: w equals five. Rewrite p sub Y of five minus x cleanly as p sub Y of minus quantity x minus five. Inside our flipped cutout, replacing x by x minus five slides the graph rigidly right by five. Watch the zero tick of the flipped graph travel from under zero straight underneath x equals five. Check the uncanny vertical alignment linking our upper and lower axes. Underneath x equals one sits y equals four, and under two sits three. Underneath x equals three sits y equals two, and under four sits one. Every aligned column sums identically to five, capturing every way X plus Y can hit five. Now cross-multiply aligned pairs: p sub X of one times p sub Y of four, plus p sub X of two times p sub Y of three. Any column missing a stem contributes zero automatically. Adding all positive products drops the exact height of p sub W of five onto our output plot.",
+    "zh": "现在离开 w = 0，紧跟教授课堂上的具体算例：w = 5。将 p_Y(5 - x) 改写为 p_Y(-(x - 5))。在已翻转图像中以 x - 5 代换 x，即把图像刚性右移 5 格。看翻转图像的零点标尺从 0 下方一路滑到 x = 5 正下方。瞧瞧上下两根坐标轴之间瞬间对齐的奇妙配对。x = 1 下方正对 y = 4，x = 2 下方正对 y = 3。x = 3 下方正对 y = 2，x = 4 下方正对 y = 1。每一对上下对齐的数值之和恰等于 5，穷尽凑出总和 5 的全部途径。将每列上下高度两两相乘：p_X(1)p_Y(4) 加 p_X(2)p_Y(3) 等。任意一列只要上下缺了一根竖条，乘积便自动归零。累加全部正乘积，p_W(5) 的精确高度便落定在输出轴上。",
+    "segments": [
+      {
+        "en": "Now move from w equals zero to Tsitsiklis's exact classroom example: w equals five.",
+        "zh": "现在离开 w = 0，紧跟教授课堂上的具体算例：w = 5。"
+      },
+      {
+        "en": "Rewrite p sub Y of five minus x cleanly as p sub Y of minus quantity x minus five.",
+        "zh": "将 p_Y(5 - x) 改写为 p_Y(-(x - 5))。"
+      },
+      {
+        "en": "Inside our flipped cutout, replacing x by x minus five slides the graph rigidly right by five.",
+        "zh": "在已翻转图像中以 x - 5 代换 x，即把图像刚性右移 5 格。"
+      },
+      {
+        "en": "Watch the zero tick of the flipped graph travel from under zero straight underneath x equals five.",
+        "zh": "看翻转图像的零点标尺从 0 下方一路滑到 x = 5 正下方。"
+      },
+      {
+        "en": "Check the uncanny vertical alignment linking our upper and lower axes.",
+        "zh": "瞧瞧上下两根坐标轴之间瞬间对齐的奇妙配对。"
+      },
+      {
+        "en": "Underneath x equals one sits y equals four, and under two sits three.",
+        "zh": "x = 1 下方正对 y = 4，x = 2 下方正对 y = 3。"
+      },
+      {
+        "en": "Underneath x equals three sits y equals two, and under four sits one.",
+        "zh": "x = 3 下方正对 y = 2，x = 4 下方正对 y = 1。"
+      },
+      {
+        "en": "Every aligned column sums identically to five, capturing every way X plus Y can hit five.",
+        "zh": "每一对上下对齐的数值之和恰等于 5，穷尽凑出总和 5 的全部途径。"
+      },
+      {
+        "en": "Now cross-multiply aligned pairs: p sub X of one times p sub Y of four, plus p sub X of two times p sub Y of three.",
+        "zh": "将每列上下高度两两相乘：p_X(1)p_Y(4) 加 p_X(2)p_Y(3) 等。"
+      },
+      {
+        "en": "Any column missing a stem contributes zero automatically.",
+        "zh": "任意一列只要上下缺了一根竖条，乘积便自动归零。"
+      },
+      {
+        "en": "Adding all positive products drops the exact height of p sub W of five onto our output plot.",
+        "zh": "累加全部正乘积，p_W(5) 的精确高度便落定在输出轴上。"
+      }
+    ]
+  },
+  {
+    "id": "s22_four_step_convolution_mechanics",
+    "act": 3,
+    "kind": "body",
+    "title": "The Four-Step Graphical Convolution Choreography",
+    "tts": "Step back and memorize the four-step graphical choreography Tsitsiklis distills on the board. Step one: stack the plots of p sub X and p sub Y vertically on matching axes. Step two: flip the lower graph p sub Y horizontally across zero. Step three: for any target w, shift that flipped plot rightward by w units. Step four: cross-multiply aligned vertical values and sum them to obtain p sub W of w. Watch this mechanical movie run smoothly as w sweeps from zero across the integer line. Initially the flipped plot barely enters from the left, building small rising stems. Near maximum overlap in the center, multiple positive products combine into a tall central peak. As the flipped plot exits off the right edge, overlap fades cleanly back to zero. And by symmetry, flipping p sub X instead of p sub Y yields the exact same result, because X plus Y equals Y plus X.",
+    "zh": "退后一步，牢记 Tsitsiklis 在黑板上浓缩的四步图形卷积口诀。第一步：将 p_X 与 p_Y 上下叠放，对齐相同的横轴刻度。第二步：将下方图像 p_Y 绕零点水平翻转。第三步：任选目标 w，将翻转图像向右平移 w 个单位。第四步：将上下对齐的值两两相乘并累加，即得 p_W(w)。看这部机械动画随着 w 沿整数轴从左到右流畅扫过。起初翻转图像刚从左侧切入，长出矮小的起步概率柱。中段充分重叠时，多组正乘积汇聚一堂，筑起高耸中峰。当翻转图像滑出右端，重叠区域渐退并重新归零。而且由对称性，改翻 p_X 而不翻 p_Y 结果分毫不差，因为 X + Y = Y + X。",
+    "segments": [
+      {
+        "en": "Step back and memorize the four-step graphical choreography Tsitsiklis distills on the board.",
+        "zh": "退后一步，牢记 Tsitsiklis 在黑板上浓缩的四步图形卷积口诀。"
+      },
+      {
+        "en": "Step one: stack the plots of p sub X and p sub Y vertically on matching axes.",
+        "zh": "第一步：将 p_X 与 p_Y 上下叠放，对齐相同的横轴刻度。"
+      },
+      {
+        "en": "Step two: flip the lower graph p sub Y horizontally across zero.",
+        "zh": "第二步：将下方图像 p_Y 绕零点水平翻转。"
+      },
+      {
+        "en": "Step three: for any target w, shift that flipped plot rightward by w units.",
+        "zh": "第三步：任选目标 w，将翻转图像向右平移 w 个单位。"
+      },
+      {
+        "en": "Step four: cross-multiply aligned vertical values and sum them to obtain p sub W of w.",
+        "zh": "第四步：将上下对齐的值两两相乘并累加，即得 p_W(w)。"
+      },
+      {
+        "en": "Watch this mechanical movie run smoothly as w sweeps from zero across the integer line.",
+        "zh": "看这部机械动画随着 w 沿整数轴从左到右流畅扫过。"
+      },
+      {
+        "en": "Initially the flipped plot barely enters from the left, building small rising stems.",
+        "zh": "起初翻转图像刚从左侧切入，长出矮小的起步概率柱。"
+      },
+      {
+        "en": "Near maximum overlap in the center, multiple positive products combine into a tall central peak.",
+        "zh": "中段充分重叠时，多组正乘积汇聚一堂，筑起高耸中峰。"
+      },
+      {
+        "en": "As the flipped plot exits off the right edge, overlap fades cleanly back to zero.",
+        "zh": "当翻转图像滑出右端，重叠区域渐退并重新归零。"
+      },
+      {
+        "en": "And by symmetry, flipping p sub X instead of p sub Y yields the exact same result, because X plus Y equals Y plus X.",
+        "zh": "而且由对称性，改翻 p_X 而不翻 p_Y 结果分毫不差，因为 X + Y = Y + X。"
+      }
+    ]
+  },
+  {
+    "id": "s23_continuous_convolution_integral",
+    "act": 3,
+    "kind": "body",
+    "title": "From Discrete Sum to the Continuous Convolution Integral",
+    "tts": "With discrete convolution mastered, stepping into the continuous universe feels completely effortless. Invoke our probability dictionary: trade PMFs p for PDFs f, and trade sums for integrals. Immediately we land on the continuous convolution integral for independent continuous variables. Namely, f sub W of w equals the integral over all x of f sub X of x times f sub Y of w minus x dx. Look directly at what this integral measures in three-dimensional space. Above the x y plane floats the independent joint surface f sub X of x times f sub Y of y. Fixing a target sum w slices a glowing diagonal curtain along the line x plus y equals w. Each point pairs x with y equals w minus x, at height f sub X of x times f sub Y of w minus x. Integrating across that diagonal ridge computes its exact slice area, giving f sub W of w. The textbook proves this formally via CDF differentiation, yet discrete intuition makes every symbol transparent.",
+    "zh": "吃透离散卷积后，跨入连续宇宙显得水到渠成。亮出概率词典：质量函数 p 换成密度 f，离散求和换成连续积分。立刻便得到独立连续变量之和的连续卷积积分。即 f_W(w) = ∫ f_X(x) f_Y(w - x) dx，积分遍及全体实数。从三维立体视角，一眼看穿这条积分量度的真实几何对象。在 (x, y) 平面上方，悬浮着独立联合曲面 f_X(x) f_Y(y)。锁定目标总和 w，便沿直线 x + y = w 切下一道发光的竖直斜幕。斜幕上每点配对 y = w - x，曲面高度正是 f_X(x) f_Y(w - x)。沿斜脊求积分就是量出这道斜切剖面的面积，精确给出密度 f_W(w)。教材通过 CDF 求导给出严格证明，而离散直觉让每个符号都清澈透明。",
+    "segments": [
+      {
+        "en": "With discrete convolution mastered, stepping into the continuous universe feels completely effortless.",
+        "zh": "吃透离散卷积后，跨入连续宇宙显得水到渠成。"
+      },
+      {
+        "en": "Invoke our probability dictionary: trade PMFs p for PDFs f, and trade sums for integrals.",
+        "zh": "亮出概率词典：质量函数 p 换成密度 f，离散求和换成连续积分。"
+      },
+      {
+        "en": "Immediately we land on the continuous convolution integral for independent continuous variables.",
+        "zh": "立刻便得到独立连续变量之和的连续卷积积分。"
+      },
+      {
+        "en": "Namely, f sub W of w equals the integral over all x of f sub X of x times f sub Y of w minus x dx.",
+        "zh": "即 f_W(w) = ∫ f_X(x) f_Y(w - x) dx，积分遍及全体实数。"
+      },
+      {
+        "en": "Look directly at what this integral measures in three-dimensional space.",
+        "zh": "从三维立体视角，一眼看穿这条积分量度的真实几何对象。"
+      },
+      {
+        "en": "Above the x y plane floats the independent joint surface f sub X of x times f sub Y of y.",
+        "zh": "在 (x, y) 平面上方，悬浮着独立联合曲面 f_X(x) f_Y(y)。"
+      },
+      {
+        "en": "Fixing a target sum w slices a glowing diagonal curtain along the line x plus y equals w.",
+        "zh": "锁定目标总和 w，便沿直线 x + y = w 切下一道发光的竖直斜幕。"
+      },
+      {
+        "en": "Each point pairs x with y equals w minus x, at height f sub X of x times f sub Y of w minus x.",
+        "zh": "斜幕上每点配对 y = w - x，曲面高度正是 f_X(x) f_Y(w - x)。"
+      },
+      {
+        "en": "Integrating across that diagonal ridge computes its exact slice area, giving f sub W of w.",
+        "zh": "沿斜脊求积分就是量出这道斜切剖面的面积，精确给出密度 f_W(w)。"
+      },
+      {
+        "en": "The textbook proves this formally via CDF differentiation, yet discrete intuition makes every symbol transparent.",
+        "zh": "教材通过 CDF 求导给出严格证明，而离散直觉让每个符号都清澈透明。"
+      }
+    ]
+  },
+  {
+    "id": "s24_uniform_tent_convolution_demo",
+    "act": 3,
+    "kind": "body",
+    "title": "Continuous Flip-and-Slide: Two Uniforms Form a Tent",
+    "tts": "Put continuous flip-and-slide to immediate visual work on the classic Section Four Point One example. Let X and Y be independent uniform random variables on zero to one. Each PDF is a flat rectangular box of height one on zero to one, and zero outside. Flip f sub Y onto minus one to zero, then slide it right by w onto w minus one to w. Because both boxes have height one, the integral of their product is just their overlap length. For w below zero, the sliding box sits left of zero with zero overlap, so f sub W equals zero. As w glides from zero to one, overlap grows linearly from zero to one, giving f sub W of w equals w. As w glides from one to two, overlap shrinks linearly, giving f sub W of w equals two minus w. Past w equals two, the boxes separate completely and density drops back to zero. Behold convolution's smoothing power: two discontinuous flat slabs merge into a continuous triangular tent peaking at one.",
+    "zh": "立刻用连续翻转平移法，演练教材 §4.1 最经典的例题。设 X 与 Y 相互独立，皆服从 [0, 1] 上的均匀分布。两者的密度都是在 [0, 1] 上高为 1 的平坦矩形块，区间外为零。将 f_Y 翻转到 [-1, 0]，再向右平移 w，覆盖区间 [w - 1, w]。因两块矩形高均为 1，乘积积分就是两者重叠区间的水平宽度。w < 0 时滑块全在零点左侧，毫无交集，故 f_W(w) = 0。w 从 0 滑到 1 时，重叠宽度线性增至 w，即 f_W(w) = w。w 从 1 滑到 2 时，重叠宽度线性缩减，即 f_W(w) = 2 - w。越过 w = 2 后两滑块彻底脱离，密度重归为零。见证卷积的平滑魔力：两块生硬矩形相卷，竟织出顶点在 1 的对称三角帐篷。",
+    "segments": [
+      {
+        "en": "Put continuous flip-and-slide to immediate visual work on the classic Section Four Point One example.",
+        "zh": "立刻用连续翻转平移法，演练教材 §4.1 最经典的例题。"
+      },
+      {
+        "en": "Let X and Y be independent uniform random variables on zero to one.",
+        "zh": "设 X 与 Y 相互独立，皆服从 [0, 1] 上的均匀分布。"
+      },
+      {
+        "en": "Each PDF is a flat rectangular box of height one on zero to one, and zero outside.",
+        "zh": "两者的密度都是在 [0, 1] 上高为 1 的平坦矩形块，区间外为零。"
+      },
+      {
+        "en": "Flip f sub Y onto minus one to zero, then slide it right by w onto w minus one to w.",
+        "zh": "将 f_Y 翻转到 [-1, 0]，再向右平移 w，覆盖区间 [w - 1, w]。"
+      },
+      {
+        "en": "Because both boxes have height one, the integral of their product is just their overlap length.",
+        "zh": "因两块矩形高均为 1，乘积积分就是两者重叠区间的水平宽度。"
+      },
+      {
+        "en": "For w below zero, the sliding box sits left of zero with zero overlap, so f sub W equals zero.",
+        "zh": "w < 0 时滑块全在零点左侧，毫无交集，故 f_W(w) = 0。"
+      },
+      {
+        "en": "As w glides from zero to one, overlap grows linearly from zero to one, giving f sub W of w equals w.",
+        "zh": "w 从 0 滑到 1 时，重叠宽度线性增至 w，即 f_W(w) = w。"
+      },
+      {
+        "en": "As w glides from one to two, overlap shrinks linearly, giving f sub W of w equals two minus w.",
+        "zh": "w 从 1 滑到 2 时，重叠宽度线性缩减，即 f_W(w) = 2 - w。"
+      },
+      {
+        "en": "Past w equals two, the boxes separate completely and density drops back to zero.",
+        "zh": "越过 w = 2 后两滑块彻底脱离，密度重归为零。"
+      },
+      {
+        "en": "Behold convolution's smoothing power: two discontinuous flat slabs merge into a continuous triangular tent peaking at one.",
+        "zh": "见证卷积的平滑魔力：两块生硬矩形相卷，竟织出顶点在 1 的对称三角帐篷。"
+      }
+    ]
+  },
+  {
+    "id": "s25_bivariate_independent_normal_pdf",
+    "act": 4,
+    "kind": "body",
+    "title": "Joint Density of Two Independent Normals",
+    "tts": "Tsitsiklis now flips a page to connect convolution with probability's crown jewel: the normal distribution. Let X and Y be independent normals with means mu sub X and mu sub Y and variances sigma sub X squared and sigma sub Y squared. What does their joint density f sub X comma Y actually look like over the plane. By independence, their joint PDF is simply the product f sub X of x times f sub Y of y. Multiplying the two front factors yields one over two pi sigma sub X sigma sub Y. Multiplying two exponentials adds their exponents into one clean exponential. Inside sits minus x minus mu sub X squared over two sigma sub X squared, minus y minus mu sub Y squared over two sigma sub Y squared. Spot the unmistakable algebraic signature of independence sitting right inside that exponent. No cross-product term mixing x and y appears anywhere, only pure x-squared and pure y-squared terms. To visualize this surface effortlessly, Tsitsiklis turns to topographic level contours.",
+    "zh": "Tsitsiklis 翻开新页，将卷积与概率论的璀璨明珠——正态分布连接起来。设 X 与 Y 为独立正态变量，均值 μ_X、μ_Y，方差 σ_X²、σ_Y²。它们在二维平面上的联合密度 f_(X,Y)(x, y) 究竟长什么模样。由独立性，联合密度直接等于边缘正态密度 f_X(x) 与 f_Y(y) 之积。前方两个常数相乘，合并为 1 / (2π σ_X σ_Y)。两个指数函数相乘，直接把各自的指数项合并相加。指数内部写作 -(x - μ_X)²/(2σ_X²) - (y - μ_Y)²/(2σ_Y²)。盯住指数内部，立刻捕捉独立性刻下的鲜明代数印记。里面绝无混乘 x 与 y 的交叉项，只有纯粹的 x 平方与 y 平方。要毫不费力看清这座曲面，教授祭出了地形图的等高轮廓线。",
+    "segments": [
+      {
+        "en": "Tsitsiklis now flips a page to connect convolution with probability's crown jewel: the normal distribution.",
+        "zh": "Tsitsiklis 翻开新页，将卷积与概率论的璀璨明珠——正态分布连接起来。"
+      },
+      {
+        "en": "Let X and Y be independent normals with means mu sub X and mu sub Y and variances sigma sub X squared and sigma sub Y squared.",
+        "zh": "设 X 与 Y 为独立正态变量，均值 μ_X、μ_Y，方差 σ_X²、σ_Y²。"
+      },
+      {
+        "en": "What does their joint density f sub X comma Y actually look like over the plane.",
+        "zh": "它们在二维平面上的联合密度 f_(X,Y)(x, y) 究竟长什么模样。"
+      },
+      {
+        "en": "By independence, their joint PDF is simply the product f sub X of x times f sub Y of y.",
+        "zh": "由独立性，联合密度直接等于边缘正态密度 f_X(x) 与 f_Y(y) 之积。"
+      },
+      {
+        "en": "Multiplying the two front factors yields one over two pi sigma sub X sigma sub Y.",
+        "zh": "前方两个常数相乘，合并为 1 / (2π σ_X σ_Y)。"
+      },
+      {
+        "en": "Multiplying two exponentials adds their exponents into one clean exponential.",
+        "zh": "两个指数函数相乘，直接把各自的指数项合并相加。"
+      },
+      {
+        "en": "Inside sits minus x minus mu sub X squared over two sigma sub X squared, minus y minus mu sub Y squared over two sigma sub Y squared.",
+        "zh": "指数内部写作 -(x - μ_X)²/(2σ_X²) - (y - μ_Y)²/(2σ_Y²)。"
+      },
+      {
+        "en": "Spot the unmistakable algebraic signature of independence sitting right inside that exponent.",
+        "zh": "盯住指数内部，立刻捕捉独立性刻下的鲜明代数印记。"
+      },
+      {
+        "en": "No cross-product term mixing x and y appears anywhere, only pure x-squared and pure y-squared terms.",
+        "zh": "里面绝无混乘 x 与 y 的交叉项，只有纯粹的 x 平方与 y 平方。"
+      },
+      {
+        "en": "To visualize this surface effortlessly, Tsitsiklis turns to topographic level contours.",
+        "zh": "要毫不费力看清这座曲面，教授祭出了地形图的等高轮廓线。"
+      }
+    ]
+  },
+  {
+    "id": "s26_level_contours_ellipses",
+    "act": 4,
+    "kind": "body",
+    "title": "Level Contours: Concentric Circles and Axis-Aligned Ellipses",
+    "tts": "How do you read a two-variable surface on a flat chalkboard with instant clarity. Trace its level contours: curves of points x comma y where the joint density stays constant. In our independent bivariate normal, the prefactor is constant and the exponential is strictly monotonic. So f sub X comma Y stays constant precisely where the quadratic sum in the exponent equals a constant c. Its left term is x minus mu sub X squared over two sigma sub X squared. Its right term is y minus mu sub Y squared over two sigma sub Y squared, summing to c. Analytic geometry identifies this curve immediately: an ellipse centered at mu sub X comma mu sub Y. With no x y cross term, its principal axes align strictly with the horizontal and vertical coordinate axes. Whenever both variances match, sigma sub X equals sigma sub Y, every contour collapses into a perfect circle. Lowering the height slices outward through nested concentric rings centered on the mean. Let us lift those nested floor rings straight upward into three-dimensional space.",
+    "zh": "在平面黑板上，怎样一眼读懂二元曲面的高低起伏。描出它的等高线：所有让联合密度取相同常数的平面点 (x, y) 集合。在独立二元正态密度里，前缀是常数且指数严格单调。因此联合密度恒定，当且仅当指数里的平方和等于某正常数 c。第一项是 (x - μ_X)² / (2σ_X²)。加上第二项 (y - μ_Y)² / (2σ_Y²)，两者之和恒等于常数 c。解析几何一眼认出：这是以均值 (μ_X, μ_Y) 为中心的标准椭圆。由于没有 xy 交叉项，椭圆的主轴严格与横纵坐标轴平行对齐。当 σ_X = σ_Y 时，两个分母相等，每条等高线都化作完美圆环。随着高度逐级下降，等高环围绕均值中心如涟漪般层层外扩。现在，把这些平面等高环直接抬升进三维立体空间。",
+    "segments": [
+      {
+        "en": "How do you read a two-variable surface on a flat chalkboard with instant clarity.",
+        "zh": "在平面黑板上，怎样一眼读懂二元曲面的高低起伏。"
+      },
+      {
+        "en": "Trace its level contours: curves of points x comma y where the joint density stays constant.",
+        "zh": "描出它的等高线：所有让联合密度取相同常数的平面点 (x, y) 集合。"
+      },
+      {
+        "en": "In our independent bivariate normal, the prefactor is constant and the exponential is strictly monotonic.",
+        "zh": "在独立二元正态密度里，前缀是常数且指数严格单调。"
+      },
+      {
+        "en": "So f sub X comma Y stays constant precisely where the quadratic sum in the exponent equals a constant c.",
+        "zh": "因此联合密度恒定，当且仅当指数里的平方和等于某正常数 c。"
+      },
+      {
+        "en": "Its left term is x minus mu sub X squared over two sigma sub X squared.",
+        "zh": "第一项是 (x - μ_X)² / (2σ_X²)。"
+      },
+      {
+        "en": "Its right term is y minus mu sub Y squared over two sigma sub Y squared, summing to c.",
+        "zh": "加上第二项 (y - μ_Y)² / (2σ_Y²)，两者之和恒等于常数 c。"
+      },
+      {
+        "en": "Analytic geometry identifies this curve immediately: an ellipse centered at mu sub X comma mu sub Y.",
+        "zh": "解析几何一眼认出：这是以均值 (μ_X, μ_Y) 为中心的标准椭圆。"
+      },
+      {
+        "en": "With no x y cross term, its principal axes align strictly with the horizontal and vertical coordinate axes.",
+        "zh": "由于没有 xy 交叉项，椭圆的主轴严格与横纵坐标轴平行对齐。"
+      },
+      {
+        "en": "Whenever both variances match, sigma sub X equals sigma sub Y, every contour collapses into a perfect circle.",
+        "zh": "当 σ_X = σ_Y 时，两个分母相等，每条等高线都化作完美圆环。"
+      },
+      {
+        "en": "Lowering the height slices outward through nested concentric rings centered on the mean.",
+        "zh": "随着高度逐级下降，等高环围绕均值中心如涟漪般层层外扩。"
+      },
+      {
+        "en": "Let us lift those nested floor rings straight upward into three-dimensional space.",
+        "zh": "现在，把这些平面等高环直接抬升进三维立体空间。"
+      }
+    ]
+  },
+  {
+    "id": "s27_3d_bivariate_bell",
+    "act": 4,
+    "kind": "body",
+    "title": "The Three-Dimensional Gaussian Bell",
+    "tts": "To anchor the geometry vividly, Tsitsiklis projects a three-dimensional plot of the bivariate normal surface. For a single normal variable, we call the one-dimensional graph a bell-shaped curve. In two dimensions, the joint PDF truly looks like a real three-dimensional bell in ordinary space. Its smooth peak rises directly over the mean point mu sub X comma mu sub Y. When both variables have zero mean and equal variance, the bell stands symmetrically over the origin zero zero. Slice horizontally through this bell at high, medium, and low elevations. Each horizontal slice traces an exact contour ring and projects straight down onto the floor plane. High near the crown, a tight small circle surrounds the highest density region. Lower down the flaring skirt, wider contours ring out before the surface decays exponentially to zero. Now test your geometric intuition directly on those elliptical floor contours.",
+    "zh": "为让几何印象更加鲜明，Tsitsiklis 投影出二元正态曲面的完整三维视图。面对一维正态变量，我们总把平面密度称作钟形曲线。步入二维后，联合密度才真正化作立在空间里的一座三维大钟。圆润光滑的钟顶恰好矗立在均值点 (μ_X, μ_Y) 正上方。若两变量均为零均值且等方差，大钟便对称屹立于原点 (0, 0) 之上。用高中低三张水平面横切这座三维高斯钟。每道水平截面都切出一圈等高环，垂直投影到底面坐标纸上。靠近钟顶处，小巧紧凑的圆环簇拥着最浓密的概率核心。沿钟摆向下，等高环渐次张开，随后曲面在各方向指数衰减归零。现在，直接用几何直觉破解底面椭圆轮廓里藏着的方差密码。",
+    "segments": [
+      {
+        "en": "To anchor the geometry vividly, Tsitsiklis projects a three-dimensional plot of the bivariate normal surface.",
+        "zh": "为让几何印象更加鲜明，Tsitsiklis 投影出二元正态曲面的完整三维视图。"
+      },
+      {
+        "en": "For a single normal variable, we call the one-dimensional graph a bell-shaped curve.",
+        "zh": "面对一维正态变量，我们总把平面密度称作钟形曲线。"
+      },
+      {
+        "en": "In two dimensions, the joint PDF truly looks like a real three-dimensional bell in ordinary space.",
+        "zh": "步入二维后，联合密度才真正化作立在空间里的一座三维大钟。"
+      },
+      {
+        "en": "Its smooth peak rises directly over the mean point mu sub X comma mu sub Y.",
+        "zh": "圆润光滑的钟顶恰好矗立在均值点 (μ_X, μ_Y) 正上方。"
+      },
+      {
+        "en": "When both variables have zero mean and equal variance, the bell stands symmetrically over the origin zero zero.",
+        "zh": "若两变量均为零均值且等方差，大钟便对称屹立于原点 (0, 0) 之上。"
+      },
+      {
+        "en": "Slice horizontally through this bell at high, medium, and low elevations.",
+        "zh": "用高中低三张水平面横切这座三维高斯钟。"
+      },
+      {
+        "en": "Each horizontal slice traces an exact contour ring and projects straight down onto the floor plane.",
+        "zh": "每道水平截面都切出一圈等高环，垂直投影到底面坐标纸上。"
+      },
+      {
+        "en": "High near the crown, a tight small circle surrounds the highest density region.",
+        "zh": "靠近钟顶处，小巧紧凑的圆环簇拥着最浓密的概率核心。"
+      },
+      {
+        "en": "Lower down the flaring skirt, wider contours ring out before the surface decays exponentially to zero.",
+        "zh": "沿钟摆向下，等高环渐次张开，随后曲面在各方向指数衰减归零。"
+      },
+      {
+        "en": "Now test your geometric intuition directly on those elliptical floor contours.",
+        "zh": "现在，直接用几何直觉破解底面椭圆轮廓里藏着的方差密码。"
+      }
+    ]
+  },
+  {
+    "id": "s28_ellipse_variance_question",
+    "act": 4,
+    "kind": "question",
+    "title": "Question: Reading Variances From Elliptical Contours",
+    "tts": "Pause and answer Tsitsiklis's direct contour question on unequal variances. Let X and Y be independent normal variables centered at mu sub X comma mu sub Y. Examine the nested axis-aligned contour ellipses drawn across the x y plane. Each ellipse stretches noticeably wider left-to-right along x, and narrows top-to-bottom along y. Along any single ring, the joint density takes one fixed constant value everywhere. Compare a far eastern point on the ring against its northernmost point. Ask which variable spreads out over a broader range of probable values. Cross-check your intuition with the ellipse denominators two sigma sub X squared and two sigma sub Y squared. Think back to our three-dimensional bell: wider horizontal skirts directly reflect larger horizontal dispersion around mu sub X. For horizontally stretched ellipses, which holds: sigma sub X squared greater than sigma sub Y squared, sigma sub Y squared greater, or equal variances?",
+    "zh": "暂停片刻，回答 Tsitsiklis 关于不等方差椭圆轮廓的现场考题。设 X 与 Y 是以 (μ_X, μ_Y) 为中心的独立正态随机变量。细看 (x, y) 平面上这组与坐标轴平行的嵌套椭圆等高线。每个椭圆都沿水平 x 方向明显拉宽，而沿竖直 y 方向明显收窄。沿着同一条椭圆环游走，环上各点的联合密度处处相等。对比环上最东端的横跨度与最北端的纵跨度。想想哪一个随机变量的合理取值范围更为宽广。也可用椭圆方程分母 2σ_X² 与 2σ_Y² 验证你的判断。回想三维高斯钟：水平方向更宽的裙摆，直接对应绕 μ_X 更大的离散度。水平拉长的椭圆意味着什么：σ_X² > σ_Y²、σ_Y² > σ_X²，还是相等？",
+    "segments": [
+      {
+        "en": "Pause and answer Tsitsiklis's direct contour question on unequal variances.",
+        "zh": "暂停片刻，回答 Tsitsiklis 关于不等方差椭圆轮廓的现场考题。"
+      },
+      {
+        "en": "Let X and Y be independent normal variables centered at mu sub X comma mu sub Y.",
+        "zh": "设 X 与 Y 是以 (μ_X, μ_Y) 为中心的独立正态随机变量。"
+      },
+      {
+        "en": "Examine the nested axis-aligned contour ellipses drawn across the x y plane.",
+        "zh": "细看 (x, y) 平面上这组与坐标轴平行的嵌套椭圆等高线。"
+      },
+      {
+        "en": "Each ellipse stretches noticeably wider left-to-right along x, and narrows top-to-bottom along y.",
+        "zh": "每个椭圆都沿水平 x 方向明显拉宽，而沿竖直 y 方向明显收窄。"
+      },
+      {
+        "en": "Along any single ring, the joint density takes one fixed constant value everywhere.",
+        "zh": "沿着同一条椭圆环游走，环上各点的联合密度处处相等。"
+      },
+      {
+        "en": "Compare a far eastern point on the ring against its northernmost point.",
+        "zh": "对比环上最东端的横跨度与最北端的纵跨度。"
+      },
+      {
+        "en": "Ask which variable spreads out over a broader range of probable values.",
+        "zh": "想想哪一个随机变量的合理取值范围更为宽广。"
+      },
+      {
+        "en": "Cross-check your intuition with the ellipse denominators two sigma sub X squared and two sigma sub Y squared.",
+        "zh": "也可用椭圆方程分母 2σ_X² 与 2σ_Y² 验证你的判断。"
+      },
+      {
+        "en": "Think back to our three-dimensional bell: wider horizontal skirts directly reflect larger horizontal dispersion around mu sub X.",
+        "zh": "回想三维高斯钟：水平方向更宽的裙摆，直接对应绕 μ_X 更大的离散度。"
+      },
+      {
+        "en": "For horizontally stretched ellipses, which holds: sigma sub X squared greater than sigma sub Y squared, sigma sub Y squared greater, or equal variances?",
+        "zh": "水平拉长的椭圆意味着什么：σ_X² > σ_Y²、σ_Y² > σ_X²，还是相等？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s29_ellipse_and_tilted_normals",
+    "act": 4,
+    "kind": "body",
+    "title": "Elongation Means Spread and Rotation Means Dependence",
+    "tts": "Horizontally stretched ellipses unambiguously mean sigma sub X squared is greater than sigma sub Y squared. On a single contour, a large excursion in X is just as likely as a smaller excursion in Y. Equivalently, horizontal semi-axes scale with sigma sub X while vertical semi-axes scale with sigma sub Y. If sigma sub Y squared were larger instead, the ellipses would elongate vertically. Now Tsitsiklis rotates the picture to plant the seed for covariance. Imagine squashing our three-dimensional bell along one side and rotating it diagonally. Its elliptical contours now tilt upward from lower-left to upper-right. Tsitsiklis asks: when contours tilt diagonally, can X and Y still be independent. No: larger values of X now systematically predict larger values of Y. Tilted bells signal dependent normals, which we will quantify right after proving Gaussian sum closure.",
+    "zh": "水平拉长的椭圆清楚表明：σ_X² 严格大于 σ_Y²。同一等高环上，X 偏离很远与 Y 偏离较近概率相当，说明 X 更分散。代数同样印证：椭圆横半轴正比于 σ_X，纵半轴正比于 σ_Y。反之，若 σ_Y² 更大，椭圆就会沿竖直方向高挑拉长。接着，Tsitsiklis 旋转画面，为协方差埋下绝佳伏笔。想象把三维高斯钟朝一侧压扁，再沿对角方向旋转一定角度。此时椭圆等高线不再平行坐标轴，而是自左下斜向右上。Tsitsiklis 追问：当等高线倾斜时，X 与 Y 还能独立吗。不能：更大的 X 现在系统性地预示着更大的 Y。倾斜钟面代表相依正态，完成下一项正态卷积证明后，我们立刻将其量化。",
+    "segments": [
+      {
+        "en": "Horizontally stretched ellipses unambiguously mean sigma sub X squared is greater than sigma sub Y squared.",
+        "zh": "水平拉长的椭圆清楚表明：σ_X² 严格大于 σ_Y²。"
+      },
+      {
+        "en": "On a single contour, a large excursion in X is just as likely as a smaller excursion in Y.",
+        "zh": "同一等高环上，X 偏离很远与 Y 偏离较近概率相当，说明 X 更分散。"
+      },
+      {
+        "en": "Equivalently, horizontal semi-axes scale with sigma sub X while vertical semi-axes scale with sigma sub Y.",
+        "zh": "代数同样印证：椭圆横半轴正比于 σ_X，纵半轴正比于 σ_Y。"
+      },
+      {
+        "en": "If sigma sub Y squared were larger instead, the ellipses would elongate vertically.",
+        "zh": "反之，若 σ_Y² 更大，椭圆就会沿竖直方向高挑拉长。"
+      },
+      {
+        "en": "Now Tsitsiklis rotates the picture to plant the seed for covariance.",
+        "zh": "接着，Tsitsiklis 旋转画面，为协方差埋下绝佳伏笔。"
+      },
+      {
+        "en": "Imagine squashing our three-dimensional bell along one side and rotating it diagonally.",
+        "zh": "想象把三维高斯钟朝一侧压扁，再沿对角方向旋转一定角度。"
+      },
+      {
+        "en": "Its elliptical contours now tilt upward from lower-left to upper-right.",
+        "zh": "此时椭圆等高线不再平行坐标轴，而是自左下斜向右上。"
+      },
+      {
+        "en": "Tsitsiklis asks: when contours tilt diagonally, can X and Y still be independent.",
+        "zh": "Tsitsiklis 追问：当等高线倾斜时，X 与 Y 还能独立吗。"
+      },
+      {
+        "en": "No: larger values of X now systematically predict larger values of Y.",
+        "zh": "不能：更大的 X 现在系统性地预示着更大的 Y。"
+      },
+      {
+        "en": "Tilted bells signal dependent normals, which we will quantify right after proving Gaussian sum closure.",
+        "zh": "倾斜钟面代表相依正态，完成下一项正态卷积证明后，我们立刻将其量化。"
+      }
+    ]
+  },
+  {
+    "id": "s30_convolving_two_normals",
+    "act": 4,
+    "kind": "body",
+    "title": "Convolving Two Independent Gaussian Bells",
+    "tts": "Before diving into covariance, unleash our continuous convolution integral on two independent normals. Following Tsitsiklis on the board, set both means to zero first. Let independent X follow normal zero comma sigma sub X squared, and Y follow normal zero comma sigma sub Y squared. We seek the exact density f sub W of w for their sum W equals X plus Y. Plug both normal densities straight into the continuous convolution integral over all x. Multiplying the two exponentials merges minus x squared over two sigma sub X squared and minus w minus x squared over two sigma sub Y squared. Now execute the decisive algebraic step: complete the square in x while treating w as fixed. Completing the square separates the exponent cleanly into one term purely in w and one perfect square in x. The pure w exponential pulls outside the integral as exponential of minus w squared over two times sigma sub X squared plus sigma sub Y squared. The remaining Gaussian integral over x evaluates to a clean constant, leaving an exact normal density of variance sigma sub X squared plus sigma sub Y squared.",
+    "zh": "跨入协方差前，先用连续卷积积分攻克两个独立正态变量之和。紧随教授板书思路，先将两者的均值都设为零。设独立变量 X 服从零均值正态 N(0, σ_X²)，Y 服从 N(0, σ_Y²)。我们要求出和变量 W = X + Y 的精确密度 f_W(w)。把两座高斯密度直接代入全实轴连续卷积积分。两指数相乘，合并出 -x²/(2σ_X²) 与 -(w - x)²/(2σ_Y²) 之和。施展核心代数绝招：固定 w，针对积分变量 x 执行配方。配方将指数清爽拆为两项：纯含 w 项与关于 x 的完全平方项。纯 w 项 exp(-w² / (2(σ_X² + σ_Y²))) 干脆地提到积分号外。剩余关于 x 的高斯积分化作常数，最终赫然留下方差为 σ_X² + σ_Y² 的正态密度。",
+    "segments": [
+      {
+        "en": "Before diving into covariance, unleash our continuous convolution integral on two independent normals.",
+        "zh": "跨入协方差前，先用连续卷积积分攻克两个独立正态变量之和。"
+      },
+      {
+        "en": "Following Tsitsiklis on the board, set both means to zero first.",
+        "zh": "紧随教授板书思路，先将两者的均值都设为零。"
+      },
+      {
+        "en": "Let independent X follow normal zero comma sigma sub X squared, and Y follow normal zero comma sigma sub Y squared.",
+        "zh": "设独立变量 X 服从零均值正态 N(0, σ_X²)，Y 服从 N(0, σ_Y²)。"
+      },
+      {
+        "en": "We seek the exact density f sub W of w for their sum W equals X plus Y.",
+        "zh": "我们要求出和变量 W = X + Y 的精确密度 f_W(w)。"
+      },
+      {
+        "en": "Plug both normal densities straight into the continuous convolution integral over all x.",
+        "zh": "把两座高斯密度直接代入全实轴连续卷积积分。"
+      },
+      {
+        "en": "Multiplying the two exponentials merges minus x squared over two sigma sub X squared and minus w minus x squared over two sigma sub Y squared.",
+        "zh": "两指数相乘，合并出 -x²/(2σ_X²) 与 -(w - x)²/(2σ_Y²) 之和。"
+      },
+      {
+        "en": "Now execute the decisive algebraic step: complete the square in x while treating w as fixed.",
+        "zh": "施展核心代数绝招：固定 w，针对积分变量 x 执行配方。"
+      },
+      {
+        "en": "Completing the square separates the exponent cleanly into one term purely in w and one perfect square in x.",
+        "zh": "配方将指数清爽拆为两项：纯含 w 项与关于 x 的完全平方项。"
+      },
+      {
+        "en": "The pure w exponential pulls outside the integral as exponential of minus w squared over two times sigma sub X squared plus sigma sub Y squared.",
+        "zh": "纯 w 项 exp(-w² / (2(σ_X² + σ_Y²))) 干脆地提到积分号外。"
+      },
+      {
+        "en": "The remaining Gaussian integral over x evaluates to a clean constant, leaving an exact normal density of variance sigma sub X squared plus sigma sub Y squared.",
+        "zh": "剩余关于 x 的高斯积分化作常数，最终赫然留下方差为 σ_X² + σ_Y² 的正态密度。"
+      }
+    ]
+  },
+  {
+    "id": "s31_normal_sum_closure_theorem",
+    "act": 4,
+    "kind": "body",
+    "title": "Closure of Independent Normals Under Addition",
+    "tts": "Pause and savor the landmark theorem our convolution integral just proved. Convolving zero-mean independent normals yields an exact normal with variance sigma sub X squared plus sigma sub Y squared. Now allow arbitrary nonzero means mu sub X and mu sub Y. Simply shift the zero-mean sum by the constant mu sub X plus mu sub Y. By Lecture Ten's linear invariance, adding a constant shifts the mean while keeping the normal bell intact. Hence for any independent normals X and Y, their sum W equals X plus Y stays strictly normal. Its mean is mu sub X plus mu sub Y, and its variance is sigma sub X squared plus sigma sub Y squared. Tsitsiklis points straight to the true surprise inside this result. Means always add by linearity, and variances always add under independence. The genuine marvel, fulfilling an earlier lecture promise, is that the Gaussian bell shape itself survives convolution. Together with Lecture Ten, any linear combination of independent normals remains strictly normal.",
+    "zh": "停下来，细细品味卷积积分刚刚证明的里程碑定理。两个零均值独立正态卷积，精确得出方差为 σ_X² + σ_Y² 的正态分布。现在放开限制，允许任意非零均值 μ_X 与 μ_Y。只需把零均值正态和整体平移常数 μ_X + μ_Y。由第10讲线性不变性，加常数只移均值，正态钟形与方差丝毫不变。故任意独立正态变量之和 W = X + Y 依然严格服从正态分布。其均值为 μ_X + μ_Y，方差为 σ_X² + σ_Y²。Tsitsiklis 点破了这条定理真正令人拍案叫绝的核心。均值相加是线性性使然，方差相加是独立性使然，皆在意料之中。真正惊艳且兑现前讲承诺的，是高斯钟形在卷积之后依然完好无损。结合第10讲，独立正态变量的任意线性组合永远稳居正态家族。",
+    "segments": [
+      {
+        "en": "Pause and savor the landmark theorem our convolution integral just proved.",
+        "zh": "停下来，细细品味卷积积分刚刚证明的里程碑定理。"
+      },
+      {
+        "en": "Convolving zero-mean independent normals yields an exact normal with variance sigma sub X squared plus sigma sub Y squared.",
+        "zh": "两个零均值独立正态卷积，精确得出方差为 σ_X² + σ_Y² 的正态分布。"
+      },
+      {
+        "en": "Now allow arbitrary nonzero means mu sub X and mu sub Y.",
+        "zh": "现在放开限制，允许任意非零均值 μ_X 与 μ_Y。"
+      },
+      {
+        "en": "Simply shift the zero-mean sum by the constant mu sub X plus mu sub Y.",
+        "zh": "只需把零均值正态和整体平移常数 μ_X + μ_Y。"
+      },
+      {
+        "en": "By Lecture Ten's linear invariance, adding a constant shifts the mean while keeping the normal bell intact.",
+        "zh": "由第10讲线性不变性，加常数只移均值，正态钟形与方差丝毫不变。"
+      },
+      {
+        "en": "Hence for any independent normals X and Y, their sum W equals X plus Y stays strictly normal.",
+        "zh": "故任意独立正态变量之和 W = X + Y 依然严格服从正态分布。"
+      },
+      {
+        "en": "Its mean is mu sub X plus mu sub Y, and its variance is sigma sub X squared plus sigma sub Y squared.",
+        "zh": "其均值为 μ_X + μ_Y，方差为 σ_X² + σ_Y²。"
+      },
+      {
+        "en": "Tsitsiklis points straight to the true surprise inside this result.",
+        "zh": "Tsitsiklis 点破了这条定理真正令人拍案叫绝的核心。"
+      },
+      {
+        "en": "Means always add by linearity, and variances always add under independence.",
+        "zh": "均值相加是线性性使然，方差相加是独立性使然，皆在意料之中。"
+      },
+      {
+        "en": "The genuine marvel, fulfilling an earlier lecture promise, is that the Gaussian bell shape itself survives convolution.",
+        "zh": "真正惊艳且兑现前讲承诺的，是高斯钟形在卷积之后依然完好无损。"
+      },
+      {
+        "en": "Together with Lecture Ten, any linear combination of independent normals remains strictly normal.",
+        "zh": "结合第10讲，独立正态变量的任意线性组合永远稳居正态家族。"
+      }
+    ]
+  },
+  {
+    "id": "s32_convolution_normal_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate: Convolution and Gaussian Closure",
+    "tts": "Rest on our second archival cotton-paper plate to seal Convolution and Gaussian Closure across Section Four Point One. The left column pairs discrete and continuous convolution for independent sums W equals X plus Y. Discrete convolution sums p sub X of x times p sub Y of w minus x. Continuous convolution integrates f sub X of x times f sub Y of w minus x dx. Below sits our four-step graphical blueprint: Stack, Flip, Shift by w, and Cross-Multiply. The watercolor inset captures two uniform boxes sliding smoothly into a symmetric triangular tent. The right column seals bivariate normal geometry and Gaussian closure under addition. Independent normals carve axis-aligned ellipses whose widths reflect sigma sub X and sigma sub Y. Convolving independent normals locks X plus Y as normal with summed means and summed variances. In the lower corner tilts one rotated ellipse, our bridge from independence to dependence. With Section Four Point One complete, step into Section Four Point Two to measure dependence through covariance and correlation.",
+    "zh": "驻足第二张档案棉纸定理卡，将 §4.1 的卷积与正态封闭性铭刻于心。左栏并列独立变量之和 W = X + Y 的离散与连续卷积双生公式。离散卷积对 p_X(x) p_Y(w - x) 求和。连续卷积则对 f_X(x) f_Y(w - x) 积分。下方绘出四步机械操作蓝图：叠放、翻转、平移 w、交叉相乘求和。水彩小图定格两块均匀矩形滑移交错，融成对称三角帐篷。右栏定格二元正态轮廓几何与独立正态和的封闭定理。独立正态绘出平行坐标轴的嵌套椭圆，宽窄忠实映照 σ_X 与 σ_Y。两独立正态卷积必得新正态，均值相加且方差相加。底角斜倚一枚旋转椭圆，正是从独立跨入相依的视觉桥梁。§4.1 圆满落幕，现在步入 §4.2，用协方差与相关系数刻画相依性。",
+    "segments": [
+      {
+        "en": "Rest on our second archival cotton-paper plate to seal Convolution and Gaussian Closure across Section Four Point One.",
+        "zh": "驻足第二张档案棉纸定理卡，将 §4.1 的卷积与正态封闭性铭刻于心。"
+      },
+      {
+        "en": "The left column pairs discrete and continuous convolution for independent sums W equals X plus Y.",
+        "zh": "左栏并列独立变量之和 W = X + Y 的离散与连续卷积双生公式。"
+      },
+      {
+        "en": "Discrete convolution sums p sub X of x times p sub Y of w minus x.",
+        "zh": "离散卷积对 p_X(x) p_Y(w - x) 求和。"
+      },
+      {
+        "en": "Continuous convolution integrates f sub X of x times f sub Y of w minus x dx.",
+        "zh": "连续卷积则对 f_X(x) f_Y(w - x) 积分。"
+      },
+      {
+        "en": "Below sits our four-step graphical blueprint: Stack, Flip, Shift by w, and Cross-Multiply.",
+        "zh": "下方绘出四步机械操作蓝图：叠放、翻转、平移 w、交叉相乘求和。"
+      },
+      {
+        "en": "The watercolor inset captures two uniform boxes sliding smoothly into a symmetric triangular tent.",
+        "zh": "水彩小图定格两块均匀矩形滑移交错，融成对称三角帐篷。"
+      },
+      {
+        "en": "The right column seals bivariate normal geometry and Gaussian closure under addition.",
+        "zh": "右栏定格二元正态轮廓几何与独立正态和的封闭定理。"
+      },
+      {
+        "en": "Independent normals carve axis-aligned ellipses whose widths reflect sigma sub X and sigma sub Y.",
+        "zh": "独立正态绘出平行坐标轴的嵌套椭圆，宽窄忠实映照 σ_X 与 σ_Y。"
+      },
+      {
+        "en": "Convolving independent normals locks X plus Y as normal with summed means and summed variances.",
+        "zh": "两独立正态卷积必得新正态，均值相加且方差相加。"
+      },
+      {
+        "en": "In the lower corner tilts one rotated ellipse, our bridge from independence to dependence.",
+        "zh": "底角斜倚一枚旋转椭圆，正是从独立跨入相依的视觉桥梁。"
+      },
+      {
+        "en": "With Section Four Point One complete, step into Section Four Point Two to measure dependence through covariance and correlation.",
+        "zh": "§4.1 圆满落幕，现在步入 §4.2，用协方差与相关系数刻画相依性。"
+      }
+    ]
+  },
+  {
+    "id": "s33_scatter_clouds_dependence",
+    "act": 5,
+    "kind": "body",
+    "title": "Scatter Diagrams: Positive vs. Negative Association",
+    "tts": "Pick up straight from that tilted normal ellipse as Tsitsiklis opens Section Four Point Two. Today's final chapter quantifies dependence through two indispensable concepts: covariance and correlation. Replace continuous contours with two contrasting discrete scatter diagrams across the x y plane. Every plotted dot represents a possible outcome pair x comma y carrying positive probability. Study the left scatter cloud first, climbing diagonally from lower-left toward upper-right. When Y lands large, X also tends to be large in an average statistical sense. Now turn to the right scatter cloud, sloping decisively downward from upper-left to lower-right. Here positive Y pairs mostly with negative X, while negative Y pairs mostly with positive X. Clearly these two clouds reveal opposite directional relationships between X and Y. How do we capture that entire geometric association in a single crisp number.",
+    "zh": "紧承那枚倾斜正态椭圆，Tsitsiklis 正式揭开教材 §4.2 的大幕。本讲最后篇章将用两大核心工具量化相依性：协方差与相关系数。暂别连续等高线，来看平面上两幅截然相反的离散散点图。每一颗落点都代表一组具有正概率的可能观测对 (x, y)。先看左侧散点云，点群从左下方稳步斜向右上方延展。每当 Y 取较大值时，从统计平均来看，X 也往往偏大。再看右侧散点云，点群从左上方向右下方明显倾斜。在这里，正 Y 多半配负 X，负 Y 又多半配正 X。显然，这两团散点揭示了 X 与 Y 之间截然相反的联动趋势。我们该如何把这整幅几何联动趋势浓缩成一个简洁明了的数字。",
+    "segments": [
+      {
+        "en": "Pick up straight from that tilted normal ellipse as Tsitsiklis opens Section Four Point Two.",
+        "zh": "紧承那枚倾斜正态椭圆，Tsitsiklis 正式揭开教材 §4.2 的大幕。"
+      },
+      {
+        "en": "Today's final chapter quantifies dependence through two indispensable concepts: covariance and correlation.",
+        "zh": "本讲最后篇章将用两大核心工具量化相依性：协方差与相关系数。"
+      },
+      {
+        "en": "Replace continuous contours with two contrasting discrete scatter diagrams across the x y plane.",
+        "zh": "暂别连续等高线，来看平面上两幅截然相反的离散散点图。"
+      },
+      {
+        "en": "Every plotted dot represents a possible outcome pair x comma y carrying positive probability.",
+        "zh": "每一颗落点都代表一组具有正概率的可能观测对 (x, y)。"
+      },
+      {
+        "en": "Study the left scatter cloud first, climbing diagonally from lower-left toward upper-right.",
+        "zh": "先看左侧散点云，点群从左下方稳步斜向右上方延展。"
+      },
+      {
+        "en": "When Y lands large, X also tends to be large in an average statistical sense.",
+        "zh": "每当 Y 取较大值时，从统计平均来看，X 也往往偏大。"
+      },
+      {
+        "en": "Now turn to the right scatter cloud, sloping decisively downward from upper-left to lower-right.",
+        "zh": "再看右侧散点云，点群从左上方向右下方明显倾斜。"
+      },
+      {
+        "en": "Here positive Y pairs mostly with negative X, while negative Y pairs mostly with positive X.",
+        "zh": "在这里，正 Y 多半配负 X，负 Y 又多半配正 X。"
+      },
+      {
+        "en": "Clearly these two clouds reveal opposite directional relationships between X and Y.",
+        "zh": "显然，这两团散点揭示了 X 与 Y 之间截然相反的联动趋势。"
+      },
+      {
+        "en": "How do we capture that entire geometric association in a single crisp number.",
+        "zh": "我们该如何把这整幅几何联动趋势浓缩成一个简洁明了的数字。"
+      }
+    ]
+  },
+  {
+    "id": "s34_covariance_definition",
+    "act": 5,
+    "kind": "body",
+    "title": "Defining Covariance Around the Mean Crosshair",
+    "tts": "Probability captures directional co-movement through one master quantity: the covariance. Tsitsiklis explains covariance through two plain questions asked on every single random trial. First, was X bigger than usual, meaning is X minus E of X positive. Second, on that same outcome, was Y also bigger than usual, meaning is Y minus E of Y positive. Multiply those two centered deviations together and take their expected value. That defines cov of X comma Y as E of X minus E of X times Y minus E of Y. Geometrically, drop a glowing crosshair straight through the mean point E of X comma E of Y. Every sample dot carries horizontal offset X minus E of X and vertical offset Y minus E of Y. Subtracting the means centers the cloud automatically, so shifting X or Y by constants leaves covariance untouched. Next, watch how zero means turn covariance into pure four-quadrant sign geometry.",
+    "zh": "概率论用一条核心统计量刻画同向或反向联动，这就是协方差。Tsitsiklis 用两句极朴素的日常追问，一语道破协方差的灵魂。第一问：X 今天比平时偏大吗，即 X - E[X] 为正还是为负。第二问：在同一试验里，Y 也比平时偏大吗，即 Y - E[Y] 符号如何。把这两份去均值偏差直接相乘，再在整个概率模型上取期望。由此定义协方差：cov(X, Y) = E[(X - E[X])(Y - E[Y])]。几何上看，就是在均值点 (E[X], E[Y]) 处架起一道发光十字准星。每个样本点相对准星，都带着横向偏移 X - E[X] 与纵向偏移 Y - E[Y]。减均值自动把点云居中，因此常数平移对协方差毫无影响。接下来看看将均值置零后，协方差如何展现清澈的四象限符号几何。",
+    "segments": [
+      {
+        "en": "Probability captures directional co-movement through one master quantity: the covariance.",
+        "zh": "概率论用一条核心统计量刻画同向或反向联动，这就是协方差。"
+      },
+      {
+        "en": "Tsitsiklis explains covariance through two plain questions asked on every single random trial.",
+        "zh": "Tsitsiklis 用两句极朴素的日常追问，一语道破协方差的灵魂。"
+      },
+      {
+        "en": "First, was X bigger than usual, meaning is X minus E of X positive.",
+        "zh": "第一问：X 今天比平时偏大吗，即 X - E[X] 为正还是为负。"
+      },
+      {
+        "en": "Second, on that same outcome, was Y also bigger than usual, meaning is Y minus E of Y positive.",
+        "zh": "第二问：在同一试验里，Y 也比平时偏大吗，即 Y - E[Y] 符号如何。"
+      },
+      {
+        "en": "Multiply those two centered deviations together and take their expected value.",
+        "zh": "把这两份去均值偏差直接相乘，再在整个概率模型上取期望。"
+      },
+      {
+        "en": "That defines cov of X comma Y as E of X minus E of X times Y minus E of Y.",
+        "zh": "由此定义协方差：cov(X, Y) = E[(X - E[X])(Y - E[Y])]。"
+      },
+      {
+        "en": "Geometrically, drop a glowing crosshair straight through the mean point E of X comma E of Y.",
+        "zh": "几何上看，就是在均值点 (E[X], E[Y]) 处架起一道发光十字准星。"
+      },
+      {
+        "en": "Every sample dot carries horizontal offset X minus E of X and vertical offset Y minus E of Y.",
+        "zh": "每个样本点相对准星，都带着横向偏移 X - E[X] 与纵向偏移 Y - E[Y]。"
+      },
+      {
+        "en": "Subtracting the means centers the cloud automatically, so shifting X or Y by constants leaves covariance untouched.",
+        "zh": "减均值自动把点云居中，因此常数平移对协方差毫无影响。"
+      },
+      {
+        "en": "Next, watch how zero means turn covariance into pure four-quadrant sign geometry.",
+        "zh": "接下来看看将均值置零后，协方差如何展现清澈的四象限符号几何。"
+      }
+    ]
+  },
+  {
+    "id": "s35_zero_mean_quadrant_signs",
+    "act": 5,
+    "kind": "body",
+    "title": "Zero-Mean Four-Quadrant Sign Geometry",
+    "tts": "To remove clutter, Tsitsiklis assumes both X and Y have zero mean. The mean crosshair locks onto the origin, reducing cov of X comma Y cleanly to E of X Y. Now color the four quadrants purely by the sign of the product x times y. In Quadrant One, positive times positive is positive. In Quadrant Three, negative times negative is positive too. In Quadrants Two and Four, opposite signs force every product x times y to be negative. Drop our upward-sloping scatter cloud onto these colored quadrants. Most dots sit inside positive Quadrants One and Three, easily outweighing the few negative stragglers. When we sum across every dot, positive products win cleanly, giving a strictly positive covariance. Swap in our downward cloud and Quadrants Two and Four dominate, pulling cov of X comma Y negative. Thus positive covariance signals co-movement together, while negative covariance signals opposing movement.",
+    "zh": "为扫除代数杂讯，Tsitsiklis 先设 X 与 Y 的均值皆为零。均值准星落定原点，协方差立刻浓缩为极其轻盈的 E[XY]。现在纯粹按乘积 xy 的正负号，给坐标平面四个象限染上底色。第一象限正正得正，每一点都贡献正值。第三象限负负同样得正，也是一片正贡献区。第二与第四象限横纵异号，落入其间的每一点都贡献负乘积。把向上倾斜的散点云落到这四个彩色象限上。绝大多数落点盘踞在一、三象限，轻易压倒少数零星负项，协方差为正。对所有散点求期望汇总时，正乘积完胜，得到严格为正的协方差。换上下斜散点云，二、四象限占据主导，把协方差拉向负值。因此正协方差标志同向齐步，负协方差标志反向拉扯。",
+    "segments": [
+      {
+        "en": "To remove clutter, Tsitsiklis assumes both X and Y have zero mean.",
+        "zh": "为扫除代数杂讯，Tsitsiklis 先设 X 与 Y 的均值皆为零。"
+      },
+      {
+        "en": "The mean crosshair locks onto the origin, reducing cov of X comma Y cleanly to E of X Y.",
+        "zh": "均值准星落定原点，协方差立刻浓缩为极其轻盈的 E[XY]。"
+      },
+      {
+        "en": "Now color the four quadrants purely by the sign of the product x times y.",
+        "zh": "现在纯粹按乘积 xy 的正负号，给坐标平面四个象限染上底色。"
+      },
+      {
+        "en": "In Quadrant One, positive times positive is positive.",
+        "zh": "第一象限正正得正，每一点都贡献正值。"
+      },
+      {
+        "en": "In Quadrant Three, negative times negative is positive too.",
+        "zh": "第三象限负负同样得正，也是一片正贡献区。"
+      },
+      {
+        "en": "In Quadrants Two and Four, opposite signs force every product x times y to be negative.",
+        "zh": "第二与第四象限横纵异号，落入其间的每一点都贡献负乘积。"
+      },
+      {
+        "en": "Drop our upward-sloping scatter cloud onto these colored quadrants.",
+        "zh": "把向上倾斜的散点云落到这四个彩色象限上。"
+      },
+      {
+        "en": "Most dots sit inside positive Quadrants One and Three, easily outweighing the few negative stragglers.",
+        "zh": "绝大多数落点盘踞在一、三象限，轻易压倒少数零星负项，协方差为正。"
+      },
+      {
+        "en": "When we sum across every dot, positive products win cleanly, giving a strictly positive covariance.",
+        "zh": "对所有散点求期望汇总时，正乘积完胜，得到严格为正的协方差。"
+      },
+      {
+        "en": "Swap in our downward cloud and Quadrants Two and Four dominate, pulling cov of X comma Y negative.",
+        "zh": "换上下斜散点云，二、四象限占据主导，把协方差拉向负值。"
+      },
+      {
+        "en": "Thus positive covariance signals co-movement together, while negative covariance signals opposing movement.",
+        "zh": "因此正协方差标志同向齐步，负协方差标志反向拉扯。"
+      }
+    ]
+  },
+  {
+    "id": "s36_covariance_properties_shortcut",
+    "act": 5,
+    "kind": "body",
+    "title": "Self-Covariance, Computational Shortcut, and Linearity",
+    "tts": "Now collect the compact algebraic toolkit every solver relies on for covariance. First, what is the covariance of a random variable X with itself. Setting Y equals X yields E of X minus E of X squared, which is simply var of X. Second, recall our fast variance shortcut: E of X squared minus E of X all squared. Expanding the centered product inside covariance delivers the exact parallel shortcut. Multiplying out and applying linearity of expectation leaves cov of X comma Y equals E of X Y minus E of X times E of Y. Whenever you compute covariances by hand, this shortcut saves precious algebra. Notice symmetry and bilinearity from Section Four Point Two as well. Scaling X pulls constants straight outside: cov of a X plus b comma Y equals a times cov of X comma Y. And covariance distributes across sums cleanly, unlocking our next major theorem.",
+    "zh": "现在收束一套解协方差题不可或缺的精炼代数工具箱。第一问：随机变量 X 与它自身的协方差等于什么。令 Y = X 立得 E[(X - E[X])²]，这正是方差 var(X)。第二条，回想方差计算捷径：var(X) = E[X²] - (E[X])²。展开协方差内的中心乘积，立刻得到完全平行的计算捷径。展开并用期望线性性化简，立得 cov(X, Y) = E[XY] - E[X]E[Y]。平时手算协方差时，这条捷径能省去大量繁琐展开。再记住教材 §4.2 的对称性与双线性法则。线性缩放系数直接提出：cov(aX + b, Y) = a · cov(X, Y)。而且协方差对加法满足分配律，立刻解锁下一条重磅定理。",
+    "segments": [
+      {
+        "en": "Now collect the compact algebraic toolkit every solver relies on for covariance.",
+        "zh": "现在收束一套解协方差题不可或缺的精炼代数工具箱。"
+      },
+      {
+        "en": "First, what is the covariance of a random variable X with itself.",
+        "zh": "第一问：随机变量 X 与它自身的协方差等于什么。"
+      },
+      {
+        "en": "Setting Y equals X yields E of X minus E of X squared, which is simply var of X.",
+        "zh": "令 Y = X 立得 E[(X - E[X])²]，这正是方差 var(X)。"
+      },
+      {
+        "en": "Second, recall our fast variance shortcut: E of X squared minus E of X all squared.",
+        "zh": "第二条，回想方差计算捷径：var(X) = E[X²] - (E[X])²。"
+      },
+      {
+        "en": "Expanding the centered product inside covariance delivers the exact parallel shortcut.",
+        "zh": "展开协方差内的中心乘积，立刻得到完全平行的计算捷径。"
+      },
+      {
+        "en": "Multiplying out and applying linearity of expectation leaves cov of X comma Y equals E of X Y minus E of X times E of Y.",
+        "zh": "展开并用期望线性性化简，立得 cov(X, Y) = E[XY] - E[X]E[Y]。"
+      },
+      {
+        "en": "Whenever you compute covariances by hand, this shortcut saves precious algebra.",
+        "zh": "平时手算协方差时，这条捷径能省去大量繁琐展开。"
+      },
+      {
+        "en": "Notice symmetry and bilinearity from Section Four Point Two as well.",
+        "zh": "再记住教材 §4.2 的对称性与双线性法则。"
+      },
+      {
+        "en": "Scaling X pulls constants straight outside: cov of a X plus b comma Y equals a times cov of X comma Y.",
+        "zh": "线性缩放系数直接提出：cov(aX + b, Y) = a · cov(X, Y)。"
+      },
+      {
+        "en": "And covariance distributes across sums cleanly, unlocking our next major theorem.",
+        "zh": "而且协方差对加法满足分配律，立刻解锁下一条重磅定理。"
+      }
+    ]
+  },
+  {
+    "id": "s37_variance_of_sum_dependent",
+    "act": 5,
+    "kind": "body",
+    "title": "Variance of a Sum of Correlated Variables",
+    "tts": "Covariance shines brightest when computing the variance of a sum of dependent variables. For independent variables, the variance of a sum equals the sum of individual variances. When variables are dependent, cross-covariances enter the formula directly. Without loss of generality, center every X sub i to zero mean since shifts never change variance. Then var of X one plus dot dot dot plus X n equals E of the squared sum. Expand that square across an n by n grid of all products X sub i times X sub j. Main-diagonal terms X sub i squared average to the sum of variances var of X sub i. Off-diagonal terms with i not equal to j average to cov of X sub i comma X sub j. Right here, Tsitsiklis catches a slide typo: drop any extra factor of two before the sum over i not equal to j. Ordered pairs i comma j and j comma i already count twice, so two belongs only on unordered pairs i less than j. For two variables, var of X plus Y equals var of X plus var of Y plus two cov of X comma Y.",
+    "zh": "协方差最耀眼的用武之地，正是计算相依随机变量之和的方差。当变量相互独立时，和的方差直接等于各自方差之和。一旦变量存在相依性，交叉协方差项便必须补入公式。不妨先将每个 X_i 居中至零均值，因为平移常数绝不改变方差。于是 var(X_1 + … + X_n) 就等于和的平方期望 E[(∑ X_i)²]。把平方展开成包含全部乘积 X_i X_j 的 n × n 矩阵网格。主对角线上的平方项 X_i² 取期望后，化作各自方差之和 ∑ var(X_i)。所有非对角格 i ≠ j 取期望后，化作交叉协方差 cov(X_i, X_j)。教授当场揪出讲义错漏：对全部 i ≠ j 求和时，前面绝不多乘 2。有序对 (i, j) 与 (j, i) 已各计一次，只在写无序对 i < j 时才乘 2。二元特例即 var(X+Y) = var(X) + var(Y) + 2 cov(X,Y)。",
+    "segments": [
+      {
+        "en": "Covariance shines brightest when computing the variance of a sum of dependent variables.",
+        "zh": "协方差最耀眼的用武之地，正是计算相依随机变量之和的方差。"
+      },
+      {
+        "en": "For independent variables, the variance of a sum equals the sum of individual variances.",
+        "zh": "当变量相互独立时，和的方差直接等于各自方差之和。"
+      },
+      {
+        "en": "When variables are dependent, cross-covariances enter the formula directly.",
+        "zh": "一旦变量存在相依性，交叉协方差项便必须补入公式。"
+      },
+      {
+        "en": "Without loss of generality, center every X sub i to zero mean since shifts never change variance.",
+        "zh": "不妨先将每个 X_i 居中至零均值，因为平移常数绝不改变方差。"
+      },
+      {
+        "en": "Then var of X one plus dot dot dot plus X n equals E of the squared sum.",
+        "zh": "于是 var(X_1 + … + X_n) 就等于和的平方期望 E[(∑ X_i)²]。"
+      },
+      {
+        "en": "Expand that square across an n by n grid of all products X sub i times X sub j.",
+        "zh": "把平方展开成包含全部乘积 X_i X_j 的 n × n 矩阵网格。"
+      },
+      {
+        "en": "Main-diagonal terms X sub i squared average to the sum of variances var of X sub i.",
+        "zh": "主对角线上的平方项 X_i² 取期望后，化作各自方差之和 ∑ var(X_i)。"
+      },
+      {
+        "en": "Off-diagonal terms with i not equal to j average to cov of X sub i comma X sub j.",
+        "zh": "所有非对角格 i ≠ j 取期望后，化作交叉协方差 cov(X_i, X_j)。"
+      },
+      {
+        "en": "Right here, Tsitsiklis catches a slide typo: drop any extra factor of two before the sum over i not equal to j.",
+        "zh": "教授当场揪出讲义错漏：对全部 i ≠ j 求和时，前面绝不多乘 2。"
+      },
+      {
+        "en": "Ordered pairs i comma j and j comma i already count twice, so two belongs only on unordered pairs i less than j.",
+        "zh": "有序对 (i, j) 与 (j, i) 已各计一次，只在写无序对 i < j 时才乘 2。"
+      },
+      {
+        "en": "For two variables, var of X plus Y equals var of X plus var of Y plus two cov of X comma Y.",
+        "zh": "二元特例即 var(X+Y) = var(X) + var(Y) + 2 cov(X,Y)。"
+      }
+    ]
+  },
+  {
+    "id": "s38_zero_cov_independence_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Question: Does Zero Covariance Imply Independence?",
+    "tts": "Pause and test yourself on the most famous conceptual trap in Section Four Point Two. We know independence forces zero covariance because expectations of independent products factor. Now reverse the arrow on a crisp four-point scatter distribution in the x y plane. Let the pair X comma Y land with equal probability one fourth on four diamond vertices. Those four points are one zero, minus one zero, zero one, and zero minus one. By symmetry, both E of X and E of Y equal zero cleanly. At every single vertex, at least one coordinate is zero, so X times Y is identically zero. Therefore cov of X comma Y equals E of X Y equals exact zero. Notice how perfectly balanced this diamond looks across all four quadrants, yielding zero linear tilt. Now suppose you learn X equals one: does zero covariance guarantee that X and Y are independent?",
+    "zh": "暂停片刻，来闯一闯教材 §4.2 最著名的概念陷阱。我们知道独立性必然推出零协方差，因为独立乘积的期望可以拆开。现在反过来考问，把目光聚焦到平面上这组极简的四点菱形分布。设随机点 (X, Y) 以等概率 1/4 落在四个对称的菱形顶点上。这四个点分别是 (1, 0)、(-1, 0)、(0, 1) 与 (0, -1)。由对称性一眼看出，边缘均值 E[X] 与 E[Y] 都严格为零。在每个顶点处，横纵坐标至少有一项为零，故乘积 XY 恒等于 0。由此立得 cov(X, Y) = E[XY] = 0，两变量彻底不相关。留意这四点菱形在四个象限里完全对称，呈现出绝对的零线性倾斜。现在假设你得知 X = 1：零协方差能保证 X 与 Y 相互独立吗？",
+    "segments": [
+      {
+        "en": "Pause and test yourself on the most famous conceptual trap in Section Four Point Two.",
+        "zh": "暂停片刻，来闯一闯教材 §4.2 最著名的概念陷阱。"
+      },
+      {
+        "en": "We know independence forces zero covariance because expectations of independent products factor.",
+        "zh": "我们知道独立性必然推出零协方差，因为独立乘积的期望可以拆开。"
+      },
+      {
+        "en": "Now reverse the arrow on a crisp four-point scatter distribution in the x y plane.",
+        "zh": "现在反过来考问，把目光聚焦到平面上这组极简的四点菱形分布。"
+      },
+      {
+        "en": "Let the pair X comma Y land with equal probability one fourth on four diamond vertices.",
+        "zh": "设随机点 (X, Y) 以等概率 1/4 落在四个对称的菱形顶点上。"
+      },
+      {
+        "en": "Those four points are one zero, minus one zero, zero one, and zero minus one.",
+        "zh": "这四个点分别是 (1, 0)、(-1, 0)、(0, 1) 与 (0, -1)。"
+      },
+      {
+        "en": "By symmetry, both E of X and E of Y equal zero cleanly.",
+        "zh": "由对称性一眼看出，边缘均值 E[X] 与 E[Y] 都严格为零。"
+      },
+      {
+        "en": "At every single vertex, at least one coordinate is zero, so X times Y is identically zero.",
+        "zh": "在每个顶点处，横纵坐标至少有一项为零，故乘积 XY 恒等于 0。"
+      },
+      {
+        "en": "Therefore cov of X comma Y equals E of X Y equals exact zero.",
+        "zh": "由此立得 cov(X, Y) = E[XY] = 0，两变量彻底不相关。"
+      },
+      {
+        "en": "Notice how perfectly balanced this diamond looks across all four quadrants, yielding zero linear tilt.",
+        "zh": "留意这四点菱形在四个象限里完全对称，呈现出绝对的零线性倾斜。"
+      },
+      {
+        "en": "Now suppose you learn X equals one: does zero covariance guarantee that X and Y are independent?",
+        "zh": "现在假设你得知 X = 1：零协方差能保证 X 与 Y 相互独立吗？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s39_independence_vs_uncorrelated",
+    "act": 5,
+    "kind": "body",
+    "title": "Zero Covariance Does Not Imply Independence",
+    "tts": "The answer is an emphatic no: zero covariance never guarantees independence. Verify both directions cleanly so this one-way arrow stays sharp forever. Forward: suppose X and Y are independent. Then their centered deviations are independent too, so covariance factors into E of X minus E of X times E of Y minus E of Y. Since expected deviation from the mean is always zero, that product equals zero times zero equals zero. So independence always implies zero covariance, meaning X and Y are uncorrelated. Now test the converse on our four-point diamond where cov equals zero. Unconditionally, Y can be minus one, zero, or plus one. Yet the moment you observe X equals one, Y collapses with certainty onto zero. Thus X and Y are strongly dependent: covariance detects only linear tilts, missing symmetric nonlinear patterns.",
+    "zh": "答案斩钉截铁：绝不能，零协方差绝不保证相互独立。把正反两向梳理通透，让这道单向箭头永远清晰。正向来看：设 X 与 Y 相互独立。去均值偏差同样独立，协方差拆成 E[X - E[X]] 乘以 E[Y - E[Y]]。因为相对均值的期望偏差恒为零，乘积便是 0 × 0 = 0。因此独立永远推出零协方差，此时称 X 与 Y 不相关。再回到零协方差的四点菱形，检验反向是否成立。无条件时，Y 可以取 -1、0 或 +1 三个值。但只要观测到 X = 1，Y 瞬间以百分之百确定性塌缩到 0。故两者高度相依：协方差只感知线性倾斜，对对称非线性图案视而不见。",
+    "segments": [
+      {
+        "en": "The answer is an emphatic no: zero covariance never guarantees independence.",
+        "zh": "答案斩钉截铁：绝不能，零协方差绝不保证相互独立。"
+      },
+      {
+        "en": "Verify both directions cleanly so this one-way arrow stays sharp forever.",
+        "zh": "把正反两向梳理通透，让这道单向箭头永远清晰。"
+      },
+      {
+        "en": "Forward: suppose X and Y are independent.",
+        "zh": "正向来看：设 X 与 Y 相互独立。"
+      },
+      {
+        "en": "Then their centered deviations are independent too, so covariance factors into E of X minus E of X times E of Y minus E of Y.",
+        "zh": "去均值偏差同样独立，协方差拆成 E[X - E[X]] 乘以 E[Y - E[Y]]。"
+      },
+      {
+        "en": "Since expected deviation from the mean is always zero, that product equals zero times zero equals zero.",
+        "zh": "因为相对均值的期望偏差恒为零，乘积便是 0 × 0 = 0。"
+      },
+      {
+        "en": "So independence always implies zero covariance, meaning X and Y are uncorrelated.",
+        "zh": "因此独立永远推出零协方差，此时称 X 与 Y 不相关。"
+      },
+      {
+        "en": "Now test the converse on our four-point diamond where cov equals zero.",
+        "zh": "再回到零协方差的四点菱形，检验反向是否成立。"
+      },
+      {
+        "en": "Unconditionally, Y can be minus one, zero, or plus one.",
+        "zh": "无条件时，Y 可以取 -1、0 或 +1 三个值。"
+      },
+      {
+        "en": "Yet the moment you observe X equals one, Y collapses with certainty onto zero.",
+        "zh": "但只要观测到 X = 1，Y 瞬间以百分之百确定性塌缩到 0。"
+      },
+      {
+        "en": "Thus X and Y are strongly dependent: covariance detects only linear tilts, missing symmetric nonlinear patterns.",
+        "zh": "故两者高度相依：协方差只感知线性倾斜，对对称非线性图案视而不见。"
+      }
+    ]
+  },
+  {
+    "id": "s40_covariance_units_problem",
+    "act": 5,
+    "kind": "body",
+    "title": "Why Covariance Has the Wrong Units",
+    "tts": "Covariance captures association direction and unlocks the variance of correlated sums. Yet Tsitsiklis points to one awkward flaw in covariance: it carries the wrong units. Suppose X measures height in meters and Y measures weight in kilograms. Multiplying X-deviations by Y-deviations gives covariance units of meter-kilograms. If someone tells you cov of X comma Y equals fifty, is that association strong or weak. From the raw number fifty alone, you cannot tell at all. Relabel the exact same dataset's horizontal axis from meters to millimeters, replacing X by one thousand X. The underlying physical relationship never budged, yet covariance explodes one thousand times larger. Recall how standard deviation cured variance's squared units earlier in the course. We need a pure scale-free number that judges relationship strength identically across meters, millimeters, or inches. Dividing by both standard deviations launches our final act: the dimensionless correlation coefficient.",
+    "zh": "协方差既能捕捉关联方向，又能解锁相依变量和的方差。但 Tsitsiklis 点出协方差的一处别扭硬伤：它的物理单位不对劲。设 X 以米衡量身高，Y 以千克衡量体重。把身高偏差乘以体重偏差，协方差的单位变成怪异的米乘千克。若只告诉你 cov(X, Y) = 50，这份关联究竟算强还是算弱。单看这个孤零零的数字 50，你根本无从判断。把同一批数据的横轴从米换标为毫米，即把 X 换成 1000X。身高体重的物理关联分毫未变，协方差却凭空暴涨一千倍。回想前几讲里，我们正是靠标准差治好了方差的平方量纲。我们需要一把无量纲标尺，无论用米、毫米还是英寸，都能给出同一强弱读数。同时除以两个标准差，便开启压轴大幕：无量纲相关系数。",
+    "segments": [
+      {
+        "en": "Covariance captures association direction and unlocks the variance of correlated sums.",
+        "zh": "协方差既能捕捉关联方向，又能解锁相依变量和的方差。"
+      },
+      {
+        "en": "Yet Tsitsiklis points to one awkward flaw in covariance: it carries the wrong units.",
+        "zh": "但 Tsitsiklis 点出协方差的一处别扭硬伤：它的物理单位不对劲。"
+      },
+      {
+        "en": "Suppose X measures height in meters and Y measures weight in kilograms.",
+        "zh": "设 X 以米衡量身高，Y 以千克衡量体重。"
+      },
+      {
+        "en": "Multiplying X-deviations by Y-deviations gives covariance units of meter-kilograms.",
+        "zh": "把身高偏差乘以体重偏差，协方差的单位变成怪异的米乘千克。"
+      },
+      {
+        "en": "If someone tells you cov of X comma Y equals fifty, is that association strong or weak.",
+        "zh": "若只告诉你 cov(X, Y) = 50，这份关联究竟算强还是算弱。"
+      },
+      {
+        "en": "From the raw number fifty alone, you cannot tell at all.",
+        "zh": "单看这个孤零零的数字 50，你根本无从判断。"
+      },
+      {
+        "en": "Relabel the exact same dataset's horizontal axis from meters to millimeters, replacing X by one thousand X.",
+        "zh": "把同一批数据的横轴从米换标为毫米，即把 X 换成 1000X。"
+      },
+      {
+        "en": "The underlying physical relationship never budged, yet covariance explodes one thousand times larger.",
+        "zh": "身高体重的物理关联分毫未变，协方差却凭空暴涨一千倍。"
+      },
+      {
+        "en": "Recall how standard deviation cured variance's squared units earlier in the course.",
+        "zh": "回想前几讲里，我们正是靠标准差治好了方差的平方量纲。"
+      },
+      {
+        "en": "We need a pure scale-free number that judges relationship strength identically across meters, millimeters, or inches.",
+        "zh": "我们需要一把无量纲标尺，无论用米、毫米还是英寸，都能给出同一强弱读数。"
+      },
+      {
+        "en": "Dividing by both standard deviations launches our final act: the dimensionless correlation coefficient.",
+        "zh": "同时除以两个标准差，便开启压轴大幕：无量纲相关系数。"
+      }
+    ]
+  },
+  {
+    "id": "s41_standardization_correlation_def",
+    "act": 6,
+    "kind": "body",
+    "title": "Standardizing Into the Correlation Coefficient",
+    "tts": "How do we build a pure, dimensionless ruler measuring linear association regardless of units. Assume both standard deviations sigma sub X and sigma sub Y are strictly positive. First standardize both variables by subtracting their means and dividing by their standard deviations. Define X tilde equals X minus E of X over sigma sub X, and Y tilde equals Y minus E of Y over sigma sub Y. Geometrically, this centers the scatter cloud on the origin and rescales both axes to unit spread. Both X tilde and Y tilde are completely dimensionless with mean zero and variance one. Now take the expected product E of X tilde times Y tilde. Pulling sigma sub X and sigma sub Y outside defines the correlation coefficient rho of X comma Y. In formula form, rho equals cov of X comma Y divided by sigma sub X times sigma sub Y. Units of X and Y cancel cleanly top and bottom, while positive denominators keep rho's sign identical to covariance.",
+    "zh": "如何锻造一把彻底摆脱单位束缚的无量纲标尺，衡量线性关联强弱。假定两个标准差 σ_X 与 σ_Y 均严格为正。先将两个变量各自减均值、除标准差，完成标准化。定义 X̃ = (X - E[X]) / σ_X 与 Ỹ = (Y - E[Y]) / σ_Y。几何上看，这把点云移至原点，并将横纵两轴统一缩放到单位尺度。X̃ 与 Ỹ 彻底无量纲，均值为 0，方差精确等于 1。现在计算这两个标准化变量乘积的期望 E[X̃ Ỹ]。将常数 σ_X 与 σ_Y 提出期望号外，便定义出相关系数 ρ(X, Y)。公式写作 ρ(X, Y) = cov(X, Y) / (σ_X σ_Y)。分子分母物理量纲干净约尽，而正分母保证 ρ 与协方差符号一致。",
+    "segments": [
+      {
+        "en": "How do we build a pure, dimensionless ruler measuring linear association regardless of units.",
+        "zh": "如何锻造一把彻底摆脱单位束缚的无量纲标尺，衡量线性关联强弱。"
+      },
+      {
+        "en": "Assume both standard deviations sigma sub X and sigma sub Y are strictly positive.",
+        "zh": "假定两个标准差 σ_X 与 σ_Y 均严格为正。"
+      },
+      {
+        "en": "First standardize both variables by subtracting their means and dividing by their standard deviations.",
+        "zh": "先将两个变量各自减均值、除标准差，完成标准化。"
+      },
+      {
+        "en": "Define X tilde equals X minus E of X over sigma sub X, and Y tilde equals Y minus E of Y over sigma sub Y.",
+        "zh": "定义 X̃ = (X - E[X]) / σ_X 与 Ỹ = (Y - E[Y]) / σ_Y。"
+      },
+      {
+        "en": "Geometrically, this centers the scatter cloud on the origin and rescales both axes to unit spread.",
+        "zh": "几何上看，这把点云移至原点，并将横纵两轴统一缩放到单位尺度。"
+      },
+      {
+        "en": "Both X tilde and Y tilde are completely dimensionless with mean zero and variance one.",
+        "zh": "X̃ 与 Ỹ 彻底无量纲，均值为 0，方差精确等于 1。"
+      },
+      {
+        "en": "Now take the expected product E of X tilde times Y tilde.",
+        "zh": "现在计算这两个标准化变量乘积的期望 E[X̃ Ỹ]。"
+      },
+      {
+        "en": "Pulling sigma sub X and sigma sub Y outside defines the correlation coefficient rho of X comma Y.",
+        "zh": "将常数 σ_X 与 σ_Y 提出期望号外，便定义出相关系数 ρ(X, Y)。"
+      },
+      {
+        "en": "In formula form, rho equals cov of X comma Y divided by sigma sub X times sigma sub Y.",
+        "zh": "公式写作 ρ(X, Y) = cov(X, Y) / (σ_X σ_Y)。"
+      },
+      {
+        "en": "Units of X and Y cancel cleanly top and bottom, while positive denominators keep rho's sign identical to covariance.",
+        "zh": "分子分母物理量纲干净约尽，而正分母保证 ρ 与协方差符号一致。"
+      }
+    ]
+  },
+  {
+    "id": "s42_scale_invariance_rho",
+    "act": 6,
+    "kind": "body",
+    "title": "Scale and Shift Invariance Under Unit Conversions",
+    "tts": "Put our fresh correlation coefficient rho through a real unit-conversion stress test. Replace X by any linear map a X plus b with nonzero scaling factor a. Think of switching meters to millimeters, or converting Celsius into Fahrenheit. Track the numerator first: cov of a X plus b comma Y equals a times cov of X comma Y. Track the denominator next: the standard deviation of a X plus b equals absolute value of a times sigma sub X. Dividing numerator by denominator gives rho of a X plus b comma Y. It equals a divided by absolute value of a, times the original rho of X comma Y. For any positive a, a over absolute value of a equals plus one, leaving rho completely unchanged. For negative a, reversing the axis flips rho cleanly to minus rho while preserving its exact magnitude. Next we prove the universal fence trapping rho permanently between minus one and plus one.",
+    "zh": "把刚诞生的相关系数 ρ 放进真实的单位换算测试里检验。对任意非零缩放因子 a 与平移 b，把 X 换成 aX + b。想象把米换成毫米，或把摄氏度换算成华氏度。先看分子：由协方差性质，cov(aX + b, Y) = a · cov(X, Y)。再看分母：aX + b 的标准差等于 |a| · σ_X。分子除以分母，立刻算出新相关系数 ρ(aX + b, Y)。结果恰等于 (a / |a|) 乘以原先的 ρ(X, Y)。只要 a > 0，a/|a| = +1，相关系数 ρ 纹丝不动。若 a < 0，横轴镜像反转使 ρ 干净反号为 -ρ，绝对大小不变。接下来证明那道把 ρ 永久锁在 [-1, +1] 之间的普适铁壁。",
+    "segments": [
+      {
+        "en": "Put our fresh correlation coefficient rho through a real unit-conversion stress test.",
+        "zh": "把刚诞生的相关系数 ρ 放进真实的单位换算测试里检验。"
+      },
+      {
+        "en": "Replace X by any linear map a X plus b with nonzero scaling factor a.",
+        "zh": "对任意非零缩放因子 a 与平移 b，把 X 换成 aX + b。"
+      },
+      {
+        "en": "Think of switching meters to millimeters, or converting Celsius into Fahrenheit.",
+        "zh": "想象把米换成毫米，或把摄氏度换算成华氏度。"
+      },
+      {
+        "en": "Track the numerator first: cov of a X plus b comma Y equals a times cov of X comma Y.",
+        "zh": "先看分子：由协方差性质，cov(aX + b, Y) = a · cov(X, Y)。"
+      },
+      {
+        "en": "Track the denominator next: the standard deviation of a X plus b equals absolute value of a times sigma sub X.",
+        "zh": "再看分母：aX + b 的标准差等于 |a| · σ_X。"
+      },
+      {
+        "en": "Dividing numerator by denominator gives rho of a X plus b comma Y.",
+        "zh": "分子除以分母，立刻算出新相关系数 ρ(aX + b, Y)。"
+      },
+      {
+        "en": "It equals a divided by absolute value of a, times the original rho of X comma Y.",
+        "zh": "结果恰等于 (a / |a|) 乘以原先的 ρ(X, Y)。"
+      },
+      {
+        "en": "For any positive a, a over absolute value of a equals plus one, leaving rho completely unchanged.",
+        "zh": "只要 a > 0，a/|a| = +1，相关系数 ρ 纹丝不动。"
+      },
+      {
+        "en": "For negative a, reversing the axis flips rho cleanly to minus rho while preserving its exact magnitude.",
+        "zh": "若 a < 0，横轴镜像反转使 ρ 干净反号为 -ρ，绝对大小不变。"
+      },
+      {
+        "en": "Next we prove the universal fence trapping rho permanently between minus one and plus one.",
+        "zh": "接下来证明那道把 ρ 永久锁在 [-1, +1] 之间的普适铁壁。"
+      }
+    ]
+  },
+  {
+    "id": "s43_cauchy_schwarz_bound",
+    "act": 6,
+    "kind": "body",
+    "title": "Proving |rho| <= 1 via Cauchy-Schwarz",
+    "tts": "Tsitsiklis emphasizes why rho is so informative: it always lies between minus one and plus one. He flags the algebraic proof for recitation and Section Four Point Two, and standardized variables make it two lines long. Recall X tilde and Y tilde both have variance one and covariance equal to rho. Start with their difference X tilde minus Y tilde, whose variance cannot be negative. Expanding gives var of X tilde plus var of Y tilde minus two rho, equaling two times one minus rho. Dividing by two immediately enforces the upper ceiling rho less than or equal to plus one. Now expand the sum's variance: var of X tilde plus Y tilde equals two times one plus rho, greater than or equal to zero. Dividing by two immediately enforces the lower floor rho greater than or equal to minus one. Together they prove absolute value of rho is at most one, the heart of the Cauchy-Schwarz inequality. Clamped forever inside minus one to plus one, rho becomes a universal thermometer for linear strength.",
+    "zh": "Tsitsiklis 强调 ρ 之所以极富信息量，在于它永远落在 -1 与 +1 之间。教授预告习题课将讲这个代数证明，借标准化变量只需两行绝妙推导。记住标准化变量 X̃ 与 Ỹ 方差均为 1，协方差恰等于 ρ。先考察差值 X̃ - Ỹ，任何随机变量的方差必然非负。展开得 var(X̃ - Ỹ) = 1 + 1 - 2ρ = 2(1 - ρ) ≥ 0。两边除以 2，立刻锁死上限 ρ ≤ +1。同理展开和的方差：var(X̃ + Ỹ) = 2(1 + ρ) ≥ 0。两边除以 2，立刻锁死下限 ρ ≥ -1。合璧立证 |ρ| ≤ 1，其本质正是柯西-施瓦茨不等式。永居 [-1, +1] 铁壁之内，ρ 化作普适的线性关联温度计。",
+    "segments": [
+      {
+        "en": "Tsitsiklis emphasizes why rho is so informative: it always lies between minus one and plus one.",
+        "zh": "Tsitsiklis 强调 ρ 之所以极富信息量，在于它永远落在 -1 与 +1 之间。"
+      },
+      {
+        "en": "He flags the algebraic proof for recitation and Section Four Point Two, and standardized variables make it two lines long.",
+        "zh": "教授预告习题课将讲这个代数证明，借标准化变量只需两行绝妙推导。"
+      },
+      {
+        "en": "Recall X tilde and Y tilde both have variance one and covariance equal to rho.",
+        "zh": "记住标准化变量 X̃ 与 Ỹ 方差均为 1，协方差恰等于 ρ。"
+      },
+      {
+        "en": "Start with their difference X tilde minus Y tilde, whose variance cannot be negative.",
+        "zh": "先考察差值 X̃ - Ỹ，任何随机变量的方差必然非负。"
+      },
+      {
+        "en": "Expanding gives var of X tilde plus var of Y tilde minus two rho, equaling two times one minus rho.",
+        "zh": "展开得 var(X̃ - Ỹ) = 1 + 1 - 2ρ = 2(1 - ρ) ≥ 0。"
+      },
+      {
+        "en": "Dividing by two immediately enforces the upper ceiling rho less than or equal to plus one.",
+        "zh": "两边除以 2，立刻锁死上限 ρ ≤ +1。"
+      },
+      {
+        "en": "Now expand the sum's variance: var of X tilde plus Y tilde equals two times one plus rho, greater than or equal to zero.",
+        "zh": "同理展开和的方差：var(X̃ + Ỹ) = 2(1 + ρ) ≥ 0。"
+      },
+      {
+        "en": "Dividing by two immediately enforces the lower floor rho greater than or equal to minus one.",
+        "zh": "两边除以 2，立刻锁死下限 ρ ≥ -1。"
+      },
+      {
+        "en": "Together they prove absolute value of rho is at most one, the heart of the Cauchy-Schwarz inequality.",
+        "zh": "合璧立证 |ρ| ≤ 1，其本质正是柯西-施瓦茨不等式。"
+      },
+      {
+        "en": "Clamped forever inside minus one to plus one, rho becomes a universal thermometer for linear strength.",
+        "zh": "永居 [-1, +1] 铁壁之内，ρ 化作普适的线性关联温度计。"
+      }
+    ]
+  },
+  {
+    "id": "s44_spectrum_of_rho",
+    "act": 6,
+    "kind": "body",
+    "title": "Reading the Full Correlation Spectrum From -1 to +1",
+    "tts": "Watch a live scatter cloud glide smoothly across the correlation dial from minus one to plus one. Start in the neutral center at rho equals zero. When X and Y are independent, covariance vanishes and rho sits at zero, showing no linear trend. Sweep the dial rightward through rho equals plus zero point five and plus zero point eight. The round cloud narrows tightly into an upward-sloping diagonal band. Values close to plus one signal strong positive alignment between X and Y. Now swing the dial smoothly left through minus zero point five and minus zero point eight. The cloud reverses tilt cleanly into a downward band where larger X predicts smaller Y. Remember that rho measures tightness around a line, never the steepness of its slope. Finally push the dial all the way to the rigid endpoints where magnitude of rho hits one.",
+    "zh": "看一团动态散点云随相关系数标尺从 -1 平滑滑向 +1。先从正中零刻度 ρ = 0 起步。当 X 与 Y 独立时协方差为零，ρ = 0，不存在线性倾斜趋势。向右拨动刻度，先后经过 ρ = +0.5 与 +0.8。圆润点云逐步收束成一根斜向右上的紧致斜带。越靠近 +1，说明 X 与 Y 的正向线性对齐越紧密。再将刻度向左划过零点，经过 -0.5 与 -0.8。点云利落反转斜率，收紧为右下斜带，大 X 系统性地对应小 Y。切记：ρ 量度的是贴近直线的紧致程度，而非直线本身的陡峭斜率。最后把标尺推向两端极限，见证 |ρ| 触顶 1 的瞬间。",
+    "segments": [
+      {
+        "en": "Watch a live scatter cloud glide smoothly across the correlation dial from minus one to plus one.",
+        "zh": "看一团动态散点云随相关系数标尺从 -1 平滑滑向 +1。"
+      },
+      {
+        "en": "Start in the neutral center at rho equals zero.",
+        "zh": "先从正中零刻度 ρ = 0 起步。"
+      },
+      {
+        "en": "When X and Y are independent, covariance vanishes and rho sits at zero, showing no linear trend.",
+        "zh": "当 X 与 Y 独立时协方差为零，ρ = 0，不存在线性倾斜趋势。"
+      },
+      {
+        "en": "Sweep the dial rightward through rho equals plus zero point five and plus zero point eight.",
+        "zh": "向右拨动刻度，先后经过 ρ = +0.5 与 +0.8。"
+      },
+      {
+        "en": "The round cloud narrows tightly into an upward-sloping diagonal band.",
+        "zh": "圆润点云逐步收束成一根斜向右上的紧致斜带。"
+      },
+      {
+        "en": "Values close to plus one signal strong positive alignment between X and Y.",
+        "zh": "越靠近 +1，说明 X 与 Y 的正向线性对齐越紧密。"
+      },
+      {
+        "en": "Now swing the dial smoothly left through minus zero point five and minus zero point eight.",
+        "zh": "再将刻度向左划过零点，经过 -0.5 与 -0.8。"
+      },
+      {
+        "en": "The cloud reverses tilt cleanly into a downward band where larger X predicts smaller Y.",
+        "zh": "点云利落反转斜率，收紧为右下斜带，大 X 系统性地对应小 Y。"
+      },
+      {
+        "en": "Remember that rho measures tightness around a line, never the steepness of its slope.",
+        "zh": "切记：ρ 量度的是贴近直线的紧致程度，而非直线本身的陡峭斜率。"
+      },
+      {
+        "en": "Finally push the dial all the way to the rigid endpoints where magnitude of rho hits one.",
+        "zh": "最后把标尺推向两端极限，见证 |ρ| 触顶 1 的瞬间。"
+      }
+    ]
+  },
+  {
+    "id": "s45_perfect_linear_alignment",
+    "act": 6,
+    "kind": "body",
+    "title": "Extreme Case |rho| = 1: Exact Linear Alignment",
+    "tts": "What happens when absolute value of rho reaches its extreme ceiling of one. Tsitsiklis tells the room that X and Y enter complete linear correlation. Knowing Y lets you recover X with zero error, and knowing X determines Y. Prove this in one crisp step by taking the variance of residual Y tilde minus rho X tilde. Expanding yields one minus two rho squared plus rho squared, which simplifies cleanly to one minus rho squared. Whenever absolute value of rho equals one, that residual variance one minus rho squared drops to exact zero. A zero-mean, zero-variance variable equals zero with probability one, forcing Y tilde equals rho X tilde. Unpacking standardization yields an exact straight line: Y minus E of Y equals c times X minus E of X. Here slope c equals rho times sigma sub Y over sigma sub X, positive for plus one and negative for minus one. Every possible outcome pair collapses onto that single straight line with zero perpendicular scatter.",
+    "zh": "当相关系数绝对值触及极限天花板 1 时，会发生什么。Tsitsiklis 指出，此时 X 与 Y 进入完全线性相关。只要知道 Y 就能零误差反推出 X，反之亦然。用一行清澈的方差证明：计算标准化残差 Ỹ - ρ X̃ 的方差。展开得 1 - 2ρ² + ρ²，干净化简为 1 - ρ²。一旦 |ρ| = 1，残差方差 1 - ρ² 精确坍缩为零。零均值零方差变量必以概率 1 恒为零，迫使 Ỹ = ρ X̃ 几乎必然成立。还原标准化即现精确直线：Y - E[Y] = c (X - E[X])。其中斜率 c = ρ σ_Y / σ_X，ρ = +1 时为正，ρ = -1 时为负。全部可能观测对死死落在这一条直线上，垂直散落彻底归零。",
+    "segments": [
+      {
+        "en": "What happens when absolute value of rho reaches its extreme ceiling of one.",
+        "zh": "当相关系数绝对值触及极限天花板 1 时，会发生什么。"
+      },
+      {
+        "en": "Tsitsiklis tells the room that X and Y enter complete linear correlation.",
+        "zh": "Tsitsiklis 指出，此时 X 与 Y 进入完全线性相关。"
+      },
+      {
+        "en": "Knowing Y lets you recover X with zero error, and knowing X determines Y.",
+        "zh": "只要知道 Y 就能零误差反推出 X，反之亦然。"
+      },
+      {
+        "en": "Prove this in one crisp step by taking the variance of residual Y tilde minus rho X tilde.",
+        "zh": "用一行清澈的方差证明：计算标准化残差 Ỹ - ρ X̃ 的方差。"
+      },
+      {
+        "en": "Expanding yields one minus two rho squared plus rho squared, which simplifies cleanly to one minus rho squared.",
+        "zh": "展开得 1 - 2ρ² + ρ²，干净化简为 1 - ρ²。"
+      },
+      {
+        "en": "Whenever absolute value of rho equals one, that residual variance one minus rho squared drops to exact zero.",
+        "zh": "一旦 |ρ| = 1，残差方差 1 - ρ² 精确坍缩为零。"
+      },
+      {
+        "en": "A zero-mean, zero-variance variable equals zero with probability one, forcing Y tilde equals rho X tilde.",
+        "zh": "零均值零方差变量必以概率 1 恒为零，迫使 Ỹ = ρ X̃ 几乎必然成立。"
+      },
+      {
+        "en": "Unpacking standardization yields an exact straight line: Y minus E of Y equals c times X minus E of X.",
+        "zh": "还原标准化即现精确直线：Y - E[Y] = c (X - E[X])。"
+      },
+      {
+        "en": "Here slope c equals rho times sigma sub Y over sigma sub X, positive for plus one and negative for minus one.",
+        "zh": "其中斜率 c = ρ σ_Y / σ_X，ρ = +1 时为正，ρ = -1 时为负。"
+      },
+      {
+        "en": "Every possible outcome pair collapses onto that single straight line with zero perpendicular scatter.",
+        "zh": "全部可能观测对死死落在这一条直线上，垂直散落彻底归零。"
+      }
+    ]
+  },
+  {
+    "id": "s46_portfolio_correlated_variance",
+    "act": 6,
+    "kind": "body",
+    "title": "Geometry of Correlated Sums: Law of Cosines",
+    "tts": "Before our final archival plate, admire one geometric triangle uniting variance, covariance, and correlation. Start with our sum law: var of X plus Y equals sigma sub X squared plus sigma sub Y squared plus two cov. Substitute cov equals rho times sigma sub X sigma sub Y inside. We obtain sigma sub X plus Y squared equals sigma sub X squared plus sigma sub Y squared plus two rho sigma sub X sigma sub Y. Compare that identity with Euclid's Law of Cosines for vectors of lengths sigma sub X and sigma sub Y. The correlation rho plays the exact geometric role of cosine of theta, instantly explaining why magnitude of rho never exceeds one. Watch three landmark regimes unfold as that angle opens and closes. At rho equals plus one, aligned vectors add directly to sigma sub X plus sigma sub Y for peak risk. At rho equals zero, perpendicular vectors recover Pythagoras: square root of sigma sub X squared plus sigma sub Y squared. At rho equals minus one, opposing vectors cancel down to absolute value of sigma sub X minus sigma sub Y, powering portfolio hedging.",
+    "zh": "封存最后一张棉纸卡前，先欣赏把方差、协方差与相关系数融为一体的几何三角形。取出相依求和公式：var(X+Y) = σ_X² + σ_Y² + 2 cov(X,Y)。将 cov(X, Y) = ρ σ_X σ_Y 直接代入交叉项。立刻得到 σ_(X+Y)² = σ_X² + σ_Y² + 2ρ σ_X σ_Y。把这条等式与欧几里得余弦定理对照，视 σ_X 与 σ_Y 为两根向量。相关系数 ρ 精确扮演 cos θ 的角色，瞬间解释为何 |ρ| 永不超 1。看夹角缓缓开合，三大标志性极限态跃然屏上。ρ = +1 时两向量同向共线，标准差直加为 σ_X + σ_Y，风险最大。ρ = 0 时两向量正交成直角，复现勾股定理 √(σ_X² + σ_Y²)。ρ = -1 时两向量反向抵消至 |σ_X - σ_Y|，这正是对冲分散的数学灵魂。",
+    "segments": [
+      {
+        "en": "Before our final archival plate, admire one geometric triangle uniting variance, covariance, and correlation.",
+        "zh": "封存最后一张棉纸卡前，先欣赏把方差、协方差与相关系数融为一体的几何三角形。"
+      },
+      {
+        "en": "Start with our sum law: var of X plus Y equals sigma sub X squared plus sigma sub Y squared plus two cov.",
+        "zh": "取出相依求和公式：var(X+Y) = σ_X² + σ_Y² + 2 cov(X,Y)。"
+      },
+      {
+        "en": "Substitute cov equals rho times sigma sub X sigma sub Y inside.",
+        "zh": "将 cov(X, Y) = ρ σ_X σ_Y 直接代入交叉项。"
+      },
+      {
+        "en": "We obtain sigma sub X plus Y squared equals sigma sub X squared plus sigma sub Y squared plus two rho sigma sub X sigma sub Y.",
+        "zh": "立刻得到 σ_(X+Y)² = σ_X² + σ_Y² + 2ρ σ_X σ_Y。"
+      },
+      {
+        "en": "Compare that identity with Euclid's Law of Cosines for vectors of lengths sigma sub X and sigma sub Y.",
+        "zh": "把这条等式与欧几里得余弦定理对照，视 σ_X 与 σ_Y 为两根向量。"
+      },
+      {
+        "en": "The correlation rho plays the exact geometric role of cosine of theta, instantly explaining why magnitude of rho never exceeds one.",
+        "zh": "相关系数 ρ 精确扮演 cos θ 的角色，瞬间解释为何 |ρ| 永不超 1。"
+      },
+      {
+        "en": "Watch three landmark regimes unfold as that angle opens and closes.",
+        "zh": "看夹角缓缓开合，三大标志性极限态跃然屏上。"
+      },
+      {
+        "en": "At rho equals plus one, aligned vectors add directly to sigma sub X plus sigma sub Y for peak risk.",
+        "zh": "ρ = +1 时两向量同向共线，标准差直加为 σ_X + σ_Y，风险最大。"
+      },
+      {
+        "en": "At rho equals zero, perpendicular vectors recover Pythagoras: square root of sigma sub X squared plus sigma sub Y squared.",
+        "zh": "ρ = 0 时两向量正交成直角，复现勾股定理 √(σ_X² + σ_Y²)。"
+      },
+      {
+        "en": "At rho equals minus one, opposing vectors cancel down to absolute value of sigma sub X minus sigma sub Y, powering portfolio hedging.",
+        "zh": "ρ = -1 时两向量反向抵消至 |σ_X - σ_Y|，这正是对冲分散的数学灵魂。"
+      }
+    ]
+  },
+  {
+    "id": "s47_covariance_correlation_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate: Covariance, Correlated Sums, and Correlation",
+    "tts": "Rest on our third archival cotton-paper plate to seal every cornerstone of Section Four Point Two. The left column codifies covariance: defined via centered deviations and computed quickly via E of X Y minus E of X E of Y. Its watercolor compass marks Quadrants One and Three positive and Two and Four negative, with self-covariance equaling var of X. Below sits correlated sum variance: individual variances plus cov summed over all ordered pairs i not equal to j. Keep Tsitsiklis's slide-typo warning beside it: no extra factor of two on ordered pairs, and zero covariance never guarantees independence. The right column elevates covariance into dimensionless correlation rho equals cov over sigma sub X sigma sub Y. It anchors our two-line Cauchy-Schwarz bound trapping rho inside minus one to plus one. Beside it, zero residual variance one minus rho squared proves magnitude one forces an exact straight line. At the foot sits our cosine triangle uniting sigma sub X, sigma sub Y, and rho. Now step back to survey our entire Lecture Eleven constellation from orbit.",
+    "zh": "驻足第三张档案棉纸定理卡，将教材 §4.2 的全部基石铭刻入心。左栏刻录协方差：中心偏差定义与捷径公式 E[XY] - E[X]E[Y]。水彩罗盘标出一、三象限为正，二、四象限为负，自协方差回归 var(X)。下方铭刻相依求和方差：∑ var(X_i) + ∑_(i≠j) cov(X_i, X_j)。一旁牢记教授勘误：有序对绝不多乘 2，且零协方差不等于独立。右栏将协方差升华为无量纲相关系数 ρ = cov(X, Y) / (σ_X σ_Y)。同步锚定两行柯西-施瓦茨证明，将 ρ 牢牢锁在 [-1, +1]。一旁以残差方差 1 - ρ² = 0 印证 |ρ| = 1 必落单一直线。底部落着余弦向量三角形，将 σ_X、σ_Y 与 ρ 融为一体。现在拉远视角，从高空鸟瞰第11讲全景星图。",
+    "segments": [
+      {
+        "en": "Rest on our third archival cotton-paper plate to seal every cornerstone of Section Four Point Two.",
+        "zh": "驻足第三张档案棉纸定理卡，将教材 §4.2 的全部基石铭刻入心。"
+      },
+      {
+        "en": "The left column codifies covariance: defined via centered deviations and computed quickly via E of X Y minus E of X E of Y.",
+        "zh": "左栏刻录协方差：中心偏差定义与捷径公式 E[XY] - E[X]E[Y]。"
+      },
+      {
+        "en": "Its watercolor compass marks Quadrants One and Three positive and Two and Four negative, with self-covariance equaling var of X.",
+        "zh": "水彩罗盘标出一、三象限为正，二、四象限为负，自协方差回归 var(X)。"
+      },
+      {
+        "en": "Below sits correlated sum variance: individual variances plus cov summed over all ordered pairs i not equal to j.",
+        "zh": "下方铭刻相依求和方差：∑ var(X_i) + ∑_(i≠j) cov(X_i, X_j)。"
+      },
+      {
+        "en": "Keep Tsitsiklis's slide-typo warning beside it: no extra factor of two on ordered pairs, and zero covariance never guarantees independence.",
+        "zh": "一旁牢记教授勘误：有序对绝不多乘 2，且零协方差不等于独立。"
+      },
+      {
+        "en": "The right column elevates covariance into dimensionless correlation rho equals cov over sigma sub X sigma sub Y.",
+        "zh": "右栏将协方差升华为无量纲相关系数 ρ = cov(X, Y) / (σ_X σ_Y)。"
+      },
+      {
+        "en": "It anchors our two-line Cauchy-Schwarz bound trapping rho inside minus one to plus one.",
+        "zh": "同步锚定两行柯西-施瓦茨证明，将 ρ 牢牢锁在 [-1, +1]。"
+      },
+      {
+        "en": "Beside it, zero residual variance one minus rho squared proves magnitude one forces an exact straight line.",
+        "zh": "一旁以残差方差 1 - ρ² = 0 印证 |ρ| = 1 必落单一直线。"
+      },
+      {
+        "en": "At the foot sits our cosine triangle uniting sigma sub X, sigma sub Y, and rho.",
+        "zh": "底部落着余弦向量三角形，将 σ_X、σ_Y 与 ρ 融为一体。"
+      },
+      {
+        "en": "Now step back to survey our entire Lecture Eleven constellation from orbit.",
+        "zh": "现在拉远视角，从高空鸟瞰第11讲全景星图。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l11_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Lecture Eleven Grand Constellation",
+    "tts": "Survey the full mathematical journey we traveled across MIT Six Zero Four One Lecture Eleven. In the western sky shines Section Four Point One: Derived Distributions and Convolution. On the unit square, two-step CDF geometry solved Z equals Y over X, revealing an infinite mean and independence of g of X and h of Y. For strictly monotonic maps, micro-interval conservation delivered the inverse-slope shortcut showing why flat curves produce tall peaks. For independent sums W equals X plus Y, scissors-and-slide convolution united discrete sums and continuous integrals. Applied to independent normal bells, convolution proved Gaussian closure: summed normals stay strictly normal. In the eastern sky glows Section Four Point Two: Covariance and Correlation. Four-quadrant covariance powers correlated sum variance without extra twos and reminds us that zero covariance misses nonlinear dependence. Standardization removes units, forging correlation rho trapped inside minus one to plus one and hitting magnitude one on a straight line. Tomorrow's recitation deepens correlation practice before Lecture Twelve revisits conditional expectation and variance. Thank you for joining us for Lecture Eleven, and we will see you in Lecture Twelve.",
+    "zh": "回望我们携手走过的 MIT 6.041 第11讲完整数学长卷。西半球星空中璀璨呈现 §4.1：二元导出分布与卷积。单位正方形上，两步 CDF 攻克比值 Z = Y/X，揭示期望发散与 g(X) ⊥ h(Y)。对严格单调变换，微元守恒导出反比斜率捷径，阐明平缓处何以生高峰。面对独立变量之和 W = X + Y，翻转平移卷积贯通离散求和与连续积分。用于独立正态钟形曲线，卷积严格证得高斯封闭性：独立正态和仍正态。东半球星空中绽放 §4.2：协方差与相关系数。四象限协方差驱动相依和方差，也提醒我们零协方差看不见非线性相依。标准化消去量纲，锻造出永居 [-1, +1]、且在线性落点触及 |ρ| = 1 的相关系数。明日习题课将深化相关系数演练，随后第12讲将重返条件期望与条件方差。感谢共同探索 MIT 6.041 第11讲，我们第12讲再会。",
+    "segments": [
+      {
+        "en": "Survey the full mathematical journey we traveled across MIT Six Zero Four One Lecture Eleven.",
+        "zh": "回望我们携手走过的 MIT 6.041 第11讲完整数学长卷。"
+      },
+      {
+        "en": "In the western sky shines Section Four Point One: Derived Distributions and Convolution.",
+        "zh": "西半球星空中璀璨呈现 §4.1：二元导出分布与卷积。"
+      },
+      {
+        "en": "On the unit square, two-step CDF geometry solved Z equals Y over X, revealing an infinite mean and independence of g of X and h of Y.",
+        "zh": "单位正方形上，两步 CDF 攻克比值 Z = Y/X，揭示期望发散与 g(X) ⊥ h(Y)。"
+      },
+      {
+        "en": "For strictly monotonic maps, micro-interval conservation delivered the inverse-slope shortcut showing why flat curves produce tall peaks.",
+        "zh": "对严格单调变换，微元守恒导出反比斜率捷径，阐明平缓处何以生高峰。"
+      },
+      {
+        "en": "For independent sums W equals X plus Y, scissors-and-slide convolution united discrete sums and continuous integrals.",
+        "zh": "面对独立变量之和 W = X + Y，翻转平移卷积贯通离散求和与连续积分。"
+      },
+      {
+        "en": "Applied to independent normal bells, convolution proved Gaussian closure: summed normals stay strictly normal.",
+        "zh": "用于独立正态钟形曲线，卷积严格证得高斯封闭性：独立正态和仍正态。"
+      },
+      {
+        "en": "In the eastern sky glows Section Four Point Two: Covariance and Correlation.",
+        "zh": "东半球星空中绽放 §4.2：协方差与相关系数。"
+      },
+      {
+        "en": "Four-quadrant covariance powers correlated sum variance without extra twos and reminds us that zero covariance misses nonlinear dependence.",
+        "zh": "四象限协方差驱动相依和方差，也提醒我们零协方差看不见非线性相依。"
+      },
+      {
+        "en": "Standardization removes units, forging correlation rho trapped inside minus one to plus one and hitting magnitude one on a straight line.",
+        "zh": "标准化消去量纲，锻造出永居 [-1, +1]、且在线性落点触及 |ρ| = 1 的相关系数。"
+      },
+      {
+        "en": "Tomorrow's recitation deepens correlation practice before Lecture Twelve revisits conditional expectation and variance.",
+        "zh": "明日习题课将深化相关系数演练，随后第12讲将重返条件期望与条件方差。"
+      },
+      {
+        "en": "Thank you for joining us for Lecture Eleven, and we will see you in Lecture Twelve.",
+        "zh": "感谢共同探索 MIT 6.041 第11讲，我们第12讲再会。"
+      }
+    ]
+  }
+]

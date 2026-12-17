@@ -1,0 +1,2402 @@
+[
+  {
+    "id": "s01_l20_opening_limit_summit",
+    "act": 1,
+    "kind": "body",
+    "title": "Finishing Limit Theorems and Why Sums Drift",
+    "tts": "Welcome to Lecture Twenty of MIT Six Zero Four One, where Professor John Tsitsiklis brings our unit on limit theorems to its grand finale. Last time we met the Weak Law of Large Numbers and opened the Central Limit Theorem. Today we unpack exactly what the Central Limit Theorem says, what it does not say, and put it to work on cargo shipping, polling, and the binomial distribution. Picture a large collection of independent, identically distributed random variables, X sub one through X sub n, sharing finite mean mu and finite variance sigma squared. Our mission is to describe the distribution of their sum S sub n. Informally, engineers often say S sub n is approximately normal. Yet formally, as a limit statement, that casual wording cannot be quite right. As n grows toward infinity, S sub n drifts at mean n mu and spreads wider forever, so raw S sub n never settles into any fixed limiting distribution at all.",
+    "zh": "欢迎来到 MIT 6.041 第20讲，John Tsitsiklis 教授将为极限理论单元画上圆满句点。上一讲我们掌握了弱大数定律，并揭开了中心极限定理的序幕。今天我们将拆解中心极限定理究竟断言了什么、没有断言什么，并将它投入货物运输、民意调查与二项分布的实战计算。设想一大批独立同分布的随机变量，X_1 到 X_n 共享有限均值 μ 与有限方差 σ²。我们的任务，是刻画它们之和 S_n 的分布形态。在口头上，工程师常说 S_n 近似服从正态分布。但作为严格的极限陈述，这种随口说法并不准确。随 n 趋向无穷，S_n 以均值 nμ 不断漂移、以方差 nσ² 持续摊平，因此未经处理的 S_n 根本不会收敛到任何固定的极限分布。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twenty of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第20讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis brings our unit on limit theorems to its grand finale.",
+        "zh": "John Tsitsiklis 教授将为极限理论单元画上圆满句点。"
+      },
+      {
+        "en": "Last time we met the Weak Law of Large Numbers and opened the Central Limit Theorem.",
+        "zh": "上一讲我们掌握了弱大数定律，并揭开了中心极限定理的序幕。"
+      },
+      {
+        "en": "Today we unpack exactly what the Central Limit Theorem says, what it does not say,",
+        "zh": "今天我们将拆解中心极限定理究竟断言了什么、没有断言什么，"
+      },
+      {
+        "en": "and put it to work on cargo shipping, polling, and the binomial distribution.",
+        "zh": "并将它投入货物运输、民意调查与二项分布的实战计算。"
+      },
+      {
+        "en": "Picture a large collection of independent, identically distributed random variables,",
+        "zh": "设想一大批独立同分布的随机变量，"
+      },
+      {
+        "en": "X sub one through X sub n, sharing finite mean mu and finite variance sigma squared.",
+        "zh": "X_1 到 X_n 共享有限均值 μ 与有限方差 σ²。"
+      },
+      {
+        "en": "Our mission is to describe the distribution of their sum S sub n.",
+        "zh": "我们的任务，是刻画它们之和 S_n 的分布形态。"
+      },
+      {
+        "en": "Informally, engineers often say S sub n is approximately normal.",
+        "zh": "在口头上，工程师常说 S_n 近似服从正态分布。"
+      },
+      {
+        "en": "Yet formally, as a limit statement, that casual wording cannot be quite right.",
+        "zh": "但作为严格的极限陈述，这种随口说法并不准确。"
+      },
+      {
+        "en": "As n grows toward infinity, S sub n drifts at mean n mu and spreads wider forever,",
+        "zh": "随 n 趋向无穷，S_n 以均值 nμ 不断漂移、以方差 nσ² 持续摊平，"
+      },
+      {
+        "en": "so raw S sub n never settles into any fixed limiting distribution at all.",
+        "zh": "因此未经处理的 S_n 根本不会收敛到任何固定的极限分布。"
+      }
+    ]
+  },
+  {
+    "id": "s02_standardization_anchor",
+    "act": 1,
+    "kind": "body",
+    "title": "Standardizing the Sum to Lock Center and Spread",
+    "tts": "To reveal an interesting limit, we must first standardize the sum S sub n. Standardizing means two clean steps: subtract the mean, then divide by the standard deviation. By linearity, the mean of S sub n equals n times mu, the sum of n identical means. By independence, variances add directly, giving variance n times sigma squared. Taking the square root yields the exact standard deviation of S sub n: sigma square root of n. Define standardized sum Z sub n as S sub n minus n mu, divided by sigma square root of n. Check the moments of Z sub n right away: subtracting n mu pins its mean cleanly to zero. Dividing by sigma square root of n scales its variance permanently to one for every n. The distribution of Z sub n still evolves with n, yet it cannot drift away or flatten out. Anchored at zero with unit width, Z sub n is poised to settle into a universal shape.",
+    "zh": "为了看见有意义的极限，我们必须先把总和 S_n 标准化。标准化由两步利落操作构成：先减去均值，再除以标准差。由期望线性性，S_n 的均值等于 nμ，即 n 个相同均值之和。由独立性，方差直接相加，得到 S_n 的方差等于 nσ²。对其开平方，便得到 S_n 的精确标准差：σ√n。于是定义标准化和 Z_n = (S_n − nμ) / (σ√n)。立刻核验 Z_n 的矩：减去 nμ 把它的均值稳稳钉在 0。再除以 σ√n，无论 n 多大，它的方差始终锁定为 1。尽管 Z_n 的分布仍随 n 演化，但它既漂不走也摊不平。中心锚定在 0、宽度锁定为 1，Z_n 终于准备好凝结成普适形态。",
+    "segments": [
+      {
+        "en": "To reveal an interesting limit, we must first standardize the sum S sub n.",
+        "zh": "为了看见有意义的极限，我们必须先把总和 S_n 标准化。"
+      },
+      {
+        "en": "Standardizing means two clean steps: subtract the mean, then divide by the standard deviation.",
+        "zh": "标准化由两步利落操作构成：先减去均值，再除以标准差。"
+      },
+      {
+        "en": "By linearity, the mean of S sub n equals n times mu, the sum of n identical means.",
+        "zh": "由期望线性性，S_n 的均值等于 nμ，即 n 个相同均值之和。"
+      },
+      {
+        "en": "By independence, variances add directly, giving variance n times sigma squared.",
+        "zh": "由独立性，方差直接相加，得到 S_n 的方差等于 nσ²。"
+      },
+      {
+        "en": "Taking the square root yields the exact standard deviation of S sub n: sigma square root of n.",
+        "zh": "对其开平方，便得到 S_n 的精确标准差：σ√n。"
+      },
+      {
+        "en": "Define standardized sum Z sub n as S sub n minus n mu, divided by sigma square root of n.",
+        "zh": "于是定义标准化和 Z_n = (S_n − nμ) / (σ√n)。"
+      },
+      {
+        "en": "Check the moments of Z sub n right away: subtracting n mu pins its mean cleanly to zero.",
+        "zh": "立刻核验 Z_n 的矩：减去 nμ 把它的均值稳稳钉在 0。"
+      },
+      {
+        "en": "Dividing by sigma square root of n scales its variance permanently to one for every n.",
+        "zh": "再除以 σ√n，无论 n 多大，它的方差始终锁定为 1。"
+      },
+      {
+        "en": "The distribution of Z sub n still evolves with n, yet it cannot drift away or flatten out.",
+        "zh": "尽管 Z_n 的分布仍随 n 演化，但它既漂不走也摊不平。"
+      },
+      {
+        "en": "Anchored at zero with unit width, Z sub n is poised to settle into a universal shape.",
+        "zh": "中心锚定在 0、宽度锁定为 1，Z_n 终于准备好凝结成普适形态。"
+      }
+    ]
+  },
+  {
+    "id": "s03_clt_cdf_theorem",
+    "act": 1,
+    "kind": "body",
+    "title": "The Formal Central Limit Theorem for CDFs",
+    "tts": "Here is the astonishing payoff crowning Chapter Five of Bertsekas and Tsitsiklis. As n grows without bound, the distribution of Z sub n settles smoothly into one asymptotic shape. That universal limit is the standard normal distribution, with zero mean and unit variance. More precisely, the Central Limit Theorem links the CDF of Z sub n to that of a standard normal Z. Pick any real threshold c anywhere along the number line. In the limit as n approaches infinity, the probability that Z sub n is at most c equals Phi of c, the probability that a standard normal Z is at most c. In integral form, Phi of c integrates the standard normal bell from minus infinity up to c. This single identity transforms impossible multi-variable calculations into effortless lookup. While the exact formula for Z sub n may look hopelessly tangled, Phi of c waits in a normal table.",
+    "zh": "接下来，便是加冕 Bertsekas 与 Tsitsiklis 第五章的惊人结论。当 n 无限增大时，Z_n 的分布平稳地凝结为唯一一种渐近形态。这一普适极限正是均值为 0、方差为 1 的标准正态分布。更精确地说，中心极限定理将 Z_n 的累积分布函数与标准正态变量 Z 相连。在实数轴上任取一个临界值 c。当 n 趋向无穷时，Z_n 小于等于 c 的概率的极限，恰好等于 Φ(c)，即标准正态变量 Z 小于等于 c 的概率。写成积分形式，Φ(c) 即标准正态钟形曲线从 −∞ 到 c 的积分面积。正是这一条恒等式，把无从下手的多变量计算化为举手之劳的查表。尽管 Z_n 的精确式可能繁杂不堪，Φ(c) 却早已静候在标准正态表中。",
+    "segments": [
+      {
+        "en": "Here is the astonishing payoff crowning Chapter Five of Bertsekas and Tsitsiklis.",
+        "zh": "接下来，便是加冕 Bertsekas 与 Tsitsiklis 第五章的惊人结论。"
+      },
+      {
+        "en": "As n grows without bound, the distribution of Z sub n settles smoothly into one asymptotic shape.",
+        "zh": "当 n 无限增大时，Z_n 的分布平稳地凝结为唯一一种渐近形态。"
+      },
+      {
+        "en": "That universal limit is the standard normal distribution, with zero mean and unit variance.",
+        "zh": "这一普适极限正是均值为 0、方差为 1 的标准正态分布。"
+      },
+      {
+        "en": "More precisely, the Central Limit Theorem links the CDF of Z sub n to that of a standard normal Z.",
+        "zh": "更精确地说，中心极限定理将 Z_n 的累积分布函数与标准正态变量 Z 相连。"
+      },
+      {
+        "en": "Pick any real threshold c anywhere along the number line.",
+        "zh": "在实数轴上任取一个临界值 c。"
+      },
+      {
+        "en": "In the limit as n approaches infinity, the probability that Z sub n is at most c",
+        "zh": "当 n 趋向无穷时，Z_n 小于等于 c 的概率的极限，"
+      },
+      {
+        "en": "equals Phi of c, the probability that a standard normal Z is at most c.",
+        "zh": "恰好等于 Φ(c)，即标准正态变量 Z 小于等于 c 的概率。"
+      },
+      {
+        "en": "In integral form, Phi of c integrates the standard normal bell from minus infinity up to c.",
+        "zh": "写成积分形式，Φ(c) 即标准正态钟形曲线从 −∞ 到 c 的积分面积。"
+      },
+      {
+        "en": "This single identity transforms impossible multi-variable calculations into effortless lookup.",
+        "zh": "正是这一条恒等式，把无从下手的多变量计算化为举手之劳的查表。"
+      },
+      {
+        "en": "While the exact formula for Z sub n may look hopelessly tangled, Phi of c waits in a normal table.",
+        "zh": "尽管 Z_n 的精确式可能繁杂不堪，Φ(c) 却早已静候在标准正态表中。"
+      }
+    ]
+  },
+  {
+    "id": "s04_universality_two_numbers",
+    "act": 1,
+    "kind": "body",
+    "title": "Astonishing Universality and Two Summary Numbers",
+    "tts": "Pause and appreciate the first remarkable feature Professor Tsitsiklis highlights: sheer universality. Notice what the Central Limit Theorem does not ask about the underlying random variables X sub i. It does not care whether X sub i is discrete or continuous, symmetric or skewed, flat or bimodal. Feed in fair dice, skewed waiting times, U-shaped densities, or quirky custom spinners. As long as X sub i possesses a finite mean mu and a finite positive variance sigma squared, the standardized sum Z sub n marches inexorably toward the exact same standard normal limit. Even more striking is how little information you need to actually apply the theorem. Look directly at the standardization formula: S sub n minus n mu divided by sigma square root of n. To use the Central Limit Theorem, you need only two numbers from X sub i: mu and sigma squared. Every finer ripple or eccentricity of the starting distribution washes away cleanly in the sum.",
+    "zh": "请驻足体会 Tsitsiklis 教授强调的第一个惊人特质：彻底的普适性。留意一下，中心极限定理对底层随机变量 X_i 究竟没有提出什么要求。它不在乎 X_i 是离散还是连续、对称还是偏斜、平坦还是双峰。无论输入公平骰子、偏斜等待时间、U形密度，还是奇形怪状的转盘。只要 X_i 拥有有限均值 μ 与有限正方差 σ²，标准化和 Z_n 都会毫不例外地迈向同一个标准正态极限。更令人震撼的是，真正应用这条定理所需的信息竟少到极致。直视标准化公式：(S_n − nμ) / (σ√n)。动用中心极限定理，你只需知道 X_i 的两个数字：均值 μ 与方差 σ²。初始分布中一切琐碎波纹与怪癖，都在累加中消融得一干二净。",
+    "segments": [
+      {
+        "en": "Pause and appreciate the first remarkable feature Professor Tsitsiklis highlights: sheer universality.",
+        "zh": "请驻足体会 Tsitsiklis 教授强调的第一个惊人特质：彻底的普适性。"
+      },
+      {
+        "en": "Notice what the Central Limit Theorem does not ask about the underlying random variables X sub i.",
+        "zh": "留意一下，中心极限定理对底层随机变量 X_i 究竟没有提出什么要求。"
+      },
+      {
+        "en": "It does not care whether X sub i is discrete or continuous, symmetric or skewed, flat or bimodal.",
+        "zh": "它不在乎 X_i 是离散还是连续、对称还是偏斜、平坦还是双峰。"
+      },
+      {
+        "en": "Feed in fair dice, skewed waiting times, U-shaped densities, or quirky custom spinners.",
+        "zh": "无论输入公平骰子、偏斜等待时间、U形密度，还是奇形怪状的转盘。"
+      },
+      {
+        "en": "As long as X sub i possesses a finite mean mu and a finite positive variance sigma squared,",
+        "zh": "只要 X_i 拥有有限均值 μ 与有限正方差 σ²，"
+      },
+      {
+        "en": "the standardized sum Z sub n marches inexorably toward the exact same standard normal limit.",
+        "zh": "标准化和 Z_n 都会毫不例外地迈向同一个标准正态极限。"
+      },
+      {
+        "en": "Even more striking is how little information you need to actually apply the theorem.",
+        "zh": "更令人震撼的是，真正应用这条定理所需的信息竟少到极致。"
+      },
+      {
+        "en": "Look directly at the standardization formula: S sub n minus n mu divided by sigma square root of n.",
+        "zh": "直视标准化公式：(S_n − nμ) / (σ√n)。"
+      },
+      {
+        "en": "To use the Central Limit Theorem, you need only two numbers from X sub i: mu and sigma squared.",
+        "zh": "动用中心极限定理，你只需知道 X_i 的两个数字：均值 μ 与方差 σ²。"
+      },
+      {
+        "en": "Every finer ripple or eccentricity of the starting distribution washes away cleanly in the sum.",
+        "zh": "初始分布中一切琐碎波纹与怪癖，都在累加中消融得一干二净。"
+      }
+    ]
+  },
+  {
+    "id": "s05_convolution_shortcut",
+    "act": 1,
+    "kind": "body",
+    "title": "A Dramatic Computational Shortcut Over Convolution",
+    "tts": "Beyond theoretical elegance, Tsitsiklis highlights a second pillar: remarkable computational power. Remember from earlier lectures how we compute the exact distribution of a sum of independent variables. Adding two independent variables requires one convolution integral or convolution sum. Adding three requires convolving that answer again, and adding n demands an n-fold chain of convolutions. Even for modest n like twenty or fifty, analytic convolution formulas explode into tangled piecewise monsters. Exact numerical summation over astronomical index combinations grows painfully tedious fast. The Central Limit Theorem slices cleanly straight through that entire combinatorial wall. Instead of grinding through fifty nested convolutions, you compute n mu and sigma square root of n, standardize your target cutoff, and read a single number straight off the standard normal table. Whenever an accurate approximation beats grinding out an exact monster formula, the CLT is your sharpest shortcut.",
+    "zh": "除了理论上的优雅，Tsitsiklis 强调了第二根支柱：惊人的计算威力。回想前几讲中，我们如何求解独立随机变量之和的精确分布。两个独立变量相加需要一次卷积积分或卷积求和。三变量相加就得再卷一次，n 个变量相加则意味着长达 n 重的连环卷积。哪怕 n 只是二十或五十，解析卷积公式也会膨胀成错综复杂的分段巨兽。即便靠数值遍历天文般的指标组合，计算量也迅速令人望而却步。中心极限定理如利刃般直接劈开了整堵组合计算高墙。不必硬算五十重嵌套卷积，你只需算出 nμ 与 σ√n，将目标临界值标准化，再从标准正态表中直接读出一个数字。每当高精度近似远胜于硬算繁杂精确式，中心极限定理便是最锋利的捷径。",
+    "segments": [
+      {
+        "en": "Beyond theoretical elegance, Tsitsiklis highlights a second pillar: remarkable computational power.",
+        "zh": "除了理论上的优雅，Tsitsiklis 强调了第二根支柱：惊人的计算威力。"
+      },
+      {
+        "en": "Remember from earlier lectures how we compute the exact distribution of a sum of independent variables.",
+        "zh": "回想前几讲中，我们如何求解独立随机变量之和的精确分布。"
+      },
+      {
+        "en": "Adding two independent variables requires one convolution integral or convolution sum.",
+        "zh": "两个独立变量相加需要一次卷积积分或卷积求和。"
+      },
+      {
+        "en": "Adding three requires convolving that answer again, and adding n demands an n-fold chain of convolutions.",
+        "zh": "三变量相加就得再卷一次，n 个变量相加则意味着长达 n 重的连环卷积。"
+      },
+      {
+        "en": "Even for modest n like twenty or fifty, analytic convolution formulas explode into tangled piecewise monsters.",
+        "zh": "哪怕 n 只是二十或五十，解析卷积公式也会膨胀成错综复杂的分段巨兽。"
+      },
+      {
+        "en": "Exact numerical summation over astronomical index combinations grows painfully tedious fast.",
+        "zh": "即便靠数值遍历天文般的指标组合，计算量也迅速令人望而却步。"
+      },
+      {
+        "en": "The Central Limit Theorem slices cleanly straight through that entire combinatorial wall.",
+        "zh": "中心极限定理如利刃般直接劈开了整堵组合计算高墙。"
+      },
+      {
+        "en": "Instead of grinding through fifty nested convolutions, you compute n mu and sigma square root of n,",
+        "zh": "不必硬算五十重嵌套卷积，你只需算出 nμ 与 σ√n，"
+      },
+      {
+        "en": "standardize your target cutoff, and read a single number straight off the standard normal table.",
+        "zh": "将目标临界值标准化，再从标准正态表中直接读出一个数字。"
+      },
+      {
+        "en": "Whenever an accurate approximation beats grinding out an exact monster formula, the CLT is your sharpest shortcut.",
+        "zh": "每当高精度近似远胜于硬算繁杂精确式，中心极限定理便是最锋利的捷径。"
+      }
+    ]
+  },
+  {
+    "id": "s06_brownian_motion_noise",
+    "act": 1,
+    "kind": "body",
+    "title": "Why Normals Rule Nature: Brownian Motion",
+    "tts": "At a deeper philosophical level, the Central Limit Theorem answers a mystery hanging over all of science. Why normal random variables keep appearing across physics, engineering, and noisy measurements is no coincidence. Whenever observed noise arises by adding huge numbers of tiny independent pieces of randomness, the Central Limit Theorem explains why the overall cumulative effect behaves like a normal random variable. Tsitsiklis illustrates this with a celebrated physical model stretching back more than a century. Imagine a fluid containing a tiny suspended speck of dust. From every direction, countless unseen fluid molecules bombard that dust particle completely at random. Track the particle's jittering path and measure its net horizontal displacement along the x axis after one second. Because that displacement sums millions of tiny independent molecular kicks, it follows a normal distribution remarkably well. This landmark physical theory is Brownian motion, linking probability directly to nature.",
+    "zh": "在更深层的哲学高度，中心极限定理解开了笼罩整个科学界的一大谜题。正态分布之所以在物理、工程与噪声测量中频频现身，绝非巧合。每当观测噪声源于海量微小且彼此独立的随机因素累加而成，中心极限定理便解释了为何最终累积效应呈现正态随机变量的规律。Tsitsiklis 用一个跨越百年的经典物理模型来诠释这一思想。想象一杯静止液体中，悬浮着一粒微小的尘埃。四面八方数不清的微观液体分子，完全随机地不断撞击这粒尘埃。追踪它摇摆的轨迹，测量一秒钟后它沿 x 轴方向的净位移。这段净位移正是数百万次微小独立分子撞击的总和，因此极好地服从正态分布。这一里程碑式的物理理论便是布朗运动，将概率论直接与自然相连。",
+    "segments": [
+      {
+        "en": "At a deeper philosophical level, the Central Limit Theorem answers a mystery hanging over all of science.",
+        "zh": "在更深层的哲学高度，中心极限定理解开了笼罩整个科学界的一大谜题。"
+      },
+      {
+        "en": "Why normal random variables keep appearing across physics, engineering, and noisy measurements is no coincidence.",
+        "zh": "正态分布之所以在物理、工程与噪声测量中频频现身，绝非巧合。"
+      },
+      {
+        "en": "Whenever observed noise arises by adding huge numbers of tiny independent pieces of randomness,",
+        "zh": "每当观测噪声源于海量微小且彼此独立的随机因素累加而成，"
+      },
+      {
+        "en": "the Central Limit Theorem explains why the overall cumulative effect behaves like a normal random variable.",
+        "zh": "中心极限定理便解释了为何最终累积效应呈现正态随机变量的规律。"
+      },
+      {
+        "en": "Tsitsiklis illustrates this with a celebrated physical model stretching back more than a century.",
+        "zh": "Tsitsiklis 用一个跨越百年的经典物理模型来诠释这一思想。"
+      },
+      {
+        "en": "Imagine a fluid containing a tiny suspended speck of dust.",
+        "zh": "想象一杯静止液体中，悬浮着一粒微小的尘埃。"
+      },
+      {
+        "en": "From every direction, countless unseen fluid molecules bombard that dust particle completely at random.",
+        "zh": "四面八方数不清的微观液体分子，完全随机地不断撞击这粒尘埃。"
+      },
+      {
+        "en": "Track the particle's jittering path and measure its net horizontal displacement along the x axis after one second.",
+        "zh": "追踪它摇摆的轨迹，测量一秒钟后它沿 x 轴方向的净位移。"
+      },
+      {
+        "en": "Because that displacement sums millions of tiny independent molecular kicks, it follows a normal distribution remarkably well.",
+        "zh": "这段净位移正是数百万次微小独立分子撞击的总和，因此极好地服从正态分布。"
+      },
+      {
+        "en": "This landmark physical theory is Brownian motion, linking probability directly to nature.",
+        "zh": "这一里程碑式的物理理论便是布朗运动，将概率论直接与自然相连。"
+      }
+    ]
+  },
+  {
+    "id": "s07_financial_markets_heavy_tails",
+    "act": 1,
+    "kind": "body",
+    "title": "Financial Markets and the Heavy-Tail Warning",
+    "tts": "Naturally, researchers asked whether that same Brownian logic could model financial markets. The argument sounded deeply appealing on paper. Daily movements in stock prices emerge from countless small decisions made by many independent market actors. Add up all those tiny independent market nudges, and stock price movements look like a normal model. Yet here in Fall Two Thousand Ten, Tsitsiklis delivers a sharp, sobering empirical caveat. That normal picture was what financial theorists wanted to believe until somewhat recently. Real market data tells a harsher story: financial return distributions turn out to have noticeably heavier tails. Extreme crashes and wild swings strike far more often than a thin-tailed normal bell would ever predict. During panics, traders stop acting independently and stampede in the same direction together. So a normal model remains a plausible starting sketch for finance, never an infallible law of nature.",
+    "zh": "顺理成章地，研究者们曾追问：同样的布朗逻辑能否用来刻画金融市场。这套推理在纸面上听起来极具说服力。股票价格的每日波动，源自成千上万独立市场参与者无数微小决策的叠加。把这些微小独立推动力加在一起，股价变动似乎理应契合正态模型。然而在 2010 年秋的讲台上，Tsitsiklis 给出了犀利而清醒的实证警示。正态图景只是直到不久前金融理论界一直愿意相信的理想假设。真实市场数据讲述着更严酷的现实：金融收益率的分布其实拥有明显更厚的尾部。极端崩盘与剧烈震荡的发生频率，远高于薄尾正态钟形曲线所预言的水平。恐慌爆发时，交易员不再彼此独立，而是整齐划一地朝同一方向踩踏出逃。因此正态模型在金融领域仍可作为合理的起步草图，却绝非不可违背的铁律。",
+    "segments": [
+      {
+        "en": "Naturally, researchers asked whether that same Brownian logic could model financial markets.",
+        "zh": "顺理成章地，研究者们曾追问：同样的布朗逻辑能否用来刻画金融市场。"
+      },
+      {
+        "en": "The argument sounded deeply appealing on paper.",
+        "zh": "这套推理在纸面上听起来极具说服力。"
+      },
+      {
+        "en": "Daily movements in stock prices emerge from countless small decisions made by many independent market actors.",
+        "zh": "股票价格的每日波动，源自成千上万独立市场参与者无数微小决策的叠加。"
+      },
+      {
+        "en": "Add up all those tiny independent market nudges, and stock price movements look like a normal model.",
+        "zh": "把这些微小独立推动力加在一起，股价变动似乎理应契合正态模型。"
+      },
+      {
+        "en": "Yet here in Fall Two Thousand Ten, Tsitsiklis delivers a sharp, sobering empirical caveat.",
+        "zh": "然而在 2010 年秋的讲台上，Tsitsiklis 给出了犀利而清醒的实证警示。"
+      },
+      {
+        "en": "That normal picture was what financial theorists wanted to believe until somewhat recently.",
+        "zh": "正态图景只是直到不久前金融理论界一直愿意相信的理想假设。"
+      },
+      {
+        "en": "Real market data tells a harsher story: financial return distributions turn out to have noticeably heavier tails.",
+        "zh": "真实市场数据讲述着更严酷的现实：金融收益率的分布其实拥有明显更厚的尾部。"
+      },
+      {
+        "en": "Extreme crashes and wild swings strike far more often than a thin-tailed normal bell would ever predict.",
+        "zh": "极端崩盘与剧烈震荡的发生频率，远高于薄尾正态钟形曲线所预言的水平。"
+      },
+      {
+        "en": "During panics, traders stop acting independently and stampede in the same direction together.",
+        "zh": "恐慌爆发时，交易员不再彼此独立，而是整齐划一地朝同一方向踩踏出逃。"
+      },
+      {
+        "en": "So a normal model remains a plausible starting sketch for finance, never an infallible law of nature.",
+        "zh": "因此正态模型在金融领域仍可作为合理的起步草图，却绝非不可违背的铁律。"
+      }
+    ]
+  },
+  {
+    "id": "s08_normal_table_mechanics",
+    "act": 1,
+    "kind": "body",
+    "title": "Mastering Standard Normal Table Lookups",
+    "tts": "Before tackling our main examples, let us sharpen the normal table mechanics we will use all lecture. A standard normal table lists values of Phi of z, the cumulative probability P of Z at most z, for nonnegative z. At z equals zero, exact symmetry splits area in half, so Phi of zero equals zero point five. At z equals one, Phi of one is zero point eight four one three. And at z equals two, Phi of two climbs to zero point nine seven seven two. Every other event flows straight from symmetry around zero and total area equal to one. An upper tail P of Z greater than z simply equals one minus Phi of z. By mirror reflection across zero, Phi of minus z equals that exact same right tail, one minus Phi of z. An interval probability between a and b equals Phi of b minus Phi of a. And a symmetric two-tail probability P of absolute Z at least z equals twice one minus Phi of z.",
+    "zh": "在攻克核心例题前，先磨利整讲都要用到的标准正态查表基本功。标准正态表给出非负 z 对应的累积概率 Φ(z) = P(Z ≤ z)。在 z = 0 处，对称性将面积一分为二，因此 Φ(0) = 0.5。在 z = 1 处，Φ(1) = 0.8413。在 z = 2 处，Φ(2) 升至 0.9772。其余一切事件都直接源于关于 0 的对称性与总面积等于 1。右尾概率 P(Z > z) 就是 1 − Φ(z)。由关于 0 的镜像对称，左尾 Φ(−z) 恰好等于同一片右尾面积 1 − Φ(z)。区间概率 P(a ≤ Z ≤ b) 等于两次累积面积之差 Φ(b) − Φ(a)。而对称双尾概率 P(|Z| ≥ z) 恰好等于 2(1 − Φ(z))。",
+    "segments": [
+      {
+        "en": "Before tackling our main examples, let us sharpen the normal table mechanics we will use all lecture.",
+        "zh": "在攻克核心例题前，先磨利整讲都要用到的标准正态查表基本功。"
+      },
+      {
+        "en": "A standard normal table lists values of Phi of z, the cumulative probability P of Z at most z, for nonnegative z.",
+        "zh": "标准正态表给出非负 z 对应的累积概率 Φ(z) = P(Z ≤ z)。"
+      },
+      {
+        "en": "At z equals zero, exact symmetry splits area in half, so Phi of zero equals zero point five.",
+        "zh": "在 z = 0 处，对称性将面积一分为二，因此 Φ(0) = 0.5。"
+      },
+      {
+        "en": "At z equals one, Phi of one is zero point eight four one three.",
+        "zh": "在 z = 1 处，Φ(1) = 0.8413。"
+      },
+      {
+        "en": "And at z equals two, Phi of two climbs to zero point nine seven seven two.",
+        "zh": "在 z = 2 处，Φ(2) 升至 0.9772。"
+      },
+      {
+        "en": "Every other event flows straight from symmetry around zero and total area equal to one.",
+        "zh": "其余一切事件都直接源于关于 0 的对称性与总面积等于 1。"
+      },
+      {
+        "en": "An upper tail P of Z greater than z simply equals one minus Phi of z.",
+        "zh": "右尾概率 P(Z > z) 就是 1 − Φ(z)。"
+      },
+      {
+        "en": "By mirror reflection across zero, Phi of minus z equals that exact same right tail, one minus Phi of z.",
+        "zh": "由关于 0 的镜像对称，左尾 Φ(−z) 恰好等于同一片右尾面积 1 − Φ(z)。"
+      },
+      {
+        "en": "An interval probability between a and b equals Phi of b minus Phi of a.",
+        "zh": "区间概率 P(a ≤ Z ≤ b) 等于两次累积面积之差 Φ(b) − Φ(a)。"
+      },
+      {
+        "en": "And a symmetric two-tail probability P of absolute Z at least z equals twice one minus Phi of z.",
+        "zh": "而对称双尾概率 P(|Z| ≥ z) 恰好等于 2(1 − Φ(z))。"
+      }
+    ]
+  },
+  {
+    "id": "s09_cdf_not_pmf_precision",
+    "act": 2,
+    "kind": "body",
+    "title": "Mathematical Precision: CDFs, Not PMFs or PDFs",
+    "tts": "Now step down from philosophy to crisp mathematical accuracy. Professor Tsitsiklis stresses that you must know exactly what kind of convergence the Central Limit Theorem promises. Look closely at the formal equation: the limit of P of Z sub n at most c equals Phi of c. That is strictly a statement about the convergence of cumulative distribution functions, or CDFs. In full generality, the Central Limit Theorem is not a statement about convergence of PMFs. Nor is it automatically a statement about pointwise convergence of probability density functions, or PDFs. To be sure, mathematicians have proven local limit theorems for PDFs and PMFs under extra technical conditions. Yet without those extra assumptions, individual spike heights or density peaks need not match the bell curve at all. To burn this distinction into memory, Tsitsiklis pulls out a special off-slide demonstration. Watch what happens when we compare two carefully crafted discrete distributions with identical means and variances.",
+    "zh": "现在，让我们从哲学思辨落回一丝不苟的数学严谨性。Tsitsiklis 教授着重强调：你必须清楚中心极限定理究竟承诺了哪一种收敛。仔细端详正式定理：P(Z_n ≤ c) 的极限等于 Φ(c)。这严格来说是关于累积分布函数，也就是 CDF 收敛的命题。在一般情形下，中心极限定理并不是关于离散质量函数 PMF 收敛的定理。它也并非自动保证连续概率密度函数 PDF 逐点收敛的定理。诚然，在附加额外技术条件后，数学家也证明了针对密度与质量函数的局部极限定理。但离开那些附加前提，单个脉冲高度或密度尖峰根本不必贴合钟形曲线。为把这一差别深深刻进脑海，Tsitsiklis 拿出了幻灯片之外的独家演示。请看当我们对比两个精心构造、均值方差完全相同的离散分布时，会发生什么。",
+    "segments": [
+      {
+        "en": "Now step down from philosophy to crisp mathematical accuracy.",
+        "zh": "现在，让我们从哲学思辨落回一丝不苟的数学严谨性。"
+      },
+      {
+        "en": "Professor Tsitsiklis stresses that you must know exactly what kind of convergence the Central Limit Theorem promises.",
+        "zh": "Tsitsiklis 教授着重强调：你必须清楚中心极限定理究竟承诺了哪一种收敛。"
+      },
+      {
+        "en": "Look closely at the formal equation: the limit of P of Z sub n at most c equals Phi of c.",
+        "zh": "仔细端详正式定理：P(Z_n ≤ c) 的极限等于 Φ(c)。"
+      },
+      {
+        "en": "That is strictly a statement about the convergence of cumulative distribution functions, or CDFs.",
+        "zh": "这严格来说是关于累积分布函数，也就是 CDF 收敛的命题。"
+      },
+      {
+        "en": "In full generality, the Central Limit Theorem is not a statement about convergence of PMFs.",
+        "zh": "在一般情形下，中心极限定理并不是关于离散质量函数 PMF 收敛的定理。"
+      },
+      {
+        "en": "Nor is it automatically a statement about pointwise convergence of probability density functions, or PDFs.",
+        "zh": "它也并非自动保证连续概率密度函数 PDF 逐点收敛的定理。"
+      },
+      {
+        "en": "To be sure, mathematicians have proven local limit theorems for PDFs and PMFs under extra technical conditions.",
+        "zh": "诚然，在附加额外技术条件后，数学家也证明了针对密度与质量函数的局部极限定理。"
+      },
+      {
+        "en": "Yet without those extra assumptions, individual spike heights or density peaks need not match the bell curve at all.",
+        "zh": "但离开那些附加前提，单个脉冲高度或密度尖峰根本不必贴合钟形曲线。"
+      },
+      {
+        "en": "To burn this distinction into memory, Tsitsiklis pulls out a special off-slide demonstration.",
+        "zh": "为把这一差别深深刻进脑海，Tsitsiklis 拿出了幻灯片之外的独家演示。"
+      },
+      {
+        "en": "Watch what happens when we compare two carefully crafted discrete distributions with identical means and variances.",
+        "zh": "请看当我们对比两个精心构造、均值方差完全相同的离散分布时，会发生什么。"
+      }
+    ]
+  },
+  {
+    "id": "s10_two_discrete_twins_setup",
+    "act": 2,
+    "kind": "body",
+    "title": "Two Matched Discrete Twins and Clashing PMFs",
+    "tts": "Consider two discrete distributions engineered to share the exact same mean four and exact same variance. Distribution A places probability exclusively on three values: one, four, and seven. Notice every jump between adjacent values equals three, giving Distribution A a strict periodicity of three. Distribution B spreads mass over five values: one, two, four, six, and seven, breaking that three-step grid. Because both twins carry identical mean and variance, the CLT predicts the exact same limiting normal CDF. Now sum eight independent copies of each and plot the two PMFs of S sub eight side by side. For Distribution A, plotted as bullets, towering spikes appear exclusively on every third integer. For Distribution B, plotted as crosses, shorter dots blanket every single consecutive integer smoothly. Because Distribution A crowds all mass onto one third as many integers, its spikes stand roughly three times taller. Eyeballing the two PMF plots side by side, they look completely different, refusing to merge.",
+    "zh": "考察两个截然不同的离散分布，二者经精心调校，拥有相同的均值 4 与相同方差。分布 A 仅在三个数值上放置概率：1、4 和 7。相邻取值之差恒为 3，赋予分布 A 严格的周期 3 结构。分布 B 把概率铺在 1、2、4、6、7 五个值上，打破了步长为 3 的网格。因这对孪生分布均值方差一致，中心极限定理预言它们奔向同一条极限正态 CDF。现在各取 8 个独立副本相加，将两个 S_8 的质量函数并排画在同一张图上。分布 A 的和以圆点标出，高耸脉冲只落在每隔三个的整数点上。分布 B 的和以叉号标出，较矮的概率点平滑铺满了每一个连续整数。分布 A 把全部概率挤在三分之一的格点上，脉冲高度大约高出三倍。光看并排的两幅 PMF 图像，二者判若云泥，丝毫没有合二为一的迹象。",
+    "segments": [
+      {
+        "en": "Consider two discrete distributions engineered to share the exact same mean four and exact same variance.",
+        "zh": "考察两个截然不同的离散分布，二者经精心调校，拥有相同的均值 4 与相同方差。"
+      },
+      {
+        "en": "Distribution A places probability exclusively on three values: one, four, and seven.",
+        "zh": "分布 A 仅在三个数值上放置概率：1、4 和 7。"
+      },
+      {
+        "en": "Notice every jump between adjacent values equals three, giving Distribution A a strict periodicity of three.",
+        "zh": "相邻取值之差恒为 3，赋予分布 A 严格的周期 3 结构。"
+      },
+      {
+        "en": "Distribution B spreads mass over five values: one, two, four, six, and seven, breaking that three-step grid.",
+        "zh": "分布 B 把概率铺在 1、2、4、6、7 五个值上，打破了步长为 3 的网格。"
+      },
+      {
+        "en": "Because both twins carry identical mean and variance, the CLT predicts the exact same limiting normal CDF.",
+        "zh": "因这对孪生分布均值方差一致，中心极限定理预言它们奔向同一条极限正态 CDF。"
+      },
+      {
+        "en": "Now sum eight independent copies of each and plot the two PMFs of S sub eight side by side.",
+        "zh": "现在各取 8 个独立副本相加，将两个 S_8 的质量函数并排画在同一张图上。"
+      },
+      {
+        "en": "For Distribution A, plotted as bullets, towering spikes appear exclusively on every third integer.",
+        "zh": "分布 A 的和以圆点标出，高耸脉冲只落在每隔三个的整数点上。"
+      },
+      {
+        "en": "For Distribution B, plotted as crosses, shorter dots blanket every single consecutive integer smoothly.",
+        "zh": "分布 B 的和以叉号标出，较矮的概率点平滑铺满了每一个连续整数。"
+      },
+      {
+        "en": "Because Distribution A crowds all mass onto one third as many integers, its spikes stand roughly three times taller.",
+        "zh": "分布 A 把全部概率挤在三分之一的格点上，脉冲高度大约高出三倍。"
+      },
+      {
+        "en": "Eyeballing the two PMF plots side by side, they look completely different, refusing to merge.",
+        "zh": "光看并排的两幅 PMF 图像，二者判若云泥，丝毫没有合二为一的迹象。"
+      }
+    ]
+  },
+  {
+    "id": "s11_cdfs_collapse_together",
+    "act": 2,
+    "kind": "body",
+    "title": "Switching to CDFs Reveals Immediate Convergence",
+    "tts": "Now flip the switch from PMF spike heights to cumulative distribution functions. Instead of asking how much mass sits on a single integer, accumulate all probability from minus infinity up to c. Both discrete CDFs rise as staircases rather than smooth continuous curves. Distribution A climbs in taller risers spaced three units apart, while Distribution B climbs in fine single-unit steps. Yet lay the smooth normal CDF directly across both staircases at n equals eight. Astonishingly, both staircases already hug that exact same normal S-curve remarkably closely. Double the sample size from eight to sixteen, and the alignment becomes even tighter. The taller steps of Distribution A shrink relative to sigma square root of n, sitting right atop Distribution B. Integrating smooths away every lattice gap that wrecked the pointwise PMF comparison. That visual contrast proves why the general Central Limit Theorem speaks strictly in the language of CDFs.",
+    "zh": "现在，把视角从单个脉冲高度切换为累积分布函数 CDF。不再盯着单个整数上有多少质量，而是把从 −∞ 到 c 的全部概率累加起来。两个离散分布的累积函数都呈阶梯状攀升，而非光滑连续曲线。分布 A 每隔三个单位迈出一级较高的台阶，分布 B 则以精细的单步小台阶稳步上行。可一旦在 n = 8 时把光滑的正态 CDF 叠放在两座阶梯上。令人惊叹的是，两座阶梯此刻都已紧紧贴附在同一条正态 S 形曲线周围。把样本量从 8 翻倍到 16，贴合程度更是严丝合缝。相对展宽的尺度 σ√n，分布 A 的台阶迅速缩小，几乎与分布 B 完全重合。累积求和瞬间抚平了曾彻底破坏逐点 PMF 对比的网格空隙。这场视觉反差铁证如山，道破了一般中心极限定理为何严格使用 CDF 语言。",
+    "segments": [
+      {
+        "en": "Now flip the switch from PMF spike heights to cumulative distribution functions.",
+        "zh": "现在，把视角从单个脉冲高度切换为累积分布函数 CDF。"
+      },
+      {
+        "en": "Instead of asking how much mass sits on a single integer, accumulate all probability from minus infinity up to c.",
+        "zh": "不再盯着单个整数上有多少质量，而是把从 −∞ 到 c 的全部概率累加起来。"
+      },
+      {
+        "en": "Both discrete CDFs rise as staircases rather than smooth continuous curves.",
+        "zh": "两个离散分布的累积函数都呈阶梯状攀升，而非光滑连续曲线。"
+      },
+      {
+        "en": "Distribution A climbs in taller risers spaced three units apart, while Distribution B climbs in fine single-unit steps.",
+        "zh": "分布 A 每隔三个单位迈出一级较高的台阶，分布 B 则以精细的单步小台阶稳步上行。"
+      },
+      {
+        "en": "Yet lay the smooth normal CDF directly across both staircases at n equals eight.",
+        "zh": "可一旦在 n = 8 时把光滑的正态 CDF 叠放在两座阶梯上。"
+      },
+      {
+        "en": "Astonishingly, both staircases already hug that exact same normal S-curve remarkably closely.",
+        "zh": "令人惊叹的是，两座阶梯此刻都已紧紧贴附在同一条正态 S 形曲线周围。"
+      },
+      {
+        "en": "Double the sample size from eight to sixteen, and the alignment becomes even tighter.",
+        "zh": "把样本量从 8 翻倍到 16，贴合程度更是严丝合缝。"
+      },
+      {
+        "en": "The taller steps of Distribution A shrink relative to sigma square root of n, sitting right atop Distribution B.",
+        "zh": "相对展宽的尺度 σ√n，分布 A 的台阶迅速缩小，几乎与分布 B 完全重合。"
+      },
+      {
+        "en": "Integrating smooths away every lattice gap that wrecked the pointwise PMF comparison.",
+        "zh": "累积求和瞬间抚平了曾彻底破坏逐点 PMF 对比的网格空隙。"
+      },
+      {
+        "en": "That visual contrast proves why the general Central Limit Theorem speaks strictly in the language of CDFs.",
+        "zh": "这场视觉反差铁证如山，道破了一般中心极限定理为何严格使用 CDF 语言。"
+      }
+    ]
+  },
+  {
+    "id": "s12_lattice_pmf_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Why the Period-Three PMF Never Matches the Bell",
+    "tts": "Pause and test your geometric intuition on Tsitsiklis's period-three twin Distribution A. Recall that every single draw X sub i from Distribution A takes values strictly in one, four, or seven. Look closely at each of those three numbers modulo three: one, four, and seven all leave remainder one. Now add eight independent copies to form the sum S sub eight. Every possible outcome of S sub eight must leave the exact same remainder when divided by three, namely two. Meanwhile, the approximating normal curve assigns smooth positive height across every real number in between. Zoom in on the integers twenty-nine through thirty-five and examine the bullets versus the empty hollow rings. Why can the PMF of S sub eight never match the normal bell height at every integer: because period-three spacing forces zero probability on two thirds of all integers, because variance is infinite, or because the mean is nonzero?",
+    "zh": "暂停片刻，用 Tsitsiklis 那个周期为 3 的分布 A 检验一下你的几何直觉。回忆分布 A 的每一次抽样 X_i，取值只可能落在 1、4、7 之中。仔细观察这三个数模 3 的余数：1、4、7 除以 3 统统余 1。现在将 8 个独立副本相加，构成总和 S_8。S_8 的每一个可能取值除以 3，余数必然完全相同，都是 2。与此同时，近似正态曲线在中间每一个实数位置上都给出平滑的正高度。把镜头拉近到整数 29 到 35，对比实心圆点与空心缺口。为什么 S_8 的质量函数永远无法在每个整数上贴合正态钟形高度：是因为周期 3 网格令三分之二整数概率为零，是方差无穷大，还是均值非零？",
+    "segments": [
+      {
+        "en": "Pause and test your geometric intuition on Tsitsiklis's period-three twin Distribution A.",
+        "zh": "暂停片刻，用 Tsitsiklis 那个周期为 3 的分布 A 检验一下你的几何直觉。"
+      },
+      {
+        "en": "Recall that every single draw X sub i from Distribution A takes values strictly in one, four, or seven.",
+        "zh": "回忆分布 A 的每一次抽样 X_i，取值只可能落在 1、4、7 之中。"
+      },
+      {
+        "en": "Look closely at each of those three numbers modulo three: one, four, and seven all leave remainder one.",
+        "zh": "仔细观察这三个数模 3 的余数：1、4、7 除以 3 统统余 1。"
+      },
+      {
+        "en": "Now add eight independent copies to form the sum S sub eight.",
+        "zh": "现在将 8 个独立副本相加，构成总和 S_8。"
+      },
+      {
+        "en": "Every possible outcome of S sub eight must leave the exact same remainder when divided by three, namely two.",
+        "zh": "S_8 的每一个可能取值除以 3，余数必然完全相同，都是 2。"
+      },
+      {
+        "en": "Meanwhile, the approximating normal curve assigns smooth positive height across every real number in between.",
+        "zh": "与此同时，近似正态曲线在中间每一个实数位置上都给出平滑的正高度。"
+      },
+      {
+        "en": "Zoom in on the integers twenty-nine through thirty-five and examine the bullets versus the empty hollow rings.",
+        "zh": "把镜头拉近到整数 29 到 35，对比实心圆点与空心缺口。"
+      },
+      {
+        "en": "Why can the PMF of S sub eight never match the normal bell height at every integer:",
+        "zh": "为什么 S_8 的质量函数永远无法在每个整数上贴合正态钟形高度："
+      },
+      {
+        "en": "because period-three spacing forces zero probability on two thirds of all integers, because variance is infinite, or because the mean is nonzero?",
+        "zh": "是因为周期 3 网格令三分之二整数概率为零，是方差无穷大，还是均值非零？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s13_practical_sn_affine_bridge",
+    "act": 2,
+    "kind": "body",
+    "title": "Resolution and Practically Treating S_n as Normal",
+    "tts": "The exact reason is period-three lattice spacing: two thirds of all integers carry probability zero forever. Regardless of how huge n grows, sums from one, four, seven hit only every third integer. Having nailed mathematical rigor, Tsitsiklis next bridges straight to everyday practical computation. Formally, we approximate probabilities by treating standardized Z sub n as a standard normal Z. Notice the algebra connecting Z sub n and raw sum S sub n: Z sub n is an affine linear function of S sub n. Inverting gives S sub n equals sigma square root of n times Z sub n, plus n mu. Recall our golden theorem from Lecture Ten: any linear function of a normal random variable stays normal. So treating Z sub n as standard normal is operationally identical to treating S sub n as a general normal, carrying mean n mu and variance n sigma squared. Keep rigor and practice clear: formally the limit governs Z sub n, yet in practice you treat S sub n as normal.",
+    "zh": "准确原因正是周期 3 网格空隙：三分之二的整数概率永远为零。无论 n 增至多大，由 1、4、7 加出的和永远只落在每隔三个的整数上。夯实数学严谨性之后，Tsitsiklis 立刻架起通向日常实战计算的桥梁。形式上，我们在算概率时把标准化变量 Z_n 当作标准正态变量 Z。再看连接 Z_n 与原始总和 S_n 的代数关系：Z_n 是 S_n 的线性仿射函数。反解出来，S_n = σ√n · Z_n + nμ。回忆第10讲黄金定理：正态随机变量的任意线性变换仍是正态分布。因此把 Z_n 当作标准正态，在计算上完全等价于把 S_n 当作一般正态分布，其均值为 nμ，方差为 nσ²。分清严谨与实战：形式极限属于 Z_n，日常计算则可直接把 S_n 视作正态。",
+    "segments": [
+      {
+        "en": "The exact reason is period-three lattice spacing: two thirds of all integers carry probability zero forever.",
+        "zh": "准确原因正是周期 3 网格空隙：三分之二的整数概率永远为零。"
+      },
+      {
+        "en": "Regardless of how huge n grows, sums from one, four, seven hit only every third integer.",
+        "zh": "无论 n 增至多大，由 1、4、7 加出的和永远只落在每隔三个的整数上。"
+      },
+      {
+        "en": "Having nailed mathematical rigor, Tsitsiklis next bridges straight to everyday practical computation.",
+        "zh": "夯实数学严谨性之后，Tsitsiklis 立刻架起通向日常实战计算的桥梁。"
+      },
+      {
+        "en": "Formally, we approximate probabilities by treating standardized Z sub n as a standard normal Z.",
+        "zh": "形式上，我们在算概率时把标准化变量 Z_n 当作标准正态变量 Z。"
+      },
+      {
+        "en": "Notice the algebra connecting Z sub n and raw sum S sub n: Z sub n is an affine linear function of S sub n.",
+        "zh": "再看连接 Z_n 与原始总和 S_n 的代数关系：Z_n 是 S_n 的线性仿射函数。"
+      },
+      {
+        "en": "Inverting gives S sub n equals sigma square root of n times Z sub n, plus n mu.",
+        "zh": "反解出来，S_n = σ√n · Z_n + nμ。"
+      },
+      {
+        "en": "Recall our golden theorem from Lecture Ten: any linear function of a normal random variable stays normal.",
+        "zh": "回忆第10讲黄金定理：正态随机变量的任意线性变换仍是正态分布。"
+      },
+      {
+        "en": "So treating Z sub n as standard normal is operationally identical to treating S sub n as a general normal,",
+        "zh": "因此把 Z_n 当作标准正态，在计算上完全等价于把 S_n 当作一般正态分布，"
+      },
+      {
+        "en": "carrying mean n mu and variance n sigma squared.",
+        "zh": "其均值为 nμ，方差为 nσ²。"
+      },
+      {
+        "en": "Keep rigor and practice clear: formally the limit governs Z sub n, yet in practice you treat S sub n as normal.",
+        "zh": "分清严谨与实战：形式极限属于 Z_n，日常计算则可直接把 S_n 视作正态。"
+      }
+    ]
+  },
+  {
+    "id": "s14_symmetric_uniform_convergence",
+    "act": 2,
+    "kind": "body",
+    "title": "How Large Must n Be: Symmetric Uniform Speed",
+    "tts": "Next comes the practical question every engineer immediately asks about any limit theorem. The theorem speaks about n approaching infinity, yet in real life n might be fifteen, twenty, or thirty. Can we genuinely trust a limit theorem when n is as modest as fifteen. Remarkably, the Central Limit Theorem turns out to be astonishingly accurate even at small finite n. No single universal theorem gives one cutoff, because convergence speed depends on the starting shape of X sub i. Watch Tsitsiklis's first visual experiment: start with a symmetric discrete uniform on integers one through eight. At n equals one, the PMF is a flat horizontal bar. Add just two independent copies by convolution, and you immediately get a crisp symmetric triangle. Convolve that triangle with itself to reach n equals four, and the corners round swiftly into an unmistakable bell. By n equals thirty-two, the discrete uniform sum looks visually indistinguishable from an exact normal curve.",
+    "zh": "紧接着，便是每位工程师面对极限定理时都会脱口而出的现实追问。定理谈论的是 n 趋于无穷，可现实里 n 往往只有 15、20 或 30。当 n 只有 15 这么温和的规模时，我们是否真能放心信赖极限定理。令人惊喜的是，中心极限定理即便在很小的有限 n 下也准得惊人。没有万能定理能给出统一门槛，因为收敛快慢取决于 X_i 的初始形状。来看 Tsitsiklis 的第一组视觉实验：从 1 到 8 上的对称离散均匀分布起步。n = 1 时，质量函数是一块平直的水平板。只需相加两个独立副本做自卷积，瞬间就升起一座工整对称的三角形。把三角形再自卷积得到 n = 4，棱角迅速磨圆，已呈鲜明钟形。到了 n = 32，离散均匀和的轮廓与精确正态曲线几乎肉眼难分。",
+    "segments": [
+      {
+        "en": "Next comes the practical question every engineer immediately asks about any limit theorem.",
+        "zh": "紧接着，便是每位工程师面对极限定理时都会脱口而出的现实追问。"
+      },
+      {
+        "en": "The theorem speaks about n approaching infinity, yet in real life n might be fifteen, twenty, or thirty.",
+        "zh": "定理谈论的是 n 趋于无穷，可现实里 n 往往只有 15、20 或 30。"
+      },
+      {
+        "en": "Can we genuinely trust a limit theorem when n is as modest as fifteen.",
+        "zh": "当 n 只有 15 这么温和的规模时，我们是否真能放心信赖极限定理。"
+      },
+      {
+        "en": "Remarkably, the Central Limit Theorem turns out to be astonishingly accurate even at small finite n.",
+        "zh": "令人惊喜的是，中心极限定理即便在很小的有限 n 下也准得惊人。"
+      },
+      {
+        "en": "No single universal theorem gives one cutoff, because convergence speed depends on the starting shape of X sub i.",
+        "zh": "没有万能定理能给出统一门槛，因为收敛快慢取决于 X_i 的初始形状。"
+      },
+      {
+        "en": "Watch Tsitsiklis's first visual experiment: start with a symmetric discrete uniform on integers one through eight.",
+        "zh": "来看 Tsitsiklis 的第一组视觉实验：从 1 到 8 上的对称离散均匀分布起步。"
+      },
+      {
+        "en": "At n equals one, the PMF is a flat horizontal bar.",
+        "zh": "n = 1 时，质量函数是一块平直的水平板。"
+      },
+      {
+        "en": "Add just two independent copies by convolution, and you immediately get a crisp symmetric triangle.",
+        "zh": "只需相加两个独立副本做自卷积，瞬间就升起一座工整对称的三角形。"
+      },
+      {
+        "en": "Convolve that triangle with itself to reach n equals four, and the corners round swiftly into an unmistakable bell.",
+        "zh": "把三角形再自卷积得到 n = 4，棱角迅速磨圆，已呈鲜明钟形。"
+      },
+      {
+        "en": "By n equals thirty-two, the discrete uniform sum looks visually indistinguishable from an exact normal curve.",
+        "zh": "到了 n = 32，离散均匀和的轮廓与精确正态曲线几乎肉眼难分。"
+      }
+    ]
+  },
+  {
+    "id": "s15_skewed_geometric_lag",
+    "act": 2,
+    "kind": "body",
+    "title": "Asymmetric Inputs: Truncated Geometric Lag",
+    "tts": "Now watch how differently convergence unfolds when the starting distribution is strongly asymmetric. Tsitsiklis replaces the symmetric uniform with a steeply right-skewed truncated geometric PMF. At n equals one, probability piles sharply against the left boundary and decays exponentially rightward. Convolve this skewed PMF with itself eight times to inspect S sub eight. At first glance it roughly resembles a bell, yet inspect the flanks closely and the bias jumps right out. The left flank climbs steeply upward while the right tail drags slowly downward, echoing the original skewness. Push onward to n equals sixteen: symmetry improves, yet a careful eye still spots unequal tails. Reach n equals thirty-two, and only a whisper of skewness lingers beneath an overwhelmingly normal profile. The moral is crystal clear: symmetric inputs converge in a handful of terms, while skewed inputs need more. Across most everyday distributions, an n around twenty to thirty delivers a reliable normal approximation.",
+    "zh": "现在对比另一番景象：当初始分布高度不对称时，收敛节奏会怎样变化。Tsitsiklis 把对称均匀分布换成了一条急剧右偏的截断几何质量函数。n = 1 时，概率陡峭地堆在左边界旁，向右呈指数衰减。将这条偏斜质量函数自卷积八次，观察 S_8 的模样。乍一看它隐约有了钟的雏形，可细看两侧翼部，偏斜痕迹立现。左翼陡峭攀升，右尾拖沓缓降，仍保留着原始偏态的余韵。推进到 n = 16，对称性改善，细看仍能察觉左右尾并不对称。来到 n = 32，只剩一丝若有若无的偏斜，整体已高度贴合正态轮廓。启示一目了然：对称分布几项就能收拢，偏斜分布则需要更多累加。对多数日常分布而言，n 达到 20 至 30 左右，便足以给出可靠的正态近似。",
+    "segments": [
+      {
+        "en": "Now watch how differently convergence unfolds when the starting distribution is strongly asymmetric.",
+        "zh": "现在对比另一番景象：当初始分布高度不对称时，收敛节奏会怎样变化。"
+      },
+      {
+        "en": "Tsitsiklis replaces the symmetric uniform with a steeply right-skewed truncated geometric PMF.",
+        "zh": "Tsitsiklis 把对称均匀分布换成了一条急剧右偏的截断几何质量函数。"
+      },
+      {
+        "en": "At n equals one, probability piles sharply against the left boundary and decays exponentially rightward.",
+        "zh": "n = 1 时，概率陡峭地堆在左边界旁，向右呈指数衰减。"
+      },
+      {
+        "en": "Convolve this skewed PMF with itself eight times to inspect S sub eight.",
+        "zh": "将这条偏斜质量函数自卷积八次，观察 S_8 的模样。"
+      },
+      {
+        "en": "At first glance it roughly resembles a bell, yet inspect the flanks closely and the bias jumps right out.",
+        "zh": "乍一看它隐约有了钟的雏形，可细看两侧翼部，偏斜痕迹立现。"
+      },
+      {
+        "en": "The left flank climbs steeply upward while the right tail drags slowly downward, echoing the original skewness.",
+        "zh": "左翼陡峭攀升，右尾拖沓缓降，仍保留着原始偏态的余韵。"
+      },
+      {
+        "en": "Push onward to n equals sixteen: symmetry improves, yet a careful eye still spots unequal tails.",
+        "zh": "推进到 n = 16，对称性改善，细看仍能察觉左右尾并不对称。"
+      },
+      {
+        "en": "Reach n equals thirty-two, and only a whisper of skewness lingers beneath an overwhelmingly normal profile.",
+        "zh": "来到 n = 32，只剩一丝若有若无的偏斜，整体已高度贴合正态轮廓。"
+      },
+      {
+        "en": "The moral is crystal clear: symmetric inputs converge in a handful of terms, while skewed inputs need more.",
+        "zh": "启示一目了然：对称分布几项就能收拢，偏斜分布则需要更多累加。"
+      },
+      {
+        "en": "Across most everyday distributions, an n around twenty to thirty delivers a reliable normal approximation.",
+        "zh": "对多数日常分布而言，n 达到 20 至 30 左右，便足以给出可靠的正态近似。"
+      }
+    ]
+  },
+  {
+    "id": "s16_clt_foundations_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Codex: CLT Statement, Rigor and Speed",
+    "tts": "Before marching into applications, let us etch Section Five Point Four onto archival cotton paper. On the left stands the formal CLT for i.i.d. variables with finite mean mu and finite variance sigma squared. Standardizing into Z sub n equals S sub n minus n mu over sigma square root of n locks zero mean and unit variance. For every real c, P of Z sub n at most c converges to standard normal CDF Phi of c. Universality demands only mu and sigma squared, explaining Brownian motion while cautioning against heavy-tailed markets. In practice, affine invariance lets us approximate S sub n as a general normal with mean n mu and variance n sigma squared. On the right rests our rigor reminder: general CLT certifies CDF convergence, not pointwise PMFs. Our period-three twin on one, four, seven clashes in PMF space yet merges cleanly onto Phi in CDF space. Beneath it sits our speed table: symmetric uniforms turn bell-like by four, while skewed geometrics need twenty to thirty. With theory locked cleanly on one sheet, we are ready to unleash the CLT on cargo planes and polls.",
+    "zh": "踏入实战应用之前，让我们把 5.4 节的基石铭刻在档案棉纸之上。左侧镌刻正式中心极限定理，面向有限均值 μ 与有限方差 σ² 的独立同分布变量。标准化为 Z_n = (S_n − nμ)/(σ√n)，永久锁定零均值与单位方差。对一切实数 c，P(Z_n ≤ c) 收敛于标准正态累积函数 Φ(c)。普适性仅需 μ 与 σ²，既解释布朗运动，也提醒警惕金融厚尾风险。实战中，仿射不变性让我们把 S_n 近似为均值 nμ、方差 nσ² 的正态分布。右侧保留严谨警示：一般中心极限定理保障 CDF 收敛，而非逐点 PMF 收敛。取值 1、4、7 的周期 3 分布虽在 PMF 空间错位，在 CDF 空间却稳稳汇入 Φ。下方是速度表：对称均匀分布 n = 4 即现钟形，偏斜几何分布则需 20 至 30 项。理论尽收一纸，现在正是把中心极限定理投入货机与民调的时刻。",
+    "segments": [
+      {
+        "en": "Before marching into applications, let us etch Section Five Point Four onto archival cotton paper.",
+        "zh": "踏入实战应用之前，让我们把 5.4 节的基石铭刻在档案棉纸之上。"
+      },
+      {
+        "en": "On the left stands the formal CLT for i.i.d. variables with finite mean mu and finite variance sigma squared.",
+        "zh": "左侧镌刻正式中心极限定理，面向有限均值 μ 与有限方差 σ² 的独立同分布变量。"
+      },
+      {
+        "en": "Standardizing into Z sub n equals S sub n minus n mu over sigma square root of n locks zero mean and unit variance.",
+        "zh": "标准化为 Z_n = (S_n − nμ)/(σ√n)，永久锁定零均值与单位方差。"
+      },
+      {
+        "en": "For every real c, P of Z sub n at most c converges to standard normal CDF Phi of c.",
+        "zh": "对一切实数 c，P(Z_n ≤ c) 收敛于标准正态累积函数 Φ(c)。"
+      },
+      {
+        "en": "Universality demands only mu and sigma squared, explaining Brownian motion while cautioning against heavy-tailed markets.",
+        "zh": "普适性仅需 μ 与 σ²，既解释布朗运动，也提醒警惕金融厚尾风险。"
+      },
+      {
+        "en": "In practice, affine invariance lets us approximate S sub n as a general normal with mean n mu and variance n sigma squared.",
+        "zh": "实战中，仿射不变性让我们把 S_n 近似为均值 nμ、方差 nσ² 的正态分布。"
+      },
+      {
+        "en": "On the right rests our rigor reminder: general CLT certifies CDF convergence, not pointwise PMFs.",
+        "zh": "右侧保留严谨警示：一般中心极限定理保障 CDF 收敛，而非逐点 PMF 收敛。"
+      },
+      {
+        "en": "Our period-three twin on one, four, seven clashes in PMF space yet merges cleanly onto Phi in CDF space.",
+        "zh": "取值 1、4、7 的周期 3 分布虽在 PMF 空间错位，在 CDF 空间却稳稳汇入 Φ。"
+      },
+      {
+        "en": "Beneath it sits our speed table: symmetric uniforms turn bell-like by four, while skewed geometrics need twenty to thirty.",
+        "zh": "下方是速度表：对称均匀分布 n = 4 即现钟形，偏斜几何分布则需 20 至 30 项。"
+      },
+      {
+        "en": "With theory locked cleanly on one sheet, we are ready to unleash the CLT on cargo planes and polls.",
+        "zh": "理论尽收一纸，现在正是把中心极限定理投入货机与民调的时刻。"
+      }
+    ]
+  },
+  {
+    "id": "s17_package_shipping_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Cargo Plane Shipping: One Hundred Uniform Packages",
+    "tts": "Let us put the Central Limit Theorem to immediate work on a classic continuous example from Section Five Point Four. In Example Five Point Five, we load one hundred packages onto a cargo airplane. Their weights X sub one through X sub one hundred are independent random variables, each uniformly distributed between five pounds and fifty pounds. The airplane's safe cargo rating sits at three thousand pounds. We ask one sharp question: what is the probability total weight S sub one hundred exceeds three thousand pounds. Imagine attempting this exactly by convolving a uniform PDF with itself one hundred times. The exact piecewise polynomial would splinter into a hundred degree-ninety-nine segments. With the CLT, we need only two elementary numbers from one uniform package. Its mean is five plus fifty over two, twenty-seven point five pounds, and its variance is forty-five squared over twelve, equal to one hundred sixty-eight point seven five.",
+    "zh": "让我们立刻将中心极限定理投入 5.4 节一道经典的连续型实战例题。在教材例 5.5 中，我们要把 100 件包裹装上一架货机。包裹重量 X_1 到 X_100 是彼此独立的随机变量，每一件都均匀分布在 5 磅到 50 磅之间。这架货机的安全载重上限设定为 3000 磅。核心问题直击要害：总货重 S_100 超过 3000 磅的概率是多少。试想若把均匀分布密度自卷积一百次来求精确解，会是何等灾难。精确的分段多项式会碎裂成一百段九十九次多项式。动用中心极限定理，只需从单件均匀包裹中提取两个基础数字。单件均值是 (5 + 50)/2 = 27.5 磅，单件方差是 45²/12 = 168.75。",
+    "segments": [
+      {
+        "en": "Let us put the Central Limit Theorem to immediate work on a classic continuous example from Section Five Point Four.",
+        "zh": "让我们立刻将中心极限定理投入 5.4 节一道经典的连续型实战例题。"
+      },
+      {
+        "en": "In Example Five Point Five, we load one hundred packages onto a cargo airplane.",
+        "zh": "在教材例 5.5 中，我们要把 100 件包裹装上一架货机。"
+      },
+      {
+        "en": "Their weights X sub one through X sub one hundred are independent random variables,",
+        "zh": "包裹重量 X_1 到 X_100 是彼此独立的随机变量，"
+      },
+      {
+        "en": "each uniformly distributed between five pounds and fifty pounds.",
+        "zh": "每一件都均匀分布在 5 磅到 50 磅之间。"
+      },
+      {
+        "en": "The airplane's safe cargo rating sits at three thousand pounds.",
+        "zh": "这架货机的安全载重上限设定为 3000 磅。"
+      },
+      {
+        "en": "We ask one sharp question: what is the probability total weight S sub one hundred exceeds three thousand pounds.",
+        "zh": "核心问题直击要害：总货重 S_100 超过 3000 磅的概率是多少。"
+      },
+      {
+        "en": "Imagine attempting this exactly by convolving a uniform PDF with itself one hundred times.",
+        "zh": "试想若把均匀分布密度自卷积一百次来求精确解，会是何等灾难。"
+      },
+      {
+        "en": "The exact piecewise polynomial would splinter into a hundred degree-ninety-nine segments.",
+        "zh": "精确的分段多项式会碎裂成一百段九十九次多项式。"
+      },
+      {
+        "en": "With the CLT, we need only two elementary numbers from one uniform package.",
+        "zh": "动用中心极限定理，只需从单件均匀包裹中提取两个基础数字。"
+      },
+      {
+        "en": "Its mean is five plus fifty over two, twenty-seven point five pounds,",
+        "zh": "单件均值是 (5 + 50)/2 = 27.5 磅，"
+      },
+      {
+        "en": "and its variance is forty-five squared over twelve, equal to one hundred sixty-eight point seven five.",
+        "zh": "单件方差是 45²/12 = 168.75。"
+      }
+    ]
+  },
+  {
+    "id": "s18_package_shipping_solution",
+    "act": 3,
+    "kind": "body",
+    "title": "Solving Cargo Overload Risk in Three Clean Lines",
+    "tts": "Now scale those two single-package moments across all one hundred independent packages. Expected total weight E of S sub one hundred equals one hundred times twenty-seven point five, or two thousand seven fifty pounds. By independence, variances add: var of S sub one hundred equals sixteen thousand eight hundred seventy-five. Taking the square root yields a total standard deviation near one hundred twenty-nine point nine pounds. The CLT treats S sub one hundred as approximately normal with mean two thousand seven fifty and standard deviation one twenty-nine point nine. Standardize overload event S sub one hundred greater than three thousand by subtracting two thousand seven fifty and dividing by one twenty-nine point nine. The excess margin is two fifty pounds, and two fifty over one twenty-nine point nine equals roughly one point nine two. Thus the overload probability is approximated by P of standard normal Z greater than one point nine two. Read Phi of one point nine two from the standard normal table: zero point nine seven two six. Subtracting from one gives zero point zero two seven four, a two point seven four percent overload risk.",
+    "zh": "现在把单件包裹的两个矩，放大到全部 100 件独立包裹之上。总重量期望 E[S_100] = 100 × 27.5 = 2750 磅。由独立性，方差相加：var(S_100) = 100 × 168.75 = 16875。开平方得到总重量的标准差约为 129.9 磅。CLT 将 S_100 近似为均值 2750、标准差 129.9 的正态分布。将超载事件 S_100 > 3000 标准化：减 2750 再除以 129.9。余量为 250 磅，250 除以 129.9 约等于 1.92。因此超载概率近似等于标准正态变量 Z > 1.92 的右尾概率。从标准正态表中查得 Φ(1.92) = 0.9726。用 1 减去它即得 0.0274，约 2.74% 的超载风险，三行搞定。",
+    "segments": [
+      {
+        "en": "Now scale those two single-package moments across all one hundred independent packages.",
+        "zh": "现在把单件包裹的两个矩，放大到全部 100 件独立包裹之上。"
+      },
+      {
+        "en": "Expected total weight E of S sub one hundred equals one hundred times twenty-seven point five, or two thousand seven fifty pounds.",
+        "zh": "总重量期望 E[S_100] = 100 × 27.5 = 2750 磅。"
+      },
+      {
+        "en": "By independence, variances add: var of S sub one hundred equals sixteen thousand eight hundred seventy-five.",
+        "zh": "由独立性，方差相加：var(S_100) = 100 × 168.75 = 16875。"
+      },
+      {
+        "en": "Taking the square root yields a total standard deviation near one hundred twenty-nine point nine pounds.",
+        "zh": "开平方得到总重量的标准差约为 129.9 磅。"
+      },
+      {
+        "en": "The CLT treats S sub one hundred as approximately normal with mean two thousand seven fifty and standard deviation one twenty-nine point nine.",
+        "zh": "CLT 将 S_100 近似为均值 2750、标准差 129.9 的正态分布。"
+      },
+      {
+        "en": "Standardize overload event S sub one hundred greater than three thousand by subtracting two thousand seven fifty and dividing by one twenty-nine point nine.",
+        "zh": "将超载事件 S_100 > 3000 标准化：减 2750 再除以 129.9。"
+      },
+      {
+        "en": "The excess margin is two fifty pounds, and two fifty over one twenty-nine point nine equals roughly one point nine two.",
+        "zh": "余量为 250 磅，250 除以 129.9 约等于 1.92。"
+      },
+      {
+        "en": "Thus the overload probability is approximated by P of standard normal Z greater than one point nine two.",
+        "zh": "因此超载概率近似等于标准正态变量 Z > 1.92 的右尾概率。"
+      },
+      {
+        "en": "Read Phi of one point nine two from the standard normal table: zero point nine seven two six.",
+        "zh": "从标准正态表中查得 Φ(1.92) = 0.9726。"
+      },
+      {
+        "en": "Subtracting from one gives zero point zero two seven four, a two point seven four percent overload risk.",
+        "zh": "用 1 减去它即得 0.0274，约 2.74% 的超载风险，三行搞定。"
+      }
+    ]
+  },
+  {
+    "id": "s19_polling_revisited_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Polling Revisited: Challenging Chebyshev's Fifty Thousand",
+    "tts": "Now Professor Tsitsiklis brings the CLT back to Lecture Nineteen's flagship drama: statistical polling. Recall the setup: an unknown fraction f of a huge population carries a particular habit. We poll n people independently at random, recording each answer as a Bernoulli variable X sub i. With probability f, person i answers yes, encoded as one, and with probability one minus f they answer zero. Our estimator is the sample fraction M sub n, total yes answers divided by n. Once again, our boss enforces a strict two-parameter contract balancing accuracy and confidence. We must guarantee ninety-five percent confidence that M sub n lands within one percentage point of f. Equivalently, error probability P of absolute M sub n minus f at least zero point zero one must stay at most zero point zero five. Last lecture, Chebyshev's inequality demanded an exhausting fifty thousand interviews to guarantee those specs. Watch how dramatically the Central Limit Theorem slashes that price tag.",
+    "zh": "现在，Tsitsiklis 教授带着中心极限定理杀回第19讲的压轴大戏：民意调查。重温场景：庞大人口中有未知比例 f 的人拥有某种习惯。我们独立随机抽访 n 位市民，将每位回答记作伯努利变量 X_i。以概率 f，第 i 人答是记为 1；以概率 1 − f 答否记为 0。我们的估计量是样本比例 M_n，即回答“是”的人数除以 n。老板再次下达那份兼顾精度与置信度的严格合同。必须保证 95% 置信度，使民调结果落在真实比例 f 的 ±1% 之内。等价地说，犯错概率 P(|M_n − f| ≥ 0.01) 必须压在 0.05 以内。上一讲里，切比雪夫不等式逼得我们不得不采访整整 50000 人。接下来看中心极限定理如何把这份昂贵账单拦腰斩断。",
+    "segments": [
+      {
+        "en": "Now Professor Tsitsiklis brings the CLT back to Lecture Nineteen's flagship drama: statistical polling.",
+        "zh": "现在，Tsitsiklis 教授带着中心极限定理杀回第19讲的压轴大戏：民意调查。"
+      },
+      {
+        "en": "Recall the setup: an unknown fraction f of a huge population carries a particular habit.",
+        "zh": "重温场景：庞大人口中有未知比例 f 的人拥有某种习惯。"
+      },
+      {
+        "en": "We poll n people independently at random, recording each answer as a Bernoulli variable X sub i.",
+        "zh": "我们独立随机抽访 n 位市民，将每位回答记作伯努利变量 X_i。"
+      },
+      {
+        "en": "With probability f, person i answers yes, encoded as one, and with probability one minus f they answer zero.",
+        "zh": "以概率 f，第 i 人答是记为 1；以概率 1 − f 答否记为 0。"
+      },
+      {
+        "en": "Our estimator is the sample fraction M sub n, total yes answers divided by n.",
+        "zh": "我们的估计量是样本比例 M_n，即回答“是”的人数除以 n。"
+      },
+      {
+        "en": "Once again, our boss enforces a strict two-parameter contract balancing accuracy and confidence.",
+        "zh": "老板再次下达那份兼顾精度与置信度的严格合同。"
+      },
+      {
+        "en": "We must guarantee ninety-five percent confidence that M sub n lands within one percentage point of f.",
+        "zh": "必须保证 95% 置信度，使民调结果落在真实比例 f 的 ±1% 之内。"
+      },
+      {
+        "en": "Equivalently, error probability P of absolute M sub n minus f at least zero point zero one must stay at most zero point zero five.",
+        "zh": "等价地说，犯错概率 P(|M_n − f| ≥ 0.01) 必须压在 0.05 以内。"
+      },
+      {
+        "en": "Last lecture, Chebyshev's inequality demanded an exhausting fifty thousand interviews to guarantee those specs.",
+        "zh": "上一讲里，切比雪夫不等式逼得我们不得不采访整整 50000 人。"
+      },
+      {
+        "en": "Watch how dramatically the Central Limit Theorem slashes that price tag.",
+        "zh": "接下来看中心极限定理如何把这份昂贵账单拦腰斩断。"
+      }
+    ]
+  },
+  {
+    "id": "s20_massaging_event_to_zn",
+    "act": 3,
+    "kind": "body",
+    "title": "Massaging the Polling Error Event into Z_n",
+    "tts": "Tsitsiklis teaches a rock-solid algebraic habit for every Central Limit Theorem calculation. Massage both sides of the target inequality until the standardized variable Z sub n emerges explicitly. Start from the error event: absolute M sub n minus f is at least zero point zero one. Replace M sub n by S sub n over n and combine terms into absolute S sub n minus n f over n. Compare that fraction with the exact recipe for Z sub n. The numerator S sub n minus n f is already centered, yet the denominator reads n instead of sigma square root of n. Divide both sides by sigma, and split n in the denominator into square root of n times square root of n. Move one factor of square root of n across to the right-hand side. Now the left side is precisely absolute Z sub n, giving absolute Z sub n at least zero point zero one square root of n over sigma. Invoking the CLT replaces Z sub n by standard normal Z, yielding P of absolute Z at least zero point zero one square root of n over sigma.",
+    "zh": "Tsitsiklis 传授了一套适用于一切中心极限定理计算的稳健代数套路。在目标不等式两边做恒等变形，直至标准化随机变量 Z_n 清晰浮现。从误差事件出发：|M_n − f| ≥ 0.01。代入 M_n = S_n/n 并通分为 |(S_n − nf)/n| ≥ 0.01。将这个分式与 Z_n 的标准配方仔细比对。分子 S_n − nf 已减去均值，但分母仍是 n，而非我们需要的 σ√n。两边同除以 σ，再把分母的 n 拆成 √n 乘以 √n。将其中一个 √n 干脆利落地乘到不等式右侧。此刻左侧正是 |Z_n|，等价事件变为 |Z_n| ≥ 0.01√n / σ。套用 CLT 把 Z_n 换成标准正态 Z，目标化为 P(|Z| ≥ 0.01√n / σ)。",
+    "segments": [
+      {
+        "en": "Tsitsiklis teaches a rock-solid algebraic habit for every Central Limit Theorem calculation.",
+        "zh": "Tsitsiklis 传授了一套适用于一切中心极限定理计算的稳健代数套路。"
+      },
+      {
+        "en": "Massage both sides of the target inequality until the standardized variable Z sub n emerges explicitly.",
+        "zh": "在目标不等式两边做恒等变形，直至标准化随机变量 Z_n 清晰浮现。"
+      },
+      {
+        "en": "Start from the error event: absolute M sub n minus f is at least zero point zero one.",
+        "zh": "从误差事件出发：|M_n − f| ≥ 0.01。"
+      },
+      {
+        "en": "Replace M sub n by S sub n over n and combine terms into absolute S sub n minus n f over n.",
+        "zh": "代入 M_n = S_n/n 并通分为 |(S_n − nf)/n| ≥ 0.01。"
+      },
+      {
+        "en": "Compare that fraction with the exact recipe for Z sub n.",
+        "zh": "将这个分式与 Z_n 的标准配方仔细比对。"
+      },
+      {
+        "en": "The numerator S sub n minus n f is already centered, yet the denominator reads n instead of sigma square root of n.",
+        "zh": "分子 S_n − nf 已减去均值，但分母仍是 n，而非我们需要的 σ√n。"
+      },
+      {
+        "en": "Divide both sides by sigma, and split n in the denominator into square root of n times square root of n.",
+        "zh": "两边同除以 σ，再把分母的 n 拆成 √n 乘以 √n。"
+      },
+      {
+        "en": "Move one factor of square root of n across to the right-hand side.",
+        "zh": "将其中一个 √n 干脆利落地乘到不等式右侧。"
+      },
+      {
+        "en": "Now the left side is precisely absolute Z sub n, giving absolute Z sub n at least zero point zero one square root of n over sigma.",
+        "zh": "此刻左侧正是 |Z_n|，等价事件变为 |Z_n| ≥ 0.01√n / σ。"
+      },
+      {
+        "en": "Invoking the CLT replaces Z sub n by standard normal Z, yielding P of absolute Z at least zero point zero one square root of n over sigma.",
+        "zh": "套用 CLT 把 Z_n 换成标准正态 Z，目标化为 P(|Z| ≥ 0.01√n / σ)。"
+      }
+    ]
+  },
+  {
+    "id": "s21_unknown_sigma_obstacle",
+    "act": 3,
+    "kind": "body",
+    "title": "The Unknown Sigma Catch and Worst-Case Half",
+    "tts": "Right on the verge of opening our normal table, we hit Lecture Nineteen's familiar circular snag. Stare closely at the right-hand threshold: zero point zero one times square root of n divided by sigma. What is sigma for a Bernoulli random variable with success probability f. Its variance equals f times one minus f, so its standard deviation sigma equals the square root of f times one minus f. Computing sigma exactly requires knowing f, the exact unknown fraction we are polling to discover. Since we cannot evaluate sigma directly, we again shield ourselves with a universal worst-case bound. Across zero to one, the symmetric parabola f times one minus f peaks squarely at f equals one half. At that peak, variance equals one half times one half, which is one fourth. Taking square roots proves that for every possible split f, standard deviation sigma is at most one half. Next comes the crucial check: replacing unknown sigma by one half requires verifying the inequality direction.",
+    "zh": "就在即将翻开标准正态表的当口，我们撞上了第19讲熟悉的循环难题。紧盯右侧门槛：0.01√n / σ。成功概率为 f 的伯努利随机变量，其标准差 σ 究竟是多少。方差为 f(1 − f)，因此标准差 σ = √(f(1 − f))。想精确算出 σ 就必须先知道 f，可 f 偏偏是我们做民调要探明的未知数。既然无法直接算出 σ，我们便再次用一条普适最坏上界护体。在区间 [0, 1] 上，对称抛物线 f(1 − f) 在 f = 1/2 处抵达最高峰。在峰顶处，方差等于 1/2 × 1/2 = 1/4。两边开方立刻证明：对一切人群比例 f，标准差 σ 绝不超过 1/2。紧接着来到关键核查：用 1/2 替换未知 σ 时，必须确认不等号方向。",
+    "segments": [
+      {
+        "en": "Right on the verge of opening our normal table, we hit Lecture Nineteen's familiar circular snag.",
+        "zh": "就在即将翻开标准正态表的当口，我们撞上了第19讲熟悉的循环难题。"
+      },
+      {
+        "en": "Stare closely at the right-hand threshold: zero point zero one times square root of n divided by sigma.",
+        "zh": "紧盯右侧门槛：0.01√n / σ。"
+      },
+      {
+        "en": "What is sigma for a Bernoulli random variable with success probability f.",
+        "zh": "成功概率为 f 的伯努利随机变量，其标准差 σ 究竟是多少。"
+      },
+      {
+        "en": "Its variance equals f times one minus f, so its standard deviation sigma equals the square root of f times one minus f.",
+        "zh": "方差为 f(1 − f)，因此标准差 σ = √(f(1 − f))。"
+      },
+      {
+        "en": "Computing sigma exactly requires knowing f, the exact unknown fraction we are polling to discover.",
+        "zh": "想精确算出 σ 就必须先知道 f，可 f 偏偏是我们做民调要探明的未知数。"
+      },
+      {
+        "en": "Since we cannot evaluate sigma directly, we again shield ourselves with a universal worst-case bound.",
+        "zh": "既然无法直接算出 σ，我们便再次用一条普适最坏上界护体。"
+      },
+      {
+        "en": "Across zero to one, the symmetric parabola f times one minus f peaks squarely at f equals one half.",
+        "zh": "在区间 [0, 1] 上，对称抛物线 f(1 − f) 在 f = 1/2 处抵达最高峰。"
+      },
+      {
+        "en": "At that peak, variance equals one half times one half, which is one fourth.",
+        "zh": "在峰顶处，方差等于 1/2 × 1/2 = 1/4。"
+      },
+      {
+        "en": "Taking square roots proves that for every possible split f, standard deviation sigma is at most one half.",
+        "zh": "两边开方立刻证明：对一切人群比例 f，标准差 σ 绝不超过 1/2。"
+      },
+      {
+        "en": "Next comes the crucial check: replacing unknown sigma by one half requires verifying the inequality direction.",
+        "zh": "紧接着来到关键核查：用 1/2 替换未知 σ 时，必须确认不等号方向。"
+      }
+    ]
+  },
+  {
+    "id": "s22_conservative_bound_direction",
+    "act": 3,
+    "kind": "body",
+    "title": "Checking the Inequality Direction on the Z-Axis",
+    "tts": "Professor Tsitsiklis slows down here to verify the inequality direction geometrically on the z axis. We know sigma is less than or equal to one half. Taking the reciprocal of a positive inequality reverses its direction cleanly. Therefore one over sigma is greater than or equal to two. Multiply both sides by the positive number zero point zero one times square root of n. Our known cutoff zero point zero two square root of n sits to the left of true cutoff zero point zero one square root of n over sigma. Now inspect the tail area under the standard normal bell. Landing beyond the farther right cutoff automatically means landing beyond the closer left cutoff. Hence the outer interval from zero point zero two square root of n upward swallows the entire true error tail. Consequently, true error probability is at most P of absolute Z at least zero point zero two square root of n.",
+    "zh": "Tsitsiklis 教授特意放慢节奏，在 z 轴上用几何直觉核对不等号方向。我们已知 σ ≤ 1/2。对正数不等式取倒数，不等号会干净利落地调转方向。因此，倒数 1/σ 必然大于等于 2。两边同乘正数 0.01√n。已知门槛 0.02√n 稳稳落在真实未知门槛 0.01√n / σ 的左侧。现在直视标准正态钟形曲线下的尾部面积。越过更靠右的远端门槛，必然也越过了更靠左的近端门槛。因此，从 0.02√n 起步的外尾区间完整包住了真实的误差外尾。由此锁定安全上界：真实错误概率至多为 P(|Z| ≥ 0.02√n)。",
+    "segments": [
+      {
+        "en": "Professor Tsitsiklis slows down here to verify the inequality direction geometrically on the z axis.",
+        "zh": "Tsitsiklis 教授特意放慢节奏，在 z 轴上用几何直觉核对不等号方向。"
+      },
+      {
+        "en": "We know sigma is less than or equal to one half.",
+        "zh": "我们已知 σ ≤ 1/2。"
+      },
+      {
+        "en": "Taking the reciprocal of a positive inequality reverses its direction cleanly.",
+        "zh": "对正数不等式取倒数，不等号会干净利落地调转方向。"
+      },
+      {
+        "en": "Therefore one over sigma is greater than or equal to two.",
+        "zh": "因此，倒数 1/σ 必然大于等于 2。"
+      },
+      {
+        "en": "Multiply both sides by the positive number zero point zero one times square root of n.",
+        "zh": "两边同乘正数 0.01√n。"
+      },
+      {
+        "en": "Our known cutoff zero point zero two square root of n sits to the left of true cutoff zero point zero one square root of n over sigma.",
+        "zh": "已知门槛 0.02√n 稳稳落在真实未知门槛 0.01√n / σ 的左侧。"
+      },
+      {
+        "en": "Now inspect the tail area under the standard normal bell.",
+        "zh": "现在直视标准正态钟形曲线下的尾部面积。"
+      },
+      {
+        "en": "Landing beyond the farther right cutoff automatically means landing beyond the closer left cutoff.",
+        "zh": "越过更靠右的远端门槛，必然也越过了更靠左的近端门槛。"
+      },
+      {
+        "en": "Hence the outer interval from zero point zero two square root of n upward swallows the entire true error tail.",
+        "zh": "因此，从 0.02√n 起步的外尾区间完整包住了真实的误差外尾。"
+      },
+      {
+        "en": "Consequently, true error probability is at most P of absolute Z at least zero point zero two square root of n.",
+        "zh": "由此锁定安全上界：真实错误概率至多为 P(|Z| ≥ 0.02√n)。"
+      }
+    ]
+  },
+  {
+    "id": "s23_inequality_direction_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Sign Trap Check: Does Sigma Equal One Half Stay Safe",
+    "tts": "Pause for a sharp diagnostic check on that inversion step before plugging in sample sizes. Inequality directions trip up more students than any other step in applied probability. Make the picture concrete by assuming the true population fraction happens to be f equals zero point two zero. Then true variance is zero point one six, giving true standard deviation sigma equal to zero point four zero. Plugging true sigma equals zero point four zero puts the true cutoff at zero point zero two five square root of n. Substituting worst-case sigma equals one half pulls our working cutoff inward to zero point zero two square root of n. Compare the shaded tail areas under the standard normal bell from each cutoff out to infinity. When true f is zero point two zero, does replacing unknown sigma by one half overestimate the error probability safely, underestimate the error risk dangerously, or leave the probability unchanged?",
+    "zh": "在代入样本量前，停下来对这个取倒数步骤做一次敏锐的排错检验。在应用概率论中，不等号方向绊倒的学生比任何其他环节都要多。把图景具体化：假设真实人群比例恰巧是 f = 0.20。此时真实方差为 0.16，真实标准差 σ = 0.40。代入真实 σ = 0.40，真实门槛位于 0.025√n。代换最坏值 σ = 1/2 则把计算门槛向内拉回到 0.02√n。比较标准正态钟形曲线下从两个门槛延伸至无穷远的尾部面积。当真实 f = 0.20 时，用 1/2 替代未知 σ，究竟会安全地高估错误概率，危险地低估犯错风险，还是令概率保持不变？",
+    "segments": [
+      {
+        "en": "Pause for a sharp diagnostic check on that inversion step before plugging in sample sizes.",
+        "zh": "在代入样本量前，停下来对这个取倒数步骤做一次敏锐的排错检验。"
+      },
+      {
+        "en": "Inequality directions trip up more students than any other step in applied probability.",
+        "zh": "在应用概率论中，不等号方向绊倒的学生比任何其他环节都要多。"
+      },
+      {
+        "en": "Make the picture concrete by assuming the true population fraction happens to be f equals zero point two zero.",
+        "zh": "把图景具体化：假设真实人群比例恰巧是 f = 0.20。"
+      },
+      {
+        "en": "Then true variance is zero point one six, giving true standard deviation sigma equal to zero point four zero.",
+        "zh": "此时真实方差为 0.16，真实标准差 σ = 0.40。"
+      },
+      {
+        "en": "Plugging true sigma equals zero point four zero puts the true cutoff at zero point zero two five square root of n.",
+        "zh": "代入真实 σ = 0.40，真实门槛位于 0.025√n。"
+      },
+      {
+        "en": "Substituting worst-case sigma equals one half pulls our working cutoff inward to zero point zero two square root of n.",
+        "zh": "代换最坏值 σ = 1/2 则把计算门槛向内拉回到 0.02√n。"
+      },
+      {
+        "en": "Compare the shaded tail areas under the standard normal bell from each cutoff out to infinity.",
+        "zh": "比较标准正态钟形曲线下从两个门槛延伸至无穷远的尾部面积。"
+      },
+      {
+        "en": "When true f is zero point two zero, does replacing unknown sigma by one half",
+        "zh": "当真实 f = 0.20 时，用 1/2 替代未知 σ，究竟会"
+      },
+      {
+        "en": "overestimate the error probability safely, underestimate the error risk dangerously, or leave the probability unchanged?",
+        "zh": "安全地高估错误概率，危险地低估犯错风险，还是令概率保持不变？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s24_conservative_bound_resolution",
+    "act": 3,
+    "kind": "body",
+    "title": "Why Worst-Case Sigma Certifies Every Population Split",
+    "tts": "Replacing unknown sigma by one half strictly overestimates error probability, making our design conservatively safe. Verify it right on our f equals zero point two zero bell curve. Because zero point zero two square root of n sits closer to zero than zero point zero two five square root of n, our calculated tail captures every drop of the true error region past zero point zero two five square root of n, plus an extra green cushion strip between zero point zero two and zero point zero two five times square root of n. So choosing n to force P of absolute Z at least zero point zero two square root of n below five percent guarantees that true error probability at f equals zero point two zero sits strictly lower than five percent. Only in a fifty-fifty race at f equals one half does that safety cushion shrink to zero. With sigma eliminated and our bound direction airtight, the normal table stands wide open. Now let us plug in numbers and watch Chebyshev's fifty-thousand barrier crumble.",
+    "zh": "用 1/2 替代未知 σ 会严格高估错误概率，使样本方案保守而安全。就在刚才那条 f = 0.20 的钟形曲线上亲眼验证。由于 0.02√n 比 0.025√n 更贴近原点，我们算出的尾部包揽了 0.025√n 之外的全部真实犯错区域，还多包进了一条位于 0.02√n 与 0.025√n 之间的绿色缓冲带。因此，只要选定 n 使保守上界 P(|Z| ≥ 0.02√n) 低于 5%，那么 f = 0.20 时的真实犯错概率就铁定比 5% 还要低得多。唯有在五五开的 f = 1/2 处，这条安全缓冲带才恰好缩为零。未知 σ 已消去，安全方向无懈可击，标准正态表已向我们敞开。现在代入数字，亲眼见证切比雪夫 50000 人的高墙轰然坍塌。",
+    "segments": [
+      {
+        "en": "Replacing unknown sigma by one half strictly overestimates error probability, making our design conservatively safe.",
+        "zh": "用 1/2 替代未知 σ 会严格高估错误概率，使样本方案保守而安全。"
+      },
+      {
+        "en": "Verify it right on our f equals zero point two zero bell curve.",
+        "zh": "就在刚才那条 f = 0.20 的钟形曲线上亲眼验证。"
+      },
+      {
+        "en": "Because zero point zero two square root of n sits closer to zero than zero point zero two five square root of n,",
+        "zh": "由于 0.02√n 比 0.025√n 更贴近原点，"
+      },
+      {
+        "en": "our calculated tail captures every drop of the true error region past zero point zero two five square root of n,",
+        "zh": "我们算出的尾部包揽了 0.025√n 之外的全部真实犯错区域，"
+      },
+      {
+        "en": "plus an extra green cushion strip between zero point zero two and zero point zero two five times square root of n.",
+        "zh": "还多包进了一条位于 0.02√n 与 0.025√n 之间的绿色缓冲带。"
+      },
+      {
+        "en": "So choosing n to force P of absolute Z at least zero point zero two square root of n below five percent",
+        "zh": "因此，只要选定 n 使保守上界 P(|Z| ≥ 0.02√n) 低于 5%，"
+      },
+      {
+        "en": "guarantees that true error probability at f equals zero point two zero sits strictly lower than five percent.",
+        "zh": "那么 f = 0.20 时的真实犯错概率就铁定比 5% 还要低得多。"
+      },
+      {
+        "en": "Only in a fifty-fifty race at f equals one half does that safety cushion shrink to zero.",
+        "zh": "唯有在五五开的 f = 1/2 处，这条安全缓冲带才恰好缩为零。"
+      },
+      {
+        "en": "With sigma eliminated and our bound direction airtight, the normal table stands wide open.",
+        "zh": "未知 σ 已消去，安全方向无懈可击，标准正态表已向我们敞开。"
+      },
+      {
+        "en": "Now let us plug in numbers and watch Chebyshev's fifty-thousand barrier crumble.",
+        "zh": "现在代入数字，亲眼见证切比雪夫 50000 人的高墙轰然坍塌。"
+      }
+    ]
+  },
+  {
+    "id": "s25_polling_forward_10000",
+    "act": 4,
+    "kind": "body",
+    "title": "Forward Polling Check at Ten Thousand Voters",
+    "tts": "Professor Tsitsiklis launches our numerical attack with a bold test drive: try n equals ten thousand voters. Ten thousand is already five times smaller than Chebyshev's fifty-thousand mandate. Substitute n equals ten thousand into our conservative cutoff zero point zero two square root of n. The square root of ten thousand is one hundred, and zero point zero two times one hundred equals a crisp two. Our bound reduces directly to the classic two-sigma tail: P of absolute Z greater than or equal to two. Tsitsiklis walks through every table step cleanly so our reflexes stay sharp. By symmetry around zero, P of absolute Z at least two equals twice right tail P of Z at least two. Since the table lists lower CDF probabilities, rewrite P of Z at least two as one minus Phi of two. Look up z equals two in the standard normal table: Phi of two equals zero point nine seven seven two. Doubling one minus zero point nine seven seven two gives zero point zero four five six, just four point five six percent.",
+    "zh": "Tsitsiklis 教授用一次大胆试算吹响号角：先试试 n = 10000 位选民。10000 已经比切比雪夫硬性要求的 50000 整整小了五倍。将 n = 10000 代入保守门槛 0.02√n。10000 的平方根是 100，0.02 乘以 100 得出干净利落的整数 2。上界直接化简为经典的双标准差尾部：P(|Z| ≥ 2)。Tsitsiklis 把每一步查表动作完整演练一遍，帮我们稳固手感。由关于 0 的对称性，P(|Z| ≥ 2) 等于两倍右尾 2·P(Z ≥ 2)。正态表给的是左累积概率，于是改写为 1 − Φ(2)。在标准正态表中查 z = 2，读出 Φ(2) = 0.9772。将 1 − 0.9772 翻倍，得 0.0456，错误上界仅仅 4.56%。",
+    "segments": [
+      {
+        "en": "Professor Tsitsiklis launches our numerical attack with a bold test drive: try n equals ten thousand voters.",
+        "zh": "Tsitsiklis 教授用一次大胆试算吹响号角：先试试 n = 10000 位选民。"
+      },
+      {
+        "en": "Ten thousand is already five times smaller than Chebyshev's fifty-thousand mandate.",
+        "zh": "10000 已经比切比雪夫硬性要求的 50000 整整小了五倍。"
+      },
+      {
+        "en": "Substitute n equals ten thousand into our conservative cutoff zero point zero two square root of n.",
+        "zh": "将 n = 10000 代入保守门槛 0.02√n。"
+      },
+      {
+        "en": "The square root of ten thousand is one hundred, and zero point zero two times one hundred equals a crisp two.",
+        "zh": "10000 的平方根是 100，0.02 乘以 100 得出干净利落的整数 2。"
+      },
+      {
+        "en": "Our bound reduces directly to the classic two-sigma tail: P of absolute Z greater than or equal to two.",
+        "zh": "上界直接化简为经典的双标准差尾部：P(|Z| ≥ 2)。"
+      },
+      {
+        "en": "Tsitsiklis walks through every table step cleanly so our reflexes stay sharp.",
+        "zh": "Tsitsiklis 把每一步查表动作完整演练一遍，帮我们稳固手感。"
+      },
+      {
+        "en": "By symmetry around zero, P of absolute Z at least two equals twice right tail P of Z at least two.",
+        "zh": "由关于 0 的对称性，P(|Z| ≥ 2) 等于两倍右尾 2·P(Z ≥ 2)。"
+      },
+      {
+        "en": "Since the table lists lower CDF probabilities, rewrite P of Z at least two as one minus Phi of two.",
+        "zh": "正态表给的是左累积概率，于是改写为 1 − Φ(2)。"
+      },
+      {
+        "en": "Look up z equals two in the standard normal table: Phi of two equals zero point nine seven seven two.",
+        "zh": "在标准正态表中查 z = 2，读出 Φ(2) = 0.9772。"
+      },
+      {
+        "en": "Doubling one minus zero point nine seven seven two gives zero point zero four five six, just four point five six percent.",
+        "zh": "将 1 − 0.9772 翻倍，得 0.0456，错误上界仅仅 4.56%。"
+      }
+    ]
+  },
+  {
+    "id": "s26_leeway_below_five_percent",
+    "act": 4,
+    "kind": "body",
+    "title": "Beating the Five-Percent Spec and Reversing Direction",
+    "tts": "Pause and savor what just happened on the blackboard. At n equals ten thousand, our conservative error probability stands at four point five six percent. Not only did the Central Limit Theorem crush Chebyshev's fifty thousand by a factor of five, it actually beat our boss's five percent error ceiling with room to spare. Four point five six percent sits comfortably below five point zero zero percent. In real polling work, every extra interview costs real money and survey time. Since we have surplus leeway at ten thousand, Tsitsiklis asks the natural optimization question. How much smaller can we push sample size n while hitting five percent right on the nose. To answer that, we simply run our exact same normal-table pipeline in reverse. Instead of starting with n to compute probability, we pin probability at zero point zero five and solve backwards for n.",
+    "zh": "停下来，好好回味刚刚在黑板上发生的奇迹。当样本量 n = 10000 时，保守犯错概率就已经降到了 4.56%。中心极限定理不仅把切比雪夫的 50000 人一口气压缩到了五分之一，甚至还以充裕余量跑赢了老板设定的 5% 犯错红线。4.56% 稳稳落在 5.00% 红线之下。而在真实民调项目里，每多采访一位选民都意味着真金白银与时间。既然 10000 人还留有精度富余，Tsitsiklis 顺势抛出优化追问。我们还能把样本量 n 压低多少，刚好严丝合缝地卡在 5% 上。要回答这个问题，只需把刚才那套正态查表流水线倒着跑一遍。不再由 n 算概率，而是先锁定概率 0.05，逆向反解出所需的 n。",
+    "segments": [
+      {
+        "en": "Pause and savor what just happened on the blackboard.",
+        "zh": "停下来，好好回味刚刚在黑板上发生的奇迹。"
+      },
+      {
+        "en": "At n equals ten thousand, our conservative error probability stands at four point five six percent.",
+        "zh": "当样本量 n = 10000 时，保守犯错概率就已经降到了 4.56%。"
+      },
+      {
+        "en": "Not only did the Central Limit Theorem crush Chebyshev's fifty thousand by a factor of five,",
+        "zh": "中心极限定理不仅把切比雪夫的 50000 人一口气压缩到了五分之一，"
+      },
+      {
+        "en": "it actually beat our boss's five percent error ceiling with room to spare.",
+        "zh": "甚至还以充裕余量跑赢了老板设定的 5% 犯错红线。"
+      },
+      {
+        "en": "Four point five six percent sits comfortably below five point zero zero percent.",
+        "zh": "4.56% 稳稳落在 5.00% 红线之下。"
+      },
+      {
+        "en": "In real polling work, every extra interview costs real money and survey time.",
+        "zh": "而在真实民调项目里，每多采访一位选民都意味着真金白银与时间。"
+      },
+      {
+        "en": "Since we have surplus leeway at ten thousand, Tsitsiklis asks the natural optimization question.",
+        "zh": "既然 10000 人还留有精度富余，Tsitsiklis 顺势抛出优化追问。"
+      },
+      {
+        "en": "How much smaller can we push sample size n while hitting five percent right on the nose.",
+        "zh": "我们还能把样本量 n 压低多少，刚好严丝合缝地卡在 5% 上。"
+      },
+      {
+        "en": "To answer that, we simply run our exact same normal-table pipeline in reverse.",
+        "zh": "要回答这个问题，只需把刚才那套正态查表流水线倒着跑一遍。"
+      },
+      {
+        "en": "Instead of starting with n to compute probability, we pin probability at zero point zero five and solve backwards for n.",
+        "zh": "不再由 n 算概率，而是先锁定概率 0.05，逆向反解出所需的 n。"
+      }
+    ]
+  },
+  {
+    "id": "s27_polling_backward_196",
+    "act": 4,
+    "kind": "body",
+    "title": "Inverting the Normal Table to Critical Value 1.96",
+    "tts": "Write the backward design equation: P of absolute Z at least zero point zero two square root of n equals zero point zero five. Draw the standard normal bell and shade both outer tails beyond plus and minus unknown threshold z star. Together, those two outer tails must hold combined probability zero point zero five. By left-right symmetry, the right tail alone holds exactly half of that budget: zero point zero two five. Thus the cumulative area to the left of z star must equal one minus zero point zero two five, or zero point nine seven five. In class, Tsitsiklis holds up a printed standard normal table to demonstrate reverse lookup. Scan the interior body of the table for cumulative probability zero point nine seven five zero. Right in row one point nine, column zero point zero six, sits zero point nine seven five zero on the dot. That delivers the most famous critical constant in statistics: z star equals one point nine six. Ninety-five percent of a standard normal lives inside plus or minus one point nine six standard deviations.",
+    "zh": "列下逆向设计方程：令 P(|Z| ≥ 0.02√n) = 0.05。画出标准正态钟形曲线，将正负未知临界值 ±z* 之外的双尾涂色。左右两片外尾的面积加起来，必须恰好等于 0.05。由左右对称性，单单右尾精确占据一半份额：0.025。因此 z* 左侧的全部累积面积必须等于 1 − 0.025 = 0.975。课堂上，Tsitsiklis 举起纸质标准正态表，亲自示范逆向查表。在表格内部密密麻麻的概率中，直接搜寻 0.9750。恰在 1.9 行与 0.06 列交汇处，0.9750 赫然在目。由此得到统计学中最负盛名的临界常数：z* = 1.96。标准正态分布整整 95% 的质量，栖息在正负 1.96 个标准差之内。",
+    "segments": [
+      {
+        "en": "Write the backward design equation: P of absolute Z at least zero point zero two square root of n equals zero point zero five.",
+        "zh": "列下逆向设计方程：令 P(|Z| ≥ 0.02√n) = 0.05。"
+      },
+      {
+        "en": "Draw the standard normal bell and shade both outer tails beyond plus and minus unknown threshold z star.",
+        "zh": "画出标准正态钟形曲线，将正负未知临界值 ±z* 之外的双尾涂色。"
+      },
+      {
+        "en": "Together, those two outer tails must hold combined probability zero point zero five.",
+        "zh": "左右两片外尾的面积加起来，必须恰好等于 0.05。"
+      },
+      {
+        "en": "By left-right symmetry, the right tail alone holds exactly half of that budget: zero point zero two five.",
+        "zh": "由左右对称性，单单右尾精确占据一半份额：0.025。"
+      },
+      {
+        "en": "Thus the cumulative area to the left of z star must equal one minus zero point zero two five, or zero point nine seven five.",
+        "zh": "因此 z* 左侧的全部累积面积必须等于 1 − 0.025 = 0.975。"
+      },
+      {
+        "en": "In class, Tsitsiklis holds up a printed standard normal table to demonstrate reverse lookup.",
+        "zh": "课堂上，Tsitsiklis 举起纸质标准正态表，亲自示范逆向查表。"
+      },
+      {
+        "en": "Scan the interior body of the table for cumulative probability zero point nine seven five zero.",
+        "zh": "在表格内部密密麻麻的概率中，直接搜寻 0.9750。"
+      },
+      {
+        "en": "Right in row one point nine, column zero point zero six, sits zero point nine seven five zero on the dot.",
+        "zh": "恰在 1.9 行与 0.06 列交汇处，0.9750 赫然在目。"
+      },
+      {
+        "en": "That delivers the most famous critical constant in statistics: z star equals one point nine six.",
+        "zh": "由此得到统计学中最负盛名的临界常数：z* = 1.96。"
+      },
+      {
+        "en": "Ninety-five percent of a standard normal lives inside plus or minus one point nine six standard deviations.",
+        "zh": "标准正态分布整整 95% 的质量，栖息在正负 1.96 个标准差之内。"
+      }
+    ]
+  },
+  {
+    "id": "s28_solving_9604_victory",
+    "act": 4,
+    "kind": "body",
+    "title": "Solving Exactly for Nine Thousand Six Hundred and Four",
+    "tts": "Now equate our polling threshold zero point zero two square root of n directly to one point nine six. Divide both sides by zero point zero two: one point nine six over zero point zero two equals exactly ninety-eight. Square ninety-eight to unlock n: ninety-eight squared equals nine thousand six hundred and four. Compare our two polling numbers cleanly side by side. With ten thousand voters, conservative error risk stood at four point five six percent. Trimming three hundred ninety-six interviews down to nine thousand six hundred and four hits our five percent spec on the dot. Now place this triumph beside Lecture Nineteen's Chebyshev bound on one shared scale. Chebyshev demanded fifty thousand voters because it had to guard against bizarre three-spike distributions. The CLT recognizes that sums of thousands of Bernoulli trials are overwhelmingly bell-shaped, slashing required sample size from fifty thousand down to nine thousand six hundred and four, over fivefold savings.",
+    "zh": "现在把民调门槛 0.02√n 直接与 1.96 画上等号。两边同除以 0.02：1.96 除以 0.02 恰好等于整数 98。将 98 平方解出 n：98² = 9604。把前后两次计算并排放在一起印证。采访 10000 人时，保守犯错风险是 4.56%。精简 396 份问卷至 9604 人，便严丝合缝地踩中 5.00% 指标线。现在把这一胜利与第19讲切比雪夫上界放在同一把尺子上对比。切比雪夫硬要 50000 人，因为它必须防备极端怪异的三脉冲分布。中心极限定理洞察到数千次伯努利之和几乎呈完美钟形，一举把样本量从 50000 砍至 9604，节省了超过五分之四的成本。",
+    "segments": [
+      {
+        "en": "Now equate our polling threshold zero point zero two square root of n directly to one point nine six.",
+        "zh": "现在把民调门槛 0.02√n 直接与 1.96 画上等号。"
+      },
+      {
+        "en": "Divide both sides by zero point zero two: one point nine six over zero point zero two equals exactly ninety-eight.",
+        "zh": "两边同除以 0.02：1.96 除以 0.02 恰好等于整数 98。"
+      },
+      {
+        "en": "Square ninety-eight to unlock n: ninety-eight squared equals nine thousand six hundred and four.",
+        "zh": "将 98 平方解出 n：98² = 9604。"
+      },
+      {
+        "en": "Compare our two polling numbers cleanly side by side.",
+        "zh": "把前后两次计算并排放在一起印证。"
+      },
+      {
+        "en": "With ten thousand voters, conservative error risk stood at four point five six percent.",
+        "zh": "采访 10000 人时，保守犯错风险是 4.56%。"
+      },
+      {
+        "en": "Trimming three hundred ninety-six interviews down to nine thousand six hundred and four hits our five percent spec on the dot.",
+        "zh": "精简 396 份问卷至 9604 人，便严丝合缝地踩中 5.00% 指标线。"
+      },
+      {
+        "en": "Now place this triumph beside Lecture Nineteen's Chebyshev bound on one shared scale.",
+        "zh": "现在把这一胜利与第19讲切比雪夫上界放在同一把尺子上对比。"
+      },
+      {
+        "en": "Chebyshev demanded fifty thousand voters because it had to guard against bizarre three-spike distributions.",
+        "zh": "切比雪夫硬要 50000 人，因为它必须防备极端怪异的三脉冲分布。"
+      },
+      {
+        "en": "The CLT recognizes that sums of thousands of Bernoulli trials are overwhelmingly bell-shaped,",
+        "zh": "中心极限定理洞察到数千次伯努利之和几乎呈完美钟形，"
+      },
+      {
+        "en": "slashing required sample size from fifty thousand down to nine thousand six hundred and four, over fivefold savings.",
+        "zh": "一举把样本量从 50000 砍至 9604，节省了超过五分之四的成本。"
+      }
+    ]
+  },
+  {
+    "id": "s29_newspaper_three_percent_mystery_solved",
+    "act": 4,
+    "kind": "body",
+    "title": "Closing Lecture Nineteen's Newspaper Poll Mystery",
+    "tts": "Remember the tantalizing puzzle Professor Tsitsiklis left hanging in Lecture Nineteen. During elections, national newspaper polls routinely survey only about one thousand to twelve hundred likely voters. Even after loosening accuracy to plus or minus three percent, Chebyshev still demanded five thousand five fifty-six voters. Watch what happens now when we plug that exact three-percent margin into our CLT formula. Our general ninety-five percent rule reads two epsilon times square root of n equals one point nine six. Solving shows required sample size scales inversely with epsilon squared: one point nine six over two epsilon, squared. Tripling tolerance epsilon from one percent to three percent multiplies the denominator by three squared, namely nine. Divide nine thousand six hundred and four by nine, and out pops one thousand sixty-seven voters. For the first time in our course, theory matches the front page of the daily newspaper to the dot. Every plus-or-minus three percent poll of one thousand voters is the CLT working quietly behind the scenes.",
+    "zh": "还记得第19讲中 Tsitsiklis 教授留下的那个耐人寻味的悬念。选举季的全国报刊民调，通常只采访大约 1000 到 1200 名选民。哪怕把误差放宽到 ±3%，切比雪夫依然索要高达 5556 位选民。现在看看把同样的 ±3% 误差放进中心极限定理公式会发生什么。通用 95% 置信度法则写作 2ε√n = 1.96。解出 n 可见样本量与 ε² 成反比：n = (1.96 / (2ε))²。把容限 ε 从 1% 放宽三倍到 3%，分母就会放大 3² 即 9 倍。将 9604 除以 9，跃然纸上的数字正是 1067 位选民。本课头一回，纯数学推导与日报头版的真实民调规模丝毫不差地吻合。每一份千人规模、±3% 误差的民调，背后都是中心极限定理在运转。",
+    "segments": [
+      {
+        "en": "Remember the tantalizing puzzle Professor Tsitsiklis left hanging in Lecture Nineteen.",
+        "zh": "还记得第19讲中 Tsitsiklis 教授留下的那个耐人寻味的悬念。"
+      },
+      {
+        "en": "During elections, national newspaper polls routinely survey only about one thousand to twelve hundred likely voters.",
+        "zh": "选举季的全国报刊民调，通常只采访大约 1000 到 1200 名选民。"
+      },
+      {
+        "en": "Even after loosening accuracy to plus or minus three percent, Chebyshev still demanded five thousand five fifty-six voters.",
+        "zh": "哪怕把误差放宽到 ±3%，切比雪夫依然索要高达 5556 位选民。"
+      },
+      {
+        "en": "Watch what happens now when we plug that exact three-percent margin into our CLT formula.",
+        "zh": "现在看看把同样的 ±3% 误差放进中心极限定理公式会发生什么。"
+      },
+      {
+        "en": "Our general ninety-five percent rule reads two epsilon times square root of n equals one point nine six.",
+        "zh": "通用 95% 置信度法则写作 2ε√n = 1.96。"
+      },
+      {
+        "en": "Solving shows required sample size scales inversely with epsilon squared: one point nine six over two epsilon, squared.",
+        "zh": "解出 n 可见样本量与 ε² 成反比：n = (1.96 / (2ε))²。"
+      },
+      {
+        "en": "Tripling tolerance epsilon from one percent to three percent multiplies the denominator by three squared, namely nine.",
+        "zh": "把容限 ε 从 1% 放宽三倍到 3%，分母就会放大 3² 即 9 倍。"
+      },
+      {
+        "en": "Divide nine thousand six hundred and four by nine, and out pops one thousand sixty-seven voters.",
+        "zh": "将 9604 除以 9，跃然纸上的数字正是 1067 位选民。"
+      },
+      {
+        "en": "For the first time in our course, theory matches the front page of the daily newspaper to the dot.",
+        "zh": "本课头一回，纯数学推导与日报头版的真实民调规模丝毫不差地吻合。"
+      },
+      {
+        "en": "Every plus-or-minus three percent poll of one thousand voters is the CLT working quietly behind the scenes.",
+        "zh": "每一份千人规模、±3% 误差的民调，背后都是中心极限定理在运转。"
+      }
+    ]
+  },
+  {
+    "id": "s30_two_modes_of_clt",
+    "act": 4,
+    "kind": "body",
+    "title": "Two Canonical Ways to Use the Central Limit Theorem",
+    "tts": "Before leaving polling behind, Tsitsiklis crystallizes the universal pattern we just executed. Across science and engineering, almost every practical CLT problem runs in one of two canonical modes. Mode One is Forward Calculation, the direction we ran for the cargo plane and n equals ten thousand. Here sample size n and a numerical cutoff are given upfront. You compute mean and standard deviation, standardize into z, and read Phi of z to obtain a probability. Mode Two is Backward Design, the direction that unlocked n equals nine thousand six hundred and four. Here your boss hands you a target reliability or maximum error risk upfront. You invert the normal table to find critical z star, equate your cutoff to z star, and solve for n. Forward finds risk from size, while backward designs size from risk. Master both directions cleanly and every standard CLT engineering calculation becomes second nature.",
+    "zh": "在告别民调问题前，Tsitsiklis 提炼出了我们刚刚演练过的通用架构。纵观科学与工程实践，几乎所有中心极限定理应用都沿着两条标准路径展开。路径一是正向计算，正是我们在货机超载与 n = 10000 试算中走过的方向。在这种模式下，样本量 n 与数值门槛都是事先给定的已知数。算出均值与标准差、标准化为 z，再正向查表 Φ(z) 得到概率。路径二是逆向设计，正是帮我们反解出 n = 9604 的那条路径。在这种模式下，老板事先给出目标可靠性或最大允许犯错风险。你逆向查表锁定临界值 z*，令门槛等于 z*，再代数反解出样本量 n。正向由规模算风险，逆向由风险定规模。把双向流程磨炼纯熟，一切标准 CLT 工程估算都会化作本能。",
+    "segments": [
+      {
+        "en": "Before leaving polling behind, Tsitsiklis crystallizes the universal pattern we just executed.",
+        "zh": "在告别民调问题前，Tsitsiklis 提炼出了我们刚刚演练过的通用架构。"
+      },
+      {
+        "en": "Across science and engineering, almost every practical CLT problem runs in one of two canonical modes.",
+        "zh": "纵观科学与工程实践，几乎所有中心极限定理应用都沿着两条标准路径展开。"
+      },
+      {
+        "en": "Mode One is Forward Calculation, the direction we ran for the cargo plane and n equals ten thousand.",
+        "zh": "路径一是正向计算，正是我们在货机超载与 n = 10000 试算中走过的方向。"
+      },
+      {
+        "en": "Here sample size n and a numerical cutoff are given upfront.",
+        "zh": "在这种模式下，样本量 n 与数值门槛都是事先给定的已知数。"
+      },
+      {
+        "en": "You compute mean and standard deviation, standardize into z, and read Phi of z to obtain a probability.",
+        "zh": "算出均值与标准差、标准化为 z，再正向查表 Φ(z) 得到概率。"
+      },
+      {
+        "en": "Mode Two is Backward Design, the direction that unlocked n equals nine thousand six hundred and four.",
+        "zh": "路径二是逆向设计，正是帮我们反解出 n = 9604 的那条路径。"
+      },
+      {
+        "en": "Here your boss hands you a target reliability or maximum error risk upfront.",
+        "zh": "在这种模式下，老板事先给出目标可靠性或最大允许犯错风险。"
+      },
+      {
+        "en": "You invert the normal table to find critical z star, equate your cutoff to z star, and solve for n.",
+        "zh": "你逆向查表锁定临界值 z*，令门槛等于 z*，再代数反解出样本量 n。"
+      },
+      {
+        "en": "Forward finds risk from size, while backward designs size from risk.",
+        "zh": "正向由规模算风险，逆向由风险定规模。"
+      },
+      {
+        "en": "Master both directions cleanly and every standard CLT engineering calculation becomes second nature.",
+        "zh": "把双向流程磨炼纯熟，一切标准 CLT 工程估算都会化作本能。"
+      }
+    ]
+  },
+  {
+    "id": "s31_binomial_gateway_transition",
+    "act": 4,
+    "kind": "body",
+    "title": "Gateway to the Binomial Distribution",
+    "tts": "Now step back and recognize what probability distribution quietly powered our entire polling analysis. Every voter X sub i was an independent Bernoulli random variable with success probability f. Adding n independent copies produces S sub n, a binomial random variable with parameters n and p. Therefore, the Central Limit Theorem applies directly to every binomial distribution with fixed p. Let us write its exact standardization once and for all. The mean of binomial S sub n equals n times p. Its variance equals n p times one minus p, so its standard deviation is square root of n p times one minus p. Standardizing gives Z sub n equals S sub n minus n p, divided by square root of n p times one minus p. As n grows, the CDF of Z sub n converges cleanly to the standard normal CDF Phi. Because binomials take strictly integer values, Act Five unveils a half-unit trick that supercharges accuracy.",
+    "zh": "现在退后一步，辨认刚才全程驱动民调推导的究竟是哪一种分布。每位受访选民 X_i 都是成功概率为 f 的独立伯努利随机变量。把 n 个独立副本相加得到的 S_n，正是一个参数为 n 与 p 的二项变量。因此，中心极限定理直接适用于一切固定 p 的二项分布。让我们一劳永逸地写下它的精确标准化形式。二项变量 S_n 的均值等于 np。方差等于 np(1 − p)，因此其标准差为 √(np(1 − p))。标准化即得 Z_n = (S_n − np) / √(np(1 − p))。随 n 增大，Z_n 的累积分布函数稳步收敛于标准正态累积函数 Φ。因二项分布只取离散整数，第五幕将揭晓一个令精度暴涨的半格妙招。",
+    "segments": [
+      {
+        "en": "Now step back and recognize what probability distribution quietly powered our entire polling analysis.",
+        "zh": "现在退后一步，辨认刚才全程驱动民调推导的究竟是哪一种分布。"
+      },
+      {
+        "en": "Every voter X sub i was an independent Bernoulli random variable with success probability f.",
+        "zh": "每位受访选民 X_i 都是成功概率为 f 的独立伯努利随机变量。"
+      },
+      {
+        "en": "Adding n independent copies produces S sub n, a binomial random variable with parameters n and p.",
+        "zh": "把 n 个独立副本相加得到的 S_n，正是一个参数为 n 与 p 的二项变量。"
+      },
+      {
+        "en": "Therefore, the Central Limit Theorem applies directly to every binomial distribution with fixed p.",
+        "zh": "因此，中心极限定理直接适用于一切固定 p 的二项分布。"
+      },
+      {
+        "en": "Let us write its exact standardization once and for all.",
+        "zh": "让我们一劳永逸地写下它的精确标准化形式。"
+      },
+      {
+        "en": "The mean of binomial S sub n equals n times p.",
+        "zh": "二项变量 S_n 的均值等于 np。"
+      },
+      {
+        "en": "Its variance equals n p times one minus p, so its standard deviation is square root of n p times one minus p.",
+        "zh": "方差等于 np(1 − p)，因此其标准差为 √(np(1 − p))。"
+      },
+      {
+        "en": "Standardizing gives Z sub n equals S sub n minus n p, divided by square root of n p times one minus p.",
+        "zh": "标准化即得 Z_n = (S_n − np) / √(np(1 − p))。"
+      },
+      {
+        "en": "As n grows, the CDF of Z sub n converges cleanly to the standard normal CDF Phi.",
+        "zh": "随 n 增大，Z_n 的累积分布函数稳步收敛于标准正态累积函数 Φ。"
+      },
+      {
+        "en": "Because binomials take strictly integer values, Act Five unveils a half-unit trick that supercharges accuracy.",
+        "zh": "因二项分布只取离散整数，第五幕将揭晓一个令精度暴涨的半格妙招。"
+      }
+    ]
+  },
+  {
+    "id": "s32_applied_clt_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Manual: Shipping and Polling Conquest",
+    "tts": "Let us preserve our two flagship applied triumphs on our second archival cotton-paper plate. In the left column stands Example Five Point Five: one hundred uniform packages on a cargo plane. Single-package moments scale to total mean two thousand seven fifty and standard deviation one twenty-nine point nine. Standardizing three thousand pounds gives z equals one point nine two, pinning overload risk at two point seven four percent. Below it sit our twin rails: Forward Mode finding probability, and Backward Mode designing sample size n. In the right column gleams the Polling Conquest table pitting Chebyshev directly against the CLT. Via conservative sigma at most one half, one-percent polling drops from fifty thousand down to nine thousand six hundred and four. Widening to the newspaper three-percent standard divides by nine, slashing five thousand five fifty-six to one thousand sixty-seven. Our watercolor bell frames the iconic ninety-five percent critical value z star equals one point nine six. Now turn the page to De Moivre–Laplace and the magic of the half-unit continuity correction.",
+    "zh": "让我们把这两场标志性的实战大捷，珍藏在第二张档案棉纸之上。左栏记录例 5.5：将 100 件 5 至 50 磅的均匀分布包裹装上货机。单件矩放大为总均值 2750 磅、总标准差 129.9 磅。将 3000 磅上限标准化得 z = 1.92，超载风险瞬间锁定为 2.74%。下方并列着双轨手册：正向查概率，逆向反解样本量 n。右栏熠熠生辉的，是切比雪夫与中心极限定理的完整民调征服对照表。借助安全上界 σ ≤ 1/2，±1% 民调人数从 50000 暴降五倍多至 9604。放宽至报刊 ±3% 标准再除以 9，从 5556 锐减至 1067 人。水彩钟形曲线勾勒出经典的 95% 临界值 z* = 1.96。翻开下一页，迎接棣莫弗-拉普拉斯近似与 ±1/2 连续性修正的魔力。",
+    "segments": [
+      {
+        "en": "Let us preserve our two flagship applied triumphs on our second archival cotton-paper plate.",
+        "zh": "让我们把这两场标志性的实战大捷，珍藏在第二张档案棉纸之上。"
+      },
+      {
+        "en": "In the left column stands Example Five Point Five: one hundred uniform packages on a cargo plane.",
+        "zh": "左栏记录例 5.5：将 100 件 5 至 50 磅的均匀分布包裹装上货机。"
+      },
+      {
+        "en": "Single-package moments scale to total mean two thousand seven fifty and standard deviation one twenty-nine point nine.",
+        "zh": "单件矩放大为总均值 2750 磅、总标准差 129.9 磅。"
+      },
+      {
+        "en": "Standardizing three thousand pounds gives z equals one point nine two, pinning overload risk at two point seven four percent.",
+        "zh": "将 3000 磅上限标准化得 z = 1.92，超载风险瞬间锁定为 2.74%。"
+      },
+      {
+        "en": "Below it sit our twin rails: Forward Mode finding probability, and Backward Mode designing sample size n.",
+        "zh": "下方并列着双轨手册：正向查概率，逆向反解样本量 n。"
+      },
+      {
+        "en": "In the right column gleams the Polling Conquest table pitting Chebyshev directly against the CLT.",
+        "zh": "右栏熠熠生辉的，是切比雪夫与中心极限定理的完整民调征服对照表。"
+      },
+      {
+        "en": "Via conservative sigma at most one half, one-percent polling drops from fifty thousand down to nine thousand six hundred and four.",
+        "zh": "借助安全上界 σ ≤ 1/2，±1% 民调人数从 50000 暴降五倍多至 9604。"
+      },
+      {
+        "en": "Widening to the newspaper three-percent standard divides by nine, slashing five thousand five fifty-six to one thousand sixty-seven.",
+        "zh": "放宽至报刊 ±3% 标准再除以 9，从 5556 锐减至 1067 人。"
+      },
+      {
+        "en": "Our watercolor bell frames the iconic ninety-five percent critical value z star equals one point nine six.",
+        "zh": "水彩钟形曲线勾勒出经典的 95% 临界值 z* = 1.96。"
+      },
+      {
+        "en": "Now turn the page to De Moivre–Laplace and the magic of the half-unit continuity correction.",
+        "zh": "翻开下一页，迎接棣莫弗-拉普拉斯近似与 ±1/2 连续性修正的魔力。"
+      }
+    ]
+  },
+  {
+    "id": "s33_binomial_36_naive_clt",
+    "act": 5,
+    "kind": "body",
+    "title": "Binomial Thirty-Six Half: Naive CLT Calculation",
+    "tts": "Let us dive straight into Professor Tsitsiklis's classic binomial blackboard calculation. Take n equals thirty-six fair coin flips, so p equals one half and S sub thirty-six is binomial thirty-six, one half. Our first goal is to approximate cumulative probability P of S sub thirty-six less than or equal to twenty-one. Step one computes exact mean and standard deviation. Expected value E of S sub thirty-six equals thirty-six times one half, giving eighteen. Variance equals n p times one minus p, thirty-six times one fourth, giving nine. Taking the square root gives a clean integer standard deviation of three. Step two standardizes S sub thirty-six at most twenty-one: subtract mean eighteen and divide by three. Twenty-one minus eighteen equals three, and three divided by three equals exactly one. So naive CLT gives Phi of one, which the standard normal table reports as zero point eight four one three.",
+    "zh": "让我们直接切入 Tsitsiklis 教授在黑板上演算的经典二项例题。考虑 36 次独立抛公平硬币，p = 1/2，S_36 服从二项(36, 1/2)。第一个目标，是近似计算累积概率 P(S_36 ≤ 21)。第一步，算出精确均值与标准差。期望 E[S_36] = 36 × 1/2 = 18。方差等于 np(1 − p) = 36 × 1/4 = 9。开方后得到一个极其漂亮的整数标准差，恰好等于 3。第二步标准化事件 S_36 ≤ 21：两边减均值 18，再除以标准差 3。21 减 18 等于 3，3 除以 3 恰好等于 1。于是朴素 CLT 化为标准正态的 Φ(1)，查表得 0.8413。",
+    "segments": [
+      {
+        "en": "Let us dive straight into Professor Tsitsiklis's classic binomial blackboard calculation.",
+        "zh": "让我们直接切入 Tsitsiklis 教授在黑板上演算的经典二项例题。"
+      },
+      {
+        "en": "Take n equals thirty-six fair coin flips, so p equals one half and S sub thirty-six is binomial thirty-six, one half.",
+        "zh": "考虑 36 次独立抛公平硬币，p = 1/2，S_36 服从二项(36, 1/2)。"
+      },
+      {
+        "en": "Our first goal is to approximate cumulative probability P of S sub thirty-six less than or equal to twenty-one.",
+        "zh": "第一个目标，是近似计算累积概率 P(S_36 ≤ 21)。"
+      },
+      {
+        "en": "Step one computes exact mean and standard deviation.",
+        "zh": "第一步，算出精确均值与标准差。"
+      },
+      {
+        "en": "Expected value E of S sub thirty-six equals thirty-six times one half, giving eighteen.",
+        "zh": "期望 E[S_36] = 36 × 1/2 = 18。"
+      },
+      {
+        "en": "Variance equals n p times one minus p, thirty-six times one fourth, giving nine.",
+        "zh": "方差等于 np(1 − p) = 36 × 1/4 = 9。"
+      },
+      {
+        "en": "Taking the square root gives a clean integer standard deviation of three.",
+        "zh": "开方后得到一个极其漂亮的整数标准差，恰好等于 3。"
+      },
+      {
+        "en": "Step two standardizes S sub thirty-six at most twenty-one: subtract mean eighteen and divide by three.",
+        "zh": "第二步标准化事件 S_36 ≤ 21：两边减均值 18，再除以标准差 3。"
+      },
+      {
+        "en": "Twenty-one minus eighteen equals three, and three divided by three equals exactly one.",
+        "zh": "21 减 18 等于 3，3 除以 3 恰好等于 1。"
+      },
+      {
+        "en": "So naive CLT gives Phi of one, which the standard normal table reports as zero point eight four one three.",
+        "zh": "于是朴素 CLT 化为标准正态的 Φ(1)，查表得 0.8413。"
+      }
+    ]
+  },
+  {
+    "id": "s34_exact_binomial_gap",
+    "act": 5,
+    "kind": "body",
+    "title": "Comparing Against the Exact Binomial Sum and Finding the Slice",
+    "tts": "Now comes the moment of truth: how close did zero point eight four one three land to exact truth. For n equals thirty-six, two lines of code sum the exact binomial PMF from k equals zero to twenty-one. Adding thirty-six choose k times one half to the thirty-sixth across twenty-two terms gives exact probability zero point eight seven eight five. Compare side by side: naive CLT gave zero point eight four one three against exact zero point eight seven eight five. That nearly three point seven percentage-point gap is decent for a rough sketch, yet hardly stellar. Can we do much better while keeping the simplicity of the normal table. Zoom into the binomial histogram overlaid by the approximating normal curve of mean eighteen and variance nine. Each integer k sits centered inside a unit-width bar spanning k minus one half to k plus one half. Integrating the normal curve only up to twenty-one drops a guillotine straight through the middle of bar twenty-one, chopping off and discarding the entire right half of bar twenty-one from twenty-one to twenty-one point five.",
+    "zh": "检验成色的时刻到了：0.8413 距离真实精确值究竟差了多少。对 n = 36，两行代码就能把 k 从 0 到 21 的精确二项概率逐项加总。将全部 22 项组合数乘以 (1/2)³⁶ 相加，精确概率为 0.8785。并排一比：朴素 CLT 给出 0.8413，精确真值却是 0.8785。相差近 3.7 个百分点，粗略估算尚可，却绝谈不上惊艳。我们能否在保住查表简便性的前提下，把精度大幅推高。把镜头拉近到二项直方图与均值 18、方差 9 的近似正态曲线。每个整数 k 端坐在一根宽为 1、横跨 [k − 1/2, k + 1/2] 的概率柱中央。若把正态曲线只积到 21，就等于在 21 号柱中央劈下一道断头台，硬生生切掉并丢弃了 21 号柱从 21 到 21.5 的整整右半边。",
+    "segments": [
+      {
+        "en": "Now comes the moment of truth: how close did zero point eight four one three land to exact truth.",
+        "zh": "检验成色的时刻到了：0.8413 距离真实精确值究竟差了多少。"
+      },
+      {
+        "en": "For n equals thirty-six, two lines of code sum the exact binomial PMF from k equals zero to twenty-one.",
+        "zh": "对 n = 36，两行代码就能把 k 从 0 到 21 的精确二项概率逐项加总。"
+      },
+      {
+        "en": "Adding thirty-six choose k times one half to the thirty-sixth across twenty-two terms gives exact probability zero point eight seven eight five.",
+        "zh": "将全部 22 项组合数乘以 (1/2)³⁶ 相加，精确概率为 0.8785。"
+      },
+      {
+        "en": "Compare side by side: naive CLT gave zero point eight four one three against exact zero point eight seven eight five.",
+        "zh": "并排一比：朴素 CLT 给出 0.8413，精确真值却是 0.8785。"
+      },
+      {
+        "en": "That nearly three point seven percentage-point gap is decent for a rough sketch, yet hardly stellar.",
+        "zh": "相差近 3.7 个百分点，粗略估算尚可，却绝谈不上惊艳。"
+      },
+      {
+        "en": "Can we do much better while keeping the simplicity of the normal table.",
+        "zh": "我们能否在保住查表简便性的前提下，把精度大幅推高。"
+      },
+      {
+        "en": "Zoom into the binomial histogram overlaid by the approximating normal curve of mean eighteen and variance nine.",
+        "zh": "把镜头拉近到二项直方图与均值 18、方差 9 的近似正态曲线。"
+      },
+      {
+        "en": "Each integer k sits centered inside a unit-width bar spanning k minus one half to k plus one half.",
+        "zh": "每个整数 k 端坐在一根宽为 1、横跨 [k − 1/2, k + 1/2] 的概率柱中央。"
+      },
+      {
+        "en": "Integrating the normal curve only up to twenty-one drops a guillotine straight through the middle of bar twenty-one,",
+        "zh": "若把正态曲线只积到 21，就等于在 21 号柱中央劈下一道断头台，"
+      },
+      {
+        "en": "chopping off and discarding the entire right half of bar twenty-one from twenty-one to twenty-one point five.",
+        "zh": "硬生生切掉并丢弃了 21 号柱从 21 到 21.5 的整整右半边。"
+      }
+    ]
+  },
+  {
+    "id": "s35_three_equivalent_events_question",
+    "act": 5,
+    "kind": "question",
+    "title": "The Smart Person Dilemma: Choosing the Right Cutoff",
+    "tts": "Here Professor Tsitsiklis introduces a clever skeptic right beside the blackboard. Because S sub thirty-six is strictly integer-valued, nothing can occur between twenty-one and twenty-two. Discretely, S sub thirty-six at most twenty-one, strictly less than twenty-two, and at most twenty-one point five are identical events. Yet under a continuous normal curve of mean eighteen and variance nine, those three cutoffs yield three distinct areas. Stopping at twenty-one gives zero point eight four one three, chopping bar twenty-one in half and underestimating. Running to twenty-two gives Phi of four thirds, near zero point nine zero eight eight, stealing half of bar twenty-two. Inspect the exact vertical boundary separating unit bar twenty-one from unit bar twenty-two on screen. Which continuous cutoff splits the difference to capture bar twenty-one cleanly without invading bar twenty-two: twenty-one point zero, twenty-one point five, or twenty-two point zero?",
+    "zh": "此刻，Tsitsiklis 教授在黑板旁请出了一位机灵的质疑者。因 S_36 严格只取整数，在 21 与 22 之间绝不会发生任何结果。作为离散事件，S_36 ≤ 21、S_36 < 22 与 S_36 ≤ 21.5 完全等价。但在均值 18、方差 9 的连续正态曲线下，三个截点给出不同面积。停在 21 得 0.8413，切掉了 21 号柱右半边，明显偏低。积到 22 得 Φ(4/3) ≈ 0.9088，偷走 22 号柱左半边，又明显偏高。紧盯屏幕上隔开 21 号柱与 22 号柱的精确分界线。哪个连续截点能折中取巧，完整包住 21 号柱又不侵占 22 号柱：21.0、21.5 还是 22.0？",
+    "segments": [
+      {
+        "en": "Here Professor Tsitsiklis introduces a clever skeptic right beside the blackboard.",
+        "zh": "此刻，Tsitsiklis 教授在黑板旁请出了一位机灵的质疑者。"
+      },
+      {
+        "en": "Because S sub thirty-six is strictly integer-valued, nothing can occur between twenty-one and twenty-two.",
+        "zh": "因 S_36 严格只取整数，在 21 与 22 之间绝不会发生任何结果。"
+      },
+      {
+        "en": "Discretely, S sub thirty-six at most twenty-one, strictly less than twenty-two, and at most twenty-one point five are identical events.",
+        "zh": "作为离散事件，S_36 ≤ 21、S_36 < 22 与 S_36 ≤ 21.5 完全等价。"
+      },
+      {
+        "en": "Yet under a continuous normal curve of mean eighteen and variance nine, those three cutoffs yield three distinct areas.",
+        "zh": "但在均值 18、方差 9 的连续正态曲线下，三个截点给出不同面积。"
+      },
+      {
+        "en": "Stopping at twenty-one gives zero point eight four one three, chopping bar twenty-one in half and underestimating.",
+        "zh": "停在 21 得 0.8413，切掉了 21 号柱右半边，明显偏低。"
+      },
+      {
+        "en": "Running to twenty-two gives Phi of four thirds, near zero point nine zero eight eight, stealing half of bar twenty-two.",
+        "zh": "积到 22 得 Φ(4/3) ≈ 0.9088，偷走 22 号柱左半边，又明显偏高。"
+      },
+      {
+        "en": "Inspect the exact vertical boundary separating unit bar twenty-one from unit bar twenty-two on screen.",
+        "zh": "紧盯屏幕上隔开 21 号柱与 22 号柱的精确分界线。"
+      },
+      {
+        "en": "Which continuous cutoff splits the difference to capture bar twenty-one cleanly without invading bar twenty-two:",
+        "zh": "哪个连续截点能折中取巧，完整包住 21 号柱又不侵占 22 号柱："
+      },
+      {
+        "en": "twenty-one point zero, twenty-one point five, or twenty-two point zero?",
+        "zh": "21.0、21.5 还是 22.0？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s36_half_correction_miracle",
+    "act": 5,
+    "kind": "body",
+    "title": "The Half-Unit Continuity Correction Miracle",
+    "tts": "Splitting the difference right at midpoint twenty-one point five captures the entire unit bar of twenty-one cleanly. Watch what happens when we replace twenty-one with twenty-one point five in our standardization. The mean stays eighteen and the standard deviation stays three. The new numerator becomes twenty-one point five minus eighteen, which equals three point five. Dividing three point five by three equals one plus zero point five over three, approximately one point one seven. Now open the standard normal table and look up Phi of one point one seven. The table returns zero point eight seven nine zero. Compare that corrected value against exact binomial probability zero point eight seven eight five. Adding that tiny half unit slashed approximation error from zero point zero three seven two down to zero point zero zero zero five. That seventy-four-fold leap in precision earns the plus-or-minus one-half continuity correction its legendary status.",
+    "zh": "在中点 21.5 处折中切分，便严丝合缝地包进了 21 号柱的全部面积。看我们在标准化算式中把 21 换成 21.5 后，会发生怎样的奇迹。均值依旧是 18，标准差依旧是 3。新分子变成 21.5 − 18 = 3.5。3.5 除以 3 等于 1 + 0.5/3，约等于 1.17。现在翻开标准正态表，查出 Φ(1.17)。表格赫然给出 0.8790。将这个修正结果与精确二项概率 0.8785 放在一起对比。仅仅添上这小小的半格，误差便从 0.0372 一举砍到 0.0005。精度暴涨整整七十四倍，这正是 ±1/2 连续性修正享有传奇美誉的原因。",
+    "segments": [
+      {
+        "en": "Splitting the difference right at midpoint twenty-one point five captures the entire unit bar of twenty-one cleanly.",
+        "zh": "在中点 21.5 处折中切分，便严丝合缝地包进了 21 号柱的全部面积。"
+      },
+      {
+        "en": "Watch what happens when we replace twenty-one with twenty-one point five in our standardization.",
+        "zh": "看我们在标准化算式中把 21 换成 21.5 后，会发生怎样的奇迹。"
+      },
+      {
+        "en": "The mean stays eighteen and the standard deviation stays three.",
+        "zh": "均值依旧是 18，标准差依旧是 3。"
+      },
+      {
+        "en": "The new numerator becomes twenty-one point five minus eighteen, which equals three point five.",
+        "zh": "新分子变成 21.5 − 18 = 3.5。"
+      },
+      {
+        "en": "Dividing three point five by three equals one plus zero point five over three, approximately one point one seven.",
+        "zh": "3.5 除以 3 等于 1 + 0.5/3，约等于 1.17。"
+      },
+      {
+        "en": "Now open the standard normal table and look up Phi of one point one seven.",
+        "zh": "现在翻开标准正态表，查出 Φ(1.17)。"
+      },
+      {
+        "en": "The table returns zero point eight seven nine zero.",
+        "zh": "表格赫然给出 0.8790。"
+      },
+      {
+        "en": "Compare that corrected value against exact binomial probability zero point eight seven eight five.",
+        "zh": "将这个修正结果与精确二项概率 0.8785 放在一起对比。"
+      },
+      {
+        "en": "Adding that tiny half unit slashed approximation error from zero point zero three seven two down to zero point zero zero zero five.",
+        "zh": "仅仅添上这小小的半格，误差便从 0.0372 一举砍到 0.0005。"
+      },
+      {
+        "en": "That seventy-four-fold leap in precision earns the plus-or-minus one-half continuity correction its legendary status.",
+        "zh": "精度暴涨整整七十四倍，这正是 ±1/2 连续性修正享有传奇美誉的原因。"
+      }
+    ]
+  },
+  {
+    "id": "s37_single_point_pmf_problem",
+    "act": 5,
+    "kind": "body",
+    "title": "Using Half-Unit Windows to Approximate Individual PMFs",
+    "tts": "Now Professor Tsitsiklis pushes this midpoint insight one extraordinary step further. Suppose you want the probability of a single exact integer, such as P of S sub thirty-six equals nineteen. If you naively treat S sub thirty-six as continuous normal and evaluate at exact point nineteen, every continuous distribution assigns probability exactly zero to a single point. You get zero, telling you nothing useful about bar nineteen's height. Yet our half-unit continuity lens rescues the calculation immediately. For integer S sub thirty-six, landing on nineteen is identical to falling between eighteen point five and nineteen point five. Geometrically, we allocate each slice of continuous normal area directly to its nearest integer. Everything from eighteen point five to nineteen point five belongs strictly to nineteen, matching bar nineteen's unit width. Integrating across that green unit slab directly approximates an individual binomial PMF bar.",
+    "zh": "接下来，Tsitsiklis 教授把这一中点洞见向前推进了令人拍案的一步。假如你想求单个确切整数的概率，比如 P(S_36 = 19)，该怎么办。若天真地把 S_36 当作连续正态，直接求它在单点 19 上的概率，任何连续分布在单个点上的概率都恒等于 0。算出一个 0，对 19 号柱的真实高度毫无帮助。但我们的 ±1/2 连续性透镜立刻化腐朽为神奇。对整数 S_36 而言，等于 19 与落在区间 [18.5, 19.5] 完全等价。几何上，我们把正态钟形曲线下的连续面积就近归属给最近的整数。18.5 到 19.5 之间的面积悉数划归 19，与 19 号柱的单位宽度严丝合缝。对这片绿色单位窄带求正态积分，就能直接逼近单个二项柱高。",
+    "segments": [
+      {
+        "en": "Now Professor Tsitsiklis pushes this midpoint insight one extraordinary step further.",
+        "zh": "接下来，Tsitsiklis 教授把这一中点洞见向前推进了令人拍案的一步。"
+      },
+      {
+        "en": "Suppose you want the probability of a single exact integer, such as P of S sub thirty-six equals nineteen.",
+        "zh": "假如你想求单个确切整数的概率，比如 P(S_36 = 19)，该怎么办。"
+      },
+      {
+        "en": "If you naively treat S sub thirty-six as continuous normal and evaluate at exact point nineteen,",
+        "zh": "若天真地把 S_36 当作连续正态，直接求它在单点 19 上的概率，"
+      },
+      {
+        "en": "every continuous distribution assigns probability exactly zero to a single point.",
+        "zh": "任何连续分布在单个点上的概率都恒等于 0。"
+      },
+      {
+        "en": "You get zero, telling you nothing useful about bar nineteen's height.",
+        "zh": "算出一个 0，对 19 号柱的真实高度毫无帮助。"
+      },
+      {
+        "en": "Yet our half-unit continuity lens rescues the calculation immediately.",
+        "zh": "但我们的 ±1/2 连续性透镜立刻化腐朽为神奇。"
+      },
+      {
+        "en": "For integer S sub thirty-six, landing on nineteen is identical to falling between eighteen point five and nineteen point five.",
+        "zh": "对整数 S_36 而言，等于 19 与落在区间 [18.5, 19.5] 完全等价。"
+      },
+      {
+        "en": "Geometrically, we allocate each slice of continuous normal area directly to its nearest integer.",
+        "zh": "几何上，我们把正态钟形曲线下的连续面积就近归属给最近的整数。"
+      },
+      {
+        "en": "Everything from eighteen point five to nineteen point five belongs strictly to nineteen, matching bar nineteen's unit width.",
+        "zh": "18.5 到 19.5 之间的面积悉数划归 19，与 19 号柱的单位宽度严丝合缝。"
+      },
+      {
+        "en": "Integrating across that green unit slab directly approximates an individual binomial PMF bar.",
+        "zh": "对这片绿色单位窄带求正态积分，就能直接逼近单个二项柱高。"
+      }
+    ]
+  },
+  {
+    "id": "s38_pmf_19_calculation",
+    "act": 5,
+    "kind": "body",
+    "title": "Executing the Exact Calculation for P of S_36 Equals 19",
+    "tts": "Let us run the exact board mechanics for P of S sub thirty-six equals nineteen. Start from the equivalent unit window: eighteen point five at most S sub thirty-six at most nineteen point five. Standardize all three sides by subtracting mean eighteen and dividing by standard deviation three. On the left, zero point five divided by three equals approximately zero point one seven. On the right, one point five divided by three equals zero point five zero cleanly. The CLT replaces Z sub thirty-six by standard normal Z between zero point one seven and zero point five zero. Write that probability as two standard normal CDFs: Phi of zero point five zero minus Phi of zero point one seven. Table lookup gives zero point six nine one five minus zero point five six seven five, equal to zero point one two four zero. Compare against exact binomial thirty-six choose nineteen times one half to the thirty-sixth: zero point one two five one. Using unrounded one sixth hits zero point one two five three, matching exact truth to three decimal places.",
+    "zh": "让我们在黑板上把 P(S_36 = 19) 的全套算式一步步走完。从等价单位窗口起步：18.5 ≤ S_36 ≤ 19.5。对不等式三端同时标准化：减去均值 18，除以标准差 3。左端 (18.5 − 18)/3 = 0.5/3，约等于 0.17。右端 (19.5 − 18)/3 = 1.5/3，干脆地等于 0.50。套用 CLT，把 Z_36 换为落在 0.17 与 0.50 间的标准正态变量 Z。写成两次标准正态 CDF 之差：Φ(0.50) − Φ(0.17)。查表得 0.6915 − 0.5675 = 0.1240。对照精确二项值 C(36, 19)·(1/2)³⁶，真值为 0.1251。若不舍入 1/6，精确 Φ 差值更达 0.1253，吻合至小数点后第三位。",
+    "segments": [
+      {
+        "en": "Let us run the exact board mechanics for P of S sub thirty-six equals nineteen.",
+        "zh": "让我们在黑板上把 P(S_36 = 19) 的全套算式一步步走完。"
+      },
+      {
+        "en": "Start from the equivalent unit window: eighteen point five at most S sub thirty-six at most nineteen point five.",
+        "zh": "从等价单位窗口起步：18.5 ≤ S_36 ≤ 19.5。"
+      },
+      {
+        "en": "Standardize all three sides by subtracting mean eighteen and dividing by standard deviation three.",
+        "zh": "对不等式三端同时标准化：减去均值 18，除以标准差 3。"
+      },
+      {
+        "en": "On the left, zero point five divided by three equals approximately zero point one seven.",
+        "zh": "左端 (18.5 − 18)/3 = 0.5/3，约等于 0.17。"
+      },
+      {
+        "en": "On the right, one point five divided by three equals zero point five zero cleanly.",
+        "zh": "右端 (19.5 − 18)/3 = 1.5/3，干脆地等于 0.50。"
+      },
+      {
+        "en": "The CLT replaces Z sub thirty-six by standard normal Z between zero point one seven and zero point five zero.",
+        "zh": "套用 CLT，把 Z_36 换为落在 0.17 与 0.50 间的标准正态变量 Z。"
+      },
+      {
+        "en": "Write that probability as two standard normal CDFs: Phi of zero point five zero minus Phi of zero point one seven.",
+        "zh": "写成两次标准正态 CDF 之差：Φ(0.50) − Φ(0.17)。"
+      },
+      {
+        "en": "Table lookup gives zero point six nine one five minus zero point five six seven five, equal to zero point one two four zero.",
+        "zh": "查表得 0.6915 − 0.5675 = 0.1240。"
+      },
+      {
+        "en": "Compare against exact binomial thirty-six choose nineteen times one half to the thirty-sixth: zero point one two five one.",
+        "zh": "对照精确二项值 C(36, 19)·(1/2)³⁶，真值为 0.1251。"
+      },
+      {
+        "en": "Using unrounded one sixth hits zero point one two five three, matching exact truth to three decimal places.",
+        "zh": "若不舍入 1/6，精确 Φ 差值更达 0.1253，吻合至小数点后第三位。"
+      }
+    ]
+  },
+  {
+    "id": "s39_de_moivre_laplace_history",
+    "act": 5,
+    "kind": "body",
+    "title": "History Reversed: De Moivre and Laplace Came First",
+    "tts": "Right here, Professor Tsitsiklis shares a delightful historical twist flipping our lecture order upside down. Today we began with the general CLT and introduced the binomial PMF trick as a specialized refinement. Historically, the exact opposite unfolded nearly three hundred years ago. In Seventeen Thirty-Three, Abraham de Moivre studied fair coin flips, a binomial with p equals one half. Computing massive factorials by hand was grueling, so de Moivre attacked the binomial PMF directly with asymptotic algebra. Out of those binomial factorials emerged the bell-shaped exponential curve exp of minus z squared over two. In Eighteen Twelve, Pierre-Simon Laplace extended that binomial normal approximation to arbitrary probabilities p. Only much later did mathematicians generalize that binomial miracle into the universal CDF Central Limit Theorem. What looks like a modern refinement for coins was actually the birthplace of the entire CLT. That historic cornerstone bears their joint names: the De Moivre–Laplace theorem.",
+    "zh": "就在这里，Tsitsiklis 教授道出了一段令课堂顺序瞬间反转的历史佳话。今天我们先讲一般中心极限定理，随后才引出二项 PMF 修正技巧。可是在将近三百年前的真实数学史上，顺序恰恰完全相反。1733 年，亚伯拉罕·棣莫弗研究抛公平硬币，即 p = 1/2 的二项分布。手算庞大阶乘苦不堪言，棣莫弗直接用渐近代数硬攻二项质量函数。在二项阶乘的化简之中，标志性钟形指数曲线 exp(−z²/2) 破茧而出。1812 年，拉普拉斯将二项正态近似推广到了任意成功概率 p。直到更晚，数学家们才将其升华为普适的 CDF 中心极限定理。看似精巧的硬币修正技巧，竟是整座中心极限定理大厦的诞生地。这块不朽的奠基石由两位先驱共同冠名：棣莫弗-拉普拉斯定理。",
+    "segments": [
+      {
+        "en": "Right here, Professor Tsitsiklis shares a delightful historical twist flipping our lecture order upside down.",
+        "zh": "就在这里，Tsitsiklis 教授道出了一段令课堂顺序瞬间反转的历史佳话。"
+      },
+      {
+        "en": "Today we began with the general CLT and introduced the binomial PMF trick as a specialized refinement.",
+        "zh": "今天我们先讲一般中心极限定理，随后才引出二项 PMF 修正技巧。"
+      },
+      {
+        "en": "Historically, the exact opposite unfolded nearly three hundred years ago.",
+        "zh": "可是在将近三百年前的真实数学史上，顺序恰恰完全相反。"
+      },
+      {
+        "en": "In Seventeen Thirty-Three, Abraham de Moivre studied fair coin flips, a binomial with p equals one half.",
+        "zh": "1733 年，亚伯拉罕·棣莫弗研究抛公平硬币，即 p = 1/2 的二项分布。"
+      },
+      {
+        "en": "Computing massive factorials by hand was grueling, so de Moivre attacked the binomial PMF directly with asymptotic algebra.",
+        "zh": "手算庞大阶乘苦不堪言，棣莫弗直接用渐近代数硬攻二项质量函数。"
+      },
+      {
+        "en": "Out of those binomial factorials emerged the bell-shaped exponential curve exp of minus z squared over two.",
+        "zh": "在二项阶乘的化简之中，标志性钟形指数曲线 exp(−z²/2) 破茧而出。"
+      },
+      {
+        "en": "In Eighteen Twelve, Pierre-Simon Laplace extended that binomial normal approximation to arbitrary probabilities p.",
+        "zh": "1812 年，拉普拉斯将二项正态近似推广到了任意成功概率 p。"
+      },
+      {
+        "en": "Only much later did mathematicians generalize that binomial miracle into the universal CDF Central Limit Theorem.",
+        "zh": "直到更晚，数学家们才将其升华为普适的 CDF 中心极限定理。"
+      },
+      {
+        "en": "What looks like a modern refinement for coins was actually the birthplace of the entire CLT.",
+        "zh": "看似精巧的硬币修正技巧，竟是整座中心极限定理大厦的诞生地。"
+      },
+      {
+        "en": "That historic cornerstone bears their joint names: the De Moivre–Laplace theorem.",
+        "zh": "这块不朽的奠基石由两位先驱共同冠名：棣莫弗-拉普拉斯定理。"
+      }
+    ]
+  },
+  {
+    "id": "s40_local_binomial_vs_general_cdf",
+    "act": 5,
+    "kind": "body",
+    "title": "Reconciling General CDF Rigor with Local Binomial Power",
+    "tts": "Before our closing puzzle, Tsitsiklis pauses to reconcile a subtle tension sharp listeners may have spotted. In Act Two, we proved that the general Central Limit Theorem is strictly a CDF theorem. Our period-three distribution on one, four, seven built PMF spikes three times too tall with empty gaps. Yet here we approximated individual binomial PMF P of S sub thirty-six equals nineteen accurately to three decimal places. Does our binomial triumph contradict Act Two's warning. Not at all: both truths stand completely intact side by side. Arbitrary distributions can hide lattice gaps or quirky spikes preventing PMFs from matching a bell curve. The binomial distribution, however, steps smoothly across every consecutive integer with clean unit spacing. Because of that unit-integer structure, De Moivre–Laplace delivers accurate approximations for both intervals and individual PMFs. Now let us spend our final act thinking deeply with Tsitsiklis's unforgettable Poisson paradox.",
+    "zh": "步入压轴谜题前，Tsitsiklis 停步化解敏锐听众察觉的一丝张力。在第二幕里，我们证明了一般中心极限定理严格只是 CDF 定理。取值 1、4、7 的周期 3 分布长出三倍高的脉冲，并在格点间留下空白。可刚才我们却把单个二项值 P(S_36 = 19) 精准近似到了小数点后三位。二项分布的成功是否推翻了第二幕的严谨警告。丝毫没有：两条真理并肩而立、彼此完全融洽。任意分布可能暗藏网格空隙或怪异脉冲，令其 PMF 无法贴合钟形曲线。然而二项分布以单位步长平滑踏过每一个连续整数，毫无跳格缺失。凭这副单位整数骨架，棣莫弗-拉普拉斯定理兼顾了区间累积与单个柱高。最后这一幕，让我们随 Tsitsiklis 用一道难忘的泊松悖论锤炼思维。",
+    "segments": [
+      {
+        "en": "Before our closing puzzle, Tsitsiklis pauses to reconcile a subtle tension sharp listeners may have spotted.",
+        "zh": "步入压轴谜题前，Tsitsiklis 停步化解敏锐听众察觉的一丝张力。"
+      },
+      {
+        "en": "In Act Two, we proved that the general Central Limit Theorem is strictly a CDF theorem.",
+        "zh": "在第二幕里，我们证明了一般中心极限定理严格只是 CDF 定理。"
+      },
+      {
+        "en": "Our period-three distribution on one, four, seven built PMF spikes three times too tall with empty gaps.",
+        "zh": "取值 1、4、7 的周期 3 分布长出三倍高的脉冲，并在格点间留下空白。"
+      },
+      {
+        "en": "Yet here we approximated individual binomial PMF P of S sub thirty-six equals nineteen accurately to three decimal places.",
+        "zh": "可刚才我们却把单个二项值 P(S_36 = 19) 精准近似到了小数点后三位。"
+      },
+      {
+        "en": "Does our binomial triumph contradict Act Two's warning.",
+        "zh": "二项分布的成功是否推翻了第二幕的严谨警告。"
+      },
+      {
+        "en": "Not at all: both truths stand completely intact side by side.",
+        "zh": "丝毫没有：两条真理并肩而立、彼此完全融洽。"
+      },
+      {
+        "en": "Arbitrary distributions can hide lattice gaps or quirky spikes preventing PMFs from matching a bell curve.",
+        "zh": "任意分布可能暗藏网格空隙或怪异脉冲，令其 PMF 无法贴合钟形曲线。"
+      },
+      {
+        "en": "The binomial distribution, however, steps smoothly across every consecutive integer with clean unit spacing.",
+        "zh": "然而二项分布以单位步长平滑踏过每一个连续整数，毫无跳格缺失。"
+      },
+      {
+        "en": "Because of that unit-integer structure, De Moivre–Laplace delivers accurate approximations for both intervals and individual PMFs.",
+        "zh": "凭这副单位整数骨架，棣莫弗-拉普拉斯定理兼顾了区间累积与单个柱高。"
+      },
+      {
+        "en": "Now let us spend our final act thinking deeply with Tsitsiklis's unforgettable Poisson paradox.",
+        "zh": "最后这一幕，让我们随 Tsitsiklis 用一道难忘的泊松悖论锤炼思维。"
+      }
+    ]
+  },
+  {
+    "id": "s41_poisson_paradox_setup",
+    "act": 6,
+    "kind": "body",
+    "title": "The Closing Puzzle: Slicing a Rate-One Poisson Process",
+    "tts": "Clear the blackboard for one of the finest conceptual puzzles in MIT Six Zero Four One. Consider a Poisson process over the unit interval from zero to one with arrival rate lambda equal to one. Let X denote total arrivals landing inside that entire unit interval. By definition, X follows a Poisson distribution with mean equal to one. Now chop the unit interval into n disjoint sub-intervals of length one over n. Let X sub i count the arrivals inside the i-th tiny sub-interval. Clearly, total arrivals X equals the exact sum X sub one plus X sub two plus dots plus X sub n. Now check every single condition of the Central Limit Theorem one by one. Are the X sub i independent: yes, disjoint intervals of a Poisson process are strictly independent. Are they identically distributed with finite mean and variance: yes, each X sub i is Poisson with parameter one over n.",
+    "zh": "清空黑板，迎接 MIT 6.041 中最精彩的思想谜题之一。考察运行在单位时间区间 [0, 1]、到达率 λ = 1 的泊松过程。令 X 表示落在这整个单位区间内的到达总次数。由定义，X 严格服从均值为 1 的泊松分布 Poisson(1)。现在，把单位区间均匀切成 n 个不相交的微小槽段，每段长 1/n。令 X_i 记下第 i 个微小槽段内发生的到达次数。显而易见，总到达次数 X 恰好等于总和 X_1 + X_2 + … + X_n。现在把中心极限定理的每一条前提逐项打钩核对。各 X_i 是否独立：是的，泊松过程在不相交槽段上严格独立。是否同分布且均值方差有限：是的，每个 X_i 都服从 Poisson(1/n)。",
+    "segments": [
+      {
+        "en": "Clear the blackboard for one of the finest conceptual puzzles in MIT Six Zero Four One.",
+        "zh": "清空黑板，迎接 MIT 6.041 中最精彩的思想谜题之一。"
+      },
+      {
+        "en": "Consider a Poisson process over the unit interval from zero to one with arrival rate lambda equal to one.",
+        "zh": "考察运行在单位时间区间 [0, 1]、到达率 λ = 1 的泊松过程。"
+      },
+      {
+        "en": "Let X denote total arrivals landing inside that entire unit interval.",
+        "zh": "令 X 表示落在这整个单位区间内的到达总次数。"
+      },
+      {
+        "en": "By definition, X follows a Poisson distribution with mean equal to one.",
+        "zh": "由定义，X 严格服从均值为 1 的泊松分布 Poisson(1)。"
+      },
+      {
+        "en": "Now chop the unit interval into n disjoint sub-intervals of length one over n.",
+        "zh": "现在，把单位区间均匀切成 n 个不相交的微小槽段，每段长 1/n。"
+      },
+      {
+        "en": "Let X sub i count the arrivals inside the i-th tiny sub-interval.",
+        "zh": "令 X_i 记下第 i 个微小槽段内发生的到达次数。"
+      },
+      {
+        "en": "Clearly, total arrivals X equals the exact sum X sub one plus X sub two plus dots plus X sub n.",
+        "zh": "显而易见，总到达次数 X 恰好等于总和 X_1 + X_2 + … + X_n。"
+      },
+      {
+        "en": "Now check every single condition of the Central Limit Theorem one by one.",
+        "zh": "现在把中心极限定理的每一条前提逐项打钩核对。"
+      },
+      {
+        "en": "Are the X sub i independent: yes, disjoint intervals of a Poisson process are strictly independent.",
+        "zh": "各 X_i 是否独立：是的，泊松过程在不相交槽段上严格独立。"
+      },
+      {
+        "en": "Are they identically distributed with finite mean and variance: yes, each X sub i is Poisson with parameter one over n.",
+        "zh": "是否同分布且均值方差有限：是的，每个 X_i 都服从 Poisson(1/n)。"
+      }
+    ]
+  },
+  {
+    "id": "s42_poisson_vs_normal_clash",
+    "act": 6,
+    "kind": "body",
+    "title": "A Catastrophic Contradiction: Poisson One Versus Normal",
+    "tts": "Now push that innocent decomposition to its terrifying logical conclusion. We just wrote X as a sum of n independent, identically distributed variables with finite mean and finite variance. Nothing stops us from slicing finer and finer: n equals one hundred, ten thousand, one million, heading to infinity. If we invoke the Central Limit Theorem on that sum as n goes to infinity, it would seem to prove that X must follow a normal distribution. Yet stare directly at X on our three-dimensional arena. X is permanently, unchangeably Poisson with parameter one. It places zero point three six eight at zero and one, zero point one eight four at two, and zero on every negative. No matter how finely you slice, X never flattens into a symmetric continuous normal bell stretching to minus infinity. Something deep must be broken in our CLT argument, or probability theory itself would collapse.",
+    "zh": "现在，把这套看似无害的分解推向它骇人的逻辑终点。我们刚把 X 写成了 n 个独立同分布、均值方差均有限的变量之和。没人拦得住我们越切越细：n = 100、10000、一百万，一路奔向无穷。如果在 n 趋于无穷时对这个和套用中心极限定理，似乎就能“证明” X 必须服从正态分布。可直视三维舞台上的 X 本尊吧。X 永恒不变地服从参数为 1 的泊松分布。它在 0 和 1 处放 0.368，在 2 处放 0.184，对负数概率严格为零。无论切得多碎，X 都纹丝不动，绝不会变成延伸至负无穷的对称钟形。我们的 CLT 推理中必定暗藏致命漏洞，否则整个概率论大厦就会坍塌。",
+    "segments": [
+      {
+        "en": "Now push that innocent decomposition to its terrifying logical conclusion.",
+        "zh": "现在，把这套看似无害的分解推向它骇人的逻辑终点。"
+      },
+      {
+        "en": "We just wrote X as a sum of n independent, identically distributed variables with finite mean and finite variance.",
+        "zh": "我们刚把 X 写成了 n 个独立同分布、均值方差均有限的变量之和。"
+      },
+      {
+        "en": "Nothing stops us from slicing finer and finer: n equals one hundred, ten thousand, one million, heading to infinity.",
+        "zh": "没人拦得住我们越切越细：n = 100、10000、一百万，一路奔向无穷。"
+      },
+      {
+        "en": "If we invoke the Central Limit Theorem on that sum as n goes to infinity,",
+        "zh": "如果在 n 趋于无穷时对这个和套用中心极限定理，"
+      },
+      {
+        "en": "it would seem to prove that X must follow a normal distribution.",
+        "zh": "似乎就能“证明” X 必须服从正态分布。"
+      },
+      {
+        "en": "Yet stare directly at X on our three-dimensional arena.",
+        "zh": "可直视三维舞台上的 X 本尊吧。"
+      },
+      {
+        "en": "X is permanently, unchangeably Poisson with parameter one.",
+        "zh": "X 永恒不变地服从参数为 1 的泊松分布。"
+      },
+      {
+        "en": "It places zero point three six eight at zero and one, zero point one eight four at two, and zero on every negative.",
+        "zh": "它在 0 和 1 处放 0.368，在 2 处放 0.184，对负数概率严格为零。"
+      },
+      {
+        "en": "No matter how finely you slice, X never flattens into a symmetric continuous normal bell stretching to minus infinity.",
+        "zh": "无论切得多碎，X 都纹丝不动，绝不会变成延伸至负无穷的对称钟形。"
+      },
+      {
+        "en": "Something deep must be broken in our CLT argument, or probability theory itself would collapse.",
+        "zh": "我们的 CLT 推理中必定暗藏致命漏洞，否则整个概率论大厦就会坍塌。"
+      }
+    ]
+  },
+  {
+    "id": "s43_poisson_paradox_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Spot the Hidden Assumption That Saved Probability Theory",
+    "tts": "Professor Tsitsiklis pauses and turns this exact puzzle directly over to the lecture hall. Double-check our evidence board carefully so you do not chase a false clue. For any fixed n, slot counts X sub one through X sub n are genuinely independent across disjoint intervals. They genuinely share identical distributions, each being Poisson with parameter one over n. Every single summand has finite mean one over n and finite variance one over n. Yet our argument claims sending n to infinity turns Poisson one into a normal distribution, which is completely false. Watch how each individual micro-distribution X sub i behaves as n climbs higher and higher. What hidden, unstated assumption of the Central Limit Theorem did this subdivision trick secretly violate: did independence fail, did the variance become infinite, or did the distribution of each X sub i change as n grew?",
+    "zh": "Tsitsiklis 教授停下粉笔，把这道原汁原味的谜题直接抛向听众。仔细复核线索板上的每一条事实，切莫被假线索带偏。对任意给定 n，不相交槽段上的计数 X_1 到 X_n 确实彼此独立。它们确实严格同分布，每一个都服从参数 1/n 的泊松分布。每一个加项都拥有有限均值 1/n 与有限方差 1/n。可我们的推论却声称令 n 趋于无穷能把 Poisson(1) 变成正态，这显然荒谬。紧盯当 n 越爬越高时，每个微观变量 X_i 的分布自身发生了什么变化。这套切分把戏暗中违背了中心极限定理哪一条隐含前提：是独立性失效了，是方差变成无穷大了，还是每个 X_i 的分布随 n 增大而改变了？",
+    "segments": [
+      {
+        "en": "Professor Tsitsiklis pauses and turns this exact puzzle directly over to the lecture hall.",
+        "zh": "Tsitsiklis 教授停下粉笔，把这道原汁原味的谜题直接抛向听众。"
+      },
+      {
+        "en": "Double-check our evidence board carefully so you do not chase a false clue.",
+        "zh": "仔细复核线索板上的每一条事实，切莫被假线索带偏。"
+      },
+      {
+        "en": "For any fixed n, slot counts X sub one through X sub n are genuinely independent across disjoint intervals.",
+        "zh": "对任意给定 n，不相交槽段上的计数 X_1 到 X_n 确实彼此独立。"
+      },
+      {
+        "en": "They genuinely share identical distributions, each being Poisson with parameter one over n.",
+        "zh": "它们确实严格同分布，每一个都服从参数 1/n 的泊松分布。"
+      },
+      {
+        "en": "Every single summand has finite mean one over n and finite variance one over n.",
+        "zh": "每一个加项都拥有有限均值 1/n 与有限方差 1/n。"
+      },
+      {
+        "en": "Yet our argument claims sending n to infinity turns Poisson one into a normal distribution, which is completely false.",
+        "zh": "可我们的推论却声称令 n 趋于无穷能把 Poisson(1) 变成正态，这显然荒谬。"
+      },
+      {
+        "en": "Watch how each individual micro-distribution X sub i behaves as n climbs higher and higher.",
+        "zh": "紧盯当 n 越爬越高时，每个微观变量 X_i 的分布自身发生了什么变化。"
+      },
+      {
+        "en": "What hidden, unstated assumption of the Central Limit Theorem did this subdivision trick secretly violate:",
+        "zh": "这套切分把戏暗中违背了中心极限定理哪一条隐含前提："
+      },
+      {
+        "en": "did independence fail, did the variance become infinite, or did the distribution of each X sub i change as n grew?",
+        "zh": "是独立性失效了，是方差变成无穷大了，还是每个 X_i 的分布随 n 增大而改变了？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s44_fixed_distribution_resolution",
+    "act": 6,
+    "kind": "body",
+    "title": "The Fixed-Distribution Law Rescues the CLT",
+    "tts": "The hidden assumption we violated is that each X sub i changed distribution every time n grew. Read the true fine print of the Central Limit Theorem with fresh eyes. Step one requires you to fix one single probability distribution upfront and freeze it in stone. Only after locking that distribution permanently may you add more independent copies drawn from it. Look at the sleight of hand Tsitsiklis played in the Poisson puzzle. Whenever n doubled, we did not merely add more copies of the same variable. We swapped every X sub i for a brand-new, thinner variable whose mean and variance shrank to one over n. Such a moving scheme is a triangular array, lying outside the standard i.i.d. Central Limit Theorem. As Tsitsiklis jokes, we are mighty lucky the CLT does not apply here, because otherwise a catastrophic contradiction would have destroyed probability theory.",
+    "zh": "我们违背的隐含前提正是：每当 n 增大，每个 X_i 的分布本身都在改变。用全新的眼光重新审视中心极限定理的真正条文。第一步要求你事先选定唯一一个概率分布并彻底冻结。唯有把该分布永久锁死，才能不断叠加出自同一分布的独立副本。看清 Tsitsiklis 在泊松谜题中施展的偷天换日。每当 n 翻倍，我们并不是单纯多加几个一模一样的变量。我们把每个 X_i 悄悄掉包成了更细瘦的新变量，均值方差缩水为 1/n。这种随 n 变动的和称为三角阵列，超出标准 i.i.d. CLT 的适用范围。正如 Tsitsiklis 笑着打趣的那样，幸亏中心极限定理在这里不适用，否则这场灾难性矛盾早就把整座概率论摧毁了。",
+    "segments": [
+      {
+        "en": "The hidden assumption we violated is that each X sub i changed distribution every time n grew.",
+        "zh": "我们违背的隐含前提正是：每当 n 增大，每个 X_i 的分布本身都在改变。"
+      },
+      {
+        "en": "Read the true fine print of the Central Limit Theorem with fresh eyes.",
+        "zh": "用全新的眼光重新审视中心极限定理的真正条文。"
+      },
+      {
+        "en": "Step one requires you to fix one single probability distribution upfront and freeze it in stone.",
+        "zh": "第一步要求你事先选定唯一一个概率分布并彻底冻结。"
+      },
+      {
+        "en": "Only after locking that distribution permanently may you add more independent copies drawn from it.",
+        "zh": "唯有把该分布永久锁死，才能不断叠加出自同一分布的独立副本。"
+      },
+      {
+        "en": "Look at the sleight of hand Tsitsiklis played in the Poisson puzzle.",
+        "zh": "看清 Tsitsiklis 在泊松谜题中施展的偷天换日。"
+      },
+      {
+        "en": "Whenever n doubled, we did not merely add more copies of the same variable.",
+        "zh": "每当 n 翻倍，我们并不是单纯多加几个一模一样的变量。"
+      },
+      {
+        "en": "We swapped every X sub i for a brand-new, thinner variable whose mean and variance shrank to one over n.",
+        "zh": "我们把每个 X_i 悄悄掉包成了更细瘦的新变量，均值方差缩水为 1/n。"
+      },
+      {
+        "en": "Such a moving scheme is a triangular array, lying outside the standard i.i.d. Central Limit Theorem.",
+        "zh": "这种随 n 变动的和称为三角阵列，超出标准 i.i.d. CLT 的适用范围。"
+      },
+      {
+        "en": "As Tsitsiklis jokes, we are mighty lucky the CLT does not apply here,",
+        "zh": "正如 Tsitsiklis 笑着打趣的那样，幸亏中心极限定理在这里不适用，"
+      },
+      {
+        "en": "because otherwise a catastrophic contradiction would have destroyed probability theory.",
+        "zh": "否则这场灾难性矛盾早就把整座概率论摧毁了。"
+      }
+    ]
+  },
+  {
+    "id": "s45_when_clt_works_vs_fails",
+    "act": 6,
+    "kind": "body",
+    "title": "Diagnostic Field Guide: When CLT Works Versus When It Fails",
+    "tts": "Before our final comparison, let us assemble a crisp checklist of when the CLT works versus when it fails. On the green side, the CLT shines whenever four pillars stand firm together. First, the distribution of each X sub i stays completely fixed as n grows. Second, every X sub i possesses a finite mean mu and a strictly positive finite variance sigma squared. Third, the summands are independent, or at worst only weakly dependent. Fourth, sample size n is large enough to wash out initial skewness, typically twenty to thirty or more. Now inspect the three classic red failure modes where naive CLT breaks down. Failure One is a moving distribution shifting with n, exactly like our Poisson one-over-n paradox. Failure Two is infinite variance or extreme heavy tails, like Cauchy variables or violent financial crashes. Failure Three is strong persistent dependence: identical copies of one flip never average out randomness.",
+    "zh": "进入最后对比前，让我们梳理一份清晰清单：CLT 何时奏效、何时失灵。在绿色奏效栏中，只要四根支柱同时稳固，中心极限定理便光芒万丈。其一，每个 X_i 的分布随 n 增大始终保持冻结不变。其二，每个 X_i 具备有限均值 μ 与严格为正的有限方差 σ²。其三，各加项彼此独立，或至多仅有微弱相关性。其四，样本量 n 足够大以抚平初始偏态，通常达到 20 至 30 以上。再看朴素 CLT 彻底失灵的三大经典红色禁区。禁区一是分布随 n 变动，正如刚才的 Poisson(1/n) 切分悖论。禁区二是无穷方差或极端厚尾，如柯西分布与剧烈金融崩盘。禁区三是强烈持续相依：同一次结果的完全复制品永远无法平均消噪。",
+    "segments": [
+      {
+        "en": "Before our final comparison, let us assemble a crisp checklist of when the CLT works versus when it fails.",
+        "zh": "进入最后对比前，让我们梳理一份清晰清单：CLT 何时奏效、何时失灵。"
+      },
+      {
+        "en": "On the green side, the CLT shines whenever four pillars stand firm together.",
+        "zh": "在绿色奏效栏中，只要四根支柱同时稳固，中心极限定理便光芒万丈。"
+      },
+      {
+        "en": "First, the distribution of each X sub i stays completely fixed as n grows.",
+        "zh": "其一，每个 X_i 的分布随 n 增大始终保持冻结不变。"
+      },
+      {
+        "en": "Second, every X sub i possesses a finite mean mu and a strictly positive finite variance sigma squared.",
+        "zh": "其二，每个 X_i 具备有限均值 μ 与严格为正的有限方差 σ²。"
+      },
+      {
+        "en": "Third, the summands are independent, or at worst only weakly dependent.",
+        "zh": "其三，各加项彼此独立，或至多仅有微弱相关性。"
+      },
+      {
+        "en": "Fourth, sample size n is large enough to wash out initial skewness, typically twenty to thirty or more.",
+        "zh": "其四，样本量 n 足够大以抚平初始偏态，通常达到 20 至 30 以上。"
+      },
+      {
+        "en": "Now inspect the three classic red failure modes where naive CLT breaks down.",
+        "zh": "再看朴素 CLT 彻底失灵的三大经典红色禁区。"
+      },
+      {
+        "en": "Failure One is a moving distribution shifting with n, exactly like our Poisson one-over-n paradox.",
+        "zh": "禁区一是分布随 n 变动，正如刚才的 Poisson(1/n) 切分悖论。"
+      },
+      {
+        "en": "Failure Two is infinite variance or extreme heavy tails, like Cauchy variables or violent financial crashes.",
+        "zh": "禁区二是无穷方差或极端厚尾，如柯西分布与剧烈金融崩盘。"
+      },
+      {
+        "en": "Failure Three is strong persistent dependence: identical copies of one flip never average out randomness.",
+        "zh": "禁区三是强烈持续相依：同一次结果的完全复制品永远无法平均消噪。"
+      }
+    ]
+  },
+  {
+    "id": "s46_two_binomial_regimes",
+    "act": 6,
+    "kind": "body",
+    "title": "Normal Versus Poisson Regimes for the Binomial Distribution",
+    "tts": "Our Poisson puzzle leaves a deeply practical choice for any real-world binomial problem. A binomial S sub n sits under two different, equally valid asymptotic approximations. Regime One is the Normal CLT regime: hold success probability p fixed and send n to infinity. Expected count n p grows large, and S sub n behaves like a normal with mean n p and variance n p times one minus p. Regime Two is the Poisson regime: send n to infinity while shrinking p toward zero so n p stays small and constant. Huge time slots with tiny per-slot arrival probability converge cleanly to Poisson with mean n p. In real life, nobody hands you infinity: someone hands you two concrete numbers n and p. With n equals one thousand and p equals zero point zero zero one, n p equals one, screaming Poisson. With n equals five hundred and p equals zero point one, n p equals fifty with spread six point seven, screaming Normal. Tsitsiklis's rule of thumb: once n p exceeds ten to twenty prefer Normal, while for small n p prefer Poisson.",
+    "zh": "泊松谜题给手握真实二项分布问题的人留下了一个务实的抉择。二项变量 S_n 头顶悬着两种截然不同却同样成立的渐近近似。模式一是正态 CLT 机制：固定成功概率 p，令 n 趋于无穷大。期望 np 变大，S_n 近似均值 np、方差 np(1 − p) 的正态分布。模式二是泊松机制：n 趋于无穷同时 p 趋于 0，保持 np 恒定且较小。海量时间槽配上极低单槽概率，干净收敛于均值 np 的泊松分布。现实从不给你无穷大，别人只会递给你两个具体的数字 n 和 p。若 n = 1000、p = 0.001，np = 1，显然该用稀有事件泊松近似。若 n = 500、p = 0.1，np = 50、标准差约 6.7，显然选用正态近似。Tsitsiklis 的经验法则：np 超过 10 至 20 用正态，np 很小用泊松。",
+    "segments": [
+      {
+        "en": "Our Poisson puzzle leaves a deeply practical choice for any real-world binomial problem.",
+        "zh": "泊松谜题给手握真实二项分布问题的人留下了一个务实的抉择。"
+      },
+      {
+        "en": "A binomial S sub n sits under two different, equally valid asymptotic approximations.",
+        "zh": "二项变量 S_n 头顶悬着两种截然不同却同样成立的渐近近似。"
+      },
+      {
+        "en": "Regime One is the Normal CLT regime: hold success probability p fixed and send n to infinity.",
+        "zh": "模式一是正态 CLT 机制：固定成功概率 p，令 n 趋于无穷大。"
+      },
+      {
+        "en": "Expected count n p grows large, and S sub n behaves like a normal with mean n p and variance n p times one minus p.",
+        "zh": "期望 np 变大，S_n 近似均值 np、方差 np(1 − p) 的正态分布。"
+      },
+      {
+        "en": "Regime Two is the Poisson regime: send n to infinity while shrinking p toward zero so n p stays small and constant.",
+        "zh": "模式二是泊松机制：n 趋于无穷同时 p 趋于 0，保持 np 恒定且较小。"
+      },
+      {
+        "en": "Huge time slots with tiny per-slot arrival probability converge cleanly to Poisson with mean n p.",
+        "zh": "海量时间槽配上极低单槽概率，干净收敛于均值 np 的泊松分布。"
+      },
+      {
+        "en": "In real life, nobody hands you infinity: someone hands you two concrete numbers n and p.",
+        "zh": "现实从不给你无穷大，别人只会递给你两个具体的数字 n 和 p。"
+      },
+      {
+        "en": "With n equals one thousand and p equals zero point zero zero one, n p equals one, screaming Poisson.",
+        "zh": "若 n = 1000、p = 0.001，np = 1，显然该用稀有事件泊松近似。"
+      },
+      {
+        "en": "With n equals five hundred and p equals zero point one, n p equals fifty with spread six point seven, screaming Normal.",
+        "zh": "若 n = 500、p = 0.1，np = 50、标准差约 6.7，显然选用正态近似。"
+      },
+      {
+        "en": "Tsitsiklis's rule of thumb: once n p exceeds ten to twenty prefer Normal, while for small n p prefer Poisson.",
+        "zh": "Tsitsiklis 的经验法则：np 超过 10 至 20 用正态，np 很小用泊松。"
+      }
+    ]
+  },
+  {
+    "id": "s47_deml_and_regimes_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Codex: De Moivre–Laplace and Asymptotic Regimes",
+    "tts": "Let us seal Acts Five and Six onto our third and final archival cotton-paper plate. In the left column gleams De Moivre–Laplace with its plus-or-minus one-half continuity correction. For Binomial thirty-six, one half, midpoint twenty-one point five lifted accuracy from zero point eight four one three to zero point eight seven nine zero. Framing single outcome nineteen inside eighteen point five to nineteen point five delivered zero point one two four zero versus exact zero point one two five one. Discovered by de Moivre in Seventeen Thirty-Three and Laplace in Eighteen Twelve, this local power harmonizes with CDF rigor. In the right column rests the unit-interval Poisson paradox: shrinking X sub i to mean one over n breaks fixed distributions. Beside it sits our compact failure checklist covering moving distributions, infinite variance, and strong dependence. At the foot sits our booktabs phase guide separating the Binomial's two asymptotic regimes. Fixed p with n p above ten to twenty yields a normal bell, whereas tiny p and small n p yield Poisson. Every practical trap and nuance of Section Five Point Four now rests permanently at your fingertips.",
+    "zh": "让我们把第五幕与第六幕的精髓，封存到第三张档案棉纸之上。左栏镌刻棣莫弗-拉普拉斯二项近似与 ±1/2 连续性修正。对二项(36, 1/2)，中点 21.5 将近似从 0.8413 拉准至 0.8790。将单点 19 框进 [18.5, 19.5]，给出 0.1240，紧贴精确值 0.1251。棣莫弗于 1733 年、拉普拉斯于 1812 年率先发现，与 CDF 严谨性完美并存。右栏记录泊松切分悖论：均值缩为 1/n 的 X_i 违背了分布固定铁律。一旁附有 CLT 失灵排查表：分布变动、无穷方差与强烈相依。页脚则是区分二项分布两大渐近机制的三线指南表。固定 p 且 np > 10–20 归正态钟形，极小 p 且小 np 归泊松分布。5.4 节的全部实战陷阱与精微洞见，此刻已永久汇聚于指尖。",
+    "segments": [
+      {
+        "en": "Let us seal Acts Five and Six onto our third and final archival cotton-paper plate.",
+        "zh": "让我们把第五幕与第六幕的精髓，封存到第三张档案棉纸之上。"
+      },
+      {
+        "en": "In the left column gleams De Moivre–Laplace with its plus-or-minus one-half continuity correction.",
+        "zh": "左栏镌刻棣莫弗-拉普拉斯二项近似与 ±1/2 连续性修正。"
+      },
+      {
+        "en": "For Binomial thirty-six, one half, midpoint twenty-one point five lifted accuracy from zero point eight four one three to zero point eight seven nine zero.",
+        "zh": "对二项(36, 1/2)，中点 21.5 将近似从 0.8413 拉准至 0.8790。"
+      },
+      {
+        "en": "Framing single outcome nineteen inside eighteen point five to nineteen point five delivered zero point one two four zero versus exact zero point one two five one.",
+        "zh": "将单点 19 框进 [18.5, 19.5]，给出 0.1240，紧贴精确值 0.1251。"
+      },
+      {
+        "en": "Discovered by de Moivre in Seventeen Thirty-Three and Laplace in Eighteen Twelve, this local power harmonizes with CDF rigor.",
+        "zh": "棣莫弗于 1733 年、拉普拉斯于 1812 年率先发现，与 CDF 严谨性完美并存。"
+      },
+      {
+        "en": "In the right column rests the unit-interval Poisson paradox: shrinking X sub i to mean one over n breaks fixed distributions.",
+        "zh": "右栏记录泊松切分悖论：均值缩为 1/n 的 X_i 违背了分布固定铁律。"
+      },
+      {
+        "en": "Beside it sits our compact failure checklist covering moving distributions, infinite variance, and strong dependence.",
+        "zh": "一旁附有 CLT 失灵排查表：分布变动、无穷方差与强烈相依。"
+      },
+      {
+        "en": "At the foot sits our booktabs phase guide separating the Binomial's two asymptotic regimes.",
+        "zh": "页脚则是区分二项分布两大渐近机制的三线指南表。"
+      },
+      {
+        "en": "Fixed p with n p above ten to twenty yields a normal bell, whereas tiny p and small n p yield Poisson.",
+        "zh": "固定 p 且 np > 10–20 归正态钟形，极小 p 且小 np 归泊松分布。"
+      },
+      {
+        "en": "Every practical trap and nuance of Section Five Point Four now rests permanently at your fingertips.",
+        "zh": "5.4 节的全部实战陷阱与精微洞见，此刻已永久汇聚于指尖。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l20_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Chapter Five Finale and Gateway to Statistical Inference",
+    "tts": "Step back and behold the entire constellation of Lecture Twenty and Chapter Five in complete unity. We anchored drifting sums through standardization Z sub n equals S sub n minus n mu over sigma square root of n, discovering that just mu and sigma squared guide virtually any distribution toward the universal standard normal CDF Phi. We linked normal noise to Brownian motion, respected financial heavy tails, and proved via period-three twins why general CLT governs CDFs. We conquered hundred-package cargo shipping in three lines and crushed Chebyshev's fifty-thousand poll down to nine thousand six hundred and four. We solved the thousand-voter newspaper poll mystery and unlocked the seventy-four-fold half-unit continuity leap, then unmasked the Poisson paradox to chart when CLT works, when it fails, and when Poisson takes over. With Markov, Chebyshev, the Weak Law, and the Central Limit Theorem locked in place, Limit Theorems is complete. As Professor Tsitsiklis announces in the closing seconds of Lecture Twenty, next time we switch gears completely. We assemble every tool built across probability to launch our next grand frontier: Statistical Inference.",
+    "zh": "退后一步，仰望第20讲与整章第五章的星图在完整统一中熠熠生辉。我们以标准化 Z_n = (S_n − nμ)/(σ√n) 锚定了漂移的总和，发现仅靠 μ 与 σ² 就能引导几乎任何分布汇入普适的标准正态 CDF Φ。我们串联布朗运动、敬畏金融厚尾，并借周期 3 分布证得一般 CLT 管辖 CDF。我们三行攻克货机超载，把切比雪夫 50000 人大民调砍至 9604 人。我们解开了千人报刊民调之谜，收获了七十四倍精度的 ±1/2 连续性修正，更借泊松悖论划清了 CLT 何时奏效、何时失灵，以及何时交棒给泊松近似。随着马尔可夫、切比雪夫、弱大数定律与中心极限定理归位，极限理论圆满收官。正如 Tsitsiklis 教授在第20讲最后几秒所预告，下一讲我们将全面换挡。我们将集结概率论一路锻造的全部利器，迈向下一座宏伟疆域：统计推断。",
+    "segments": [
+      {
+        "en": "Step back and behold the entire constellation of Lecture Twenty and Chapter Five in complete unity.",
+        "zh": "退后一步，仰望第20讲与整章第五章的星图在完整统一中熠熠生辉。"
+      },
+      {
+        "en": "We anchored drifting sums through standardization Z sub n equals S sub n minus n mu over sigma square root of n,",
+        "zh": "我们以标准化 Z_n = (S_n − nμ)/(σ√n) 锚定了漂移的总和，"
+      },
+      {
+        "en": "discovering that just mu and sigma squared guide virtually any distribution toward the universal standard normal CDF Phi.",
+        "zh": "发现仅靠 μ 与 σ² 就能引导几乎任何分布汇入普适的标准正态 CDF Φ。"
+      },
+      {
+        "en": "We linked normal noise to Brownian motion, respected financial heavy tails, and proved via period-three twins why general CLT governs CDFs.",
+        "zh": "我们串联布朗运动、敬畏金融厚尾，并借周期 3 分布证得一般 CLT 管辖 CDF。"
+      },
+      {
+        "en": "We conquered hundred-package cargo shipping in three lines and crushed Chebyshev's fifty-thousand poll down to nine thousand six hundred and four.",
+        "zh": "我们三行攻克货机超载，把切比雪夫 50000 人大民调砍至 9604 人。"
+      },
+      {
+        "en": "We solved the thousand-voter newspaper poll mystery and unlocked the seventy-four-fold half-unit continuity leap,",
+        "zh": "我们解开了千人报刊民调之谜，收获了七十四倍精度的 ±1/2 连续性修正，"
+      },
+      {
+        "en": "then unmasked the Poisson paradox to chart when CLT works, when it fails, and when Poisson takes over.",
+        "zh": "更借泊松悖论划清了 CLT 何时奏效、何时失灵，以及何时交棒给泊松近似。"
+      },
+      {
+        "en": "With Markov, Chebyshev, the Weak Law, and the Central Limit Theorem locked in place, Limit Theorems is complete.",
+        "zh": "随着马尔可夫、切比雪夫、弱大数定律与中心极限定理归位，极限理论圆满收官。"
+      },
+      {
+        "en": "As Professor Tsitsiklis announces in the closing seconds of Lecture Twenty, next time we switch gears completely.",
+        "zh": "正如 Tsitsiklis 教授在第20讲最后几秒所预告，下一讲我们将全面换挡。"
+      },
+      {
+        "en": "We assemble every tool built across probability to launch our next grand frontier: Statistical Inference.",
+        "zh": "我们将集结概率论一路锻造的全部利器，迈向下一座宏伟疆域：统计推断。"
+      }
+    ]
+  }
+]

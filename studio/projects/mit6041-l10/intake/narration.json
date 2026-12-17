@@ -1,0 +1,2434 @@
+[
+  {
+    "id": "s01_l10_opening_agenda",
+    "act": 1,
+    "kind": "body",
+    "title": "Two Pillars of Lecture Ten",
+    "tts": "Welcome to Lecture Ten of MIT Six Zero Four One, where Professor John Tsitsiklis bridges Chapter Three into Chapter Four. Today opens with statistical inference through continuous and mixed Bayes' rule. The class will revisit inference deeply near the end of the semester, yet our joint and conditional densities already unlock its full conceptual core. In the second half, we launch into a vital new topic: derived distributions. Given the distribution of X and a function g of X, our goal is to derive the exact probability density of capital Y. Along the way, we will see why nonlinear maps bend uniform inputs into towering spikes, and how linear maps prove that every affine shift of a normal bell stays strictly normal. Tsitsiklis calls this a mechanical skill, yet an indispensable workhorse of probability. Let us explore both pillars across Section Three Point Six and Section Four Point One.",
+    "zh": "欢迎来到 MIT 6.041 第10讲，John Tsitsiklis 教授将带我们从第三章跨入第四章。今天先从连续与混合版贝叶斯法则切入统计推断。学期末课程还会更深入地展开统计推断，但现有的联合与条件密度已足以解锁其全部核心思想。下半场则正式开启全新主题：导出分布。已知随机变量 X 的分布，并施加函数变换 g(X)，我们要推导出新变量 Y 的精确概率密度。途中我们会看到非线性映射把均匀输入折出高耸尖峰，以及线性映射如何证明正态钟形曲线的线性封闭性。教授说这是机械招式，却是概率论不可或缺的基本功。让我们紧扣教材 §3.6 与 §4.1，一步步吃透两大支柱。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Ten of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第10讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis bridges Chapter Three into Chapter Four.",
+        "zh": "John Tsitsiklis 教授将带我们从第三章跨入第四章。"
+      },
+      {
+        "en": "Today opens with statistical inference through continuous and mixed Bayes' rule.",
+        "zh": "今天先从连续与混合版贝叶斯法则切入统计推断。"
+      },
+      {
+        "en": "The class will revisit inference deeply near the end of the semester,",
+        "zh": "学期末课程还会更深入地展开统计推断，"
+      },
+      {
+        "en": "yet our joint and conditional densities already unlock its full conceptual core.",
+        "zh": "但现有的联合与条件密度已足以解锁其全部核心思想。"
+      },
+      {
+        "en": "In the second half, we launch into a vital new topic: derived distributions.",
+        "zh": "下半场则正式开启全新主题：导出分布。"
+      },
+      {
+        "en": "Given the distribution of X and a function g of X,",
+        "zh": "已知随机变量 X 的分布，并施加函数变换 g(X)，"
+      },
+      {
+        "en": "our goal is to derive the exact probability density of capital Y.",
+        "zh": "我们要推导出新变量 Y 的精确概率密度。"
+      },
+      {
+        "en": "Along the way, we will see why nonlinear maps bend uniform inputs into towering spikes,",
+        "zh": "途中我们会看到非线性映射把均匀输入折出高耸尖峰，"
+      },
+      {
+        "en": "and how linear maps prove that every affine shift of a normal bell stays strictly normal.",
+        "zh": "以及线性映射如何证明正态钟形曲线的线性封闭性。"
+      },
+      {
+        "en": "Tsitsiklis calls this a mechanical skill, yet an indispensable workhorse of probability.",
+        "zh": "教授说这是机械招式，却是概率论不可或缺的基本功。"
+      },
+      {
+        "en": "Let us explore both pillars across Section Three Point Six and Section Four Point One.",
+        "zh": "让我们紧扣教材 §3.6 与 §4.1，一步步吃透两大支柱。"
+      }
+    ]
+  },
+  {
+    "id": "s02_discrete_continuous_recap",
+    "act": 1,
+    "kind": "body",
+    "title": "Discrete-to-Continuous Dictionary Recap",
+    "tts": "Before entering inference, Tsitsiklis surveys the landscape built over the last two lectures. Discrete variables obey a joint mass function p sub X comma Y, factored via the multiplication rule into marginal p sub X times conditional p sub Y given X. Summing across all y recovers the marginal mass function p sub X of x. In the continuous world, simply trade every p for f and every sum for an integral. Yet densities are probabilities per unit length or area, never raw probabilities. Most subtle of all is the conditional density f sub X given Y of x given y. Picture fixing y first and viewing it purely as a one-variable curve over x. With y fixed, dividing by f sub Y of y simply rescales that joint slice to unit area. Meanwhile, expectations, variances, and CDFs bridge both universes without change.",
+    "zh": "迈入推断前，Tsitsiklis 先鸟瞰前两讲筑起的全景。离散变量由联合质量函数 p_(X,Y) 刻画，借乘法法则拆成边缘 p_X 与条件 p_(Y|X) 之积。对所有 y 求和，便还原出边缘质量函数 p_X(x)。进入连续世界，只需把 p 换成 f、把求和换成积分。但密度是单位长度或面积概率，本身并非概率值。其中最微妙的，当属条件密度 f_(X|Y)(x|y)。先固定 y，将它纯粹视作关于 x 的一元曲线。固定 y 后除以常数 f_Y(y)，便是把联合切片缩回单位面积。而期望、方差与累积分布函数在两大宇宙中一脉相通。",
+    "segments": [
+      {
+        "en": "Before entering inference, Tsitsiklis surveys the landscape built over the last two lectures.",
+        "zh": "迈入推断前，Tsitsiklis 先鸟瞰前两讲筑起的全景。"
+      },
+      {
+        "en": "Discrete variables obey a joint mass function p sub X comma Y,",
+        "zh": "离散变量由联合质量函数 p_(X,Y) 刻画，"
+      },
+      {
+        "en": "factored via the multiplication rule into marginal p sub X times conditional p sub Y given X.",
+        "zh": "借乘法法则拆成边缘 p_X 与条件 p_(Y|X) 之积。"
+      },
+      {
+        "en": "Summing across all y recovers the marginal mass function p sub X of x.",
+        "zh": "对所有 y 求和，便还原出边缘质量函数 p_X(x)。"
+      },
+      {
+        "en": "In the continuous world, simply trade every p for f and every sum for an integral.",
+        "zh": "进入连续世界，只需把 p 换成 f、把求和换成积分。"
+      },
+      {
+        "en": "Yet densities are probabilities per unit length or area, never raw probabilities.",
+        "zh": "但密度是单位长度或面积概率，本身并非概率值。"
+      },
+      {
+        "en": "Most subtle of all is the conditional density f sub X given Y of x given y.",
+        "zh": "其中最微妙的，当属条件密度 f_(X|Y)(x|y)。"
+      },
+      {
+        "en": "Picture fixing y first and viewing it purely as a one-variable curve over x.",
+        "zh": "先固定 y，将它纯粹视作关于 x 的一元曲线。"
+      },
+      {
+        "en": "With y fixed, dividing by f sub Y of y simply rescales that joint slice to unit area.",
+        "zh": "固定 y 后除以常数 f_Y(y)，便是把联合切片缩回单位面积。"
+      },
+      {
+        "en": "Meanwhile, expectations, variances, and CDFs bridge both universes without change.",
+        "zh": "而期望、方差与累积分布函数在两大宇宙中一脉相通。"
+      }
+    ]
+  },
+  {
+    "id": "s03_inference_black_box",
+    "act": 1,
+    "kind": "body",
+    "title": "The Universal Inference Pipeline",
+    "tts": "Why does probability matter so deeply across science and engineering. Because we use it to infer unseen realities from noisy indirect measurements. Tsitsiklis captures every inference problem inside one crisp three-stage pipeline. On the left sits an unobserved random variable X representing nature's hidden state. We encode our prior beliefs about X as a PMF p sub X or PDF f sub X. Next, X enters a noisy physical channel or measuring instrument at center stage. Out emerges an observable measurement Y whose numerical value we actually record. To reason rigorously, we must possess a known forward model of that box. That model is a known conditional PMF p sub Y given X or PDF f sub Y given X. It specifies how measurement Y behaves whenever the true world state equals x. With both prior and forward model specified, the stage is set to infer backward.",
+    "zh": "概率论为何在科学与工程中如此举足轻重。因为我们靠它从含噪观测中反推看不见的真实世界。Tsitsiklis 用一条三阶段管道概括了所有统计推断。左侧是不可见的随机变量 X，代表自然的隐藏状态。我们用先验分布 p_X 或 f_X 编码对 X 的初始信念。接着 X 送入画面中央的含噪信道或测量仪器。另一端吐出可观测数据 Y，即我们真正读到的数值。要展开严谨推断，必须先掌握测量盒子的前向模型。该模型即已知的条件分布 p_(Y|X) 或 f_(Y|X)。它刻画了当真实状态为 x 时，测量值 Y 的分布规律。先验与前向模型齐备后，逆向推断的舞台便已搭好。",
+    "segments": [
+      {
+        "en": "Why does probability matter so deeply across science and engineering.",
+        "zh": "概率论为何在科学与工程中如此举足轻重。"
+      },
+      {
+        "en": "Because we use it to infer unseen realities from noisy indirect measurements.",
+        "zh": "因为我们靠它从含噪观测中反推看不见的真实世界。"
+      },
+      {
+        "en": "Tsitsiklis captures every inference problem inside one crisp three-stage pipeline.",
+        "zh": "Tsitsiklis 用一条三阶段管道概括了所有统计推断。"
+      },
+      {
+        "en": "On the left sits an unobserved random variable X representing nature's hidden state.",
+        "zh": "左侧是不可见的随机变量 X，代表自然的隐藏状态。"
+      },
+      {
+        "en": "We encode our prior beliefs about X as a PMF p sub X or PDF f sub X.",
+        "zh": "我们用先验分布 p_X 或 f_X 编码对 X 的初始信念。"
+      },
+      {
+        "en": "Next, X enters a noisy physical channel or measuring instrument at center stage.",
+        "zh": "接着 X 送入画面中央的含噪信道或测量仪器。"
+      },
+      {
+        "en": "Out emerges an observable measurement Y whose numerical value we actually record.",
+        "zh": "另一端吐出可观测数据 Y，即我们真正读到的数值。"
+      },
+      {
+        "en": "To reason rigorously, we must possess a known forward model of that box.",
+        "zh": "要展开严谨推断，必须先掌握测量盒子的前向模型。"
+      },
+      {
+        "en": "That model is a known conditional PMF p sub Y given X or PDF f sub Y given X.",
+        "zh": "该模型即已知的条件分布 p_(Y|X) 或 f_(Y|X)。"
+      },
+      {
+        "en": "It specifies how measurement Y behaves whenever the true world state equals x.",
+        "zh": "它刻画了当真实状态为 x 时，测量值 Y 的分布规律。"
+      },
+      {
+        "en": "With both prior and forward model specified, the stage is set to infer backward.",
+        "zh": "先验与前向模型齐备后，逆向推断的舞台便已搭好。"
+      }
+    ]
+  },
+  {
+    "id": "s04_posterior_reversing_arrow",
+    "act": 1,
+    "kind": "body",
+    "title": "Reversing Conditioning to the Posterior",
+    "tts": "Now suppose our experiment finishes and the instrument hands us a concrete reading y. We turn around and ask what this measurement reveals about hidden X. Tsitsiklis emphasizes what constitutes the complete output of an inference problem. It is not our stale prior distribution, which ignores the new evidence completely. Nor is it a single brittle point guess that discards all remaining uncertainty. The most complete answer is the full posterior distribution of X given our observation. For discrete X, that output is the conditional mass function p sub X given Y. For continuous X, that output is the entire conditional density curve f sub X given Y. Our sensor model runs forward from cause to data as Y given X. Bayesian inference reverses that arrow cleanly, flipping Y given X into X given Y. Every variation we study today simply applies this exact reversal across discrete and continuous worlds.",
+    "zh": "现在实验结束，测量仪交给我们一个具体读数 y。我们反过身来追问：这组读数揭示了 X 的什么信息。Tsitsiklis 特别点明推断问题最完整的输出形态。它绝不是原地踏步的先验分布，那样等于无视新证据。也不是抛弃全部不确定性的单个脆弱猜测点。最完整的答案，是融入观测后 X 的完整后验分布。若 X 离散，输出便是条件质量函数 p_(X|Y)。若 X 连续，输出则是整条条件密度曲线 f_(X|Y)。传感器模型是顺向的，由因及果刻画 Y|X。贝叶斯推断则将箭头干净逆转，从 Y|X 反推出 X|Y。今天的所有变体，都是在离散与连续世界里执行这记逆转。",
+    "segments": [
+      {
+        "en": "Now suppose our experiment finishes and the instrument hands us a concrete reading y.",
+        "zh": "现在实验结束，测量仪交给我们一个具体读数 y。"
+      },
+      {
+        "en": "We turn around and ask what this measurement reveals about hidden X.",
+        "zh": "我们反过身来追问：这组读数揭示了 X 的什么信息。"
+      },
+      {
+        "en": "Tsitsiklis emphasizes what constitutes the complete output of an inference problem.",
+        "zh": "Tsitsiklis 特别点明推断问题最完整的输出形态。"
+      },
+      {
+        "en": "It is not our stale prior distribution, which ignores the new evidence completely.",
+        "zh": "它绝不是原地踏步的先验分布，那样等于无视新证据。"
+      },
+      {
+        "en": "Nor is it a single brittle point guess that discards all remaining uncertainty.",
+        "zh": "也不是抛弃全部不确定性的单个脆弱猜测点。"
+      },
+      {
+        "en": "The most complete answer is the full posterior distribution of X given our observation.",
+        "zh": "最完整的答案，是融入观测后 X 的完整后验分布。"
+      },
+      {
+        "en": "For discrete X, that output is the conditional mass function p sub X given Y.",
+        "zh": "若 X 离散，输出便是条件质量函数 p_(X|Y)。"
+      },
+      {
+        "en": "For continuous X, that output is the entire conditional density curve f sub X given Y.",
+        "zh": "若 X 连续，输出则是整条条件密度曲线 f_(X|Y)。"
+      },
+      {
+        "en": "Our sensor model runs forward from cause to data as Y given X.",
+        "zh": "传感器模型是顺向的，由因及果刻画 Y|X。"
+      },
+      {
+        "en": "Bayesian inference reverses that arrow cleanly, flipping Y given X into X given Y.",
+        "zh": "贝叶斯推断则将箭头干净逆转，从 Y|X 反推出 X|Y。"
+      },
+      {
+        "en": "Every variation we study today simply applies this exact reversal across discrete and continuous worlds.",
+        "zh": "今天的所有变体，都是在离散与连续世界里执行这记逆转。"
+      }
+    ]
+  },
+  {
+    "id": "s05_discrete_bayes_radar",
+    "act": 1,
+    "kind": "body",
+    "title": "Case One: Discrete Bayes and Radar",
+    "tts": "Because X and Y can each be discrete or continuous, inference splits into four quadrants. We start with Case One, where both hidden X and measurement Y are discrete. Everything begins from one clean symmetry of the joint mass function p sub X comma Y. Factoring forward gives prior p sub X of x times likelihood p sub Y given X. Factoring in reverse gives marginal p sub Y of y times posterior p sub X given Y. Dividing by p sub Y of y immediately recovers the discrete Bayes' rule from Unit One. Its denominator p sub Y of y sums p sub X times p sub Y given X over all x prime. Recall Tsitsiklis's classic radar model: binary X indicates whether an airplane is present. Discrete Y records whether our radar screen beeped or stayed silent. And naturally, the same discrete formula handles arbitrary multi-valued variables beyond binary flags.",
+    "zh": "X 与 Y 各自可离散或连续，推断自然分为四个象限。先看第一象限：隐藏变量 X 与观测值 Y 均为离散。一切源于联合质量函数 p_(X,Y) 的双向对称分解。正向分解得先验 p_X(x) 乘以前向似然 p_(Y|X)(y|x)。反向分解得边缘 p_Y(y) 乘以后验 p_(X|Y)(x|y)。两边同除 p_Y(y)，立得第一单元熟稔的离散贝叶斯法则。分母 p_Y(y) 对所有 x' 将 p_X(x') p_(Y|X)(y|x') 求和。回想经典的雷达模型：二元 X 表示高空有无飞机。离散 Y 记录雷达究竟发出警报还是保持静默。当然，同一公式能轻松处理任意多值离散变量。",
+    "segments": [
+      {
+        "en": "Because X and Y can each be discrete or continuous, inference splits into four quadrants.",
+        "zh": "X 与 Y 各自可离散或连续，推断自然分为四个象限。"
+      },
+      {
+        "en": "We start with Case One, where both hidden X and measurement Y are discrete.",
+        "zh": "先看第一象限：隐藏变量 X 与观测值 Y 均为离散。"
+      },
+      {
+        "en": "Everything begins from one clean symmetry of the joint mass function p sub X comma Y.",
+        "zh": "一切源于联合质量函数 p_(X,Y) 的双向对称分解。"
+      },
+      {
+        "en": "Factoring forward gives prior p sub X of x times likelihood p sub Y given X.",
+        "zh": "正向分解得先验 p_X(x) 乘以前向似然 p_(Y|X)(y|x)。"
+      },
+      {
+        "en": "Factoring in reverse gives marginal p sub Y of y times posterior p sub X given Y.",
+        "zh": "反向分解得边缘 p_Y(y) 乘以后验 p_(X|Y)(x|y)。"
+      },
+      {
+        "en": "Dividing by p sub Y of y immediately recovers the discrete Bayes' rule from Unit One.",
+        "zh": "两边同除 p_Y(y)，立得第一单元熟稔的离散贝叶斯法则。"
+      },
+      {
+        "en": "Its denominator p sub Y of y sums p sub X times p sub Y given X over all x prime.",
+        "zh": "分母 p_Y(y) 对所有 x' 将 p_X(x') p_(Y|X)(y|x') 求和。"
+      },
+      {
+        "en": "Recall Tsitsiklis's classic radar model: binary X indicates whether an airplane is present.",
+        "zh": "回想经典的雷达模型：二元 X 表示高空有无飞机。"
+      },
+      {
+        "en": "Discrete Y records whether our radar screen beeped or stayed silent.",
+        "zh": "离散 Y 记录雷达究竟发出警报还是保持静默。"
+      },
+      {
+        "en": "And naturally, the same discrete formula handles arbitrary multi-valued variables beyond binary flags.",
+        "zh": "当然，同一公式能轻松处理任意多值离散变量。"
+      }
+    ]
+  },
+  {
+    "id": "s06_resistor_current_model",
+    "act": 1,
+    "kind": "body",
+    "title": "Case Two: Resistor Current and Analog Noise",
+    "tts": "Now step into Case Two, where both hidden X and observation Y are continuous. Tsitsiklis anchors this continuous world in a concrete circuit measurement. Let unknown signal X be the true electrical current flowing through a resistor. Our prior belief over that continuum forms a smooth density curve f sub X of x. Next, an analog ammeter measures that current on a continuous dial. Thermal fluctuations inject continuous Gaussian noise W directly into the instrument. So our observed reading Y equals true current X plus random noise W. Given any true current x, the measurement follows a Gaussian density f sub Y given X. Once the needle settles on a concrete value y, we want our updated belief over X. Our inference output is the entire posterior curve f sub X given Y plotted over x. Peaks of that updated curve pinpoint where the true current most likely lives given our reading.",
+    "zh": "现在迈入第二象限：隐藏状态 X 与观测 Y 全都连续。Tsitsiklis 用一只经典电路测量案例为连续情形扎根。设未知信号 X 为流经某只电阻的真实连续电流。我们对真实电流的先验信念是一条光滑密度 f_X(x)。接着我们接上模拟电流表，在连续表盘读取示数。热扰动向仪表注入连续高斯噪声 W。于是实际读数 Y 等于真实电流 X 加上随机噪声 W。给定真实电流 x，观测服从高斯条件密度 f_(Y|X)(y|x)。指针停在具体读数 y 后，我们要更新对电流的判断。推断输出便是画出整条后验密度曲线 f_(X|Y)(x|y)。更新曲线的峰顶，精准标出了给定读数下真实电流最可能的落点。",
+    "segments": [
+      {
+        "en": "Now step into Case Two, where both hidden X and observation Y are continuous.",
+        "zh": "现在迈入第二象限：隐藏状态 X 与观测 Y 全都连续。"
+      },
+      {
+        "en": "Tsitsiklis anchors this continuous world in a concrete circuit measurement.",
+        "zh": "Tsitsiklis 用一只经典电路测量案例为连续情形扎根。"
+      },
+      {
+        "en": "Let unknown signal X be the true electrical current flowing through a resistor.",
+        "zh": "设未知信号 X 为流经某只电阻的真实连续电流。"
+      },
+      {
+        "en": "Our prior belief over that continuum forms a smooth density curve f sub X of x.",
+        "zh": "我们对真实电流的先验信念是一条光滑密度 f_X(x)。"
+      },
+      {
+        "en": "Next, an analog ammeter measures that current on a continuous dial.",
+        "zh": "接着我们接上模拟电流表，在连续表盘读取示数。"
+      },
+      {
+        "en": "Thermal fluctuations inject continuous Gaussian noise W directly into the instrument.",
+        "zh": "热扰动向仪表注入连续高斯噪声 W。"
+      },
+      {
+        "en": "So our observed reading Y equals true current X plus random noise W.",
+        "zh": "于是实际读数 Y 等于真实电流 X 加上随机噪声 W。"
+      },
+      {
+        "en": "Given any true current x, the measurement follows a Gaussian density f sub Y given X.",
+        "zh": "给定真实电流 x，观测服从高斯条件密度 f_(Y|X)(y|x)。"
+      },
+      {
+        "en": "Once the needle settles on a concrete value y, we want our updated belief over X.",
+        "zh": "指针停在具体读数 y 后，我们要更新对电流的判断。"
+      },
+      {
+        "en": "Our inference output is the entire posterior curve f sub X given Y plotted over x.",
+        "zh": "推断输出便是画出整条后验密度曲线 f_(X|Y)(x|y)。"
+      },
+      {
+        "en": "Peaks of that updated curve pinpoint where the true current most likely lives given our reading.",
+        "zh": "更新曲线的峰顶，精准标出了给定读数下真实电流最可能的落点。"
+      }
+    ]
+  },
+  {
+    "id": "s07_continuous_bayes_derivation",
+    "act": 1,
+    "kind": "body",
+    "title": "Deriving Continuous Bayes' Rule",
+    "tts": "How do we derive the formula for that posterior curve f sub X given Y. The algebra mirrors the discrete proof step by step, simply trading every p for f. For jointly continuous variables, the joint surface f sub X comma Y factors two exact ways. Forward, it equals prior f sub X of x times likelihood f sub Y given X of y given x. In reverse, it equals marginal f sub Y of y times posterior f sub X given Y. Sending f sub Y of y to the denominator yields Continuous Bayes' Rule cleanly: f sub X given Y equals f sub X times f sub Y given X, divided by f sub Y of y. Watch what this equation performs geometrically on the three-dimensional joint surface. Pinning observation Y equals y slices a thin vertical profile right across the surface. Dividing by slice area f sub Y of y lifts it into a unit-area posterior curve over x.",
+    "zh": "如何推导后验曲线 f_(X|Y)(x|y) 的精确公式。代数推导与离散版步步吻合，只需将每个 p 换成 f。联合连续变量下，联合曲面 f_(X,Y) 有两种等价分解。正向等于先验 f_X(x) 乘以似然 f_(Y|X)(y|x)。反向等于边缘 f_Y(y) 乘以后验 f_(X|Y)(x|y)。把 f_Y(y) 移到分母，干净利落地得到连续贝叶斯法则：f_(X|Y)(x|y) = f_X(x) f_(Y|X)(y|x) / f_Y(y)。看这条公式在三维联合曲面上完成了怎样的几何操作。锁定观测 Y = y，相当于沿固定 y 切出一道竖直剖面。除以切片面积 f_Y(y)，就将它抬升为单位面积后验曲线。",
+    "segments": [
+      {
+        "en": "How do we derive the formula for that posterior curve f sub X given Y.",
+        "zh": "如何推导后验曲线 f_(X|Y)(x|y) 的精确公式。"
+      },
+      {
+        "en": "The algebra mirrors the discrete proof step by step, simply trading every p for f.",
+        "zh": "代数推导与离散版步步吻合，只需将每个 p 换成 f。"
+      },
+      {
+        "en": "For jointly continuous variables, the joint surface f sub X comma Y factors two exact ways.",
+        "zh": "联合连续变量下，联合曲面 f_(X,Y) 有两种等价分解。"
+      },
+      {
+        "en": "Forward, it equals prior f sub X of x times likelihood f sub Y given X of y given x.",
+        "zh": "正向等于先验 f_X(x) 乘以似然 f_(Y|X)(y|x)。"
+      },
+      {
+        "en": "In reverse, it equals marginal f sub Y of y times posterior f sub X given Y.",
+        "zh": "反向等于边缘 f_Y(y) 乘以后验 f_(X|Y)(x|y)。"
+      },
+      {
+        "en": "Sending f sub Y of y to the denominator yields Continuous Bayes' Rule cleanly:",
+        "zh": "把 f_Y(y) 移到分母，干净利落地得到连续贝叶斯法则："
+      },
+      {
+        "en": "f sub X given Y equals f sub X times f sub Y given X, divided by f sub Y of y.",
+        "zh": "f_(X|Y)(x|y) = f_X(x) f_(Y|X)(y|x) / f_Y(y)。"
+      },
+      {
+        "en": "Watch what this equation performs geometrically on the three-dimensional joint surface.",
+        "zh": "看这条公式在三维联合曲面上完成了怎样的几何操作。"
+      },
+      {
+        "en": "Pinning observation Y equals y slices a thin vertical profile right across the surface.",
+        "zh": "锁定观测 Y = y，相当于沿固定 y 切出一道竖直剖面。"
+      },
+      {
+        "en": "Dividing by slice area f sub Y of y lifts it into a unit-area posterior curve over x.",
+        "zh": "除以切片面积 f_Y(y)，就将它抬升为单位面积后验曲线。"
+      }
+    ]
+  },
+  {
+    "id": "s08_normalizing_denominator_integral",
+    "act": 1,
+    "kind": "body",
+    "title": "Computing the Normalizing Denominator",
+    "tts": "One practical question arises immediately: where do we get the denominator f sub Y of y. Problems usually hand us only prior f sub X and sensor model f sub Y given X. Tsitsiklis shows that this denominator never slows us down. From Lecture Nine, integrating any joint density over x recovers the marginal density of Y. Substituting prior times likelihood gives the continuous Total Probability Theorem: f sub Y of y equals the integral of f sub X of t times f sub Y given X of y given t dt. Once your specific reading y is fixed, this integral becomes one positive constant. Every peak and tail of the posterior curve over x lives purely inside the numerator. The denominator simply measures the total area sitting beneath that unnormalized numerator. Dividing by it rescales our posterior curve smoothly to exact unit probability one.",
+    "zh": "一个实际问题立刻浮现：分母 f_Y(y) 从何而来。题目通常只给先验 f_X 与仪表模型 f_(Y|X)。Tsitsiklis 指出，这个分母绝不会成为绊脚石。回想第9讲，把联合密度对 x 积分即得 Y 的边缘密度。代入先验与似然乘积，立得连续版全概率定理：f_Y(y) = ∫ f_X(t) f_(Y|X)(y|t) dt（沿全实轴积分）。一旦具体读数 y 锁定，这个积分只是单个正常数。后验曲线随 x 起伏的形态已全部写在分子乘积里。分母的作用仅仅是量出未归一化分子曲线下的总面积。除以这个面积，整条后验曲线便精确缩放到总概率 1。",
+    "segments": [
+      {
+        "en": "One practical question arises immediately: where do we get the denominator f sub Y of y.",
+        "zh": "一个实际问题立刻浮现：分母 f_Y(y) 从何而来。"
+      },
+      {
+        "en": "Problems usually hand us only prior f sub X and sensor model f sub Y given X.",
+        "zh": "题目通常只给先验 f_X 与仪表模型 f_(Y|X)。"
+      },
+      {
+        "en": "Tsitsiklis shows that this denominator never slows us down.",
+        "zh": "Tsitsiklis 指出，这个分母绝不会成为绊脚石。"
+      },
+      {
+        "en": "From Lecture Nine, integrating any joint density over x recovers the marginal density of Y.",
+        "zh": "回想第9讲，把联合密度对 x 积分即得 Y 的边缘密度。"
+      },
+      {
+        "en": "Substituting prior times likelihood gives the continuous Total Probability Theorem:",
+        "zh": "代入先验与似然乘积，立得连续版全概率定理："
+      },
+      {
+        "en": "f sub Y of y equals the integral of f sub X of t times f sub Y given X of y given t dt.",
+        "zh": "f_Y(y) = ∫ f_X(t) f_(Y|X)(y|t) dt（沿全实轴积分）。"
+      },
+      {
+        "en": "Once your specific reading y is fixed, this integral becomes one positive constant.",
+        "zh": "一旦具体读数 y 锁定，这个积分只是单个正常数。"
+      },
+      {
+        "en": "Every peak and tail of the posterior curve over x lives purely inside the numerator.",
+        "zh": "后验曲线随 x 起伏的形态已全部写在分子乘积里。"
+      },
+      {
+        "en": "The denominator simply measures the total area sitting beneath that unnormalized numerator.",
+        "zh": "分母的作用仅仅是量出未归一化分子曲线下的总面积。"
+      },
+      {
+        "en": "Dividing by it rescales our posterior curve smoothly to exact unit probability one.",
+        "zh": "除以这个面积，整条后验曲线便精确缩放到总概率 1。"
+      }
+    ]
+  },
+  {
+    "id": "s09_noisy_bit_channel",
+    "act": 2,
+    "kind": "body",
+    "title": "Case Three: Transmitting a Noisy Bit",
+    "tts": "So far both variables shared one universe: both discrete, or both continuous. Real systems constantly cross that border, pairing one discrete variable with one continuous one. That brings us to Case Three: hidden X is discrete, while measurement Y is continuous. Tsitsiklis introduces the canonical problem from every digital communication textbook. A transmitter sends a single binary bit X equal to either zero or one. Our prior PMF p sub X assigns weights to both bits, perhaps one half each. Gaussian channel noise W corrupts the signal into continuous voltage Y equals X plus W. Our channel model consists of two separate continuous density curves for Y. When bit zero is sent, Y follows a bell f sub Y given X of y given zero around zero. When bit one is sent, Y follows a shifted bell centered cleanly at one.",
+    "zh": "到此为止，两个变量同属一界：全离散或全连续。真实系统却常跨越边界，将离散与连续变量混搭。由此迎来第三象限：隐藏 X 离散，而测量值 Y 连续。Tsitsiklis 搬出每本数字通信教材必讲的经典范例。发射端发出一个二进制比特 X，只取 0 或 1。先验质量 p_X 为两比特赋权，例如各占 1/2。高斯信道噪声 W 污染信号，测得连续电压 Y = X + W。此时信道模型由两条独立的连续密度曲线组成。发送 0 时，Y 服从居中于 0 的钟形曲线 f_(Y|X)(y|0)。发送 1 时，Y 服从平移至 1 的钟形曲线 f_(Y|X)(y|1)。",
+    "segments": [
+      {
+        "en": "So far both variables shared one universe: both discrete, or both continuous.",
+        "zh": "到此为止，两个变量同属一界：全离散或全连续。"
+      },
+      {
+        "en": "Real systems constantly cross that border, pairing one discrete variable with one continuous one.",
+        "zh": "真实系统却常跨越边界，将离散与连续变量混搭。"
+      },
+      {
+        "en": "That brings us to Case Three: hidden X is discrete, while measurement Y is continuous.",
+        "zh": "由此迎来第三象限：隐藏 X 离散，而测量值 Y 连续。"
+      },
+      {
+        "en": "Tsitsiklis introduces the canonical problem from every digital communication textbook.",
+        "zh": "Tsitsiklis 搬出每本数字通信教材必讲的经典范例。"
+      },
+      {
+        "en": "A transmitter sends a single binary bit X equal to either zero or one.",
+        "zh": "发射端发出一个二进制比特 X，只取 0 或 1。"
+      },
+      {
+        "en": "Our prior PMF p sub X assigns weights to both bits, perhaps one half each.",
+        "zh": "先验质量 p_X 为两比特赋权，例如各占 1/2。"
+      },
+      {
+        "en": "Gaussian channel noise W corrupts the signal into continuous voltage Y equals X plus W.",
+        "zh": "高斯信道噪声 W 污染信号，测得连续电压 Y = X + W。"
+      },
+      {
+        "en": "Our channel model consists of two separate continuous density curves for Y.",
+        "zh": "此时信道模型由两条独立的连续密度曲线组成。"
+      },
+      {
+        "en": "When bit zero is sent, Y follows a bell f sub Y given X of y given zero around zero.",
+        "zh": "发送 0 时，Y 服从居中于 0 的钟形曲线 f_(Y|X)(y|0)。"
+      },
+      {
+        "en": "When bit one is sent, Y follows a shifted bell centered cleanly at one.",
+        "zh": "发送 1 时，Y 服从平移至 1 的钟形曲线 f_(Y|X)(y|1)。"
+      }
+    ]
+  },
+  {
+    "id": "s10_mixed_delta_derivation",
+    "act": 2,
+    "kind": "body",
+    "title": "Deriving the Mixed Multiplication Law",
+    "tts": "How do we derive Bayes' rule rigorously when X is discrete and Y is continuous. We cannot write the probability of Y equaling y, because continuous single points carry probability zero. Instead, Tsitsiklis pairs exact discrete event X equals x with a tiny delta band for Y. Examine the joint event that X equals x and Y lands inside y to y plus delta. Since both pieces have nonzero probability, apply the ordinary multiplication rule two ways. Way One multiplies p sub X of x by the conditional strip area f sub Y given X times delta. Way Two multiplies the marginal strip area f sub Y of y times delta by posterior p sub X given Y. Both sides approximate the exact same event probability as delta becomes vanishingly small. Cancel the common positive factor delta cleanly from left and right. Out emerges our mixed law: p sub X times f sub Y given X equals f sub Y times p sub X given Y.",
+    "zh": "当 X 离散而 Y 连续时，如何严格推导混合贝叶斯法则。不能直接写 P(Y = y)，因为连续单点的概率恒为 0。Tsitsiklis 将精确事件 X = x 与 Y 的 δ 窄带配对。考察联合事件：X = x 且 Y 落入极窄区间 [y, y+δ]。两项概率皆非零，普通乘法法则可正反各写一遍。顺写得 p_X(x) 乘以条件窄带面积 f_(Y|X)(y|x) δ。反写得边缘窄带面积 f_Y(y) δ 乘以后验 p_(X|Y)(x|y)。当 δ 趋近于 0 时，等式两侧精确逼近同一概率。两边干净约去共同的正因子 δ。混合乘法法则诞生：p_X f_(Y|X) = f_Y p_(X|Y)。",
+    "segments": [
+      {
+        "en": "How do we derive Bayes' rule rigorously when X is discrete and Y is continuous.",
+        "zh": "当 X 离散而 Y 连续时，如何严格推导混合贝叶斯法则。"
+      },
+      {
+        "en": "We cannot write the probability of Y equaling y, because continuous single points carry probability zero.",
+        "zh": "不能直接写 P(Y = y)，因为连续单点的概率恒为 0。"
+      },
+      {
+        "en": "Instead, Tsitsiklis pairs exact discrete event X equals x with a tiny delta band for Y.",
+        "zh": "Tsitsiklis 将精确事件 X = x 与 Y 的 δ 窄带配对。"
+      },
+      {
+        "en": "Examine the joint event that X equals x and Y lands inside y to y plus delta.",
+        "zh": "考察联合事件：X = x 且 Y 落入极窄区间 [y, y+δ]。"
+      },
+      {
+        "en": "Since both pieces have nonzero probability, apply the ordinary multiplication rule two ways.",
+        "zh": "两项概率皆非零，普通乘法法则可正反各写一遍。"
+      },
+      {
+        "en": "Way One multiplies p sub X of x by the conditional strip area f sub Y given X times delta.",
+        "zh": "顺写得 p_X(x) 乘以条件窄带面积 f_(Y|X)(y|x) δ。"
+      },
+      {
+        "en": "Way Two multiplies the marginal strip area f sub Y of y times delta by posterior p sub X given Y.",
+        "zh": "反写得边缘窄带面积 f_Y(y) δ 乘以后验 p_(X|Y)(x|y)。"
+      },
+      {
+        "en": "Both sides approximate the exact same event probability as delta becomes vanishingly small.",
+        "zh": "当 δ 趋近于 0 时，等式两侧精确逼近同一概率。"
+      },
+      {
+        "en": "Cancel the common positive factor delta cleanly from left and right.",
+        "zh": "两边干净约去共同的正因子 δ。"
+      },
+      {
+        "en": "Out emerges our mixed law: p sub X times f sub Y given X equals f sub Y times p sub X given Y.",
+        "zh": "混合乘法法则诞生：p_X f_(Y|X) = f_Y p_(X|Y)。"
+      }
+    ]
+  },
+  {
+    "id": "s11_mixed_notation_logic",
+    "act": 2,
+    "kind": "body",
+    "title": "Mastering Mixed p and f Notation",
+    "tts": "Seeing both p's and f's inside one formula looks intimidating at first glance. Tsitsiklis hands us one golden rule that clears away all confusion permanently. Never memorize which letter sits where by rote. Check the variable standing before the conditioning bar and ask if it is discrete or continuous. Discrete X always wears a mass function p, whether alone or conditioned on Y. Continuous Y remains continuous even given X, so it always wears a density f. Now divide our mixed identity by f sub Y of y to isolate posterior p sub X given Y. It equals prior p sub X times conditional density f sub Y given X, divided by f sub Y of y. And what creates that marginal density f sub Y of y in the denominator. Summing p sub X of x prime times f sub Y given X over all x prime yields a weighted density mixture.",
+    "zh": "同一等式里同时混着 p 和 f，乍看难免令人生畏。Tsitsiklis 给出一条黄金口诀，彻底扫清一切混乱。切忌死记硬背每个位置的字母。只需看条件竖线前的变量，问它究竟是离散还是连续。离散变量 X 无论有无条件，永远写质量函数 p。连续变量 Y 即便给定 X 依然连续，永远写密度 f。两边同除 f_Y(y)，立刻解出后验质量 p_(X|Y)(x|y)。它等于先验 p_X(x) 乘以条件密度 f_(Y|X)(y|x) 再除 f_Y(y)。而分母里的边缘密度 f_Y(y) 又由什么构成。对所有 x' 加权求和 Σ p_X(x') f_(Y|X)(y|x')，即得混合密度。",
+    "segments": [
+      {
+        "en": "Seeing both p's and f's inside one formula looks intimidating at first glance.",
+        "zh": "同一等式里同时混着 p 和 f，乍看难免令人生畏。"
+      },
+      {
+        "en": "Tsitsiklis hands us one golden rule that clears away all confusion permanently.",
+        "zh": "Tsitsiklis 给出一条黄金口诀，彻底扫清一切混乱。"
+      },
+      {
+        "en": "Never memorize which letter sits where by rote.",
+        "zh": "切忌死记硬背每个位置的字母。"
+      },
+      {
+        "en": "Check the variable standing before the conditioning bar and ask if it is discrete or continuous.",
+        "zh": "只需看条件竖线前的变量，问它究竟是离散还是连续。"
+      },
+      {
+        "en": "Discrete X always wears a mass function p, whether alone or conditioned on Y.",
+        "zh": "离散变量 X 无论有无条件，永远写质量函数 p。"
+      },
+      {
+        "en": "Continuous Y remains continuous even given X, so it always wears a density f.",
+        "zh": "连续变量 Y 即便给定 X 依然连续，永远写密度 f。"
+      },
+      {
+        "en": "Now divide our mixed identity by f sub Y of y to isolate posterior p sub X given Y.",
+        "zh": "两边同除 f_Y(y)，立刻解出后验质量 p_(X|Y)(x|y)。"
+      },
+      {
+        "en": "It equals prior p sub X times conditional density f sub Y given X, divided by f sub Y of y.",
+        "zh": "它等于先验 p_X(x) 乘以条件密度 f_(Y|X)(y|x) 再除 f_Y(y)。"
+      },
+      {
+        "en": "And what creates that marginal density f sub Y of y in the denominator.",
+        "zh": "而分母里的边缘密度 f_Y(y) 又由什么构成。"
+      },
+      {
+        "en": "Summing p sub X of x prime times f sub Y given X over all x prime yields a weighted density mixture.",
+        "zh": "对所有 x' 加权求和 Σ p_X(x') f_(Y|X)(y|x')，即得混合密度。"
+      }
+    ]
+  },
+  {
+    "id": "s12_bit_odds_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question: From Density Heights to Bit Probability",
+    "tts": "Pause and put this mixed Bayes' rule straight to geometric work on our bit channel. Suppose bits zero and one carry equal prior probabilities of one half each. Because both prior weights match identically, they cancel cleanly from our ratio. Thus for any observed voltage y, posterior bit probabilities are proportional to curve heights at y. Now suppose a voltage reading lands to the right of midpoint one half. At that exact y, the golden curve for bit one stands exactly three times taller than bit zero. Think carefully about what probability normalization demands across the two binary outcomes. Do not confuse a raw density height ratio with a normalized posterior probability. Under equal priors, if bit one's density height is three times bit zero's height at y, what is p sub X given Y of one given y: three fourths, one third, or three?",
+    "zh": "暂停片刻，把混合贝叶斯法则直接用到比特信道几何图上。设发送前 0 与 1 的先验概率完全相等，各为 1/2。由于两个先验权重完全相同，它们在比值中干净约去。因此对任意测得电压 y，两比特后验概率正比于曲线高度。现假设一次电压读数落在中点 1/2 右侧。在此处，1 比特的金色曲线高度恰是 0 比特的 3 倍。请仔细想想，二元结果的概率归一化提出了什么要求。切莫把原始密度高度比与归一化后验概率混为一谈。等先验下，若 y 处比特 1 密度高度是比特 0 的 3 倍，后验概率 p_(X|Y)(1|y) 等于 3/4、1/3 还是 3？",
+    "segments": [
+      {
+        "en": "Pause and put this mixed Bayes' rule straight to geometric work on our bit channel.",
+        "zh": "暂停片刻，把混合贝叶斯法则直接用到比特信道几何图上。"
+      },
+      {
+        "en": "Suppose bits zero and one carry equal prior probabilities of one half each.",
+        "zh": "设发送前 0 与 1 的先验概率完全相等，各为 1/2。"
+      },
+      {
+        "en": "Because both prior weights match identically, they cancel cleanly from our ratio.",
+        "zh": "由于两个先验权重完全相同，它们在比值中干净约去。"
+      },
+      {
+        "en": "Thus for any observed voltage y, posterior bit probabilities are proportional to curve heights at y.",
+        "zh": "因此对任意测得电压 y，两比特后验概率正比于曲线高度。"
+      },
+      {
+        "en": "Now suppose a voltage reading lands to the right of midpoint one half.",
+        "zh": "现假设一次电压读数落在中点 1/2 右侧。"
+      },
+      {
+        "en": "At that exact y, the golden curve for bit one stands exactly three times taller than bit zero.",
+        "zh": "在此处，1 比特的金色曲线高度恰是 0 比特的 3 倍。"
+      },
+      {
+        "en": "Think carefully about what probability normalization demands across the two binary outcomes.",
+        "zh": "请仔细想想，二元结果的概率归一化提出了什么要求。"
+      },
+      {
+        "en": "Do not confuse a raw density height ratio with a normalized posterior probability.",
+        "zh": "切莫把原始密度高度比与归一化后验概率混为一谈。"
+      },
+      {
+        "en": "Under equal priors, if bit one's density height is three times bit zero's height at y,",
+        "zh": "等先验下，若 y 处比特 1 密度高度是比特 0 的 3 倍，"
+      },
+      {
+        "en": "what is p sub X given Y of one given y: three fourths, one third, or three?",
+        "zh": "后验概率 p_(X|Y)(1|y) 等于 3/4、1/3 还是 3？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s13_bit_odds_resolution",
+    "act": 2,
+    "kind": "body",
+    "title": "Relative Odds and Decision Boundaries",
+    "tts": "The exact posterior probability that bit one was transmitted is three fourths. Watch how cleanly relative density heights normalize into exact probabilities. Call h the height of the zero-bit curve f sub Y given X of y given zero at our reading. Then bit one stands at height three h, setting relative posterior odds at three to one. Now plug both bells into the mixed denominator so total posterior probability sums to one. The mixture denominator equals one half times h plus one half times three h, which equals two h. Dividing numerator one half times three h by two h cancels h and one half immediately, leaving exact probability three fourths for bit one and one fourth for bit zero. Notice how Tsitsiklis reads the entire Bayesian decoder directly off two overlapping bells. Sweeping y across the axis traces a smooth logistic curve climbing from zero through one half to one.",
+    "zh": "发射比特为 1 的精确后验概率恰好是 3/4。看相对密度高度如何干净利落地归一化成精确概率。记读数处 0 比特曲线 f_(Y|X)(y|0) 的高度为 h。则 1 比特高度为 3h，说明此时相对后验赔率为 3 比 1。把两曲线代入混合分母，确保后验概率之和严格为 1。混合分母等于 (1/2)h 加 (1/2)(3h)，恰好化简为 2h。分子 (1/2)(3h) 除以 2h，约去 h 与 1/2 后，立得比特 1 后验概率 3/4，比特 0 后验概率 1/4。看 Tsitsiklis 如何一眼从两条重叠钟形曲线读出解码规则。沿实轴扫过 y，便勾勒出从 0 经 1/2 升向 1 的光滑 S 形曲线。",
+    "segments": [
+      {
+        "en": "The exact posterior probability that bit one was transmitted is three fourths.",
+        "zh": "发射比特为 1 的精确后验概率恰好是 3/4。"
+      },
+      {
+        "en": "Watch how cleanly relative density heights normalize into exact probabilities.",
+        "zh": "看相对密度高度如何干净利落地归一化成精确概率。"
+      },
+      {
+        "en": "Call h the height of the zero-bit curve f sub Y given X of y given zero at our reading.",
+        "zh": "记读数处 0 比特曲线 f_(Y|X)(y|0) 的高度为 h。"
+      },
+      {
+        "en": "Then bit one stands at height three h, setting relative posterior odds at three to one.",
+        "zh": "则 1 比特高度为 3h，说明此时相对后验赔率为 3 比 1。"
+      },
+      {
+        "en": "Now plug both bells into the mixed denominator so total posterior probability sums to one.",
+        "zh": "把两曲线代入混合分母，确保后验概率之和严格为 1。"
+      },
+      {
+        "en": "The mixture denominator equals one half times h plus one half times three h, which equals two h.",
+        "zh": "混合分母等于 (1/2)h 加 (1/2)(3h)，恰好化简为 2h。"
+      },
+      {
+        "en": "Dividing numerator one half times three h by two h cancels h and one half immediately,",
+        "zh": "分子 (1/2)(3h) 除以 2h，约去 h 与 1/2 后，"
+      },
+      {
+        "en": "leaving exact probability three fourths for bit one and one fourth for bit zero.",
+        "zh": "立得比特 1 后验概率 3/4，比特 0 后验概率 1/4。"
+      },
+      {
+        "en": "Notice how Tsitsiklis reads the entire Bayesian decoder directly off two overlapping bells.",
+        "zh": "看 Tsitsiklis 如何一眼从两条重叠钟形曲线读出解码规则。"
+      },
+      {
+        "en": "Sweeping y across the axis traces a smooth logistic curve climbing from zero through one half to one.",
+        "zh": "沿实轴扫过 y，便勾勒出从 0 经 1/2 升向 1 的光滑 S 形曲线。"
+      }
+    ]
+  },
+  {
+    "id": "s14_photon_counter_model",
+    "act": 2,
+    "kind": "body",
+    "title": "Case Four: Counting Photons from Current",
+    "tts": "Only Case Four remains: continuous hidden X paired with a discrete observation Y. Tsitsiklis illustrates this hybrid setting with a low-intensity quantum optics experiment. An unknown continuous electrical current X drives a dim light-emitting device. Our prior knowledge about that current is a smooth continuous density f sub X of x. At very low intensity, light arrives as individual discrete packets called photons. Our detector counts capital Y, the discrete integer number of photons arriving in one second. Given any current x, sensor physics specifies a discrete conditional PMF p sub Y given X. Swapping discrete and continuous roles in our mixed law immediately links f and p: f sub X times p sub Y given X equals p sub Y times f sub X given Y. Dividing by the marginal integral p sub Y of y produces our updated continuous density for the current.",
+    "zh": "只剩第四象限：隐藏状态 X 连续，观测数据 Y 离散。Tsitsiklis 用一例极弱光量子光学实验诠释这一情形。未知的连续电流 X 驱动着一只极微弱的发光器件。我们对驱动电流的先验是一条光滑连续密度 f_X(x)。在极低光强下，光以一颗颗独立的离散光子形式抵达。探测器只负责计数，记录 1 秒内抵达的整数光子数 Y。给定电流 x，物理规律给出离散条件质量 p_(Y|X)(y|x)。将混合乘法法则里的离散与连续角色对调，立得联系：f_X(x) p_(Y|X)(y|x) = p_Y(y) f_(X|Y)(x|y)。两边同除对 t 积分算得的边缘概率 p_Y(y)，即得更新后的电流后验密度。",
+    "segments": [
+      {
+        "en": "Only Case Four remains: continuous hidden X paired with a discrete observation Y.",
+        "zh": "只剩第四象限：隐藏状态 X 连续，观测数据 Y 离散。"
+      },
+      {
+        "en": "Tsitsiklis illustrates this hybrid setting with a low-intensity quantum optics experiment.",
+        "zh": "Tsitsiklis 用一例极弱光量子光学实验诠释这一情形。"
+      },
+      {
+        "en": "An unknown continuous electrical current X drives a dim light-emitting device.",
+        "zh": "未知的连续电流 X 驱动着一只极微弱的发光器件。"
+      },
+      {
+        "en": "Our prior knowledge about that current is a smooth continuous density f sub X of x.",
+        "zh": "我们对驱动电流的先验是一条光滑连续密度 f_X(x)。"
+      },
+      {
+        "en": "At very low intensity, light arrives as individual discrete packets called photons.",
+        "zh": "在极低光强下，光以一颗颗独立的离散光子形式抵达。"
+      },
+      {
+        "en": "Our detector counts capital Y, the discrete integer number of photons arriving in one second.",
+        "zh": "探测器只负责计数，记录 1 秒内抵达的整数光子数 Y。"
+      },
+      {
+        "en": "Given any current x, sensor physics specifies a discrete conditional PMF p sub Y given X.",
+        "zh": "给定电流 x，物理规律给出离散条件质量 p_(Y|X)(y|x)。"
+      },
+      {
+        "en": "Swapping discrete and continuous roles in our mixed law immediately links f and p:",
+        "zh": "将混合乘法法则里的离散与连续角色对调，立得联系："
+      },
+      {
+        "en": "f sub X times p sub Y given X equals p sub Y times f sub X given Y.",
+        "zh": "f_X(x) p_(Y|X)(y|x) = p_Y(y) f_(X|Y)(x|y)。"
+      },
+      {
+        "en": "Dividing by the marginal integral p sub Y of y produces our updated continuous density for the current.",
+        "zh": "两边同除对 t 积分算得的边缘概率 p_Y(y)，即得更新后的电流后验密度。"
+      }
+    ]
+  },
+  {
+    "id": "s15_devil_in_the_details",
+    "act": 2,
+    "kind": "body",
+    "title": "Conceptual Clarity vs Real-World Complexity",
+    "tts": "Step back and admire the complete edifice we just built across all four quadrants. Whether hidden states and data are discrete, continuous, or mixed, one unifying law governs all. Posterior equals prior times forward likelihood, divided by the observation's normalizing marginal. Here Tsitsiklis pauses with a wry smile to pose a candid reality check. If all Bayesian inference fits into four one-line formulas, why do people build whole careers solving it. His answer hits home immediately: the devil is in the details. First comes real-world modeling, choosing priors f sub X and sensor models that honestly match nature. Second comes computation: high-dimensional normalizing integrals and sums can defy closed-form evaluation. Later in Six Zero Four One we will return to practical estimation and inference algorithms. Yet conceptually, these four equations already form the unshakable foundation of Bayesian science.",
+    "zh": "退后一步，欣赏我们在四大象限中刚刚筑起的完整殿堂。无论隐变量与观测是离散、连续还是混搭，皆服从同一法则。后验等于先验乘以前向似然，再除以观测值的归一化边缘。说到这里，Tsitsiklis 会心一笑，抛出一段坦诚的现实追问。若全部贝叶斯推断只消四条单行公式，为何无数专家还要毕生钻研。他的答案直击要害：魔鬼全藏在细节里。第一难关是现实建模：选定贴合自然规律的先验 f_X 与传感器模型。第二难关是计算：高维归一化积分与求和往往极难闭式求解。在 6.041 课程后半段，我们还会重返实用的估计与推断算法。但在概念层面上，这四条公式已铸就贝叶斯科学的坚实基石。",
+    "segments": [
+      {
+        "en": "Step back and admire the complete edifice we just built across all four quadrants.",
+        "zh": "退后一步，欣赏我们在四大象限中刚刚筑起的完整殿堂。"
+      },
+      {
+        "en": "Whether hidden states and data are discrete, continuous, or mixed, one unifying law governs all.",
+        "zh": "无论隐变量与观测是离散、连续还是混搭，皆服从同一法则。"
+      },
+      {
+        "en": "Posterior equals prior times forward likelihood, divided by the observation's normalizing marginal.",
+        "zh": "后验等于先验乘以前向似然，再除以观测值的归一化边缘。"
+      },
+      {
+        "en": "Here Tsitsiklis pauses with a wry smile to pose a candid reality check.",
+        "zh": "说到这里，Tsitsiklis 会心一笑，抛出一段坦诚的现实追问。"
+      },
+      {
+        "en": "If all Bayesian inference fits into four one-line formulas, why do people build whole careers solving it.",
+        "zh": "若全部贝叶斯推断只消四条单行公式，为何无数专家还要毕生钻研。"
+      },
+      {
+        "en": "His answer hits home immediately: the devil is in the details.",
+        "zh": "他的答案直击要害：魔鬼全藏在细节里。"
+      },
+      {
+        "en": "First comes real-world modeling, choosing priors f sub X and sensor models that honestly match nature.",
+        "zh": "第一难关是现实建模：选定贴合自然规律的先验 f_X 与传感器模型。"
+      },
+      {
+        "en": "Second comes computation: high-dimensional normalizing integrals and sums can defy closed-form evaluation.",
+        "zh": "第二难关是计算：高维归一化积分与求和往往极难闭式求解。"
+      },
+      {
+        "en": "Later in Six Zero Four One we will return to practical estimation and inference algorithms.",
+        "zh": "在 6.041 课程后半段，我们还会重返实用的估计与推断算法。"
+      },
+      {
+        "en": "Yet conceptually, these four equations already form the unshakable foundation of Bayesian science.",
+        "zh": "但在概念层面上，这四条公式已铸就贝叶斯科学的坚实基石。"
+      }
+    ]
+  },
+  {
+    "id": "s16_four_bayes_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate: The Four Bayesian Worlds",
+    "tts": "Rest on our first archival cotton-paper plate to seal Section Three Point Six into memory. Four crisp quadrants map every pairing of hidden cause X and observation Y. Top left holds our pure discrete radar world: posterior p sub X given Y over a discrete sum. Top right holds our continuous resistor world: posterior f sub X given Y over an integral. Bottom left captures our noisy bit channel: discrete X with continuous Y over a mixture sum. Bottom right records our dim photon counter: continuous X with discrete Y over an integral. Check Tsitsiklis's letter rule across all four formulas in one glance. Every discrete variable wears p and sums in the denominator, while every continuous variable wears f and integrates. With Continuous Bayes' Rule sealed on archival paper, Chapter Three stands complete. Now we open Chapter Four to uncover how functions warp probability distributions.",
+    "zh": "停留在第一张档案棉纸定理卡上，将教材 §3.6 铭刻于心。四个明晰象限囊括了隐藏原因 X 与观测 Y 的全部组合。左上为纯离散雷达世界：后验 p_(X|Y) 配离散求和分母。右上为纯连续电阻世界：后验 f_(X|Y) 配连续积分分母。左下刻录含噪比特信道：离散 X 配连续 Y，分母为密度加权和。右下定格弱光光子计数：连续 X 配离散 Y，分母为电流积分。一眼用 Tsitsiklis 的字母口诀通检全部四条公式。离散变量一律写 p 且分母求和，连续变量一律写 f 且分母积分。随着连续贝叶斯法则定格棉纸，第三章画下圆满句点。现在翻开第四章，探秘数学函数如何扭曲重塑概率分布。",
+    "segments": [
+      {
+        "en": "Rest on our first archival cotton-paper plate to seal Section Three Point Six into memory.",
+        "zh": "停留在第一张档案棉纸定理卡上，将教材 §3.6 铭刻于心。"
+      },
+      {
+        "en": "Four crisp quadrants map every pairing of hidden cause X and observation Y.",
+        "zh": "四个明晰象限囊括了隐藏原因 X 与观测 Y 的全部组合。"
+      },
+      {
+        "en": "Top left holds our pure discrete radar world: posterior p sub X given Y over a discrete sum.",
+        "zh": "左上为纯离散雷达世界：后验 p_(X|Y) 配离散求和分母。"
+      },
+      {
+        "en": "Top right holds our continuous resistor world: posterior f sub X given Y over an integral.",
+        "zh": "右上为纯连续电阻世界：后验 f_(X|Y) 配连续积分分母。"
+      },
+      {
+        "en": "Bottom left captures our noisy bit channel: discrete X with continuous Y over a mixture sum.",
+        "zh": "左下刻录含噪比特信道：离散 X 配连续 Y，分母为密度加权和。"
+      },
+      {
+        "en": "Bottom right records our dim photon counter: continuous X with discrete Y over an integral.",
+        "zh": "右下定格弱光光子计数：连续 X 配离散 Y，分母为电流积分。"
+      },
+      {
+        "en": "Check Tsitsiklis's letter rule across all four formulas in one glance.",
+        "zh": "一眼用 Tsitsiklis 的字母口诀通检全部四条公式。"
+      },
+      {
+        "en": "Every discrete variable wears p and sums in the denominator, while every continuous variable wears f and integrates.",
+        "zh": "离散变量一律写 p 且分母求和，连续变量一律写 f 且分母积分。"
+      },
+      {
+        "en": "With Continuous Bayes' Rule sealed on archival paper, Chapter Three stands complete.",
+        "zh": "随着连续贝叶斯法则定格棉纸，第三章画下圆满句点。"
+      },
+      {
+        "en": "Now we open Chapter Four to uncover how functions warp probability distributions.",
+        "zh": "现在翻开第四章，探秘数学函数如何扭曲重塑概率分布。"
+      }
+    ]
+  },
+  {
+    "id": "s17_derived_distributions_intro",
+    "act": 3,
+    "kind": "body",
+    "title": "What Is a Derived Distribution",
+    "tts": "Now Tsitsiklis shifts cleanly into Section Four Point One and introduces derived distributions. Here is the exact problem behind that name. Someone hands you the known probability distribution of a random variable capital X. You construct a new variable capital Y by passing X through a deterministic function g. Our goal is to derive the full distribution of Y from X's known distribution. That is why Bertsekas and Tsitsiklis call it a derived distribution. Nor is this skill restricted to functions of a single random variable. We can equally start from two variables X and Y and study a combination g of X and Y. Tsitsiklis previews an upcoming gem: X and Y uniform on the unit square, asking for the ratio Y over X. Across science and engineering, target quantities are functions of random inputs, making this skill vital.",
+    "zh": "现在 Tsitsiklis 顺势切入教材 §4.1，开启全新主题：导出分布。先看这个名称背后最直白的核心问题。假设你手头已经掌握了随机变量 X 的完整分布。你把 X 送进一个确定性函数 g，构造出新变量 Y = g(X)。目标就是从已知的 X 分布出发，导出 Y 的完整分布。这正是 Bertsekas 与 Tsitsiklis 称之为导出分布的缘由。而且这套本领绝不仅限于单个随机变量的一元函数。我们同样可以从 X 与 Y 出发，研究二元函数 g(X, Y)。教授提前剧透后续名题：单位正方形上均匀分布，求比值 Y/X 的分布。在科学与工程里，目标量常是随机输入的函数，导出分布因此不可或缺。",
+    "segments": [
+      {
+        "en": "Now Tsitsiklis shifts cleanly into Section Four Point One and introduces derived distributions.",
+        "zh": "现在 Tsitsiklis 顺势切入教材 §4.1，开启全新主题：导出分布。"
+      },
+      {
+        "en": "Here is the exact problem behind that name.",
+        "zh": "先看这个名称背后最直白的核心问题。"
+      },
+      {
+        "en": "Someone hands you the known probability distribution of a random variable capital X.",
+        "zh": "假设你手头已经掌握了随机变量 X 的完整分布。"
+      },
+      {
+        "en": "You construct a new variable capital Y by passing X through a deterministic function g.",
+        "zh": "你把 X 送进一个确定性函数 g，构造出新变量 Y = g(X)。"
+      },
+      {
+        "en": "Our goal is to derive the full distribution of Y from X's known distribution.",
+        "zh": "目标就是从已知的 X 分布出发，导出 Y 的完整分布。"
+      },
+      {
+        "en": "That is why Bertsekas and Tsitsiklis call it a derived distribution.",
+        "zh": "这正是 Bertsekas 与 Tsitsiklis 称之为导出分布的缘由。"
+      },
+      {
+        "en": "Nor is this skill restricted to functions of a single random variable.",
+        "zh": "而且这套本领绝不仅限于单个随机变量的一元函数。"
+      },
+      {
+        "en": "We can equally start from two variables X and Y and study a combination g of X and Y.",
+        "zh": "我们同样可以从 X 与 Y 出发，研究二元函数 g(X, Y)。"
+      },
+      {
+        "en": "Tsitsiklis previews an upcoming gem: X and Y uniform on the unit square, asking for the ratio Y over X.",
+        "zh": "教授提前剧透后续名题：单位正方形上均匀分布，求比值 Y/X 的分布。"
+      },
+      {
+        "en": "Across science and engineering, target quantities are functions of random inputs, making this skill vital.",
+        "zh": "在科学与工程里，目标量常是随机输入的函数，导出分布因此不可或缺。"
+      }
+    ]
+  },
+  {
+    "id": "s18_expectation_shortcut_caveat",
+    "act": 3,
+    "kind": "body",
+    "title": "Do Not Derive When You Only Need Mean",
+    "tts": "Before teaching a single step of mechanics, Tsitsiklis delivers a sharp efficiency warning. There is one major situation where you should never derive the PDF of g of X. Suppose all you truly need is the expected value of g of X. One clumsy detour computes F sub Y, differentiates to find f sub Y, and then integrates y times f sub Y. You never need that extra machinery just to compute a mean. Our Expected Value Rule from Chapter Three gives an express shortcut straight from f sub X. Integrate g of x times f sub X of x dx directly, without ever finding the PDF of Y. Tsitsiklis puts it plainly: never do unnecessary work when a shortcut already answers your question. Derive the full distribution only when you need tail probabilities, curves, or when asked explicitly. When you truly need that distribution, watch how cleanly the general engine works.",
+    "zh": "在讲授具体招式前，Tsitsiklis 先亮出一道犀利的效率警钟。有一种极为常见的情形，你千万别费力去求 g(X) 的密度。假设一道题真正问你的，仅仅是 g(X) 的数学期望。笨拙的绕路是先算 F_Y、再求导得 f_Y，最后对 y f_Y(y) 积分。仅仅为了求一个期望，完全用不着如此大动干戈。第三章的期望法则早已铺好一条从 f_X 直达终点的快车道。只需直接对 g(x) f_X(x) 积分，根本不用求 Y 的概率密度。教授直言相告：捷径已能直接作答时，绝不做无用功。只有需要完整曲线、尾部概率或题目明文要求时，才去求导出分布。而当你确实需要完整分布时，且看这套通用引擎有多干脆。",
+    "segments": [
+      {
+        "en": "Before teaching a single step of mechanics, Tsitsiklis delivers a sharp efficiency warning.",
+        "zh": "在讲授具体招式前，Tsitsiklis 先亮出一道犀利的效率警钟。"
+      },
+      {
+        "en": "There is one major situation where you should never derive the PDF of g of X.",
+        "zh": "有一种极为常见的情形，你千万别费力去求 g(X) 的密度。"
+      },
+      {
+        "en": "Suppose all you truly need is the expected value of g of X.",
+        "zh": "假设一道题真正问你的，仅仅是 g(X) 的数学期望。"
+      },
+      {
+        "en": "One clumsy detour computes F sub Y, differentiates to find f sub Y, and then integrates y times f sub Y.",
+        "zh": "笨拙的绕路是先算 F_Y、再求导得 f_Y，最后对 y f_Y(y) 积分。"
+      },
+      {
+        "en": "You never need that extra machinery just to compute a mean.",
+        "zh": "仅仅为了求一个期望，完全用不着如此大动干戈。"
+      },
+      {
+        "en": "Our Expected Value Rule from Chapter Three gives an express shortcut straight from f sub X.",
+        "zh": "第三章的期望法则早已铺好一条从 f_X 直达终点的快车道。"
+      },
+      {
+        "en": "Integrate g of x times f sub X of x dx directly, without ever finding the PDF of Y.",
+        "zh": "只需直接对 g(x) f_X(x) 积分，根本不用求 Y 的概率密度。"
+      },
+      {
+        "en": "Tsitsiklis puts it plainly: never do unnecessary work when a shortcut already answers your question.",
+        "zh": "教授直言相告：捷径已能直接作答时，绝不做无用功。"
+      },
+      {
+        "en": "Derive the full distribution only when you need tail probabilities, curves, or when asked explicitly.",
+        "zh": "只有需要完整曲线、尾部概率或题目明文要求时，才去求导出分布。"
+      },
+      {
+        "en": "When you truly need that distribution, watch how cleanly the general engine works.",
+        "zh": "而当你确实需要完整分布时，且看这套通用引擎有多干脆。"
+      }
+    ]
+  },
+  {
+    "id": "s19_discrete_preimage_warmup",
+    "act": 3,
+    "kind": "body",
+    "title": "Discrete Warm-Up: Collecting Preimages",
+    "tts": "As always in MIT Six Zero Four One, we warm up in the crisp discrete world first. Suppose discrete X takes isolated values with known probability mass function p sub X. A function g sends every input x along arrows to an output value y equals g of x. Pick one target output value little y and ask for its mass p sub Y of y. How can random variable Y possibly land on that particular value y. Trace every arrow of g backward from y straight into the x-axis. Several distinct inputs x may converge onto the exact same output value y. The event Y equals y occurs if and only if X lands inside that preimage set. Because both events are identical, their probabilities must be strictly equal. So p sub Y of y simply sums p sub X of x over all x where g of x equals y.",
+    "zh": "一如 MIT 6.041 的传统，先用利落的离散情形热身。设离散 X 在孤立点上具有已知的质量函数 p_X。函数 g 沿箭头将每个输入 x 映射到输出 y = g(x)。在输出轴选定一个目标值 y，求解它的质量 p_Y(y)。随机变量 Y 究竟能经由哪些路径落在这个数值 y 上。从 y 出发，顺着函数 g 的箭头逆向回溯到 x 轴。也许有好几个不同的输入 x 同时射中了同一个输出值 y。事件 Y = y 发生，当且仅当 X 落入这组原像集合之中。既然两个事件完全等价，它们的概率必然严格相等。因此 p_Y(y) 只需对满足 g(x) = y 的全部原像累加 p_X(x)。",
+    "segments": [
+      {
+        "en": "As always in MIT Six Zero Four One, we warm up in the crisp discrete world first.",
+        "zh": "一如 MIT 6.041 的传统，先用利落的离散情形热身。"
+      },
+      {
+        "en": "Suppose discrete X takes isolated values with known probability mass function p sub X.",
+        "zh": "设离散 X 在孤立点上具有已知的质量函数 p_X。"
+      },
+      {
+        "en": "A function g sends every input x along arrows to an output value y equals g of x.",
+        "zh": "函数 g 沿箭头将每个输入 x 映射到输出 y = g(x)。"
+      },
+      {
+        "en": "Pick one target output value little y and ask for its mass p sub Y of y.",
+        "zh": "在输出轴选定一个目标值 y，求解它的质量 p_Y(y)。"
+      },
+      {
+        "en": "How can random variable Y possibly land on that particular value y.",
+        "zh": "随机变量 Y 究竟能经由哪些路径落在这个数值 y 上。"
+      },
+      {
+        "en": "Trace every arrow of g backward from y straight into the x-axis.",
+        "zh": "从 y 出发，顺着函数 g 的箭头逆向回溯到 x 轴。"
+      },
+      {
+        "en": "Several distinct inputs x may converge onto the exact same output value y.",
+        "zh": "也许有好几个不同的输入 x 同时射中了同一个输出值 y。"
+      },
+      {
+        "en": "The event Y equals y occurs if and only if X lands inside that preimage set.",
+        "zh": "事件 Y = y 发生，当且仅当 X 落入这组原像集合之中。"
+      },
+      {
+        "en": "Because both events are identical, their probabilities must be strictly equal.",
+        "zh": "既然两个事件完全等价，它们的概率必然严格相等。"
+      },
+      {
+        "en": "So p sub Y of y simply sums p sub X of x over all x where g of x equals y.",
+        "zh": "因此 p_Y(y) 只需对满足 g(x) = y 的全部原像累加 p_X(x)。"
+      }
+    ]
+  },
+  {
+    "id": "s20_continuous_point_failure",
+    "act": 3,
+    "kind": "body",
+    "title": "Why Pointwise Matching Fails Continuously",
+    "tts": "Now carry that exact discrete arrow-tracing trick into the continuous world and watch it fail. Suppose continuous X has smooth density f sub X, and Y equals g of X is also continuous. Pick one isolated point y and trace backward along curve g to its matching point x. Equating pointwise probabilities writes that P of Y equaling y equals P of X equaling x. Wait a second: while technically true, Tsitsiklis warns that this identity is totally useless. Because for any continuous random variable, every individual point has exact probability zero. That pointwise argument merely announces zero equals zero, telling us nothing about density f sub Y. Nor can you blindly set f sub Y of y equal to f sub X of x. Any curved function stretches or squeezes horizontal widths, distorting local probability per unit length. To capture genuine density, we must move from zero-measure points to sets of positive probability.",
+    "zh": "现在把这套离散追箭头的招式搬进连续世界，看看哪里会失灵。设连续 X 有光滑密度 f_X，且 Y = g(X) 同样连续。在输出轴挑出单个点 y，沿曲线 g 反向找到对应点 x。若令单点概率相等，便会写下 P(Y = y) = P(X = x)。且慢：这式子表面上没错，Tsitsiklis 却直言它毫无用处。因为在连续随机变量的世界里，任何单点的概率都严格为 0。单点论证最终只吐出一句 0 = 0，对密度 f_Y 毫无帮助。更不能盲目令 f_Y(y) 直接等于 f_X(x)。弯曲函数会拉伸或压缩区间宽度，从而改变单位长度概率。要捕捉真正的密度，必须告别零测单点，转向概率为正的集合。",
+    "segments": [
+      {
+        "en": "Now carry that exact discrete arrow-tracing trick into the continuous world and watch it fail.",
+        "zh": "现在把这套离散追箭头的招式搬进连续世界，看看哪里会失灵。"
+      },
+      {
+        "en": "Suppose continuous X has smooth density f sub X, and Y equals g of X is also continuous.",
+        "zh": "设连续 X 有光滑密度 f_X，且 Y = g(X) 同样连续。"
+      },
+      {
+        "en": "Pick one isolated point y and trace backward along curve g to its matching point x.",
+        "zh": "在输出轴挑出单个点 y，沿曲线 g 反向找到对应点 x。"
+      },
+      {
+        "en": "Equating pointwise probabilities writes that P of Y equaling y equals P of X equaling x.",
+        "zh": "若令单点概率相等，便会写下 P(Y = y) = P(X = x)。"
+      },
+      {
+        "en": "Wait a second: while technically true, Tsitsiklis warns that this identity is totally useless.",
+        "zh": "且慢：这式子表面上没错，Tsitsiklis 却直言它毫无用处。"
+      },
+      {
+        "en": "Because for any continuous random variable, every individual point has exact probability zero.",
+        "zh": "因为在连续随机变量的世界里，任何单点的概率都严格为 0。"
+      },
+      {
+        "en": "That pointwise argument merely announces zero equals zero, telling us nothing about density f sub Y.",
+        "zh": "单点论证最终只吐出一句 0 = 0，对密度 f_Y 毫无帮助。"
+      },
+      {
+        "en": "Nor can you blindly set f sub Y of y equal to f sub X of x.",
+        "zh": "更不能盲目令 f_Y(y) 直接等于 f_X(x)。"
+      },
+      {
+        "en": "Any curved function stretches or squeezes horizontal widths, distorting local probability per unit length.",
+        "zh": "弯曲函数会拉伸或压缩区间宽度，从而改变单位长度概率。"
+      },
+      {
+        "en": "To capture genuine density, we must move from zero-measure points to sets of positive probability.",
+        "zh": "要捕捉真正的密度，必须告别零测单点，转向概率为正的集合。"
+      }
+    ]
+  },
+  {
+    "id": "s21_interval_mass_conservation",
+    "act": 3,
+    "kind": "body",
+    "title": "Conserving Mass Over Intervals",
+    "tts": "How do we escape that zero-equals-zero dead end cleanly. Replace the single point y with a genuine interval on the y-axis, from y to y plus delta. Now the probability that Y lands inside that strip is strictly positive rather than zero. Pull the entire target strip backward through curve g to locate its matching preimage interval in x. Every sample pushing Y into our strip must start from an X inside that preimage. So probability mass is strictly conserved: area under f sub Y matches area under f sub X. Watch how the slope of g reshapes that conserved mass locally. Steep slopes stretch intervals wide and lower density, while flat slopes squeeze mass tight and raise density. Yet juggling tiny warped strips grows awkward whenever g bends or folds over itself. Fortunately, Tsitsiklis introduces a far cleaner mechanical pivot using big semi-infinite intervals.",
+    "zh": "我们该如何干净地逃出 0 = 0 的死胡同。把孤立单点 y 拓宽为 y 轴上一段实打实的区间 [y, y+δ]。此刻 Y 落入这段窄带的概率便不再是 0，而是严格正数。把整段目标窄带沿曲线 g 拉回，标出它在 x 轴上的原像区间。凡让 Y 落入目标带的样本，源头 X 必位于这段原像之中。于是概率质量严格守恒：目标带上的 f_Y 面积等于原像上的 f_X 面积。观察曲线 g 的斜率如何在局部重塑这份守恒质量。斜率陡峭会把区间拉宽而压低密度，平缓则挤紧质量而抬高密度。但只要 g 弯折或折叠，操作极小窄带就会变得非常棘手。所幸 Tsitsiklis 亮出更稳健的机械妙法：改用半无限大区间。",
+    "segments": [
+      {
+        "en": "How do we escape that zero-equals-zero dead end cleanly.",
+        "zh": "我们该如何干净地逃出 0 = 0 的死胡同。"
+      },
+      {
+        "en": "Replace the single point y with a genuine interval on the y-axis, from y to y plus delta.",
+        "zh": "把孤立单点 y 拓宽为 y 轴上一段实打实的区间 [y, y+δ]。"
+      },
+      {
+        "en": "Now the probability that Y lands inside that strip is strictly positive rather than zero.",
+        "zh": "此刻 Y 落入这段窄带的概率便不再是 0，而是严格正数。"
+      },
+      {
+        "en": "Pull the entire target strip backward through curve g to locate its matching preimage interval in x.",
+        "zh": "把整段目标窄带沿曲线 g 拉回，标出它在 x 轴上的原像区间。"
+      },
+      {
+        "en": "Every sample pushing Y into our strip must start from an X inside that preimage.",
+        "zh": "凡让 Y 落入目标带的样本，源头 X 必位于这段原像之中。"
+      },
+      {
+        "en": "So probability mass is strictly conserved: area under f sub Y matches area under f sub X.",
+        "zh": "于是概率质量严格守恒：目标带上的 f_Y 面积等于原像上的 f_X 面积。"
+      },
+      {
+        "en": "Watch how the slope of g reshapes that conserved mass locally.",
+        "zh": "观察曲线 g 的斜率如何在局部重塑这份守恒质量。"
+      },
+      {
+        "en": "Steep slopes stretch intervals wide and lower density, while flat slopes squeeze mass tight and raise density.",
+        "zh": "斜率陡峭会把区间拉宽而压低密度，平缓则挤紧质量而抬高密度。"
+      },
+      {
+        "en": "Yet juggling tiny warped strips grows awkward whenever g bends or folds over itself.",
+        "zh": "但只要 g 弯折或折叠，操作极小窄带就会变得非常棘手。"
+      },
+      {
+        "en": "Fortunately, Tsitsiklis introduces a far cleaner mechanical pivot using big semi-infinite intervals.",
+        "zh": "所幸 Tsitsiklis 亮出更稳健的机械妙法：改用半无限大区间。"
+      }
+    ]
+  },
+  {
+    "id": "s22_big_interval_cdf_pivot",
+    "act": 3,
+    "kind": "body",
+    "title": "The Big-Interval CDF Pivot",
+    "tts": "Instead of wrestling with tiny floating strips, anchor the left endpoint permanently at minus infinity. Look at the big semi-infinite ray of all y values less than or equal to a threshold y. By definition from Lecture Eight, the probability of landing here is the CDF capital F sub Y of y. Watch how smoothly that event translates backward into the known world of X. Because Y equals g of X, event Y less than or equal to y matches event g of X less than or equal to y. Draw a horizontal ceiling at height y across curve g and collect every x sitting beneath it. That preimage region on the x-axis carries the exact same probability as our y-ray. Using the known distribution of X, integrate f sub X across that region to obtain capital F sub Y of y. Once the full CDF rests cleanly in your hands, only one calculus move remains. Differentiate capital F sub Y with respect to y to recover the exact density f sub Y of y.",
+    "zh": "别再折腾浮动窄带，把左端点永久锚定在负无穷。考察所有小于等于阈值 y 的半无限大左射线 (-∞, y]。按第8讲定义，落入左射线的概率正是累积分布函数 F_Y(y)。看这个事件多么顺滑地译回我们已知的 X 世界。既然 Y = g(X)，事件 Y ≤ y 就完全等价于事件 g(X) ≤ y。在曲线 g 上拉出高度 y 的水平线，收集所有处于线下方的 x。x 轴上这片原像区域的概率，与 y 轴左射线分毫不差。利用已知的 X 分布，在这片区域积分 f_X 即可直接算出 F_Y(y)。一旦完整 CDF 稳握掌心，离终点便只差一步微积分。把 F_Y(y) 对 y 求导，立即可还原出精确密度 f_Y(y)。",
+    "segments": [
+      {
+        "en": "Instead of wrestling with tiny floating strips, anchor the left endpoint permanently at minus infinity.",
+        "zh": "别再折腾浮动窄带，把左端点永久锚定在负无穷。"
+      },
+      {
+        "en": "Look at the big semi-infinite ray of all y values less than or equal to a threshold y.",
+        "zh": "考察所有小于等于阈值 y 的半无限大左射线 (-∞, y]。"
+      },
+      {
+        "en": "By definition from Lecture Eight, the probability of landing here is the CDF capital F sub Y of y.",
+        "zh": "按第8讲定义，落入左射线的概率正是累积分布函数 F_Y(y)。"
+      },
+      {
+        "en": "Watch how smoothly that event translates backward into the known world of X.",
+        "zh": "看这个事件多么顺滑地译回我们已知的 X 世界。"
+      },
+      {
+        "en": "Because Y equals g of X, event Y less than or equal to y matches event g of X less than or equal to y.",
+        "zh": "既然 Y = g(X)，事件 Y ≤ y 就完全等价于事件 g(X) ≤ y。"
+      },
+      {
+        "en": "Draw a horizontal ceiling at height y across curve g and collect every x sitting beneath it.",
+        "zh": "在曲线 g 上拉出高度 y 的水平线，收集所有处于线下方的 x。"
+      },
+      {
+        "en": "That preimage region on the x-axis carries the exact same probability as our y-ray.",
+        "zh": "x 轴上这片原像区域的概率，与 y 轴左射线分毫不差。"
+      },
+      {
+        "en": "Using the known distribution of X, integrate f sub X across that region to obtain capital F sub Y of y.",
+        "zh": "利用已知的 X 分布，在这片区域积分 f_X 即可直接算出 F_Y(y)。"
+      },
+      {
+        "en": "Once the full CDF rests cleanly in your hands, only one calculus move remains.",
+        "zh": "一旦完整 CDF 稳握掌心，离终点便只差一步微积分。"
+      },
+      {
+        "en": "Differentiate capital F sub Y with respect to y to recover the exact density f sub Y of y.",
+        "zh": "把 F_Y(y) 对 y 求导，立即可还原出精确密度 f_Y(y)。"
+      }
+    ]
+  },
+  {
+    "id": "s23_universal_two_step_recipe",
+    "act": 3,
+    "kind": "body",
+    "title": "The Universal Two-Step Cookbook Procedure",
+    "tts": "Combine those two moves and you hold Tsitsiklis's universal two-step cookbook procedure. Step One: find the cumulative distribution F sub Y of y equals probability of g of X less than or equal to y. Tsitsiklis pauses to highlight one crucial detail that hurried students often miss. Finding F sub Y does not mean evaluating it at one single isolated number y. You must derive the entire function F sub Y of y across every real number y and every active range. Step Two: differentiate that closed-form CDF with respect to y to extract density f sub Y of y. Why does this two-step recipe beat memorizing fragile one-line shortcut formulas. Because event g of X less than or equal to y works for increasing, decreasing, folded, or multi-variable maps. Boundary cutoffs, sign flips, and piecewise splits all surface automatically when you follow these two steps. In just two lines, you command the master engine of Section Four Point One.",
+    "zh": "合二为一，你便握住了 Tsitsiklis 求解导出分布的万能两步法。第一步：算出累积分布函数 F_Y(y) = P(g(X) ≤ y)。Tsitsiklis 特意停下，点出粗心同学极易漏掉的细节。求 F_Y 绝不只是代入某一个孤立的 y 算个数值。你必须在全实轴上写出完整函数 F_Y(y)，并追踪每段有效区间。第二步：将解析 CDF 对 y 求导，直接提取密度 f_Y(y)。为何这套两步法远胜于死记脆弱的单行捷径公式。因为事件 g(X) ≤ y 对递增、递减、折叠及多元映射一招通吃。按步推进时，边界截断、符号反转与分段支路都会自然显形。短短两步，你已掌握教材 §4.1 的核心引擎。",
+    "segments": [
+      {
+        "en": "Combine those two moves and you hold Tsitsiklis's universal two-step cookbook procedure.",
+        "zh": "合二为一，你便握住了 Tsitsiklis 求解导出分布的万能两步法。"
+      },
+      {
+        "en": "Step One: find the cumulative distribution F sub Y of y equals probability of g of X less than or equal to y.",
+        "zh": "第一步：算出累积分布函数 F_Y(y) = P(g(X) ≤ y)。"
+      },
+      {
+        "en": "Tsitsiklis pauses to highlight one crucial detail that hurried students often miss.",
+        "zh": "Tsitsiklis 特意停下，点出粗心同学极易漏掉的细节。"
+      },
+      {
+        "en": "Finding F sub Y does not mean evaluating it at one single isolated number y.",
+        "zh": "求 F_Y 绝不只是代入某一个孤立的 y 算个数值。"
+      },
+      {
+        "en": "You must derive the entire function F sub Y of y across every real number y and every active range.",
+        "zh": "你必须在全实轴上写出完整函数 F_Y(y)，并追踪每段有效区间。"
+      },
+      {
+        "en": "Step Two: differentiate that closed-form CDF with respect to y to extract density f sub Y of y.",
+        "zh": "第二步：将解析 CDF 对 y 求导，直接提取密度 f_Y(y)。"
+      },
+      {
+        "en": "Why does this two-step recipe beat memorizing fragile one-line shortcut formulas.",
+        "zh": "为何这套两步法远胜于死记脆弱的单行捷径公式。"
+      },
+      {
+        "en": "Because event g of X less than or equal to y works for increasing, decreasing, folded, or multi-variable maps.",
+        "zh": "因为事件 g(X) ≤ y 对递增、递减、折叠及多元映射一招通吃。"
+      },
+      {
+        "en": "Boundary cutoffs, sign flips, and piecewise splits all surface automatically when you follow these two steps.",
+        "zh": "按步推进时，边界截断、符号反转与分段支路都会自然显形。"
+      },
+      {
+        "en": "In just two lines, you command the master engine of Section Four Point One.",
+        "zh": "短短两步，你已掌握教材 §4.1 的核心引擎。"
+      }
+    ]
+  },
+  {
+    "id": "s24_mechanics_and_roadmap",
+    "act": 3,
+    "kind": "body",
+    "title": "Three Progressive Blackboard Masterpieces",
+    "tts": "Once again Tsitsiklis reminds us: the two-step blueprint is simple, yet the devil lives in the mechanics. To build rock-solid fluency, Lecture Ten walks through three progressively richer blackboard derivations. First, in Act Four, we feed uniform X on zero to two into the strictly increasing cubic map Y equals X cubed. That example shatters the myth that uniform inputs stay uniform and exposes Tsitsiklis's boundary cutoff trap. Second, in Act Five, we set cruise control uniformly between thirty and sixty for trip time T equals two hundred over V. Because inverse speed is strictly decreasing, Step One unveils a vital inequality reversal. Finally, in Act Six, we master the most versatile map of all: linear functions Y equals a X plus b. We prove it visually, confirm it by calculus, tame negative slopes via absolute value of a, and finally prove that every linear function of a normal random variable remains normal. Let us step onto the stage for Example One: cubing a uniform random variable.",
+    "zh": "Tsitsiklis 再度提醒：两步蓝图极简，门道全在运算细节。为练就过硬功力，第10讲层层递进剖析三道经典黑板例题。首先第四幕，把 [0, 2] 均匀变量送入严格递增的立方映射 Y = X³。它击碎“均匀输入仍得均匀”的错觉，并揭开教授的边界截断陷阱。其次第五幕，定速巡航在 [30, 60] 均匀随机，求解耗时 T = 200/V。因为速度倒数严格递减，第一步会暴露关键的不等号反转。最后第六幕，征服最实用的变换：线性函数 Y = aX + b。我们先画图直观推演，用微积分验证，借 |a| 驯服负斜率，最终严格证明正态随机变量的线性函数仍为正态。现在登台迎接第一道例题：对均匀随机变量取立方。",
+    "segments": [
+      {
+        "en": "Once again Tsitsiklis reminds us: the two-step blueprint is simple, yet the devil lives in the mechanics.",
+        "zh": "Tsitsiklis 再度提醒：两步蓝图极简，门道全在运算细节。"
+      },
+      {
+        "en": "To build rock-solid fluency, Lecture Ten walks through three progressively richer blackboard derivations.",
+        "zh": "为练就过硬功力，第10讲层层递进剖析三道经典黑板例题。"
+      },
+      {
+        "en": "First, in Act Four, we feed uniform X on zero to two into the strictly increasing cubic map Y equals X cubed.",
+        "zh": "首先第四幕，把 [0, 2] 均匀变量送入严格递增的立方映射 Y = X³。"
+      },
+      {
+        "en": "That example shatters the myth that uniform inputs stay uniform and exposes Tsitsiklis's boundary cutoff trap.",
+        "zh": "它击碎“均匀输入仍得均匀”的错觉，并揭开教授的边界截断陷阱。"
+      },
+      {
+        "en": "Second, in Act Five, we set cruise control uniformly between thirty and sixty for trip time T equals two hundred over V.",
+        "zh": "其次第五幕，定速巡航在 [30, 60] 均匀随机，求解耗时 T = 200/V。"
+      },
+      {
+        "en": "Because inverse speed is strictly decreasing, Step One unveils a vital inequality reversal.",
+        "zh": "因为速度倒数严格递减，第一步会暴露关键的不等号反转。"
+      },
+      {
+        "en": "Finally, in Act Six, we master the most versatile map of all: linear functions Y equals a X plus b.",
+        "zh": "最后第六幕，征服最实用的变换：线性函数 Y = aX + b。"
+      },
+      {
+        "en": "We prove it visually, confirm it by calculus, tame negative slopes via absolute value of a,",
+        "zh": "我们先画图直观推演，用微积分验证，借 |a| 驯服负斜率，"
+      },
+      {
+        "en": "and finally prove that every linear function of a normal random variable remains normal.",
+        "zh": "最终严格证明正态随机变量的线性函数仍为正态。"
+      },
+      {
+        "en": "Let us step onto the stage for Example One: cubing a uniform random variable.",
+        "zh": "现在登台迎接第一道例题：对均匀随机变量取立方。"
+      }
+    ]
+  },
+  {
+    "id": "s25_cubic_setup_and_range",
+    "act": 4,
+    "kind": "body",
+    "title": "Example One: Cubing a Uniform Variable",
+    "tts": "Act Four opens with Tsitsiklis's first concrete derived-distribution problem. Suppose continuous random variable X is uniformly distributed across the interval from zero to two. Its base has length two, so to enclose unit area its constant density height equals one half on zero to two. Now define our derived variable capital Y as the cube of X, namely Y equals X cubed. Before touching any calculus, always run one golden habit first: find the exact range of Y. Pass both endpoints of X's support directly through the strictly rising cubic curve. At the lower boundary, zero cubed maps cleanly to zero. At the upper boundary, two cubed climbs to eight. Therefore capital Y lives exclusively inside zero to eight, and values outside are impossible. Keep that range zero to eight glowing clearly in mind for the classroom trap waiting ahead.",
+    "zh": "第四幕由 Tsitsiklis 的第一道导出分布例题拉开帷幕。设连续随机变量 X 在区间 [0, 2] 上服从均匀分布。底宽为 2，为使总面积为 1，[0, 2] 上密度恒为 1/2。现在定义导出随机变量 Y 为 X 的立方，即 Y = X³。动微积分前先做黄金核查：锁死 Y 的精确取值范围。把 X 支撑区间的左右端点送过单调上升的立方曲线。左端点 0 的立方仍映射为 0。右端点 2 的立方跃升为 8。因此 Y 严格活在 [0, 8] 内，区间外绝无可能。牢记 [0, 8] 这一范围，片刻后它将助我们识破课堂陷阱。",
+    "segments": [
+      {
+        "en": "Act Four opens with Tsitsiklis's first concrete derived-distribution problem.",
+        "zh": "第四幕由 Tsitsiklis 的第一道导出分布例题拉开帷幕。"
+      },
+      {
+        "en": "Suppose continuous random variable X is uniformly distributed across the interval from zero to two.",
+        "zh": "设连续随机变量 X 在区间 [0, 2] 上服从均匀分布。"
+      },
+      {
+        "en": "Its base has length two, so to enclose unit area its constant density height equals one half on zero to two.",
+        "zh": "底宽为 2，为使总面积为 1，[0, 2] 上密度恒为 1/2。"
+      },
+      {
+        "en": "Now define our derived variable capital Y as the cube of X, namely Y equals X cubed.",
+        "zh": "现在定义导出随机变量 Y 为 X 的立方，即 Y = X³。"
+      },
+      {
+        "en": "Before touching any calculus, always run one golden habit first: find the exact range of Y.",
+        "zh": "动微积分前先做黄金核查：锁死 Y 的精确取值范围。"
+      },
+      {
+        "en": "Pass both endpoints of X's support directly through the strictly rising cubic curve.",
+        "zh": "把 X 支撑区间的左右端点送过单调上升的立方曲线。"
+      },
+      {
+        "en": "At the lower boundary, zero cubed maps cleanly to zero.",
+        "zh": "左端点 0 的立方仍映射为 0。"
+      },
+      {
+        "en": "At the upper boundary, two cubed climbs to eight.",
+        "zh": "右端点 2 的立方跃升为 8。"
+      },
+      {
+        "en": "Therefore capital Y lives exclusively inside zero to eight, and values outside are impossible.",
+        "zh": "因此 Y 严格活在 [0, 8] 内，区间外绝无可能。"
+      },
+      {
+        "en": "Keep that range zero to eight glowing clearly in mind for the classroom trap waiting ahead.",
+        "zh": "牢记 [0, 8] 这一范围，片刻后它将助我们识破课堂陷阱。"
+      }
+    ]
+  },
+  {
+    "id": "s26_cubic_geometry_stretch",
+    "act": 4,
+    "kind": "body",
+    "title": "Watching the Cubic Map Warp Probability",
+    "tts": "Before turning any algebra, watch geometrically how y equals x cubed warps uniform points on zero to two. Line up twenty evenly spaced cyan beads across zero to two to represent equal probability chunks. Ten beads sit inside zero to one, and the other ten sit inside one to two. Now fire every bead upward to strike y equals x cubed and bounce horizontally onto the y-axis. Watch the dramatic traffic jam piling up right beside zero. Because one cubed is still one, the entire lower half of our probability crams into zero to one. That short segment holds only one eighth of Y's span, yet carries fifty percent of all probability. Meanwhile, the upper ten beads stretch thinly across the vast span from one all the way to eight. Seven eighths of Y's range must share the exact same fifty percent probability mass. Even before taking one derivative, geometry predicts a towering spike near zero and a thin tail toward eight.",
+    "zh": "动手算代数前，先看曲线 y = x³ 如何几何扭曲 [0, 2] 上的点。在 [0, 2] 上等距排开 20 颗青色珠子，代表均等概率质量。十颗珠子落在左半 [0, 1]，另十颗落在右半 [1, 2]。让每颗珠子竖直撞向 y = x³，再水平弹射到 y 轴上。看原点附近瞬间上演的剧烈拥堵。由于 1³ 仍等于 1，整整一半的概率被死死挤进窄小的 [0, 1]。这段只占总跨度 1/8 的窄段，竟塞进了足足 50% 的概率。而另一半十颗珠子却被拉散到从 1 直达 8 的宽阔区间。整整 7/8 的输出跨度，只分摊了与首段相等的 50% 概率。还没求导，几何直觉已预告：0 附近必现高耸尖峰，8 处日趋稀疏。",
+    "segments": [
+      {
+        "en": "Before turning any algebra, watch geometrically how y equals x cubed warps uniform points on zero to two.",
+        "zh": "动手算代数前，先看曲线 y = x³ 如何几何扭曲 [0, 2] 上的点。"
+      },
+      {
+        "en": "Line up twenty evenly spaced cyan beads across zero to two to represent equal probability chunks.",
+        "zh": "在 [0, 2] 上等距排开 20 颗青色珠子，代表均等概率质量。"
+      },
+      {
+        "en": "Ten beads sit inside zero to one, and the other ten sit inside one to two.",
+        "zh": "十颗珠子落在左半 [0, 1]，另十颗落在右半 [1, 2]。"
+      },
+      {
+        "en": "Now fire every bead upward to strike y equals x cubed and bounce horizontally onto the y-axis.",
+        "zh": "让每颗珠子竖直撞向 y = x³，再水平弹射到 y 轴上。"
+      },
+      {
+        "en": "Watch the dramatic traffic jam piling up right beside zero.",
+        "zh": "看原点附近瞬间上演的剧烈拥堵。"
+      },
+      {
+        "en": "Because one cubed is still one, the entire lower half of our probability crams into zero to one.",
+        "zh": "由于 1³ 仍等于 1，整整一半的概率被死死挤进窄小的 [0, 1]。"
+      },
+      {
+        "en": "That short segment holds only one eighth of Y's span, yet carries fifty percent of all probability.",
+        "zh": "这段只占总跨度 1/8 的窄段，竟塞进了足足 50% 的概率。"
+      },
+      {
+        "en": "Meanwhile, the upper ten beads stretch thinly across the vast span from one all the way to eight.",
+        "zh": "而另一半十颗珠子却被拉散到从 1 直达 8 的宽阔区间。"
+      },
+      {
+        "en": "Seven eighths of Y's range must share the exact same fifty percent probability mass.",
+        "zh": "整整 7/8 的输出跨度，只分摊了与首段相等的 50% 概率。"
+      },
+      {
+        "en": "Even before taking one derivative, geometry predicts a towering spike near zero and a thin tail toward eight.",
+        "zh": "还没求导，几何直觉已预告：0 附近必现高耸尖峰，8 处日趋稀疏。"
+      }
+    ]
+  },
+  {
+    "id": "s27_uniform_cube_question",
+    "act": 4,
+    "kind": "question",
+    "title": "Question: Does Uniform Input Stay Uniform",
+    "tts": "Right here in Lecture Ten, Tsitsiklis pauses to confront a tempting intuition trap. Listen closely to the seductive claim many students make at first glance. Capital X is uniform on zero to two, so every single x in that range is equally likely. Moreover, y equals x cubed pairs each unique x one-to-one with a unique y in zero to eight. It feels natural to conclude that every value of y between zero and eight must also be equally likely. Think back to our bouncing beads and what equal density over equal-width intervals really requires. Notice how our flat slab on zero to two compares with the two ghost candidates pulsing over zero to eight. Since every X in zero to two is equally likely, must Y equal to X cubed also be uniform on zero to eight?",
+    "zh": "就在第10讲这一刻，Tsitsiklis 停下粉笔直面一道诱人误区。听听初学者一眼望去最容易脱口而出的直觉推理。X 在 [0, 2] 上均匀分布，区间里每个 x 都同等可能。而且 y = x³ 把每个唯一 x 一一对应到 [0, 8] 中唯一的 y。于是人们极易顺理成章地断言：[0, 8] 中的每个 y 同样等可能。回想方才弹射的珠子，再想想均匀密度对等宽区间的真正要求。对比左侧 [0, 2] 平坦方台与右侧 [0, 8] 上闪动的两种候选形态。既然 [0, 2] 中的每个 X 都同等可能，Y = X³ 在 [0, 8] 上也必然服从均匀分布吗？",
+    "segments": [
+      {
+        "en": "Right here in Lecture Ten, Tsitsiklis pauses to confront a tempting intuition trap.",
+        "zh": "就在第10讲这一刻，Tsitsiklis 停下粉笔直面一道诱人误区。"
+      },
+      {
+        "en": "Listen closely to the seductive claim many students make at first glance.",
+        "zh": "听听初学者一眼望去最容易脱口而出的直觉推理。"
+      },
+      {
+        "en": "Capital X is uniform on zero to two, so every single x in that range is equally likely.",
+        "zh": "X 在 [0, 2] 上均匀分布，区间里每个 x 都同等可能。"
+      },
+      {
+        "en": "Moreover, y equals x cubed pairs each unique x one-to-one with a unique y in zero to eight.",
+        "zh": "而且 y = x³ 把每个唯一 x 一一对应到 [0, 8] 中唯一的 y。"
+      },
+      {
+        "en": "It feels natural to conclude that every value of y between zero and eight must also be equally likely.",
+        "zh": "于是人们极易顺理成章地断言：[0, 8] 中的每个 y 同样等可能。"
+      },
+      {
+        "en": "Think back to our bouncing beads and what equal density over equal-width intervals really requires.",
+        "zh": "回想方才弹射的珠子，再想想均匀密度对等宽区间的真正要求。"
+      },
+      {
+        "en": "Notice how our flat slab on zero to two compares with the two ghost candidates pulsing over zero to eight.",
+        "zh": "对比左侧 [0, 2] 平坦方台与右侧 [0, 8] 上闪动的两种候选形态。"
+      },
+      {
+        "en": "Since every X in zero to two is equally likely,",
+        "zh": "既然 [0, 2] 中的每个 X 都同等可能，"
+      },
+      {
+        "en": "must Y equal to X cubed also be uniform on zero to eight?",
+        "zh": "Y = X³ 在 [0, 8] 上也必然服从均匀分布吗？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s28_cubic_step1_cdf",
+    "act": 4,
+    "kind": "body",
+    "title": "Step One: Translating the Cubic CDF",
+    "tts": "The answer is a decisive no, and our two-step cookbook proves it cleanly. Start Step One with the CDF definition: capital F sub Y of y equals P of Y less than or equal to y. Substitute Y equals X cubed to translate our event straight into familiar X-space. Now isolate capital X by taking cube roots across both sides of the inequality. Because the cube root is strictly increasing, the inequality sign stays intact: X less than or equal to y to the one third. Forget Y completely and stare at the flat uniform density f sub X of height one half on zero to two. When y to the one third lands inside zero to two, our probability equals the shaded rectangle from zero to y to the one third. Multiplying base y to the one third by height one half yields capital F sub Y of y equals one half y to the one third. Notice this smooth concave curve rises from zero at y equals zero up to one at y equals eight. And for completeness, F sub Y stays zero below zero and plateaus permanently at one above eight.",
+    "zh": "答案是斩钉截铁的“否”，两步法立刻给出利落证明。第一步写下 CDF 定义：F_Y(y) = P(Y ≤ y)。代入 Y = X³，将事件直接译入已知的 X 空间。两边同时开立方根，将随机变量 X 干净孤立出来。立方根严格递增，不等号方向不变：事件化为 X ≤ y¹/³。彻底忘掉 Y，只看 [0, 2] 上高为 1/2 的平坦均匀密度 f_X。当 y¹/³ 落在 [0, 2] 内时，概率即 0 到 y¹/³ 的矩形面积。底宽 y¹/³ 乘以高 1/2，立得 F_Y(y) = (1/2) y¹/³。这条光滑上凸曲线从 (0, 0) 稳步攀升至 (8, 1)。补全全轴：y < 0 时 F_Y 恒为 0，y > 8 时永久平顶于 1。",
+    "segments": [
+      {
+        "en": "The answer is a decisive no, and our two-step cookbook proves it cleanly.",
+        "zh": "答案是斩钉截铁的“否”，两步法立刻给出利落证明。"
+      },
+      {
+        "en": "Start Step One with the CDF definition: capital F sub Y of y equals P of Y less than or equal to y.",
+        "zh": "第一步写下 CDF 定义：F_Y(y) = P(Y ≤ y)。"
+      },
+      {
+        "en": "Substitute Y equals X cubed to translate our event straight into familiar X-space.",
+        "zh": "代入 Y = X³，将事件直接译入已知的 X 空间。"
+      },
+      {
+        "en": "Now isolate capital X by taking cube roots across both sides of the inequality.",
+        "zh": "两边同时开立方根，将随机变量 X 干净孤立出来。"
+      },
+      {
+        "en": "Because the cube root is strictly increasing, the inequality sign stays intact: X less than or equal to y to the one third.",
+        "zh": "立方根严格递增，不等号方向不变：事件化为 X ≤ y¹/³。"
+      },
+      {
+        "en": "Forget Y completely and stare at the flat uniform density f sub X of height one half on zero to two.",
+        "zh": "彻底忘掉 Y，只看 [0, 2] 上高为 1/2 的平坦均匀密度 f_X。"
+      },
+      {
+        "en": "When y to the one third lands inside zero to two, our probability equals the shaded rectangle from zero to y to the one third.",
+        "zh": "当 y¹/³ 落在 [0, 2] 内时，概率即 0 到 y¹/³ 的矩形面积。"
+      },
+      {
+        "en": "Multiplying base y to the one third by height one half yields capital F sub Y of y equals one half y to the one third.",
+        "zh": "底宽 y¹/³ 乘以高 1/2，立得 F_Y(y) = (1/2) y¹/³。"
+      },
+      {
+        "en": "Notice this smooth concave curve rises from zero at y equals zero up to one at y equals eight.",
+        "zh": "这条光滑上凸曲线从 (0, 0) 稳步攀升至 (8, 1)。"
+      },
+      {
+        "en": "And for completeness, F sub Y stays zero below zero and plateaus permanently at one above eight.",
+        "zh": "补全全轴：y < 0 时 F_Y 恒为 0，y > 8 时永久平顶于 1。"
+      }
+    ]
+  },
+  {
+    "id": "s29_cubic_step2_derivative",
+    "act": 4,
+    "kind": "body",
+    "title": "Step Two: Differentiating into a Vertical Spike",
+    "tts": "With capital F sub Y of y equals one half y to the one third secured, Step Two is crisp calculus. Differentiate our cumulative distribution with respect to y to reveal f sub Y of y. Pull down exponent one third to multiply one half, forming the exact prefactor one sixth. Subtract one from one third, dropping the power of y down to minus two thirds. Writing that negative power in the denominator gives f sub Y of y equals one over six y to the two thirds. Now watch the dramatic shape unfurling across our axes. As y approaches zero from the right, y to the two thirds vanishes, shooting density skyward toward plus infinity. Watch the tangent sliding along our concave CDF above: near zero it stands nearly vertical, explaining the blowup. Moving right, the curve falls smoothly like a waterfall, refuting any illusion of uniformity. Yet pause right here and eye that long tail sweeping indefinitely off to the right.",
+    "zh": "稳握 F_Y(y) = (1/2) y¹/³ 后，第二步只需清爽求导。将 CDF 关于 y 求导，直接揭晓密度 f_Y(y)。把指数 1/3 拉下来乘以 1/2，得精确系数 1/6。指数 1/3 减 1，使 y 的幂次落到负 2/3。将负幂写进分母，即得 f_Y(y) = 1 / (6 y²/³)。看这条曲线在坐标轴上展开的震撼形态。当 y 从右侧逼近 0 时，分母趋零，密度拔地飙向正无穷。看上方 CDF 曲线的切线：在 0 附近近乎竖直，正好解释了导数发散。向右移动，曲线如瀑布般骤降，彻底击碎均匀分布的错觉。不过且在此停步，警惕地盯住向右无限拖长的那条尾巴。",
+    "segments": [
+      {
+        "en": "With capital F sub Y of y equals one half y to the one third secured, Step Two is crisp calculus.",
+        "zh": "稳握 F_Y(y) = (1/2) y¹/³ 后，第二步只需清爽求导。"
+      },
+      {
+        "en": "Differentiate our cumulative distribution with respect to y to reveal f sub Y of y.",
+        "zh": "将 CDF 关于 y 求导，直接揭晓密度 f_Y(y)。"
+      },
+      {
+        "en": "Pull down exponent one third to multiply one half, forming the exact prefactor one sixth.",
+        "zh": "把指数 1/3 拉下来乘以 1/2，得精确系数 1/6。"
+      },
+      {
+        "en": "Subtract one from one third, dropping the power of y down to minus two thirds.",
+        "zh": "指数 1/3 减 1，使 y 的幂次落到负 2/3。"
+      },
+      {
+        "en": "Writing that negative power in the denominator gives f sub Y of y equals one over six y to the two thirds.",
+        "zh": "将负幂写进分母，即得 f_Y(y) = 1 / (6 y²/³)。"
+      },
+      {
+        "en": "Now watch the dramatic shape unfurling across our axes.",
+        "zh": "看这条曲线在坐标轴上展开的震撼形态。"
+      },
+      {
+        "en": "As y approaches zero from the right, y to the two thirds vanishes, shooting density skyward toward plus infinity.",
+        "zh": "当 y 从右侧逼近 0 时，分母趋零，密度拔地飙向正无穷。"
+      },
+      {
+        "en": "Watch the tangent sliding along our concave CDF above: near zero it stands nearly vertical, explaining the blowup.",
+        "zh": "看上方 CDF 曲线的切线：在 0 附近近乎竖直，正好解释了导数发散。"
+      },
+      {
+        "en": "Moving right, the curve falls smoothly like a waterfall, refuting any illusion of uniformity.",
+        "zh": "向右移动，曲线如瀑布般骤降，彻底击碎均匀分布的错觉。"
+      },
+      {
+        "en": "Yet pause right here and eye that long tail sweeping indefinitely off to the right.",
+        "zh": "不过且在此停步，警惕地盯住向右无限拖长的那条尾巴。"
+      }
+    ]
+  },
+  {
+    "id": "s30_cubic_cutoff_trap",
+    "act": 4,
+    "kind": "body",
+    "title": "Tsitsiklis's Classroom Trap: The Cutoff at Eight",
+    "tts": "In the MIT lecture hall, Tsitsiklis intentionally sketches one over six y to the two thirds trailing endlessly rightward. Then he turns and challenges the room to spot exactly what is wrong with that drawing. A sharp student calls it out immediately: Y only takes values from zero to eight. Trace back to Step One to see where that strict domain bound entered. Our rectangle area one half y to the one third held only when our Step One picture applied. Specifically, that picture required cube root y to the one third to sit inside zero to two. Cubing those bounds locks y strictly inside zero to eight. Past y equals eight, the CDF stays constant at one, so its derivative drops straight to zero. Drop a sharp vertical cliff at y equals eight and flatten the illegal coral tail down onto the axis. Remember this golden MIT exam habit: never write a PDF formula without stating its exact support range.",
+    "zh": "在 MIT 教室现场，Tsitsiklis 故意把 1/(6 y²/³) 向右无限拉长。随后他转身考问全班：这幅图究竟错在何处。一位眼尖的同学当场点破：Y 只取 0 到 8 之间的数值。回溯第一步，就能一眼看清这条定义域边界的来历。面积公式 (1/2) y¹/³ 仅在第一步几何图示成立时才有效。那幅图预设了立方根 y¹/³ 落在 [0, 2] 支撑区间内。将边界两端立方，立刻把 y 严格锁死在 [0, 8]。超过 y = 8 后 CDF 恒平为 1，其导数瞬间归零。在 y = 8 处立起截断悬崖，把越界尾巴彻底压平归零。牢记这条 MIT 考试铁律：写密度公式必标精确支撑区间。",
+    "segments": [
+      {
+        "en": "In the MIT lecture hall, Tsitsiklis intentionally sketches one over six y to the two thirds trailing endlessly rightward.",
+        "zh": "在 MIT 教室现场，Tsitsiklis 故意把 1/(6 y²/³) 向右无限拉长。"
+      },
+      {
+        "en": "Then he turns and challenges the room to spot exactly what is wrong with that drawing.",
+        "zh": "随后他转身考问全班：这幅图究竟错在何处。"
+      },
+      {
+        "en": "A sharp student calls it out immediately: Y only takes values from zero to eight.",
+        "zh": "一位眼尖的同学当场点破：Y 只取 0 到 8 之间的数值。"
+      },
+      {
+        "en": "Trace back to Step One to see where that strict domain bound entered.",
+        "zh": "回溯第一步，就能一眼看清这条定义域边界的来历。"
+      },
+      {
+        "en": "Our rectangle area one half y to the one third held only when our Step One picture applied.",
+        "zh": "面积公式 (1/2) y¹/³ 仅在第一步几何图示成立时才有效。"
+      },
+      {
+        "en": "Specifically, that picture required cube root y to the one third to sit inside zero to two.",
+        "zh": "那幅图预设了立方根 y¹/³ 落在 [0, 2] 支撑区间内。"
+      },
+      {
+        "en": "Cubing those bounds locks y strictly inside zero to eight.",
+        "zh": "将边界两端立方，立刻把 y 严格锁死在 [0, 8]。"
+      },
+      {
+        "en": "Past y equals eight, the CDF stays constant at one, so its derivative drops straight to zero.",
+        "zh": "超过 y = 8 后 CDF 恒平为 1，其导数瞬间归零。"
+      },
+      {
+        "en": "Drop a sharp vertical cliff at y equals eight and flatten the illegal coral tail down onto the axis.",
+        "zh": "在 y = 8 处立起截断悬崖，把越界尾巴彻底压平归零。"
+      },
+      {
+        "en": "Remember this golden MIT exam habit: never write a PDF formula without stating its exact support range.",
+        "zh": "牢记这条 MIT 考试铁律：写密度公式必标精确支撑区间。"
+      }
+    ]
+  },
+  {
+    "id": "s31_cubic_area_verification",
+    "act": 4,
+    "kind": "body",
+    "title": "Verifying Unit Area Under an Infinite Spike",
+    "tts": "Take one moment to run a vital sanity check on our finished piecewise density. We have f sub Y of y equals one over six y to the two thirds on zero to eight, and zero outside. This vividly reinforces Lecture Eight: a valid PDF can exceed one and even blow up to infinity. What probability demands is never bounded height, only exact total area equal to one. Verify that improper integral directly from zero to eight right now. An antiderivative of one sixth y to the minus two thirds is our CDF, one half y to the one third. Plugging in eight gives one half times two equals one, minus zero at zero, locking area at exact unity. Notice too that without our cutoff at eight, integrating out to infinity would diverge to infinity. Integrating from zero to one alone gives exact one half, matching our fifty-fifty bead count. Calculus, boundary discipline, and visual geometry now stand in complete harmony.",
+    "zh": "花片刻对完整分段密度做一次关键的合理性检验。完整答案为：(0, 8] 上 f_Y(y) = 1/(6 y²/³)，外部处处为 0。这鲜活印证了第8讲：合法密度可以大于 1，甚至在边缘飙向无穷。概率论要求的从不是高度有限，而是总面积严格等于 1。现在亲手验算从 0 到 8 的反常积分。1/(6 y²/³) 的原函数正是先前算出的 CDF，即 (1/2) y¹/³。代入上限 8 得 (1/2)×2 = 1，减下限 0，总面积严丝合缝等于 1。试想若忘了在 8 处截断，一路积到正无穷面积就会直接发散。单独从 0 积到 1 恰得 1/2，与先前珠子对半平分的几何直觉完美吻合。微积分、边界规范与几何直觉此刻完美合鸣。",
+    "segments": [
+      {
+        "en": "Take one moment to run a vital sanity check on our finished piecewise density.",
+        "zh": "花片刻对完整分段密度做一次关键的合理性检验。"
+      },
+      {
+        "en": "We have f sub Y of y equals one over six y to the two thirds on zero to eight, and zero outside.",
+        "zh": "完整答案为：(0, 8] 上 f_Y(y) = 1/(6 y²/³)，外部处处为 0。"
+      },
+      {
+        "en": "This vividly reinforces Lecture Eight: a valid PDF can exceed one and even blow up to infinity.",
+        "zh": "这鲜活印证了第8讲：合法密度可以大于 1，甚至在边缘飙向无穷。"
+      },
+      {
+        "en": "What probability demands is never bounded height, only exact total area equal to one.",
+        "zh": "概率论要求的从不是高度有限，而是总面积严格等于 1。"
+      },
+      {
+        "en": "Verify that improper integral directly from zero to eight right now.",
+        "zh": "现在亲手验算从 0 到 8 的反常积分。"
+      },
+      {
+        "en": "An antiderivative of one sixth y to the minus two thirds is our CDF, one half y to the one third.",
+        "zh": "1/(6 y²/³) 的原函数正是先前算出的 CDF，即 (1/2) y¹/³。"
+      },
+      {
+        "en": "Plugging in eight gives one half times two equals one, minus zero at zero, locking area at exact unity.",
+        "zh": "代入上限 8 得 (1/2)×2 = 1，减下限 0，总面积严丝合缝等于 1。"
+      },
+      {
+        "en": "Notice too that without our cutoff at eight, integrating out to infinity would diverge to infinity.",
+        "zh": "试想若忘了在 8 处截断，一路积到正无穷面积就会直接发散。"
+      },
+      {
+        "en": "Integrating from zero to one alone gives exact one half, matching our fifty-fifty bead count.",
+        "zh": "单独从 0 积到 1 恰得 1/2，与先前珠子对半平分的几何直觉完美吻合。"
+      },
+      {
+        "en": "Calculus, boundary discipline, and visual geometry now stand in complete harmony.",
+        "zh": "微积分、边界规范与几何直觉此刻完美合鸣。"
+      }
+    ]
+  },
+  {
+    "id": "s32_two_step_cdf_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate: The Two-Step CDF Codex",
+    "tts": "Pause on our second archival cotton-paper plate to anchor the universal CDF method of Section Four Point One. Across the left column sits the bridge from discrete preimages to continuous densities. Discrete variables sum p sub X across every input x satisfying g of x equals y. Continuous variables break pointwise matching into zero equals zero, launching our two-step CDF engine. Step One evaluates F sub Y of y equals P of g of X less than or equal to y for every real y. Step Two differentiates F sub Y to obtain f sub Y, remembering to use LOTUS directly if only a mean is needed. Across the right column rests our complete inked blueprint for Y equals X cubed. See the cube-root translation, vertical spike one over six y to the two thirds, and vermilion cliff at eight. Notice one friendly feature of X cubed: it rises monotonically everywhere. Next in Act Five, Tsitsiklis hands us a decreasing highway map and springs a sharp inequality twist.",
+    "zh": "驻足第二张档案棉纸定理卡，定格教材 §4.1 的万能两步法。左栏架起从离散原像通往连续密度的完整桥梁。离散变量对满足 g(x) = y 的原像直接累加 p_X(x)。连续单点匹配坍缩为 0 = 0，由此引出万能两步 CDF 引擎。第一步在全实轴算出累积分布函数 F_Y(y) = P(g(X) ≤ y)。第二步求导得 f_Y(y)，并铭记只求期望时直用期望法则。右栏完整篆刻着 Y = X³ 的标准推导样板。立方根转换、竖直尖峰 1/(6 y²/³) 与 8 处的朱砂截断崖一目了然。留意 X³ 的顺风性质：它在全区间单调递增。第五幕中，Tsitsiklis 将抛出递减高速公路模型，亮出锐利的不等号反转。",
+    "segments": [
+      {
+        "en": "Pause on our second archival cotton-paper plate to anchor the universal CDF method of Section Four Point One.",
+        "zh": "驻足第二张档案棉纸定理卡，定格教材 §4.1 的万能两步法。"
+      },
+      {
+        "en": "Across the left column sits the bridge from discrete preimages to continuous densities.",
+        "zh": "左栏架起从离散原像通往连续密度的完整桥梁。"
+      },
+      {
+        "en": "Discrete variables sum p sub X across every input x satisfying g of x equals y.",
+        "zh": "离散变量对满足 g(x) = y 的原像直接累加 p_X(x)。"
+      },
+      {
+        "en": "Continuous variables break pointwise matching into zero equals zero, launching our two-step CDF engine.",
+        "zh": "连续单点匹配坍缩为 0 = 0，由此引出万能两步 CDF 引擎。"
+      },
+      {
+        "en": "Step One evaluates F sub Y of y equals P of g of X less than or equal to y for every real y.",
+        "zh": "第一步在全实轴算出累积分布函数 F_Y(y) = P(g(X) ≤ y)。"
+      },
+      {
+        "en": "Step Two differentiates F sub Y to obtain f sub Y, remembering to use LOTUS directly if only a mean is needed.",
+        "zh": "第二步求导得 f_Y(y)，并铭记只求期望时直用期望法则。"
+      },
+      {
+        "en": "Across the right column rests our complete inked blueprint for Y equals X cubed.",
+        "zh": "右栏完整篆刻着 Y = X³ 的标准推导样板。"
+      },
+      {
+        "en": "See the cube-root translation, vertical spike one over six y to the two thirds, and vermilion cliff at eight.",
+        "zh": "立方根转换、竖直尖峰 1/(6 y²/³) 与 8 处的朱砂截断崖一目了然。"
+      },
+      {
+        "en": "Notice one friendly feature of X cubed: it rises monotonically everywhere.",
+        "zh": "留意 X³ 的顺风性质：它在全区间单调递增。"
+      },
+      {
+        "en": "Next in Act Five, Tsitsiklis hands us a decreasing highway map and springs a sharp inequality twist.",
+        "zh": "第五幕中，Tsitsiklis 将抛出递减高速公路模型，亮出锐利的不等号反转。"
+      }
+    ]
+  },
+  {
+    "id": "s33_cruise_control_setup",
+    "act": 5,
+    "kind": "body",
+    "title": "Example Two: Highway Cruise Control",
+    "tts": "Act Five brings Tsitsiklis's second signature problem, adding a subtle twist to our two-step method. Imagine merging onto an open highway for a steady drive of fixed distance two hundred miles. At departure, you lock your cruise control at a constant speed V and hold it all the way. That cruise setting V is chosen randomly somewhere between thirty and sixty miles per hour. Every speed across that window is equally likely, so V is uniform on thirty to sixty. With interval width thirty, its flat density f sub V equals one over thirty on thirty to sixty. Now ask how long your trip will last until arrival. Since distance equals speed times time, travel time T equals two hundred divided by V. From V's flat uniform density, we want to derive the exact PDF f sub T of t. Honoring our golden habit from Act Four, let us pin down T's exact range first.",
+    "zh": "第五幕迎来 Tsitsiklis 的第二道招牌例题，给两步法添上一重转折。想象你驶上畅通高速，准备跑完固定 200 英里的路程。出发时你锁好定速巡航速度 V，并保持匀速直至终点。巡航车速 V 在每小时 30 到 60 英里之间随机选定。区间内每个速度等可能，即 V 服从 [30, 60] 均匀分布。区间宽为 30，故平坦密度 f_V 在 [30, 60] 上恒为 1/30。现在求这趟旅程从出发到抵达的总耗时。路程等于速度乘时间，于是随机耗时 T 等于 200/V。我们要从 V 的均匀密度出发，导出耗时精确密度 f_T(t)。沿用第四幕的黄金习惯，动微积分前先锁死 T 的精确范围。",
+    "segments": [
+      {
+        "en": "Act Five brings Tsitsiklis's second signature problem, adding a subtle twist to our two-step method.",
+        "zh": "第五幕迎来 Tsitsiklis 的第二道招牌例题，给两步法添上一重转折。"
+      },
+      {
+        "en": "Imagine merging onto an open highway for a steady drive of fixed distance two hundred miles.",
+        "zh": "想象你驶上畅通高速，准备跑完固定 200 英里的路程。"
+      },
+      {
+        "en": "At departure, you lock your cruise control at a constant speed V and hold it all the way.",
+        "zh": "出发时你锁好定速巡航速度 V，并保持匀速直至终点。"
+      },
+      {
+        "en": "That cruise setting V is chosen randomly somewhere between thirty and sixty miles per hour.",
+        "zh": "巡航车速 V 在每小时 30 到 60 英里之间随机选定。"
+      },
+      {
+        "en": "Every speed across that window is equally likely, so V is uniform on thirty to sixty.",
+        "zh": "区间内每个速度等可能，即 V 服从 [30, 60] 均匀分布。"
+      },
+      {
+        "en": "With interval width thirty, its flat density f sub V equals one over thirty on thirty to sixty.",
+        "zh": "区间宽为 30，故平坦密度 f_V 在 [30, 60] 上恒为 1/30。"
+      },
+      {
+        "en": "Now ask how long your trip will last until arrival.",
+        "zh": "现在求这趟旅程从出发到抵达的总耗时。"
+      },
+      {
+        "en": "Since distance equals speed times time, travel time T equals two hundred divided by V.",
+        "zh": "路程等于速度乘时间，于是随机耗时 T 等于 200/V。"
+      },
+      {
+        "en": "From V's flat uniform density, we want to derive the exact PDF f sub T of t.",
+        "zh": "我们要从 V 的均匀密度出发，导出耗时精确密度 f_T(t)。"
+      },
+      {
+        "en": "Honoring our golden habit from Act Four, let us pin down T's exact range first.",
+        "zh": "沿用第四幕的黄金习惯，动微积分前先锁死 T 的精确范围。"
+      }
+    ]
+  },
+  {
+    "id": "s34_cruise_range_and_units",
+    "act": 5,
+    "kind": "body",
+    "title": "Reversing Endpoints and Checking Units",
+    "tts": "Watch what happens to endpoints thirty and sixty under the reciprocal curve t equals two hundred over v. At top speed sixty miles per hour, you finish those two hundred miles in the shortest possible time. Dividing two hundred by sixty sets lower bound ten thirds, roughly three point three three hours. At slowest speed thirty miles per hour, the same highway stretches into your longest trip. Dividing two hundred by thirty sets upper bound twenty thirds, roughly six point six seven hours. In lecture, Tsitsiklis briefly writes thirty over two hundred before immediately catching himself and fixing it to two hundred over thirty. That live moment teaches a priceless exam habit: check physical units whenever you invert fractions. Miles divided by miles per hour gives hours, whereas speed over distance gives inverse hours. Crucially, notice the endpoints crossed over: fastest speed became smallest time, and slowest speed became largest time. Every feasible trip time sits strictly inside ten thirds to twenty thirds, foreshadowing our inequality flip.",
+    "zh": "盯住端点 30 与 60 穿过倒数曲线 t = 200/v 时的变化。以 60 英里最高速行驶，你会用最短时间跑完 200 英里。200/60 给出下界 10/3，约 3.33 小时。以 30 英里最低速行驶，同一路段拉成最久的一趟行程。200/30 给出上界 20/3，约 6.67 小时。课堂上教授随手写出 30/200，随即立刻察觉并自纠为 200/30。这幕插曲传授无价考场习惯：每次颠倒分式时立刻核对量纲。英里除以英里每小时得小时，反之只得小时的倒数。关键在于端点交叉互换：最快速度成最短时间，最慢速度成最长时间。所有可行耗时严格落在 [10/3, 20/3] 内，提前预示不等号反转。",
+    "segments": [
+      {
+        "en": "Watch what happens to endpoints thirty and sixty under the reciprocal curve t equals two hundred over v.",
+        "zh": "盯住端点 30 与 60 穿过倒数曲线 t = 200/v 时的变化。"
+      },
+      {
+        "en": "At top speed sixty miles per hour, you finish those two hundred miles in the shortest possible time.",
+        "zh": "以 60 英里最高速行驶，你会用最短时间跑完 200 英里。"
+      },
+      {
+        "en": "Dividing two hundred by sixty sets lower bound ten thirds, roughly three point three three hours.",
+        "zh": "200/60 给出下界 10/3，约 3.33 小时。"
+      },
+      {
+        "en": "At slowest speed thirty miles per hour, the same highway stretches into your longest trip.",
+        "zh": "以 30 英里最低速行驶，同一路段拉成最久的一趟行程。"
+      },
+      {
+        "en": "Dividing two hundred by thirty sets upper bound twenty thirds, roughly six point six seven hours.",
+        "zh": "200/30 给出上界 20/3，约 6.67 小时。"
+      },
+      {
+        "en": "In lecture, Tsitsiklis briefly writes thirty over two hundred before immediately catching himself and fixing it to two hundred over thirty.",
+        "zh": "课堂上教授随手写出 30/200，随即立刻察觉并自纠为 200/30。"
+      },
+      {
+        "en": "That live moment teaches a priceless exam habit: check physical units whenever you invert fractions.",
+        "zh": "这幕插曲传授无价考场习惯：每次颠倒分式时立刻核对量纲。"
+      },
+      {
+        "en": "Miles divided by miles per hour gives hours, whereas speed over distance gives inverse hours.",
+        "zh": "英里除以英里每小时得小时，反之只得小时的倒数。"
+      },
+      {
+        "en": "Crucially, notice the endpoints crossed over: fastest speed became smallest time, and slowest speed became largest time.",
+        "zh": "关键在于端点交叉互换：最快速度成最短时间，最慢速度成最长时间。"
+      },
+      {
+        "en": "Every feasible trip time sits strictly inside ten thirds to twenty thirds, foreshadowing our inequality flip.",
+        "zh": "所有可行耗时严格落在 [10/3, 20/3] 内，提前预示不等号反转。"
+      }
+    ]
+  },
+  {
+    "id": "s35_cruise_cdf_translation",
+    "act": 5,
+    "kind": "body",
+    "title": "Step One: Entering Speed Space",
+    "tts": "Now launch cleanly into Step One of our universal two-step cookbook procedure. Begin with the CDF definition: capital F sub T of t equals P of T less than or equal to t. Because we do not yet know T's distribution, we cannot integrate directly in time space. Translate this event immediately back into velocity space, where uniform V is completely known. Substitute T equals two hundred over V directly inside the probability bracket. We now need the probability that two hundred divided by V is less than or equal to t. Because speed V runs from thirty to sixty, V is strictly positive everywhere. Likewise, any target time t inside ten thirds to twenty thirds is strictly positive. To isolate V on one side, multiply both sides by positive V and divide by positive t. Pause right before locking the inequality sign, where Example Two breaks cleanly away from Example One.",
+    "zh": "现在利落启动万能两步法的第一步。先写下 CDF 定义：F_T(t) = P(T ≤ t)。由于未知 T 的分布，我们无法直接在时间空间积分。立刻把事件译回速度空间，那里均匀变量 V 了如指掌。把 T = 200/V 直接代入概率括号之中。于是目标化作计算事件 200/V ≤ t 的概率。车速 V 介于 30 到 60 之间，因此 V 严格为正。同样，落在 [10/3, 20/3] 内的阈值 t 也严格为正。为将 V 孤立到一侧，两边同乘正数 V 再同除正数 t。就在写下最终不等号前暂停，这正是例题二区别于例题一的关键。",
+    "segments": [
+      {
+        "en": "Now launch cleanly into Step One of our universal two-step cookbook procedure.",
+        "zh": "现在利落启动万能两步法的第一步。"
+      },
+      {
+        "en": "Begin with the CDF definition: capital F sub T of t equals P of T less than or equal to t.",
+        "zh": "先写下 CDF 定义：F_T(t) = P(T ≤ t)。"
+      },
+      {
+        "en": "Because we do not yet know T's distribution, we cannot integrate directly in time space.",
+        "zh": "由于未知 T 的分布，我们无法直接在时间空间积分。"
+      },
+      {
+        "en": "Translate this event immediately back into velocity space, where uniform V is completely known.",
+        "zh": "立刻把事件译回速度空间，那里均匀变量 V 了如指掌。"
+      },
+      {
+        "en": "Substitute T equals two hundred over V directly inside the probability bracket.",
+        "zh": "把 T = 200/V 直接代入概率括号之中。"
+      },
+      {
+        "en": "We now need the probability that two hundred divided by V is less than or equal to t.",
+        "zh": "于是目标化作计算事件 200/V ≤ t 的概率。"
+      },
+      {
+        "en": "Because speed V runs from thirty to sixty, V is strictly positive everywhere.",
+        "zh": "车速 V 介于 30 到 60 之间，因此 V 严格为正。"
+      },
+      {
+        "en": "Likewise, any target time t inside ten thirds to twenty thirds is strictly positive.",
+        "zh": "同样，落在 [10/3, 20/3] 内的阈值 t 也严格为正。"
+      },
+      {
+        "en": "To isolate V on one side, multiply both sides by positive V and divide by positive t.",
+        "zh": "为将 V 孤立到一侧，两边同乘正数 V 再同除正数 t。"
+      },
+      {
+        "en": "Pause right before locking the inequality sign, where Example Two breaks cleanly away from Example One.",
+        "zh": "就在写下最终不等号前暂停，这正是例题二区别于例题一的关键。"
+      }
+    ]
+  },
+  {
+    "id": "s36_decreasing_flip_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Question: Which Side of Velocity Wins",
+    "tts": "Study our decreasing hyperbola t equals two hundred over v glowing across the screen. We set a golden horizontal ceiling at height t, shading every trip time T less than or equal to t. That ceiling cuts our hyperbola at the exact cutoff speed v equals two hundred over t. Think physically like a driver on the highway, not just mechanically with symbols. To finish two hundred miles in at most t hours, you must cross that cutoff speed in one specific direction. Cross-check both the algebra of isolating V and the shaded curve beneath our ceiling. Since V and t are strictly positive, look at two hundred over V less than or equal to t. Does it mean V less than or equal to two hundred over t, or V greater than or equal to two hundred over t?",
+    "zh": "仔细观察屏幕上这条单调递减的双曲线 t = 200/v。我们在高度 t 处拉起金色水平线，标出所有满足 T ≤ t 的较短耗时。水平线与双曲线恰好交于临界车速 v = 200/t。此刻请像真正在高速开车的司机那样思考，别只机械搬符号。要在不超过 t 小时内跑完 200 英里，车速必须落在该临界点的哪一侧。把代数变形与天花板下方的曲线阴影互相印证。既然 V 与 t 严格为正，看事件 200/V ≤ t：它等价于 V ≤ 200/t，还是等价于 V ≥ 200/t？",
+    "segments": [
+      {
+        "en": "Study our decreasing hyperbola t equals two hundred over v glowing across the screen.",
+        "zh": "仔细观察屏幕上这条单调递减的双曲线 t = 200/v。"
+      },
+      {
+        "en": "We set a golden horizontal ceiling at height t, shading every trip time T less than or equal to t.",
+        "zh": "我们在高度 t 处拉起金色水平线，标出所有满足 T ≤ t 的较短耗时。"
+      },
+      {
+        "en": "That ceiling cuts our hyperbola at the exact cutoff speed v equals two hundred over t.",
+        "zh": "水平线与双曲线恰好交于临界车速 v = 200/t。"
+      },
+      {
+        "en": "Think physically like a driver on the highway, not just mechanically with symbols.",
+        "zh": "此刻请像真正在高速开车的司机那样思考，别只机械搬符号。"
+      },
+      {
+        "en": "To finish two hundred miles in at most t hours, you must cross that cutoff speed in one specific direction.",
+        "zh": "要在不超过 t 小时内跑完 200 英里，车速必须落在该临界点的哪一侧。"
+      },
+      {
+        "en": "Cross-check both the algebra of isolating V and the shaded curve beneath our ceiling.",
+        "zh": "把代数变形与天花板下方的曲线阴影互相印证。"
+      },
+      {
+        "en": "Since V and t are strictly positive, look at two hundred over V less than or equal to t.",
+        "zh": "既然 V 与 t 严格为正，看事件 200/V ≤ t："
+      },
+      {
+        "en": "Does it mean V less than or equal to two hundred over t, or V greater than or equal to two hundred over t?",
+        "zh": "它等价于 V ≤ 200/t，还是等价于 V ≥ 200/t？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s37_cruise_right_tail_area",
+    "act": 5,
+    "kind": "body",
+    "title": "Shading the Right Tail for the CDF",
+    "tts": "The inequality flips cleanly: arriving within t hours requires driving at least two hundred over t miles per hour. Algebra confirms it immediately: multiplying by V gives two hundred less than or equal to t V, so V is at least two hundred over t. Now turn to our flat uniform density f sub V of height one over thirty on thirty to sixty. For t inside ten thirds to twenty thirds, cutoff two hundred over t lands strictly inside thirty to sixty. Because V must exceed that cutoff, we shade the right-tail rectangle from two hundred over t up to sixty. Its area equals height one over thirty times base length sixty minus two hundred over t. Distributing one over thirty simplifies the CDF cleanly to two minus twenty over three t. Check both boundary points right away to verify our algebra. At t equals ten thirds, we get two minus two equals zero, and at twenty thirds we get two minus one equals one. Outside this range, F sub T stays zero below ten thirds and plateaus at one above twenty thirds.",
+    "zh": "不等号干净反转：想在 t 小时内抵达，车速至少得达到 200/t。代数立刻印证：同乘 V 得 200 ≤ tV，故 V ≥ 200/t。现在回到 [30, 60] 上高为 1/30 的平坦密度 f_V。只要 t 在 [10/3, 20/3] 内，临界点 200/t 必落在 [30, 60] 中间。由于要求 V 大于临界点，我们阴影化从 200/t 到 60 的右尾矩形。面积等于高度 1/30 乘以底宽 (60 - 200/t)。展开化简后，CDF 清爽地写作 F_T(t) = 2 - 20/(3t)。立刻代入左右端点验算，确保代数零差错。代入 t = 10/3 得 2 - 2 = 0，代入 t = 20/3 得 2 - 1 = 1。区间外，低于 10/3 时 F_T 为 0，高于 20/3 时恒为 1。",
+    "segments": [
+      {
+        "en": "The inequality flips cleanly: arriving within t hours requires driving at least two hundred over t miles per hour.",
+        "zh": "不等号干净反转：想在 t 小时内抵达，车速至少得达到 200/t。"
+      },
+      {
+        "en": "Algebra confirms it immediately: multiplying by V gives two hundred less than or equal to t V, so V is at least two hundred over t.",
+        "zh": "代数立刻印证：同乘 V 得 200 ≤ tV，故 V ≥ 200/t。"
+      },
+      {
+        "en": "Now turn to our flat uniform density f sub V of height one over thirty on thirty to sixty.",
+        "zh": "现在回到 [30, 60] 上高为 1/30 的平坦密度 f_V。"
+      },
+      {
+        "en": "For t inside ten thirds to twenty thirds, cutoff two hundred over t lands strictly inside thirty to sixty.",
+        "zh": "只要 t 在 [10/3, 20/3] 内，临界点 200/t 必落在 [30, 60] 中间。"
+      },
+      {
+        "en": "Because V must exceed that cutoff, we shade the right-tail rectangle from two hundred over t up to sixty.",
+        "zh": "由于要求 V 大于临界点，我们阴影化从 200/t 到 60 的右尾矩形。"
+      },
+      {
+        "en": "Its area equals height one over thirty times base length sixty minus two hundred over t.",
+        "zh": "面积等于高度 1/30 乘以底宽 (60 - 200/t)。"
+      },
+      {
+        "en": "Distributing one over thirty simplifies the CDF cleanly to two minus twenty over three t.",
+        "zh": "展开化简后，CDF 清爽地写作 F_T(t) = 2 - 20/(3t)。"
+      },
+      {
+        "en": "Check both boundary points right away to verify our algebra.",
+        "zh": "立刻代入左右端点验算，确保代数零差错。"
+      },
+      {
+        "en": "At t equals ten thirds, we get two minus two equals zero, and at twenty thirds we get two minus one equals one.",
+        "zh": "代入 t = 10/3 得 2 - 2 = 0，代入 t = 20/3 得 2 - 1 = 1。"
+      },
+      {
+        "en": "Outside this range, F sub T stays zero below ten thirds and plateaus at one above twenty thirds.",
+        "zh": "区间外，低于 10/3 时 F_T 为 0，高于 20/3 时恒为 1。"
+      }
+    ]
+  },
+  {
+    "id": "s38_cruise_differentiate_pdf",
+    "act": 5,
+    "kind": "body",
+    "title": "Step Two: Double Negatives Restore Positivity",
+    "tts": "Now execute Step Two: differentiate capital F sub T of t equals two minus two hundred over thirty t with respect to t. First, the constant two disappears completely under differentiation. Next, watch the clean double-negative cancellation unfolding on the remaining term. Our right-tail subtraction placed one minus sign in front of two hundred over thirty times t to the minus one. Differentiating t to the minus one pulls down a second minus sign, giving minus one times t to the minus two. Those two minus signs cancel cleanly into a radiant positive plus sign. Out emerges Tsitsiklis's exact trip-time density: two hundred over thirty t squared, or twenty over three t squared. Honoring our strict boundary discipline, we attach its exact active domain immediately. This formula holds strictly for t between ten thirds and twenty thirds, dropping abruptly to zero everywhere outside. Double negatives rescued positivity automatically, keeping f sub T strictly non-negative across its entire support.",
+    "zh": "现在执行第二步：对 F_T(t) = 2 - 200/(30t) 关于 t 求导。首先，常数项 2 求导后彻底消失。接着欣赏余项上精妙的负负得正。右尾做差在 (200/30) t⁻¹ 前留下了第一个负号。对 t⁻¹ 求导又拉下第二个负号，变成 -t⁻²。两个负号迎面抵消，化作明快的正号。精确耗时密度就此出炉：f_T(t) = 200/(30 t²) = 20/(3 t²)。恪守定义域铁律，我们立刻附上精确有效范围。该式仅在 [10/3, 20/3] 内成立，区间外陡然归零。负负得正自动护航，确保 f_T 在整个支撑上严格非负。",
+    "segments": [
+      {
+        "en": "Now execute Step Two: differentiate capital F sub T of t equals two minus two hundred over thirty t with respect to t.",
+        "zh": "现在执行第二步：对 F_T(t) = 2 - 200/(30t) 关于 t 求导。"
+      },
+      {
+        "en": "First, the constant two disappears completely under differentiation.",
+        "zh": "首先，常数项 2 求导后彻底消失。"
+      },
+      {
+        "en": "Next, watch the clean double-negative cancellation unfolding on the remaining term.",
+        "zh": "接着欣赏余项上精妙的负负得正。"
+      },
+      {
+        "en": "Our right-tail subtraction placed one minus sign in front of two hundred over thirty times t to the minus one.",
+        "zh": "右尾做差在 (200/30) t⁻¹ 前留下了第一个负号。"
+      },
+      {
+        "en": "Differentiating t to the minus one pulls down a second minus sign, giving minus one times t to the minus two.",
+        "zh": "对 t⁻¹ 求导又拉下第二个负号，变成 -t⁻²。"
+      },
+      {
+        "en": "Those two minus signs cancel cleanly into a radiant positive plus sign.",
+        "zh": "两个负号迎面抵消，化作明快的正号。"
+      },
+      {
+        "en": "Out emerges Tsitsiklis's exact trip-time density: two hundred over thirty t squared, or twenty over three t squared.",
+        "zh": "精确耗时密度就此出炉：f_T(t) = 200/(30 t²) = 20/(3 t²)。"
+      },
+      {
+        "en": "Honoring our strict boundary discipline, we attach its exact active domain immediately.",
+        "zh": "恪守定义域铁律，我们立刻附上精确有效范围。"
+      },
+      {
+        "en": "This formula holds strictly for t between ten thirds and twenty thirds, dropping abruptly to zero everywhere outside.",
+        "zh": "该式仅在 [10/3, 20/3] 内成立，区间外陡然归零。"
+      },
+      {
+        "en": "Double negatives rescued positivity automatically, keeping f sub T strictly non-negative across its entire support.",
+        "zh": "负负得正自动护航，确保 f_T 在整个支撑上严格非负。"
+      }
+    ]
+  },
+  {
+    "id": "s39_cruise_shape_and_area",
+    "act": 5,
+    "kind": "body",
+    "title": "Why Faster Trips Are Four Times Denser",
+    "tts": "Pause and read the vivid physics hidden inside f sub T of t equals twenty over three t squared. Evaluate our density height right at both edges of ten thirds to twenty thirds hours. At fast-trip edge ten thirds, plugging in gives density height zero point six zero. At slow-trip edge twenty thirds, doubling t quadruples t squared, dropping density fourfold to zero point one five. Despite completely uniform speeds, fast trips are four times denser per hour than slow trips. Why does highway arithmetic pack probability so heavily near shorter travel times. Raising speed by five miles per hour from fifty-five to sixty saves only zero point three zero hours. Dropping five miles per hour from thirty-five to thirty adds nearly a full hour, zero point nine five hours. Equal speed probability therefore compresses tightly at fast times and stretches thinly at slow times. Checking total area confirms it: integrating twenty over three t squared from ten thirds to twenty thirds yields exact one.",
+    "zh": "暂歇片刻，读懂 f_T(t) = 20/(3 t²) 背后的鲜活物理。分别计算 [10/3, 20/3] 左右两个端点的密度高度。在快程左端点 t = 10/3 处，密度高达 0.60。在慢程右端点 t = 20/3 处，t 翻倍使 t² 变四倍，密度跌至 0.15。尽管车速完全均匀，快程每小时的密度竟是慢程的 4 倍。高速行车为何把概率如此密集地挤在短耗时一端。车速从 55 提到 60 提速 5 英里/小时，仅仅省下 0.30 小时。而从 35 降到 30 同样差 5 英里/小时，却多出近整整 1 小时（0.95 小时）。于是同等车速概率在快程被压紧，在慢程被大幅摊薄。总面积校验印证无误：20/(3 t²) 从 10/3 积到 20/3 严格等于 1。",
+    "segments": [
+      {
+        "en": "Pause and read the vivid physics hidden inside f sub T of t equals twenty over three t squared.",
+        "zh": "暂歇片刻，读懂 f_T(t) = 20/(3 t²) 背后的鲜活物理。"
+      },
+      {
+        "en": "Evaluate our density height right at both edges of ten thirds to twenty thirds hours.",
+        "zh": "分别计算 [10/3, 20/3] 左右两个端点的密度高度。"
+      },
+      {
+        "en": "At fast-trip edge ten thirds, plugging in gives density height zero point six zero.",
+        "zh": "在快程左端点 t = 10/3 处，密度高达 0.60。"
+      },
+      {
+        "en": "At slow-trip edge twenty thirds, doubling t quadruples t squared, dropping density fourfold to zero point one five.",
+        "zh": "在慢程右端点 t = 20/3 处，t 翻倍使 t² 变四倍，密度跌至 0.15。"
+      },
+      {
+        "en": "Despite completely uniform speeds, fast trips are four times denser per hour than slow trips.",
+        "zh": "尽管车速完全均匀，快程每小时的密度竟是慢程的 4 倍。"
+      },
+      {
+        "en": "Why does highway arithmetic pack probability so heavily near shorter travel times.",
+        "zh": "高速行车为何把概率如此密集地挤在短耗时一端。"
+      },
+      {
+        "en": "Raising speed by five miles per hour from fifty-five to sixty saves only zero point three zero hours.",
+        "zh": "车速从 55 提到 60 提速 5 英里/小时，仅仅省下 0.30 小时。"
+      },
+      {
+        "en": "Dropping five miles per hour from thirty-five to thirty adds nearly a full hour, zero point nine five hours.",
+        "zh": "而从 35 降到 30 同样差 5 英里/小时，却多出近整整 1 小时（0.95 小时）。"
+      },
+      {
+        "en": "Equal speed probability therefore compresses tightly at fast times and stretches thinly at slow times.",
+        "zh": "于是同等车速概率在快程被压紧，在慢程被大幅摊薄。"
+      },
+      {
+        "en": "Checking total area confirms it: integrating twenty over three t squared from ten thirds to twenty thirds yields exact one.",
+        "zh": "总面积校验印证无误：20/(3 t²) 从 10/3 积到 20/3 严格等于 1。"
+      }
+    ]
+  },
+  {
+    "id": "s40_increasing_vs_decreasing_contrast",
+    "act": 5,
+    "kind": "body",
+    "title": "Contrasting Increasing and Decreasing Maps",
+    "tts": "Before Act Six, Tsitsiklis puts Example One and Example Two side by side so the contrast shines. Example One applied the strictly increasing cubic function Y equals X cubed. Because an increasing map preserves order, left ray Y at most y pulls back cleanly to the left ray X less than or equal to y to the one third. Its CDF directly became F sub X of g inverse of y, giving positive density times positive slope. Example Two applied the strictly decreasing hyperbola T equals two hundred over V. Because a decreasing map reverses order, left ray T at most t flips cleanly into the right ray V greater than or equal to two hundred over t. That reversal wrote the CDF as one minus F sub V of g inverse of t. Differentiating multiplied that leading minus sign by the negative slope of g inverse, keeping density positive. Every strictly monotonic curve falls into one of these two mirror patterns. Now watch both patterns unite inside Act Six's general linear transform Y equals a X plus b.",
+    "zh": "进入终幕前，Tsitsiklis 把两道例题并排对照，让规律大放异彩。例题一施加的是严格递增的立方函数 Y = X³。由于递增映射保序，左射线 Y ≤ y 原样拉回为左射线 X ≤ y¹/³。CDF 直接等于 F_X(g⁻¹(y))，求导得正密度乘正斜率。例题二施加的则是严格递减的双曲线 T = 200/V。由于递减映射逆序，左射线 T ≤ t 干净翻转为右射线 V ≥ 200/t。这一反转把 CDF 改写成 1 减 F_V(g⁻¹(t))。求导时前导负号乘以反函数负斜率，自动守住密度非负。一切严格单调曲线都归属这对镜像模板之一。现在看两种模板在第六幕的线性变换 Y = aX + b 中合二为一。",
+    "segments": [
+      {
+        "en": "Before Act Six, Tsitsiklis puts Example One and Example Two side by side so the contrast shines.",
+        "zh": "进入终幕前，Tsitsiklis 把两道例题并排对照，让规律大放异彩。"
+      },
+      {
+        "en": "Example One applied the strictly increasing cubic function Y equals X cubed.",
+        "zh": "例题一施加的是严格递增的立方函数 Y = X³。"
+      },
+      {
+        "en": "Because an increasing map preserves order, left ray Y at most y pulls back cleanly",
+        "zh": "由于递增映射保序，左射线 Y ≤ y 原样拉回为"
+      },
+      {
+        "en": "to the left ray X less than or equal to y to the one third.",
+        "zh": "左射线 X ≤ y¹/³。"
+      },
+      {
+        "en": "Its CDF directly became F sub X of g inverse of y, giving positive density times positive slope.",
+        "zh": "CDF 直接等于 F_X(g⁻¹(y))，求导得正密度乘正斜率。"
+      },
+      {
+        "en": "Example Two applied the strictly decreasing hyperbola T equals two hundred over V.",
+        "zh": "例题二施加的则是严格递减的双曲线 T = 200/V。"
+      },
+      {
+        "en": "Because a decreasing map reverses order, left ray T at most t flips cleanly",
+        "zh": "由于递减映射逆序，左射线 T ≤ t 干净翻转为"
+      },
+      {
+        "en": "into the right ray V greater than or equal to two hundred over t.",
+        "zh": "右射线 V ≥ 200/t。"
+      },
+      {
+        "en": "That reversal wrote the CDF as one minus F sub V of g inverse of t.",
+        "zh": "这一反转把 CDF 改写成 1 减 F_V(g⁻¹(t))。"
+      },
+      {
+        "en": "Differentiating multiplied that leading minus sign by the negative slope of g inverse, keeping density positive.",
+        "zh": "求导时前导负号乘以反函数负斜率，自动守住密度非负。"
+      },
+      {
+        "en": "Every strictly monotonic curve falls into one of these two mirror patterns.",
+        "zh": "一切严格单调曲线都归属这对镜像模板之一。"
+      },
+      {
+        "en": "Now watch both patterns unite inside Act Six's general linear transform Y equals a X plus b.",
+        "zh": "现在看两种模板在第六幕的线性变换 Y = aX + b 中合二为一。"
+      }
+    ]
+  },
+  {
+    "id": "s41_linear_stretch_2x",
+    "act": 6,
+    "kind": "body",
+    "title": "Proof by Picture: Stretching X to Two X",
+    "tts": "Act Six unlocks Lecture Ten's most practical workhorse: linear transformations Y equals a X plus b. Tsitsiklis starts with a visual proof by picture for the concrete example Y equals two X plus five. Take any weirdly shaped continuous density f sub X living between minus one and plus two. Move one step at a time: first find the density of the doubled variable Z equals two X. Doubling every outcome stretches the support outward from minus one through two to minus two through four. Multiplying by two simply changes measurement units, keeping the curve's exact shape stretched twice as wide. Tsitsiklis laughs about middle-school torture: stretching horizontally by two puts z over two inside f sub X, never two z. Test z equals four: four over two lands squarely back on x equals two. Yet stretching twice as wide doubles the enclosed area from one up to two. To restore total area one, squash height by one half, yielding f sub two X of z equals one half f sub X of z over two.",
+    "zh": "第六幕解锁第10讲最实用的主力工具：线性变换 Y = aX + b。Tsitsiklis 先拿具体例子 Y = 2X + 5 展开直观的画图证明。任取一条形状奇特的连续密度 f_X，支撑区间为 [-1, 2]。拆步推进：先求加倍变量 Z = 2X 的密度。每个取值翻倍，把支撑区间从 [-1, 2] 拉伸到 [-2, 4]。乘以 2 只是更换单位，曲线保持原形，水平拉宽两倍。教授笑谈中学噩梦：水平拉宽 2 倍应在括号内写 z/2，而非 2z。代入 z = 4 验算：4/2 恰好落回原右端点 x = 2。但拉宽两倍会使曲线下方面积从 1 膨大到 2。为守住总面积 1，高度必压半，得 f_(2X)(z) = (1/2) f_X(z/2)。",
+    "segments": [
+      {
+        "en": "Act Six unlocks Lecture Ten's most practical workhorse: linear transformations Y equals a X plus b.",
+        "zh": "第六幕解锁第10讲最实用的主力工具：线性变换 Y = aX + b。"
+      },
+      {
+        "en": "Tsitsiklis starts with a visual proof by picture for the concrete example Y equals two X plus five.",
+        "zh": "Tsitsiklis 先拿具体例子 Y = 2X + 5 展开直观的画图证明。"
+      },
+      {
+        "en": "Take any weirdly shaped continuous density f sub X living between minus one and plus two.",
+        "zh": "任取一条形状奇特的连续密度 f_X，支撑区间为 [-1, 2]。"
+      },
+      {
+        "en": "Move one step at a time: first find the density of the doubled variable Z equals two X.",
+        "zh": "拆步推进：先求加倍变量 Z = 2X 的密度。"
+      },
+      {
+        "en": "Doubling every outcome stretches the support outward from minus one through two to minus two through four.",
+        "zh": "每个取值翻倍，把支撑区间从 [-1, 2] 拉伸到 [-2, 4]。"
+      },
+      {
+        "en": "Multiplying by two simply changes measurement units, keeping the curve's exact shape stretched twice as wide.",
+        "zh": "乘以 2 只是更换单位，曲线保持原形，水平拉宽两倍。"
+      },
+      {
+        "en": "Tsitsiklis laughs about middle-school torture: stretching horizontally by two puts z over two inside f sub X, never two z.",
+        "zh": "教授笑谈中学噩梦：水平拉宽 2 倍应在括号内写 z/2，而非 2z。"
+      },
+      {
+        "en": "Test z equals four: four over two lands squarely back on x equals two.",
+        "zh": "代入 z = 4 验算：4/2 恰好落回原右端点 x = 2。"
+      },
+      {
+        "en": "Yet stretching twice as wide doubles the enclosed area from one up to two.",
+        "zh": "但拉宽两倍会使曲线下方面积从 1 膨大到 2。"
+      },
+      {
+        "en": "To restore total area one, squash height by one half, yielding f sub two X of z equals one half f sub X of z over two.",
+        "zh": "为守住总面积 1，高度必压半，得 f_(2X)(z) = (1/2) f_X(z/2)。"
+      }
+    ]
+  },
+  {
+    "id": "s42_linear_shift_plus_5",
+    "act": 6,
+    "kind": "body",
+    "title": "Proof by Picture: Shifting to Two X Plus Five",
+    "tts": "Now execute the second geometric move: add constant five to turn two X into Y equals two X plus five. Adding five leaves every probability untouched while sliding the entire distribution rigidly five units right. Our support glides cleanly from minus two through four onto plus three through plus nine. Because rigid shifting preserves every horizontal width, total area stays locked at exact one. How do we encode a rightward shift by five mathematically inside the function argument. Simply replace z by y minus five, shifting every peak and edge five units rightward. Check endpoint y equals nine: nine minus five is four, and four over two lands right back on x equals two. Thus Y equals two X plus five has density one half f sub X of y minus five over two. Replacing two by positive a and five by arbitrary b suggests one clean candidate formula: f sub Y of y equals one over a times f sub X of y minus b over a, which we prove formally next.",
+    "zh": "现在执行第二步几何平移：加 5 把 2X 变为 Y = 2X + 5。加 5 不改任何概率，只是把整座曲线刚性右移 5 个单位。支撑区间于是从 [-2, 4] 丝滑平移至 [3, 9]。刚性平移处处保持宽度不变，总面积稳锁为 1，无需缩放。把图像右移 5 格，在函数自变量里该如何表达。只需把 z 换成 y - 5，便将全部峰谷右移 5 格。检验右端 y = 9：(9 - 5)/2 = 2，严丝合缝回到原端点。于是 Y = 2X + 5 的密度为 (1/2) f_X((y - 5)/2)。将 2 换为正数 a、5 换为任意 b，立得简洁猜想：f_Y(y) = (1/a) f_X((y - b)/a)，下面给出严格微积分证明。",
+    "segments": [
+      {
+        "en": "Now execute the second geometric move: add constant five to turn two X into Y equals two X plus five.",
+        "zh": "现在执行第二步几何平移：加 5 把 2X 变为 Y = 2X + 5。"
+      },
+      {
+        "en": "Adding five leaves every probability untouched while sliding the entire distribution rigidly five units right.",
+        "zh": "加 5 不改任何概率，只是把整座曲线刚性右移 5 个单位。"
+      },
+      {
+        "en": "Our support glides cleanly from minus two through four onto plus three through plus nine.",
+        "zh": "支撑区间于是从 [-2, 4] 丝滑平移至 [3, 9]。"
+      },
+      {
+        "en": "Because rigid shifting preserves every horizontal width, total area stays locked at exact one.",
+        "zh": "刚性平移处处保持宽度不变，总面积稳锁为 1，无需缩放。"
+      },
+      {
+        "en": "How do we encode a rightward shift by five mathematically inside the function argument.",
+        "zh": "把图像右移 5 格，在函数自变量里该如何表达。"
+      },
+      {
+        "en": "Simply replace z by y minus five, shifting every peak and edge five units rightward.",
+        "zh": "只需把 z 换成 y - 5，便将全部峰谷右移 5 格。"
+      },
+      {
+        "en": "Check endpoint y equals nine: nine minus five is four, and four over two lands right back on x equals two.",
+        "zh": "检验右端 y = 9：(9 - 5)/2 = 2，严丝合缝回到原端点。"
+      },
+      {
+        "en": "Thus Y equals two X plus five has density one half f sub X of y minus five over two.",
+        "zh": "于是 Y = 2X + 5 的密度为 (1/2) f_X((y - 5)/2)。"
+      },
+      {
+        "en": "Replacing two by positive a and five by arbitrary b suggests one clean candidate formula:",
+        "zh": "将 2 换为正数 a、5 换为任意 b，立得简洁猜想："
+      },
+      {
+        "en": "f sub Y of y equals one over a times f sub X of y minus b over a, which we prove formally next.",
+        "zh": "f_Y(y) = (1/a) f_X((y - b)/a)，下面给出严格微积分证明。"
+      }
+    ]
+  },
+  {
+    "id": "s43_linear_formal_positive_a",
+    "act": 6,
+    "kind": "body",
+    "title": "Formal Two-Step Proof for Positive Slope",
+    "tts": "To keep our calculus razor-sharp, Tsitsiklis now proves that formula formally via our two-step cookbook. Start under the explicit assumption that slope a is strictly positive, just like a equals two. Step One opens with the CDF definition: F sub Y of y equals P of Y less than or equal to y. Substitute Y equals a X plus b to translate straight into X-space: P of a X plus b less than or equal to y. Subtract b from both sides, then divide cleanly by positive a to isolate capital X. Because a is positive, the inequality direction stays untouched: X less than or equal to y minus b over a. Recognize that probability immediately as X's own CDF evaluated at y minus b over a. Step Two differentiates both sides with respect to y using the chain rule of calculus. The outer derivative turns F sub X into f sub X, while the inner derivative of y minus b over a brings out one over a. Thus f sub Y of y equals one over a times f sub X of y minus b over a, matching our picture identically.",
+    "zh": "为磨砺微积分功底，Tsitsiklis 用两步法严格证明该公式。先假设斜率 a 严格为正，对应方才图示中的 a = 2。第一步写出 CDF 定义：F_Y(y) = P(Y ≤ y)。代入 Y = aX + b 译入 X 空间，得 P(aX + b ≤ y)。两边减 b 再同除正数 a，把 X 干净孤立到左侧。因 a 为正，不等号方向不变，化作 X ≤ (y - b)/a。一眼认出这正是 X 的 CDF 在 (y - b)/a 处的取值 F_X((y - b)/a)。第二步动用链式法则，对两边关于 y 求导。外层求导将 F_X 化为 f_X，内层求导拉出因子 1/a。由此证得 f_Y(y) = (1/a) f_X((y - b)/a)，与画图结论分毫不差。",
+    "segments": [
+      {
+        "en": "To keep our calculus razor-sharp, Tsitsiklis now proves that formula formally via our two-step cookbook.",
+        "zh": "为磨砺微积分功底，Tsitsiklis 用两步法严格证明该公式。"
+      },
+      {
+        "en": "Start under the explicit assumption that slope a is strictly positive, just like a equals two.",
+        "zh": "先假设斜率 a 严格为正，对应方才图示中的 a = 2。"
+      },
+      {
+        "en": "Step One opens with the CDF definition: F sub Y of y equals P of Y less than or equal to y.",
+        "zh": "第一步写出 CDF 定义：F_Y(y) = P(Y ≤ y)。"
+      },
+      {
+        "en": "Substitute Y equals a X plus b to translate straight into X-space: P of a X plus b less than or equal to y.",
+        "zh": "代入 Y = aX + b 译入 X 空间，得 P(aX + b ≤ y)。"
+      },
+      {
+        "en": "Subtract b from both sides, then divide cleanly by positive a to isolate capital X.",
+        "zh": "两边减 b 再同除正数 a，把 X 干净孤立到左侧。"
+      },
+      {
+        "en": "Because a is positive, the inequality direction stays untouched: X less than or equal to y minus b over a.",
+        "zh": "因 a 为正，不等号方向不变，化作 X ≤ (y - b)/a。"
+      },
+      {
+        "en": "Recognize that probability immediately as X's own CDF evaluated at y minus b over a.",
+        "zh": "一眼认出这正是 X 的 CDF 在 (y - b)/a 处的取值 F_X((y - b)/a)。"
+      },
+      {
+        "en": "Step Two differentiates both sides with respect to y using the chain rule of calculus.",
+        "zh": "第二步动用链式法则，对两边关于 y 求导。"
+      },
+      {
+        "en": "The outer derivative turns F sub X into f sub X, while the inner derivative of y minus b over a brings out one over a.",
+        "zh": "外层求导将 F_X 化为 f_X，内层求导拉出因子 1/a。"
+      },
+      {
+        "en": "Thus f sub Y of y equals one over a times f sub X of y minus b over a, matching our picture identically.",
+        "zh": "由此证得 f_Y(y) = (1/a) f_X((y - b)/a)，与画图结论分毫不差。"
+      }
+    ]
+  },
+  {
+    "id": "s44_negative_slope_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question: When the Slope Turns Negative",
+    "tts": "Now Tsitsiklis springs a classic diagnostic check on our sleek positive-slope formula. Suppose slope a is strictly negative instead, say a equals minus two in Y equals minus two X plus five. Watch what happens if someone plugs a equals minus two blindly into one over a times f sub X. The factor minus one half flips our entire density curve upside down below the horizontal axis. Axiom One forbids any valid probability density from ever taking negative values. Inspect the three lines of our positive-slope proof glowing across the right side of the stage. Remember our highway twist whenever a monotonic map flips direction. When a is strictly negative, can one over a times f sub X of y minus b over a still hold, and which exact algebraic step breaks?",
+    "zh": "现在 Tsitsiklis 对正斜率公式发起一道经典诊断测试。设想斜率 a 严格为负，比如 Y = -2X + 5 中的 a = -2。看看若把 a = -2 盲目代入 (1/a) f_X((y - b)/a) 会发生什么。因子 -1/2 把整条密度曲线倒扣到横轴下方负值区。第一公理严禁任何合法概率密度取到负值。审视画布右侧正斜率证明的那三行推导步骤。回想高速例题中单调函数反向时发生的转折。当 a 严格为负时，(1/a) f_X((y - b)/a) 还能成立吗，证明究竟断在哪一步？",
+    "segments": [
+      {
+        "en": "Now Tsitsiklis springs a classic diagnostic check on our sleek positive-slope formula.",
+        "zh": "现在 Tsitsiklis 对正斜率公式发起一道经典诊断测试。"
+      },
+      {
+        "en": "Suppose slope a is strictly negative instead, say a equals minus two in Y equals minus two X plus five.",
+        "zh": "设想斜率 a 严格为负，比如 Y = -2X + 5 中的 a = -2。"
+      },
+      {
+        "en": "Watch what happens if someone plugs a equals minus two blindly into one over a times f sub X.",
+        "zh": "看看若把 a = -2 盲目代入 (1/a) f_X((y - b)/a) 会发生什么。"
+      },
+      {
+        "en": "The factor minus one half flips our entire density curve upside down below the horizontal axis.",
+        "zh": "因子 -1/2 把整条密度曲线倒扣到横轴下方负值区。"
+      },
+      {
+        "en": "Axiom One forbids any valid probability density from ever taking negative values.",
+        "zh": "第一公理严禁任何合法概率密度取到负值。"
+      },
+      {
+        "en": "Inspect the three lines of our positive-slope proof glowing across the right side of the stage.",
+        "zh": "审视画布右侧正斜率证明的那三行推导步骤。"
+      },
+      {
+        "en": "Remember our highway twist whenever a monotonic map flips direction.",
+        "zh": "回想高速例题中单调函数反向时发生的转折。"
+      },
+      {
+        "en": "When a is strictly negative, can one over a times f sub X of y minus b over a still hold,",
+        "zh": "当 a 严格为负时，(1/a) f_X((y - b)/a) 还能成立吗，"
+      },
+      {
+        "en": "and which exact algebraic step breaks?",
+        "zh": "证明究竟断在哪一步？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s45_negative_slope_abs_a",
+    "act": 6,
+    "kind": "body",
+    "title": "Rescuing Negative Slopes with Absolute Value",
+    "tts": "Of course that negative formula fails, because densities can never drop below zero. The proof breaks right where we divide inequality a X plus b less than or equal to y by negative a. Just like our decreasing highway curve in Act Five, dividing by negative a flips the inequality sign. Our event transforms into capital X greater than or equal to y minus b over a. For a continuous variable, that right-tail probability equals one minus F sub X of y minus b over a. Now apply the chain rule: constant one vanishes, leaving minus one over a times f sub X of y minus b over a. Because a is negative, minus a is strictly positive and equals the absolute value of a. Positive and negative slopes now fuse into one Master Linear Transform Law for all nonzero a: f sub Y of y equals one over absolute value of a, times f sub X of y minus b over a. Geometrically, negative a simply mirrors the curve horizontally while staying strictly above zero with unit area.",
+    "zh": "负密度公式当然失效，概率密度绝不能跌破零线。证明恰恰断在把不等式 aX + b ≤ y 两边同除负数 a 那一步。正如第五幕递减的高速曲线，除以负数 a 会翻转不等号。事件随之翻转为 X ≥ (y - b)/a。对连续变量，该右尾概率等于 1 - F_X((y - b)/a)。再用链式法则求导：常数 1 归零，剩下 -(1/a) f_X((y - b)/a)。由于 a 为负，-a 严格为正，恰好等于绝对值 |a|。正负斜率此刻合体，凝为适用于一切非零 a 的线性变换总法则：f_Y(y) = (1/|a|) f_X((y - b)/a)。几何上负 a 只作水平镜像翻转，曲线稳居零轴上方且面积恒为 1。",
+    "segments": [
+      {
+        "en": "Of course that negative formula fails, because densities can never drop below zero.",
+        "zh": "负密度公式当然失效，概率密度绝不能跌破零线。"
+      },
+      {
+        "en": "The proof breaks right where we divide inequality a X plus b less than or equal to y by negative a.",
+        "zh": "证明恰恰断在把不等式 aX + b ≤ y 两边同除负数 a 那一步。"
+      },
+      {
+        "en": "Just like our decreasing highway curve in Act Five, dividing by negative a flips the inequality sign.",
+        "zh": "正如第五幕递减的高速曲线，除以负数 a 会翻转不等号。"
+      },
+      {
+        "en": "Our event transforms into capital X greater than or equal to y minus b over a.",
+        "zh": "事件随之翻转为 X ≥ (y - b)/a。"
+      },
+      {
+        "en": "For a continuous variable, that right-tail probability equals one minus F sub X of y minus b over a.",
+        "zh": "对连续变量，该右尾概率等于 1 - F_X((y - b)/a)。"
+      },
+      {
+        "en": "Now apply the chain rule: constant one vanishes, leaving minus one over a times f sub X of y minus b over a.",
+        "zh": "再用链式法则求导：常数 1 归零，剩下 -(1/a) f_X((y - b)/a)。"
+      },
+      {
+        "en": "Because a is negative, minus a is strictly positive and equals the absolute value of a.",
+        "zh": "由于 a 为负，-a 严格为正，恰好等于绝对值 |a|。"
+      },
+      {
+        "en": "Positive and negative slopes now fuse into one Master Linear Transform Law for all nonzero a:",
+        "zh": "正负斜率此刻合体，凝为适用于一切非零 a 的线性变换总法则："
+      },
+      {
+        "en": "f sub Y of y equals one over absolute value of a, times f sub X of y minus b over a.",
+        "zh": "f_Y(y) = (1/|a|) f_X((y - b)/a)。"
+      },
+      {
+        "en": "Geometrically, negative a simply mirrors the curve horizontally while staying strictly above zero with unit area.",
+        "zh": "几何上负 a 只作水平镜像翻转，曲线稳居零轴上方且面积恒为 1。"
+      }
+    ]
+  },
+  {
+    "id": "s46_normal_linear_invariance",
+    "act": 6,
+    "kind": "body",
+    "title": "Proof: Linear Functions of Normals Are Normal",
+    "tts": "In Lecture Ten's finale, Tsitsiklis delivers a gorgeous payoff closing a promise from Lecture Eight. Two lectures ago we stated without proof that any linear function of a normal variable stays normal. With our Master Linear Transform Law, the rigorous proof unfolds in three crisp lines. Start with normal X of mean mu and variance sigma squared, whose bell density carries prefactor one over square root of two pi sigma. Set Y equals a X plus b for any nonzero a, and plug directly into one over absolute value of a times f sub X of y minus b over a. First, the front factors combine cleanly into one over square root of two pi times absolute value of a sigma. Next, inside the exponent's square, y minus b over a minus mu equals y minus quantity a mu plus b, all over a. Squaring moves a squared cleanly into the denominator, turning two sigma squared into two times absolute value of a sigma squared. Read off the finished density directly: it is an exact normal bell with mean a mu plus b and standard deviation absolute value of a sigma. Promise fulfilled: shifting, stretching, or mirroring a Gaussian always stays inside the Gaussian family.",
+    "zh": "在第10讲压轴时刻，Tsitsiklis 兑现了第8讲留下的诺言。两讲前我们不加证明地宣称：正态变量的线性函数仍是正态。手握线性变换总法则，严格证明仅需三行行云流水的代数。设 X 服从 N(μ, σ²)，钟形密度前缀为 1/(√(2π) σ)。令 Y = aX + b（a ≠ 0），直接代入 (1/|a|) f_X((y - b)/a)。先合并前缀系数，立得 1/(√(2π) · |a|σ)。再化简指数平方项：(y - b)/a - μ 通分即 (y - (aμ + b)) / a。整体平方把 a² 移入分母，2σ² 化作 2(|a|σ)²。直接读出结果：这正是均值 aμ + b、标准差 |a|σ 的精确正态密度。承诺圆满兑现：平移、拉伸或镜像高斯曲线，永远稳居高斯家族。",
+    "segments": [
+      {
+        "en": "In Lecture Ten's finale, Tsitsiklis delivers a gorgeous payoff closing a promise from Lecture Eight.",
+        "zh": "在第10讲压轴时刻，Tsitsiklis 兑现了第8讲留下的诺言。"
+      },
+      {
+        "en": "Two lectures ago we stated without proof that any linear function of a normal variable stays normal.",
+        "zh": "两讲前我们不加证明地宣称：正态变量的线性函数仍是正态。"
+      },
+      {
+        "en": "With our Master Linear Transform Law, the rigorous proof unfolds in three crisp lines.",
+        "zh": "手握线性变换总法则，严格证明仅需三行行云流水的代数。"
+      },
+      {
+        "en": "Start with normal X of mean mu and variance sigma squared, whose bell density carries prefactor one over square root of two pi sigma.",
+        "zh": "设 X 服从 N(μ, σ²)，钟形密度前缀为 1/(√(2π) σ)。"
+      },
+      {
+        "en": "Set Y equals a X plus b for any nonzero a,",
+        "zh": "令 Y = aX + b（a ≠ 0），"
+      },
+      {
+        "en": "and plug directly into one over absolute value of a times f sub X of y minus b over a.",
+        "zh": "直接代入 (1/|a|) f_X((y - b)/a)。"
+      },
+      {
+        "en": "First, the front factors combine cleanly into one over square root of two pi times absolute value of a sigma.",
+        "zh": "先合并前缀系数，立得 1/(√(2π) · |a|σ)。"
+      },
+      {
+        "en": "Next, inside the exponent's square, y minus b over a minus mu equals y minus quantity a mu plus b, all over a.",
+        "zh": "再化简指数平方项：(y - b)/a - μ 通分即 (y - (aμ + b)) / a。"
+      },
+      {
+        "en": "Squaring moves a squared cleanly into the denominator, turning two sigma squared into two times absolute value of a sigma squared.",
+        "zh": "整体平方把 a² 移入分母，2σ² 化作 2(|a|σ)²。"
+      },
+      {
+        "en": "Read off the finished density directly: it is an exact normal bell with mean a mu plus b and standard deviation absolute value of a sigma.",
+        "zh": "直接读出结果：这正是均值 aμ + b、标准差 |a|σ 的精确正态密度。"
+      },
+      {
+        "en": "Promise fulfilled: shifting, stretching, or mirroring a Gaussian always stays inside the Gaussian family.",
+        "zh": "承诺圆满兑现：平移、拉伸或镜像高斯曲线，永远稳居高斯家族。"
+      }
+    ]
+  },
+  {
+    "id": "s47_linear_normal_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate: Reversals, Linear Maps, and Normals",
+    "tts": "Pause on our third archival cotton-paper plate, uniting the full power of Section Four Point One. Down the left column stand our two vivid geometric benchmarks. Top left archives cruise control T equals two hundred over V, where decreasing maps reverse inequalities, giving density twenty over three t squared on ten thirds to twenty thirds. Bottom left archives our picture proof for two X plus five: stretch width by two, squash height by half, then shift five right. Across the right column shines the Master Linear Transform Law for every nonzero slope a. f sub Y of y equals one over absolute value of a times f sub X of y minus b over a, unifying positive and negative slopes seamlessly. Beneath it rests our three-line closure proof for normal random variables: if X is normal with mean mu and variance sigma squared, then a X plus b stays normal with mean a mu plus b and variance a squared sigma squared. Every exam pitfall from Lecture Ten, cutoffs, reversed inequalities, and negative slopes, now stands crystal clear in ink. Lift your gaze one final time to gather all of Lecture Ten into a single luminous constellation.",
+    "zh": "驻足第三张档案棉纸定理卡，将教材 §4.1 的精华一网打尽。左栏并排镌刻着两座鲜活的几何标杆。左上定格定速巡航 T = 200/V，递减反转不等号，得出 [10/3, 20/3] 上密度 20/(3 t²)。左下篆刻 2X + 5 画图证明：宽拉两倍、高压一半，再右移五格。右栏高悬适用于一切非零斜率 a 的线性变换总法则。f_Y(y) = (1/|a|) f_X((y - b)/a)，无缝统一正负斜率两种情形。下方紧接正态随机变量线性封闭性的三行证明：只要 X 服从正态分布 N(μ, σ²)，aX + b 必服从 N(aμ + b, a²σ²)。第10讲的全部雷区，截断、反转与负斜率，此刻皆在墨痕中洞若观火。最后一次抬眼远眺，将整堂第10讲收拢为一片璀璨星图。",
+    "segments": [
+      {
+        "en": "Pause on our third archival cotton-paper plate, uniting the full power of Section Four Point One.",
+        "zh": "驻足第三张档案棉纸定理卡，将教材 §4.1 的精华一网打尽。"
+      },
+      {
+        "en": "Down the left column stand our two vivid geometric benchmarks.",
+        "zh": "左栏并排镌刻着两座鲜活的几何标杆。"
+      },
+      {
+        "en": "Top left archives cruise control T equals two hundred over V, where decreasing maps reverse inequalities,",
+        "zh": "左上定格定速巡航 T = 200/V，递减反转不等号，"
+      },
+      {
+        "en": "giving density twenty over three t squared on ten thirds to twenty thirds.",
+        "zh": "得出 [10/3, 20/3] 上密度 20/(3 t²)。"
+      },
+      {
+        "en": "Bottom left archives our picture proof for two X plus five: stretch width by two, squash height by half, then shift five right.",
+        "zh": "左下篆刻 2X + 5 画图证明：宽拉两倍、高压一半，再右移五格。"
+      },
+      {
+        "en": "Across the right column shines the Master Linear Transform Law for every nonzero slope a.",
+        "zh": "右栏高悬适用于一切非零斜率 a 的线性变换总法则。"
+      },
+      {
+        "en": "f sub Y of y equals one over absolute value of a times f sub X of y minus b over a,",
+        "zh": "f_Y(y) = (1/|a|) f_X((y - b)/a)，"
+      },
+      {
+        "en": "unifying positive and negative slopes seamlessly.",
+        "zh": "无缝统一正负斜率两种情形。"
+      },
+      {
+        "en": "Beneath it rests our three-line closure proof for normal random variables:",
+        "zh": "下方紧接正态随机变量线性封闭性的三行证明："
+      },
+      {
+        "en": "if X is normal with mean mu and variance sigma squared,",
+        "zh": "只要 X 服从正态分布 N(μ, σ²)，"
+      },
+      {
+        "en": "then a X plus b stays normal with mean a mu plus b and variance a squared sigma squared.",
+        "zh": "aX + b 必服从 N(aμ + b, a²σ²)。"
+      },
+      {
+        "en": "Every exam pitfall from Lecture Ten, cutoffs, reversed inequalities, and negative slopes, now stands crystal clear in ink.",
+        "zh": "第10讲的全部雷区，截断、反转与负斜率，此刻皆在墨痕中洞若观火。"
+      },
+      {
+        "en": "Lift your gaze one final time to gather all of Lecture Ten into a single luminous constellation.",
+        "zh": "最后一次抬眼远眺，将整堂第10讲收拢为一片璀璨星图。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l10_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Lecture Ten Grand Constellation",
+    "tts": "Survey the complete mathematical journey we traveled across MIT Six Zero Four One Lecture Ten. In the western sky shines Section Three Point Six: Bayesian Inference across all four discrete and continuous worlds. From radar blips and resistor currents to noisy digital bits and dim photon counters, one principle turns observations into posteriors. Keep Tsitsiklis's letter rule close: discrete variables wear p and sum, continuous ones wear f and integrate. In the eastern sky glows Section Four Point One: Derived Distributions and the universal two-step CDF engine. Translate g of X less than or equal to y into X-space for all real y, then differentiate to extract f sub Y. Across X cubed, two hundred over V, and a X plus b, we conquered cutoffs, reversals, absolute value of a, and Normal invariance. And never forget Tsitsiklis's efficiency rule: if you only want a mean, use the Expected Value Rule directly. In Lecture Eleven, this exact two-step engine enters two dimensions, unlocking ratios Y over X, convolutions, and covariance. Thank you for joining us for Continuous Bayes' Rule and Derived Distributions, and we will see you in Lecture Eleven.",
+    "zh": "回望我们携手走过的 MIT 6.041 第10讲完整数学长卷。西半球星空中闪耀着 §3.6：贯通离散与连续四大世界的贝叶斯推断。从雷达、电阻电流到含噪比特与弱光光子计数，同一原理将观测逆推为后验。牢记教授的字母心法：离散用 p 且求和，连续用 f 且积分。东半球星空中绽放着 §4.1：导出分布与万能两步 CDF 引擎。把 g(X) ≤ y 译回 X 空间算出全实轴 F_Y(y)，再求导提取 f_Y(y)。借由 X³、200/V 与 aX + b，我们拿下截断、反转、|a| 与正态不变性。也莫忘效率铁律：只求期望时跳过导出，直用期望法则。下一讲第11讲中，这套两步引擎将迈入二维，解锁比值 Y/X、卷积与协方差。感谢共同探索连续贝叶斯法则与导出分布，我们第11讲再会。",
+    "segments": [
+      {
+        "en": "Survey the complete mathematical journey we traveled across MIT Six Zero Four One Lecture Ten.",
+        "zh": "回望我们携手走过的 MIT 6.041 第10讲完整数学长卷。"
+      },
+      {
+        "en": "In the western sky shines Section Three Point Six: Bayesian Inference across all four discrete and continuous worlds.",
+        "zh": "西半球星空中闪耀着 §3.6：贯通离散与连续四大世界的贝叶斯推断。"
+      },
+      {
+        "en": "From radar blips and resistor currents to noisy digital bits and dim photon counters, one principle turns observations into posteriors.",
+        "zh": "从雷达、电阻电流到含噪比特与弱光光子计数，同一原理将观测逆推为后验。"
+      },
+      {
+        "en": "Keep Tsitsiklis's letter rule close: discrete variables wear p and sum, continuous ones wear f and integrate.",
+        "zh": "牢记教授的字母心法：离散用 p 且求和，连续用 f 且积分。"
+      },
+      {
+        "en": "In the eastern sky glows Section Four Point One: Derived Distributions and the universal two-step CDF engine.",
+        "zh": "东半球星空中绽放着 §4.1：导出分布与万能两步 CDF 引擎。"
+      },
+      {
+        "en": "Translate g of X less than or equal to y into X-space for all real y, then differentiate to extract f sub Y.",
+        "zh": "把 g(X) ≤ y 译回 X 空间算出全实轴 F_Y(y)，再求导提取 f_Y(y)。"
+      },
+      {
+        "en": "Across X cubed, two hundred over V, and a X plus b, we conquered cutoffs, reversals, absolute value of a, and Normal invariance.",
+        "zh": "借由 X³、200/V 与 aX + b，我们拿下截断、反转、|a| 与正态不变性。"
+      },
+      {
+        "en": "And never forget Tsitsiklis's efficiency rule: if you only want a mean, use the Expected Value Rule directly.",
+        "zh": "也莫忘效率铁律：只求期望时跳过导出，直用期望法则。"
+      },
+      {
+        "en": "In Lecture Eleven, this exact two-step engine enters two dimensions, unlocking ratios Y over X, convolutions, and covariance.",
+        "zh": "下一讲第11讲中，这套两步引擎将迈入二维，解锁比值 Y/X、卷积与协方差。"
+      },
+      {
+        "en": "Thank you for joining us for Continuous Bayes' Rule and Derived Distributions, and we will see you in Lecture Eleven.",
+        "zh": "感谢共同探索连续贝叶斯法则与导出分布，我们第11讲再会。"
+      }
+    ]
+  }
+]

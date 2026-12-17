@@ -1,0 +1,2402 @@
+[
+  {
+    "id": "s01_l24_opening_roadmap",
+    "act": 1,
+    "kind": "body",
+    "title": "Classical Statistics: Two Real-World Pillars",
+    "tts": "Welcome to Lecture Twenty Four of MIT Six Zero Four One, where Professor John Tsitsiklis continues our journey through classical statistics. We open with a brisk recap of estimation and confidence intervals from last time. Then we launch into two methods driving most statistics in the real world. Our first pillar is classical linear regression from Section Nine Point Two. Our second pillar is binary hypothesis testing from Section Nine Point Three. Tsitsiklis notes that any scientifically literate person should know both topics. We will handle unknown variance via sample variance, Student's t, and polling bounds. We will prove least-squares regression is secretly Gaussian maximum likelihood. We will dissect overfitting, R squared, heteroscedasticity, and collinearity. Finally, we build rejection regions and the classical likelihood ratio test. Let us step into the classical universe, review its core estimation logic, and build both real-world pillars from first principles.",
+    "zh": "欢迎来到 MIT 6.041 第24讲，John Tsitsiklis 教授将继续带我们深入经典统计学。我们先利落回顾上一讲的参数估计与置信区间。接着切入支撑现实世界绝大部分统计分析的两大方法。第一大支柱是教材 §9.2 的经典线性回归。第二大支柱是教材 §9.3 的二元假设检验。Tsitsiklis 指出，每位具备科学素养的人都应掌握这两大主题。我们将借样本方差、学生 t 分布与民调上界应对未知方差。我们将证明最小二乘回归暗中正是高斯最大似然估计。我们将剖析过拟合、R²、异方差与多重共线性。最后，我们将构建拒绝域与经典似然比检验。让我们步入经典统计的世界，先温习估计根基，再从第一性原理构建这两大现实支柱。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twenty Four of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第24讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis continues our journey through classical statistics.",
+        "zh": "John Tsitsiklis 教授将继续带我们深入经典统计学。"
+      },
+      {
+        "en": "We open with a brisk recap of estimation and confidence intervals from last time.",
+        "zh": "我们先利落回顾上一讲的参数估计与置信区间。"
+      },
+      {
+        "en": "Then we launch into two methods driving most statistics in the real world.",
+        "zh": "接着切入支撑现实世界绝大部分统计分析的两大方法。"
+      },
+      {
+        "en": "Our first pillar is classical linear regression from Section Nine Point Two.",
+        "zh": "第一大支柱是教材 §9.2 的经典线性回归。"
+      },
+      {
+        "en": "Our second pillar is binary hypothesis testing from Section Nine Point Three.",
+        "zh": "第二大支柱是教材 §9.3 的二元假设检验。"
+      },
+      {
+        "en": "Tsitsiklis notes that any scientifically literate person should know both topics.",
+        "zh": "Tsitsiklis 指出，每位具备科学素养的人都应掌握这两大主题。"
+      },
+      {
+        "en": "We will handle unknown variance via sample variance, Student's t, and polling bounds.",
+        "zh": "我们将借样本方差、学生 t 分布与民调上界应对未知方差。"
+      },
+      {
+        "en": "We will prove least-squares regression is secretly Gaussian maximum likelihood.",
+        "zh": "我们将证明最小二乘回归暗中正是高斯最大似然估计。"
+      },
+      {
+        "en": "We will dissect overfitting, R squared, heteroscedasticity, and collinearity.",
+        "zh": "我们将剖析过拟合、R²、异方差与多重共线性。"
+      },
+      {
+        "en": "Finally, we build rejection regions and the classical likelihood ratio test.",
+        "zh": "最后，我们将构建拒绝域与经典似然比检验。"
+      },
+      {
+        "en": "Let us step into the classical universe, review its core estimation logic, and build both real-world pillars from first principles.",
+        "zh": "让我们步入经典统计的世界，先温习估计根基，再从第一性原理构建这两大现实支柱。"
+      }
+    ]
+  },
+  {
+    "id": "s02_classical_family_of_models",
+    "act": 1,
+    "kind": "body",
+    "title": "The Classical Family of Models",
+    "tts": "In classical statistics, we start with a family of candidate models about the world. Nature generates a random observation X, whether a single number or a data vector. Instead of knowing one distribution for X, we face many candidates indexed by theta. Each value of theta selects a distinct mass function p sub X of x with parameter theta, or in the continuous setting, a distinct density f sub X of x with parameter theta. Here stands the sharp philosophical split from Bayesian statistics. In the classical world, theta is an unknown constant, never a random variable. There is no prior over theta and no probabilities attached to theta itself. All probabilities live exclusively on the random data X for each candidate theta. Our task is to inspect observed x and infer which constant theta explains the world.",
+    "zh": "在经典统计学中，我们从一族候选概率模型出发。自然界产生随机观测 X，既可以是单个数，也可以是数据向量。我们不知道 X 的唯一分布，而是面对由参数 θ 索引的众多候选。每个 θ 数值都对应一个质量函数 p(x; θ)，在连续情形下，则对应一个概率密度 f(x; θ)。这里正是经典统计与贝叶斯统计最鲜明的哲学分界。在经典视角下，θ 是未知常数，绝不是随机变量。我们不给 θ 赋予先验分布，也不对 θ 本身谈论概率。全部概率都只栖居在随机数据 X 之上，随候选参数 θ 变化。我们的任务是审视观测数据 x，反推哪个常数 θ 最能解释世界。",
+    "segments": [
+      {
+        "en": "In classical statistics, we start with a family of candidate models about the world.",
+        "zh": "在经典统计学中，我们从一族候选概率模型出发。"
+      },
+      {
+        "en": "Nature generates a random observation X, whether a single number or a data vector.",
+        "zh": "自然界产生随机观测 X，既可以是单个数，也可以是数据向量。"
+      },
+      {
+        "en": "Instead of knowing one distribution for X, we face many candidates indexed by theta.",
+        "zh": "我们不知道 X 的唯一分布，而是面对由参数 θ 索引的众多候选。"
+      },
+      {
+        "en": "Each value of theta selects a distinct mass function p sub X of x with parameter theta,",
+        "zh": "每个 θ 数值都对应一个质量函数 p(x; θ)，"
+      },
+      {
+        "en": "or in the continuous setting, a distinct density f sub X of x with parameter theta.",
+        "zh": "在连续情形下，则对应一个概率密度 f(x; θ)。"
+      },
+      {
+        "en": "Here stands the sharp philosophical split from Bayesian statistics.",
+        "zh": "这里正是经典统计与贝叶斯统计最鲜明的哲学分界。"
+      },
+      {
+        "en": "In the classical world, theta is an unknown constant, never a random variable.",
+        "zh": "在经典视角下，θ 是未知常数，绝不是随机变量。"
+      },
+      {
+        "en": "There is no prior over theta and no probabilities attached to theta itself.",
+        "zh": "我们不给 θ 赋予先验分布，也不对 θ 本身谈论概率。"
+      },
+      {
+        "en": "All probabilities live exclusively on the random data X for each candidate theta.",
+        "zh": "全部概率都只栖居在随机数据 X 之上，随候选参数 θ 变化。"
+      },
+      {
+        "en": "Our task is to inspect observed x and infer which constant theta explains the world.",
+        "zh": "我们的任务是审视观测数据 x，反推哪个常数 θ 最能解释世界。"
+      }
+    ]
+  },
+  {
+    "id": "s03_mle_data_likelihood_principle",
+    "act": 1,
+    "kind": "body",
+    "title": "Maximum Likelihood Estimation Principle",
+    "tts": "Without a prior on theta, how should we choose an estimate from observed data. One celebrated general-purpose rule is maximum likelihood estimation. Given realized data x, evaluate the likelihood p sub X or f sub X across every candidate theta. Pick theta hat M L as the parameter making that likelihood as large as possible. Tsitsiklis conveys the intuition through a simple choice between two candidate values. Suppose under the first theta, the data x we observed would be terribly unlikely. Under the second theta, those exact same data x carry a solid probability of occurring. Naturally, we discard the implausible choice and select the second candidate. Sweeping continuously across theta traces a smooth likelihood curve over the parameter axis. Its summit pins down the parameter under which our observed data were most likely to occur.",
+    "zh": "既然没有关于 θ 的先验分布，我们该如何依据数据挑选估计值。最负盛名的通用准则之一，便是最大似然估计。给定观测数据 x，在每个候选 θ 上评估似然函数 p(x; θ) 或 f(x; θ)。选出令似然值最大的参数，记为最大似然估计 θ̂。Tsitsiklis 用两个候选 θ 值的对比点破了背后的直觉。设想在第一个候选 θ 下，实际观测到的 x 几乎不可能发生。而在第二个候选 θ 下，完全相同的 x 却拥有可观的发生概率。顺理成章，我们舍弃牵强的候选，选定第二个 θ 作为估计。扫过连续的 θ 值，便在参数轴上绘出平滑的似然曲线。曲线最高峰锁定的，正是令观测数据最可能发生的参数值。",
+    "segments": [
+      {
+        "en": "Without a prior on theta, how should we choose an estimate from observed data.",
+        "zh": "既然没有关于 θ 的先验分布，我们该如何依据数据挑选估计值。"
+      },
+      {
+        "en": "One celebrated general-purpose rule is maximum likelihood estimation.",
+        "zh": "最负盛名的通用准则之一，便是最大似然估计。"
+      },
+      {
+        "en": "Given realized data x, evaluate the likelihood p sub X or f sub X across every candidate theta.",
+        "zh": "给定观测数据 x，在每个候选 θ 上评估似然函数 p(x; θ) 或 f(x; θ)。"
+      },
+      {
+        "en": "Pick theta hat M L as the parameter making that likelihood as large as possible.",
+        "zh": "选出令似然值最大的参数，记为最大似然估计 θ̂。"
+      },
+      {
+        "en": "Tsitsiklis conveys the intuition through a simple choice between two candidate values.",
+        "zh": "Tsitsiklis 用两个候选 θ 值的对比点破了背后的直觉。"
+      },
+      {
+        "en": "Suppose under the first theta, the data x we observed would be terribly unlikely.",
+        "zh": "设想在第一个候选 θ 下，实际观测到的 x 几乎不可能发生。"
+      },
+      {
+        "en": "Under the second theta, those exact same data x carry a solid probability of occurring.",
+        "zh": "而在第二个候选 θ 下，完全相同的 x 却拥有可观的发生概率。"
+      },
+      {
+        "en": "Naturally, we discard the implausible choice and select the second candidate.",
+        "zh": "顺理成章，我们舍弃牵强的候选，选定第二个 θ 作为估计。"
+      },
+      {
+        "en": "Sweeping continuously across theta traces a smooth likelihood curve over the parameter axis.",
+        "zh": "扫过连续的 θ 值，便在参数轴上绘出平滑的似然曲线。"
+      },
+      {
+        "en": "Its summit pins down the parameter under which our observed data were most likely to occur.",
+        "zh": "曲线最高峰锁定的，正是令观测数据最可能发生的参数值。"
+      }
+    ]
+  },
+  {
+    "id": "s04_mle_vs_bayesian_map_contrast",
+    "act": 1,
+    "kind": "body",
+    "title": "MLE vs. Bayesian MAP: Syntax vs. Philosophy",
+    "tts": "Compare classical maximum likelihood directly against Bayesian maximum a posteriori estimation. Both methods maximize an expression over theta, yet the conditioning runs in opposite directions. In the Bayesian world, capital Theta is a random variable equipped with prior p sub Theta. Once data x arrive, Bayes' rule forms the posterior proportional to prior times likelihood. The M A P rule selects the value of Theta that is most probable under that posterior. Watch the algebra when we maximize that posterior over theta. The marginal denominator p sub X of x ignores theta, so it never shifts the peak. If the prior p sub Theta happens to be flat, constant across all theta, it drops out too. Syntactically, maximum likelihood matches Bayesian M A P under a flat prior. Philosophically, they stay distinct: M A P picks the likeliest theta, while M L E picks the theta making data likeliest.",
+    "zh": "把经典最大似然与贝叶斯最大后验估计放在一起直接对照。两者都在 θ 上求最大值，但条件方向却截然相反。在贝叶斯世界里，Θ 是随机变量，带有先验分布 p(θ)。数据 x 抵达后，贝叶斯法则给出正比于先验乘似然的后验分布。MAP 准则挑出在该后验分布下最可能出现的 Θ 取值。观察在 θ 上最大化后验时的代数简化。边缘分母 p(x) 不依赖 θ，因此不会改变最大值的位置。若先验 p(θ) 恰好平坦、对所有 θ 取常数，它也会一同消去。在公式形式上，最大似然与平坦先验下的贝叶斯 MAP 如出一辙。但在哲学上二者截然不同：MAP 选最可能的 θ，MLE 选令数据最可能出现的 θ。",
+    "segments": [
+      {
+        "en": "Compare classical maximum likelihood directly against Bayesian maximum a posteriori estimation.",
+        "zh": "把经典最大似然与贝叶斯最大后验估计放在一起直接对照。"
+      },
+      {
+        "en": "Both methods maximize an expression over theta, yet the conditioning runs in opposite directions.",
+        "zh": "两者都在 θ 上求最大值，但条件方向却截然相反。"
+      },
+      {
+        "en": "In the Bayesian world, capital Theta is a random variable equipped with prior p sub Theta.",
+        "zh": "在贝叶斯世界里，Θ 是随机变量，带有先验分布 p(θ)。"
+      },
+      {
+        "en": "Once data x arrive, Bayes' rule forms the posterior proportional to prior times likelihood.",
+        "zh": "数据 x 抵达后，贝叶斯法则给出正比于先验乘似然的后验分布。"
+      },
+      {
+        "en": "The M A P rule selects the value of Theta that is most probable under that posterior.",
+        "zh": "MAP 准则挑出在该后验分布下最可能出现的 Θ 取值。"
+      },
+      {
+        "en": "Watch the algebra when we maximize that posterior over theta.",
+        "zh": "观察在 θ 上最大化后验时的代数简化。"
+      },
+      {
+        "en": "The marginal denominator p sub X of x ignores theta, so it never shifts the peak.",
+        "zh": "边缘分母 p(x) 不依赖 θ，因此不会改变最大值的位置。"
+      },
+      {
+        "en": "If the prior p sub Theta happens to be flat, constant across all theta, it drops out too.",
+        "zh": "若先验 p(θ) 恰好平坦、对所有 θ 取常数，它也会一同消去。"
+      },
+      {
+        "en": "Syntactically, maximum likelihood matches Bayesian M A P under a flat prior.",
+        "zh": "在公式形式上，最大似然与平坦先验下的贝叶斯 MAP 如出一辙。"
+      },
+      {
+        "en": "Philosophically, they stay distinct: M A P picks the likeliest theta, while M L E picks the theta making data likeliest.",
+        "zh": "但在哲学上二者截然不同：MAP 选最可能的 θ，MLE 选令数据最可能出现的 θ。"
+      }
+    ]
+  },
+  {
+    "id": "s05_sample_mean_wlln_recap",
+    "act": 1,
+    "kind": "body",
+    "title": "Estimating the Mean via Sample Average & WLLN",
+    "tts": "Maximum likelihood works broadly, yet some estimation tasks admit an immediate natural formula. Suppose we want to estimate the unknown mean theta of an arbitrary distribution. We observe n independent identically distributed draws X one through X n with common mean theta and variance sigma squared. What could be more natural than averaging all n observations into the sample mean M sub n. By linearity of expectation, expected M sub n equals theta, so the sample mean is unbiased. By independence, the variance of M sub n shrinks cleanly as sigma squared divided by n. Moreover, the Weak Law of Large Numbers guarantees M sub n converges in probability to theta. With large n, the chance that M sub n drifts far from theta fades toward zero. Yet one point estimate alone hides how much uncertainty remains at finite n. To report precision honestly, classical inference pairs point estimates with confidence intervals.",
+    "zh": "最大似然用途广泛，但有些估计问题天然就有直截了当的公式。假设我们要估计某个未知分布的真实均值 θ。我们获得 n 个独立同分布观测 X₁ 到 Xₙ，共享均值 θ 与方差 σ²。还有什么比把全部 n 个观测取平均、构成样本均值 Mₙ 更自然呢。由期望线性性，E[Mₙ] 精确等于 θ，说明样本均值严格无偏。由独立性，Mₙ 的方差以 σ²/n 的速率稳步缩小。更关键的是，弱大数定律保证 Mₙ 依概率收敛至真实均值 θ。当 n 足够大时，Mₙ 偏离真实均值较远的概率趋近于零。但单个点估计无法展现有限样本量 n 下残留多少不确定性。为诚实传达精度，经典推断把点估计与置信区间配对呈报。",
+    "segments": [
+      {
+        "en": "Maximum likelihood works broadly, yet some estimation tasks admit an immediate natural formula.",
+        "zh": "最大似然用途广泛，但有些估计问题天然就有直截了当的公式。"
+      },
+      {
+        "en": "Suppose we want to estimate the unknown mean theta of an arbitrary distribution.",
+        "zh": "假设我们要估计某个未知分布的真实均值 θ。"
+      },
+      {
+        "en": "We observe n independent identically distributed draws X one through X n with common mean theta and variance sigma squared.",
+        "zh": "我们获得 n 个独立同分布观测 X₁ 到 Xₙ，共享均值 θ 与方差 σ²。"
+      },
+      {
+        "en": "What could be more natural than averaging all n observations into the sample mean M sub n.",
+        "zh": "还有什么比把全部 n 个观测取平均、构成样本均值 Mₙ 更自然呢。"
+      },
+      {
+        "en": "By linearity of expectation, expected M sub n equals theta, so the sample mean is unbiased.",
+        "zh": "由期望线性性，E[Mₙ] 精确等于 θ，说明样本均值严格无偏。"
+      },
+      {
+        "en": "By independence, the variance of M sub n shrinks cleanly as sigma squared divided by n.",
+        "zh": "由独立性，Mₙ 的方差以 σ²/n 的速率稳步缩小。"
+      },
+      {
+        "en": "Moreover, the Weak Law of Large Numbers guarantees M sub n converges in probability to theta.",
+        "zh": "更关键的是，弱大数定律保证 Mₙ 依概率收敛至真实均值 θ。"
+      },
+      {
+        "en": "With large n, the chance that M sub n drifts far from theta fades toward zero.",
+        "zh": "当 n 足够大时，Mₙ 偏离真实均值较远的概率趋近于零。"
+      },
+      {
+        "en": "Yet one point estimate alone hides how much uncertainty remains at finite n.",
+        "zh": "但单个点估计无法展现有限样本量 n 下残留多少不确定性。"
+      },
+      {
+        "en": "To report precision honestly, classical inference pairs point estimates with confidence intervals.",
+        "zh": "为诚实传达精度，经典推断把点估计与置信区间配对呈报。"
+      }
+    ]
+  },
+  {
+    "id": "s06_confidence_interval_definition",
+    "act": 1,
+    "kind": "body",
+    "title": "Defining a (1 - alpha) Confidence Interval",
+    "tts": "Alongside a point estimate, we want an interval showing where constant theta plausibly lies. From our sample, we compute lower endpoint capital Theta hat sub n minus and upper endpoint capital Theta hat sub n plus. Notice why Tsitsiklis insists on writing both endpoints with capital letters. Capital letters remind us they are random variables driven by the random sample we drew. By contrast, target parameter theta stays lowercase because it is a fixed constant. This random bracket is a one minus alpha confidence interval if it captures theta with probability at least one minus alpha. Commonly we choose one minus alpha equal to ninety five percent, leaving alpha equal to five percent. Picture a fixed cyan vertical spine at constant theta pierced by stacked golden brackets from repeated experiments. Each fresh dataset shifts the golden bracket left or right with random sampling noise. A ninety five percent rule guarantees at least nineteen in twenty random brackets trap that fixed spine.",
+    "zh": "在点估计之外，我们还希望给出一个区间，指明常数 θ 的合理范围。基于样本，我们算出下端点 Θ̂ₙ⁻ 与上端点 Θ̂ₙ⁺。注意 Tsitsiklis 为何特意用大写字母书写这两个端点。大写字母提醒我们：端点是随随机样本而起伏的随机变量。相反，目标参数 θ 保持小写，因为它是固定不动的常数。若该随机区间套住 θ 的概率至少为 1 − α，即称其为 1 − α 置信区间。实践中常取 1 − α = 95%，留下 α = 5% 的容错空间。想象固定在常数 θ 处的青色竖线，不断被重复实验落下的金色区间横穿。每份新样本都会因随机噪声令金色区间左右偏移。95% 规则保证每二十个随机区间中，至少十九个稳稳捕获这根固定竖线。",
+    "segments": [
+      {
+        "en": "Alongside a point estimate, we want an interval showing where constant theta plausibly lies.",
+        "zh": "在点估计之外，我们还希望给出一个区间，指明常数 θ 的合理范围。"
+      },
+      {
+        "en": "From our sample, we compute lower endpoint capital Theta hat sub n minus and upper endpoint capital Theta hat sub n plus.",
+        "zh": "基于样本，我们算出下端点 Θ̂ₙ⁻ 与上端点 Θ̂ₙ⁺。"
+      },
+      {
+        "en": "Notice why Tsitsiklis insists on writing both endpoints with capital letters.",
+        "zh": "注意 Tsitsiklis 为何特意用大写字母书写这两个端点。"
+      },
+      {
+        "en": "Capital letters remind us they are random variables driven by the random sample we drew.",
+        "zh": "大写字母提醒我们：端点是随随机样本而起伏的随机变量。"
+      },
+      {
+        "en": "By contrast, target parameter theta stays lowercase because it is a fixed constant.",
+        "zh": "相反，目标参数 θ 保持小写，因为它是固定不动的常数。"
+      },
+      {
+        "en": "This random bracket is a one minus alpha confidence interval if it captures theta with probability at least one minus alpha.",
+        "zh": "若该随机区间套住 θ 的概率至少为 1 − α，即称其为 1 − α 置信区间。"
+      },
+      {
+        "en": "Commonly we choose one minus alpha equal to ninety five percent, leaving alpha equal to five percent.",
+        "zh": "实践中常取 1 − α = 95%，留下 α = 5% 的容错空间。"
+      },
+      {
+        "en": "Picture a fixed cyan vertical spine at constant theta pierced by stacked golden brackets from repeated experiments.",
+        "zh": "想象固定在常数 θ 处的青色竖线，不断被重复实验落下的金色区间横穿。"
+      },
+      {
+        "en": "Each fresh dataset shifts the golden bracket left or right with random sampling noise.",
+        "zh": "每份新样本都会因随机噪声令金色区间左右偏移。"
+      },
+      {
+        "en": "A ninety five percent rule guarantees at least nineteen in twenty random brackets trap that fixed spine.",
+        "zh": "95% 规则保证每二十个随机区间中，至少十九个稳稳捕获这根固定竖线。"
+      }
+    ]
+  },
+  {
+    "id": "s07_frequentist_95_interpretation",
+    "act": 1,
+    "kind": "body",
+    "title": "The Frequentist Meaning of 95% Confidence",
+    "tts": "Tsitsiklis pauses here to block the single most common misreading of confidence intervals. Suppose you draw one sample and compute one concrete numerical ninety five percent interval. Ninety five percent confidence does not mean unknown theta has ninety five percent probability of sitting in that realized interval. Why is that statement invalid inside classical statistics. Because theta is a constant, not a random variable, and your computed endpoints are already frozen. Once the interval is printed, true theta is either inside it or outside it, with no randomness left. Instead, the ninety five percent probability belongs strictly to the random interval procedure itself. Repeat the procedure across many fresh datasets and ninety five percent of the generated intervals capture true theta. Watch twenty consecutive brackets rain onto immovable cyan theta, scoring nineteen captures and one miss. Anchor randomness to the moving interval, never to fixed theta, and your interpretation stays spotless.",
+    "zh": "Tsitsiklis 特意在此停顿，堵住关于置信区间最常见的误读。假设你抽得一份样本，算出了一个具体的 95% 数值区间。95% 置信度绝不意味着：未知 θ 有 95% 的概率落在这个已算出的区间里。为什么在经典统计学里不能这样说。因为 θ 是常数而非随机变量，你算出的区间端点也已定格。一旦区间落定，真实 θ 要么就在里面、要么就在外面，再无随机性可言。相反，95% 的概率严格归属于生成随机区间的统计流程本身。在大量新样本上重复该流程，约 95% 的随机区间会成功覆盖真实 θ。看二十个连续区间落在固定青线 θ 上，十九次命中、一次脱靶。把随机性钉在游走的区间而非固定 θ 上，你的理解便无懈可击。",
+    "segments": [
+      {
+        "en": "Tsitsiklis pauses here to block the single most common misreading of confidence intervals.",
+        "zh": "Tsitsiklis 特意在此停顿，堵住关于置信区间最常见的误读。"
+      },
+      {
+        "en": "Suppose you draw one sample and compute one concrete numerical ninety five percent interval.",
+        "zh": "假设你抽得一份样本，算出了一个具体的 95% 数值区间。"
+      },
+      {
+        "en": "Ninety five percent confidence does not mean unknown theta has ninety five percent probability of sitting in that realized interval.",
+        "zh": "95% 置信度绝不意味着：未知 θ 有 95% 的概率落在这个已算出的区间里。"
+      },
+      {
+        "en": "Why is that statement invalid inside classical statistics.",
+        "zh": "为什么在经典统计学里不能这样说。"
+      },
+      {
+        "en": "Because theta is a constant, not a random variable, and your computed endpoints are already frozen.",
+        "zh": "因为 θ 是常数而非随机变量，你算出的区间端点也已定格。"
+      },
+      {
+        "en": "Once the interval is printed, true theta is either inside it or outside it, with no randomness left.",
+        "zh": "一旦区间落定，真实 θ 要么就在里面、要么就在外面，再无随机性可言。"
+      },
+      {
+        "en": "Instead, the ninety five percent probability belongs strictly to the random interval procedure itself.",
+        "zh": "相反，95% 的概率严格归属于生成随机区间的统计流程本身。"
+      },
+      {
+        "en": "Repeat the procedure across many fresh datasets and ninety five percent of the generated intervals capture true theta.",
+        "zh": "在大量新样本上重复该流程，约 95% 的随机区间会成功覆盖真实 θ。"
+      },
+      {
+        "en": "Watch twenty consecutive brackets rain onto immovable cyan theta, scoring nineteen captures and one miss.",
+        "zh": "看二十个连续区间落在固定青线 θ 上，十九次命中、一次脱靶。"
+      },
+      {
+        "en": "Anchor randomness to the moving interval, never to fixed theta, and your interpretation stays spotless.",
+        "zh": "把随机性钉在游走的区间而非固定 θ 上，你的理解便无懈可击。"
+      }
+    ]
+  },
+  {
+    "id": "s08_clt_ci_known_sigma",
+    "act": 1,
+    "kind": "body",
+    "title": "Building CLT Confidence Intervals with Known Sigma",
+    "tts": "How do we mechanically construct a confidence interval when estimating the mean theta. The Central Limit Theorem makes this calculation wonderfully straightforward. Standardize M sub n by subtracting theta and dividing by sigma over root n. For large n, that standardized variable follows the standard normal distribution with zero mean and unit variance. Pick symmetric threshold z so a standard normal Z stays inside minus z to plus z with probability one minus alpha. Leaving alpha over two in each tail requires standard normal C D F capital Phi of z equal to one minus alpha over two. For ninety five percent confidence, look up the ninety seven point five percentile in the standard normal table. Reading capital Phi of z equal to zero point nine seven five hands us z equals one point nine six. Unwrapping absolute value of M sub n minus theta over sigma over root n at most z isolates theta cleanly. That yields our symmetric confidence interval M sub n plus or minus z times sigma over square root of n.",
+    "zh": "估计均值 θ 时，我们如何按部就班地构造置信区间。中心极限定理让这一步变得直截了当。将样本均值 Mₙ 标准化：减去 θ，再除以 σ/√n。当 n 较大时，该标准化变量近似服从标准正态分布 N(0, 1)。选取对称阈值 z，令标准正态变量 Z 落在 [−z, z] 内的概率为 1 − α。两尾各留 α/2，即要求标准正态累积函数 Φ(z) = 1 − α/2。对于 95% 置信度，查阅标准正态表的 97.5% 分位数。由 Φ(z) = 0.975，立即读出经典临界系数 z = 1.96。展开不等式 |Mₙ − θ|/(σ/√n) ≤ z，便干脆利落地解出 θ 的范围。由此得到对称置信区间：Mₙ ± zσ/√n。",
+    "segments": [
+      {
+        "en": "How do we mechanically construct a confidence interval when estimating the mean theta.",
+        "zh": "估计均值 θ 时，我们如何按部就班地构造置信区间。"
+      },
+      {
+        "en": "The Central Limit Theorem makes this calculation wonderfully straightforward.",
+        "zh": "中心极限定理让这一步变得直截了当。"
+      },
+      {
+        "en": "Standardize M sub n by subtracting theta and dividing by sigma over root n.",
+        "zh": "将样本均值 Mₙ 标准化：减去 θ，再除以 σ/√n。"
+      },
+      {
+        "en": "For large n, that standardized variable follows the standard normal distribution with zero mean and unit variance.",
+        "zh": "当 n 较大时，该标准化变量近似服从标准正态分布 N(0, 1)。"
+      },
+      {
+        "en": "Pick symmetric threshold z so a standard normal Z stays inside minus z to plus z with probability one minus alpha.",
+        "zh": "选取对称阈值 z，令标准正态变量 Z 落在 [−z, z] 内的概率为 1 − α。"
+      },
+      {
+        "en": "Leaving alpha over two in each tail requires standard normal C D F capital Phi of z equal to one minus alpha over two.",
+        "zh": "两尾各留 α/2，即要求标准正态累积函数 Φ(z) = 1 − α/2。"
+      },
+      {
+        "en": "For ninety five percent confidence, look up the ninety seven point five percentile in the standard normal table.",
+        "zh": "对于 95% 置信度，查阅标准正态表的 97.5% 分位数。"
+      },
+      {
+        "en": "Reading capital Phi of z equal to zero point nine seven five hands us z equals one point nine six.",
+        "zh": "由 Φ(z) = 0.975，立即读出经典临界系数 z = 1.96。"
+      },
+      {
+        "en": "Unwrapping absolute value of M sub n minus theta over sigma over root n at most z isolates theta cleanly.",
+        "zh": "展开不等式 |Mₙ − θ|/(σ/√n) ≤ z，便干脆利落地解出 θ 的范围。"
+      },
+      {
+        "en": "That yields our symmetric confidence interval M sub n plus or minus z times sigma over square root of n.",
+        "zh": "由此得到对称置信区间：Mₙ ± zσ/√n。"
+      }
+    ]
+  },
+  {
+    "id": "s09_clt_approximation_unknown_sigma",
+    "act": 2,
+    "kind": "body",
+    "title": "Two Approximations & The Unknown-Sigma Obstacle",
+    "tts": "Tsitsiklis now points out two real-world approximations sitting right beneath our clean interval formula. First, the Central Limit Theorem itself is an asymptotic approximation. We treat sample mean M sub n as approximately normal around theta, which works finely for large n. Second, stare directly at the half-width term z times sigma over root n. Evaluating those numbers demands knowing the true standard deviation sigma of each observation X sub i. In real applications, whenever mean theta is unknown, standard deviation sigma is usually unknown too. Without sigma, the formula M sub n plus or minus z sigma over root n stays stuck in symbols. So we need extra statistical work to bridge unknown sigma. Tsitsiklis highlights two practical remedies used throughout science and engineering. Either estimate sigma directly from our sample data, or substitute a guaranteed upper bound on sigma.",
+    "zh": "Tsitsiklis 紧接着指出，隐藏在这条工整公式之下的两层现实近似。第一，中心极限定理本身就是一种渐近近似。我们把样本均值 Mₙ 近似当作围绕 θ 的正态分布，这在 n 较大时颇为可靠。第二，紧盯半宽项 zσ/√n。要想算出具体端点，必须先知道单个观测 Xᵢ 的真实标准差 σ。可在现实应用里，既然均值 θ 未知，标准差 σ 往往同样未知。缺了 σ，公式 Mₙ ± zσ/√n 便只能停留在符号阶段。因此我们必须多走一步，跨越未知 σ 的障碍。Tsitsiklis 点出了科学与工程中最常用的两大补救之道。要么直接从样本数据中估计 σ，要么代入一个严格成立的 σ 上界。",
+    "segments": [
+      {
+        "en": "Tsitsiklis now points out two real-world approximations sitting right beneath our clean interval formula.",
+        "zh": "Tsitsiklis 紧接着指出，隐藏在这条工整公式之下的两层现实近似。"
+      },
+      {
+        "en": "First, the Central Limit Theorem itself is an asymptotic approximation.",
+        "zh": "第一，中心极限定理本身就是一种渐近近似。"
+      },
+      {
+        "en": "We treat sample mean M sub n as approximately normal around theta, which works finely for large n.",
+        "zh": "我们把样本均值 Mₙ 近似当作围绕 θ 的正态分布，这在 n 较大时颇为可靠。"
+      },
+      {
+        "en": "Second, stare directly at the half-width term z times sigma over root n.",
+        "zh": "第二，紧盯半宽项 zσ/√n。"
+      },
+      {
+        "en": "Evaluating those numbers demands knowing the true standard deviation sigma of each observation X sub i.",
+        "zh": "要想算出具体端点，必须先知道单个观测 Xᵢ 的真实标准差 σ。"
+      },
+      {
+        "en": "In real applications, whenever mean theta is unknown, standard deviation sigma is usually unknown too.",
+        "zh": "可在现实应用里，既然均值 θ 未知，标准差 σ 往往同样未知。"
+      },
+      {
+        "en": "Without sigma, the formula M sub n plus or minus z sigma over root n stays stuck in symbols.",
+        "zh": "缺了 σ，公式 Mₙ ± zσ/√n 便只能停留在符号阶段。"
+      },
+      {
+        "en": "So we need extra statistical work to bridge unknown sigma.",
+        "zh": "因此我们必须多走一步，跨越未知 σ 的障碍。"
+      },
+      {
+        "en": "Tsitsiklis highlights two practical remedies used throughout science and engineering.",
+        "zh": "Tsitsiklis 点出了科学与工程中最常用的两大补救之道。"
+      },
+      {
+        "en": "Either estimate sigma directly from our sample data, or substitute a guaranteed upper bound on sigma.",
+        "zh": "要么直接从样本数据中估计 σ，要么代入一个严格成立的 σ 上界。"
+      }
+    ]
+  },
+  {
+    "id": "s10_sample_variance_and_t_dist",
+    "act": 2,
+    "kind": "body",
+    "title": "Sample Variance & Student's t Distribution",
+    "tts": "Route one estimates unknown variance sigma squared straight from the data. Compute squared deviations of every observation X sub i from sample mean M sub n. Dividing by n gives the plug-in estimate sigma hat sub n squared. Dividing by n minus one gives unbiased sample variance S sub n squared, fixing downward bias from using M sub n. Take the square root to form sample standard deviation S sub n and plug it in for sigma. For large n, the Law of Large Numbers pulls S sub n tightly onto true sigma. So the large-sample interval keeps the standard normal multiplier z equals one point nine six. When n is small and data come from a normal distribution with unknown mean and variance, extra care enters. Random S sub n in the denominator thickens the tails into Student's t distribution with n minus one degrees of freedom. That requires a wider multiplier, such as two point two six at n equals ten, merging smoothly back to one point nine six as n grows.",
+    "zh": "第一条路径是直接利用样本数据估计未知方差 σ²。计算每个观测值 Xᵢ 与样本均值 Mₙ 的偏差平方和。除以 n 得到直接代入式方差估计 σ̂ₙ²。除以 n − 1 则得无偏样本方差 Sₙ²，校正了用 Mₙ 替代真值造成的轻微低估。开平方得到样本标准差 Sₙ，将其代入公式替换未知的 σ。当 n 较大时，大数定律令 Sₙ 紧密贴近真实 σ。于是大样本区间依然沿用标准正态临界值 z = 1.96。若 n 较小且数据服从均值与方差未知的一般正态分布 N(θ, σ²)，则需格外留意。分母中随机的 Sₙ 使尾部变厚，形成自由度为 n − 1 的学生 t 分布。临界值需放宽至如 n = 10 时的 2.26，并随 n 增大平滑回归 1.96。",
+    "segments": [
+      {
+        "en": "Route one estimates unknown variance sigma squared straight from the data.",
+        "zh": "第一条路径是直接利用样本数据估计未知方差 σ²。"
+      },
+      {
+        "en": "Compute squared deviations of every observation X sub i from sample mean M sub n.",
+        "zh": "计算每个观测值 Xᵢ 与样本均值 Mₙ 的偏差平方和。"
+      },
+      {
+        "en": "Dividing by n gives the plug-in estimate sigma hat sub n squared.",
+        "zh": "除以 n 得到直接代入式方差估计 σ̂ₙ²。"
+      },
+      {
+        "en": "Dividing by n minus one gives unbiased sample variance S sub n squared, fixing downward bias from using M sub n.",
+        "zh": "除以 n − 1 则得无偏样本方差 Sₙ²，校正了用 Mₙ 替代真值造成的轻微低估。"
+      },
+      {
+        "en": "Take the square root to form sample standard deviation S sub n and plug it in for sigma.",
+        "zh": "开平方得到样本标准差 Sₙ，将其代入公式替换未知的 σ。"
+      },
+      {
+        "en": "For large n, the Law of Large Numbers pulls S sub n tightly onto true sigma.",
+        "zh": "当 n 较大时，大数定律令 Sₙ 紧密贴近真实 σ。"
+      },
+      {
+        "en": "So the large-sample interval keeps the standard normal multiplier z equals one point nine six.",
+        "zh": "于是大样本区间依然沿用标准正态临界值 z = 1.96。"
+      },
+      {
+        "en": "When n is small and data come from a normal distribution with unknown mean and variance, extra care enters.",
+        "zh": "若 n 较小且数据服从均值与方差未知的一般正态分布 N(θ, σ²)，则需格外留意。"
+      },
+      {
+        "en": "Random S sub n in the denominator thickens the tails into Student's t distribution with n minus one degrees of freedom.",
+        "zh": "分母中随机的 Sₙ 使尾部变厚，形成自由度为 n − 1 的学生 t 分布。"
+      },
+      {
+        "en": "That requires a wider multiplier, such as two point two six at n equals ten, merging smoothly back to one point nine six as n grows.",
+        "zh": "临界值需放宽至如 n = 10 时的 2.26，并随 n 增大平滑回归 1.96。"
+      }
+    ]
+  },
+  {
+    "id": "s11_polling_confidence_intervals",
+    "act": 2,
+    "kind": "body",
+    "title": "Polling Confidence Intervals via Upper-Bound Sigma",
+    "tts": "Route two avoids estimating sigma altogether by plugging in a known upper bound. Election polling from Lecture Twenty gives the textbook showcase. An unknown fraction f of voters supports a candidate, and we poll n independent voters as Bernoulli variables X sub i. Our sample mean M sub n is the empirical fraction answering yes. Each Bernoulli trial has variance f times one minus f, so sigma equals square root of f times one minus f. Although f is unknown, the arch f times one minus f peaks cleanly at one quarter when f equals one half. Taking the square root locks a universal bound: sigma is always at most one half. Plugging in one half yields the conservative polling interval M sub n plus or minus z over two times root n. At ninety five percent with one thousand voters, half-width is roughly three point one percent. That explains the famous newspaper margin of error, while ten thousand voters tightens it cleanly to one percent.",
+    "zh": "第二条路径绕开估计 σ，直接代入已知的数学上界。第20讲的选举民调正是最佳教材范例。设未知比例 f 的选民支持某候选人，我们独立抽访 n 位选民记为伯努利变量 Xᵢ。样本均值 Mₙ 即受访者中赞成者的样本比例。每次伯努利试验方差为 f(1 − f)，故标准差 σ = √(f(1 − f))。尽管 f 未知，抛物线 f(1 − f) 在 f = 1/2 处有唯一最高点 1/4。开平方锁定普适上界：无论真实支持率如何，恒有 σ ≤ 1/2。代入 1/2，便得保守民调置信区间：Mₙ ± z/(2√n)。95% 置信度下抽访千人，半宽约 3.1%，即经典 ±3% 误差。这正是报刊误差的由来；万人样本则把误差收紧至 ±1%。",
+    "segments": [
+      {
+        "en": "Route two avoids estimating sigma altogether by plugging in a known upper bound.",
+        "zh": "第二条路径绕开估计 σ，直接代入已知的数学上界。"
+      },
+      {
+        "en": "Election polling from Lecture Twenty gives the textbook showcase.",
+        "zh": "第20讲的选举民调正是最佳教材范例。"
+      },
+      {
+        "en": "An unknown fraction f of voters supports a candidate, and we poll n independent voters as Bernoulli variables X sub i.",
+        "zh": "设未知比例 f 的选民支持某候选人，我们独立抽访 n 位选民记为伯努利变量 Xᵢ。"
+      },
+      {
+        "en": "Our sample mean M sub n is the empirical fraction answering yes.",
+        "zh": "样本均值 Mₙ 即受访者中赞成者的样本比例。"
+      },
+      {
+        "en": "Each Bernoulli trial has variance f times one minus f, so sigma equals square root of f times one minus f.",
+        "zh": "每次伯努利试验方差为 f(1 − f)，故标准差 σ = √(f(1 − f))。"
+      },
+      {
+        "en": "Although f is unknown, the arch f times one minus f peaks cleanly at one quarter when f equals one half.",
+        "zh": "尽管 f 未知，抛物线 f(1 − f) 在 f = 1/2 处有唯一最高点 1/4。"
+      },
+      {
+        "en": "Taking the square root locks a universal bound: sigma is always at most one half.",
+        "zh": "开平方锁定普适上界：无论真实支持率如何，恒有 σ ≤ 1/2。"
+      },
+      {
+        "en": "Plugging in one half yields the conservative polling interval M sub n plus or minus z over two times root n.",
+        "zh": "代入 1/2，便得保守民调置信区间：Mₙ ± z/(2√n)。"
+      },
+      {
+        "en": "At ninety five percent with one thousand voters, half-width is roughly three point one percent.",
+        "zh": "95% 置信度下抽访千人，半宽约 3.1%，即经典 ±3% 误差。"
+      },
+      {
+        "en": "That explains the famous newspaper margin of error, while ten thousand voters tightens it cleanly to one percent.",
+        "zh": "这正是报刊误差的由来；万人样本则把误差收紧至 ±1%。"
+      }
+    ]
+  },
+  {
+    "id": "s12_ci_interpretation_question",
+    "act": 2,
+    "kind": "question",
+    "holdFrames": 180,
+    "title": "Question Hold #1: The 95% Poll Interval Trap",
+    "tts": "Pause and test your frequentist discipline on a classic newspaper poll claim. A polling firm surveys one thousand independent voters ahead of an election. Five hundred forty respondents support candidate A, giving sample proportion M sub n equal to zero point five four. Using our conservative ninety five percent polling rule adds and subtracts three percentage points. The morning headline prints the realized ninety five percent confidence interval zero point five one to zero point five seven. Below the chart, a pundit writes that true support f now has a ninety five percent probability of lying between fifty one and fifty seven percent. Recall Tsitsiklis's explicit warning from Lecture Twenty Four about where randomness actually lives. Under classical statistics, is that claim true, false because true support f is a constant, or true only for samples above one thousand?",
+    "zh": "暂停一下，用一条经典的报刊民调说法检验你的频率学派功底。一家民调机构在选前独立抽访了一千位选民。其中 540 人支持候选人 A，给出样本比例 Mₙ = 0.54。套用保守 95% 民调规则，在样本比例上下各加减 3 个百分点。次日晨报印出了这个已实现的 95% 置信区间：[0.51, 0.57]。图下评论员写道：真实支持率 f 如今有 95% 的概率落在 51% 与 57% 之间。回想 Tsitsiklis 在第24讲里关于随机性究竟归属何处的明确警示。在经典统计学下，这一说法正确、因真实支持率 f 是常数而错误，还是仅对超千人样本成立？",
+    "segments": [
+      {
+        "en": "Pause and test your frequentist discipline on a classic newspaper poll claim.",
+        "zh": "暂停一下，用一条经典的报刊民调说法检验你的频率学派功底。"
+      },
+      {
+        "en": "A polling firm surveys one thousand independent voters ahead of an election.",
+        "zh": "一家民调机构在选前独立抽访了一千位选民。"
+      },
+      {
+        "en": "Five hundred forty respondents support candidate A, giving sample proportion M sub n equal to zero point five four.",
+        "zh": "其中 540 人支持候选人 A，给出样本比例 Mₙ = 0.54。"
+      },
+      {
+        "en": "Using our conservative ninety five percent polling rule adds and subtracts three percentage points.",
+        "zh": "套用保守 95% 民调规则，在样本比例上下各加减 3 个百分点。"
+      },
+      {
+        "en": "The morning headline prints the realized ninety five percent confidence interval zero point five one to zero point five seven.",
+        "zh": "次日晨报印出了这个已实现的 95% 置信区间：[0.51, 0.57]。"
+      },
+      {
+        "en": "Below the chart, a pundit writes that true support f now has a ninety five percent probability of lying between fifty one and fifty seven percent.",
+        "zh": "图下评论员写道：真实支持率 f 如今有 95% 的概率落在 51% 与 57% 之间。"
+      },
+      {
+        "en": "Recall Tsitsiklis's explicit warning from Lecture Twenty Four about where randomness actually lives.",
+        "zh": "回想 Tsitsiklis 在第24讲里关于随机性究竟归属何处的明确警示。"
+      },
+      {
+        "en": "Under classical statistics, is that claim true, false because true support f is a constant, or true only for samples above one thousand?",
+        "zh": "在经典统计学下，这一说法正确、因真实支持率 f 是常数而错误，还是仅对超千人样本成立？"
+      }
+    ]
+  },
+  {
+    "id": "s13_ci_interpretation_resolution",
+    "act": 2,
+    "kind": "body",
+    "title": "Resolving the Frequentist Coverage Paradox",
+    "tts": "The right answer is strictly false: true voter support f is a fixed constant, not a random variable. Once the survey finishes and zero point five one to zero point five seven is printed, randomness has vanished. If behind the curtain true support f equals zero point five four, then f sits inside with deterministic certainty. If instead true f equals zero point five eight, then this unlucky poll missed with certainty. There is zero probability left to attach to constant f inside one frozen bracket. The ninety five percent probability describes the sampling procedure before the voters are interviewed. Picture one hundred independent agencies each polling one thousand fresh voters from the same country. Each agency produces its own shifted interval along the number line. Roughly ninety five of those hundred brackets cover fixed f, while roughly five miss it. That long-run capture rate of the random interval is the exact frequentist meaning of ninety five percent confidence.",
+    "zh": "正确答案是严格错误：真实支持率 f 是固定常数，并非随机变量。抽样一结束、[0.51, 0.57] 一落纸面，全部随机性便已尘埃落定。若幕后真实支持率 f 恰好是 0.54，那它就确定无疑地落在区间内。反之，若真实 f 是 0.58，那这次失手的民调便确定无疑地脱靶了。对于定格区间里的固定常数 f，已经不存在任何概率可言。95% 的概率描述的是抽访尚未开始前的整套抽样构造流程。想象一百家独立机构各自从同一群体中重抽一千名新选民。每家机构都会在数轴上绘出位置略有不同的随机区间。一百个区间里大约有九十五个覆盖固定真值 f，大约五个失手。随机区间在长期重复中的捕获率，才是 95% 置信度精确的频率学派含义。",
+    "segments": [
+      {
+        "en": "The right answer is strictly false: true voter support f is a fixed constant, not a random variable.",
+        "zh": "正确答案是严格错误：真实支持率 f 是固定常数，并非随机变量。"
+      },
+      {
+        "en": "Once the survey finishes and zero point five one to zero point five seven is printed, randomness has vanished.",
+        "zh": "抽样一结束、[0.51, 0.57] 一落纸面，全部随机性便已尘埃落定。"
+      },
+      {
+        "en": "If behind the curtain true support f equals zero point five four, then f sits inside with deterministic certainty.",
+        "zh": "若幕后真实支持率 f 恰好是 0.54，那它就确定无疑地落在区间内。"
+      },
+      {
+        "en": "If instead true f equals zero point five eight, then this unlucky poll missed with certainty.",
+        "zh": "反之，若真实 f 是 0.58，那这次失手的民调便确定无疑地脱靶了。"
+      },
+      {
+        "en": "There is zero probability left to attach to constant f inside one frozen bracket.",
+        "zh": "对于定格区间里的固定常数 f，已经不存在任何概率可言。"
+      },
+      {
+        "en": "The ninety five percent probability describes the sampling procedure before the voters are interviewed.",
+        "zh": "95% 的概率描述的是抽访尚未开始前的整套抽样构造流程。"
+      },
+      {
+        "en": "Picture one hundred independent agencies each polling one thousand fresh voters from the same country.",
+        "zh": "想象一百家独立机构各自从同一群体中重抽一千名新选民。"
+      },
+      {
+        "en": "Each agency produces its own shifted interval along the number line.",
+        "zh": "每家机构都会在数轴上绘出位置略有不同的随机区间。"
+      },
+      {
+        "en": "Roughly ninety five of those hundred brackets cover fixed f, while roughly five miss it.",
+        "zh": "一百个区间里大约有九十五个覆盖固定真值 f，大约五个失手。"
+      },
+      {
+        "en": "That long-run capture rate of the random interval is the exact frequentist meaning of ninety five percent confidence.",
+        "zh": "随机区间在长期重复中的捕获率，才是 95% 置信度精确的频率学派含义。"
+      }
+    ]
+  },
+  {
+    "id": "s14_polling_plug_in_vs_conservative",
+    "act": 2,
+    "kind": "body",
+    "title": "Plug-In vs. Conservative Polling Widths",
+    "tts": "Before closing confidence intervals, compare our two unknown-sigma tactics directly inside polling. The conservative bound always sets sigma to one half, giving half-width z over two root n. The plug-in rule instead uses sample estimate sigma hat sub n equal to root of M sub n times one minus M sub n. Watch both brackets in a close race near M sub n equal to zero point five zero. At fifty percent, plug-in sigma hat equals zero point five zero, so both intervals match identically. Even at forty percent, root zero point two four is zero point four nine, barely two percent narrower. Now slide down to a lopsided issue where only ten percent say yes, M sub n equal to zero point one zero. Here plug-in sigma hat drops to root zero point zero nine, equal to zero point three zero instead of zero point five zero. That narrows the confidence interval by forty percent using the exact same sample size n. So the upper bound buys rock-solid conservatism, while plug-in estimation reclaims sharpness far from fifty percent.",
+    "zh": "收官置信区间前，我们在民调问题里正面对比两种未知 σ 策略。保守上界恒取 σ = 1/2，给出半宽 z/(2√n)。代入法则改用样本估计 σ̂ₙ = √(Mₙ(1 − Mₙ))。观察选情焦灼、Mₙ 接近 0.50 时两个区间的表现。在 50% 处，代入标准差恰好等于 0.50，两个区间分毫不差。哪怕在 40% 处，√0.24 约为 0.49，仅比上界窄了区区 2%。现在滑向一边倒的议题，假设仅 10% 赞成，即 Mₙ = 0.10。此时代入标准差降至 √0.09 = 0.30，远低于最坏上界 0.50。同样样本量 n 下，置信区间足足收窄 40%。可见上界法赢得稳妥保守，而远离 50% 时，代入法能重获更锐利的精度。",
+    "segments": [
+      {
+        "en": "Before closing confidence intervals, compare our two unknown-sigma tactics directly inside polling.",
+        "zh": "收官置信区间前，我们在民调问题里正面对比两种未知 σ 策略。"
+      },
+      {
+        "en": "The conservative bound always sets sigma to one half, giving half-width z over two root n.",
+        "zh": "保守上界恒取 σ = 1/2，给出半宽 z/(2√n)。"
+      },
+      {
+        "en": "The plug-in rule instead uses sample estimate sigma hat sub n equal to root of M sub n times one minus M sub n.",
+        "zh": "代入法则改用样本估计 σ̂ₙ = √(Mₙ(1 − Mₙ))。"
+      },
+      {
+        "en": "Watch both brackets in a close race near M sub n equal to zero point five zero.",
+        "zh": "观察选情焦灼、Mₙ 接近 0.50 时两个区间的表现。"
+      },
+      {
+        "en": "At fifty percent, plug-in sigma hat equals zero point five zero, so both intervals match identically.",
+        "zh": "在 50% 处，代入标准差恰好等于 0.50，两个区间分毫不差。"
+      },
+      {
+        "en": "Even at forty percent, root zero point two four is zero point four nine, barely two percent narrower.",
+        "zh": "哪怕在 40% 处，√0.24 约为 0.49，仅比上界窄了区区 2%。"
+      },
+      {
+        "en": "Now slide down to a lopsided issue where only ten percent say yes, M sub n equal to zero point one zero.",
+        "zh": "现在滑向一边倒的议题，假设仅 10% 赞成，即 Mₙ = 0.10。"
+      },
+      {
+        "en": "Here plug-in sigma hat drops to root zero point zero nine, equal to zero point three zero instead of zero point five zero.",
+        "zh": "此时代入标准差降至 √0.09 = 0.30，远低于最坏上界 0.50。"
+      },
+      {
+        "en": "That narrows the confidence interval by forty percent using the exact same sample size n.",
+        "zh": "同样样本量 n 下，置信区间足足收窄 40%。"
+      },
+      {
+        "en": "So the upper bound buys rock-solid conservatism, while plug-in estimation reclaims sharpness far from fifty percent.",
+        "zh": "可见上界法赢得稳妥保守，而远离 50% 时，代入法能重获更锐利的精度。"
+      }
+    ]
+  },
+  {
+    "id": "s15_bridge_from_means_to_relations",
+    "act": 2,
+    "kind": "body",
+    "title": "From One Scalar Mean to Two-Variable Relationships",
+    "tts": "Pause and notice the shared geometry across Acts One and Two. Whether computing maximum likelihood, averaging draws into M sub n, or wrapping a confidence bracket, we have focused on one single variable X and pinned down one scalar parameter theta. Yet most real scientific and social questions explore how two quantities move together. Does a stronger high-school S A T score reliably predict a higher college G P A. How do family income and educational background shape college achievement. To tackle relationships, we lift our one-dimensional number line into a two-dimensional X Y scatter plane. First, let us preserve our entire classical estimation and confidence-interval toolkit onto archival cotton paper. Every formula from Section Nine Point One will sit cleanly in one glance. Then Act Three opens the door to classical linear regression.",
+    "zh": "退后一步，留意前两幕全部方法的共同几何舞台。无论是求最大似然、汇总样本均值 Mₙ，还是包裹置信区间，我们始终聚焦于单一变量 X，试图钉住均值 θ 这一个标量参数。然而现实中绝大多数科学与社会问题，探究的是两个量如何联动。更高的高中 SAT 成绩能否可靠地预示更高的大学 GPA。家庭收入与教育背景又如何共同塑造大学学业表现。为了研究变量关系，我们把一维数轴抬升为二维的 XY 散点平面。首先，让我们把整套经典估计与置信区间工具铭刻在档案棉纸上。教材 §9.1 的核心公式将一目了然地尽收眼底。紧接着第三幕便正式推开经典线性回归的大门。",
+    "segments": [
+      {
+        "en": "Pause and notice the shared geometry across Acts One and Two.",
+        "zh": "退后一步，留意前两幕全部方法的共同几何舞台。"
+      },
+      {
+        "en": "Whether computing maximum likelihood, averaging draws into M sub n, or wrapping a confidence bracket,",
+        "zh": "无论是求最大似然、汇总样本均值 Mₙ，还是包裹置信区间，"
+      },
+      {
+        "en": "we have focused on one single variable X and pinned down one scalar parameter theta.",
+        "zh": "我们始终聚焦于单一变量 X，试图钉住均值 θ 这一个标量参数。"
+      },
+      {
+        "en": "Yet most real scientific and social questions explore how two quantities move together.",
+        "zh": "然而现实中绝大多数科学与社会问题，探究的是两个量如何联动。"
+      },
+      {
+        "en": "Does a stronger high-school S A T score reliably predict a higher college G P A.",
+        "zh": "更高的高中 SAT 成绩能否可靠地预示更高的大学 GPA。"
+      },
+      {
+        "en": "How do family income and educational background shape college achievement.",
+        "zh": "家庭收入与教育背景又如何共同塑造大学学业表现。"
+      },
+      {
+        "en": "To tackle relationships, we lift our one-dimensional number line into a two-dimensional X Y scatter plane.",
+        "zh": "为了研究变量关系，我们把一维数轴抬升为二维的 XY 散点平面。"
+      },
+      {
+        "en": "First, let us preserve our entire classical estimation and confidence-interval toolkit onto archival cotton paper.",
+        "zh": "首先，让我们把整套经典估计与置信区间工具铭刻在档案棉纸上。"
+      },
+      {
+        "en": "Every formula from Section Nine Point One will sit cleanly in one glance.",
+        "zh": "教材 §9.1 的核心公式将一目了然地尽收眼底。"
+      },
+      {
+        "en": "Then Act Three opens the door to classical linear regression.",
+        "zh": "紧接着第三幕便正式推开经典线性回归的大门。"
+      }
+    ]
+  },
+  {
+    "id": "s16_ci_estimation_codex_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate #1: Classical Estimation & Confidence Intervals",
+    "tts": "Let us etch the first pillar of Lecture Twenty Four onto three hundred gram archival cotton paper. The left column archives classical estimation from Section Nine Point One. Unknown theta is a constant indexing models p sub X or f sub X, carrying no prior probability. Maximum likelihood picks theta hat maximizing data likelihood, matching flat-prior M A P in syntax while reversing philosophy. Sample mean M sub n is unbiased with variance sigma squared over n, converging in probability by the Weak Law. Beneath it sits frequentist coverage: capital-letter random brackets capture fixed theta at least one minus alpha of the time. The right column displays our three mean confidence-interval engines. Known sigma gives C L T interval M sub n plus or minus z sigma over root n, with standard normal z equal to one point nine six. Unknown sigma plugs in unbiased sample standard deviation S sub n, widening to Student's t tails for small normal samples. For polling, universal bound sigma at most one half hands us conservative margin z over two root n. With estimation archived cleanly on one page, Act Three launches linear regression.",
+    "zh": "让我们把第24讲的第一座基石铭刻在 300 克档案棉纸之上。左栏归档教材 §9.1 的经典参数估计框架。未知参数 θ 是索引模型 p(x; θ) 或 f(x; θ) 的常数，不带先验概率。最大似然选出令数据似然最大的 θ̂，在平坦先验下形同 MAP，哲学却截然相反。样本均值 Mₙ 无偏、方差为 σ²/n，借弱大数定律依概率收敛。下方是频率覆盖律：大写随机区间在重复抽样中以至少 1 − α 的概率套住固定 θ。右栏陈列估计均值的三大置信区间引擎。已知 σ 时，CLT 给出 Mₙ ± zσ/√n，95% 对应标准正态分位数 z = 1.96。未知 σ 时，代入无偏样本标准差 Sₙ，小样本正态情形则放宽至学生 t 分布。对于民调，普适上界 σ ≤ 1/2 给出保守误差幅度 z/(2√n)。估计总纲已定格一纸，第三幕即刻启程线性回归。",
+    "segments": [
+      {
+        "en": "Let us etch the first pillar of Lecture Twenty Four onto three hundred gram archival cotton paper.",
+        "zh": "让我们把第24讲的第一座基石铭刻在 300 克档案棉纸之上。"
+      },
+      {
+        "en": "The left column archives classical estimation from Section Nine Point One.",
+        "zh": "左栏归档教材 §9.1 的经典参数估计框架。"
+      },
+      {
+        "en": "Unknown theta is a constant indexing models p sub X or f sub X, carrying no prior probability.",
+        "zh": "未知参数 θ 是索引模型 p(x; θ) 或 f(x; θ) 的常数，不带先验概率。"
+      },
+      {
+        "en": "Maximum likelihood picks theta hat maximizing data likelihood, matching flat-prior M A P in syntax while reversing philosophy.",
+        "zh": "最大似然选出令数据似然最大的 θ̂，在平坦先验下形同 MAP，哲学却截然相反。"
+      },
+      {
+        "en": "Sample mean M sub n is unbiased with variance sigma squared over n, converging in probability by the Weak Law.",
+        "zh": "样本均值 Mₙ 无偏、方差为 σ²/n，借弱大数定律依概率收敛。"
+      },
+      {
+        "en": "Beneath it sits frequentist coverage: capital-letter random brackets capture fixed theta at least one minus alpha of the time.",
+        "zh": "下方是频率覆盖律：大写随机区间在重复抽样中以至少 1 − α 的概率套住固定 θ。"
+      },
+      {
+        "en": "The right column displays our three mean confidence-interval engines.",
+        "zh": "右栏陈列估计均值的三大置信区间引擎。"
+      },
+      {
+        "en": "Known sigma gives C L T interval M sub n plus or minus z sigma over root n, with standard normal z equal to one point nine six.",
+        "zh": "已知 σ 时，CLT 给出 Mₙ ± zσ/√n，95% 对应标准正态分位数 z = 1.96。"
+      },
+      {
+        "en": "Unknown sigma plugs in unbiased sample standard deviation S sub n, widening to Student's t tails for small normal samples.",
+        "zh": "未知 σ 时，代入无偏样本标准差 Sₙ，小样本正态情形则放宽至学生 t 分布。"
+      },
+      {
+        "en": "For polling, universal bound sigma at most one half hands us conservative margin z over two root n.",
+        "zh": "对于民调，普适上界 σ ≤ 1/2 给出保守误差幅度 z/(2√n)。"
+      },
+      {
+        "en": "With estimation archived cleanly on one page, Act Three launches linear regression.",
+        "zh": "估计总纲已定格一纸，第三幕即刻启程线性回归。"
+      }
+    ]
+  },
+  {
+    "id": "s17_sat_gpa_scatter_model",
+    "act": 3,
+    "kind": "body",
+    "title": "High-School SAT Scores vs. MIT GPA",
+    "tts": "Now we enter Section Nine Point Two through Tsitsiklis's signature real-world dataset. Let X be a student's high-school S A T score and Y be that same student's M I T college G P A. Intuitively, we expect some systematic relationship linking those two numbers. Students entering with higher S A T scores may tend to earn higher college G P A s. That conjecture might hold tightly or weakly, so we collect data to test it. Record paired values x sub i and y sub i across n students and plot every pair on the X Y plane. Next, hypothesize a linear relation: y roughly equals theta zero plus theta one times x. Here intercept theta zero and slope theta one are two unknown constants describing the trend. Because human outcomes include randomness, no single line passes through all data points. Our mission is clear: find the single line that best explains the scatter cloud.",
+    "zh": "现在借 Tsitsiklis 最经典的真实数据案例，正式踏入教材 §9.2。设 X 为学生的高中 SAT 成绩，Y 为同一名学生的 MIT 大学 GPA。直觉上，我们预期这两个数字之间存在某种系统性关联。带着更高 SAT 成绩入学的学生，大学里或许往往拿到更高的 GPA。这种猜想究竟紧密还是微弱，我们用真实数据来检验。记录 n 名学生的成对数据 (xᵢ, yᵢ)，把每对点绘在 XY 平面上。接着假设一条线性关系：y ≈ θ₀ + θ₁x。截距 θ₀ 与斜率 θ₁ 是刻画趋势的两个未知常数。由于现实结果总含随机性，没有一条直线能同时穿过全部散点。我们的目标非常清晰：找出最能解释这片散点云的那条直线。",
+    "segments": [
+      {
+        "en": "Now we enter Section Nine Point Two through Tsitsiklis's signature real-world dataset.",
+        "zh": "现在借 Tsitsiklis 最经典的真实数据案例，正式踏入教材 §9.2。"
+      },
+      {
+        "en": "Let X be a student's high-school S A T score and Y be that same student's M I T college G P A.",
+        "zh": "设 X 为学生的高中 SAT 成绩，Y 为同一名学生的 MIT 大学 GPA。"
+      },
+      {
+        "en": "Intuitively, we expect some systematic relationship linking those two numbers.",
+        "zh": "直觉上，我们预期这两个数字之间存在某种系统性关联。"
+      },
+      {
+        "en": "Students entering with higher S A T scores may tend to earn higher college G P A s.",
+        "zh": "带着更高 SAT 成绩入学的学生，大学里或许往往拿到更高的 GPA。"
+      },
+      {
+        "en": "That conjecture might hold tightly or weakly, so we collect data to test it.",
+        "zh": "这种猜想究竟紧密还是微弱，我们用真实数据来检验。"
+      },
+      {
+        "en": "Record paired values x sub i and y sub i across n students and plot every pair on the X Y plane.",
+        "zh": "记录 n 名学生的成对数据 (xᵢ, yᵢ)，把每对点绘在 XY 平面上。"
+      },
+      {
+        "en": "Next, hypothesize a linear relation: y roughly equals theta zero plus theta one times x.",
+        "zh": "接着假设一条线性关系：y ≈ θ₀ + θ₁x。"
+      },
+      {
+        "en": "Here intercept theta zero and slope theta one are two unknown constants describing the trend.",
+        "zh": "截距 θ₀ 与斜率 θ₁ 是刻画趋势的两个未知常数。"
+      },
+      {
+        "en": "Because human outcomes include randomness, no single line passes through all data points.",
+        "zh": "由于现实结果总含随机性，没有一条直线能同时穿过全部散点。"
+      },
+      {
+        "en": "Our mission is clear: find the single line that best explains the scatter cloud.",
+        "zh": "我们的目标非常清晰：找出最能解释这片散点云的那条直线。"
+      }
+    ]
+  },
+  {
+    "id": "s18_least_squares_sse_criterion",
+    "act": 3,
+    "kind": "body",
+    "title": "The Least-Squares Sum of Squared Errors Criterion",
+    "tts": "How do we turn best-fitting line into a sharp mathematical criterion. Try any candidate pair theta zero and theta one, drawing one trial line through the dots. For student i with S A T score x sub i, our line predicts G P A equal to theta zero plus theta one x sub i. Yet that student's actual recorded G P A sits vertically away at y sub i. The vertical difference y sub i minus theta zero minus theta one x sub i is our prediction error, or residual. Some residuals sit positive above the line while others sit negative below it. To stop opposite signs from canceling and penalize large misses, we square each residual. Picture a glowing coral square of area residual squared hanging beside every single data point. Summing those areas over all n students defines the Sum of Squared Errors. Classical linear regression picks theta hat zero and theta hat one minimizing this total squared area.",
+    "zh": "如何把“最佳拟合直线”化作精确的数学准则。任选一组试探参数 (θ₀, θ₁)，在散点间画出一条候选直线。对 SAT 为 xᵢ 的第 i 位学生，直线预测其 GPA 为 θ₀ + θ₁xᵢ。而该学生实际录得的 GPA 位于竖直方向的 yᵢ 处。竖直落差 yᵢ − θ₀ − θ₁xᵢ 就是模型在这位学生上的预测误差，即残差。有些残差在直线上方为正，有些在直线下方为负。为防止正负抵消并重罚大幅偏差，我们将每个残差取平方。想象每个数据点旁都挂着一块面积等于残差平方的珊瑚色正方形。把 n 块正方形面积相加，即得误差平方和 ∑(yᵢ − θ₀ − θ₁xᵢ)²。经典线性回归选出最优参数 (θ̂₀, θ̂₁)，令这片总面积达到绝对最小。",
+    "segments": [
+      {
+        "en": "How do we turn best-fitting line into a sharp mathematical criterion.",
+        "zh": "如何把“最佳拟合直线”化作精确的数学准则。"
+      },
+      {
+        "en": "Try any candidate pair theta zero and theta one, drawing one trial line through the dots.",
+        "zh": "任选一组试探参数 (θ₀, θ₁)，在散点间画出一条候选直线。"
+      },
+      {
+        "en": "For student i with S A T score x sub i, our line predicts G P A equal to theta zero plus theta one x sub i.",
+        "zh": "对 SAT 为 xᵢ 的第 i 位学生，直线预测其 GPA 为 θ₀ + θ₁xᵢ。"
+      },
+      {
+        "en": "Yet that student's actual recorded G P A sits vertically away at y sub i.",
+        "zh": "而该学生实际录得的 GPA 位于竖直方向的 yᵢ 处。"
+      },
+      {
+        "en": "The vertical difference y sub i minus theta zero minus theta one x sub i is our prediction error, or residual.",
+        "zh": "竖直落差 yᵢ − θ₀ − θ₁xᵢ 就是模型在这位学生上的预测误差，即残差。"
+      },
+      {
+        "en": "Some residuals sit positive above the line while others sit negative below it.",
+        "zh": "有些残差在直线上方为正，有些在直线下方为负。"
+      },
+      {
+        "en": "To stop opposite signs from canceling and penalize large misses, we square each residual.",
+        "zh": "为防止正负抵消并重罚大幅偏差，我们将每个残差取平方。"
+      },
+      {
+        "en": "Picture a glowing coral square of area residual squared hanging beside every single data point.",
+        "zh": "想象每个数据点旁都挂着一块面积等于残差平方的珊瑚色正方形。"
+      },
+      {
+        "en": "Summing those areas over all n students defines the Sum of Squared Errors.",
+        "zh": "把 n 块正方形面积相加，即得误差平方和 ∑(yᵢ − θ₀ − θ₁xᵢ)²。"
+      },
+      {
+        "en": "Classical linear regression picks theta hat zero and theta hat one minimizing this total squared area.",
+        "zh": "经典线性回归选出最优参数 (θ̂₀, θ̂₁)，令这片总面积达到绝对最小。"
+      }
+    ]
+  },
+  {
+    "id": "s19_gaussian_noise_mle_equivalence",
+    "act": 3,
+    "kind": "body",
+    "title": "Equivalence of Least Squares & Gaussian-Noise MLE",
+    "tts": "Minimizing squared errors sounds reasonable even without knowing any probability theory. Yet Tsitsiklis asks whether least squares owns a rigorous probabilistic justification. Yes: it arises identically from maximum likelihood estimation under Gaussian noise. Fix student S A T scores x one through x n, say from six hundred to sixteen hundred. Assume each G P A follows capital Y sub i equals theta zero plus theta one x sub i plus noise W sub i. Model W one through W n as independent normal random variables with zero mean and common variance sigma squared. Observing y sub i matches the Gaussian density at w sub i equal to y sub i minus theta zero minus theta one x sub i. By independence, the joint likelihood multiplies all n densities into one exponential of minus one over two sigma squared times squared errors. Taking the logarithm drops constant prefactors, leaving minus the sum of squared errors divided by two sigma squared. With sigma squared fixed, maximizing Gaussian log-likelihood is strictly equivalent to minimizing the sum of squared errors.",
+    "zh": "哪怕完全不懂概率论，最小化误差平方和听起来也相当合理。但 Tsitsiklis 追问：最小二乘法背后是否拥有严谨的概率论支撑。答案是肯定的：它与高斯噪声模型下的最大似然估计完全等价。固定学生 SAT 成绩 x₁ 到 xₙ，例如从 600 一路选到 1600。假定每位学生的 GPA 满足模型 Yᵢ = θ₀ + θ₁xᵢ + Wᵢ。设噪声 W₁ 到 Wₙ 独立同分布，均服从零均值、方差 σ² 的正态分布 N(0, σ²)。观测到 yᵢ 的似然，即把 wᵢ = yᵢ − θ₀ − θ₁xᵢ 代入正态密度。由独立性，联合似然把 n 个密度连乘，指数项正是 −1/(2σ²) 乘以误差平方和。取对数消去常数前因子，只剩误差平方和除以 2σ² 再加负号。固定 σ² 后，最大化高斯对数似然与最小化误差平方和完全等价。",
+    "segments": [
+      {
+        "en": "Minimizing squared errors sounds reasonable even without knowing any probability theory.",
+        "zh": "哪怕完全不懂概率论，最小化误差平方和听起来也相当合理。"
+      },
+      {
+        "en": "Yet Tsitsiklis asks whether least squares owns a rigorous probabilistic justification.",
+        "zh": "但 Tsitsiklis 追问：最小二乘法背后是否拥有严谨的概率论支撑。"
+      },
+      {
+        "en": "Yes: it arises identically from maximum likelihood estimation under Gaussian noise.",
+        "zh": "答案是肯定的：它与高斯噪声模型下的最大似然估计完全等价。"
+      },
+      {
+        "en": "Fix student S A T scores x one through x n, say from six hundred to sixteen hundred.",
+        "zh": "固定学生 SAT 成绩 x₁ 到 xₙ，例如从 600 一路选到 1600。"
+      },
+      {
+        "en": "Assume each G P A follows capital Y sub i equals theta zero plus theta one x sub i plus noise W sub i.",
+        "zh": "假定每位学生的 GPA 满足模型 Yᵢ = θ₀ + θ₁xᵢ + Wᵢ。"
+      },
+      {
+        "en": "Model W one through W n as independent normal random variables with zero mean and common variance sigma squared.",
+        "zh": "设噪声 W₁ 到 Wₙ 独立同分布，均服从零均值、方差 σ² 的正态分布 N(0, σ²)。"
+      },
+      {
+        "en": "Observing y sub i matches the Gaussian density at w sub i equal to y sub i minus theta zero minus theta one x sub i.",
+        "zh": "观测到 yᵢ 的似然，即把 wᵢ = yᵢ − θ₀ − θ₁xᵢ 代入正态密度。"
+      },
+      {
+        "en": "By independence, the joint likelihood multiplies all n densities into one exponential of minus one over two sigma squared times squared errors.",
+        "zh": "由独立性，联合似然把 n 个密度连乘，指数项正是 −1/(2σ²) 乘以误差平方和。"
+      },
+      {
+        "en": "Taking the logarithm drops constant prefactors, leaving minus the sum of squared errors divided by two sigma squared.",
+        "zh": "取对数消去常数前因子，只剩误差平方和除以 2σ² 再加负号。"
+      },
+      {
+        "en": "With sigma squared fixed, maximizing Gaussian log-likelihood is strictly equivalent to minimizing the sum of squared errors.",
+        "zh": "固定 σ² 后，最大化高斯对数似然与最小化误差平方和完全等价。"
+      }
+    ]
+  },
+  {
+    "id": "s20_normal_equations_closed_form",
+    "act": 3,
+    "kind": "body",
+    "title": "Normal Equations & Closed-Form Regression Formulas",
+    "tts": "With least squares grounded probabilistically, let us carry out the minimization. The sum of squared errors is a smooth quadratic bowl in theta zero and theta one. Differentiate with respect to intercept theta zero and set that partial derivative to zero. The residuals sum to zero, yielding our first closed form: theta hat zero equals y bar minus theta hat one x bar. Here x bar and y bar denote the sample averages of our x's and y's. Geometrically, this proves the fitted least-squares line passes straight through the centroid x bar comma y bar. Next, substitute theta zero into the sum of squares and set the theta one derivative to zero. Solving that linear equation delivers the celebrated slope formula. Theta hat one equals centered sum of x sub i minus x bar times y sub i minus y bar, divided by the centered sum of x sub i minus x bar squared. From raw scatter coordinates, two tidy formulas lock in the unique optimal line.",
+    "zh": "最小二乘法站稳概率论根基后，我们来执行这次最小化求解。误差平方和是关于 θ₀ 与 θ₁ 的光滑凸二次碗面。对截距 θ₀ 求偏导并令其等于零。残差总和归零，立刻给出截距闭式解：θ̂₀ = ȳ − θ̂₁x̄。这里 x̄ 与 ȳ 分别是观测 xᵢ 与 yᵢ 的样本平均值。从几何上看，这证明最优最小二乘直线必定穿过数据质心 (x̄, ȳ)。接着把 θ₀ 代回目标函数，再对斜率 θ₁ 求偏导并令其为零。解出这条线性方程，便收获著名的斜率闭式公式。斜率 θ̂₁ 的分子是中心化乘积和 ∑(xᵢ − x̄)(yᵢ − ȳ)，分母则是中心化平方和 ∑(xᵢ − x̄)²。仅凭原始散点坐标，两条工整公式便锁定唯一的最佳直线。",
+    "segments": [
+      {
+        "en": "With least squares grounded probabilistically, let us carry out the minimization.",
+        "zh": "最小二乘法站稳概率论根基后，我们来执行这次最小化求解。"
+      },
+      {
+        "en": "The sum of squared errors is a smooth quadratic bowl in theta zero and theta one.",
+        "zh": "误差平方和是关于 θ₀ 与 θ₁ 的光滑凸二次碗面。"
+      },
+      {
+        "en": "Differentiate with respect to intercept theta zero and set that partial derivative to zero.",
+        "zh": "对截距 θ₀ 求偏导并令其等于零。"
+      },
+      {
+        "en": "The residuals sum to zero, yielding our first closed form: theta hat zero equals y bar minus theta hat one x bar.",
+        "zh": "残差总和归零，立刻给出截距闭式解：θ̂₀ = ȳ − θ̂₁x̄。"
+      },
+      {
+        "en": "Here x bar and y bar denote the sample averages of our x's and y's.",
+        "zh": "这里 x̄ 与 ȳ 分别是观测 xᵢ 与 yᵢ 的样本平均值。"
+      },
+      {
+        "en": "Geometrically, this proves the fitted least-squares line passes straight through the centroid x bar comma y bar.",
+        "zh": "从几何上看，这证明最优最小二乘直线必定穿过数据质心 (x̄, ȳ)。"
+      },
+      {
+        "en": "Next, substitute theta zero into the sum of squares and set the theta one derivative to zero.",
+        "zh": "接着把 θ₀ 代回目标函数，再对斜率 θ₁ 求偏导并令其为零。"
+      },
+      {
+        "en": "Solving that linear equation delivers the celebrated slope formula.",
+        "zh": "解出这条线性方程，便收获著名的斜率闭式公式。"
+      },
+      {
+        "en": "Theta hat one equals centered sum of x sub i minus x bar times y sub i minus y bar,",
+        "zh": "斜率 θ̂₁ 的分子是中心化乘积和 ∑(xᵢ − x̄)(yᵢ − ȳ)，"
+      },
+      {
+        "en": "divided by the centered sum of x sub i minus x bar squared.",
+        "zh": "分母则是中心化平方和 ∑(xᵢ − x̄)²。"
+      },
+      {
+        "en": "From raw scatter coordinates, two tidy formulas lock in the unique optimal line.",
+        "zh": "仅凭原始散点坐标，两条工整公式便锁定唯一的最佳直线。"
+      }
+    ]
+  },
+  {
+    "id": "s21_probabilistic_interpretation_theta0_theta1",
+    "act": 3,
+    "kind": "body",
+    "title": "Probabilistic Meaning of Theta-Hat Zero and One",
+    "tts": "That slope fraction looks algebraic at first, yet Tsitsiklis reveals its gorgeous probabilistic meaning. Assume the true world obeys Y equals theta zero plus theta one X plus zero-mean noise W independent of X. Take expectations of both sides: expected Y equals theta zero plus theta one expected X. Solving for intercept gives theta zero equals expected Y minus theta one expected X. Estimating both unknown means by sample averages y bar and x bar recovers theta hat zero equals y bar minus theta hat one x bar. Now interpret the slope by shifting both variables to zero mean for simplicity. Multiply the model equation by X to get X Y equals theta zero X plus theta one X squared plus X W. Take expectations: left side becomes covariance of X and Y, while theta zero X and X W both vanish. That leaves covariance of X and Y equal to theta one times variance of X, so true slope theta one equals covariance divided by variance. Replacing covariance and variance by sample estimates cancels one over n directly into our exact formula for theta hat one.",
+    "zh": "斜率分式乍看偏代数化，Tsitsiklis 却揭示了它优美的概率内涵。设真实世界满足 Y = θ₀ + θ₁X + W，其中 W 零均值且独立于 X。两边取期望：由于 E[W] = 0，直接得 E[Y] = θ₀ + θ₁E[X]。移项即得截距关系：θ₀ = E[Y] − θ₁E[X]。用样本均值 ȳ、x̄ 估计未知期望，立刻还原截距公式 θ̂₀ = ȳ − θ̂₁x̄。再为简化起见将变量移至零均值，剖析斜率公式的来历。方程两边同乘 X，得到 XY = θ₀X + θ₁X² + XW。两边取期望：左侧化为 cov(X, Y)，右侧 θ₀X 与 XW 的期望双双归零。于是得 cov(X, Y) = θ₁·var(X)，即真实斜率 θ₁ = cov(X, Y) / var(X)。用样本协方差与样本方差替代后，1/n 恰好约去，精准还原 θ̂₁。",
+    "segments": [
+      {
+        "en": "That slope fraction looks algebraic at first, yet Tsitsiklis reveals its gorgeous probabilistic meaning.",
+        "zh": "斜率分式乍看偏代数化，Tsitsiklis 却揭示了它优美的概率内涵。"
+      },
+      {
+        "en": "Assume the true world obeys Y equals theta zero plus theta one X plus zero-mean noise W independent of X.",
+        "zh": "设真实世界满足 Y = θ₀ + θ₁X + W，其中 W 零均值且独立于 X。"
+      },
+      {
+        "en": "Take expectations of both sides: expected Y equals theta zero plus theta one expected X.",
+        "zh": "两边取期望：由于 E[W] = 0，直接得 E[Y] = θ₀ + θ₁E[X]。"
+      },
+      {
+        "en": "Solving for intercept gives theta zero equals expected Y minus theta one expected X.",
+        "zh": "移项即得截距关系：θ₀ = E[Y] − θ₁E[X]。"
+      },
+      {
+        "en": "Estimating both unknown means by sample averages y bar and x bar recovers theta hat zero equals y bar minus theta hat one x bar.",
+        "zh": "用样本均值 ȳ、x̄ 估计未知期望，立刻还原截距公式 θ̂₀ = ȳ − θ̂₁x̄。"
+      },
+      {
+        "en": "Now interpret the slope by shifting both variables to zero mean for simplicity.",
+        "zh": "再为简化起见将变量移至零均值，剖析斜率公式的来历。"
+      },
+      {
+        "en": "Multiply the model equation by X to get X Y equals theta zero X plus theta one X squared plus X W.",
+        "zh": "方程两边同乘 X，得到 XY = θ₀X + θ₁X² + XW。"
+      },
+      {
+        "en": "Take expectations: left side becomes covariance of X and Y, while theta zero X and X W both vanish.",
+        "zh": "两边取期望：左侧化为 cov(X, Y)，右侧 θ₀X 与 XW 的期望双双归零。"
+      },
+      {
+        "en": "That leaves covariance of X and Y equal to theta one times variance of X,",
+        "zh": "于是得 cov(X, Y) = θ₁·var(X)，"
+      },
+      {
+        "en": "so true slope theta one equals covariance divided by variance.",
+        "zh": "即真实斜率 θ₁ = cov(X, Y) / var(X)。"
+      },
+      {
+        "en": "Replacing covariance and variance by sample estimates cancels one over n directly into our exact formula for theta hat one.",
+        "zh": "用样本协方差与样本方差替代后，1/n 恰好约去，精准还原 θ̂₁。"
+      }
+    ]
+  },
+  {
+    "id": "s22_regression_unbiasedness_and_variance",
+    "act": 3,
+    "kind": "body",
+    "title": "Bias, Variance & Sampling Distribution of Estimators",
+    "tts": "Because noise terms W one through W n are random, our fitted intercept and slope are random estimators too. In Section Nine Point Two, we evaluate both their bias and their exact variance. Hold x one through x n fixed and write capital S sub x x for sum of x sub i minus x bar squared. Plug Y sub i equals theta zero plus theta one x sub i plus W sub i into our slope estimator. Because centered weights x sub i minus x bar sum to zero, true intercept cancels cleanly. That leaves Theta hat one equal to theta one plus weighted noise W sub i divided by S sub x x. Since every W sub i has zero mean, taking expectations proves both Theta hat one and Theta hat zero are strictly unbiased. By independence of W sub i with variance sigma squared, exact slope variance equals sigma squared divided by capital S sub x x. And exact intercept variance equals sigma squared times the bracket one over n plus x bar squared over S sub x x. When the noise W sub i is Gaussian, linear combinations of independent normals stay normal. Thus Theta hat one and Theta hat zero follow exact normal distributions, powering confidence intervals for regression parameters.",
+    "zh": "由于噪声 W₁ 到 Wₙ 是随机的，拟合截距 Θ̂₀ 与斜率 Θ̂₁ 也是随机估计量。在教材 §9.2 中，我们必须检验它们的偏差与精确方差。固定 x₁ 到 xₙ，记横向离差平方和为 Sₓₓ = ∑(xᵢ − x̄)²。将 Yᵢ = θ₀ + θ₁xᵢ + Wᵢ 代入斜率估计量。因中心化权重 (xᵢ − x̄) 之和为零，真实截距干净消去。由此化简得 Θ̂₁ = θ₁ + ∑(xᵢ − x̄)Wᵢ / Sₓₓ。由于每个 Wᵢ 零均值，取期望立证 Θ̂₁ 与 Θ̂₀ 双双严格无偏。由 Wᵢ 独立且同方差 σ²，立刻得斜率精确方差：var(Θ̂₁) = σ² / Sₓₓ。截距精确方差则为：var(Θ̂₀) = σ²(1/n + x̄²/Sₓₓ)。当噪声 Wᵢ 服从正态分布时，独立正态变量的线性组合仍服从一般正态分布。于是 Θ̂₁ 与 Θ̂₀ 服从精确的一般正态分布，直接支撑回归参数置信区间。",
+    "segments": [
+      {
+        "en": "Because noise terms W one through W n are random, our fitted intercept and slope are random estimators too.",
+        "zh": "由于噪声 W₁ 到 Wₙ 是随机的，拟合截距 Θ̂₀ 与斜率 Θ̂₁ 也是随机估计量。"
+      },
+      {
+        "en": "In Section Nine Point Two, we evaluate both their bias and their exact variance.",
+        "zh": "在教材 §9.2 中，我们必须检验它们的偏差与精确方差。"
+      },
+      {
+        "en": "Hold x one through x n fixed and write capital S sub x x for sum of x sub i minus x bar squared.",
+        "zh": "固定 x₁ 到 xₙ，记横向离差平方和为 Sₓₓ = ∑(xᵢ − x̄)²。"
+      },
+      {
+        "en": "Plug Y sub i equals theta zero plus theta one x sub i plus W sub i into our slope estimator.",
+        "zh": "将 Yᵢ = θ₀ + θ₁xᵢ + Wᵢ 代入斜率估计量。"
+      },
+      {
+        "en": "Because centered weights x sub i minus x bar sum to zero, true intercept cancels cleanly.",
+        "zh": "因中心化权重 (xᵢ − x̄) 之和为零，真实截距干净消去。"
+      },
+      {
+        "en": "That leaves Theta hat one equal to theta one plus weighted noise W sub i divided by S sub x x.",
+        "zh": "由此化简得 Θ̂₁ = θ₁ + ∑(xᵢ − x̄)Wᵢ / Sₓₓ。"
+      },
+      {
+        "en": "Since every W sub i has zero mean, taking expectations proves both Theta hat one and Theta hat zero are strictly unbiased.",
+        "zh": "由于每个 Wᵢ 零均值，取期望立证 Θ̂₁ 与 Θ̂₀ 双双严格无偏。"
+      },
+      {
+        "en": "By independence of W sub i with variance sigma squared, exact slope variance equals sigma squared divided by capital S sub x x.",
+        "zh": "由 Wᵢ 独立且同方差 σ²，立刻得斜率精确方差：var(Θ̂₁) = σ² / Sₓₓ。"
+      },
+      {
+        "en": "And exact intercept variance equals sigma squared times the bracket one over n plus x bar squared over S sub x x.",
+        "zh": "截距精确方差则为：var(Θ̂₀) = σ²(1/n + x̄²/Sₓₓ)。"
+      },
+      {
+        "en": "When the noise W sub i is Gaussian, linear combinations of independent normals stay normal.",
+        "zh": "当噪声 Wᵢ 服从正态分布时，独立正态变量的线性组合仍服从一般正态分布。"
+      },
+      {
+        "en": "Thus Theta hat one and Theta hat zero follow exact normal distributions, powering confidence intervals for regression parameters.",
+        "zh": "于是 Θ̂₁ 与 Θ̂₀ 服从精确的一般正态分布，直接支撑回归参数置信区间。"
+      }
+    ]
+  },
+  {
+    "id": "s23_slope_variance_leverage_question",
+    "act": 3,
+    "kind": "question",
+    "holdFrames": 180,
+    "title": "Question Hold #2: Slope Precision & Horizontal Leverage",
+    "tts": "Pause and examine our exact slope variance law: var of Theta hat one equals sigma squared over sum of x sub i minus x bar squared. Suppose you design an admissions study to estimate the S A T to G P A slope as tightly as possible. Your budget locks both the student sample size n and the noise variance sigma squared. In Study A, all sampled S A T scores sit packed tightly near the average x bar. In Study B, you stretch every centered deviation x sub i minus x bar to exactly twice its original distance from x bar. Everything else stays identical: same sample size n, same noise variance sigma squared, same true line. Watch how doubling horizontal spread transforms the squared denominator S sub x x. Compared with Study A, does slope variance var of Theta hat one in Study B drop by a factor of four, drop by two, or stay unchanged?",
+    "zh": "暂停片刻，细看斜率方差律：var(Θ̂₁) = σ² / ∑(xᵢ − x̄)²。假设你设计一项招生研究，希望尽可能精准地估计 SAT 对 GPA 的斜率。预算同时固定了学生样本量 n 与噪声方差 σ²。在方案 A 中，所有抽样 SAT 成绩紧紧聚在平均分 x̄ 附近。在方案 B 中，你把每位学生的中心离差 (xᵢ − x̄) 恰好拉宽到原来的两倍。其余一切完全不变：同样的样本量 n、同样的噪声方差 σ²、同样的真实直线。观察把横向跨度翻倍后，分母上的离差平方和 Sₓₓ 如何变化。相比方案 A，方案 B 的斜率方差 var(Θ̂₁) 会缩为四分之一、缩为二分之一，还是不变？",
+    "segments": [
+      {
+        "en": "Pause and examine our exact slope variance law: var of Theta hat one equals sigma squared over sum of x sub i minus x bar squared.",
+        "zh": "暂停片刻，细看斜率方差律：var(Θ̂₁) = σ² / ∑(xᵢ − x̄)²。"
+      },
+      {
+        "en": "Suppose you design an admissions study to estimate the S A T to G P A slope as tightly as possible.",
+        "zh": "假设你设计一项招生研究，希望尽可能精准地估计 SAT 对 GPA 的斜率。"
+      },
+      {
+        "en": "Your budget locks both the student sample size n and the noise variance sigma squared.",
+        "zh": "预算同时固定了学生样本量 n 与噪声方差 σ²。"
+      },
+      {
+        "en": "In Study A, all sampled S A T scores sit packed tightly near the average x bar.",
+        "zh": "在方案 A 中，所有抽样 SAT 成绩紧紧聚在平均分 x̄ 附近。"
+      },
+      {
+        "en": "In Study B, you stretch every centered deviation x sub i minus x bar to exactly twice its original distance from x bar.",
+        "zh": "在方案 B 中，你把每位学生的中心离差 (xᵢ − x̄) 恰好拉宽到原来的两倍。"
+      },
+      {
+        "en": "Everything else stays identical: same sample size n, same noise variance sigma squared, same true line.",
+        "zh": "其余一切完全不变：同样的样本量 n、同样的噪声方差 σ²、同样的真实直线。"
+      },
+      {
+        "en": "Watch how doubling horizontal spread transforms the squared denominator S sub x x.",
+        "zh": "观察把横向跨度翻倍后，分母上的离差平方和 Sₓₓ 如何变化。"
+      },
+      {
+        "en": "Compared with Study A, does slope variance var of Theta hat one in Study B drop by a factor of four, drop by two, or stay unchanged?",
+        "zh": "相比方案 A，方案 B 的斜率方差 var(Θ̂₁) 会缩为四分之一、缩为二分之一，还是不变？"
+      }
+    ]
+  },
+  {
+    "id": "s24_slope_variance_leverage_resolution",
+    "act": 3,
+    "kind": "body",
+    "title": "Balance-Beam Leverage: Why Spread Cuts Variance Fourfold",
+    "tts": "The right answer is that slope variance drops dramatically by a factor of four. Check the algebra directly inside the denominator S sub x x. Doubling every deviation x sub i minus x bar pulls out a squared factor of two squared, equal to four. So the denominator quadruples from S sub x x to four S sub x x, slashing slope variance to one quarter. Equivalently, the slope standard deviation cuts right in half without gathering a single extra observation. Picture holding a wooden meter stick steady against vertical random jolts. Pinch the stick with two fingers close together, and tiny vertical noise tilts the whole bar wildly. Spread your hands wide toward opposite ends, and the same vertical bumps scarcely move the slope. That horizontal leverage explains why sharp experiments sample broadly across x whenever linearity holds. Next, Act Four expands simple lines into multiple predictors, curved features, and the peril of overfitting.",
+    "zh": "正确答案是：斜率方差大幅缩小为原来的四分之一。直接在分母 Sₓₓ 里检验这步代数。每个离差 (xᵢ − x̄) 翻倍后，平方项提出因子 2² = 4。分母从 Sₓₓ 增至 4Sₓₓ，直接把斜率方差砍到原来的四分之一。等价地说，无需多采一个样本，斜率估计的标准差便直接减半。想象用双手稳住一把长木尺，对抗竖直方向的随机抖动。两指靠得很近去捏尺子时，微小竖直噪声都会让整根木尺剧烈摇摆。双手向尺子两端大步拉开，完全相同的竖直抖动几乎撼动不了倾角。这种横向杠杆原理解释了，只要线性成立，精良实验总会在宽广的 x 范围上取样。接下来第四幕将把简单直线拓展至多元预测、非线性特征与过拟合陷阱。",
+    "segments": [
+      {
+        "en": "The right answer is that slope variance drops dramatically by a factor of four.",
+        "zh": "正确答案是：斜率方差大幅缩小为原来的四分之一。"
+      },
+      {
+        "en": "Check the algebra directly inside the denominator S sub x x.",
+        "zh": "直接在分母 Sₓₓ 里检验这步代数。"
+      },
+      {
+        "en": "Doubling every deviation x sub i minus x bar pulls out a squared factor of two squared, equal to four.",
+        "zh": "每个离差 (xᵢ − x̄) 翻倍后，平方项提出因子 2² = 4。"
+      },
+      {
+        "en": "So the denominator quadruples from S sub x x to four S sub x x, slashing slope variance to one quarter.",
+        "zh": "分母从 Sₓₓ 增至 4Sₓₓ，直接把斜率方差砍到原来的四分之一。"
+      },
+      {
+        "en": "Equivalently, the slope standard deviation cuts right in half without gathering a single extra observation.",
+        "zh": "等价地说，无需多采一个样本，斜率估计的标准差便直接减半。"
+      },
+      {
+        "en": "Picture holding a wooden meter stick steady against vertical random jolts.",
+        "zh": "想象用双手稳住一把长木尺，对抗竖直方向的随机抖动。"
+      },
+      {
+        "en": "Pinch the stick with two fingers close together, and tiny vertical noise tilts the whole bar wildly.",
+        "zh": "两指靠得很近去捏尺子时，微小竖直噪声都会让整根木尺剧烈摇摆。"
+      },
+      {
+        "en": "Spread your hands wide toward opposite ends, and the same vertical bumps scarcely move the slope.",
+        "zh": "双手向尺子两端大步拉开，完全相同的竖直抖动几乎撼动不了倾角。"
+      },
+      {
+        "en": "That horizontal leverage explains why sharp experiments sample broadly across x whenever linearity holds.",
+        "zh": "这种横向杠杆原理解释了，只要线性成立，精良实验总会在宽广的 x 范围上取样。"
+      },
+      {
+        "en": "Next, Act Four expands simple lines into multiple predictors, curved features, and the peril of overfitting.",
+        "zh": "接下来第四幕将把简单直线拓展至多元预测、非线性特征与过拟合陷阱。"
+      }
+    ]
+  },
+  {
+    "id": "s25_multiple_regression_gpa_factors",
+    "act": 4,
+    "kind": "body",
+    "title": "Multiple Linear Regression: Beyond One Predictor",
+    "tts": "Tsitsiklis notes that entire courses and whole books are dedicated to linear regression. Why does the topic grow so rich once we step beyond two parameters. First, real-world outcomes rarely depend on only one explanatory variable. Return to predicting an M I T student's college G P A. Your S A T score matters, yet other background factors may influence college performance too. Tsitsiklis offers a vivid three-factor model: S A T score, family income, and grandmother's years of education. For student i, we record all three predictors x one, x two, and x three alongside college G P A y sub i. We postulate the linear model y sub i roughly equals theta zero plus theta one x one plus theta two x two plus theta three x three. Each slope measures the incremental shift tied to one factor while holding the other factors constant. Conceptually nothing breaks — we simply welcome multiple explanatory variables onto one unified linear stage.",
+    "zh": "Tsitsiklis 指出，整门课程乃至整本专著都在深入探讨线性回归。迈出双参数简单回归之后，这门学科为何如此博大精深。首先，现实结果几乎从不取决于单一解释变量。回到预测 MIT 学生大学 GPA 的问题。SAT 成绩固然重要，但其他背景因素也可能同时影响学业表现。Tsitsiklis 举了一个鲜活的三因子例子：SAT 成绩、家庭收入，以及祖母的受教育年限。对第 i 位学生，我们记录全部三个变量 x₁、x₂、x₃ 以及实际 GPA yᵢ。建立多元线性模型：yᵢ ≈ θ₀ + θ₁x₁ + θ₂x₂ + θ₃x₃。每个斜率系数刻画在其他因素不变时，单个因子变动带来的预测增量。观念上一切顺理成章，我们只是把多个解释变量一同请上线性舞台。",
+    "segments": [
+      {
+        "en": "Tsitsiklis notes that entire courses and whole books are dedicated to linear regression.",
+        "zh": "Tsitsiklis 指出，整门课程乃至整本专著都在深入探讨线性回归。"
+      },
+      {
+        "en": "Why does the topic grow so rich once we step beyond two parameters.",
+        "zh": "迈出双参数简单回归之后，这门学科为何如此博大精深。"
+      },
+      {
+        "en": "First, real-world outcomes rarely depend on only one explanatory variable.",
+        "zh": "首先，现实结果几乎从不取决于单一解释变量。"
+      },
+      {
+        "en": "Return to predicting an M I T student's college G P A.",
+        "zh": "回到预测 MIT 学生大学 GPA 的问题。"
+      },
+      {
+        "en": "Your S A T score matters, yet other background factors may influence college performance too.",
+        "zh": "SAT 成绩固然重要，但其他背景因素也可能同时影响学业表现。"
+      },
+      {
+        "en": "Tsitsiklis offers a vivid three-factor model: S A T score, family income, and grandmother's years of education.",
+        "zh": "Tsitsiklis 举了一个鲜活的三因子例子：SAT 成绩、家庭收入，以及祖母的受教育年限。"
+      },
+      {
+        "en": "For student i, we record all three predictors x one, x two, and x three alongside college G P A y sub i.",
+        "zh": "对第 i 位学生，我们记录全部三个变量 x₁、x₂、x₃ 以及实际 GPA yᵢ。"
+      },
+      {
+        "en": "We postulate the linear model y sub i roughly equals theta zero plus theta one x one plus theta two x two plus theta three x three.",
+        "zh": "建立多元线性模型：yᵢ ≈ θ₀ + θ₁x₁ + θ₂x₂ + θ₃x₃。"
+      },
+      {
+        "en": "Each slope measures the incremental shift tied to one factor while holding the other factors constant.",
+        "zh": "每个斜率系数刻画在其他因素不变时，单个因子变动带来的预测增量。"
+      },
+      {
+        "en": "Conceptually nothing breaks — we simply welcome multiple explanatory variables onto one unified linear stage.",
+        "zh": "观念上一切顺理成章，我们只是把多个解释变量一同请上线性舞台。"
+      }
+    ]
+  },
+  {
+    "id": "s26_multiple_regression_linear_system",
+    "act": 4,
+    "kind": "body",
+    "title": "Fitting Hyperplanes & Linear Normal Systems",
+    "tts": "How do we find optimal parameters theta zero, theta one, theta two, and theta three in multiple regression. Philosophically, the objective stays unchanged: minimize the sum of squared prediction errors over all n students. Subtract each student's multi-factor prediction from actual y sub i, square that error, and sum across all data. Geometrically, two explanatory variables such as S A T and family income fit a tilted plane through a three-dimensional dot cloud. Each student's residual forms a glowing vertical stem dropping cleanly from dot to plane. Take partial derivatives of this quadratic sum with respect to every theta and set each equal to zero. Every derivative is strictly linear in the unknown parameters, forming a clean system of linear equations. Scalar closed-form formulas turn clumsy, though matrix notation compresses them cleanly into X transpose X inverse times X transpose y. Tsitsiklis stresses the practical takeaway: numerically, linear systems are blazingly easy to solve. Hand the equations to a computer, and even dozens of predictors solve in milliseconds.",
+    "zh": "多元回归中，如何求出最优参数 θ₀、θ₁、θ₂ 与 θ₃。思想上目标丝毫未变：把全部 n 名学生的预测误差平方和压至最小。用实际 yᵢ 减去多因子预测值，取平方并对所有数据求和。几何上，SAT 与家庭收入两个解释变量会在三维点云中拟合一张倾斜平面。每位学生的残差，化作把悬空点垂直连向拟合平面的明亮竖杆。对这个二次平方和关于每个 θ 求偏导，并令所有偏导等于零。每条偏导方程对未知参数都是严格线性的，组成一套工整线性方程组。标量闭式解变得冗长，但矩阵记号能将其浓缩为 θ̂ = (XᵀX)⁻¹Xᵀy。Tsitsiklis 强调了实战要旨：数值求解线性方程组快如闪电。把方程组交给计算机，纵使有几十个解释变量，毫秒间就能算出最优权重。",
+    "segments": [
+      {
+        "en": "How do we find optimal parameters theta zero, theta one, theta two, and theta three in multiple regression.",
+        "zh": "多元回归中，如何求出最优参数 θ₀、θ₁、θ₂ 与 θ₃。"
+      },
+      {
+        "en": "Philosophically, the objective stays unchanged: minimize the sum of squared prediction errors over all n students.",
+        "zh": "思想上目标丝毫未变：把全部 n 名学生的预测误差平方和压至最小。"
+      },
+      {
+        "en": "Subtract each student's multi-factor prediction from actual y sub i, square that error, and sum across all data.",
+        "zh": "用实际 yᵢ 减去多因子预测值，取平方并对所有数据求和。"
+      },
+      {
+        "en": "Geometrically, two explanatory variables such as S A T and family income fit a tilted plane through a three-dimensional dot cloud.",
+        "zh": "几何上，SAT 与家庭收入两个解释变量会在三维点云中拟合一张倾斜平面。"
+      },
+      {
+        "en": "Each student's residual forms a glowing vertical stem dropping cleanly from dot to plane.",
+        "zh": "每位学生的残差，化作把悬空点垂直连向拟合平面的明亮竖杆。"
+      },
+      {
+        "en": "Take partial derivatives of this quadratic sum with respect to every theta and set each equal to zero.",
+        "zh": "对这个二次平方和关于每个 θ 求偏导，并令所有偏导等于零。"
+      },
+      {
+        "en": "Every derivative is strictly linear in the unknown parameters, forming a clean system of linear equations.",
+        "zh": "每条偏导方程对未知参数都是严格线性的，组成一套工整线性方程组。"
+      },
+      {
+        "en": "Scalar closed-form formulas turn clumsy, though matrix notation compresses them cleanly into X transpose X inverse times X transpose y.",
+        "zh": "标量闭式解变得冗长，但矩阵记号能将其浓缩为 θ̂ = (XᵀX)⁻¹Xᵀy。"
+      },
+      {
+        "en": "Tsitsiklis stresses the practical takeaway: numerically, linear systems are blazingly easy to solve.",
+        "zh": "Tsitsiklis 强调了实战要旨：数值求解线性方程组快如闪电。"
+      },
+      {
+        "en": "Hand the equations to a computer, and even dozens of predictors solve in milliseconds.",
+        "zh": "把方程组交给计算机，纵使有几十个解释变量，毫秒间就能算出最优权重。"
+      }
+    ]
+  },
+  {
+    "id": "s27_nonlinear_quadratic_feature_map",
+    "act": 4,
+    "kind": "body",
+    "title": "Nonlinear Curves via Feature Maps: Still Linear in Theta",
+    "tts": "Suppose your scatter plot clearly curves upward like a parabola instead of following a straight track. A straight line in x cuts clumsily across the bend and misses both ends systematically. So you try predicting G P A from the square of S A T score: y roughly equals theta zero plus theta one x squared. More generally, you can transform raw x through any chosen feature function h of x. Does plugging in x squared or a curved h of x break the linear regression framework. Tsitsiklis delivers a liberating punchline: absolutely not. It remains a linear regression model because the unknown parameters theta appear strictly linearly. Simply view h of x as your new explanatory coordinate, and the parabola straightens into an ordinary line. Stack multiple basis functions such as x, x squared, and log x, and the exact same linear solver fits smooth curves. Yet this powerful modeling freedom hides a classic statistical trap.",
+    "zh": "假设散点图明显像抛物线那样向上弯曲，而非沿着笔直轨道延展。关于 x 的直线笨拙地斜切弯弧，在两端与中段都留下系统性偏差。于是你尝试用 SAT 平方来预测 GPA：建立模型 y ≈ θ₀ + θ₁x²。更一般地，你可以用任意选定的特征函数 h(x) 对原始输入 x 做变换。代入 x² 或弯曲的 h(x)，会打破线性回归的框架吗。Tsitsiklis 给出极具启发性的答案：完全不会。它依然是线性回归模型，因为未知参数 θ 始终以线性形式出现。只需把 h(x) 当作新的自变量坐标，弯曲抛物线瞬间拉直成普通直线。组合 x、x² 与对数等基函数，同一套线性求解器便能拟合光滑曲线。然而，这份强大的建模自由背后潜藏着经典的统计陷阱。",
+    "segments": [
+      {
+        "en": "Suppose your scatter plot clearly curves upward like a parabola instead of following a straight track.",
+        "zh": "假设散点图明显像抛物线那样向上弯曲，而非沿着笔直轨道延展。"
+      },
+      {
+        "en": "A straight line in x cuts clumsily across the bend and misses both ends systematically.",
+        "zh": "关于 x 的直线笨拙地斜切弯弧，在两端与中段都留下系统性偏差。"
+      },
+      {
+        "en": "So you try predicting G P A from the square of S A T score: y roughly equals theta zero plus theta one x squared.",
+        "zh": "于是你尝试用 SAT 平方来预测 GPA：建立模型 y ≈ θ₀ + θ₁x²。"
+      },
+      {
+        "en": "More generally, you can transform raw x through any chosen feature function h of x.",
+        "zh": "更一般地，你可以用任意选定的特征函数 h(x) 对原始输入 x 做变换。"
+      },
+      {
+        "en": "Does plugging in x squared or a curved h of x break the linear regression framework.",
+        "zh": "代入 x² 或弯曲的 h(x)，会打破线性回归的框架吗。"
+      },
+      {
+        "en": "Tsitsiklis delivers a liberating punchline: absolutely not.",
+        "zh": "Tsitsiklis 给出极具启发性的答案：完全不会。"
+      },
+      {
+        "en": "It remains a linear regression model because the unknown parameters theta appear strictly linearly.",
+        "zh": "它依然是线性回归模型，因为未知参数 θ 始终以线性形式出现。"
+      },
+      {
+        "en": "Simply view h of x as your new explanatory coordinate, and the parabola straightens into an ordinary line.",
+        "zh": "只需把 h(x) 当作新的自变量坐标，弯曲抛物线瞬间拉直成普通直线。"
+      },
+      {
+        "en": "Stack multiple basis functions such as x, x squared, and log x, and the exact same linear solver fits smooth curves.",
+        "zh": "组合 x、x² 与对数等基函数，同一套线性求解器便能拟合光滑曲线。"
+      },
+      {
+        "en": "Yet this powerful modeling freedom hides a classic statistical trap.",
+        "zh": "然而，这份强大的建模自由背后潜藏着经典的统计陷阱。"
+      }
+    ]
+  },
+  {
+    "id": "s28_feature_choice_freedom_dilemma",
+    "act": 4,
+    "kind": "body",
+    "title": "The Freedom Dilemma: Choosing Basis Functions h(x)",
+    "tts": "Once you know you can invent any feature functions h one through h k, a delicate dilemma appears. In real-world modeling, nobody hands you the true formula hiding behind the scatter plot. You receive raw x and y pairs along with total freedom to build any basis model you like. Should you stop at a simple straight line using only x. Should you bend the fit gently by adding x squared. Or should you keep piling on higher powers because every extra term drives training error even lower. Notice that mathematical seduction: adding more basis functions can never increase the in-sample sum of squared errors. Every simpler fit sits inside the richer family with extra weights set to zero. Judging models purely by how tightly they hug existing dots lures us straight into trouble. Watch what happens when that temptation strikes a ten-point dataset.",
+    "zh": "明白可以随意构造基函数 h₁(x) 到 hₖ(x) 之后，一道棘手难题浮出水面。在真实建模中，没人会提前把隐藏在散点背后的真实公式交给你。你拿到原始 (xᵢ, yᵢ) 数据对，同时握有构造任意基函数模型的完全自由。你是该止步于只含 x 的简单直线。还是添上 x²，给曲线赋予一道柔和的二次弧度。抑或不断叠加更高次幂，因为每多加一项都会把训练误差压得更低。留意这股数学诱惑：增加基函数永远不会让样本内误差平方和变大。每个简单模型都可视作复杂模型令多余系数为零的特例。若单凭贴合已有样本点的紧密程度评判模型，就会径直掉进陷阱。看在一个仅含十个点的样本上屈服于这种诱惑，会酿成什么后果。",
+    "segments": [
+      {
+        "en": "Once you know you can invent any feature functions h one through h k, a delicate dilemma appears.",
+        "zh": "明白可以随意构造基函数 h₁(x) 到 hₖ(x) 之后，一道棘手难题浮出水面。"
+      },
+      {
+        "en": "In real-world modeling, nobody hands you the true formula hiding behind the scatter plot.",
+        "zh": "在真实建模中，没人会提前把隐藏在散点背后的真实公式交给你。"
+      },
+      {
+        "en": "You receive raw x and y pairs along with total freedom to build any basis model you like.",
+        "zh": "你拿到原始 (xᵢ, yᵢ) 数据对，同时握有构造任意基函数模型的完全自由。"
+      },
+      {
+        "en": "Should you stop at a simple straight line using only x.",
+        "zh": "你是该止步于只含 x 的简单直线。"
+      },
+      {
+        "en": "Should you bend the fit gently by adding x squared.",
+        "zh": "还是添上 x²，给曲线赋予一道柔和的二次弧度。"
+      },
+      {
+        "en": "Or should you keep piling on higher powers because every extra term drives training error even lower.",
+        "zh": "抑或不断叠加更高次幂，因为每多加一项都会把训练误差压得更低。"
+      },
+      {
+        "en": "Notice that mathematical seduction: adding more basis functions can never increase the in-sample sum of squared errors.",
+        "zh": "留意这股数学诱惑：增加基函数永远不会让样本内误差平方和变大。"
+      },
+      {
+        "en": "Every simpler fit sits inside the richer family with extra weights set to zero.",
+        "zh": "每个简单模型都可视作复杂模型令多余系数为零的特例。"
+      },
+      {
+        "en": "Judging models purely by how tightly they hug existing dots lures us straight into trouble.",
+        "zh": "若单凭贴合已有样本点的紧密程度评判模型，就会径直掉进陷阱。"
+      },
+      {
+        "en": "Watch what happens when that temptation strikes a ten-point dataset.",
+        "zh": "看在一个仅含十个点的样本上屈服于这种诱惑，会酿成什么后果。"
+      }
+    ]
+  },
+  {
+    "id": "s29_degree10_polynomial_overfitting",
+    "act": 4,
+    "kind": "body",
+    "title": "Overfitting: Tsitsiklis's 10-Point Polynomial Catastrophe",
+    "tts": "Watch Tsitsiklis's exact board illustration with ten dots drifting calmly upward across the plane. Suppose an analyst gets carried away and fits a tenth-degree polynomial using ten free parameters. As degree climbs from one to two to five to nine and ten, the fitted curve contorts dramatically. In the end, that jagged curve pierces right through the exact center of every single one of our ten points. The in-sample sum of squared errors collapses all the way down to zero. Yet look at the towering spikes and deep valleys whipping wildly between neighboring dots. Tsitsiklis puts it bluntly: clearly, this model would be garbage. Drop three fresh, unseen students onto the same scatter plot and check its predictions. The wild oscillations misfire catastrophically, missing the gentle true trend by miles. Zero training error fooled us because ten free parameters memorized random noise W instead of real structure.",
+    "zh": "看 Tsitsiklis 在黑板上的经典示范：十个数据点在平面上平缓上升。假设分析师用力过猛，动用十个自由参数套上一条高次多项式曲线。随着多项式次数从一次、二次、五次一路升到九次、十次，曲线剧烈扭曲。最终，这条锯齿般狂舞的曲线精准穿过十个数据点的正中心。样本内误差平方和一路清零，降至精确的 0。然而看一眼相邻数据点之间直冲云霄的波峰与骤降谷底。Tsitsiklis 直言不讳：显然，这样的模型纯属垃圾。把三名未曾见过的新学生放进同一张图，检验它的预测值。剧烈震荡导致预测错得离谱，与平缓的真实趋势南辕北辙。零训练误差欺骗了我们，因为过多参数死记了随机噪声 W 而非真实规律。",
+    "segments": [
+      {
+        "en": "Watch Tsitsiklis's exact board illustration with ten dots drifting calmly upward across the plane.",
+        "zh": "看 Tsitsiklis 在黑板上的经典示范：十个数据点在平面上平缓上升。"
+      },
+      {
+        "en": "Suppose an analyst gets carried away and fits a tenth-degree polynomial using ten free parameters.",
+        "zh": "假设分析师用力过猛，动用十个自由参数套上一条高次多项式曲线。"
+      },
+      {
+        "en": "As degree climbs from one to two to five to nine and ten, the fitted curve contorts dramatically.",
+        "zh": "随着多项式次数从一次、二次、五次一路升到九次、十次，曲线剧烈扭曲。"
+      },
+      {
+        "en": "In the end, that jagged curve pierces right through the exact center of every single one of our ten points.",
+        "zh": "最终，这条锯齿般狂舞的曲线精准穿过十个数据点的正中心。"
+      },
+      {
+        "en": "The in-sample sum of squared errors collapses all the way down to zero.",
+        "zh": "样本内误差平方和一路清零，降至精确的 0。"
+      },
+      {
+        "en": "Yet look at the towering spikes and deep valleys whipping wildly between neighboring dots.",
+        "zh": "然而看一眼相邻数据点之间直冲云霄的波峰与骤降谷底。"
+      },
+      {
+        "en": "Tsitsiklis puts it bluntly: clearly, this model would be garbage.",
+        "zh": "Tsitsiklis 直言不讳：显然，这样的模型纯属垃圾。"
+      },
+      {
+        "en": "Drop three fresh, unseen students onto the same scatter plot and check its predictions.",
+        "zh": "把三名未曾见过的新学生放进同一张图，检验它的预测值。"
+      },
+      {
+        "en": "The wild oscillations misfire catastrophically, missing the gentle true trend by miles.",
+        "zh": "剧烈震荡导致预测错得离谱，与平缓的真实趋势南辕北辙。"
+      },
+      {
+        "en": "Zero training error fooled us because ten free parameters memorized random noise W instead of real structure.",
+        "zh": "零训练误差欺骗了我们，因为过多参数死记了随机噪声 W 而非真实规律。"
+      }
+    ]
+  },
+  {
+    "id": "s30_parsimony_parameters_vs_data",
+    "act": 4,
+    "kind": "body",
+    "title": "Parsimony: Balancing Parameters Against Sample Size",
+    "tts": "That ten-point catastrophe distills a deep truth across statistics and machine learning. Choosing how complex basis functions h of x should be and how many predictors to include is delicate. Deep theories of statistical learning and regularization exist specifically to guide that trade-off. Yet Tsitsiklis leaves us with one crystal-clear cardinal rule to obey from day one. Avoid putting too many free parameters into a model when you have too few data points. With ten free parameters chasing ten observations, you fit your sample perfectly yet cannot trust the results. Compare training error against out-of-sample test error as complexity marches rightward. Training error falls monotonically to zero while true prediction error traces a classic U-shaped valley. Too few parameters miss real curves, while too many parameters blow up variance by chasing noise. Sound modeling lives in the parsimonious valley where sample size n comfortably dwarfs parameter count.",
+    "zh": "那场十点灾难浓缩了统计学与机器学习中一条极其深刻的真理。确定基函数 h(x) 的复杂度与解释变量的个数，是一门精细而微妙的技艺。统计学习理论与正则化等深邃学说，正是为驾驭这种平衡而生。但 Tsitsiklis 先立下了一条从第一天起就必须恪守的铁律。数据点稀少时，切忌往模型里塞进过多的自由参数。十个自由参数追逐十个观测值，虽能完美贴合样本，结果却毫无可信度。随着复杂度向右推进，对比训练误差与样本外测试误差的走势。训练误差一路单调滑向零，真实预测误差却勾出经典的 U 形山谷。参数太少会错过真实弯曲，参数太多则会因追逐噪声而令方差爆炸。稳健建模栖居于简约谷底，在那里样本量 n 远超参数个数。",
+    "segments": [
+      {
+        "en": "That ten-point catastrophe distills a deep truth across statistics and machine learning.",
+        "zh": "那场十点灾难浓缩了统计学与机器学习中一条极其深刻的真理。"
+      },
+      {
+        "en": "Choosing how complex basis functions h of x should be and how many predictors to include is delicate.",
+        "zh": "确定基函数 h(x) 的复杂度与解释变量的个数，是一门精细而微妙的技艺。"
+      },
+      {
+        "en": "Deep theories of statistical learning and regularization exist specifically to guide that trade-off.",
+        "zh": "统计学习理论与正则化等深邃学说，正是为驾驭这种平衡而生。"
+      },
+      {
+        "en": "Yet Tsitsiklis leaves us with one crystal-clear cardinal rule to obey from day one.",
+        "zh": "但 Tsitsiklis 先立下了一条从第一天起就必须恪守的铁律。"
+      },
+      {
+        "en": "Avoid putting too many free parameters into a model when you have too few data points.",
+        "zh": "数据点稀少时，切忌往模型里塞进过多的自由参数。"
+      },
+      {
+        "en": "With ten free parameters chasing ten observations, you fit your sample perfectly yet cannot trust the results.",
+        "zh": "十个自由参数追逐十个观测值，虽能完美贴合样本，结果却毫无可信度。"
+      },
+      {
+        "en": "Compare training error against out-of-sample test error as complexity marches rightward.",
+        "zh": "随着复杂度向右推进，对比训练误差与样本外测试误差的走势。"
+      },
+      {
+        "en": "Training error falls monotonically to zero while true prediction error traces a classic U-shaped valley.",
+        "zh": "训练误差一路单调滑向零，真实预测误差却勾出经典的 U 形山谷。"
+      },
+      {
+        "en": "Too few parameters miss real curves, while too many parameters blow up variance by chasing noise.",
+        "zh": "参数太少会错过真实弯曲，参数太多则会因追逐噪声而令方差爆炸。"
+      },
+      {
+        "en": "Sound modeling lives in the parsimonious valley where sample size n comfortably dwarfs parameter count.",
+        "zh": "稳健建模栖居于简约谷底，在那里样本量 n 远超参数个数。"
+      }
+    ]
+  },
+  {
+    "id": "s31_regression_uncertainty_preview",
+    "act": 4,
+    "kind": "body",
+    "title": "Software Outputs: Parameter CIs & Standard Error",
+    "tts": "In real statistical software, linear regression reports far more than bare point estimates theta hat zero and theta hat one. First, mirroring our confidence intervals for a mean, software builds confidence intervals around every estimated parameter theta. Built from our Act Three variance laws, those intervals quantify how much randomness surrounds each fitted coefficient. Visually, the confidence corridor around the fitted line stays tightest at centroid x bar comma y bar and widens toward the edges. Second, software reports an estimate of the noise standard deviation sigma of W, known as the standard error. Why does standard error matter so deeply for judging a model. Because sigma sets an irreducible ceiling on how accurate predictions can ever become. Even if someone handed you the exact true parameters theta zero and theta one, every new student brings fresh noise W. Whenever sigma is large, even the exact true line leaves substantial individual prediction errors. Before turning to our third output R squared, let us archive all core regression formulas onto cotton paper.",
+    "zh": "在真实统计软件中，线性回归输出的远不止光秃秃的点估计 θ̂₀ 与 θ̂₁。首先，正如我们对均值所做的，软件会为每个回归参数构造置信区间。依托第三幕的方差公式，这些区间量化了每个拟合系数周围的抽样不确定性。视觉上，围绕拟合直线的置信带在质心 (x̄, ȳ) 处最窄，向两端微微张开。其次，软件还会报告随机噪声 W 的标准差 σ 估计值，称为回归的标准误。为什么标准误对评判模型如此举足轻重。因为 σ 为预测精度划定了一道无法逾越的客观极限。即便有人把绝对精确的真实参数 θ₀ 与 θ₁ 交给你，每位新学生仍带着新噪声 W。只要 σ 很大，纵使手握真实直线，单个预测依然会存在可观误差。在步入第三项核心指标 R² 前，先让我们把线性回归总纲铭刻在档案棉纸上。",
+    "segments": [
+      {
+        "en": "In real statistical software, linear regression reports far more than bare point estimates theta hat zero and theta hat one.",
+        "zh": "在真实统计软件中，线性回归输出的远不止光秃秃的点估计 θ̂₀ 与 θ̂₁。"
+      },
+      {
+        "en": "First, mirroring our confidence intervals for a mean, software builds confidence intervals around every estimated parameter theta.",
+        "zh": "首先，正如我们对均值所做的，软件会为每个回归参数构造置信区间。"
+      },
+      {
+        "en": "Built from our Act Three variance laws, those intervals quantify how much randomness surrounds each fitted coefficient.",
+        "zh": "依托第三幕的方差公式，这些区间量化了每个拟合系数周围的抽样不确定性。"
+      },
+      {
+        "en": "Visually, the confidence corridor around the fitted line stays tightest at centroid x bar comma y bar and widens toward the edges.",
+        "zh": "视觉上，围绕拟合直线的置信带在质心 (x̄, ȳ) 处最窄，向两端微微张开。"
+      },
+      {
+        "en": "Second, software reports an estimate of the noise standard deviation sigma of W, known as the standard error.",
+        "zh": "其次，软件还会报告随机噪声 W 的标准差 σ 估计值，称为回归的标准误。"
+      },
+      {
+        "en": "Why does standard error matter so deeply for judging a model.",
+        "zh": "为什么标准误对评判模型如此举足轻重。"
+      },
+      {
+        "en": "Because sigma sets an irreducible ceiling on how accurate predictions can ever become.",
+        "zh": "因为 σ 为预测精度划定了一道无法逾越的客观极限。"
+      },
+      {
+        "en": "Even if someone handed you the exact true parameters theta zero and theta one, every new student brings fresh noise W.",
+        "zh": "即便有人把绝对精确的真实参数 θ₀ 与 θ₁ 交给你，每位新学生仍带着新噪声 W。"
+      },
+      {
+        "en": "Whenever sigma is large, even the exact true line leaves substantial individual prediction errors.",
+        "zh": "只要 σ 很大，纵使手握真实直线，单个预测依然会存在可观误差。"
+      },
+      {
+        "en": "Before turning to our third output R squared, let us archive all core regression formulas onto cotton paper.",
+        "zh": "在步入第三项核心指标 R² 前，先让我们把线性回归总纲铭刻在档案棉纸上。"
+      }
+    ]
+  },
+  {
+    "id": "s32_linear_regression_codex_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate #2: Linear Regression Master Codex",
+    "tts": "Let us inscribe Section Nine Point Two onto our second three hundred gram archival cotton-paper plate. Top left anchors least squares minimizing sum of y sub i minus theta zero minus theta one x sub i squared. A double arrow links it directly to maximum likelihood under independent zero-mean Gaussian noise with variance sigma squared. Directly below stand the normal-equation closed forms: intercept theta hat zero equals y bar minus theta hat one x bar, and slope theta hat one equals centered x y sum over centered x squares, estimating cov over var. Bottom left locks exact moments: both estimators are unbiased, with slope variance sigma squared over S sub x x. Intercept variance equals sigma squared times one over n plus x bar squared over S sub x x. Right column extends to multiple regression via linear systems and matrix formula X transpose X inverse times X transpose y. Nonlinear feature lifts h of x like x squared stay strictly linear in theta, paired with our ten-point overfitting warning. Rounding out the plate sit parameter confidence intervals and standard error sigma hat, launching Act Five into R squared and three pitfalls.",
+    "zh": "让我们把教材 §9.2 的线性回归体系镌刻在第二张 300 克档案棉纸图版上。左上角锚定最小二乘准则：最小化误差平方和 ∑(yᵢ − θ₀ − θ₁xᵢ)²。双箭头将它连向概率镜像：零均值、同方差 σ² 独立正态噪声下的最大似然估计。正下方是正规方程闭式解：截距 θ̂₀ = ȳ − θ̂₁x̄ 令直线穿过质心 (x̄, ȳ)，斜率 θ̂₁ 为中心乘积和除以平方和，即样本协方差比方差。左下角定格精确矩：两估计量严格无偏，斜率方差为 σ²/Sₓₓ，截距方差则为 σ²(1/n + x̄²/Sₓₓ)。右栏借线性方程组与矩阵公式 (XᵀX)⁻¹Xᵀy 拓展至多元线性回归。如 x² 般的非线性特征映射 h(x) 在 θ 上仍严格线性，旁刻十点过拟合警示。图版末附参数置信区间与标准误 σ̂，引领第五幕探秘 R² 与三大陷阱。",
+    "segments": [
+      {
+        "en": "Let us inscribe Section Nine Point Two onto our second three hundred gram archival cotton-paper plate.",
+        "zh": "让我们把教材 §9.2 的线性回归体系镌刻在第二张 300 克档案棉纸图版上。"
+      },
+      {
+        "en": "Top left anchors least squares minimizing sum of y sub i minus theta zero minus theta one x sub i squared.",
+        "zh": "左上角锚定最小二乘准则：最小化误差平方和 ∑(yᵢ − θ₀ − θ₁xᵢ)²。"
+      },
+      {
+        "en": "A double arrow links it directly to maximum likelihood under independent zero-mean Gaussian noise with variance sigma squared.",
+        "zh": "双箭头将它连向概率镜像：零均值、同方差 σ² 独立正态噪声下的最大似然估计。"
+      },
+      {
+        "en": "Directly below stand the normal-equation closed forms: intercept theta hat zero equals y bar minus theta hat one x bar,",
+        "zh": "正下方是正规方程闭式解：截距 θ̂₀ = ȳ − θ̂₁x̄ 令直线穿过质心 (x̄, ȳ)，"
+      },
+      {
+        "en": "and slope theta hat one equals centered x y sum over centered x squares, estimating cov over var.",
+        "zh": "斜率 θ̂₁ 为中心乘积和除以平方和，即样本协方差比方差。"
+      },
+      {
+        "en": "Bottom left locks exact moments: both estimators are unbiased, with slope variance sigma squared over S sub x x.",
+        "zh": "左下角定格精确矩：两估计量严格无偏，斜率方差为 σ²/Sₓₓ，"
+      },
+      {
+        "en": "Intercept variance equals sigma squared times one over n plus x bar squared over S sub x x.",
+        "zh": "截距方差则为 σ²(1/n + x̄²/Sₓₓ)。"
+      },
+      {
+        "en": "Right column extends to multiple regression via linear systems and matrix formula X transpose X inverse times X transpose y.",
+        "zh": "右栏借线性方程组与矩阵公式 (XᵀX)⁻¹Xᵀy 拓展至多元线性回归。"
+      },
+      {
+        "en": "Nonlinear feature lifts h of x like x squared stay strictly linear in theta, paired with our ten-point overfitting warning.",
+        "zh": "如 x² 般的非线性特征映射 h(x) 在 θ 上仍严格线性，旁刻十点过拟合警示。"
+      },
+      {
+        "en": "Rounding out the plate sit parameter confidence intervals and standard error sigma hat, launching Act Five into R squared and three pitfalls.",
+        "zh": "图版末附参数置信区间与标准误 σ̂，引领第五幕探秘 R² 与三大陷阱。"
+      }
+    ]
+  },
+  {
+    "id": "s33_r_squared_variance_decomposition",
+    "act": 5,
+    "kind": "body",
+    "title": "Explanatory Power: R-Squared & Variance Reduction",
+    "tts": "Alongside parameter confidence intervals and standard error, statistical software almost always prints a number called R squared. R squared measures the overall explanatory power of your linear regression model. Instead of dense algebra, Tsitsiklis illuminates R squared through a crisp variance ratio. First, project all observed Y values onto the vertical axis to measure total marginal variance var of Y. That broad spread shows how much randomness lives in Y when you know nothing about X. Now slice vertically at a known X to inspect the remaining conditional variance var of Y given X. Knowing X constrains Y, so the ratio var of Y given X divided by var of Y lies between zero and one. When that residual ratio is small, knowing X lets you predict Y tightly with little randomness left. Subtracting it from one gives one minus var of Y given X over var of Y, the share of randomness explained. That variance-reduction fraction captures the exact intuition behind R squared in every printout.",
+    "zh": "在参数置信区间与标准误之外，统计软件几乎总会报出一个指标：R²。R² 衡量的，是你所建线性回归模型的整体解释力。Tsitsiklis 跳过繁复代数，用一个极其清澈的方差比值点透 R²。先将全部观测 Y 投影到纵轴，度量总体边缘方差 var(Y)。这片宽广离散度刻画了对 X 一无所知时，Y 本身蕴含的全部随机性。现在已知自变量 X，沿竖直方向切开散点，观察剩余的条件方差 var(Y | X)。知道 X 约束了 Y，因此比值 var(Y | X)/var(Y) 必然落在 0 与 1 之间。当该剩余比值很小时，知道 X 便能精准预测 Y，残余随机性寥寥无几。用 1 减去它，得到 1 − var(Y | X)/var(Y)，即被 X 解释掉的随机性份额。这份直观的方差缩减比例，正是每份统计报告里 R² 的灵魂。",
+    "segments": [
+      {
+        "en": "Alongside parameter confidence intervals and standard error, statistical software almost always prints a number called R squared.",
+        "zh": "在参数置信区间与标准误之外，统计软件几乎总会报出一个指标：R²。"
+      },
+      {
+        "en": "R squared measures the overall explanatory power of your linear regression model.",
+        "zh": "R² 衡量的，是你所建线性回归模型的整体解释力。"
+      },
+      {
+        "en": "Instead of dense algebra, Tsitsiklis illuminates R squared through a crisp variance ratio.",
+        "zh": "Tsitsiklis 跳过繁复代数，用一个极其清澈的方差比值点透 R²。"
+      },
+      {
+        "en": "First, project all observed Y values onto the vertical axis to measure total marginal variance var of Y.",
+        "zh": "先将全部观测 Y 投影到纵轴，度量总体边缘方差 var(Y)。"
+      },
+      {
+        "en": "That broad spread shows how much randomness lives in Y when you know nothing about X.",
+        "zh": "这片宽广离散度刻画了对 X 一无所知时，Y 本身蕴含的全部随机性。"
+      },
+      {
+        "en": "Now slice vertically at a known X to inspect the remaining conditional variance var of Y given X.",
+        "zh": "现在已知自变量 X，沿竖直方向切开散点，观察剩余的条件方差 var(Y | X)。"
+      },
+      {
+        "en": "Knowing X constrains Y, so the ratio var of Y given X divided by var of Y lies between zero and one.",
+        "zh": "知道 X 约束了 Y，因此比值 var(Y | X)/var(Y) 必然落在 0 与 1 之间。"
+      },
+      {
+        "en": "When that residual ratio is small, knowing X lets you predict Y tightly with little randomness left.",
+        "zh": "当该剩余比值很小时，知道 X 便能精准预测 Y，残余随机性寥寥无几。"
+      },
+      {
+        "en": "Subtracting it from one gives one minus var of Y given X over var of Y, the share of randomness explained.",
+        "zh": "用 1 减去它，得到 1 − var(Y | X)/var(Y)，即被 X 解释掉的随机性份额。"
+      },
+      {
+        "en": "That variance-reduction fraction captures the exact intuition behind R squared in every printout.",
+        "zh": "这份直观的方差缩减比例，正是每份统计报告里 R² 的灵魂。"
+      }
+    ]
+  },
+  {
+    "id": "s34_r_squared_sixty_percent_gpa",
+    "act": 5,
+    "kind": "body",
+    "title": "Decoding Real-World Headlines: 60% of GPA Explained",
+    "tts": "Armed with that variance ratio, statistical headlines in journals and newspapers become immediately transparent. Tsitsiklis quotes a typical sentence found in empirical studies: sixty percent of a student's G P A is explained by family income. What does sixty percent explained mean in plain mathematical terms. It splits total variation var of Y cleanly into two distinct physical sources. Part of the variation across students tracks variations in explanatory variable X. The remainder comes purely from unmodeled random effects inside noise W. Saying sixty percent is explained means only forty percent of Y's original variance remains after building our model. Watch the unit bar divide: sixty percent glowing emerald for signal carried by X, forty percent coral for noise. A high R squared suggests a strong predictive link, yet never guarantees your regression is safe from pitfalls.",
+    "zh": "手握这枚方差比值透镜，期刊与报刊中的统计标题顿时通透明亮。Tsitsiklis 援引了实证研究中常见的一句典型表述：“学生 GPA 波动中的 60% 可以由家庭收入来解释。”“解释了 60%”在数学上究竟是什么意思。它把总方差 var(Y) 清晰拆解为两个截然不同的来源。学生之间的一部分差异，源自解释变量 X 自身的变动。其余部分则纯粹来自未纳入模型的随机效应，即噪声 W。说解释了 60%，意味着建模之后，Y 原有方差中仅剩 40% 留在残差里。看单位方差条一分为二：60% 翠绿代表 X 的信号，40% 珊瑚红代表残差噪声。高 R² 说明预测关联很强，却绝不保证你的回归已经远离陷阱。",
+    "segments": [
+      {
+        "en": "Armed with that variance ratio, statistical headlines in journals and newspapers become immediately transparent.",
+        "zh": "手握这枚方差比值透镜，期刊与报刊中的统计标题顿时通透明亮。"
+      },
+      {
+        "en": "Tsitsiklis quotes a typical sentence found in empirical studies:",
+        "zh": "Tsitsiklis 援引了实证研究中常见的一句典型表述："
+      },
+      {
+        "en": "sixty percent of a student's G P A is explained by family income.",
+        "zh": "“学生 GPA 波动中的 60% 可以由家庭收入来解释。”"
+      },
+      {
+        "en": "What does sixty percent explained mean in plain mathematical terms.",
+        "zh": "“解释了 60%”在数学上究竟是什么意思。"
+      },
+      {
+        "en": "It splits total variation var of Y cleanly into two distinct physical sources.",
+        "zh": "它把总方差 var(Y) 清晰拆解为两个截然不同的来源。"
+      },
+      {
+        "en": "Part of the variation across students tracks variations in explanatory variable X.",
+        "zh": "学生之间的一部分差异，源自解释变量 X 自身的变动。"
+      },
+      {
+        "en": "The remainder comes purely from unmodeled random effects inside noise W.",
+        "zh": "其余部分则纯粹来自未纳入模型的随机效应，即噪声 W。"
+      },
+      {
+        "en": "Saying sixty percent is explained means only forty percent of Y's original variance remains after building our model.",
+        "zh": "说解释了 60%，意味着建模之后，Y 原有方差中仅剩 40% 留在残差里。"
+      },
+      {
+        "en": "Watch the unit bar divide: sixty percent glowing emerald for signal carried by X, forty percent coral for noise.",
+        "zh": "看单位方差条一分为二：60% 翠绿代表 X 的信号，40% 珊瑚红代表残差噪声。"
+      },
+      {
+        "en": "A high R squared suggests a strong predictive link, yet never guarantees your regression is safe from pitfalls.",
+        "zh": "高 R² 说明预测关联很强，却绝不保证你的回归已经远离陷阱。"
+      }
+    ]
+  },
+  {
+    "id": "s35_heteroscedasticity_question",
+    "act": 5,
+    "kind": "question",
+    "holdFrames": 180,
+    "title": "Question Hold #3: The Heteroscedasticity Hijack Trap",
+    "tts": "Tsitsiklis now opens a vital warning gallery: three classic ways linear regression breaks down. Pitfall one is heteroscedasticity, meaning noise variance changes across different regions of x. Recall our Gaussian maximum likelihood derivation assumed all noise terms W sub i shared one constant variance sigma squared. Now inspect a fan-shaped scatter plot where equal variance fails dramatically. At small x on the left, points sit razor-tight along a crisp straight line with tiny noise. At large x on the right, points explode vertically into a wide chaotic fan with huge noise variance. Suppose you blindly run unweighted ordinary least squares, squaring every vertical error across the scatter. Predict what happens: is the fitted line steered mainly by the tight low-x dots, hijacked by the noisy high-x dots, or balanced equally?",
+    "zh": "Tsitsiklis 接着打开警示画廊：线性回归暗中失灵的三大经典陷阱。一号陷阱叫异方差，指噪声方差随自变量 x 的不同区域而改变。回忆高斯最大似然推导：它假定全部噪声项 Wᵢ 共享同一个恒定方差 σ²。现在细看一幅令等方差假设彻底破裂的扇形散点图。左侧 x 较小时，数据点紧贴直线排布，噪声极小。右侧 x 较大时，数据点在竖直方向炸成宽阔扇面，噪声方差巨大。假设你盲目对所有点运行未加权普通最小二乘法，把每个竖直误差平方后求和。请预测：拟合直线会被左侧紧致点主导、被右侧嘈杂点劫持，还是两边均等？",
+    "segments": [
+      {
+        "en": "Tsitsiklis now opens a vital warning gallery: three classic ways linear regression breaks down.",
+        "zh": "Tsitsiklis 接着打开警示画廊：线性回归暗中失灵的三大经典陷阱。"
+      },
+      {
+        "en": "Pitfall one is heteroscedasticity, meaning noise variance changes across different regions of x.",
+        "zh": "一号陷阱叫异方差，指噪声方差随自变量 x 的不同区域而改变。"
+      },
+      {
+        "en": "Recall our Gaussian maximum likelihood derivation assumed all noise terms W sub i shared one constant variance sigma squared.",
+        "zh": "回忆高斯最大似然推导：它假定全部噪声项 Wᵢ 共享同一个恒定方差 σ²。"
+      },
+      {
+        "en": "Now inspect a fan-shaped scatter plot where equal variance fails dramatically.",
+        "zh": "现在细看一幅令等方差假设彻底破裂的扇形散点图。"
+      },
+      {
+        "en": "At small x on the left, points sit razor-tight along a crisp straight line with tiny noise.",
+        "zh": "左侧 x 较小时，数据点紧贴直线排布，噪声极小。"
+      },
+      {
+        "en": "At large x on the right, points explode vertically into a wide chaotic fan with huge noise variance.",
+        "zh": "右侧 x 较大时，数据点在竖直方向炸成宽阔扇面，噪声方差巨大。"
+      },
+      {
+        "en": "Suppose you blindly run unweighted ordinary least squares, squaring every vertical error across the scatter.",
+        "zh": "假设你盲目对所有点运行未加权普通最小二乘法，把每个竖直误差平方后求和。"
+      },
+      {
+        "en": "Predict what happens: is the fitted line steered mainly by the tight low-x dots, hijacked by the noisy high-x dots, or balanced equally?",
+        "zh": "请预测：拟合直线会被左侧紧致点主导、被右侧嘈杂点劫持，还是两边均等？"
+      }
+    ]
+  },
+  {
+    "id": "s36_heteroscedasticity_resolution",
+    "act": 5,
+    "kind": "body",
+    "title": "Resolving Heteroscedasticity: Why Big Noise Hijacks OLS",
+    "tts": "The right answer is that the wildly noisy high-x dots hijack ordinary least squares. Look right at our squared-error objective: sum of y sub i minus theta zero minus theta one x sub i squared. Squaring turns big residuals out in the noisy fan into towering penalties. Meanwhile, the razor-tight points on the left have tiny residuals whose squares barely register. So ordinary least squares twists the line desperately to appease the noisiest points on the right. That yanks the slope cleanly away from the pristine trend lined up neatly on the left. As Tsitsiklis warns, building your model from the loudest measurements instead of clean ones is completely backward. The remedy uses the varying noise variance directly rather than pretending noise is uniform. Gaussian maximum likelihood with distinct variances sigma sub i squared weights each squared error by one over sigma sub i squared. Weighted least squares quiets the noisy fan and snaps the fitted line back onto truth.",
+    "zh": "正确答案是：右侧极度嘈杂的高 x 数据点劫持了普通最小二乘。直视误差平方和目标函数：∑(yᵢ − θ₀ − θ₁xᵢ)²。平方运算会把嘈杂扇面里的大残差放大成触目惊心的惩罚项。与此同时，左侧紧致纯净的点残差极小，平方后在总和里微乎其微。于是普通最小二乘法拼命扭转直线，只为安抚右侧最不可靠的噪点。结果拟合直线被生生拽离左侧纯净数据清晰勾勒的真实斜率。正如 Tsitsiklis 所警醒，围着最嘈杂而非最干净的数据建模，完全本末倒置。解药在于直接利用随 x 变化的噪声方差，而非假装噪声处处均匀。各点方差 σᵢ² 不同的高斯最大似然，自动给每个残差平方配上反比权重 1/σᵢ²。加权最小二乘法压制住嘈杂扇面，把拟合直线稳稳拉回真相。",
+    "segments": [
+      {
+        "en": "The right answer is that the wildly noisy high-x dots hijack ordinary least squares.",
+        "zh": "正确答案是：右侧极度嘈杂的高 x 数据点劫持了普通最小二乘。"
+      },
+      {
+        "en": "Look right at our squared-error objective: sum of y sub i minus theta zero minus theta one x sub i squared.",
+        "zh": "直视误差平方和目标函数：∑(yᵢ − θ₀ − θ₁xᵢ)²。"
+      },
+      {
+        "en": "Squaring turns big residuals out in the noisy fan into towering penalties.",
+        "zh": "平方运算会把嘈杂扇面里的大残差放大成触目惊心的惩罚项。"
+      },
+      {
+        "en": "Meanwhile, the razor-tight points on the left have tiny residuals whose squares barely register.",
+        "zh": "与此同时，左侧紧致纯净的点残差极小，平方后在总和里微乎其微。"
+      },
+      {
+        "en": "So ordinary least squares twists the line desperately to appease the noisiest points on the right.",
+        "zh": "于是普通最小二乘法拼命扭转直线，只为安抚右侧最不可靠的噪点。"
+      },
+      {
+        "en": "That yanks the slope cleanly away from the pristine trend lined up neatly on the left.",
+        "zh": "结果拟合直线被生生拽离左侧纯净数据清晰勾勒的真实斜率。"
+      },
+      {
+        "en": "As Tsitsiklis warns, building your model from the loudest measurements instead of clean ones is completely backward.",
+        "zh": "正如 Tsitsiklis 所警醒，围着最嘈杂而非最干净的数据建模，完全本末倒置。"
+      },
+      {
+        "en": "The remedy uses the varying noise variance directly rather than pretending noise is uniform.",
+        "zh": "解药在于直接利用随 x 变化的噪声方差，而非假装噪声处处均匀。"
+      },
+      {
+        "en": "Gaussian maximum likelihood with distinct variances sigma sub i squared weights each squared error by one over sigma sub i squared.",
+        "zh": "各点方差 σᵢ² 不同的高斯最大似然，自动给每个残差平方配上反比权重 1/σᵢ²。"
+      },
+      {
+        "en": "Weighted least squares quiets the noisy fan and snaps the fitted line back onto truth.",
+        "zh": "加权最小二乘法压制住嘈杂扇面，把拟合直线稳稳拉回真相。"
+      }
+    ]
+  },
+  {
+    "id": "s37_multicollinearity_two_sats",
+    "act": 5,
+    "kind": "body",
+    "title": "Pitfall #2: Multicollinearity & Two SAT Attempts",
+    "tts": "Pitfall two hits multiple regression when two explanatory variables are nearly redundant copies. Tsitsiklis explains this hazard, known as multicollinearity, with a wonderfully relatable student example. Most applicants take the S A T more than once, so try predicting G P A from both first S A T and second S A T scores. Write y roughly equals theta zero plus theta one times S A T one plus theta two times S A T two. Because your first and second scores stay closely linked, the pairs hug a tight forty-five-degree diagonal. Now compare two drastically different parameter pairs yielding almost identical predictions. Model one loads all weight onto S A T one and drops S A T two, while model two flips the roles completely. Even an extreme split like minus zero point four and plus one point four predicts almost identically. Consequently, individual estimates theta hat one and theta hat two become violently unstable under tiny data tweaks. Nudge one record slightly and one coefficient skyrockets while the other plunges, calling for special collinearity checks.",
+    "zh": "二号陷阱袭击多元回归：当两个解释变量几乎互为冗余拷贝时便会发作。Tsitsiklis 用一个贴近学生的实例，阐释了这种名为多重共线性的隐患。多数申请者不止考一次 SAT，设想你同时拿第一次和第二次 SAT 成绩预测 GPA。写下模型：y ≈ θ₀ + θ₁·SAT₁ + θ₂·SAT₂。由于两次成绩通常十分接近，散点紧紧贴在 45 度对角线附近。现在对比两组截然不同、预测效果却几乎完全一样的参数组合。模型一全压在 SAT₁ 上并忽略 SAT₂，模型二则彻底颠倒二者权重。甚至 −0.4 与 +1.4 这样极端的拆分，预测结果也几乎毫无二致。因此，单个系数估计 θ̂₁ 与 θ̂₂ 在微小数据扰动下会剧烈失稳。稍动一条数据，一个系数便冲天飙升、另一个骤然跌落，务必做共线性检验。",
+    "segments": [
+      {
+        "en": "Pitfall two hits multiple regression when two explanatory variables are nearly redundant copies.",
+        "zh": "二号陷阱袭击多元回归：当两个解释变量几乎互为冗余拷贝时便会发作。"
+      },
+      {
+        "en": "Tsitsiklis explains this hazard, known as multicollinearity, with a wonderfully relatable student example.",
+        "zh": "Tsitsiklis 用一个贴近学生的实例，阐释了这种名为多重共线性的隐患。"
+      },
+      {
+        "en": "Most applicants take the S A T more than once, so try predicting G P A from both first S A T and second S A T scores.",
+        "zh": "多数申请者不止考一次 SAT，设想你同时拿第一次和第二次 SAT 成绩预测 GPA。"
+      },
+      {
+        "en": "Write y roughly equals theta zero plus theta one times S A T one plus theta two times S A T two.",
+        "zh": "写下模型：y ≈ θ₀ + θ₁·SAT₁ + θ₂·SAT₂。"
+      },
+      {
+        "en": "Because your first and second scores stay closely linked, the pairs hug a tight forty-five-degree diagonal.",
+        "zh": "由于两次成绩通常十分接近，散点紧紧贴在 45 度对角线附近。"
+      },
+      {
+        "en": "Now compare two drastically different parameter pairs yielding almost identical predictions.",
+        "zh": "现在对比两组截然不同、预测效果却几乎完全一样的参数组合。"
+      },
+      {
+        "en": "Model one loads all weight onto S A T one and drops S A T two, while model two flips the roles completely.",
+        "zh": "模型一全压在 SAT₁ 上并忽略 SAT₂，模型二则彻底颠倒二者权重。"
+      },
+      {
+        "en": "Even an extreme split like minus zero point four and plus one point four predicts almost identically.",
+        "zh": "甚至 −0.4 与 +1.4 这样极端的拆分，预测结果也几乎毫无二致。"
+      },
+      {
+        "en": "Consequently, individual estimates theta hat one and theta hat two become violently unstable under tiny data tweaks.",
+        "zh": "因此，单个系数估计 θ̂₁ 与 θ̂₂ 在微小数据扰动下会剧烈失稳。"
+      },
+      {
+        "en": "Nudge one record slightly and one coefficient skyrockets while the other plunges, calling for special collinearity checks.",
+        "zh": "稍动一条数据，一个系数便冲天飙升、另一个骤然跌落，务必做共线性检验。"
+      }
+    ]
+  },
+  {
+    "id": "s38_correlation_not_causation",
+    "act": 5,
+    "kind": "body",
+    "title": "Pitfall #3: Correlation Does Not Imply Causation",
+    "tts": "Tsitsiklis saves his sternest warning for pitfall three, calling it the biggest and most common blunder. You gather observational data, fit a clean line, see small errors, and admire a glowing R squared. Then comes the fatal leap: claiming variable X physically causes variable Y according to your formula. Stop right there: linear regression never establishes causation. All least squares uncovered was a tight linear association between X and Y. Association is genuinely valuable for prediction whenever knowing X helps forecast Y. Yet that scatter plot stays completely silent on physical cause and effect. Three totally different mechanisms create the exact same line: X causes Y, Y causes X, or a hidden third variable Z drives both. Forcing X upward when a hidden confounder Z truly drives both leaves Y unmoved. Never mistake a predictive slope for a proven causal law.",
+    "zh": "Tsitsiklis 把最严厉的警告留给三号陷阱，称其为最大、最普遍的谬误。你采集观测数据，拟出干净直线，误差极小，R² 也相当亮眼。随后便出现致命一跃：宣称变量 X 按照拟合公式“导致”了变量 Y。立刻止步：线性回归永远无法确立因果关系。最小二乘法揭示的全部事实，仅仅是 X 与 Y 之间紧密的线性关联。只要知道 X 有助于预测 Y，统计关联就极具实用价值。但那张散点图对背后的物理因果机制完全保持沉默。三种迥异机制能画出同一条线：X 导致 Y、Y 导致 X，或隐藏混杂因子 Z 同时驱动二者。若幕后真正操纵双方的是混杂因子 Z，强行拉高 X 也未必撼动 Y。切莫把预测斜率误当作已经证得的因果定律。",
+    "segments": [
+      {
+        "en": "Tsitsiklis saves his sternest warning for pitfall three, calling it the biggest and most common blunder.",
+        "zh": "Tsitsiklis 把最严厉的警告留给三号陷阱，称其为最大、最普遍的谬误。"
+      },
+      {
+        "en": "You gather observational data, fit a clean line, see small errors, and admire a glowing R squared.",
+        "zh": "你采集观测数据，拟出干净直线，误差极小，R² 也相当亮眼。"
+      },
+      {
+        "en": "Then comes the fatal leap: claiming variable X physically causes variable Y according to your formula.",
+        "zh": "随后便出现致命一跃：宣称变量 X 按照拟合公式“导致”了变量 Y。"
+      },
+      {
+        "en": "Stop right there: linear regression never establishes causation.",
+        "zh": "立刻止步：线性回归永远无法确立因果关系。"
+      },
+      {
+        "en": "All least squares uncovered was a tight linear association between X and Y.",
+        "zh": "最小二乘法揭示的全部事实，仅仅是 X 与 Y 之间紧密的线性关联。"
+      },
+      {
+        "en": "Association is genuinely valuable for prediction whenever knowing X helps forecast Y.",
+        "zh": "只要知道 X 有助于预测 Y，统计关联就极具实用价值。"
+      },
+      {
+        "en": "Yet that scatter plot stays completely silent on physical cause and effect.",
+        "zh": "但那张散点图对背后的物理因果机制完全保持沉默。"
+      },
+      {
+        "en": "Three totally different mechanisms create the exact same line: X causes Y, Y causes X, or a hidden third variable Z drives both.",
+        "zh": "三种迥异机制能画出同一条线：X 导致 Y、Y 导致 X，或隐藏混杂因子 Z 同时驱动二者。"
+      },
+      {
+        "en": "Forcing X upward when a hidden confounder Z truly drives both leaves Y unmoved.",
+        "zh": "若幕后真正操纵双方的是混杂因子 Z，强行拉高 X 也未必撼动 Y。"
+      },
+      {
+        "en": "Never mistake a predictive slope for a proven causal law.",
+        "zh": "切莫把预测斜率误当作已经证得的因果定律。"
+      }
+    ]
+  },
+  {
+    "id": "s39_regression_diagnostic_checklist",
+    "act": 5,
+    "kind": "body",
+    "title": "The Five-Point Regression Hygiene Checklist",
+    "tts": "Before closing Section Nine Point Two, gather every regression defense into one five-point checklist. First, scan residuals against x for fan-shaped heteroscedasticity and switch to weighted least squares when noise spreads unevenly. Second, inspect predictors for collinear twins like two S A T scores so redundant inputs never destabilize slopes. Third, guard parsimony vigilantly by keeping free parameters comfortably below sample size n. Fourth, read parameter confidence intervals, standard error sigma hat, and R squared together rather than worshipping one isolated slope. Fifth, keep causal humility: treat observational lines as predictive maps, not proof of physical causation. Notice how each safeguard flows straight from our probabilistic assumptions on noise W and inputs x. When those assumptions hold, linear regression acts like a razor-sharp scientific instrument. When an assumption cracks, understanding why lets you catch failure early. With Section Nine Point Two complete, we turn to Lecture Twenty Four's second major pillar: hypothesis testing.",
+    "zh": "合上教材 §9.2 之前，把全部回归防线凝练为一份五项诊断清单。第一，排查残差随 x 的扇形异方差，噪声不均时切换加权最小二乘。第二，核查预测变量有无两次 SAT 般的共线双胞胎，防止系数剧烈摇晃。第三，严守简约原则，令自由参数个数远小于样本量 n。第四，把参数置信区间、标准误 σ̂ 与 R² 合并解读，勿孤立看待斜率。第五，常怀因果谦逊：把观测拟合视作预测地图，而非物理因果证明。留意每条防线都直接源于我们对噪声 W 与输入 x 的概率假设。当假设契合现实，线性回归宛如锋利无比的科学仪器。当假设出现裂痕，洞悉原理能让你第一时间识破失灵。§9.2 至此圆满收官，接下来迈向第24讲的第二大支柱：假设检验。",
+    "segments": [
+      {
+        "en": "Before closing Section Nine Point Two, gather every regression defense into one five-point checklist.",
+        "zh": "合上教材 §9.2 之前，把全部回归防线凝练为一份五项诊断清单。"
+      },
+      {
+        "en": "First, scan residuals against x for fan-shaped heteroscedasticity and switch to weighted least squares when noise spreads unevenly.",
+        "zh": "第一，排查残差随 x 的扇形异方差，噪声不均时切换加权最小二乘。"
+      },
+      {
+        "en": "Second, inspect predictors for collinear twins like two S A T scores so redundant inputs never destabilize slopes.",
+        "zh": "第二，核查预测变量有无两次 SAT 般的共线双胞胎，防止系数剧烈摇晃。"
+      },
+      {
+        "en": "Third, guard parsimony vigilantly by keeping free parameters comfortably below sample size n.",
+        "zh": "第三，严守简约原则，令自由参数个数远小于样本量 n。"
+      },
+      {
+        "en": "Fourth, read parameter confidence intervals, standard error sigma hat, and R squared together rather than worshipping one isolated slope.",
+        "zh": "第四，把参数置信区间、标准误 σ̂ 与 R² 合并解读，勿孤立看待斜率。"
+      },
+      {
+        "en": "Fifth, keep causal humility: treat observational lines as predictive maps, not proof of physical causation.",
+        "zh": "第五，常怀因果谦逊：把观测拟合视作预测地图，而非物理因果证明。"
+      },
+      {
+        "en": "Notice how each safeguard flows straight from our probabilistic assumptions on noise W and inputs x.",
+        "zh": "留意每条防线都直接源于我们对噪声 W 与输入 x 的概率假设。"
+      },
+      {
+        "en": "When those assumptions hold, linear regression acts like a razor-sharp scientific instrument.",
+        "zh": "当假设契合现实，线性回归宛如锋利无比的科学仪器。"
+      },
+      {
+        "en": "When an assumption cracks, understanding why lets you catch failure early.",
+        "zh": "当假设出现裂痕，洞悉原理能让你第一时间识破失灵。"
+      },
+      {
+        "en": "With Section Nine Point Two complete, we turn to Lecture Twenty Four's second major pillar: hypothesis testing.",
+        "zh": "§9.2 至此圆满收官，接下来迈向第24讲的第二大支柱：假设检验。"
+      }
+    ]
+  },
+  {
+    "id": "s40_pivot_estimation_to_hypothesis_testing",
+    "act": 5,
+    "kind": "body",
+    "title": "Pivoting from Continuous Estimation to Binary Decisions",
+    "tts": "Mark the dramatic shift as Tsitsiklis leaves linear regression and enters Section Nine Point Three. Across confidence intervals and regression, unknown parameter theta spanned a continuous range of real numbers. Our goal was estimating numerical values like a mean, an intercept, or a slope with error bars. Now the statistical task transforms from continuous estimation into a sharp binary decision. Does a new medicine beat a placebo, or is it indistinguishable from baseline. Did a radar blip bounce off an aircraft, or is it pure thermal static. Did a detector capture a genuine physical signal, or an ordinary random fluctuation. Nature stands in one of exactly two candidate states, and we must decide between them from noisy data. Watch the continuous parameter line contract cleanly into two rival worlds: null H zero and alternative H one. Act Six builds the complete machinery of binary hypothesis testing and the likelihood ratio test.",
+    "zh": "体会 Tsitsiklis 离开线性回归、跨入教材 §9.3 时的鲜明转向。在置信区间与回归中，未知参数 θ 连续分布在实数或参数空间里。我们的目标是估计均值、截距或斜率等连续数值，并附上误差范围。如今统计任务发生转型：从连续估计切换为干净利落的二元抉择。新药究竟胜过安慰剂，还是与基线毫无差别。雷达回波究竟来自飞临的飞机，还是纯粹的热噪声。探测器捕获的究竟是真实物理信号，还是寻常随机涨落。自然界恰好处于两种候选状态之一，我们必须依据含噪数据做出裁决。看连续参数轴利落收束为两个对立世界：原假设 H₀ 与备择假设 H₁。第六幕将亲手构建二元假设检验与似然比检验的完整框架。",
+    "segments": [
+      {
+        "en": "Mark the dramatic shift as Tsitsiklis leaves linear regression and enters Section Nine Point Three.",
+        "zh": "体会 Tsitsiklis 离开线性回归、跨入教材 §9.3 时的鲜明转向。"
+      },
+      {
+        "en": "Across confidence intervals and regression, unknown parameter theta spanned a continuous range of real numbers.",
+        "zh": "在置信区间与回归中，未知参数 θ 连续分布在实数或参数空间里。"
+      },
+      {
+        "en": "Our goal was estimating numerical values like a mean, an intercept, or a slope with error bars.",
+        "zh": "我们的目标是估计均值、截距或斜率等连续数值，并附上误差范围。"
+      },
+      {
+        "en": "Now the statistical task transforms from continuous estimation into a sharp binary decision.",
+        "zh": "如今统计任务发生转型：从连续估计切换为干净利落的二元抉择。"
+      },
+      {
+        "en": "Does a new medicine beat a placebo, or is it indistinguishable from baseline.",
+        "zh": "新药究竟胜过安慰剂，还是与基线毫无差别。"
+      },
+      {
+        "en": "Did a radar blip bounce off an aircraft, or is it pure thermal static.",
+        "zh": "雷达回波究竟来自飞临的飞机，还是纯粹的热噪声。"
+      },
+      {
+        "en": "Did a detector capture a genuine physical signal, or an ordinary random fluctuation.",
+        "zh": "探测器捕获的究竟是真实物理信号，还是寻常随机涨落。"
+      },
+      {
+        "en": "Nature stands in one of exactly two candidate states, and we must decide between them from noisy data.",
+        "zh": "自然界恰好处于两种候选状态之一，我们必须依据含噪数据做出裁决。"
+      },
+      {
+        "en": "Watch the continuous parameter line contract cleanly into two rival worlds: null H zero and alternative H one.",
+        "zh": "看连续参数轴利落收束为两个对立世界：原假设 H₀ 与备择假设 H₁。"
+      },
+      {
+        "en": "Act Six builds the complete machinery of binary hypothesis testing and the likelihood ratio test.",
+        "zh": "第六幕将亲手构建二元假设检验与似然比检验的完整框架。"
+      }
+    ]
+  },
+  {
+    "id": "s41_null_vs_alternative_hypotheses",
+    "act": 6,
+    "kind": "body",
+    "title": "Null Hypothesis H0 vs. Alternative Hypothesis H1",
+    "tts": "Welcome to Section Nine Point Three: binary hypothesis testing. We observe a random variable X and face exactly two rival distributions for how X was generated. The first candidate is the null hypothesis H zero, serving as our default baseline model. Under H zero, data follow a known density f sub X of x under H zero, or a known discrete mass function. The second candidate is the alternative hypothesis H one, carrying its own known density f sub X of x under H one. Picture Tsitsiklis's one-dimensional board sketch showing two overlapping bells along the x axis. The cyan bell on the left shows data under H zero, while the emerald bell on the right shows data under H one. An observation x arrives, and we must decide whether to stick with H zero or reject H zero for H one. In this one-dimensional sketch, common sense plants a vertical threshold xi right between the peaks. If observed x lands above xi we reject H zero and declare H one, while below xi we decide H zero.",
+    "zh": "欢迎进入教材 §9.3：二元假设检验。我们观测到随机变量 X，并面对恰好两种相互竞争的生成分布。第一种候选称为原假设 H₀，充当默认的基线模型。在 H₀ 下，数据服从已知密度 f(x; H₀)，或在离散情形下服从已知质量函数。第二种候选称为备择假设 H₁，配有自身的已知密度 f(x; H₁)。看 Tsitsiklis 黑板上的一维草图：横轴 x 上并立着两座重叠的钟形曲线。左侧青色钟形刻画 H₀ 下的数据，右侧翠绿钟形刻画 H₁ 下的数据。观测值 x 抵达，我们必须裁定是维持 H₀，还是拒绝 H₀ 转选 H₁。在这幅一维图里，常识立刻在两峰之间立起一道竖直阈值 ξ。若观测 x 落在 ξ 右侧便拒绝 H₀ 宣告 H₁，落在左侧则判定 H₀。",
+    "segments": [
+      {
+        "en": "Welcome to Section Nine Point Three: binary hypothesis testing.",
+        "zh": "欢迎进入教材 §9.3：二元假设检验。"
+      },
+      {
+        "en": "We observe a random variable X and face exactly two rival distributions for how X was generated.",
+        "zh": "我们观测到随机变量 X，并面对恰好两种相互竞争的生成分布。"
+      },
+      {
+        "en": "The first candidate is the null hypothesis H zero, serving as our default baseline model.",
+        "zh": "第一种候选称为原假设 H₀，充当默认的基线模型。"
+      },
+      {
+        "en": "Under H zero, data follow a known density f sub X of x under H zero, or a known discrete mass function.",
+        "zh": "在 H₀ 下，数据服从已知密度 f(x; H₀)，或在离散情形下服从已知质量函数。"
+      },
+      {
+        "en": "The second candidate is the alternative hypothesis H one, carrying its own known density f sub X of x under H one.",
+        "zh": "第二种候选称为备择假设 H₁，配有自身的已知密度 f(x; H₁)。"
+      },
+      {
+        "en": "Picture Tsitsiklis's one-dimensional board sketch showing two overlapping bells along the x axis.",
+        "zh": "看 Tsitsiklis 黑板上的一维草图：横轴 x 上并立着两座重叠的钟形曲线。"
+      },
+      {
+        "en": "The cyan bell on the left shows data under H zero, while the emerald bell on the right shows data under H one.",
+        "zh": "左侧青色钟形刻画 H₀ 下的数据，右侧翠绿钟形刻画 H₁ 下的数据。"
+      },
+      {
+        "en": "An observation x arrives, and we must decide whether to stick with H zero or reject H zero for H one.",
+        "zh": "观测值 x 抵达，我们必须裁定是维持 H₀，还是拒绝 H₀ 转选 H₁。"
+      },
+      {
+        "en": "In this one-dimensional sketch, common sense plants a vertical threshold xi right between the peaks.",
+        "zh": "在这幅一维图里，常识立刻在两峰之间立起一道竖直阈值 ξ。"
+      },
+      {
+        "en": "If observed x lands above xi we reject H zero and declare H one, while below xi we decide H zero.",
+        "zh": "若观测 x 落在 ξ 右侧便拒绝 H₀ 宣告 H₁，落在左侧则判定 H₀。"
+      }
+    ]
+  },
+  {
+    "id": "s42_rejection_region_vector_space",
+    "act": 6,
+    "kind": "body",
+    "title": "Rejection Region R in General Observation Space",
+    "tts": "That simple one-dimensional threshold generalizes effortlessly to rich multi-dimensional datasets. Real studies rarely inspect one scalar reading x, instead observing an entire vector X one through X n. Whether data live on a line or inside high-dimensional space, every decision rule does one geometric act. It splits the set of all possible observations into two disjoint complementary regions. The first territory is called the rejection region capital R. Whenever realized data fall inside capital R, we reject H zero and declare H one. The second territory is its complement R complement, containing every outcome outside R. Whenever data fall inside R complement, we decline to reject H zero and decide H zero. In our one-dimensional two-bell sketch, R is simply the right ray x greater than xi and R complement is x at most xi. Now our core design question comes into focus: how should we choose the rejection region capital R.",
+    "zh": "那条简洁的一维阈值法则，可轻松推广至任意高维数据集。真实研究很少只看单个标量 x，往往采集整组观测向量 (X₁, ..., Xₙ)。无论数据落在一维数轴还是高维空间，任何判决规则本质上只做一件几何操作。它把全部可能观测结果的集合，划成两块互不相交的互补区域。第一块领地称为拒绝域 R。每当实际观测落入 R 中，我们便拒绝原假设 H₀，宣告备择假设 H₁。第二块领地是它的补集 Rᶜ，囊括 R 之外的全部可能结果。每当观测落入 Rᶜ 中，我们便不拒绝原假设，维持判定 H₀。在先前的一维双峰图里，拒绝域 R 就是右半射线 x > ξ，补集 Rᶜ 是 x ≤ ξ。于是核心设计难题清晰浮现：究竟该如何划定拒绝域 R。",
+    "segments": [
+      {
+        "en": "That simple one-dimensional threshold generalizes effortlessly to rich multi-dimensional datasets.",
+        "zh": "那条简洁的一维阈值法则，可轻松推广至任意高维数据集。"
+      },
+      {
+        "en": "Real studies rarely inspect one scalar reading x, instead observing an entire vector X one through X n.",
+        "zh": "真实研究很少只看单个标量 x，往往采集整组观测向量 (X₁, ..., Xₙ)。"
+      },
+      {
+        "en": "Whether data live on a line or inside high-dimensional space, every decision rule does one geometric act.",
+        "zh": "无论数据落在一维数轴还是高维空间，任何判决规则本质上只做一件几何操作。"
+      },
+      {
+        "en": "It splits the set of all possible observations into two disjoint complementary regions.",
+        "zh": "它把全部可能观测结果的集合，划成两块互不相交的互补区域。"
+      },
+      {
+        "en": "The first territory is called the rejection region capital R.",
+        "zh": "第一块领地称为拒绝域 R。"
+      },
+      {
+        "en": "Whenever realized data fall inside capital R, we reject H zero and declare H one.",
+        "zh": "每当实际观测落入 R 中，我们便拒绝原假设 H₀，宣告备择假设 H₁。"
+      },
+      {
+        "en": "The second territory is its complement R complement, containing every outcome outside R.",
+        "zh": "第二块领地是它的补集 Rᶜ，囊括 R 之外的全部可能结果。"
+      },
+      {
+        "en": "Whenever data fall inside R complement, we decline to reject H zero and decide H zero.",
+        "zh": "每当观测落入 Rᶜ 中，我们便不拒绝原假设，维持判定 H₀。"
+      },
+      {
+        "en": "In our one-dimensional two-bell sketch, R is simply the right ray x greater than xi and R complement is x at most xi.",
+        "zh": "在先前的一维双峰图里，拒绝域 R 就是右半射线 x > ξ，补集 Rᶜ 是 x ≤ ξ。"
+      },
+      {
+        "en": "Now our core design question comes into focus: how should we choose the rejection region capital R.",
+        "zh": "于是核心设计难题清晰浮现：究竟该如何划定拒绝域 R。"
+      }
+    ]
+  },
+  {
+    "id": "s43_type1_alpha_type2_beta_errors",
+    "act": 6,
+    "kind": "body",
+    "title": "Type I Error (alpha) & Type II Error (beta)",
+    "tts": "To compare candidate rejection regions R, we must measure how often a rule makes mistakes. Because the H zero and H one distributions overlap, every test faces exactly two types of error. First, suppose H zero is truly in effect, yet random chance pushes our observation inside rejection region R. We falsely reject H zero and declare H one, committing a Type One error, or false rejection. Its probability is written alpha, equal to probability that X lands in R under H zero. In one dimension, alpha is the glowing coral right tail of H zero extending beyond xi. Second, suppose alternative H one is actually true, yet our data happen to land outside R inside R complement. We wrongly decide H zero, committing a Type Two error, or missed detection. Its probability is written beta, equal to probability that X lands outside R under H one. Visually, beta is the violet left tail of H one below xi, and both errors must be confronted together.",
+    "zh": "为评判不同候选拒绝域 R 的优劣，我们必须度量规则犯错的频率。由于 H₀ 与 H₁ 的分布彼此重叠，任何检验都面临恰好两类错误。第一，设原假设 H₀ 实际为真，但随机波动把观测推入了拒绝域 R。我们误拒 H₀ 并宣告 H₁，犯下第一类错误，也称误拒或虚警。其概率记作 α，等于 H₀ 为真时 X 落入 R 的概率 P(X ∈ R; H₀)。在一维图示中，α 正是 H₀ 曲线延伸到 ξ 右侧的珊瑚红尾面积。第二，设想备择假设 H₁ 实际为真，可数据偏偏落在 R 之外的补集 Rᶜ。于是我们误判 H₀，犯下第二类错误，也称漏检。其概率记作 β，等于 H₁ 为真时 X 落入 Rᶜ 的概率 P(X ∉ R; H₁)。视觉上，β 是 H₁ 位于 ξ 左侧的紫色尾面积，两类错误必须同时面对。",
+    "segments": [
+      {
+        "en": "To compare candidate rejection regions R, we must measure how often a rule makes mistakes.",
+        "zh": "为评判不同候选拒绝域 R 的优劣，我们必须度量规则犯错的频率。"
+      },
+      {
+        "en": "Because the H zero and H one distributions overlap, every test faces exactly two types of error.",
+        "zh": "由于 H₀ 与 H₁ 的分布彼此重叠，任何检验都面临恰好两类错误。"
+      },
+      {
+        "en": "First, suppose H zero is truly in effect, yet random chance pushes our observation inside rejection region R.",
+        "zh": "第一，设原假设 H₀ 实际为真，但随机波动把观测推入了拒绝域 R。"
+      },
+      {
+        "en": "We falsely reject H zero and declare H one, committing a Type One error, or false rejection.",
+        "zh": "我们误拒 H₀ 并宣告 H₁，犯下第一类错误，也称误拒或虚警。"
+      },
+      {
+        "en": "Its probability is written alpha, equal to probability that X lands in R under H zero.",
+        "zh": "其概率记作 α，等于 H₀ 为真时 X 落入 R 的概率 P(X ∈ R; H₀)。"
+      },
+      {
+        "en": "In one dimension, alpha is the glowing coral right tail of H zero extending beyond xi.",
+        "zh": "在一维图示中，α 正是 H₀ 曲线延伸到 ξ 右侧的珊瑚红尾面积。"
+      },
+      {
+        "en": "Second, suppose alternative H one is actually true, yet our data happen to land outside R inside R complement.",
+        "zh": "第二，设想备择假设 H₁ 实际为真，可数据偏偏落在 R 之外的补集 Rᶜ。"
+      },
+      {
+        "en": "We wrongly decide H zero, committing a Type Two error, or missed detection.",
+        "zh": "于是我们误判 H₀，犯下第二类错误，也称漏检。"
+      },
+      {
+        "en": "Its probability is written beta, equal to probability that X lands outside R under H one.",
+        "zh": "其概率记作 β，等于 H₁ 为真时 X 落入 Rᶜ 的概率 P(X ∉ R; H₁)。"
+      },
+      {
+        "en": "Visually, beta is the violet left tail of H one below xi, and both errors must be confronted together.",
+        "zh": "视觉上，β 是 H₁ 位于 ξ 左侧的紫色尾面积，两类错误必须同时面对。"
+      }
+    ]
+  },
+  {
+    "id": "s44_bayesian_inspiration_lrt_derivation",
+    "act": 6,
+    "kind": "body",
+    "title": "Bayesian Inspiration to the Likelihood Ratio Test",
+    "tts": "How does theory tell us what shape the rejection region R should take. Tsitsiklis borrows a clean structural clue from Bayesian M A P hypothesis testing. In the Bayesian setting, pick H one when posterior P of H one given x exceeds P of H zero given x. Expanding via Bayes' rule cancels the common denominator f sub X of x cleanly from both sides. Collecting likelihood terms left and priors right yields the density ratio of H one over H zero, exceeding the prior ratio P of H zero divided by P of H one. Tsitsiklis even stops live on the board to fix his slide, confirming H one belongs in the numerator. Returning to classical statistics, we have no prior probabilities P of H zero or P of H one. So we drop the prior cutoff yet keep the ratio L of x, called the Likelihood Ratio. A huge value of L of x means data x are plausible under H one yet implausible under H zero. Thus our classical Likelihood Ratio Test rejects H zero whenever L of x exceeds a chosen threshold xi.",
+    "zh": "统计理论如何指引我们确定拒绝域 R 的理想形状呢。Tsitsiklis 从贝叶斯 MAP 假设检验中借来一条精妙的结构线索。在贝叶斯框架下，当后验 P(H₁ | x) 大于 P(H₀ | x) 时选定 H₁。展开贝叶斯法则后，公共分母 f(x) 从不等式两侧干脆消去。把似然归左、先验归右，便得 H₁ 与 H₀ 的密度比值，要求它大于先验比值 P(H₀) / P(H₁)。Tsitsiklis 甚至当场修正了幻灯片笔误，确认分子必须是 H₁。回到经典统计学，我们并不拥有先验概率 P(H₀) 与 P(H₁)。于是舍去先验阈值，原样保留似然比 L(x) = f(x; H₁)/f(x; H₀)。巨大的 L(x) 意味着观测数据 x 在 H₁ 下合情合理，在 H₀ 下却极度反常。因此经典似然比检验在 L(x) > ξ 时拒绝原假设 H₀。",
+    "segments": [
+      {
+        "en": "How does theory tell us what shape the rejection region R should take.",
+        "zh": "统计理论如何指引我们确定拒绝域 R 的理想形状呢。"
+      },
+      {
+        "en": "Tsitsiklis borrows a clean structural clue from Bayesian M A P hypothesis testing.",
+        "zh": "Tsitsiklis 从贝叶斯 MAP 假设检验中借来一条精妙的结构线索。"
+      },
+      {
+        "en": "In the Bayesian setting, pick H one when posterior P of H one given x exceeds P of H zero given x.",
+        "zh": "在贝叶斯框架下，当后验 P(H₁ | x) 大于 P(H₀ | x) 时选定 H₁。"
+      },
+      {
+        "en": "Expanding via Bayes' rule cancels the common denominator f sub X of x cleanly from both sides.",
+        "zh": "展开贝叶斯法则后，公共分母 f(x) 从不等式两侧干脆消去。"
+      },
+      {
+        "en": "Collecting likelihood terms left and priors right yields the density ratio of H one over H zero,",
+        "zh": "把似然归左、先验归右，便得 H₁ 与 H₀ 的密度比值，"
+      },
+      {
+        "en": "exceeding the prior ratio P of H zero divided by P of H one.",
+        "zh": "要求它大于先验比值 P(H₀) / P(H₁)。"
+      },
+      {
+        "en": "Tsitsiklis even stops live on the board to fix his slide, confirming H one belongs in the numerator.",
+        "zh": "Tsitsiklis 甚至当场修正了幻灯片笔误，确认分子必须是 H₁。"
+      },
+      {
+        "en": "Returning to classical statistics, we have no prior probabilities P of H zero or P of H one.",
+        "zh": "回到经典统计学，我们并不拥有先验概率 P(H₀) 与 P(H₁)。"
+      },
+      {
+        "en": "So we drop the prior cutoff yet keep the ratio L of x, called the Likelihood Ratio.",
+        "zh": "于是舍去先验阈值，原样保留似然比 L(x) = f(x; H₁)/f(x; H₀)。"
+      },
+      {
+        "en": "A huge value of L of x means data x are plausible under H one yet implausible under H zero.",
+        "zh": "巨大的 L(x) 意味着观测数据 x 在 H₁ 下合情合理，在 H₀ 下却极度反常。"
+      },
+      {
+        "en": "Thus our classical Likelihood Ratio Test rejects H zero whenever L of x exceeds a chosen threshold xi.",
+        "zh": "因此经典似然比检验在 L(x) > ξ 时拒绝原假设 H₀。"
+      }
+    ]
+  },
+  {
+    "id": "s45_alpha_beta_tradeoff_question",
+    "act": 6,
+    "kind": "question",
+    "holdFrames": 180,
+    "title": "Question Hold #4: The Alpha vs. Beta Threshold Trade-Off",
+    "tts": "Pause and test the core trade-off governing every hypothesis test in science. Look at our two overlapping bells: null H zero sits left, alternative H one sits right. Here likelihood ratio L of x rises monotonically with x, so L of x greater than xi reduces to x greater than xi. Coral area alpha lies under H zero to the right of xi, measuring false rejections. Violet area beta lies under H one to the left of xi, measuring missed detections. Ideally we would shrink both alpha and beta down to zero at once. Suppose you guard strictly against false alarms and slide threshold xi rightward so alpha becomes noticeably smaller. With fixed distributions and fixed sample size, does Type Two error beta shrink too, grow larger, or stay unchanged?",
+    "zh": "暂停片刻，检验支配着科学中每一项假设检验的核心权衡。细看两座重叠钟形：原假设 H₀ 偏左，备择假设 H₁ 偏右。这里似然比 L(x) 随 x 单调上升，故 L(x) > ξ 化简为 x > ξ。位于 ξ 右侧、H₀ 下的珊瑚红面积 α，度量误拒概率。位于 ξ 左侧、H₁ 下的紫色面积 β，度量漏检概率。理想情况下，我们恨不得同时把 α 与 β 压成零。假设你严防虚警，把阈值 ξ 严格向右滑动，从而明显压低了第一类错误 α。在分布与样本量固定时，第二类错误 β 会随之缩小、必然增大，还是保持不变？",
+    "segments": [
+      {
+        "en": "Pause and test the core trade-off governing every hypothesis test in science.",
+        "zh": "暂停片刻，检验支配着科学中每一项假设检验的核心权衡。"
+      },
+      {
+        "en": "Look at our two overlapping bells: null H zero sits left, alternative H one sits right.",
+        "zh": "细看两座重叠钟形：原假设 H₀ 偏左，备择假设 H₁ 偏右。"
+      },
+      {
+        "en": "Here likelihood ratio L of x rises monotonically with x, so L of x greater than xi reduces to x greater than xi.",
+        "zh": "这里似然比 L(x) 随 x 单调上升，故 L(x) > ξ 化简为 x > ξ。"
+      },
+      {
+        "en": "Coral area alpha lies under H zero to the right of xi, measuring false rejections.",
+        "zh": "位于 ξ 右侧、H₀ 下的珊瑚红面积 α，度量误拒概率。"
+      },
+      {
+        "en": "Violet area beta lies under H one to the left of xi, measuring missed detections.",
+        "zh": "位于 ξ 左侧、H₁ 下的紫色面积 β，度量漏检概率。"
+      },
+      {
+        "en": "Ideally we would shrink both alpha and beta down to zero at once.",
+        "zh": "理想情况下，我们恨不得同时把 α 与 β 压成零。"
+      },
+      {
+        "en": "Suppose you guard strictly against false alarms and slide threshold xi rightward so alpha becomes noticeably smaller.",
+        "zh": "假设你严防虚警，把阈值 ξ 严格向右滑动，从而明显压低了第一类错误 α。"
+      },
+      {
+        "en": "With fixed distributions and fixed sample size, does Type Two error beta shrink too, grow larger, or stay unchanged?",
+        "zh": "在分布与样本量固定时，第二类错误 β 会随之缩小、必然增大，还是保持不变？"
+      }
+    ]
+  },
+  {
+    "id": "s46_fixing_alpha_choosing_threshold",
+    "act": 6,
+    "kind": "body",
+    "title": "Resolving the Trade-Off: Fixing Significance Level alpha",
+    "tts": "The right answer is that beta inevitably grows larger. Watch the golden threshold blade xi glide rightward across the two bells. Shrinking rejection region R trims coral area under H zero, lowering false-rejection risk alpha. Yet every step R retreats expands complement R complement, scooping extra violet H one mass directly into beta. At fixed sample size, alpha and beta are locked in an unavoidable trade-off. So how do classical statisticians actually pick critical threshold xi without Bayesian priors. Tsitsiklis presents the universal classical recipe that closes Lecture Twenty Four. First, fix your acceptable false-rejection budget alpha in advance, such as five percent, called the significance level. Second, solve probability of L of X exceeding xi under H zero equals alpha to nail down threshold xi. Then Type Two error beta follows automatically under H one, setting up Lecture Twenty Five's Neyman-Pearson theorem.",
+    "zh": "正确答案是：β 必然随之增大。观察金色阈值 ξ 沿重叠双峰向右平稳滑动。收缩拒绝域 R 裁去 H₀ 下的珊瑚红尾面积，确实压低了误拒风险 α。但 R 每退一步，补集 Rᶜ 便扩大同等宽度，把 H₁ 下更多紫色质量扫进 β。在固定样本量下，α 与 β 牢牢锁死在一场无法回避的权衡之中。那么没有贝叶斯先验时，经典统计学家究竟如何敲定阈值 ξ。Tsitsiklis 给出为第24讲收尾的通用经典步骤。第一步，预先选定并锁死可接受的误拒预算 α，例如 5%，称为显著性水平。第二步，求解方程 P(L(X) > ξ; H₀) = α，精准锁定临界阈值 ξ。随后第二类错误 β 由 H₁ 自然确定，正好接上第25讲的奈曼-皮尔逊定理。",
+    "segments": [
+      {
+        "en": "The right answer is that beta inevitably grows larger.",
+        "zh": "正确答案是：β 必然随之增大。"
+      },
+      {
+        "en": "Watch the golden threshold blade xi glide rightward across the two bells.",
+        "zh": "观察金色阈值 ξ 沿重叠双峰向右平稳滑动。"
+      },
+      {
+        "en": "Shrinking rejection region R trims coral area under H zero, lowering false-rejection risk alpha.",
+        "zh": "收缩拒绝域 R 裁去 H₀ 下的珊瑚红尾面积，确实压低了误拒风险 α。"
+      },
+      {
+        "en": "Yet every step R retreats expands complement R complement, scooping extra violet H one mass directly into beta.",
+        "zh": "但 R 每退一步，补集 Rᶜ 便扩大同等宽度，把 H₁ 下更多紫色质量扫进 β。"
+      },
+      {
+        "en": "At fixed sample size, alpha and beta are locked in an unavoidable trade-off.",
+        "zh": "在固定样本量下，α 与 β 牢牢锁死在一场无法回避的权衡之中。"
+      },
+      {
+        "en": "So how do classical statisticians actually pick critical threshold xi without Bayesian priors.",
+        "zh": "那么没有贝叶斯先验时，经典统计学家究竟如何敲定阈值 ξ。"
+      },
+      {
+        "en": "Tsitsiklis presents the universal classical recipe that closes Lecture Twenty Four.",
+        "zh": "Tsitsiklis 给出为第24讲收尾的通用经典步骤。"
+      },
+      {
+        "en": "First, fix your acceptable false-rejection budget alpha in advance, such as five percent, called the significance level.",
+        "zh": "第一步，预先选定并锁死可接受的误拒预算 α，例如 5%，称为显著性水平。"
+      },
+      {
+        "en": "Second, solve probability of L of X exceeding xi under H zero equals alpha to nail down threshold xi.",
+        "zh": "第二步，求解方程 P(L(X) > ξ; H₀) = α，精准锁定临界阈值 ξ。"
+      },
+      {
+        "en": "Then Type Two error beta follows automatically under H one, setting up Lecture Twenty Five's Neyman-Pearson theorem.",
+        "zh": "随后第二类错误 β 由 H₁ 自然确定，正好接上第25讲的奈曼-皮尔逊定理。"
+      }
+    ]
+  },
+  {
+    "id": "s47_pitfalls_and_lrt_codex_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate #3: Pitfalls & Likelihood Ratio Testing",
+    "tts": "Let us etch the second half of Lecture Twenty Four onto our third archival cotton-paper plate. Left column archives regression diagnostics and the three real-world pitfalls from Section Nine Point Two. At top sits R squared, mirrored by one minus var of Y given X over var of Y, splitting signal from noise. Below stand three ink reminders: fan-shaped heteroscedasticity where noisy outliers hijack ordinary least squares, diagonal multicollinearity like two S A T scores destabilizing slopes, and the law that correlation never proves causation. Right column unveils binary hypothesis testing from Section Nine Point Three. Observation space divides into rejection region R choosing H one and complement R complement choosing H zero. Overlapping watercolor bells display Type One error alpha and Type Two error beta locked in threshold trade-off. At the base glows the classical Likelihood Ratio Test: reject H zero whenever L of x exceeds xi. Fix significance level alpha first, solve for threshold xi, and evaluate beta, completing our three-plate atlas.",
+    "zh": "让我们把第24讲的下半篇章，镌刻在第三张档案棉纸图版之上。左栏归档教材 §9.2 的回归诊断指标与三大现实陷阱。顶端是 R²，对应 1 − var(Y | X)/var(Y)，切分信号与噪声。下方立着三幅钢笔警示：扇形异方差令嘈杂大误差劫持普通最小二乘，如两次 SAT 般的对角共线性令斜率摇摆，以及相关绝不等于因果的铁律。右栏呈现教材 §9.3 的二元假设检验全貌。观测空间划分为选定 H₁ 的拒绝域 R 与维持 H₀ 的补集 Rᶜ。重叠水彩钟形展露陷入阈值权衡的第一类错误 α 与第二类错误 β。底端镌刻似然比检验：当 L(x) = f(x; H₁)/f(x; H₀) > ξ 拒 H₀。先锁显著性水平 α，反解阈值 ξ，再评定 β，三张档案图谱至此圆满合璧。",
+    "segments": [
+      {
+        "en": "Let us etch the second half of Lecture Twenty Four onto our third archival cotton-paper plate.",
+        "zh": "让我们把第24讲的下半篇章，镌刻在第三张档案棉纸图版之上。"
+      },
+      {
+        "en": "Left column archives regression diagnostics and the three real-world pitfalls from Section Nine Point Two.",
+        "zh": "左栏归档教材 §9.2 的回归诊断指标与三大现实陷阱。"
+      },
+      {
+        "en": "At top sits R squared, mirrored by one minus var of Y given X over var of Y, splitting signal from noise.",
+        "zh": "顶端是 R²，对应 1 − var(Y | X)/var(Y)，切分信号与噪声。"
+      },
+      {
+        "en": "Below stand three ink reminders: fan-shaped heteroscedasticity where noisy outliers hijack ordinary least squares,",
+        "zh": "下方立着三幅钢笔警示：扇形异方差令嘈杂大误差劫持普通最小二乘，"
+      },
+      {
+        "en": "diagonal multicollinearity like two S A T scores destabilizing slopes, and the law that correlation never proves causation.",
+        "zh": "如两次 SAT 般的对角共线性令斜率摇摆，以及相关绝不等于因果的铁律。"
+      },
+      {
+        "en": "Right column unveils binary hypothesis testing from Section Nine Point Three.",
+        "zh": "右栏呈现教材 §9.3 的二元假设检验全貌。"
+      },
+      {
+        "en": "Observation space divides into rejection region R choosing H one and complement R complement choosing H zero.",
+        "zh": "观测空间划分为选定 H₁ 的拒绝域 R 与维持 H₀ 的补集 Rᶜ。"
+      },
+      {
+        "en": "Overlapping watercolor bells display Type One error alpha and Type Two error beta locked in threshold trade-off.",
+        "zh": "重叠水彩钟形展露陷入阈值权衡的第一类错误 α 与第二类错误 β。"
+      },
+      {
+        "en": "At the base glows the classical Likelihood Ratio Test: reject H zero whenever L of x exceeds xi.",
+        "zh": "底端镌刻似然比检验：当 L(x) = f(x; H₁)/f(x; H₀) > ξ 拒 H₀。"
+      },
+      {
+        "en": "Fix significance level alpha first, solve for threshold xi, and evaluate beta, completing our three-plate atlas.",
+        "zh": "先锁显著性水平 α，反解阈值 ξ，再评定 β，三张档案图谱至此圆满合璧。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l24_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Grand Constellation of Classical Inference II",
+    "tts": "Step back and behold the full mathematical constellation we built across Lecture Twenty Four. We started in the classical worldview where unknown theta is a constant, contrasting maximum likelihood with flat-prior Bayesian M A P. We anchored frequentist ninety five percent confidence in random interval procedures. We extended C L T intervals to unknown sigma via sample variance, Student's t tails, and conservative polling bounds. In Section Nine Point Two, we proved least-squares regression is secretly Gaussian maximum likelihood. We unlocked closed-form formulas anchored at the centroid and sample covariance over variance, plus exact unbiasedness and leverage-driven variances. We expanded seamlessly into multiple predictors and nonlinear feature maps while guarding against overfitting, heteroscedasticity, collinearity, and false causality. Finally, Section Nine Point Three introduced rejection regions, Type One alpha versus Type Two beta trade-offs, and the Likelihood Ratio Test. Next time in Lecture Twenty Five, we prove its optimality via the Neyman-Pearson Lemma and master significance testing and p-values. Thank you for exploring Classical Inference Two with us.",
+    "zh": "退后一步，仰望我们在第24讲中铸就的整片数学星图。我们从未知参数 θ 为常数的经典视角启程，辨明最大似然与平坦先验 MAP 的异同。我们将 95% 置信度的频率学派真义锚定在随机区间流程本身。我们借样本方差、学生 t 厚尾与保守民调上界，把 CLT 区间拓展至未知 σ。在 §9.2 中，我们证得最小二乘回归暗中正是高斯最大似然估计。我们揭晓质心与样本协方差比方差闭式解，并推导出无偏性与杠杆主导的方差。我们顺滑拓展至多元预测与非线性特征映射，筑牢防范过拟合、异方差、共线性与伪因果的防线。最后，§9.3 引入拒绝域、α 与 β 的权衡，以及由 α 标定的似然比检验。下一讲第25讲，我们将借奈曼-皮尔逊引理证明其最优性，并掌握显著性检验与 p 值。感谢与我们一同探索《经典推断二》。",
+    "segments": [
+      {
+        "en": "Step back and behold the full mathematical constellation we built across Lecture Twenty Four.",
+        "zh": "退后一步，仰望我们在第24讲中铸就的整片数学星图。"
+      },
+      {
+        "en": "We started in the classical worldview where unknown theta is a constant, contrasting maximum likelihood with flat-prior Bayesian M A P.",
+        "zh": "我们从未知参数 θ 为常数的经典视角启程，辨明最大似然与平坦先验 MAP 的异同。"
+      },
+      {
+        "en": "We anchored frequentist ninety five percent confidence in random interval procedures.",
+        "zh": "我们将 95% 置信度的频率学派真义锚定在随机区间流程本身。"
+      },
+      {
+        "en": "We extended C L T intervals to unknown sigma via sample variance, Student's t tails, and conservative polling bounds.",
+        "zh": "我们借样本方差、学生 t 厚尾与保守民调上界，把 CLT 区间拓展至未知 σ。"
+      },
+      {
+        "en": "In Section Nine Point Two, we proved least-squares regression is secretly Gaussian maximum likelihood.",
+        "zh": "在 §9.2 中，我们证得最小二乘回归暗中正是高斯最大似然估计。"
+      },
+      {
+        "en": "We unlocked closed-form formulas anchored at the centroid and sample covariance over variance, plus exact unbiasedness and leverage-driven variances.",
+        "zh": "我们揭晓质心与样本协方差比方差闭式解，并推导出无偏性与杠杆主导的方差。"
+      },
+      {
+        "en": "We expanded seamlessly into multiple predictors and nonlinear feature maps while guarding against overfitting, heteroscedasticity, collinearity, and false causality.",
+        "zh": "我们顺滑拓展至多元预测与非线性特征映射，筑牢防范过拟合、异方差、共线性与伪因果的防线。"
+      },
+      {
+        "en": "Finally, Section Nine Point Three introduced rejection regions, Type One alpha versus Type Two beta trade-offs, and the Likelihood Ratio Test.",
+        "zh": "最后，§9.3 引入拒绝域、α 与 β 的权衡，以及由 α 标定的似然比检验。"
+      },
+      {
+        "en": "Next time in Lecture Twenty Five, we prove its optimality via the Neyman-Pearson Lemma and master significance testing and p-values.",
+        "zh": "下一讲第25讲，我们将借奈曼-皮尔逊引理证明其最优性，并掌握显著性检验与 p 值。"
+      },
+      {
+        "en": "Thank you for exploring Classical Inference Two with us.",
+        "zh": "感谢与我们一同探索《经典推断二》。"
+      }
+    ]
+  }
+]

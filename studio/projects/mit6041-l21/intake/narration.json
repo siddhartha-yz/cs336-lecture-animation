@@ -1,0 +1,2474 @@
+[
+  {
+    "id": "s01_l21_opening_reality_to_models",
+    "act": 1,
+    "kind": "body",
+    "title": "From Reality and Data to Probabilistic Models",
+    "tts": "Welcome to Lecture Twenty One of MIT Six Zero Four One, where Professor John Tsitsiklis opens the grand chapter on Bayesian statistical inference. Throughout the first twenty lectures, we lived inside forward probabilistic models. Now we reverse the arrow and confront real phenomena unfolding out in the world. Picture customers walking through the doors of a neighborhood bank over time. We observe that reality, record the arrival times, and collect raw data from the floor. From those data, we try to construct a clean mathematical model of what is actually happening. First comes the structural modeling question: is this arrival process Poisson, or something different. Second comes parameter estimation: if it is Poisson, what is its true arrival rate lambda. Once we determine both the model and its numerical parameters, the real payoff arrives immediately. We can forecast future bank traffic or infer hidden aspects of reality we never observe directly.",
+    "zh": "欢迎来到 MIT 6.041 第21讲，John Tsitsiklis 教授将开启贝叶斯统计推断的宏大篇章。在前二十讲里，我们一直沉浸在正向概率模型之中。现在我们要反转箭头，直面现实世界里正在发生的真实过程。想象顾客随时间陆续步入一家社区银行的大门。我们观测这一现实，记下每次到达时刻，从而收集到原始数据。依据这些数据，我们试图为背后运转的机制建立精准数学模型。首先是结构建模问题：该到达过程究竟是泊松过程，还是别的过程。其次是参数估计：如果它是泊松过程，它的真实到达率 λ 是多少。一旦确定了模型与具体参数，回报便立刻显现。我们就能预测未来客流，或推断那些无法直接观测的隐藏真相。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Twenty One of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第21讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis opens the grand chapter on Bayesian statistical inference.",
+        "zh": "John Tsitsiklis 教授将开启贝叶斯统计推断的宏大篇章。"
+      },
+      {
+        "en": "Throughout the first twenty lectures, we lived inside forward probabilistic models.",
+        "zh": "在前二十讲里，我们一直沉浸在正向概率模型之中。"
+      },
+      {
+        "en": "Now we reverse the arrow and confront real phenomena unfolding out in the world.",
+        "zh": "现在我们要反转箭头，直面现实世界里正在发生的真实过程。"
+      },
+      {
+        "en": "Picture customers walking through the doors of a neighborhood bank over time.",
+        "zh": "想象顾客随时间陆续步入一家社区银行的大门。"
+      },
+      {
+        "en": "We observe that reality, record the arrival times, and collect raw data from the floor.",
+        "zh": "我们观测这一现实，记下每次到达时刻，从而收集到原始数据。"
+      },
+      {
+        "en": "From those data, we try to construct a clean mathematical model of what is actually happening.",
+        "zh": "依据这些数据，我们试图为背后运转的机制建立精准数学模型。"
+      },
+      {
+        "en": "First comes the structural modeling question: is this arrival process Poisson, or something different.",
+        "zh": "首先是结构建模问题：该到达过程究竟是泊松过程，还是别的过程。"
+      },
+      {
+        "en": "Second comes parameter estimation: if it is Poisson, what is its true arrival rate lambda.",
+        "zh": "其次是参数估计：如果它是泊松过程，它的真实到达率 λ 是多少。"
+      },
+      {
+        "en": "Once we determine both the model and its numerical parameters, the real payoff arrives immediately.",
+        "zh": "一旦确定了模型与具体参数，回报便立刻显现。"
+      },
+      {
+        "en": "We can forecast future bank traffic or infer hidden aspects of reality we never observe directly.",
+        "zh": "我们就能预测未来客流，或推断那些无法直接观测的隐藏真相。"
+      }
+    ]
+  },
+  {
+    "id": "s02_polling_and_medical_trials",
+    "act": 1,
+    "kind": "body",
+    "title": "Polling Preferences and Medical Trials",
+    "tts": "This discipline of statistical inference is not an abstract corner of mathematics. As Tsitsiklis emphasizes right away, inference shows up practically everywhere in modern life. Look first at the polling examples we analyzed carefully over the last two lectures. You survey a finite random sample of citizens drawn from a vast nationwide population. From those sample answers alone, you infer hidden political preferences across millions of people. Now turn to the medical field, where every statistical inference carries high human stakes. Suppose researchers develop a promising new drug and ask whether it truly makes a difference. Doctors run controlled clinical trials, track patient outcomes, and gather noisy measurements. Because individual patients respond unpredictably, raw trial tables never speak cleanly by themselves. Statistical inference supplies the systematic discipline for turning trial data into a principled verdict. Is the new drug genuinely useful to patients, or merely indistinguishable from random chance.",
+    "zh": "统计推断这门学科，绝不是数学里偏安一隅的抽象角落。正如 Tsitsiklis 开篇强调的，推断几乎渗透在现代生活的每个角落。先看前两讲里我们深入剖析过的民意调查实例。你从庞大总体中抽取一组有限的随机公民样本。仅凭这些样本回答，你就要推断数百万人的潜在倾向。再把目光转向医学领域，每一次统计推断都关乎重大的人命关天。假设研究者研制出一种颇具前景的新药，追问它是否真有疗效。医生开展对照临床试验，追踪患者转归，收集含噪的观测数据。由于不同患者的反应充满随机波动，原始试验数据不会自动吐露真相。统计推断提供系统方法，将试验数据转化为有理有据的科学裁决。这种新药究竟对患者确有奇效，还是与纯属巧合毫无二致。",
+    "segments": [
+      {
+        "en": "This discipline of statistical inference is not an abstract corner of mathematics.",
+        "zh": "统计推断这门学科，绝不是数学里偏安一隅的抽象角落。"
+      },
+      {
+        "en": "As Tsitsiklis emphasizes right away, inference shows up practically everywhere in modern life.",
+        "zh": "正如 Tsitsiklis 开篇强调的，推断几乎渗透在现代生活的每个角落。"
+      },
+      {
+        "en": "Look first at the polling examples we analyzed carefully over the last two lectures.",
+        "zh": "先看前两讲里我们深入剖析过的民意调查实例。"
+      },
+      {
+        "en": "You survey a finite random sample of citizens drawn from a vast nationwide population.",
+        "zh": "你从庞大总体中抽取一组有限的随机公民样本。"
+      },
+      {
+        "en": "From those sample answers alone, you infer hidden political preferences across millions of people.",
+        "zh": "仅凭这些样本回答，你就要推断数百万人的潜在倾向。"
+      },
+      {
+        "en": "Now turn to the medical field, where every statistical inference carries high human stakes.",
+        "zh": "再把目光转向医学领域，每一次统计推断都关乎重大的人命关天。"
+      },
+      {
+        "en": "Suppose researchers develop a promising new drug and ask whether it truly makes a difference.",
+        "zh": "假设研究者研制出一种颇具前景的新药，追问它是否真有疗效。"
+      },
+      {
+        "en": "Doctors run controlled clinical trials, track patient outcomes, and gather noisy measurements.",
+        "zh": "医生开展对照临床试验，追踪患者转归，收集含噪的观测数据。"
+      },
+      {
+        "en": "Because individual patients respond unpredictably, raw trial tables never speak cleanly by themselves.",
+        "zh": "由于不同患者的反应充满随机波动，原始试验数据不会自动吐露真相。"
+      },
+      {
+        "en": "Statistical inference supplies the systematic discipline for turning trial data into a principled verdict.",
+        "zh": "统计推断提供系统方法，将试验数据转化为有理有据的科学裁决。"
+      },
+      {
+        "en": "Is the new drug genuinely useful to patients, or merely indistinguishable from random chance.",
+        "zh": "这种新药究竟对患者确有奇效，还是与纯属巧合毫无二致。"
+      }
+    ]
+  },
+  {
+    "id": "s03_netflix_and_sp500",
+    "act": 1,
+    "kind": "body",
+    "title": "Netflix Recommendations and Financial Time Series",
+    "tts": "Tsitsiklis next spotlights a livelier modern arena: the famous Netflix recommendation competition. Netflix hands statisticians an enormous table pairing millions of viewers with thousands of movies. Viewers rate some films, say assigning a four to one favorite movie, while leaving most cells blank. The challenge is predicting how strongly a given viewer will enjoy an unseen movie. Intuition suggests comparing users whose past rating histories look remarkably similar. If a similar viewer already rated that movie, their score offers a vital statistical clue. In practice, winning teams deployed every heavy piece of statistical machinery available. Meanwhile, across finance, analysts stare at historical sequences of the S and P index. Looking at that jagged historical trajectory, financial analysts ask two classic inference questions. Which probabilistic model from our growing toolkit best describes these market fluctuations, and how can we infer and forecast what is likely to unfold next.",
+    "zh": "Tsitsiklis 接着点出一个更时髦的现代舞台：著名的网飞推荐算法竞赛。网飞向统计学家抛出一张庞大表格，行是数百万观众，列是数千部电影。观众只给少数影片打分，例如给某部心头好打了 4 分，而绝大多数格子空白。任务在于预测某位观众对一部尚未观看的电影会有多喜欢。直觉告诉我们，可以寻找过往评分轨迹高度相似的其他观众。如果这位相似观众已经评价过该片，他的分数便是关键统计线索。实战中，获胜团队几乎动用了统计学库中一切重型数学武器。与此同时，在金融界，分析师紧盯着标普指数的历史数值序列。望着这条锯齿起伏的历史曲线，金融分析师提出两个经典推断问题。工具箱里哪种概率模型最能刻画这组市场波动，我们又该如何据此推断并预测接下来最可能上演的走势。",
+    "segments": [
+      {
+        "en": "Tsitsiklis next spotlights a livelier modern arena: the famous Netflix recommendation competition.",
+        "zh": "Tsitsiklis 接着点出一个更时髦的现代舞台：著名的网飞推荐算法竞赛。"
+      },
+      {
+        "en": "Netflix hands statisticians an enormous table pairing millions of viewers with thousands of movies.",
+        "zh": "网飞向统计学家抛出一张庞大表格，行是数百万观众，列是数千部电影。"
+      },
+      {
+        "en": "Viewers rate some films, say assigning a four to one favorite movie, while leaving most cells blank.",
+        "zh": "观众只给少数影片打分，例如给某部心头好打了 4 分，而绝大多数格子空白。"
+      },
+      {
+        "en": "The challenge is predicting how strongly a given viewer will enjoy an unseen movie.",
+        "zh": "任务在于预测某位观众对一部尚未观看的电影会有多喜欢。"
+      },
+      {
+        "en": "Intuition suggests comparing users whose past rating histories look remarkably similar.",
+        "zh": "直觉告诉我们，可以寻找过往评分轨迹高度相似的其他观众。"
+      },
+      {
+        "en": "If a similar viewer already rated that movie, their score offers a vital statistical clue.",
+        "zh": "如果这位相似观众已经评价过该片，他的分数便是关键统计线索。"
+      },
+      {
+        "en": "In practice, winning teams deployed every heavy piece of statistical machinery available.",
+        "zh": "实战中，获胜团队几乎动用了统计学库中一切重型数学武器。"
+      },
+      {
+        "en": "Meanwhile, across finance, analysts stare at historical sequences of the S and P index.",
+        "zh": "与此同时，在金融界，分析师紧盯着标普指数的历史数值序列。"
+      },
+      {
+        "en": "Looking at that jagged historical trajectory, financial analysts ask two classic inference questions.",
+        "zh": "望着这条锯齿起伏的历史曲线，金融分析师提出两个经典推断问题。"
+      },
+      {
+        "en": "Which probabilistic model from our growing toolkit best describes these market fluctuations,",
+        "zh": "工具箱里哪种概率模型最能刻画这组市场波动，"
+      },
+      {
+        "en": "and how can we infer and forecast what is likely to unfold next.",
+        "zh": "我们又该如何据此推断并预测接下来最可能上演的走势。"
+      }
+    ]
+  },
+  {
+    "id": "s04_signals_and_planetary_orbits",
+    "act": 1,
+    "kind": "body",
+    "title": "Noisy Signals and Astronomical Orbits",
+    "tts": "Across electrical engineering, anywhere noise corrupts a measurement, inference steps directly onstage. Signal processing, at its core, is simply statistical inference performed on waveforms. A receiver records a noisy voltage trace and must figure out what clean signal was sent. Yet the deepest historical root of inference reaches back centuries to the night sky. Early astronomers patiently tracked the shifting positions of planets and comets across the night sky. Newtonian physical theory gave them geometric orbital curves to test against the stars. A planet should trace a closed ellipse, while a visiting comet might follow a parabola or hyperbola. Still, telescopic sightings were never exact, always blurred by atmospheric and human measurement error. Astronomers faced a classic inference puzzle: which exact orbital curve best fits those noisy dots. Out of that celestial quest to extract clean geometry from noisy skies, modern statistics was born.",
+    "zh": "在电子工程领域，凡是噪声污染观测之处，统计推断便立刻登台。信号处理从本质上讲，就是在波形数据上开展的统计推断。接收端录下含噪电压波形，必须还原出发射端究竟送出了什么干净信号。然而统计推断最深远的历史源头，可以追溯到数百年前的夜空观测。早期天文学家耐心记录行星与彗星在天穹上不断移动的位置。物理理论为他们提供了可供星象检验的几何轨道曲线。行星应循闭合椭圆运行，而造访的彗星则可能沿抛物线或双曲线掠过。但望远镜读数从不绝对精确，总会受到大气扰动与人为测量误差的模糊。天文学家面对着经典的推断难题：哪一条精确轨道最贴合这些含噪星点。正是从这份在含噪星空中还原纯净几何的探索里，现代统计学应运而生。",
+    "segments": [
+      {
+        "en": "Across electrical engineering, anywhere noise corrupts a measurement, inference steps directly onstage.",
+        "zh": "在电子工程领域，凡是噪声污染观测之处，统计推断便立刻登台。"
+      },
+      {
+        "en": "Signal processing, at its core, is simply statistical inference performed on waveforms.",
+        "zh": "信号处理从本质上讲，就是在波形数据上开展的统计推断。"
+      },
+      {
+        "en": "A receiver records a noisy voltage trace and must figure out what clean signal was sent.",
+        "zh": "接收端录下含噪电压波形，必须还原出发射端究竟送出了什么干净信号。"
+      },
+      {
+        "en": "Yet the deepest historical root of inference reaches back centuries to the night sky.",
+        "zh": "然而统计推断最深远的历史源头，可以追溯到数百年前的夜空观测。"
+      },
+      {
+        "en": "Early astronomers patiently tracked the shifting positions of planets and comets across the night sky.",
+        "zh": "早期天文学家耐心记录行星与彗星在天穹上不断移动的位置。"
+      },
+      {
+        "en": "Newtonian physical theory gave them geometric orbital curves to test against the stars.",
+        "zh": "物理理论为他们提供了可供星象检验的几何轨道曲线。"
+      },
+      {
+        "en": "A planet should trace a closed ellipse, while a visiting comet might follow a parabola or hyperbola.",
+        "zh": "行星应循闭合椭圆运行，而造访的彗星则可能沿抛物线或双曲线掠过。"
+      },
+      {
+        "en": "Still, telescopic sightings were never exact, always blurred by atmospheric and human measurement error.",
+        "zh": "但望远镜读数从不绝对精确，总会受到大气扰动与人为测量误差的模糊。"
+      },
+      {
+        "en": "Astronomers faced a classic inference puzzle: which exact orbital curve best fits those noisy dots.",
+        "zh": "天文学家面对着经典的推断难题：哪一条精确轨道最贴合这些含噪星点。"
+      },
+      {
+        "en": "Out of that celestial quest to extract clean geometry from noisy skies, modern statistics was born.",
+        "zh": "正是从这份在含噪星空中还原纯净几何的探索里，现代统计学应运而生。"
+      }
+    ]
+  },
+  {
+    "id": "s05_probability_vs_statistics_uniqueness",
+    "act": 1,
+    "kind": "body",
+    "title": "Probability Versus Statistics: Unique Answers Versus Methods",
+    "tts": "Before diving into formulas, Tsitsiklis pauses to clarify how inference relates to probability. Mathematically, the final lectures of this course introduce zero new probability axioms or theorems. Every calculation we perform is an applied exercise built from tools you already master. Yet conceptually, stepping from probability into statistics shifts the entire ground beneath your feet. In a probability problem, the distributions are handed to you upfront. The axioms act like a precision lens, locking onto one unique, unambiguous correct answer. In a statistical inference problem, that comforting uniqueness vanishes completely. Hand two thoughtful statisticians the exact same noisy planetary trajectory data, and they may reasonably propose two genuinely different estimation methods. One method shines under one desirable performance criterion, while its rival excels under another. Because no single rule dominates everywhere, we master the core concepts behind each family of methods.",
+    "zh": "深入公式之前，Tsitsiklis 先停下来厘清统计推断与概率论的关系。从纯数学角度看，本课程最后几讲不会引入任何新的概率公理或定理。我们要做的每一次演算，都是把你早已熟练掌握的概率工具付诸应用。但在观念层面，从概率论跨入统计学，脚下的基石会发生根本转变。在概率论题目里，所有概率分布都在开局就明明白白地交到你手中。概率公理宛如精密透镜，牢牢锁定唯一且毫无歧义的标准答案。可到了统计推断问题里，这种令人安心的唯一性彻底消失了。把完全相同的含噪行星轨道观测数据交给两位严谨的统计学家，他们完全有理由各自提出截然不同的估计方法。一种方法在某项评价指标下光芒四射，对手却在另一项指标下更胜一筹。既然没有哪条法则能处处称王，我们要吃透每类方法背后的核心思想。",
+    "segments": [
+      {
+        "en": "Before diving into formulas, Tsitsiklis pauses to clarify how inference relates to probability.",
+        "zh": "深入公式之前，Tsitsiklis 先停下来厘清统计推断与概率论的关系。"
+      },
+      {
+        "en": "Mathematically, the final lectures of this course introduce zero new probability axioms or theorems.",
+        "zh": "从纯数学角度看，本课程最后几讲不会引入任何新的概率公理或定理。"
+      },
+      {
+        "en": "Every calculation we perform is an applied exercise built from tools you already master.",
+        "zh": "我们要做的每一次演算，都是把你早已熟练掌握的概率工具付诸应用。"
+      },
+      {
+        "en": "Yet conceptually, stepping from probability into statistics shifts the entire ground beneath your feet.",
+        "zh": "但在观念层面，从概率论跨入统计学，脚下的基石会发生根本转变。"
+      },
+      {
+        "en": "In a probability problem, the distributions are handed to you upfront.",
+        "zh": "在概率论题目里，所有概率分布都在开局就明明白白地交到你手中。"
+      },
+      {
+        "en": "The axioms act like a precision lens, locking onto one unique, unambiguous correct answer.",
+        "zh": "概率公理宛如精密透镜，牢牢锁定唯一且毫无歧义的标准答案。"
+      },
+      {
+        "en": "In a statistical inference problem, that comforting uniqueness vanishes completely.",
+        "zh": "可到了统计推断问题里，这种令人安心的唯一性彻底消失了。"
+      },
+      {
+        "en": "Hand two thoughtful statisticians the exact same noisy planetary trajectory data,",
+        "zh": "把完全相同的含噪行星轨道观测数据交给两位严谨的统计学家，"
+      },
+      {
+        "en": "and they may reasonably propose two genuinely different estimation methods.",
+        "zh": "他们完全有理由各自提出截然不同的估计方法。"
+      },
+      {
+        "en": "One method shines under one desirable performance criterion, while its rival excels under another.",
+        "zh": "一种方法在某项评价指标下光芒四射，对手却在另一项指标下更胜一筹。"
+      },
+      {
+        "en": "Because no single rule dominates everywhere, we master the core concepts behind each family of methods.",
+        "zh": "既然没有哪条法则能处处称王，我们要吃透每类方法背后的核心思想。"
+      }
+    ]
+  },
+  {
+    "id": "s06_misuse_of_statistics_warning",
+    "act": 1,
+    "kind": "body",
+    "title": "Why Blind Plug-In Statistics Goes Wrong",
+    "tts": "There is a second, intensely practical reason to study statistical principles deeply. As Tsitsiklis warns candidly, statistics can be misused really, really badly. It is dangerously easy to invent a procedure that sounds plausible yet fails mathematically. Here is a pattern seen far too often across science and industry. Someone gathers a dataset, jumps onto Wikipedia, and spots a statistical test that looks relevant. They plug their numbers into the formula, copy the output, and publish a sweeping headline. Are those headline conclusions genuinely justified by the underlying data. All too often, the answer is no, and published claims turn out flatly false. Copying a test recipe is never enough to practice honest inference. You must inspect the model assumptions beneath every formula and understand what guarantees it truly holds. With that guardrail firmly in place, we begin our tour of Bayesian and classical inference.",
+    "zh": "深入钻研统计学原理，还有第二个极其现实的理由。正如 Tsitsiklis 坦率警告的那样，统计学极易被用得一塌糊涂。随手拼凑一个听起来头头是道、实则数学上站不住脚的流程，实在太容易了。下面这种套路在科研和工业界屡见不鲜。有人收集了一批数据，立刻上网搜到一个看似沾边的统计检验。他们把数字一股脑塞进公式，照抄算出的结果，便发布耸动结论。这些标题党式的结论真的得到底层数据的支撑吗。遗憾的是答案往往是否定的，大量公开发表的断言其实全然失实。机械照搬检验配方，远远谈不上诚实严谨的统计推断。你必须审视每条公式背后的模型假设，并弄清它究竟能提供何种数学保证。立好这道防线，我们正式开启贝叶斯与经典推断之旅。",
+    "segments": [
+      {
+        "en": "There is a second, intensely practical reason to study statistical principles deeply.",
+        "zh": "深入钻研统计学原理，还有第二个极其现实的理由。"
+      },
+      {
+        "en": "As Tsitsiklis warns candidly, statistics can be misused really, really badly.",
+        "zh": "正如 Tsitsiklis 坦率警告的那样，统计学极易被用得一塌糊涂。"
+      },
+      {
+        "en": "It is dangerously easy to invent a procedure that sounds plausible yet fails mathematically.",
+        "zh": "随手拼凑一个听起来头头是道、实则数学上站不住脚的流程，实在太容易了。"
+      },
+      {
+        "en": "Here is a pattern seen far too often across science and industry.",
+        "zh": "下面这种套路在科研和工业界屡见不鲜。"
+      },
+      {
+        "en": "Someone gathers a dataset, jumps onto Wikipedia, and spots a statistical test that looks relevant.",
+        "zh": "有人收集了一批数据，立刻上网搜到一个看似沾边的统计检验。"
+      },
+      {
+        "en": "They plug their numbers into the formula, copy the output, and publish a sweeping headline.",
+        "zh": "他们把数字一股脑塞进公式，照抄算出的结果，便发布耸动结论。"
+      },
+      {
+        "en": "Are those headline conclusions genuinely justified by the underlying data.",
+        "zh": "这些标题党式的结论真的得到底层数据的支撑吗。"
+      },
+      {
+        "en": "All too often, the answer is no, and published claims turn out flatly false.",
+        "zh": "遗憾的是答案往往是否定的，大量公开发表的断言其实全然失实。"
+      },
+      {
+        "en": "Copying a test recipe is never enough to practice honest inference.",
+        "zh": "机械照搬检验配方，远远谈不上诚实严谨的统计推断。"
+      },
+      {
+        "en": "You must inspect the model assumptions beneath every formula and understand what guarantees it truly holds.",
+        "zh": "你必须审视每条公式背后的模型假设，并弄清它究竟能提供何种数学保证。"
+      },
+      {
+        "en": "With that guardrail firmly in place, we begin our tour of Bayesian and classical inference.",
+        "zh": "立好这道防线，我们正式开启贝叶斯与经典推断之旅。"
+      }
+    ]
+  },
+  {
+    "id": "s07_attenuated_channel_sysid",
+    "act": 1,
+    "kind": "body",
+    "title": "System Identification on an Attenuated Noisy Channel",
+    "tts": "Inference problems wear dramatically different disguises across science and engineering. Yet underneath those disguises, the mathematical core turns out remarkably unified. Picture Tsitsiklis's acoustic channel: someone shouts a signal capital S through the air. As the sound wave travels across space, the medium attenuates it by an unknown factor capital A. Right at the receiver, random background noise capital W adds onto the attenuated wave. So the receiver records a single noisy observation capital X equals A times S plus W. Now examine the first engineering inference task built around this exact equation. Suppose you want to model the physical medium itself because attenuation A is unknown. You design a known test signal S, shout that exact word, and listen carefully to X. From observed intensity X and known S, you infer the hidden channel parameter A. Engineers call this model-building task system identification.",
+    "zh": "统计推断问题在科学与工程中常常披着截然不同的外衣。然而剥开这些伪装，它们底层的数学内核却惊人地一致。想象 Tsitsiklis 举的声学信道：有人对着空气喊出信号 S。声波在空气中传播时，介质按某个未知衰减系数 A 将振幅缩放。抵达接收端时，随机环境噪声 W 叠加在这道衰减后的声波之上。于是接收端录下一条含噪观测值：X = A·S + W。先看围绕这条方程诞生的第一类工程推断任务。假设由于衰减系数 A 未知，你想为这套物理介质本身建立模型。你精心设计一个已知测试信号 S，喊出这个既定词句，再细听接收到的 X。凭观测到的强度 X 与已知的 S，你反推出隐藏的信道参数 A。工程师把这种面向建模的推断任务称为系统辨识。",
+    "segments": [
+      {
+        "en": "Inference problems wear dramatically different disguises across science and engineering.",
+        "zh": "统计推断问题在科学与工程中常常披着截然不同的外衣。"
+      },
+      {
+        "en": "Yet underneath those disguises, the mathematical core turns out remarkably unified.",
+        "zh": "然而剥开这些伪装，它们底层的数学内核却惊人地一致。"
+      },
+      {
+        "en": "Picture Tsitsiklis's acoustic channel: someone shouts a signal capital S through the air.",
+        "zh": "想象 Tsitsiklis 举的声学信道：有人对着空气喊出信号 S。"
+      },
+      {
+        "en": "As the sound wave travels across space, the medium attenuates it by an unknown factor capital A.",
+        "zh": "声波在空气中传播时，介质按某个未知衰减系数 A 将振幅缩放。"
+      },
+      {
+        "en": "Right at the receiver, random background noise capital W adds onto the attenuated wave.",
+        "zh": "抵达接收端时，随机环境噪声 W 叠加在这道衰减后的声波之上。"
+      },
+      {
+        "en": "So the receiver records a single noisy observation capital X equals A times S plus W.",
+        "zh": "于是接收端录下一条含噪观测值：X = A·S + W。"
+      },
+      {
+        "en": "Now examine the first engineering inference task built around this exact equation.",
+        "zh": "先看围绕这条方程诞生的第一类工程推断任务。"
+      },
+      {
+        "en": "Suppose you want to model the physical medium itself because attenuation A is unknown.",
+        "zh": "假设由于衰减系数 A 未知，你想为这套物理介质本身建立模型。"
+      },
+      {
+        "en": "You design a known test signal S, shout that exact word, and listen carefully to X.",
+        "zh": "你精心设计一个已知测试信号 S，喊出这个既定词句，再细听接收到的 X。"
+      },
+      {
+        "en": "From observed intensity X and known S, you infer the hidden channel parameter A.",
+        "zh": "凭观测到的强度 X 与已知的 S，你反推出隐藏的信道参数 A。"
+      },
+      {
+        "en": "Engineers call this model-building task system identification.",
+        "zh": "工程师把这种面向建模的推断任务称为系统辨识。"
+      }
+    ]
+  },
+  {
+    "id": "s08_signal_recovery_unity",
+    "act": 1,
+    "kind": "body",
+    "title": "Communication Recovery and Unified Linear Structure",
+    "tts": "Now flip the scenario on the exact same physical picture without changing a single equation. Suppose your system identification work is complete, so you already know the attenuation factor A. Now you are operating a live communication link between a sender and a receiver. The sender transmits an unknown message signal S across the known medium A. Noise W still corrupts the reception, leaving the listener with X equals A times S plus W. This time, the receiver knows A, observes X, and must reconstruct the hidden signal S. Pause and compare these two engineering worlds side by side. In system identification, S is known and A is unknown. In signal recovery, A is known and S is unknown. Mathematically, both problems obey the exact same linear equation tying observation to unknown. Because the inference machinery is identical, we unify model building and signal estimation from the start.",
+    "zh": "现在保持完全相同的物理图景，一字不改方程，将情景翻转过来。假设你早已做完系统辨识，对介质衰减系数 A 了如指掌。此刻你在发射端与接收端之间运行一条真实的通信链路。发射端穿过已知介质 A，送出一条未知的消息信号 S。噪声 W 依旧干扰接收，留给听众的依然是观测值 X = A·S + W。这一次，接收端已知 A，观测到 X，任务是还原出隐藏信号 S。停下来把这两个工程世界并排对照一下。在系统辨识中，S 已知而 A 未知。在信号恢复中，A 已知而 S 未知。在数学上，二者遵循完全相同的线性关系，把观测量与未知量绑定在一起。既然推断引擎完全相同，我们从一开始就把建模与信号估计纳入统一框架。",
+    "segments": [
+      {
+        "en": "Now flip the scenario on the exact same physical picture without changing a single equation.",
+        "zh": "现在保持完全相同的物理图景，一字不改方程，将情景翻转过来。"
+      },
+      {
+        "en": "Suppose your system identification work is complete, so you already know the attenuation factor A.",
+        "zh": "假设你早已做完系统辨识，对介质衰减系数 A 了如指掌。"
+      },
+      {
+        "en": "Now you are operating a live communication link between a sender and a receiver.",
+        "zh": "此刻你在发射端与接收端之间运行一条真实的通信链路。"
+      },
+      {
+        "en": "The sender transmits an unknown message signal S across the known medium A.",
+        "zh": "发射端穿过已知介质 A，送出一条未知的消息信号 S。"
+      },
+      {
+        "en": "Noise W still corrupts the reception, leaving the listener with X equals A times S plus W.",
+        "zh": "噪声 W 依旧干扰接收，留给听众的依然是观测值 X = A·S + W。"
+      },
+      {
+        "en": "This time, the receiver knows A, observes X, and must reconstruct the hidden signal S.",
+        "zh": "这一次，接收端已知 A，观测到 X，任务是还原出隐藏信号 S。"
+      },
+      {
+        "en": "Pause and compare these two engineering worlds side by side.",
+        "zh": "停下来把这两个工程世界并排对照一下。"
+      },
+      {
+        "en": "In system identification, S is known and A is unknown.",
+        "zh": "在系统辨识中，S 已知而 A 未知。"
+      },
+      {
+        "en": "In signal recovery, A is known and S is unknown.",
+        "zh": "在信号恢复中，A 已知而 S 未知。"
+      },
+      {
+        "en": "Mathematically, both problems obey the exact same linear equation tying observation to unknown.",
+        "zh": "在数学上，二者遵循完全相同的线性关系，把观测量与未知量绑定在一起。"
+      },
+      {
+        "en": "Because the inference machinery is identical, we unify model building and signal estimation from the start.",
+        "zh": "既然推断引擎完全相同，我们从一开始就把建模与信号估计纳入统一框架。"
+      }
+    ]
+  },
+  {
+    "id": "s09_hypothesis_testing_discrete",
+    "act": 2,
+    "kind": "body",
+    "title": "Hypothesis Testing for Discrete Unknowns",
+    "tts": "Moving into Act Two, Tsitsiklis introduces a sharper classification of inference problems. Ask a simple structural question about the unknown quantity you hope to recover. Does that unknown take values from a small discrete set, or across a continuous range. When the unknown lives in a small discrete set, we enter hypothesis testing. Recall the classic airplane radar example from earlier in Six Zero Four One. There are only two discrete possibilities: either an airplane is flying out there, or the sky is empty. Or imagine a richer multi-option setting with four competing candidate hypotheses. You collect noisy sensor readings and must commit to one single discrete decision. Notice what performance metric naturally governs every discrete hypothesis testing problem. You care about maximizing the probability of making a completely correct decision, or equivalently, driving the probability of an error as low as mathematically possible.",
+    "zh": "步入第二幕，Tsitsiklis 引入了一套更为清晰的推断问题分类法。只需针对你想要还原的未知量，提出一个朴素的结构问题。这个未知量究竟取自一个有限离散集合，还是落在连续区间之中。当未知量取自少数几个离散值时，我们进入假设检验领域。回想 6.041 前面讲过的经典飞机雷达实例。世上只有两种离散可能：要么空中有飞机飞过，要么天空空无一物。或者想象一个更丰富的多选场景，摆着四个相互竞争的候选假设。你收集含噪传感器回波，必须从中拍板选出一个离散决策。请留意自然主导每一类离散假设检验的核心衡量指标。你在乎的是让做出正确判断的概率尽可能高，或者等价地说，把判错的概率压低到数学上能达到的极限。",
+    "segments": [
+      {
+        "en": "Moving into Act Two, Tsitsiklis introduces a sharper classification of inference problems.",
+        "zh": "步入第二幕，Tsitsiklis 引入了一套更为清晰的推断问题分类法。"
+      },
+      {
+        "en": "Ask a simple structural question about the unknown quantity you hope to recover.",
+        "zh": "只需针对你想要还原的未知量，提出一个朴素的结构问题。"
+      },
+      {
+        "en": "Does that unknown take values from a small discrete set, or across a continuous range.",
+        "zh": "这个未知量究竟取自一个有限离散集合，还是落在连续区间之中。"
+      },
+      {
+        "en": "When the unknown lives in a small discrete set, we enter hypothesis testing.",
+        "zh": "当未知量取自少数几个离散值时，我们进入假设检验领域。"
+      },
+      {
+        "en": "Recall the classic airplane radar example from earlier in Six Zero Four One.",
+        "zh": "回想 6.041 前面讲过的经典飞机雷达实例。"
+      },
+      {
+        "en": "There are only two discrete possibilities: either an airplane is flying out there, or the sky is empty.",
+        "zh": "世上只有两种离散可能：要么空中有飞机飞过，要么天空空无一物。"
+      },
+      {
+        "en": "Or imagine a richer multi-option setting with four competing candidate hypotheses.",
+        "zh": "或者想象一个更丰富的多选场景，摆着四个相互竞争的候选假设。"
+      },
+      {
+        "en": "You collect noisy sensor readings and must commit to one single discrete decision.",
+        "zh": "你收集含噪传感器回波，必须从中拍板选出一个离散决策。"
+      },
+      {
+        "en": "Notice what performance metric naturally governs every discrete hypothesis testing problem.",
+        "zh": "请留意自然主导每一类离散假设检验的核心衡量指标。"
+      },
+      {
+        "en": "You care about maximizing the probability of making a completely correct decision,",
+        "zh": "你在乎的是让做出正确判断的概率尽可能高，"
+      },
+      {
+        "en": "or equivalently, driving the probability of an error as low as mathematically possible.",
+        "zh": "或者等价地说，把判错的概率压低到数学上能达到的极限。"
+      }
+    ]
+  },
+  {
+    "id": "s10_estimation_continuous_error",
+    "act": 2,
+    "kind": "body",
+    "title": "Estimation Problems and Error Magnitude",
+    "tts": "Now contrast discrete hypothesis testing with the second grand family: estimation. In an estimation problem, the unknown quantity sweeps across a continuous continuum of real values. Think immediately of our polling problem from Lectures Nineteen and Twenty. Some true unknown fraction f of voters favors a candidate, lying anywhere inside zero to one. You gather sample data and produce a numerical guess, f hat, aiming near f. Here, asking whether your guess hits f to infinitely many decimal places makes little sense. Instead of probability of exact error, estimation focuses on the size of the error. Missing by one tenth of a percent is vastly better than missing by twenty percent. Broadly speaking, almost every inference problem lands cleanly in hypothesis testing or estimation. Of course, if you enjoy extra challenge, hybrid problems combine discrete choices with continuous parameters. Still, keeping discrete error probability apart from continuous error size clarifies every formula ahead.",
+    "zh": "现在把离散假设检验与第二大类问题——参数估计——对照来看。在估计问题中，未知量横跨一片连续的实数区间。立刻联想到第19讲和第20讲里的民意调查问题。选民中支持某候选人的真实比例 f 未知，可能落在区间 [0, 1] 内的任意一点。你收集样本数据并给出数值猜测 f̂，力求贴近真值 f。在这里，苛求猜测值在无穷多位小数上与 f 分毫不差毫无意义。估计问题不再盯住精确猜错的概率，而是聚焦于误差的大小。偏差千分之一远胜过偏差百分之二十。总体而言，几乎所有推断问题都能清晰归入假设检验或估计这两大阵营。当然，若想加点难度，混合问题会同时包含离散选择与连续参数。不过，分清离散错误概率与连续误差大小，能让后续每条公式都清澈见底。",
+    "segments": [
+      {
+        "en": "Now contrast discrete hypothesis testing with the second grand family: estimation.",
+        "zh": "现在把离散假设检验与第二大类问题——参数估计——对照来看。"
+      },
+      {
+        "en": "In an estimation problem, the unknown quantity sweeps across a continuous continuum of real values.",
+        "zh": "在估计问题中，未知量横跨一片连续的实数区间。"
+      },
+      {
+        "en": "Think immediately of our polling problem from Lectures Nineteen and Twenty.",
+        "zh": "立刻联想到第19讲和第20讲里的民意调查问题。"
+      },
+      {
+        "en": "Some true unknown fraction f of voters favors a candidate, lying anywhere inside zero to one.",
+        "zh": "选民中支持某候选人的真实比例 f 未知，可能落在区间 [0, 1] 内的任意一点。"
+      },
+      {
+        "en": "You gather sample data and produce a numerical guess, f hat, aiming near f.",
+        "zh": "你收集样本数据并给出数值猜测 f̂，力求贴近真值 f。"
+      },
+      {
+        "en": "Here, asking whether your guess hits f to infinitely many decimal places makes little sense.",
+        "zh": "在这里，苛求猜测值在无穷多位小数上与 f 分毫不差毫无意义。"
+      },
+      {
+        "en": "Instead of probability of exact error, estimation focuses on the size of the error.",
+        "zh": "估计问题不再盯住精确猜错的概率，而是聚焦于误差的大小。"
+      },
+      {
+        "en": "Missing by one tenth of a percent is vastly better than missing by twenty percent.",
+        "zh": "偏差千分之一远胜过偏差百分之二十。"
+      },
+      {
+        "en": "Broadly speaking, almost every inference problem lands cleanly in hypothesis testing or estimation.",
+        "zh": "总体而言，几乎所有推断问题都能清晰归入假设检验或估计这两大阵营。"
+      },
+      {
+        "en": "Of course, if you enjoy extra challenge, hybrid problems combine discrete choices with continuous parameters.",
+        "zh": "当然，若想加点难度，混合问题会同时包含离散选择与连续参数。"
+      },
+      {
+        "en": "Still, keeping discrete error probability apart from continuous error size clarifies every formula ahead.",
+        "zh": "不过，分清离散错误概率与连续误差大小，能让后续每条公式都清澈见底。"
+      }
+    ]
+  },
+  {
+    "id": "s11_classical_vs_bayesian_electron",
+    "act": 2,
+    "kind": "body",
+    "title": "Classical Versus Bayesian Views of the Electron Mass",
+    "tts": "Now comes the deepest philosophical fault line in all of statistical science. How should we mathematically model an unknown quantity before any data arrive. Consider trying to measure the mass of an electron, a universal physical constant. In the classical view, the electron mass is a definite deterministic real number. We simply do not know it, so we write lowercase theta to signal a nonrandom constant. Noisy measuring apparatus turns fixed theta into random data X, from which we estimate theta. Now step across the divide into the Bayesian philosophy. A Bayesian declares: anything I do not know, I will model as a random variable, uppercase Theta. That does not claim nature rolls dice to pick the electron mass each morning. Rather, the prior distribution encodes my subjective initial beliefs informed by earlier experiments. Once uppercase Theta is a random variable linked to X, Bayes' rule updates our beliefs automatically.",
+    "zh": "现在登场的是整个统计科学中最深邃的哲学分水岭。在数据尚未到来之前，我们究竟该怎样为未知量建立数学模型。设想你要测量电子的质量——一个放之四海皆准的物理常数。在经典学派看来，电子质量就是一个确凿无疑的确定性实数。我们只是不知道它的数值，因此用小写 θ 标明它绝非随机变量。含噪测量仪器把固定 θ 变成随机数据 X，我们再由 X 估计 θ。现在跨过这道鸿沟，步入贝叶斯哲学。贝叶斯学派宣告：凡我未知之物，一律建模为随机变量，记作大写 Θ。这绝不意味着大自然每天清晨掷骰子来重新决定电子质量。相反，先验分布刻画的是我在实验开始前，结合前人经验形成的主观初始信念。一旦大写 Θ 成了与 X 相连的随机变量，贝叶斯法则便能自动完成信念更新。",
+    "segments": [
+      {
+        "en": "Now comes the deepest philosophical fault line in all of statistical science.",
+        "zh": "现在登场的是整个统计科学中最深邃的哲学分水岭。"
+      },
+      {
+        "en": "How should we mathematically model an unknown quantity before any data arrive.",
+        "zh": "在数据尚未到来之前，我们究竟该怎样为未知量建立数学模型。"
+      },
+      {
+        "en": "Consider trying to measure the mass of an electron, a universal physical constant.",
+        "zh": "设想你要测量电子的质量——一个放之四海皆准的物理常数。"
+      },
+      {
+        "en": "In the classical view, the electron mass is a definite deterministic real number.",
+        "zh": "在经典学派看来，电子质量就是一个确凿无疑的确定性实数。"
+      },
+      {
+        "en": "We simply do not know it, so we write lowercase theta to signal a nonrandom constant.",
+        "zh": "我们只是不知道它的数值，因此用小写 θ 标明它绝非随机变量。"
+      },
+      {
+        "en": "Noisy measuring apparatus turns fixed theta into random data X, from which we estimate theta.",
+        "zh": "含噪测量仪器把固定 θ 变成随机数据 X，我们再由 X 估计 θ。"
+      },
+      {
+        "en": "Now step across the divide into the Bayesian philosophy.",
+        "zh": "现在跨过这道鸿沟，步入贝叶斯哲学。"
+      },
+      {
+        "en": "A Bayesian declares: anything I do not know, I will model as a random variable, uppercase Theta.",
+        "zh": "贝叶斯学派宣告：凡我未知之物，一律建模为随机变量，记作大写 Θ。"
+      },
+      {
+        "en": "That does not claim nature rolls dice to pick the electron mass each morning.",
+        "zh": "这绝不意味着大自然每天清晨掷骰子来重新决定电子质量。"
+      },
+      {
+        "en": "Rather, the prior distribution encodes my subjective initial beliefs informed by earlier experiments.",
+        "zh": "相反，先验分布刻画的是我在实验开始前，结合前人经验形成的主观初始信念。"
+      },
+      {
+        "en": "Once uppercase Theta is a random variable linked to X, Bayes' rule updates our beliefs automatically.",
+        "zh": "一旦大写 Θ 成了与 X 相连的随机变量，贝叶斯法则便能自动完成信念更新。"
+      }
+    ]
+  },
+  {
+    "id": "s12_estimator_randomness_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question: Is a Classical Estimator Random or Constant",
+    "tts": "Hold on and check a subtle distinction that trips up even careful students. Stay squarely inside the classical picture on the left side of our stage. Here the true electron mass lowercase theta is a fixed deterministic constant. There is zero randomness inside theta itself. Next, your laboratory apparatus runs an experiment and outputs noisy measurements capital X. You feed those data into a clean, completely deterministic formula g of X to compute your estimate. We denote that output estimator by Theta hat equals g of X. Think carefully about what happens if you repeat the entire measurement tomorrow morning. Does the deterministic nature of true theta freeze the output into a single constant, or does the experimental noise propagate all the way through your calculation. Under the classical model with fixed constant theta, what mathematical object is the estimator Theta hat: a deterministic constant, a random variable, or undefined?",
+    "zh": "先停一停，检验一个连严谨学生都常踩坑的微妙细节。请牢牢站在舞台左侧的经典统计学图景里。在这里，真实的电子质量小写 θ 是一个铁板钉钉的确定性常数。θ 本身不含一丝一毫的随机性。接着，实验仪器启动测量，输出一组带噪声的观测数据 X。你把这组数据送进一个完全确定的公式 g(X)，算出最终估计值。我们把这个输出估计量记为 Θ̂ = g(X)。请仔细想一想，如果明天清晨你把整套测量重做一遍，会发生什么。真实 θ 的确定性身份，会把输出结果也冻结成一个固定常数吗，还是实验噪声会一路穿透你的计算流程。在真值 θ 为固定常数的经典模型下，估计量 Θ̂ 是哪种数学对象：常数、随机变量，还是无定义？",
+    "segments": [
+      {
+        "en": "Hold on and check a subtle distinction that trips up even careful students.",
+        "zh": "先停一停，检验一个连严谨学生都常踩坑的微妙细节。"
+      },
+      {
+        "en": "Stay squarely inside the classical picture on the left side of our stage.",
+        "zh": "请牢牢站在舞台左侧的经典统计学图景里。"
+      },
+      {
+        "en": "Here the true electron mass lowercase theta is a fixed deterministic constant.",
+        "zh": "在这里，真实的电子质量小写 θ 是一个铁板钉钉的确定性常数。"
+      },
+      {
+        "en": "There is zero randomness inside theta itself.",
+        "zh": "θ 本身不含一丝一毫的随机性。"
+      },
+      {
+        "en": "Next, your laboratory apparatus runs an experiment and outputs noisy measurements capital X.",
+        "zh": "接着，实验仪器启动测量，输出一组带噪声的观测数据 X。"
+      },
+      {
+        "en": "You feed those data into a clean, completely deterministic formula g of X to compute your estimate.",
+        "zh": "你把这组数据送进一个完全确定的公式 g(X)，算出最终估计值。"
+      },
+      {
+        "en": "We denote that output estimator by Theta hat equals g of X.",
+        "zh": "我们把这个输出估计量记为 Θ̂ = g(X)。"
+      },
+      {
+        "en": "Think carefully about what happens if you repeat the entire measurement tomorrow morning.",
+        "zh": "请仔细想一想，如果明天清晨你把整套测量重做一遍，会发生什么。"
+      },
+      {
+        "en": "Does the deterministic nature of true theta freeze the output into a single constant,",
+        "zh": "真实 θ 的确定性身份，会把输出结果也冻结成一个固定常数吗，"
+      },
+      {
+        "en": "or does the experimental noise propagate all the way through your calculation.",
+        "zh": "还是实验噪声会一路穿透你的计算流程。"
+      },
+      {
+        "en": "Under the classical model with fixed constant theta,",
+        "zh": "在真值 θ 为固定常数的经典模型下，"
+      },
+      {
+        "en": "what mathematical object is the estimator Theta hat: a deterministic constant, a random variable, or undefined?",
+        "zh": "估计量 Θ̂ 是哪种数学对象：常数、随机变量，还是无定义？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s13_estimator_hat_resolution",
+    "act": 2,
+    "kind": "body",
+    "title": "Why Estimators Are Random Variables in Both Paradigms",
+    "tts": "The right answer is: a random variable, in both classical and Bayesian worlds alike. Even when the true electron mass lowercase theta sits rock-solid as a constant, the measurements capital X streaming out of your apparatus are undeniably random. Your data-processing machine computes a deterministic function g applied to random data X. And as Six Zero Four One taught us long ago, any function of a random variable is itself a random variable. Run the apparatus Monday, Tuesday, and Wednesday, and noise nudges your output slightly each day. That is precisely why Tsitsiklis writes estimators using uppercase letters crowned with a hat. Uppercase Theta hat denotes the estimator before data arrive, capturing its full random behavior. Once you plug in one specific measured dataset lowercase x, you get one realized number, lowercase theta hat. The hat symbol across estimation always whispers one clear message: this is an estimate of the hidden quantity beneath.",
+    "zh": "正确答案是：随机变量——无论在经典世界还是贝叶斯世界，无一例外。即便真实的电子质量小写 θ 如磐石般固定不变，从实验仪器中流出的观测数据 X 却无可置疑地充满随机性。你的数据处理机器，是对随机数据 X 施加一个确定性函数 g。而 6.041 早已教会我们：随机变量的任何函数，本身依然是随机变量。周一、周二、周三各测一次，随机噪声每天都会把输出结果轻轻拨偏。正因如此，Tsitsiklis 总是用带尖帽的大写字母来书写估计量。大写 Θ̂ 代表数据到来前的估计量，完整刻画其随机波动特性。一旦代入某次实测的具体数据小写 x，你才得到一个具体的实现数值小写 θ̂。估计论中的这顶尖帽永远传递同一句明示：这是对帽下未知量的估计。",
+    "segments": [
+      {
+        "en": "The right answer is: a random variable, in both classical and Bayesian worlds alike.",
+        "zh": "正确答案是：随机变量——无论在经典世界还是贝叶斯世界，无一例外。"
+      },
+      {
+        "en": "Even when the true electron mass lowercase theta sits rock-solid as a constant,",
+        "zh": "即便真实的电子质量小写 θ 如磐石般固定不变，"
+      },
+      {
+        "en": "the measurements capital X streaming out of your apparatus are undeniably random.",
+        "zh": "从实验仪器中流出的观测数据 X 却无可置疑地充满随机性。"
+      },
+      {
+        "en": "Your data-processing machine computes a deterministic function g applied to random data X.",
+        "zh": "你的数据处理机器，是对随机数据 X 施加一个确定性函数 g。"
+      },
+      {
+        "en": "And as Six Zero Four One taught us long ago, any function of a random variable is itself a random variable.",
+        "zh": "而 6.041 早已教会我们：随机变量的任何函数，本身依然是随机变量。"
+      },
+      {
+        "en": "Run the apparatus Monday, Tuesday, and Wednesday, and noise nudges your output slightly each day.",
+        "zh": "周一、周二、周三各测一次，随机噪声每天都会把输出结果轻轻拨偏。"
+      },
+      {
+        "en": "That is precisely why Tsitsiklis writes estimators using uppercase letters crowned with a hat.",
+        "zh": "正因如此，Tsitsiklis 总是用带尖帽的大写字母来书写估计量。"
+      },
+      {
+        "en": "Uppercase Theta hat denotes the estimator before data arrive, capturing its full random behavior.",
+        "zh": "大写 Θ̂ 代表数据到来前的估计量，完整刻画其随机波动特性。"
+      },
+      {
+        "en": "Once you plug in one specific measured dataset lowercase x, you get one realized number, lowercase theta hat.",
+        "zh": "一旦代入某次实测的具体数据小写 x，你才得到一个具体的实现数值小写 θ̂。"
+      },
+      {
+        "en": "The hat symbol across estimation always whispers one clear message: this is an estimate of the hidden quantity beneath.",
+        "zh": "估计论中的这顶尖帽永远传递同一句明示：这是对帽下未知量的估计。"
+      }
+    ]
+  },
+  {
+    "id": "s14_century_debate_and_roadmap",
+    "act": 2,
+    "kind": "body",
+    "title": "The Hundred-Year Debate and Course Roadmap",
+    "tts": "This contrast between fixed lowercase theta and prior-equipped uppercase Theta is no minor notational quirk. As Tsitsiklis notes with a smile, statisticians have debated this divide fiercely for over a hundred years. Is the right way to practice statistics the classical path or the Bayesian path. Over the past century, intellectual tides have swung repeatedly back and forth between the two camps. In recent decades, Bayesian methods have surged dramatically in popularity across engineering and machine learning. Modern computers finally made complex posterior calculations tractable, while priors naturally fuse domain knowledge with data. Later in the course, we will revisit the deep strengths and subtle weaknesses of both philosophies. For now, our final unit follows a clean two-stage itinerary. First, across Lectures Twenty One and Twenty Two, we master Bayesian inference from Chapter Eight. Then, in the closing lectures, we pivot to classical non-Bayesian inference from Chapter Nine.",
+    "zh": "固定小写 θ 与携带先验的大写 Θ 之争，绝非无关痛痒的记号癖好。正如 Tsitsiklis 微笑着指出的，统计学家围绕这道分歧已经激烈争论了整整一百年。统计学的正道究竟该走经典派，还是贝叶斯派。过去一个世纪里，学术浪潮在两大阵营之间来回摆荡了不止一次。近几十年来，贝叶斯方法在工程与机器学习领域人气飙升。现代算力终于让复杂的后验计算变得可行，先验分布也能自然融合领域知识与数据。在课程后半程，我们还会回过头细数两大哲学各自的深厚优势与隐蔽短板。眼下，这最后一个单元遵循清晰的两段式路线图。首先，在第21讲和第22讲中，我们彻底攻克第八章的贝叶斯推断。随后在收官几讲中，我们转向第九章的经典非贝叶斯推断。",
+    "segments": [
+      {
+        "en": "This contrast between fixed lowercase theta and prior-equipped uppercase Theta is no minor notational quirk.",
+        "zh": "固定小写 θ 与携带先验的大写 Θ 之争，绝非无关痛痒的记号癖好。"
+      },
+      {
+        "en": "As Tsitsiklis notes with a smile, statisticians have debated this divide fiercely for over a hundred years.",
+        "zh": "正如 Tsitsiklis 微笑着指出的，统计学家围绕这道分歧已经激烈争论了整整一百年。"
+      },
+      {
+        "en": "Is the right way to practice statistics the classical path or the Bayesian path.",
+        "zh": "统计学的正道究竟该走经典派，还是贝叶斯派。"
+      },
+      {
+        "en": "Over the past century, intellectual tides have swung repeatedly back and forth between the two camps.",
+        "zh": "过去一个世纪里，学术浪潮在两大阵营之间来回摆荡了不止一次。"
+      },
+      {
+        "en": "In recent decades, Bayesian methods have surged dramatically in popularity across engineering and machine learning.",
+        "zh": "近几十年来，贝叶斯方法在工程与机器学习领域人气飙升。"
+      },
+      {
+        "en": "Modern computers finally made complex posterior calculations tractable, while priors naturally fuse domain knowledge with data.",
+        "zh": "现代算力终于让复杂的后验计算变得可行，先验分布也能自然融合领域知识与数据。"
+      },
+      {
+        "en": "Later in the course, we will revisit the deep strengths and subtle weaknesses of both philosophies.",
+        "zh": "在课程后半程，我们还会回过头细数两大哲学各自的深厚优势与隐蔽短板。"
+      },
+      {
+        "en": "For now, our final unit follows a clean two-stage itinerary.",
+        "zh": "眼下，这最后一个单元遵循清晰的两段式路线图。"
+      },
+      {
+        "en": "First, across Lectures Twenty One and Twenty Two, we master Bayesian inference from Chapter Eight.",
+        "zh": "首先，在第21讲和第22讲中，我们彻底攻克第八章的贝叶斯推断。"
+      },
+      {
+        "en": "Then, in the closing lectures, we pivot to classical non-Bayesian inference from Chapter Nine.",
+        "zh": "随后在收官几讲中，我们转向第九章的经典非贝叶斯推断。"
+      }
+    ]
+  },
+  {
+    "id": "s15_bayesian_prior_likelihood_engine",
+    "act": 2,
+    "kind": "body",
+    "title": "Anatomy of the Bayesian Inference Engine",
+    "tts": "Step inside the Bayesian engine, and its architecture looks startlingly clean. All of Bayesian inference runs on one familiar heart: Bayes' rule. Before flipping a single switch on your experiment, you specify exactly two probability ingredients. Ingredient one is the prior distribution on capital Theta, summarizing your initial beliefs. Ingredient two is the likelihood model of your experimental apparatus, giving the distribution of X given Theta. It tells you: if this Theta is true, X tends to land over here, while if that Theta is true, X lands elsewhere. From those two functions alone, the Total Probability Theorem automatically builds the normalizing denominator. Everything is now poised and ready for nature to speak. As soon as your apparatus delivers observed data X equals x, you plug those numerical values straight in. What emerges is a function of theta alone: the posterior distribution of Theta given the data you saw.",
+    "zh": "步入贝叶斯推断引擎内部，它的整体架构简洁得令人惊叹。整个贝叶斯推断只靠一颗你早已熟知的心脏驱动：贝叶斯法则。在按下实验开关之前，你只需明确给出两份概率原料。第一份原料是关于 Θ 的先验分布，浓缩你实验前的初始信念。第二份原料是实验仪器的似然模型，给出在每个 Θ 下观测数据 X 的分布。它告诉你：若这个 Θ 为真，X 多半落在这片区域，若那个 Θ 为真，X 会落在别处。仅凭这两份函数，全概率公式便自动拼出起归一化作用的分母。万事俱备，只待大自然给出观测结果。一旦仪器送出实测数据 X = x，你立刻把这组具体数值代进去。浮现出来的便是仅关于 θ 的函数：给定实测数据后，Θ 的后验分布。",
+    "segments": [
+      {
+        "en": "Step inside the Bayesian engine, and its architecture looks startlingly clean.",
+        "zh": "步入贝叶斯推断引擎内部，它的整体架构简洁得令人惊叹。"
+      },
+      {
+        "en": "All of Bayesian inference runs on one familiar heart: Bayes' rule.",
+        "zh": "整个贝叶斯推断只靠一颗你早已熟知的心脏驱动：贝叶斯法则。"
+      },
+      {
+        "en": "Before flipping a single switch on your experiment, you specify exactly two probability ingredients.",
+        "zh": "在按下实验开关之前，你只需明确给出两份概率原料。"
+      },
+      {
+        "en": "Ingredient one is the prior distribution on capital Theta, summarizing your initial beliefs.",
+        "zh": "第一份原料是关于 Θ 的先验分布，浓缩你实验前的初始信念。"
+      },
+      {
+        "en": "Ingredient two is the likelihood model of your experimental apparatus, giving the distribution of X given Theta.",
+        "zh": "第二份原料是实验仪器的似然模型，给出在每个 Θ 下观测数据 X 的分布。"
+      },
+      {
+        "en": "It tells you: if this Theta is true, X tends to land over here, while if that Theta is true, X lands elsewhere.",
+        "zh": "它告诉你：若这个 Θ 为真，X 多半落在这片区域，若那个 Θ 为真，X 会落在别处。"
+      },
+      {
+        "en": "From those two functions alone, the Total Probability Theorem automatically builds the normalizing denominator.",
+        "zh": "仅凭这两份函数，全概率公式便自动拼出起归一化作用的分母。"
+      },
+      {
+        "en": "Everything is now poised and ready for nature to speak.",
+        "zh": "万事俱备，只待大自然给出观测结果。"
+      },
+      {
+        "en": "As soon as your apparatus delivers observed data X equals x, you plug those numerical values straight in.",
+        "zh": "一旦仪器送出实测数据 X = x，你立刻把这组具体数值代进去。"
+      },
+      {
+        "en": "What emerges is a function of theta alone: the posterior distribution of Theta given the data you saw.",
+        "zh": "浮现出来的便是仅关于 θ 的函数：给定实测数据后，Θ 的后验分布。"
+      }
+    ]
+  },
+  {
+    "id": "s16_taxonomy_paradigm_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate One: Inference Taxonomy and Philosophical Foundations",
+    "tts": "Pause on our first archival cotton-paper plate, crystallizing Section Eight Point One onto one calm folio. Down the left column sits our two-level taxonomy of statistical inference. First, the acoustic channel X equals A times S plus W unifies model building and signal recovery. Whether A is unknown or S is unknown, the underlying inference engine never changes. Below it, crisp booktabs rules separate discrete hypothesis testing from continuous estimation. Hypothesis testing minimizes probability of error across discrete options, whereas estimation shrinks continuous error size. Across the right column stands the great philosophical divide anchored by the electron mass. Classical statistics pins a deterministic lowercase theta, while Bayesian inference places a subjective prior on uppercase Theta. Beneath both camps sits one universal invariant inked in vermilion. Because observations X are random, the estimator Theta hat equals g of X is always a random variable. Let this foundation settle as Act Three unfolds the four Bayes' rules and the MAP decision principle.",
+    "zh": "驻足第一张档案棉纸定理卡，将教材 §8.1 的核心脉络凝于一页典藏。左栏镌刻着统计推断的两层分类图谱。首先，声学信道 X = A·S + W 将系统建模与信号恢复熔于同一线性结构。无论未知的是衰减 A 还是信号 S，底层的推断引擎始终如一。下方清晰的三线表将离散假设检验与连续参数估计鲜明区分。假设检验在离散选项间压低错误概率，参数估计则压缩连续误差尺度。右栏矗立着以电子质量为锚点的百年哲学分水岭。经典学派钉死确定性常数小写 θ，贝叶斯派则为大写 Θ 赋予主观先验分布。两大阵营下方，朱红墨迹写着一条放之四海而皆准的不变真理。因为观测数据 X 具有随机性，估计量 Θ̂ = g(X) 永远都是随机变量。让这块基石沉淀于心，随后步入第三幕，展开四式贝叶斯法则与 MAP 决策原理。",
+    "segments": [
+      {
+        "en": "Pause on our first archival cotton-paper plate, crystallizing Section Eight Point One onto one calm folio.",
+        "zh": "驻足第一张档案棉纸定理卡，将教材 §8.1 的核心脉络凝于一页典藏。"
+      },
+      {
+        "en": "Down the left column sits our two-level taxonomy of statistical inference.",
+        "zh": "左栏镌刻着统计推断的两层分类图谱。"
+      },
+      {
+        "en": "First, the acoustic channel X equals A times S plus W unifies model building and signal recovery.",
+        "zh": "首先，声学信道 X = A·S + W 将系统建模与信号恢复熔于同一线性结构。"
+      },
+      {
+        "en": "Whether A is unknown or S is unknown, the underlying inference engine never changes.",
+        "zh": "无论未知的是衰减 A 还是信号 S，底层的推断引擎始终如一。"
+      },
+      {
+        "en": "Below it, crisp booktabs rules separate discrete hypothesis testing from continuous estimation.",
+        "zh": "下方清晰的三线表将离散假设检验与连续参数估计鲜明区分。"
+      },
+      {
+        "en": "Hypothesis testing minimizes probability of error across discrete options, whereas estimation shrinks continuous error size.",
+        "zh": "假设检验在离散选项间压低错误概率，参数估计则压缩连续误差尺度。"
+      },
+      {
+        "en": "Across the right column stands the great philosophical divide anchored by the electron mass.",
+        "zh": "右栏矗立着以电子质量为锚点的百年哲学分水岭。"
+      },
+      {
+        "en": "Classical statistics pins a deterministic lowercase theta, while Bayesian inference places a subjective prior on uppercase Theta.",
+        "zh": "经典学派钉死确定性常数小写 θ，贝叶斯派则为大写 Θ 赋予主观先验分布。"
+      },
+      {
+        "en": "Beneath both camps sits one universal invariant inked in vermilion.",
+        "zh": "两大阵营下方，朱红墨迹写着一条放之四海而皆准的不变真理。"
+      },
+      {
+        "en": "Because observations X are random, the estimator Theta hat equals g of X is always a random variable.",
+        "zh": "因为观测数据 X 具有随机性，估计量 Θ̂ = g(X) 永远都是随机变量。"
+      },
+      {
+        "en": "Let this foundation settle as Act Three unfolds the four Bayes' rules and the MAP decision principle.",
+        "zh": "让这块基石沉淀于心，随后步入第三幕，展开四式贝叶斯法则与 MAP 决策原理。"
+      }
+    ]
+  },
+  {
+    "id": "s17_four_forms_of_bayes_rule",
+    "act": 3,
+    "kind": "body",
+    "title": "The Four Forms of Bayes' Rule Across Discrete and Continuous Models",
+    "tts": "Act Three opens with the complete two-by-two table of Bayesian inference. Depending on whether unknown Theta and observation X are discrete or continuous, Bayes' rule wears four closely related notations built on the exact same logic. In the top row, Theta is discrete, placing us inside hypothesis testing. When data X are discrete, posterior mass p sub Theta given X equals prior p times likelihood p over a sum. When data X are continuous, the exact same ratio simply replaces the likelihood PMF with a density f sub X given Theta. Now drop to the bottom row, where Theta is continuous, launching parameter estimation. With continuous observations X, every letter becomes a density f and the denominator turns into an integral over theta prime. With discrete observations X, like coin flips, we pair continuous prior f sub Theta with discrete likelihood p sub X given Theta. Notice the breathtaking unity: four seemingly distinct statistical regimes collapse into one single principle.",
+    "zh": "第三幕以一张完整的二乘二贝叶斯推断矩阵拉开帷幕。依据未知量 Θ 与观测数据 X 各自是离散还是连续，贝叶斯法则呈现出四种形态相近、内核完全一致的写法。上一行中 Θ 为离散变量，我们身处假设检验世界。当数据 X 也离散时，后验质量 p(θ|x) 等于先验与似然的乘积除以全概率求和。当数据 X 连续时，同一条比值公式只需把似然质量函数换成条件密度 f(x|θ)。再看下一行，Θ 变为连续变量，正式进入参数估计世界。面对连续观测 X，所有字母都换成密度 f，分母则化作对 θ' 的全概率积分。面对抛币等离散观测 X，则配对连续先验 f(θ) 与离散似然 p(x|θ)。请欣赏这份惊人的统一性：四大看似迥异的统计场景，尽数归于同一条法则。",
+    "segments": [
+      {
+        "en": "Act Three opens with the complete two-by-two table of Bayesian inference.",
+        "zh": "第三幕以一张完整的二乘二贝叶斯推断矩阵拉开帷幕。"
+      },
+      {
+        "en": "Depending on whether unknown Theta and observation X are discrete or continuous,",
+        "zh": "依据未知量 Θ 与观测数据 X 各自是离散还是连续，"
+      },
+      {
+        "en": "Bayes' rule wears four closely related notations built on the exact same logic.",
+        "zh": "贝叶斯法则呈现出四种形态相近、内核完全一致的写法。"
+      },
+      {
+        "en": "In the top row, Theta is discrete, placing us inside hypothesis testing.",
+        "zh": "上一行中 Θ 为离散变量，我们身处假设检验世界。"
+      },
+      {
+        "en": "When data X are discrete, posterior mass p sub Theta given X equals prior p times likelihood p over a sum.",
+        "zh": "当数据 X 也离散时，后验质量 p(θ|x) 等于先验与似然的乘积除以全概率求和。"
+      },
+      {
+        "en": "When data X are continuous, the exact same ratio simply replaces the likelihood PMF with a density f sub X given Theta.",
+        "zh": "当数据 X 连续时，同一条比值公式只需把似然质量函数换成条件密度 f(x|θ)。"
+      },
+      {
+        "en": "Now drop to the bottom row, where Theta is continuous, launching parameter estimation.",
+        "zh": "再看下一行，Θ 变为连续变量，正式进入参数估计世界。"
+      },
+      {
+        "en": "With continuous observations X, every letter becomes a density f and the denominator turns into an integral over theta prime.",
+        "zh": "面对连续观测 X，所有字母都换成密度 f，分母则化作对 θ' 的全概率积分。"
+      },
+      {
+        "en": "With discrete observations X, like coin flips, we pair continuous prior f sub Theta with discrete likelihood p sub X given Theta.",
+        "zh": "面对抛币等离散观测 X，则配对连续先验 f(θ) 与离散似然 p(x|θ)。"
+      },
+      {
+        "en": "Notice the breathtaking unity: four seemingly distinct statistical regimes collapse into one single principle.",
+        "zh": "请欣赏这份惊人的统一性：四大看似迥异的统计场景，尽数归于同一条法则。"
+      }
+    ]
+  },
+  {
+    "id": "s18_projectile_parabola_model",
+    "act": 3,
+    "kind": "body",
+    "title": "Estimating a Projectile Parabola Under Gravity",
+    "tts": "To make continuous Bayesian estimation concrete, Tsitsiklis brings back a flying projectile near Earth. Under uniform gravity, the height Z of t traces a clean parabolic arc over time t. Write its general equation as Z of t equals Theta sub zero plus Theta sub one times t plus Theta sub two times t squared. We know the trajectory is parabolic, yet we do not know which specific parabola nature chose. The three coefficients Theta sub zero, Theta sub one, and Theta sub two are our unknown parameters. So we aim sensors at the sky and measure the object's height at multiple time instants. Unfortunately, every radar tick carries random measurement noise W sub i. So our observed data X sub i equal the true height Z of t sub i plus noise W sub i. Handed prior distributions on the three parameters and a noise model for W, the parabola equation directly yields the conditional density of observations X given Theta, ready for Bayes' rule.",
+    "zh": "为让连续贝叶斯估计落地生根，Tsitsiklis 再次请出近地飞行的抛体。在匀强重力作用下，物体高度 Z(t) 随时间 t 划出一条优美的抛物线。写下它的通式：Z(t) = Θ_0 + Θ_1·t + Θ_2·t²。我们确信轨道必为抛物线，却不知大自然究竟选了哪一条。三个系数 Θ_0、Θ_1 与 Θ_2 正是亟待推断的未知参数。于是我们将传感器对准天空，在多个时刻连续测下物体高度。遗憾的是，每一次雷达读数都夹杂着随机测量噪声 W_i。因此我们的观测数据满足 X_i = Z(t_i) + W_i。只要给出三个参数的先验分布以及噪声 W 的概率模型，抛物线方程便直接决定给定 Θ 下 X 的条件密度，随时可以送入贝叶斯法则。",
+    "segments": [
+      {
+        "en": "To make continuous Bayesian estimation concrete, Tsitsiklis brings back a flying projectile near Earth.",
+        "zh": "为让连续贝叶斯估计落地生根，Tsitsiklis 再次请出近地飞行的抛体。"
+      },
+      {
+        "en": "Under uniform gravity, the height Z of t traces a clean parabolic arc over time t.",
+        "zh": "在匀强重力作用下，物体高度 Z(t) 随时间 t 划出一条优美的抛物线。"
+      },
+      {
+        "en": "Write its general equation as Z of t equals Theta sub zero plus Theta sub one times t plus Theta sub two times t squared.",
+        "zh": "写下它的通式：Z(t) = Θ_0 + Θ_1·t + Θ_2·t²。"
+      },
+      {
+        "en": "We know the trajectory is parabolic, yet we do not know which specific parabola nature chose.",
+        "zh": "我们确信轨道必为抛物线，却不知大自然究竟选了哪一条。"
+      },
+      {
+        "en": "The three coefficients Theta sub zero, Theta sub one, and Theta sub two are our unknown parameters.",
+        "zh": "三个系数 Θ_0、Θ_1 与 Θ_2 正是亟待推断的未知参数。"
+      },
+      {
+        "en": "So we aim sensors at the sky and measure the object's height at multiple time instants.",
+        "zh": "于是我们将传感器对准天空，在多个时刻连续测下物体高度。"
+      },
+      {
+        "en": "Unfortunately, every radar tick carries random measurement noise W sub i.",
+        "zh": "遗憾的是，每一次雷达读数都夹杂着随机测量噪声 W_i。"
+      },
+      {
+        "en": "So our observed data X sub i equal the true height Z of t sub i plus noise W sub i.",
+        "zh": "因此我们的观测数据满足 X_i = Z(t_i) + W_i。"
+      },
+      {
+        "en": "Handed prior distributions on the three parameters and a noise model for W,",
+        "zh": "只要给出三个参数的先验分布以及噪声 W 的概率模型，"
+      },
+      {
+        "en": "the parabola equation directly yields the conditional density of observations X given Theta, ready for Bayes' rule.",
+        "zh": "抛物线方程便直接决定给定 Θ 下 X 的条件密度，随时可以送入贝叶斯法则。"
+      }
+    ]
+  },
+  {
+    "id": "s19_vector_parameters_and_data",
+    "act": 3,
+    "kind": "body",
+    "title": "Scaling Bayes' Rule From Scalars to Vector Spaces",
+    "tts": "Look closely at the projectile example, because it reveals a vital feature of real-world inference. In toy textbook exercises, Theta and X are often single scalar random variables. In realistic problems like tracking a flying body, both objects immediately expand into vectors. Here the single symbol Theta actually packs an entire three-dimensional triplet: Theta sub zero, Theta sub one, and Theta sub two. Meanwhile, the symbol X stands for the full sequence of noisy readings X sub one through X sub n. Picture a luminous three-dimensional prior cloud floating inside parameter space before measurements arrive. As the vector of radar sightings X streams into Bayes' rule, the cloud pinches sharply around the true parabola. Crucially, the symbolic formula of Bayes' rule does not change by a single letter. Plug your observed data vector lowercase x into the ratio, and out comes a joint posterior function over all parameter triplets. Conceptually, vector inference is no harder than scalar inference, though the integrals soon demand real care.",
+    "zh": "细看这个抛体实例，它揭示了真实世界统计推断的一个关键特征。在袖珍教材习题里，Θ 和 X 常常只是单个标量随机变量。可到了追踪飞行器这类真实问题里，二者瞬间扩张为多维向量。这里看似单一的符号 Θ，实则打包了整整一组三维参数：(Θ_0, Θ_1, Θ_2)。与此同时，符号 X 代表的是整段含噪观测序列 X_1 到 X_n。想象在观测到来之前，参数空间中漂浮着一团柔和的三维先验概率云。随着雷达观测向量 X 涌入贝叶斯法则，这团概率云迅速向真实抛物线参数收缩凝聚。最关键的是，贝叶斯法则的符号公式连一个字母都无需改动。把实测数据向量 x 代入公式，便得到定义在全体参数三元组上的联合后验密度。观念上向量推断并不比标量更难，只是背后的高维积分很快会显露锋芒。",
+    "segments": [
+      {
+        "en": "Look closely at the projectile example, because it reveals a vital feature of real-world inference.",
+        "zh": "细看这个抛体实例，它揭示了真实世界统计推断的一个关键特征。"
+      },
+      {
+        "en": "In toy textbook exercises, Theta and X are often single scalar random variables.",
+        "zh": "在袖珍教材习题里，Θ 和 X 常常只是单个标量随机变量。"
+      },
+      {
+        "en": "In realistic problems like tracking a flying body, both objects immediately expand into vectors.",
+        "zh": "可到了追踪飞行器这类真实问题里，二者瞬间扩张为多维向量。"
+      },
+      {
+        "en": "Here the single symbol Theta actually packs an entire three-dimensional triplet: Theta sub zero, Theta sub one, and Theta sub two.",
+        "zh": "这里看似单一的符号 Θ，实则打包了整整一组三维参数：(Θ_0, Θ_1, Θ_2)。"
+      },
+      {
+        "en": "Meanwhile, the symbol X stands for the full sequence of noisy readings X sub one through X sub n.",
+        "zh": "与此同时，符号 X 代表的是整段含噪观测序列 X_1 到 X_n。"
+      },
+      {
+        "en": "Picture a luminous three-dimensional prior cloud floating inside parameter space before measurements arrive.",
+        "zh": "想象在观测到来之前，参数空间中漂浮着一团柔和的三维先验概率云。"
+      },
+      {
+        "en": "As the vector of radar sightings X streams into Bayes' rule, the cloud pinches sharply around the true parabola.",
+        "zh": "随着雷达观测向量 X 涌入贝叶斯法则，这团概率云迅速向真实抛物线参数收缩凝聚。"
+      },
+      {
+        "en": "Crucially, the symbolic formula of Bayes' rule does not change by a single letter.",
+        "zh": "最关键的是，贝叶斯法则的符号公式连一个字母都无需改动。"
+      },
+      {
+        "en": "Plug your observed data vector lowercase x into the ratio, and out comes a joint posterior function over all parameter triplets.",
+        "zh": "把实测数据向量 x 代入公式，便得到定义在全体参数三元组上的联合后验密度。"
+      },
+      {
+        "en": "Conceptually, vector inference is no harder than scalar inference, though the integrals soon demand real care.",
+        "zh": "观念上向量推断并不比标量更难，只是背后的高维积分很快会显露锋芒。"
+      }
+    ]
+  },
+  {
+    "id": "s20_posterior_plot_for_boss",
+    "act": 3,
+    "kind": "body",
+    "title": "The True Output of Bayesian Inference: The Complete Posterior Plot",
+    "tts": "Regardless of which of the four Bayes' rules you deploy, pause and ask what you actually obtain at the end. The genuine output of Bayesian inference is never a bare single number. It is an entire posterior distribution plotted cleanly over the horizontal Theta axis. When Theta is continuous, you obtain a full posterior density curve f sub Theta given X. Look how expressive that curve can be: perhaps a tall narrow spike on the left plus a substantial second lobe on the right. When Theta is discrete, you obtain a posterior probability mass stem plot over every candidate value. Suppose six discrete candidates carry posterior probabilities zero point three, zero point two, zero point one, zero point one, zero point two, and zero point one. Ideally, you walk straight into your boss's office and present that complete posterior plot. Why, because the plot speaks the honest truth about everything the data can and cannot resolve. It reveals the likeliest region while warning clearly that other values remain genuinely plausible.",
+    "zh": "无论你动用哪一式贝叶斯法则，先停下来看看最终握在手里的究竟是什么。贝叶斯推断真正产出的，绝不是一个孤零零的单一数字。而是一整幅清晰描绘在 Θ 横轴上的完整后验概率分布图。当 Θ 连续时，你得到的是一条完整的后验概率密度曲线 f(θ|x)。看这条曲线多有表现力：或许左侧耸立着尖峰，右侧还隆起一片不容忽视的次峰。当 Θ 离散时，你得到的则是涵盖每个候选值的后验概率质量杆状图。比如六个离散候选值分别带有后验概率 0.3、0.2、0.1、0.1、0.2 与 0.1。理想情况下，你应当直接走进老板办公室，把整张后验分布图摊在桌上。为什么，因为这张图诚实地讲清了数据能确定什么、以及还残留多少不确定性。它既标出最可能的区间，也坦率警示其他取值依然具有相当可观的概率。",
+    "segments": [
+      {
+        "en": "Regardless of which of the four Bayes' rules you deploy, pause and ask what you actually obtain at the end.",
+        "zh": "无论你动用哪一式贝叶斯法则，先停下来看看最终握在手里的究竟是什么。"
+      },
+      {
+        "en": "The genuine output of Bayesian inference is never a bare single number.",
+        "zh": "贝叶斯推断真正产出的，绝不是一个孤零零的单一数字。"
+      },
+      {
+        "en": "It is an entire posterior distribution plotted cleanly over the horizontal Theta axis.",
+        "zh": "而是一整幅清晰描绘在 Θ 横轴上的完整后验概率分布图。"
+      },
+      {
+        "en": "When Theta is continuous, you obtain a full posterior density curve f sub Theta given X.",
+        "zh": "当 Θ 连续时，你得到的是一条完整的后验概率密度曲线 f(θ|x)。"
+      },
+      {
+        "en": "Look how expressive that curve can be: perhaps a tall narrow spike on the left plus a substantial second lobe on the right.",
+        "zh": "看这条曲线多有表现力：或许左侧耸立着尖峰，右侧还隆起一片不容忽视的次峰。"
+      },
+      {
+        "en": "When Theta is discrete, you obtain a posterior probability mass stem plot over every candidate value.",
+        "zh": "当 Θ 离散时，你得到的则是涵盖每个候选值的后验概率质量杆状图。"
+      },
+      {
+        "en": "Suppose six discrete candidates carry posterior probabilities zero point three, zero point two, zero point one, zero point one, zero point two, and zero point one.",
+        "zh": "比如六个离散候选值分别带有后验概率 0.3、0.2、0.1、0.1、0.2 与 0.1。"
+      },
+      {
+        "en": "Ideally, you walk straight into your boss's office and present that complete posterior plot.",
+        "zh": "理想情况下，你应当直接走进老板办公室，把整张后验分布图摊在桌上。"
+      },
+      {
+        "en": "Why, because the plot speaks the honest truth about everything the data can and cannot resolve.",
+        "zh": "为什么，因为这张图诚实地讲清了数据能确定什么、以及还残留多少不确定性。"
+      },
+      {
+        "en": "It reveals the likeliest region while warning clearly that other values remain genuinely plausible.",
+        "zh": "它既标出最可能的区间，也坦率警示其他取值依然具有相当可观的概率。"
+      }
+    ]
+  },
+  {
+    "id": "s21_boss_demands_single_answer",
+    "act": 3,
+    "kind": "body",
+    "title": "When Your Boss Demands One Single Point Estimate",
+    "tts": "Now comes the collision between mathematical completeness and workplace reality. You start reading probabilities off your lovely posterior plot to your boss. There is probability zero point three here, zero point two over there, zero point one in the middle. Before you finish the third bar, your impatient boss cuts right in. You are talking too much, tell me one number: what do you actually think Theta is. Engineering systems face the exact same pressure every microsecond. A radar detector must either sound the alarm or stay silent, and a controller must fire one exact thrust command. Forced to compress an entire probability distribution into a single numerical guess, we enter point estimation. The moment you shrink a rich curve into one dot, subtle trade-offs suddenly matter. How should we select that single representative number in a principled, mathematically sound way.",
+    "zh": "然而，数学上的完备很快会与职场现实正面相撞。你正对着这张漂亮的完整后验图，向老板逐一汇报各项概率。这个取值概率 0.3，那个取值概率 0.2，中间那个概率 0.1。话还没说到第三根柱子，缺乏耐心的老板便立刻打断你。你说得太啰嗦了，直接给我一个数：你到底认为 Θ 是多少。工程系统其实每微秒都在承受完全相同的压力。雷达检测器必须决定拉响警报还是保持静默，控制器也必须送出一个精确推力指令。被迫将一整片概率分布压缩成唯一一个猜测数值，我们便踏入了点估计领域。就在你把丰富的曲线压成一个点的那一刻，微妙的权衡立刻变得举足轻重。我们究竟该如何用有理有据、数学严谨的准则，挑出这唯一代表值。",
+    "segments": [
+      {
+        "en": "Now comes the collision between mathematical completeness and workplace reality.",
+        "zh": "然而，数学上的完备很快会与职场现实正面相撞。"
+      },
+      {
+        "en": "You start reading probabilities off your lovely posterior plot to your boss.",
+        "zh": "你正对着这张漂亮的完整后验图，向老板逐一汇报各项概率。"
+      },
+      {
+        "en": "There is probability zero point three here, zero point two over there, zero point one in the middle.",
+        "zh": "这个取值概率 0.3，那个取值概率 0.2，中间那个概率 0.1。"
+      },
+      {
+        "en": "Before you finish the third bar, your impatient boss cuts right in.",
+        "zh": "话还没说到第三根柱子，缺乏耐心的老板便立刻打断你。"
+      },
+      {
+        "en": "You are talking too much, tell me one number: what do you actually think Theta is.",
+        "zh": "你说得太啰嗦了，直接给我一个数：你到底认为 Θ 是多少。"
+      },
+      {
+        "en": "Engineering systems face the exact same pressure every microsecond.",
+        "zh": "工程系统其实每微秒都在承受完全相同的压力。"
+      },
+      {
+        "en": "A radar detector must either sound the alarm or stay silent, and a controller must fire one exact thrust command.",
+        "zh": "雷达检测器必须决定拉响警报还是保持静默，控制器也必须送出一个精确推力指令。"
+      },
+      {
+        "en": "Forced to compress an entire probability distribution into a single numerical guess, we enter point estimation.",
+        "zh": "被迫将一整片概率分布压缩成唯一一个猜测数值，我们便踏入了点估计领域。"
+      },
+      {
+        "en": "The moment you shrink a rich curve into one dot, subtle trade-offs suddenly matter.",
+        "zh": "就在你把丰富的曲线压成一个点的那一刻，微妙的权衡立刻变得举足轻重。"
+      },
+      {
+        "en": "How should we select that single representative number in a principled, mathematically sound way.",
+        "zh": "我们究竟该如何用有理有据、数学严谨的准则，挑出这唯一代表值。"
+      }
+    ]
+  },
+  {
+    "id": "s22_discrete_map_probability_of_error",
+    "act": 3,
+    "kind": "body",
+    "title": "The Discrete MAP Rule Minimizes Probability of Error",
+    "tts": "Start in the discrete world, where the answer is crystal clear and indisputable. Look again at Tsitsiklis's discrete posterior PMF across six candidate states, with probabilities zero point three, zero point two, zero point one, zero point one, zero point two, and zero point one. Suppose you are forced to pick one candidate value and care solely about being right. Test picking the candidate whose posterior mass equals zero point two. Given the data you observed, you hit the true value with probability zero point two. That means all five other bars turn against you, giving conditional error probability one minus zero point two, or zero point eight. In general, picking any candidate theta hat yields conditional error probability one minus p sub Theta given X of theta hat. To maximize the chance of being correct and minimize the probability of error, you simply choose the value of theta where the posterior PMF reaches its highest peak. This gold-standard decision rule is called the Maximum A Posteriori probability estimate, or MAP.",
+    "zh": "先从离散世界入手，这里的答案清澈透亮、毫无争议。再看 Tsitsiklis 的六点离散后验分布，六根柱高依次为 0.3、0.2、0.1、0.1、0.2 与 0.1。假设你被迫选定一个候选值，且唯一关心的就是尽可能猜对。先试试选那根后验概率为 0.2 的柱子。在已知当前数据的条件下，你猜中真值的概率只有 0.2。这意味着其余五根柱子都成了你的出错风险，条件出错概率高达 1 − 0.2 = 0.8。一般而言，选任意候选值 θ̂，条件出错概率恰好等于 1 − p(θ̂|x)。想要让猜对的概率最大、判错的概率最小，你只需毫不犹豫地挑出后验质量函数最高的那一根柱子。这条金标准决策法则，正是最大后验概率估计，简称 MAP。",
+    "segments": [
+      {
+        "en": "Start in the discrete world, where the answer is crystal clear and indisputable.",
+        "zh": "先从离散世界入手，这里的答案清澈透亮、毫无争议。"
+      },
+      {
+        "en": "Look again at Tsitsiklis's discrete posterior PMF across six candidate states,",
+        "zh": "再看 Tsitsiklis 的六点离散后验分布，"
+      },
+      {
+        "en": "with probabilities zero point three, zero point two, zero point one, zero point one, zero point two, and zero point one.",
+        "zh": "六根柱高依次为 0.3、0.2、0.1、0.1、0.2 与 0.1。"
+      },
+      {
+        "en": "Suppose you are forced to pick one candidate value and care solely about being right.",
+        "zh": "假设你被迫选定一个候选值，且唯一关心的就是尽可能猜对。"
+      },
+      {
+        "en": "Test picking the candidate whose posterior mass equals zero point two.",
+        "zh": "先试试选那根后验概率为 0.2 的柱子。"
+      },
+      {
+        "en": "Given the data you observed, you hit the true value with probability zero point two.",
+        "zh": "在已知当前数据的条件下，你猜中真值的概率只有 0.2。"
+      },
+      {
+        "en": "That means all five other bars turn against you, giving conditional error probability one minus zero point two, or zero point eight.",
+        "zh": "这意味着其余五根柱子都成了你的出错风险，条件出错概率高达 1 − 0.2 = 0.8。"
+      },
+      {
+        "en": "In general, picking any candidate theta hat yields conditional error probability one minus p sub Theta given X of theta hat.",
+        "zh": "一般而言，选任意候选值 θ̂，条件出错概率恰好等于 1 − p(θ̂|x)。"
+      },
+      {
+        "en": "To maximize the chance of being correct and minimize the probability of error,",
+        "zh": "想要让猜对的概率最大、判错的概率最小，"
+      },
+      {
+        "en": "you simply choose the value of theta where the posterior PMF reaches its highest peak.",
+        "zh": "你只需毫不犹豫地挑出后验质量函数最高的那一根柱子。"
+      },
+      {
+        "en": "This gold-standard decision rule is called the Maximum A Posteriori probability estimate, or MAP.",
+        "zh": "这条金标准决策法则，正是最大后验概率估计，简称 MAP。"
+      }
+    ]
+  },
+  {
+    "id": "s23_discrete_map_error_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Question: Minimum Conditional Error Probability Under MAP",
+    "tts": "Let us double-check Tsitsiklis's exact discrete MAP arithmetic right on the board. Here stand our six discrete candidate states for unknown Theta after observing data X equals x. Their conditional posterior probabilities sum cleanly to one: zero point three, zero point two, zero point one, zero point one, zero point two, and zero point one. You follow the Maximum A Posteriori decision rule and commit to the tallest golden stem. That winning stem carries posterior probability zero point three. Remember carefully what the question asks: not your chance of winning, but your chance of erring. Watch all five unchosen stems glowing softly in coral across the axis. Even when you execute the mathematically optimal MAP rule, residual uncertainty does not magically vanish. Check the complement against our earlier trial choice whose error risk was zero point eight. By selecting the MAP peak of zero point three, what exact conditional probability of error do you achieve: zero point three, zero point seven, or zero point eight?",
+    "zh": "让我们在黑板上亲自核对一遍 Tsitsiklis 的离散 MAP 精确算术。屏幕上立着观测到数据 X = x 后，未知量 Θ 的六个离散候选状态。它们的条件后验概率之和恰好为 1：分别是 0.3、0.2、0.1、0.1、0.2 与 0.1。你遵从最大后验概率决策法则，坚定地选中了最高的那根金色柱子。这根胜出的柱子承载着 0.3 的后验概率。请务必看清问题所问：不是猜对的概率，而是判错的概率。盯住横轴上其余五根泛着珊瑚光的未选中柱子。即便你执行了数学上无可挑剔的最优 MAP 法则，残余不确定性也不会凭空消失。把这道补集概率与刚才出错风险为 0.8 的次优选择对照一下。选中概率为 0.3 的 MAP 峰值后，精确条件出错概率是多少：0.3、0.7 还是 0.8？",
+    "segments": [
+      {
+        "en": "Let us double-check Tsitsiklis's exact discrete MAP arithmetic right on the board.",
+        "zh": "让我们在黑板上亲自核对一遍 Tsitsiklis 的离散 MAP 精确算术。"
+      },
+      {
+        "en": "Here stand our six discrete candidate states for unknown Theta after observing data X equals x.",
+        "zh": "屏幕上立着观测到数据 X = x 后，未知量 Θ 的六个离散候选状态。"
+      },
+      {
+        "en": "Their conditional posterior probabilities sum cleanly to one: zero point three, zero point two, zero point one, zero point one, zero point two, and zero point one.",
+        "zh": "它们的条件后验概率之和恰好为 1：分别是 0.3、0.2、0.1、0.1、0.2 与 0.1。"
+      },
+      {
+        "en": "You follow the Maximum A Posteriori decision rule and commit to the tallest golden stem.",
+        "zh": "你遵从最大后验概率决策法则，坚定地选中了最高的那根金色柱子。"
+      },
+      {
+        "en": "That winning stem carries posterior probability zero point three.",
+        "zh": "这根胜出的柱子承载着 0.3 的后验概率。"
+      },
+      {
+        "en": "Remember carefully what the question asks: not your chance of winning, but your chance of erring.",
+        "zh": "请务必看清问题所问：不是猜对的概率，而是判错的概率。"
+      },
+      {
+        "en": "Watch all five unchosen stems glowing softly in coral across the axis.",
+        "zh": "盯住横轴上其余五根泛着珊瑚光的未选中柱子。"
+      },
+      {
+        "en": "Even when you execute the mathematically optimal MAP rule, residual uncertainty does not magically vanish.",
+        "zh": "即便你执行了数学上无可挑剔的最优 MAP 法则，残余不确定性也不会凭空消失。"
+      },
+      {
+        "en": "Check the complement against our earlier trial choice whose error risk was zero point eight.",
+        "zh": "把这道补集概率与刚才出错风险为 0.8 的次优选择对照一下。"
+      },
+      {
+        "en": "By selecting the MAP peak of zero point three,",
+        "zh": "选中概率为 0.3 的 MAP 峰值后，"
+      },
+      {
+        "en": "what exact conditional probability of error do you achieve: zero point three, zero point seven, or zero point eight?",
+        "zh": "精确条件出错概率是多少：0.3、0.7 还是 0.8？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s24_continuous_map_density_subtlety",
+    "act": 3,
+    "kind": "body",
+    "title": "Resolution and the Continuous MAP Density Subtlety",
+    "tts": "The exact conditional error probability is zero point seven, computed as one minus zero point three. Zero point three is your probability of being right, while zero point eight was the worse error from picking a zero point two stem. Notice how airtight MAP is in discrete hypothesis testing: it provably minimizes the probability of an incorrect decision. Now carry that exact same idea over to continuous estimation and watch a subtle crack appear. Look at a continuous posterior density curve f sub Theta given X over the real line. Imitating the discrete rule, we can again pick the point theta hat MAP where the posterior density peaks. Wait: can we still claim that theta hat MAP is the single most likely exact value of Theta. No, because for any continuous random variable, every individual real number has exact probability zero. Maximizing the density height only maximizes the probability of landing inside an infinitesimally tiny neighborhood around the peak. When a continuous posterior is skewed or bimodal, that narrow peak ignores huge mass sitting elsewhere, weakening MAP's authority.",
+    "zh": "精确的条件出错概率是 0.7，即 1 − 0.3。0.3 是猜对的概率，而 0.8 是选了 0.2 柱子后更糟糕的出错风险。可见在离散假设检验中 MAP 滴水不漏：它严格证明能把判错概率压到最低。现在把完全相同的思路搬到连续参数估计中，一道微妙的裂痕立刻浮现。请看实数轴上这条连续后验概率密度曲线 f(θ|x)。照搬离散法则，我们同样可以挑出后验密度最高的点 θ̂_MAP。且慢：我们还能宣称 θ̂_MAP 是 Θ 最可能取到的那个精确值吗。不能，因为对任何连续随机变量而言，单个精确实数点的概率永远严格等于零。最大化密度高度，仅仅最大化了落入峰值周围无穷小邻域内的概率。一旦连续后验呈偏态或双峰，孤零零的尖峰就会无视别处的庞大概率质量，大大削弱 MAP 的说服力。",
+    "segments": [
+      {
+        "en": "The exact conditional error probability is zero point seven, computed as one minus zero point three.",
+        "zh": "精确的条件出错概率是 0.7，即 1 − 0.3。"
+      },
+      {
+        "en": "Zero point three is your probability of being right, while zero point eight was the worse error from picking a zero point two stem.",
+        "zh": "0.3 是猜对的概率，而 0.8 是选了 0.2 柱子后更糟糕的出错风险。"
+      },
+      {
+        "en": "Notice how airtight MAP is in discrete hypothesis testing: it provably minimizes the probability of an incorrect decision.",
+        "zh": "可见在离散假设检验中 MAP 滴水不漏：它严格证明能把判错概率压到最低。"
+      },
+      {
+        "en": "Now carry that exact same idea over to continuous estimation and watch a subtle crack appear.",
+        "zh": "现在把完全相同的思路搬到连续参数估计中，一道微妙的裂痕立刻浮现。"
+      },
+      {
+        "en": "Look at a continuous posterior density curve f sub Theta given X over the real line.",
+        "zh": "请看实数轴上这条连续后验概率密度曲线 f(θ|x)。"
+      },
+      {
+        "en": "Imitating the discrete rule, we can again pick the point theta hat MAP where the posterior density peaks.",
+        "zh": "照搬离散法则，我们同样可以挑出后验密度最高的点 θ̂_MAP。"
+      },
+      {
+        "en": "Wait: can we still claim that theta hat MAP is the single most likely exact value of Theta.",
+        "zh": "且慢：我们还能宣称 θ̂_MAP 是 Θ 最可能取到的那个精确值吗。"
+      },
+      {
+        "en": "No, because for any continuous random variable, every individual real number has exact probability zero.",
+        "zh": "不能，因为对任何连续随机变量而言，单个精确实数点的概率永远严格等于零。"
+      },
+      {
+        "en": "Maximizing the density height only maximizes the probability of landing inside an infinitesimally tiny neighborhood around the peak.",
+        "zh": "最大化密度高度，仅仅最大化了落入峰值周围无穷小邻域内的概率。"
+      },
+      {
+        "en": "When a continuous posterior is skewed or bimodal, that narrow peak ignores huge mass sitting elsewhere, weakening MAP's authority.",
+        "zh": "一旦连续后验呈偏态或双峰，孤零零的尖峰就会无视别处的庞大概率质量，大大削弱 MAP 的说服力。"
+      }
+    ]
+  },
+  {
+    "id": "s25_center_of_gravity_lms_idea",
+    "act": 4,
+    "kind": "body",
+    "title": "Center of Gravity: The Conditional Expectation Estimator",
+    "tts": "Act Four opens right on that bimodal continuous posterior curve where MAP feels uneasy. Look at the picture: a sharp narrow spike stands on the left, while a broad generous lobe swells on the right. MAP stares exclusively at the narrow spike and turns completely blind to all that probability mass on the right. So a thoughtful statistician proposes a deeply natural rival: report the center of gravity of the posterior. In probability language, the center of gravity of the posterior is the conditional expectation E of Theta given X equals x. Watch our golden triangular fulcrum glide smoothly rightward until the entire bimodal silhouette balances perfectly. Now we hold two respectable point estimates in our hands: the MAP peak and the conditional expectation. Without explicit mathematical rules for the game, neither estimate can automatically claim superiority over the other. And Tsitsiklis repeats an essential practical truth before setting those rules. Whenever possible, persuade your boss to inspect the entire posterior plot, because no single point tells the whole story.",
+    "zh": "第四幕紧接这条令 MAP 陷入尴尬的双峰连续后验曲线展开。细看画面：左侧立着一根瘦高尖峰，右侧却隆起一片宽厚丰满的次峰。MAP 只死死盯住那根瘦尖峰，对右侧大片概率质量视而不见。于是严谨的统计学家提出了一个极为自然的对手：汇报整片后验分布的重心。用概率论的语言说，后验分布的重心正是条件期望 E[Θ|X = x]。看这枚金色三角支点平稳右移，直到整片双峰剪影在支点上完美平衡。现在我们手里握着两个体面的点估计：MAP 峰值与条件期望重心。倘若不先定好明确的数学比赛规则，谁也没法凭空宣称自己比对方更优越。在定下比赛规则之前，Tsitsiklis 再次重申一条至关重要的实用真谛。只要条件允许，尽量说服老板审阅完整后验图，因为任何单一数字都讲不完整个故事。",
+    "segments": [
+      {
+        "en": "Act Four opens right on that bimodal continuous posterior curve where MAP feels uneasy.",
+        "zh": "第四幕紧接这条令 MAP 陷入尴尬的双峰连续后验曲线展开。"
+      },
+      {
+        "en": "Look at the picture: a sharp narrow spike stands on the left, while a broad generous lobe swells on the right.",
+        "zh": "细看画面：左侧立着一根瘦高尖峰，右侧却隆起一片宽厚丰满的次峰。"
+      },
+      {
+        "en": "MAP stares exclusively at the narrow spike and turns completely blind to all that probability mass on the right.",
+        "zh": "MAP 只死死盯住那根瘦尖峰，对右侧大片概率质量视而不见。"
+      },
+      {
+        "en": "So a thoughtful statistician proposes a deeply natural rival: report the center of gravity of the posterior.",
+        "zh": "于是严谨的统计学家提出了一个极为自然的对手：汇报整片后验分布的重心。"
+      },
+      {
+        "en": "In probability language, the center of gravity of the posterior is the conditional expectation E of Theta given X equals x.",
+        "zh": "用概率论的语言说，后验分布的重心正是条件期望 E[Θ|X = x]。"
+      },
+      {
+        "en": "Watch our golden triangular fulcrum glide smoothly rightward until the entire bimodal silhouette balances perfectly.",
+        "zh": "看这枚金色三角支点平稳右移，直到整片双峰剪影在支点上完美平衡。"
+      },
+      {
+        "en": "Now we hold two respectable point estimates in our hands: the MAP peak and the conditional expectation.",
+        "zh": "现在我们手里握着两个体面的点估计：MAP 峰值与条件期望重心。"
+      },
+      {
+        "en": "Without explicit mathematical rules for the game, neither estimate can automatically claim superiority over the other.",
+        "zh": "倘若不先定好明确的数学比赛规则，谁也没法凭空宣称自己比对方更优越。"
+      },
+      {
+        "en": "And Tsitsiklis repeats an essential practical truth before setting those rules.",
+        "zh": "在定下比赛规则之前，Tsitsiklis 再次重申一条至关重要的实用真谛。"
+      },
+      {
+        "en": "Whenever possible, persuade your boss to inspect the entire posterior plot, because no single point tells the whole story.",
+        "zh": "只要条件允许，尽量说服老板审阅完整后验图，因为任何单一数字都讲不完整个故事。"
+      }
+    ]
+  },
+  {
+    "id": "s26_warmup_uniform_4_to_10",
+    "act": 4,
+    "kind": "body",
+    "title": "Setting the Rules: Least Mean Squares Warm-Up on Uniform Four to Ten",
+    "tts": "To separate competing estimators rigorously, we need an explicit mathematical scoring rule. As a crystal-clear warm-up, Tsitsiklis removes all observed data for a moment. Suppose you possess only a prior belief: unknown Theta is uniformly distributed between four and ten. You must commit to one single real number c as your point estimate of Theta. Once true Theta is revealed, your estimation error is Theta minus c. Because we strongly dislike large errors, we square the deviation to obtain the squared error, Theta minus c quantity squared. Squaring makes positive and negative errors symmetric while penalizing big misses far more harshly than small ones. Since Theta is random, we average that squared penalty across all possible values of Theta. That gives our objective: choose c to minimize the mean squared error, E of Theta minus c quantity squared. This celebrated framework is called Least Mean Squares estimation, or LMS.",
+    "zh": "想要严谨区分互相竞争的估计量，我们必须立下一套明确的数学评分规则。作为清澈的开胃热身，Tsitsiklis 先暂时拿掉所有观测数据。假设你手里只有一条先验信念：未知量 Θ 在区间 [4, 10] 上服从均匀分布。你必须拍板选出一个实数 c，作为对 Θ 的点估计。一旦真值 Θ 揭晓，你犯下的估计误差便是 Θ − c。因为我们格外厌恶大偏差，便将误差平方，得到平方误差 (Θ − c)²。平方既让正负误差对称看待，又对严重离谱的偏差施加远超小误差的重罚。由于 Θ 是随机的，我们将这份平方惩罚在 Θ 的一切可能取值上求期望。这便构成了我们的优化目标：选取 c 使均方误差 E[(Θ − c)²] 最小。这套久负盛名的框架，正是最小均方误差估计，简称 LMS。",
+    "segments": [
+      {
+        "en": "To separate competing estimators rigorously, we need an explicit mathematical scoring rule.",
+        "zh": "想要严谨区分互相竞争的估计量，我们必须立下一套明确的数学评分规则。"
+      },
+      {
+        "en": "As a crystal-clear warm-up, Tsitsiklis removes all observed data for a moment.",
+        "zh": "作为清澈的开胃热身，Tsitsiklis 先暂时拿掉所有观测数据。"
+      },
+      {
+        "en": "Suppose you possess only a prior belief: unknown Theta is uniformly distributed between four and ten.",
+        "zh": "假设你手里只有一条先验信念：未知量 Θ 在区间 [4, 10] 上服从均匀分布。"
+      },
+      {
+        "en": "You must commit to one single real number c as your point estimate of Theta.",
+        "zh": "你必须拍板选出一个实数 c，作为对 Θ 的点估计。"
+      },
+      {
+        "en": "Once true Theta is revealed, your estimation error is Theta minus c.",
+        "zh": "一旦真值 Θ 揭晓，你犯下的估计误差便是 Θ − c。"
+      },
+      {
+        "en": "Because we strongly dislike large errors, we square the deviation to obtain the squared error, Theta minus c quantity squared.",
+        "zh": "因为我们格外厌恶大偏差，便将误差平方，得到平方误差 (Θ − c)²。"
+      },
+      {
+        "en": "Squaring makes positive and negative errors symmetric while penalizing big misses far more harshly than small ones.",
+        "zh": "平方既让正负误差对称看待，又对严重离谱的偏差施加远超小误差的重罚。"
+      },
+      {
+        "en": "Since Theta is random, we average that squared penalty across all possible values of Theta.",
+        "zh": "由于 Θ 是随机的，我们将这份平方惩罚在 Θ 的一切可能取值上求期望。"
+      },
+      {
+        "en": "That gives our objective: choose c to minimize the mean squared error, E of Theta minus c quantity squared.",
+        "zh": "这便构成了我们的优化目标：选取 c 使均方误差 E[(Θ − c)²] 最小。"
+      },
+      {
+        "en": "This celebrated framework is called Least Mean Squares estimation, or LMS.",
+        "zh": "这套久负盛名的框架，正是最小均方误差估计，简称 LMS。"
+      }
+    ]
+  },
+  {
+    "id": "s27_calculus_proof_expectation_optimal",
+    "act": 4,
+    "kind": "body",
+    "title": "Calculus Proof: The Mean Minimizes Expected Squared Error",
+    "tts": "Watch how effortlessly calculus solves the Least Mean Squares optimization problem. Start with the expected squared error E of Theta minus c quantity squared. Expand the quadratic inside the expectation into Theta squared minus two c Theta plus c squared. Since c is a deterministic number we choose, linearity of expectation pulls constants cleanly outside. We obtain E of Theta squared minus two c times E of Theta plus c squared. Notice that as a function of our guess c, this is simply an upward-opening convex parabola. Differentiate with respect to c and set the derivative equal to zero to locate the unique valley floor. The first term has zero derivative, leaving minus two times E of Theta plus two c equals zero. Solve immediately: the unique optimal point estimate is c star equals E of Theta. For our Uniform four to ten warm-up, the optimal guess lands cleanly at the exact midpoint, seven.",
+    "zh": "看微积分如何行云流水般一举攻克最小均方误差优化难题。从均方误差目标函数 E[(Θ − c)²] 出发。把期望号里面的完全平方展开为 Θ² − 2cΘ + c²。由于 c 是由我们选定的确定性实数，期望的线性性可将常数干净地提到外头。于是得到 E[Θ²] − 2c·E[Θ] + c²。请留意，把它看作猜测值 c 的函数，它无非是一条开口向上的凸抛物线。对 c 求导并令导数为零，即可锁定唯一的抛物线谷底。首项对 c 导数为零，余下 −2·E[Θ] + 2c = 0。瞬间解出：唯一最优的点估计便是 c* = E[Θ]。回到区间 [4, 10] 的均匀先验热身，最优猜测稳稳落在精确中点 7 上。",
+    "segments": [
+      {
+        "en": "Watch how effortlessly calculus solves the Least Mean Squares optimization problem.",
+        "zh": "看微积分如何行云流水般一举攻克最小均方误差优化难题。"
+      },
+      {
+        "en": "Start with the expected squared error E of Theta minus c quantity squared.",
+        "zh": "从均方误差目标函数 E[(Θ − c)²] 出发。"
+      },
+      {
+        "en": "Expand the quadratic inside the expectation into Theta squared minus two c Theta plus c squared.",
+        "zh": "把期望号里面的完全平方展开为 Θ² − 2cΘ + c²。"
+      },
+      {
+        "en": "Since c is a deterministic number we choose, linearity of expectation pulls constants cleanly outside.",
+        "zh": "由于 c 是由我们选定的确定性实数，期望的线性性可将常数干净地提到外头。"
+      },
+      {
+        "en": "We obtain E of Theta squared minus two c times E of Theta plus c squared.",
+        "zh": "于是得到 E[Θ²] − 2c·E[Θ] + c²。"
+      },
+      {
+        "en": "Notice that as a function of our guess c, this is simply an upward-opening convex parabola.",
+        "zh": "请留意，把它看作猜测值 c 的函数，它无非是一条开口向上的凸抛物线。"
+      },
+      {
+        "en": "Differentiate with respect to c and set the derivative equal to zero to locate the unique valley floor.",
+        "zh": "对 c 求导并令导数为零，即可锁定唯一的抛物线谷底。"
+      },
+      {
+        "en": "The first term has zero derivative, leaving minus two times E of Theta plus two c equals zero.",
+        "zh": "首项对 c 导数为零，余下 −2·E[Θ] + 2c = 0。"
+      },
+      {
+        "en": "Solve immediately: the unique optimal point estimate is c star equals E of Theta.",
+        "zh": "瞬间解出：唯一最优的点估计便是 c* = E[Θ]。"
+      },
+      {
+        "en": "For our Uniform four to ten warm-up, the optimal guess lands cleanly at the exact midpoint, seven.",
+        "zh": "回到区间 [4, 10] 的均匀先验热身，最优猜测稳稳落在精确中点 7 上。"
+      }
+    ]
+  },
+  {
+    "id": "s28_minimum_mse_equals_variance",
+    "act": 4,
+    "kind": "body",
+    "title": "The Resulting Minimum Mean Squared Error Is the Variance",
+    "tts": "You hand your boss the optimal LMS estimate c star equals seven. Immediately, your boss fires back the natural follow-up question: how accurate is your guess. To report your expected estimation quality, plug the optimal choice c star equals E of Theta back into the squared error. That gives E of Theta minus E of Theta, quantity squared. Pause and admire the familiar old friend staring right back at you. By definition, the expected squared deviation around the mean is literally the variance of Theta. On our parabola plot, the lowest height of the bowl floor equals var of Theta. For Theta uniform on four to ten, width equals six, so variance equals six squared over twelve, which is exactly three. Notice the elegant geometric pairing revealed by two lines of algebra. Under squared error, the mean is the best possible point guess, and the variance measures the exact irreducible error left behind.",
+    "zh": "你把最优 LMS 估计值 c* = 7 递到老板面前。老板立刻追问最自然的一句：你这个猜测到底有多准，误差会有多大。想要汇报预期的估计精度，只需把最优解 c* = E[Θ] 代回均方误差表达式。代入即得 E[(Θ − E[Θ])²]。停下来端详这位迎面重逢的老朋友。根据定义，围绕均值的期望平方偏差，分毫不差正是 Θ 的方差 var(Θ)。在刚才的抛物线图上，碗底距离横轴的最低高度恰好等于 var(Θ)。对于 [4, 10] 上的均匀分布，区间宽为 6，方差恰为 6²/12 = 3。请品鉴这两行代数揭示的优雅几何配对。在平方误差准则下，均值是最佳单点猜测，而方差精准度量着残余的最小误差。",
+    "segments": [
+      {
+        "en": "You hand your boss the optimal LMS estimate c star equals seven.",
+        "zh": "你把最优 LMS 估计值 c* = 7 递到老板面前。"
+      },
+      {
+        "en": "Immediately, your boss fires back the natural follow-up question: how accurate is your guess.",
+        "zh": "老板立刻追问最自然的一句：你这个猜测到底有多准，误差会有多大。"
+      },
+      {
+        "en": "To report your expected estimation quality, plug the optimal choice c star equals E of Theta back into the squared error.",
+        "zh": "想要汇报预期的估计精度，只需把最优解 c* = E[Θ] 代回均方误差表达式。"
+      },
+      {
+        "en": "That gives E of Theta minus E of Theta, quantity squared.",
+        "zh": "代入即得 E[(Θ − E[Θ])²]。"
+      },
+      {
+        "en": "Pause and admire the familiar old friend staring right back at you.",
+        "zh": "停下来端详这位迎面重逢的老朋友。"
+      },
+      {
+        "en": "By definition, the expected squared deviation around the mean is literally the variance of Theta.",
+        "zh": "根据定义，围绕均值的期望平方偏差，分毫不差正是 Θ 的方差 var(Θ)。"
+      },
+      {
+        "en": "On our parabola plot, the lowest height of the bowl floor equals var of Theta.",
+        "zh": "在刚才的抛物线图上，碗底距离横轴的最低高度恰好等于 var(Θ)。"
+      },
+      {
+        "en": "For Theta uniform on four to ten, width equals six, so variance equals six squared over twelve, which is exactly three.",
+        "zh": "对于 [4, 10] 上的均匀分布，区间宽为 6，方差恰为 6²/12 = 3。"
+      },
+      {
+        "en": "Notice the elegant geometric pairing revealed by two lines of algebra.",
+        "zh": "请品鉴这两行代数揭示的优雅几何配对。"
+      },
+      {
+        "en": "Under squared error, the mean is the best possible point guess, and the variance measures the exact irreducible error left behind.",
+        "zh": "在平方误差准则下，均值是最佳单点猜测，而方差精准度量着残余的最小误差。"
+      }
+    ]
+  },
+  {
+    "id": "s29_conditional_universe_transport",
+    "act": 4,
+    "kind": "body",
+    "title": "Transporting LMS Into the Conditional Universe Given Data",
+    "tts": "Now let real observations X equals x step onto the stage and transform our warm-up into full Bayesian estimation. Once data arrive, we update our prior into the posterior distribution f sub Theta given X. Invoke Tsitsiklis's timeless Six Zero Four One slogan that has echoed all semester long. Conditional probability models obey the exact same mathematical laws as ordinary probability models. Observing X equals x simply transports us into a brand-new conditional universe where that data slice is fixed. Picture our three-dimensional joint density mountain sliced vertically at the observed coordinate X equals x. Living inside that glowing posterior slice, repeat our exact two-line calculus proof word for word. The unique number minimizing conditional mean squared error is again the mean, now taken inside the conditional universe. Thus the optimal LMS point estimate given data x is the conditional expectation E of Theta given X equals x. And its resulting conditional mean squared error is simply the conditional variance, var of Theta given X equals x.",
+    "zh": "现在让真实观测数据 X = x 登台，把刚才的热身瞬间升华为完整的贝叶斯估计。数据一到，我们便通过贝叶斯法则将先验更新为后验分布 f(θ|x)。再次唤起 Tsitsiklis 贯穿整个 6.041 学期的黄金口号。条件概率模型遵循着与普通概率模型完全一致的数学规律。观测到 X = x，不过是将我们传送进了一个数据切片已锁定的全新条件宇宙。想象三维联合密度山峰在观测坐标 X = x 处被竖直切开。置身这片闪耀的后验切片之中，一字不差地重演刚才那两行微积分证明。使条件均方误差最小的唯一数值依然是均值——只不过此刻取在条件宇宙之中。因此给定数据 x 时的最优 LMS 点估计，正是条件期望 E[Θ|X = x]。而对应的最小条件均方误差，自然就是条件方差 var(Θ|X = x)。",
+    "segments": [
+      {
+        "en": "Now let real observations X equals x step onto the stage and transform our warm-up into full Bayesian estimation.",
+        "zh": "现在让真实观测数据 X = x 登台，把刚才的热身瞬间升华为完整的贝叶斯估计。"
+      },
+      {
+        "en": "Once data arrive, we update our prior into the posterior distribution f sub Theta given X.",
+        "zh": "数据一到，我们便通过贝叶斯法则将先验更新为后验分布 f(θ|x)。"
+      },
+      {
+        "en": "Invoke Tsitsiklis's timeless Six Zero Four One slogan that has echoed all semester long.",
+        "zh": "再次唤起 Tsitsiklis 贯穿整个 6.041 学期的黄金口号。"
+      },
+      {
+        "en": "Conditional probability models obey the exact same mathematical laws as ordinary probability models.",
+        "zh": "条件概率模型遵循着与普通概率模型完全一致的数学规律。"
+      },
+      {
+        "en": "Observing X equals x simply transports us into a brand-new conditional universe where that data slice is fixed.",
+        "zh": "观测到 X = x，不过是将我们传送进了一个数据切片已锁定的全新条件宇宙。"
+      },
+      {
+        "en": "Picture our three-dimensional joint density mountain sliced vertically at the observed coordinate X equals x.",
+        "zh": "想象三维联合密度山峰在观测坐标 X = x 处被竖直切开。"
+      },
+      {
+        "en": "Living inside that glowing posterior slice, repeat our exact two-line calculus proof word for word.",
+        "zh": "置身这片闪耀的后验切片之中，一字不差地重演刚才那两行微积分证明。"
+      },
+      {
+        "en": "The unique number minimizing conditional mean squared error is again the mean, now taken inside the conditional universe.",
+        "zh": "使条件均方误差最小的唯一数值依然是均值——只不过此刻取在条件宇宙之中。"
+      },
+      {
+        "en": "Thus the optimal LMS point estimate given data x is the conditional expectation E of Theta given X equals x.",
+        "zh": "因此给定数据 x 时的最优 LMS 点估计，正是条件期望 E[Θ|X = x]。"
+      },
+      {
+        "en": "And its resulting conditional mean squared error is simply the conditional variance, var of Theta given X equals x.",
+        "zh": "而对应的最小条件均方误差，自然就是条件方差 var(Θ|X = x)。"
+      }
+    ]
+  },
+  {
+    "id": "s30_estimating_machine_vs_rival",
+    "act": 4,
+    "kind": "body",
+    "title": "The Conditional Expectation Machine Versus Any Rival Estimator",
+    "tts": "Tsitsiklis now frames Bayesian estimation as a showdown between two calculating machines. Out in nature sits hidden Theta, generating noisy measurements capital X through your apparatus. You wire your computer to ingest data X, compute the posterior, and output the conditional expectation E of Theta given X. Across the hallway, a rival engineer dislikes your method and invents some totally different rule g of X. Their rule could be MAP, a linear shortcut, a neural network, or any bizarre formula imaginable. Who built the superior estimating machine. Fix any single concrete dataset X equals lowercase x and compare both machines inside that conditional universe. Because E of Theta given X equals x sits at the exact bottom of the conditional MSE parabola, our conditional mean squared error E of Theta minus E of Theta given X equals x squared given X equals x is guaranteed to be less than or equal to the rival's conditional error E of Theta minus g of x squared given X equals x.",
+    "zh": "Tsitsiklis 接着把贝叶斯估计描绘成两台计算机器的正面较量。大自然藏着未知的 Θ，经由测量仪器送出含噪观测数据 X。你给自己的计算机编好程序：输入数据 X，算出后验，输出条件期望 E[Θ|X]。走廊对面，一位竞争工程师不服气，另行发明了某种截然不同的规则 g(X)。他们的规则可以是 MAP、某种线性捷径、神经网络，或是你能想到的任何奇思妙想。究竟谁造出了更胜一筹的估计机器。任意固定一组具体实测数据 X = x，在对应的条件宇宙里让两台机器当场比试。由于 E[Θ|X = x] 牢牢坐落在条件均方误差抛物线的最低谷底，我们的条件均方误差 E[(Θ − E[Θ|X=x])² | X=x]，必然小于或等于对手的条件均方误差 E[(Θ − g(x))² | X=x]。",
+    "segments": [
+      {
+        "en": "Tsitsiklis now frames Bayesian estimation as a showdown between two calculating machines.",
+        "zh": "Tsitsiklis 接着把贝叶斯估计描绘成两台计算机器的正面较量。"
+      },
+      {
+        "en": "Out in nature sits hidden Theta, generating noisy measurements capital X through your apparatus.",
+        "zh": "大自然藏着未知的 Θ，经由测量仪器送出含噪观测数据 X。"
+      },
+      {
+        "en": "You wire your computer to ingest data X, compute the posterior, and output the conditional expectation E of Theta given X.",
+        "zh": "你给自己的计算机编好程序：输入数据 X，算出后验，输出条件期望 E[Θ|X]。"
+      },
+      {
+        "en": "Across the hallway, a rival engineer dislikes your method and invents some totally different rule g of X.",
+        "zh": "走廊对面，一位竞争工程师不服气，另行发明了某种截然不同的规则 g(X)。"
+      },
+      {
+        "en": "Their rule could be MAP, a linear shortcut, a neural network, or any bizarre formula imaginable.",
+        "zh": "他们的规则可以是 MAP、某种线性捷径、神经网络，或是你能想到的任何奇思妙想。"
+      },
+      {
+        "en": "Who built the superior estimating machine.",
+        "zh": "究竟谁造出了更胜一筹的估计机器。"
+      },
+      {
+        "en": "Fix any single concrete dataset X equals lowercase x and compare both machines inside that conditional universe.",
+        "zh": "任意固定一组具体实测数据 X = x，在对应的条件宇宙里让两台机器当场比试。"
+      },
+      {
+        "en": "Because E of Theta given X equals x sits at the exact bottom of the conditional MSE parabola,",
+        "zh": "由于 E[Θ|X = x] 牢牢坐落在条件均方误差抛物线的最低谷底，"
+      },
+      {
+        "en": "our conditional mean squared error E of Theta minus E of Theta given X equals x squared given X equals x",
+        "zh": "我们的条件均方误差 E[(Θ − E[Θ|X=x])² | X=x]，"
+      },
+      {
+        "en": "is guaranteed to be less than or equal to the rival's conditional error E of Theta minus g of x squared given X equals x.",
+        "zh": "必然小于或等于对手的条件均方误差 E[(Θ − g(x))² | X=x]。"
+      }
+    ]
+  },
+  {
+    "id": "s31_iterated_expectations_global_proof",
+    "act": 4,
+    "kind": "body",
+    "title": "Global Optimality via the Law of Iterated Expectations",
+    "tts": "So far, our conditional expectation machine wins for every single fixed realization lowercase x. Now let the data capital X become random again and test overall performance across all experiments. Common sense whispers: if you beat your rival for every possible value of X, you must beat them on average too. Make that intuition mathematically airtight in two luminous lines. Rewrite our pointwise bound as an inequality between two random variables conditioned on capital X. No matter what random outcome X turns up, the left conditional MSE never exceeds the right conditional MSE. Now take total expectation over X on both sides and invoke the Law of Iterated Expectations. Because E of E of Z given X equals E of Z, the conditioning vanishes cleanly on both sides. We lock the supreme theorem: E of Theta minus E of Theta given X squared is at most E of Theta minus g of X squared. With minimal overall MSE equal to E of var of Theta given X, conditional expectation is literally the ultimate estimating machine.",
+    "zh": "至此，我们的条件期望机器在每一个固定的实测值 x 上都稳操胜券。现在让观测数据 X 恢复随机性，检验两台机器在全部可能实验上的综合表现。常识低语：既然无论 X 取何值你都胜过对手，那平均下来你也必然领先。用两行闪亮的数学推理，把这份直觉锻造得无懈可击。先把刚才逐点成立的不等式，改写成两条关于 X 的条件期望随机变量之间的不等式。无论随机数据 X 碰巧呈现何值，左侧条件均方误差永不超过右侧。现在对不等式两边同时关于 X 取全期望，并调用重期望定律。凭借 E[E[Z|X]] = E[Z]，两边的条件期望符号干净消去。我们锁定最高定理：E[(Θ − E[Θ|X])²] ≤ E[(Θ − g(X))²]。其全局最小均方误差恰为 E[var(Θ|X)]，条件期望堪称名副其实的终极估计机器。",
+    "segments": [
+      {
+        "en": "So far, our conditional expectation machine wins for every single fixed realization lowercase x.",
+        "zh": "至此，我们的条件期望机器在每一个固定的实测值 x 上都稳操胜券。"
+      },
+      {
+        "en": "Now let the data capital X become random again and test overall performance across all experiments.",
+        "zh": "现在让观测数据 X 恢复随机性，检验两台机器在全部可能实验上的综合表现。"
+      },
+      {
+        "en": "Common sense whispers: if you beat your rival for every possible value of X, you must beat them on average too.",
+        "zh": "常识低语：既然无论 X 取何值你都胜过对手，那平均下来你也必然领先。"
+      },
+      {
+        "en": "Make that intuition mathematically airtight in two luminous lines.",
+        "zh": "用两行闪亮的数学推理，把这份直觉锻造得无懈可击。"
+      },
+      {
+        "en": "Rewrite our pointwise bound as an inequality between two random variables conditioned on capital X.",
+        "zh": "先把刚才逐点成立的不等式，改写成两条关于 X 的条件期望随机变量之间的不等式。"
+      },
+      {
+        "en": "No matter what random outcome X turns up, the left conditional MSE never exceeds the right conditional MSE.",
+        "zh": "无论随机数据 X 碰巧呈现何值，左侧条件均方误差永不超过右侧。"
+      },
+      {
+        "en": "Now take total expectation over X on both sides and invoke the Law of Iterated Expectations.",
+        "zh": "现在对不等式两边同时关于 X 取全期望，并调用重期望定律。"
+      },
+      {
+        "en": "Because E of E of Z given X equals E of Z, the conditioning vanishes cleanly on both sides.",
+        "zh": "凭借 E[E[Z|X]] = E[Z]，两边的条件期望符号干净消去。"
+      },
+      {
+        "en": "We lock the supreme theorem: E of Theta minus E of Theta given X squared is at most E of Theta minus g of X squared.",
+        "zh": "我们锁定最高定理：E[(Θ − E[Θ|X])²] ≤ E[(Θ − g(X))²]。"
+      },
+      {
+        "en": "With minimal overall MSE equal to E of var of Theta given X, conditional expectation is literally the ultimate estimating machine.",
+        "zh": "其全局最小均方误差恰为 E[var(Θ|X)]，条件期望堪称名副其实的终极估计机器。"
+      }
+    ]
+  },
+  {
+    "id": "s32_bayes_map_lms_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate Two: Four Bayes' Rules, MAP and LMS Optimality",
+    "tts": "Rest on our second archival cotton-paper plate, uniting Sections Eight Point One through Eight Point Three. Down the left column sits the compact two-by-two Bayes matrix spanning discrete and continuous Theta and X. Beneath it rests the discrete MAP rule: picking arg max of p sub Theta given X provably minimizes probability of error. Beside a delicate watercolor sketch of a bimodal posterior, note how continuous MAP and center of gravity pull apart. Across the right column rises the complete three-step proof of LMS optimality. First, calculus on Uniform four to ten proves c star equals E of Theta equals seven, with irreducible error equal to var of Theta, which is three. Second, transporting into the conditional universe given X equals x yields optimal estimate E of Theta given X equals x. Third, averaging across random X via the Law of Iterated Expectations beats every rival estimator g of X globally. Now that the general theory stands complete, Act Five tests Bayes, MAP, and LMS on Tsitsiklis's biased coin.",
+    "zh": "驻足第二张档案棉纸定理卡，将教材 §8.1 至 §8.3 的核心理论收于一纸。左栏陈列着紧凑的二乘二贝叶斯矩阵，囊括离散与连续的 Θ 与 X 组合。其下是离散 MAP 法则：选取使后验质量最大化的 θ̂_MAP，严格最小化出错概率。一旁的水彩双峰后验草图醒目地揭示：在连续偏态或双峰分布下，MAP 与重心分道扬镳。右栏矗立着完整的三步 LMS 最优性证明。第一步，对 [4, 10] 均匀先验求导证得 c* = E[Θ] = 7，其不可约最小均方误差恰好等于 var(Θ) = 3。第二步，迁入给定 X = x 的条件宇宙，立得最优估计 E[Θ|X = x]。第三步，借重期望定律对随机 X 求平均，全局完胜一切对手 g(X)。通用理论至此完备，第五幕立刻用偏置硬币检验贝叶斯、MAP 与 LMS。",
+    "segments": [
+      {
+        "en": "Rest on our second archival cotton-paper plate, uniting Sections Eight Point One through Eight Point Three.",
+        "zh": "驻足第二张档案棉纸定理卡，将教材 §8.1 至 §8.3 的核心理论收于一纸。"
+      },
+      {
+        "en": "Down the left column sits the compact two-by-two Bayes matrix spanning discrete and continuous Theta and X.",
+        "zh": "左栏陈列着紧凑的二乘二贝叶斯矩阵，囊括离散与连续的 Θ 与 X 组合。"
+      },
+      {
+        "en": "Beneath it rests the discrete MAP rule: picking arg max of p sub Theta given X provably minimizes probability of error.",
+        "zh": "其下是离散 MAP 法则：选取使后验质量最大化的 θ̂_MAP，严格最小化出错概率。"
+      },
+      {
+        "en": "Beside a delicate watercolor sketch of a bimodal posterior, note how continuous MAP and center of gravity pull apart.",
+        "zh": "一旁的水彩双峰后验草图醒目地揭示：在连续偏态或双峰分布下，MAP 与重心分道扬镳。"
+      },
+      {
+        "en": "Across the right column rises the complete three-step proof of LMS optimality.",
+        "zh": "右栏矗立着完整的三步 LMS 最优性证明。"
+      },
+      {
+        "en": "First, calculus on Uniform four to ten proves c star equals E of Theta equals seven,",
+        "zh": "第一步，对 [4, 10] 均匀先验求导证得 c* = E[Θ] = 7，"
+      },
+      {
+        "en": "with irreducible error equal to var of Theta, which is three.",
+        "zh": "其不可约最小均方误差恰好等于 var(Θ) = 3。"
+      },
+      {
+        "en": "Second, transporting into the conditional universe given X equals x yields optimal estimate E of Theta given X equals x.",
+        "zh": "第二步，迁入给定 X = x 的条件宇宙，立得最优估计 E[Θ|X = x]。"
+      },
+      {
+        "en": "Third, averaging across random X via the Law of Iterated Expectations beats every rival estimator g of X globally.",
+        "zh": "第三步，借重期望定律对随机 X 求平均，全局完胜一切对手 g(X)。"
+      },
+      {
+        "en": "Now that the general theory stands complete, Act Five tests Bayes, MAP, and LMS on Tsitsiklis's biased coin.",
+        "zh": "通用理论至此完备，第五幕立刻用偏置硬币检验贝叶斯、MAP 与 LMS。"
+      }
+    ]
+  },
+  {
+    "id": "s33_coin_bias_classical_vs_bayesian",
+    "act": 5,
+    "kind": "body",
+    "title": "Estimating Coin Bias: Classical Versus Bayesian Approaches",
+    "tts": "Act Five puts our entire Bayesian engine to work on Tsitsiklis's signature coin-bias problem. You hold a coin whose unknown probability of landing heads is Theta, lying somewhere between zero and one. You flip the coin n conditionally independent times and observe a total count K equals k heads. Notice how this fits our mixed Bayes' rule quadrant: continuous unknown Theta, discrete observations. First, how does a classical statistician tackle this exact coin experiment. They treat true bias theta as a fixed unknown constant and propose the natural empirical fraction, k divided by n. Then they invoke the Weak Law of Large Numbers from Lecture Nineteen to guarantee convergence to theta as n grows. With that convergence guarantee in hand, the classical statistician largely considers the point estimate settled. A Bayesian statistician, however, begins one step earlier before the very first flip leaves your thumb. They model Theta as a continuous random variable carrying a prior density f sub Theta over zero to one.",
+    "zh": "第五幕将整套贝叶斯引擎投入 Tsitsiklis 的招牌偏置硬币问题。你手握一枚硬币，正面朝上的未知概率为 Θ，落在 0 与 1 之间。你在给定 Θ 下独立抛掷 n 次，共观测到 K = k 次正面。注意这正对应混合贝叶斯象限：连续未知参数 Θ 配离散观测数据。先看经典统计学家如何处理这完全相同的抛硬币实验。他们把真实偏置 θ 当作固定未知常数，直接提出经验频率估计 k/n。随后援引第19讲的弱大数定律，证明 n 增大时 k/n 依概率收敛于 θ。手握这份收敛保证，经典统计学家基本认为点估计就此告一段落。然而贝叶斯统计学家会早走一步，在第一枚硬币离手前就展开布局。他们把 Θ 建模为连续随机变量，在 [0, 1] 区间上赋予先验密度 f(θ)。",
+    "segments": [
+      {
+        "en": "Act Five puts our entire Bayesian engine to work on Tsitsiklis's signature coin-bias problem.",
+        "zh": "第五幕将整套贝叶斯引擎投入 Tsitsiklis 的招牌偏置硬币问题。"
+      },
+      {
+        "en": "You hold a coin whose unknown probability of landing heads is Theta, lying somewhere between zero and one.",
+        "zh": "你手握一枚硬币，正面朝上的未知概率为 Θ，落在 0 与 1 之间。"
+      },
+      {
+        "en": "You flip the coin n conditionally independent times and observe a total count K equals k heads.",
+        "zh": "你在给定 Θ 下独立抛掷 n 次，共观测到 K = k 次正面。"
+      },
+      {
+        "en": "Notice how this fits our mixed Bayes' rule quadrant: continuous unknown Theta, discrete observations.",
+        "zh": "注意这正对应混合贝叶斯象限：连续未知参数 Θ 配离散观测数据。"
+      },
+      {
+        "en": "First, how does a classical statistician tackle this exact coin experiment.",
+        "zh": "先看经典统计学家如何处理这完全相同的抛硬币实验。"
+      },
+      {
+        "en": "They treat true bias theta as a fixed unknown constant and propose the natural empirical fraction, k divided by n.",
+        "zh": "他们把真实偏置 θ 当作固定未知常数，直接提出经验频率估计 k/n。"
+      },
+      {
+        "en": "Then they invoke the Weak Law of Large Numbers from Lecture Nineteen to guarantee convergence to theta as n grows.",
+        "zh": "随后援引第19讲的弱大数定律，证明 n 增大时 k/n 依概率收敛于 θ。"
+      },
+      {
+        "en": "With that convergence guarantee in hand, the classical statistician largely considers the point estimate settled.",
+        "zh": "手握这份收敛保证，经典统计学家基本认为点估计就此告一段落。"
+      },
+      {
+        "en": "A Bayesian statistician, however, begins one step earlier before the very first flip leaves your thumb.",
+        "zh": "然而贝叶斯统计学家会早走一步，在第一枚硬币离手前就展开布局。"
+      },
+      {
+        "en": "They model Theta as a continuous random variable carrying a prior density f sub Theta over zero to one.",
+        "zh": "他们把 Θ 建模为连续随机变量，在 [0, 1] 区间上赋予先验密度 f(θ)。"
+      }
+    ]
+  },
+  {
+    "id": "s34_two_priors_uniform_vs_factory",
+    "act": 5,
+    "kind": "body",
+    "title": "Encoding Prior Beliefs: Agnostic Uniform Versus Mint Factory Prior",
+    "tts": "Right away, Tsitsiklis highlights how a Bayesian translates genuine real-world beliefs into a prior curve. Suppose a stranger hands you an unfamiliar trick coin, and you know absolutely nothing about its bias. Then every bias value theta inside zero to one seems equally plausible beforehand. To express that total agnosticism, you select the flat Uniform prior: f sub Theta of theta equals one on zero to one. Now contrast that with a brand-new quarter freshly minted at a trustworthy federal facility. You have solid faith that the factory aimed carefully for a fair coin at theta equals one half. Still, machines suffer tiny imperfections, so the true bias might drift slightly above or below one half. To capture that engineering faith, you pick a narrow bell-shaped prior tightly centered around one half. Same physical coin, same upcoming flips, yet two crisp mathematical expressions of initial knowledge. Let us now run Bayes' rule explicitly on the Uniform prior and watch a famous distribution emerge.",
+    "zh": "紧接着，Tsitsiklis 演示了贝叶斯派如何将真实的先验认知写成密度曲线。假设陌生人递给你一枚来历不明的硬币，你对它的偏置一无所知。那么在抛掷之前，[0, 1] 里的每个 θ 取值都同样可信。为表达这种彻底的无预设立场，你选用平坦均匀先验：在 [0, 1] 上 f(θ) = 1。再把这枚硬币换成刚从正规造币厂出炉的崭新硬币。你有充分理由相信造币厂力求造出公平硬币，目标锁定在 θ = 1/2。不过机器难免存在微小制造误差，真实偏置可能在 1/2 附近小幅漂移。为了表达这份制造信心，你会选用一条紧聚在 1/2 附近的窄钟形先验。同一枚硬币，同样即将到来的抛掷，却能精准编码两种截然不同的初始信念。现在我们对均匀先验亲自运行贝叶斯法则，看一个著名分布如何破茧而出。",
+    "segments": [
+      {
+        "en": "Right away, Tsitsiklis highlights how a Bayesian translates genuine real-world beliefs into a prior curve.",
+        "zh": "紧接着，Tsitsiklis 演示了贝叶斯派如何将真实的先验认知写成密度曲线。"
+      },
+      {
+        "en": "Suppose a stranger hands you an unfamiliar trick coin, and you know absolutely nothing about its bias.",
+        "zh": "假设陌生人递给你一枚来历不明的硬币，你对它的偏置一无所知。"
+      },
+      {
+        "en": "Then every bias value theta inside zero to one seems equally plausible beforehand.",
+        "zh": "那么在抛掷之前，[0, 1] 里的每个 θ 取值都同样可信。"
+      },
+      {
+        "en": "To express that total agnosticism, you select the flat Uniform prior: f sub Theta of theta equals one on zero to one.",
+        "zh": "为表达这种彻底的无预设立场，你选用平坦均匀先验：在 [0, 1] 上 f(θ) = 1。"
+      },
+      {
+        "en": "Now contrast that with a brand-new quarter freshly minted at a trustworthy federal facility.",
+        "zh": "再把这枚硬币换成刚从正规造币厂出炉的崭新硬币。"
+      },
+      {
+        "en": "You have solid faith that the factory aimed carefully for a fair coin at theta equals one half.",
+        "zh": "你有充分理由相信造币厂力求造出公平硬币，目标锁定在 θ = 1/2。"
+      },
+      {
+        "en": "Still, machines suffer tiny imperfections, so the true bias might drift slightly above or below one half.",
+        "zh": "不过机器难免存在微小制造误差，真实偏置可能在 1/2 附近小幅漂移。"
+      },
+      {
+        "en": "To capture that engineering faith, you pick a narrow bell-shaped prior tightly centered around one half.",
+        "zh": "为了表达这份制造信心，你会选用一条紧聚在 1/2 附近的窄钟形先验。"
+      },
+      {
+        "en": "Same physical coin, same upcoming flips, yet two crisp mathematical expressions of initial knowledge.",
+        "zh": "同一枚硬币，同样即将到来的抛掷，却能精准编码两种截然不同的初始信念。"
+      },
+      {
+        "en": "Let us now run Bayes' rule explicitly on the Uniform prior and watch a famous distribution emerge.",
+        "zh": "现在我们对均匀先验亲自运行贝叶斯法则，看一个著名分布如何破茧而出。"
+      }
+    ]
+  },
+  {
+    "id": "s35_uniform_prior_binomial_posterior",
+    "act": 5,
+    "kind": "body",
+    "title": "Exact Bayes' Rule for Uniform Prior: The Beta Posterior",
+    "tts": "Start with the flat Uniform prior f sub Theta of theta equals one on zero to one. Given Theta equals theta, n independent flips produce k heads with binomial likelihood. Specifically, p sub K given Theta equals n choose k times theta to the k times one minus theta to the n minus k. Plug both ingredients into mixed Bayes' rule and spot a clean cancellation. Because n choose k does not depend on theta, it cancels cleanly top and bottom. That leaves the posterior density proportional to theta to the k times one minus theta to the n minus k. Normalizing the area to one calls for the classic Beta integral over zero to one. Repeated integration by parts gives k factorial times n minus k factorial over n plus one factorial. Inverting that constant locks the exact posterior density: n plus one factorial over k factorial n minus k factorial, multiplied by theta to the k times one minus theta to the n minus k: the Beta posterior.",
+    "zh": "从 [0, 1] 上的平坦均匀先验 f(θ) = 1 出发。给定 Θ = θ，独立抛掷 n 次出现 k 次正面的似然服从二项分布。即二项概率 C(n, k) 乘以 θ 的 k 次方与 (1 − θ) 的 n − k 次方。将两份原料代入混合贝叶斯法则，立刻看见一处利落约分。因为组合数 C(n, k) 不含 θ，在分子分母间直接干净约去。后验密度便正比于 θ 的 k 次方乘以 (1 − θ) 的 n − k 次方。将面积归一化为 1，需计算 [0, 1] 上经典的贝塔积分。反复分部积分算出其精确面积为 k!·(n − k)! / (n + 1)!。取倒数作归一化常数，精确后验系数为 (n+1)! / (k!(n−k)!)，再乘以 θ 的 k 次方与 (1−θ) 的 n−k 次方：这正是贝塔后验分布。",
+    "segments": [
+      {
+        "en": "Start with the flat Uniform prior f sub Theta of theta equals one on zero to one.",
+        "zh": "从 [0, 1] 上的平坦均匀先验 f(θ) = 1 出发。"
+      },
+      {
+        "en": "Given Theta equals theta, n independent flips produce k heads with binomial likelihood.",
+        "zh": "给定 Θ = θ，独立抛掷 n 次出现 k 次正面的似然服从二项分布。"
+      },
+      {
+        "en": "Specifically, p sub K given Theta equals n choose k times theta to the k times one minus theta to the n minus k.",
+        "zh": "即二项概率 C(n, k) 乘以 θ 的 k 次方与 (1 − θ) 的 n − k 次方。"
+      },
+      {
+        "en": "Plug both ingredients into mixed Bayes' rule and spot a clean cancellation.",
+        "zh": "将两份原料代入混合贝叶斯法则，立刻看见一处利落约分。"
+      },
+      {
+        "en": "Because n choose k does not depend on theta, it cancels cleanly top and bottom.",
+        "zh": "因为组合数 C(n, k) 不含 θ，在分子分母间直接干净约去。"
+      },
+      {
+        "en": "That leaves the posterior density proportional to theta to the k times one minus theta to the n minus k.",
+        "zh": "后验密度便正比于 θ 的 k 次方乘以 (1 − θ) 的 n − k 次方。"
+      },
+      {
+        "en": "Normalizing the area to one calls for the classic Beta integral over zero to one.",
+        "zh": "将面积归一化为 1，需计算 [0, 1] 上经典的贝塔积分。"
+      },
+      {
+        "en": "Repeated integration by parts gives k factorial times n minus k factorial over n plus one factorial.",
+        "zh": "反复分部积分算出其精确面积为 k!·(n − k)! / (n + 1)!。"
+      },
+      {
+        "en": "Inverting that constant locks the exact posterior density: n plus one factorial over k factorial n minus k factorial,",
+        "zh": "取倒数作归一化常数，精确后验系数为 (n+1)! / (k!(n−k)!)，"
+      },
+      {
+        "en": "multiplied by theta to the k times one minus theta to the n minus k: the Beta posterior.",
+        "zh": "再乘以 θ 的 k 次方与 (1−θ) 的 n−k 次方：这正是贝塔后验分布。"
+      }
+    ]
+  },
+  {
+    "id": "s36_coin_three_heads_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Question: Three Consecutive Heads — MAP Versus LMS",
+    "tts": "Now put MAP and LMS head to head on a tiny, revealing coin experiment. Begin with the flat Uniform prior on zero to one, representing complete initial neutrality. You toss the coin three times, and all three land heads: n equals three, k equals three. Plug k equals three and n equals three into our newly derived Beta posterior. Out pops a crisp cubic ramp across zero to one: f sub Theta given K equals four theta cubed. First glance at MAP: where does four theta cubed reach its highest peak. Right on the boundary theta equals one, matching the raw frequency three over three. Yet our cubic curve holds substantial mass below one, pulling its center of gravity leftward. Recall that the Uniform-prior LMS formula is k plus one divided by n plus two. After three heads in three flips from a Uniform prior, what does the LMS estimate k plus one over n plus two predict: three fourths, four fifths, or one?",
+    "zh": "现在把 MAP 与 LMS 拉到一场小而敏锐的抛币实验里正面交锋。从 [0, 1] 上的平坦均匀先验起步，代表开局时完全中立。你只抛了三次硬币，三次竟然全为正面：n = 3 且 k = 3。把 k = 3 与 n = 3 代入刚推得的贝塔后验密度公式。立刻得到 [0, 1] 上一条利落的三次斜坡：f(θ|3) = 4θ³。先看 MAP 估计：曲线 4θ³ 在哪里冲到最高峰。就在右端点 θ = 1 处，与朴素经典频率 3/3 完全一致。但曲线在 1 左侧仍蕴含可观面积，正把重心稳稳往左拉回。回想均匀先验下 LMS 条件期望的简洁公式正是 (k + 1)/(n + 2)。均匀先验下连抛三次皆正面，贝叶斯 LMS 估计 (k+1)/(n+2) 给出何值：3/4、4/5 还是 1？",
+    "segments": [
+      {
+        "en": "Now put MAP and LMS head to head on a tiny, revealing coin experiment.",
+        "zh": "现在把 MAP 与 LMS 拉到一场小而敏锐的抛币实验里正面交锋。"
+      },
+      {
+        "en": "Begin with the flat Uniform prior on zero to one, representing complete initial neutrality.",
+        "zh": "从 [0, 1] 上的平坦均匀先验起步，代表开局时完全中立。"
+      },
+      {
+        "en": "You toss the coin three times, and all three land heads: n equals three, k equals three.",
+        "zh": "你只抛了三次硬币，三次竟然全为正面：n = 3 且 k = 3。"
+      },
+      {
+        "en": "Plug k equals three and n equals three into our newly derived Beta posterior.",
+        "zh": "把 k = 3 与 n = 3 代入刚推得的贝塔后验密度公式。"
+      },
+      {
+        "en": "Out pops a crisp cubic ramp across zero to one: f sub Theta given K equals four theta cubed.",
+        "zh": "立刻得到 [0, 1] 上一条利落的三次斜坡：f(θ|3) = 4θ³。"
+      },
+      {
+        "en": "First glance at MAP: where does four theta cubed reach its highest peak.",
+        "zh": "先看 MAP 估计：曲线 4θ³ 在哪里冲到最高峰。"
+      },
+      {
+        "en": "Right on the boundary theta equals one, matching the raw frequency three over three.",
+        "zh": "就在右端点 θ = 1 处，与朴素经典频率 3/3 完全一致。"
+      },
+      {
+        "en": "Yet our cubic curve holds substantial mass below one, pulling its center of gravity leftward.",
+        "zh": "但曲线在 1 左侧仍蕴含可观面积，正把重心稳稳往左拉回。"
+      },
+      {
+        "en": "Recall that the Uniform-prior LMS formula is k plus one divided by n plus two.",
+        "zh": "回想均匀先验下 LMS 条件期望的简洁公式正是 (k + 1)/(n + 2)。"
+      },
+      {
+        "en": "After three heads in three flips from a Uniform prior,",
+        "zh": "均匀先验下连抛三次皆正面，"
+      },
+      {
+        "en": "what does the LMS estimate k plus one over n plus two predict: three fourths, four fifths, or one?",
+        "zh": "贝叶斯 LMS 估计 (k+1)/(n+2) 给出何值：3/4、4/5 还是 1？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s37_laplace_rule_of_succession",
+    "act": 5,
+    "kind": "body",
+    "title": "Laplace's Rule of Succession and Small-Sample Wisdom",
+    "tts": "The Bayesian LMS estimate lands cleanly at four fifths, or zero point eight. Let us verify both estimators side by side for k heads in n flips under a Uniform prior. For MAP, take the natural log: k log theta plus n minus k log one minus theta. Setting derivative k over theta minus n minus k over one minus theta to zero gives theta hat MAP equals k over n. Under a flat Uniform prior, Bayesian MAP reproduces the classical empirical frequency identically. Now compute LMS by integrating theta times our Beta posterior from zero to one. Multiplying by theta simply shifts exponent k to k plus one, reusing our Beta integral identity. Factorials telescope down to E of Theta given K equals k is k plus one over n plus two. History honors this as Laplace's Rule of Succession, famously applied to sunrise odds. After three heads, MAP recklessly bets one, whereas LMS wisely shrinks back to zero point eight.",
+    "zh": "贝叶斯 LMS 估计稳稳落在 4/5，也就是 0.8。让我们并排核验均匀先验下，n 次抛掷得 k 正的两条通用估计式。求 MAP 时先取自然对数：k·ln(θ) + (n − k)·ln(1 − θ)。令导数 k/θ − (n−k)/(1−θ) = 0，立刻解得 θ̂_MAP = k/n。可见在平坦均匀先验下，贝叶斯 MAP 与经典经验频率完全重合。再求 LMS，将 θ 乘以贝塔后验在 [0, 1] 上积分。乘以 θ 无非把指数 k 升为 k + 1，直接复用刚才的贝塔积分。阶乘层层相消，化简得 E[Θ|K = k] = (k + 1)/(n + 2)。数学史尊称其为拉普拉斯继承法则，曾被用来探讨明天日出的概率。三次正面后，MAP 贸然押注 1，LMS 却审慎回缩至 0.8。",
+    "segments": [
+      {
+        "en": "The Bayesian LMS estimate lands cleanly at four fifths, or zero point eight.",
+        "zh": "贝叶斯 LMS 估计稳稳落在 4/5，也就是 0.8。"
+      },
+      {
+        "en": "Let us verify both estimators side by side for k heads in n flips under a Uniform prior.",
+        "zh": "让我们并排核验均匀先验下，n 次抛掷得 k 正的两条通用估计式。"
+      },
+      {
+        "en": "For MAP, take the natural log: k log theta plus n minus k log one minus theta.",
+        "zh": "求 MAP 时先取自然对数：k·ln(θ) + (n − k)·ln(1 − θ)。"
+      },
+      {
+        "en": "Setting derivative k over theta minus n minus k over one minus theta to zero gives theta hat MAP equals k over n.",
+        "zh": "令导数 k/θ − (n−k)/(1−θ) = 0，立刻解得 θ̂_MAP = k/n。"
+      },
+      {
+        "en": "Under a flat Uniform prior, Bayesian MAP reproduces the classical empirical frequency identically.",
+        "zh": "可见在平坦均匀先验下，贝叶斯 MAP 与经典经验频率完全重合。"
+      },
+      {
+        "en": "Now compute LMS by integrating theta times our Beta posterior from zero to one.",
+        "zh": "再求 LMS，将 θ 乘以贝塔后验在 [0, 1] 上积分。"
+      },
+      {
+        "en": "Multiplying by theta simply shifts exponent k to k plus one, reusing our Beta integral identity.",
+        "zh": "乘以 θ 无非把指数 k 升为 k + 1，直接复用刚才的贝塔积分。"
+      },
+      {
+        "en": "Factorials telescope down to E of Theta given K equals k is k plus one over n plus two.",
+        "zh": "阶乘层层相消，化简得 E[Θ|K = k] = (k + 1)/(n + 2)。"
+      },
+      {
+        "en": "History honors this as Laplace's Rule of Succession, famously applied to sunrise odds.",
+        "zh": "数学史尊称其为拉普拉斯继承法则，曾被用来探讨明天日出的概率。"
+      },
+      {
+        "en": "After three heads, MAP recklessly bets one, whereas LMS wisely shrinks back to zero point eight.",
+        "zh": "三次正面后，MAP 贸然押注 1，LMS 却审慎回缩至 0.8。"
+      }
+    ]
+  },
+  {
+    "id": "s38_beta_conjugate_family_closure",
+    "act": 5,
+    "kind": "body",
+    "title": "General Beta Conjugate Priors: Updating by Simple Addition",
+    "tts": "Now uncover the deeper algebraic jewel hiding inside our Uniform coin calculation. The flat Uniform density on zero to one is simply one special member of the Beta family. A general Beta distribution with positive parameters alpha and beta has density proportional to theta to the alpha minus one times one minus theta to the beta minus one. Setting alpha equals one and beta equals one kills both exponents, recovering the flat Uniform prior. Now feed ANY Beta alpha beta prior into Bayes' rule with k heads and n minus k tails. Multiplying prior times likelihood simply adds matching exponents on theta and one minus theta. The posterior instantly becomes another exact Beta distribution: Beta alpha plus k, beta plus n minus k. When prior and posterior share the same family, we call the prior a conjugate prior. Conjugacy shrinks daunting Bayesian integration into elementary addition of two numbers.",
+    "zh": "现在发掘藏在均匀先验算例背后的深层代数明珠。其实 [0, 1] 上的平坦均匀密度只是贝塔分布家族的一个特例。一般地，正参数为 α 与 β 的贝塔分布，其密度正比于θ 的 (α − 1) 次方乘以 (1 − θ) 的 (β − 1) 次方。代入 α = 1 且 β = 1，两个指数双双归零，恰好还原均匀先验。现把任意贝塔(α, β) 先验与 k 正、(n − k) 反送入贝叶斯法则。先验乘以似然，不过是把 θ 与 (1 − θ) 对应的指数直接相加。后验瞬间仍是精确的贝塔分布：参数更新为 (α + k, β + n − k)。当先验与后验同属一个分布家族时，我们称其为共轭先验。共轭性把令人生畏的贝叶斯积分，一举化简为两个数的加法。",
+    "segments": [
+      {
+        "en": "Now uncover the deeper algebraic jewel hiding inside our Uniform coin calculation.",
+        "zh": "现在发掘藏在均匀先验算例背后的深层代数明珠。"
+      },
+      {
+        "en": "The flat Uniform density on zero to one is simply one special member of the Beta family.",
+        "zh": "其实 [0, 1] 上的平坦均匀密度只是贝塔分布家族的一个特例。"
+      },
+      {
+        "en": "A general Beta distribution with positive parameters alpha and beta has density proportional to",
+        "zh": "一般地，正参数为 α 与 β 的贝塔分布，其密度正比于"
+      },
+      {
+        "en": "theta to the alpha minus one times one minus theta to the beta minus one.",
+        "zh": "θ 的 (α − 1) 次方乘以 (1 − θ) 的 (β − 1) 次方。"
+      },
+      {
+        "en": "Setting alpha equals one and beta equals one kills both exponents, recovering the flat Uniform prior.",
+        "zh": "代入 α = 1 且 β = 1，两个指数双双归零，恰好还原均匀先验。"
+      },
+      {
+        "en": "Now feed ANY Beta alpha beta prior into Bayes' rule with k heads and n minus k tails.",
+        "zh": "现把任意贝塔(α, β) 先验与 k 正、(n − k) 反送入贝叶斯法则。"
+      },
+      {
+        "en": "Multiplying prior times likelihood simply adds matching exponents on theta and one minus theta.",
+        "zh": "先验乘以似然，不过是把 θ 与 (1 − θ) 对应的指数直接相加。"
+      },
+      {
+        "en": "The posterior instantly becomes another exact Beta distribution: Beta alpha plus k, beta plus n minus k.",
+        "zh": "后验瞬间仍是精确的贝塔分布：参数更新为 (α + k, β + n − k)。"
+      },
+      {
+        "en": "When prior and posterior share the same family, we call the prior a conjugate prior.",
+        "zh": "当先验与后验同属一个分布家族时，我们称其为共轭先验。"
+      },
+      {
+        "en": "Conjugacy shrinks daunting Bayesian integration into elementary addition of two numbers.",
+        "zh": "共轭性把令人生畏的贝叶斯积分，一举化简为两个数的加法。"
+      }
+    ]
+  },
+  {
+    "id": "s39_pseudo_counts_and_factory_prior",
+    "act": 5,
+    "kind": "body",
+    "title": "Pseudo-Counts and Returning to the Mint Factory Prior",
+    "tts": "Beta conjugacy gives us an extraordinarily intuitive way to understand Tsitsiklis's mint-trusting factory prior. Look at the updated posterior parameters: alpha plus k for heads, and beta plus n minus k for tails. The prior parameters behave literally like imaginary prior coin flips observed before the experiment even began. Specifically, a symmetric Beta ten ten prior places a crisp bell tightly centered at one half. It acts like nine pseudo-heads and nine pseudo-tails minted into your belief beforehand. What is the general LMS conditional expectation of a Beta alpha plus k, beta plus n minus k posterior. It equals the clean ratio alpha plus k divided by alpha plus beta plus n. Test our three consecutive heads on the mint-trusting Beta ten ten prior right now. Instead of jumping to one or zero point eight, LMS nudges from zero point five to thirteen over twenty three. Three lucky heads barely dent eighteen flips worth of engineering confidence in a fair mint.",
+    "zh": "贝塔共轭性赋予我们极为直观的视角，来读懂 Tsitsiklis 的造币厂先验。凝视更新后的后验参数：正面维度是 α + k，反面维度是 β + n − k。先验参数的行为，宛如实验开始前早已观测到的虚拟抛掷次数。具体来说，对称的贝塔(10, 10) 先验在 1/2 处竖起一座紧致的钟峰。它等同于在先验信念里预先刻下 9 次虚拟正面与 9 次虚拟反面。一般而言，贝塔(α + k, β + n − k) 后验的 LMS 条件期望是多少。它等于简洁的比值：(α + k)/(α + β + n)。立刻把连抛三次正面的数据，代入信赖造币厂的贝塔(10, 10) 先验。LMS 没有跳到 1 或 0.8，而是从 0.50 温和移至 13/23，约 0.565。区区三次幸运正面，几乎撼动不了背后相当于十八次抛掷的造币厂信任。",
+    "segments": [
+      {
+        "en": "Beta conjugacy gives us an extraordinarily intuitive way to understand Tsitsiklis's mint-trusting factory prior.",
+        "zh": "贝塔共轭性赋予我们极为直观的视角，来读懂 Tsitsiklis 的造币厂先验。"
+      },
+      {
+        "en": "Look at the updated posterior parameters: alpha plus k for heads, and beta plus n minus k for tails.",
+        "zh": "凝视更新后的后验参数：正面维度是 α + k，反面维度是 β + n − k。"
+      },
+      {
+        "en": "The prior parameters behave literally like imaginary prior coin flips observed before the experiment even began.",
+        "zh": "先验参数的行为，宛如实验开始前早已观测到的虚拟抛掷次数。"
+      },
+      {
+        "en": "Specifically, a symmetric Beta ten ten prior places a crisp bell tightly centered at one half.",
+        "zh": "具体来说，对称的贝塔(10, 10) 先验在 1/2 处竖起一座紧致的钟峰。"
+      },
+      {
+        "en": "It acts like nine pseudo-heads and nine pseudo-tails minted into your belief beforehand.",
+        "zh": "它等同于在先验信念里预先刻下 9 次虚拟正面与 9 次虚拟反面。"
+      },
+      {
+        "en": "What is the general LMS conditional expectation of a Beta alpha plus k, beta plus n minus k posterior.",
+        "zh": "一般而言，贝塔(α + k, β + n − k) 后验的 LMS 条件期望是多少。"
+      },
+      {
+        "en": "It equals the clean ratio alpha plus k divided by alpha plus beta plus n.",
+        "zh": "它等于简洁的比值：(α + k)/(α + β + n)。"
+      },
+      {
+        "en": "Test our three consecutive heads on the mint-trusting Beta ten ten prior right now.",
+        "zh": "立刻把连抛三次正面的数据，代入信赖造币厂的贝塔(10, 10) 先验。"
+      },
+      {
+        "en": "Instead of jumping to one or zero point eight, LMS nudges from zero point five to thirteen over twenty three.",
+        "zh": "LMS 没有跳到 1 或 0.8，而是从 0.50 温和移至 13/23，约 0.565。"
+      },
+      {
+        "en": "Three lucky heads barely dent eighteen flips worth of engineering confidence in a fair mint.",
+        "zh": "区区三次幸运正面，几乎撼动不了背后相当于十八次抛掷的造币厂信任。"
+      }
+    ]
+  },
+  {
+    "id": "s40_large_n_data_overwhelms_prior",
+    "act": 5,
+    "kind": "body",
+    "title": "Asymptotic Unity: How Abundant Data Overwhelm Reasonable Priors",
+    "tts": "At this point, a skeptical classical statistician raises a fair, pointed objection. With only three coin flips, two Bayesians holding different priors produced zero point eight versus zero point five six five. Does Bayesian inference stay permanently captive to subjective personal opinion. Watch what happens as we keep flipping the exact same biased coin, whose true bias is zero point seven. Start both curves simultaneously: the flat cyan Uniform prior and the narrow violet Beta ten ten factory prior. At n equals three, the two posterior curves look miles apart. Push n to twenty, then one hundred, then five hundred flips, watching both distributions march rightward together. Examine the algebra of the posterior mean: alpha plus k divided by alpha plus beta plus n. Divide top and bottom by n: as n grows large, prior terms alpha over n and beta over n vanish to zero. Both posteriors pinch atop classical frequency k over n, reconciling both philosophies at large n.",
+    "zh": "说到这里，持怀疑态度的经典统计学家会提出一个非常中肯的质疑。仅抛三次硬币，两位先验不同的贝叶斯派竟算出 0.8 与 0.565 两个迥异答案。贝叶斯推断难道会永远沦为主观个人偏见的俘虏吗。看我们持续抛掷同一枚真实偏置为 0.7 的硬币，会发生什么奇迹。同时启动两条曲线：青色的平坦均匀先验，与紫色的贝塔(10, 10) 造币厂先验。当 n = 3 时，两条后验密度曲线确实相隔甚远。把 n 推到 20、100 乃至 500 次，看两条后验分布携手向右稳步聚拢。细看后验均值的代数结构：(α + k)/(α + β + n)。分子分母同除以 n：当 n 足够大时，先验项 α/n 与 β/n 尽数归零。两条后验齐齐锐化并重叠在经典频率 k/n 上，在大样本下实现哲学和解。",
+    "segments": [
+      {
+        "en": "At this point, a skeptical classical statistician raises a fair, pointed objection.",
+        "zh": "说到这里，持怀疑态度的经典统计学家会提出一个非常中肯的质疑。"
+      },
+      {
+        "en": "With only three coin flips, two Bayesians holding different priors produced zero point eight versus zero point five six five.",
+        "zh": "仅抛三次硬币，两位先验不同的贝叶斯派竟算出 0.8 与 0.565 两个迥异答案。"
+      },
+      {
+        "en": "Does Bayesian inference stay permanently captive to subjective personal opinion.",
+        "zh": "贝叶斯推断难道会永远沦为主观个人偏见的俘虏吗。"
+      },
+      {
+        "en": "Watch what happens as we keep flipping the exact same biased coin, whose true bias is zero point seven.",
+        "zh": "看我们持续抛掷同一枚真实偏置为 0.7 的硬币，会发生什么奇迹。"
+      },
+      {
+        "en": "Start both curves simultaneously: the flat cyan Uniform prior and the narrow violet Beta ten ten factory prior.",
+        "zh": "同时启动两条曲线：青色的平坦均匀先验，与紫色的贝塔(10, 10) 造币厂先验。"
+      },
+      {
+        "en": "At n equals three, the two posterior curves look miles apart.",
+        "zh": "当 n = 3 时，两条后验密度曲线确实相隔甚远。"
+      },
+      {
+        "en": "Push n to twenty, then one hundred, then five hundred flips, watching both distributions march rightward together.",
+        "zh": "把 n 推到 20、100 乃至 500 次，看两条后验分布携手向右稳步聚拢。"
+      },
+      {
+        "en": "Examine the algebra of the posterior mean: alpha plus k divided by alpha plus beta plus n.",
+        "zh": "细看后验均值的代数结构：(α + k)/(α + β + n)。"
+      },
+      {
+        "en": "Divide top and bottom by n: as n grows large, prior terms alpha over n and beta over n vanish to zero.",
+        "zh": "分子分母同除以 n：当 n 足够大时，先验项 α/n 与 β/n 尽数归零。"
+      },
+      {
+        "en": "Both posteriors pinch atop classical frequency k over n, reconciling both philosophies at large n.",
+        "zh": "两条后验齐齐锐化并重叠在经典频率 k/n 上，在大样本下实现哲学和解。"
+      }
+    ]
+  },
+  {
+    "id": "s41_gaussian_prior_noisy_sensor",
+    "act": 6,
+    "kind": "body",
+    "title": "Gaussian Prior Meets a Noisy Gaussian Sensor",
+    "tts": "Act Six unveils the crown jewel of continuous Bayesian estimation from Sections Eight Point One and Eight Point Two. Across physics, aerospace, and signal processing, unknown parameters and sensor noise naturally follow Gaussian bells. Suppose unknown Theta carries a Normal prior with mean x sub zero and variance sigma sub zero squared. Notice carefully: this is a general Normal distribution, not necessarily zero mean or unit variance. We measure Theta once using a sensor adding independent Normal noise W sub one with mean zero and variance sigma sub one squared. So our observation is X sub one equals Theta plus W sub one. Given Theta equals theta, X sub one is Normal centered at theta with variance sigma sub one squared. Picture the three-dimensional joint density rising like a tilted mountain over the theta, x sub one plane. The moment sensor reading X sub one equals x sub one arrives, a vertical golden plane slices cleanly through that mountain. What exact shape emerges on that slice, and where does its peak sit.",
+    "zh": "第六幕揭晓 §8.1 与 §8.2 中连续贝叶斯估计的皇冠明珠。放眼物理、航天与信号处理，未知参数与传感器噪声普遍服从高斯钟形分布。假设未知量 Θ 服从均值为 x_0、方差为 σ_0² 的正态先验分布。请留意：这是一般正态分布 N(x_0, σ_0²)，未必零均值或单位方差。我们用传感器测一次 Θ，叠加独立零均值正态噪声 W_1 ~ N(0, σ_1²)。于是观测模型简洁写成 X_1 = Θ + W_1。给定 Θ = θ 时，X_1 服从均值 θ、方差 σ_1² 的正态分布。想象三维联合密度如微倾的高斯山峰，矗立在 (θ, x_1) 平面上方。传感器读数 X_1 = x_1 一到，金色竖直平面便笔直切穿整座山峰。这道闪耀切面上雕出何种精确曲线，山巅又落在何处。",
+    "segments": [
+      {
+        "en": "Act Six unveils the crown jewel of continuous Bayesian estimation from Sections Eight Point One and Eight Point Two.",
+        "zh": "第六幕揭晓 §8.1 与 §8.2 中连续贝叶斯估计的皇冠明珠。"
+      },
+      {
+        "en": "Across physics, aerospace, and signal processing, unknown parameters and sensor noise naturally follow Gaussian bells.",
+        "zh": "放眼物理、航天与信号处理，未知参数与传感器噪声普遍服从高斯钟形分布。"
+      },
+      {
+        "en": "Suppose unknown Theta carries a Normal prior with mean x sub zero and variance sigma sub zero squared.",
+        "zh": "假设未知量 Θ 服从均值为 x_0、方差为 σ_0² 的正态先验分布。"
+      },
+      {
+        "en": "Notice carefully: this is a general Normal distribution, not necessarily zero mean or unit variance.",
+        "zh": "请留意：这是一般正态分布 N(x_0, σ_0²)，未必零均值或单位方差。"
+      },
+      {
+        "en": "We measure Theta once using a sensor adding independent Normal noise W sub one with mean zero and variance sigma sub one squared.",
+        "zh": "我们用传感器测一次 Θ，叠加独立零均值正态噪声 W_1 ~ N(0, σ_1²)。"
+      },
+      {
+        "en": "So our observation is X sub one equals Theta plus W sub one.",
+        "zh": "于是观测模型简洁写成 X_1 = Θ + W_1。"
+      },
+      {
+        "en": "Given Theta equals theta, X sub one is Normal centered at theta with variance sigma sub one squared.",
+        "zh": "给定 Θ = θ 时，X_1 服从均值 θ、方差 σ_1² 的正态分布。"
+      },
+      {
+        "en": "Picture the three-dimensional joint density rising like a tilted mountain over the theta, x sub one plane.",
+        "zh": "想象三维联合密度如微倾的高斯山峰，矗立在 (θ, x_1) 平面上方。"
+      },
+      {
+        "en": "The moment sensor reading X sub one equals x sub one arrives, a vertical golden plane slices cleanly through that mountain.",
+        "zh": "传感器读数 X_1 = x_1 一到，金色竖直平面便笔直切穿整座山峰。"
+      },
+      {
+        "en": "What exact shape emerges on that slice, and where does its peak sit.",
+        "zh": "这道闪耀切面上雕出何种精确曲线，山巅又落在何处。"
+      }
+    ]
+  },
+  {
+    "id": "s42_completing_square_precision_weights",
+    "act": 6,
+    "kind": "body",
+    "title": "Completing the Square: Precision Addition and Weighted Averages",
+    "tts": "Compute the slice via continuous Bayes' rule by multiplying the Normal prior by the Normal likelihood. Dropping theta-independent constants, multiplying two exponentials simply adds their quadratic exponents. Inside the exponent sits minus one half times two squared deviation ratios. First comes theta minus x sub zero squared over sigma sub zero squared, plus x sub one minus theta squared over sigma sub one squared. Grouping powers of theta and completing the square yields another pure negative quadratic in theta. Therefore the posterior is guaranteed to be another exact Normal distribution, N of m and v. Define precision as inverse variance, one over sigma squared: smaller variance means sharper precision. Completing the square proves precisions simply add: one over v equals one over sigma sub zero squared plus one over sigma sub one squared. And posterior mean m is the precision-weighted average of x sub zero and x sub one.",
+    "zh": "直接用连续贝叶斯法则计算切面：将正态先验与正态似然相乘。舍去与 θ 无关的常数，两个指数相乘只需将二次指数直接相加。指数内出现负二分之一乘以两项标准化平方偏差之和。第一项是 (θ − x_0)² / σ_0²，加上第二项 (x_1 − θ)² / σ_1²。合并 θ 的同次幂并配方，依然得到关于 θ 的纯粹负二次型。因此后验必然还是精确的正态分布 N(m, v)。将方差倒数 1/σ² 定义为精度：方差越小，精度越锐利。配方证明精度直接叠加：1/v = 1/σ_0² + 1/σ_1²，故 v 严格小于二者。后验均值 m 正是 x_0 与 x_1 按各自精度加权的平均值。",
+    "segments": [
+      {
+        "en": "Compute the slice via continuous Bayes' rule by multiplying the Normal prior by the Normal likelihood.",
+        "zh": "直接用连续贝叶斯法则计算切面：将正态先验与正态似然相乘。"
+      },
+      {
+        "en": "Dropping theta-independent constants, multiplying two exponentials simply adds their quadratic exponents.",
+        "zh": "舍去与 θ 无关的常数，两个指数相乘只需将二次指数直接相加。"
+      },
+      {
+        "en": "Inside the exponent sits minus one half times two squared deviation ratios.",
+        "zh": "指数内出现负二分之一乘以两项标准化平方偏差之和。"
+      },
+      {
+        "en": "First comes theta minus x sub zero squared over sigma sub zero squared,",
+        "zh": "第一项是 (θ − x_0)² / σ_0²，"
+      },
+      {
+        "en": "plus x sub one minus theta squared over sigma sub one squared.",
+        "zh": "加上第二项 (x_1 − θ)² / σ_1²。"
+      },
+      {
+        "en": "Grouping powers of theta and completing the square yields another pure negative quadratic in theta.",
+        "zh": "合并 θ 的同次幂并配方，依然得到关于 θ 的纯粹负二次型。"
+      },
+      {
+        "en": "Therefore the posterior is guaranteed to be another exact Normal distribution, N of m and v.",
+        "zh": "因此后验必然还是精确的正态分布 N(m, v)。"
+      },
+      {
+        "en": "Define precision as inverse variance, one over sigma squared: smaller variance means sharper precision.",
+        "zh": "将方差倒数 1/σ² 定义为精度：方差越小，精度越锐利。"
+      },
+      {
+        "en": "Completing the square proves precisions simply add: one over v equals one over sigma sub zero squared plus one over sigma sub one squared.",
+        "zh": "配方证明精度直接叠加：1/v = 1/σ_0² + 1/σ_1²，故 v 严格小于二者。"
+      },
+      {
+        "en": "And posterior mean m is the precision-weighted average of x sub zero and x sub one.",
+        "zh": "后验均值 m 正是 x_0 与 x_1 按各自精度加权的平均值。"
+      }
+    ]
+  },
+  {
+    "id": "s43_gaussian_precision_tug_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question: Gaussian Precision Tug-of-War",
+    "tts": "Let us test your feel for precision weighting with a clean numerical tug-of-war. Before measuring, your Normal prior on Theta has mean x sub zero equals zero and variance sigma sub zero squared equals four. That wide cyan bell sits centered over zero with prior precision one fourth. Next, your sensor takes one reading and reports X sub one equals six. The sensor's additive Normal noise carries variance sigma sub one squared equals two. Compare the two variances carefully: four for the prior versus two for the sensor. Notice which information source is sharper and carries double the precision weight. Picture two springs pulling posterior mean m between zero on the left and six on the right. Remember that spring stiffness equals inverse variance, never variance itself. Given Normal prior mean zero with variance four and reading six with variance two, where does the Gaussian posterior mean m land: two, three, or four?",
+    "zh": "让我们用一场利落的数值拔河赛，检验你对精度加权的直觉把握。测量前，Θ 的正态先验均值为 x_0 = 0，方差为 σ_0² = 4。这座宽青色钟峰坐落在 0 点上方，先验精度等于 1/4。接着传感器测得一次读数，报出 X_1 = 6。传感器的加性正态噪声方差为 σ_1² = 2。细比两项方差：先验方差为 4，传感器方差为 2。辨清哪一方信息更锐利，握有整整两倍的精度权重。想象两根弹簧在 0 点与 6 点之间拉扯后验均值 m。切记弹簧刚度等于方差的倒数，绝不是方差本身。正态先验均值 0 方差 4，单次读数 6 方差 2，高斯后验均值 m 落在何处：2、3 还是 4？",
+    "segments": [
+      {
+        "en": "Let us test your feel for precision weighting with a clean numerical tug-of-war.",
+        "zh": "让我们用一场利落的数值拔河赛，检验你对精度加权的直觉把握。"
+      },
+      {
+        "en": "Before measuring, your Normal prior on Theta has mean x sub zero equals zero and variance sigma sub zero squared equals four.",
+        "zh": "测量前，Θ 的正态先验均值为 x_0 = 0，方差为 σ_0² = 4。"
+      },
+      {
+        "en": "That wide cyan bell sits centered over zero with prior precision one fourth.",
+        "zh": "这座宽青色钟峰坐落在 0 点上方，先验精度等于 1/4。"
+      },
+      {
+        "en": "Next, your sensor takes one reading and reports X sub one equals six.",
+        "zh": "接着传感器测得一次读数，报出 X_1 = 6。"
+      },
+      {
+        "en": "The sensor's additive Normal noise carries variance sigma sub one squared equals two.",
+        "zh": "传感器的加性正态噪声方差为 σ_1² = 2。"
+      },
+      {
+        "en": "Compare the two variances carefully: four for the prior versus two for the sensor.",
+        "zh": "细比两项方差：先验方差为 4，传感器方差为 2。"
+      },
+      {
+        "en": "Notice which information source is sharper and carries double the precision weight.",
+        "zh": "辨清哪一方信息更锐利，握有整整两倍的精度权重。"
+      },
+      {
+        "en": "Picture two springs pulling posterior mean m between zero on the left and six on the right.",
+        "zh": "想象两根弹簧在 0 点与 6 点之间拉扯后验均值 m。"
+      },
+      {
+        "en": "Remember that spring stiffness equals inverse variance, never variance itself.",
+        "zh": "切记弹簧刚度等于方差的倒数，绝不是方差本身。"
+      },
+      {
+        "en": "Given Normal prior mean zero with variance four and reading six with variance two,",
+        "zh": "正态先验均值 0 方差 4，单次读数 6 方差 2，"
+      },
+      {
+        "en": "where does the Gaussian posterior mean m land: two, three, or four?",
+        "zh": "高斯后验均值 m 落在何处：2、3 还是 4？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s44_gaussian_precision_resolution_and_multiple",
+    "act": 6,
+    "kind": "body",
+    "title": "Resolution and Scaling to Many Independent Gaussian Sensors",
+    "tts": "The posterior mean lands squarely at four, pulled two thirds of the way toward the sharper sensor. Check the arithmetic: prior precision is one fourth, while sensor precision is one half, twice as stiff. Weighting zero by one fourth and six by one half over total precision three fourths gives four. Meanwhile, posterior variance drops to four thirds, strictly sharper than both four and two. Now extend seamlessly to n independent Gaussian measurements X sub i equals Theta plus W sub i, where each sensor carries independent noise variance sigma sub i squared. Multiplying all n likelihoods simply adds every sensor's precision into one total: one over v equals one over sigma sub zero squared plus the sum over i of one over sigma sub i squared. And posterior mean m equals v times the precision-weighted sum of x sub zero and every reading x sub i. For n equal-variance sensors with sample mean x bar, variance shrinks like sigma squared over n as m locks onto x bar.",
+    "zh": "后验均值稳稳落在 4，被更锐利的传感器拉过了全程的三分之二。核对算术：先验精度 1/4，传感器精度 1/2，刚度恰好是先验两倍。按权重 1/4 与 1/2 加权平均，除以总精度 3/4，算得 4。同时后验方差骤降至 4/3，比 4 和 2 都要精准得多。现无缝推广到 n 个独立高斯传感器 X_i = Θ + W_i，各自带有独立的噪声方差 σ_i²。将 n 份似然相乘，只需把所有传感器的精度直接累加：1/v = 1/σ_0² + Σ(1/σ_i²)。后验均值 m 等于 v 乘以 x_0 与各读数 x_i 的精度加权和。若 n 个传感器方差均为 σ²，方差按 σ²/n 收缩，m 稳步锁定样本均值 x̄。",
+    "segments": [
+      {
+        "en": "The posterior mean lands squarely at four, pulled two thirds of the way toward the sharper sensor.",
+        "zh": "后验均值稳稳落在 4，被更锐利的传感器拉过了全程的三分之二。"
+      },
+      {
+        "en": "Check the arithmetic: prior precision is one fourth, while sensor precision is one half, twice as stiff.",
+        "zh": "核对算术：先验精度 1/4，传感器精度 1/2，刚度恰好是先验两倍。"
+      },
+      {
+        "en": "Weighting zero by one fourth and six by one half over total precision three fourths gives four.",
+        "zh": "按权重 1/4 与 1/2 加权平均，除以总精度 3/4，算得 4。"
+      },
+      {
+        "en": "Meanwhile, posterior variance drops to four thirds, strictly sharper than both four and two.",
+        "zh": "同时后验方差骤降至 4/3，比 4 和 2 都要精准得多。"
+      },
+      {
+        "en": "Now extend seamlessly to n independent Gaussian measurements X sub i equals Theta plus W sub i,",
+        "zh": "现无缝推广到 n 个独立高斯传感器 X_i = Θ + W_i，"
+      },
+      {
+        "en": "where each sensor carries independent noise variance sigma sub i squared.",
+        "zh": "各自带有独立的噪声方差 σ_i²。"
+      },
+      {
+        "en": "Multiplying all n likelihoods simply adds every sensor's precision into one total:",
+        "zh": "将 n 份似然相乘，只需把所有传感器的精度直接累加："
+      },
+      {
+        "en": "one over v equals one over sigma sub zero squared plus the sum over i of one over sigma sub i squared.",
+        "zh": "1/v = 1/σ_0² + Σ(1/σ_i²)。"
+      },
+      {
+        "en": "And posterior mean m equals v times the precision-weighted sum of x sub zero and every reading x sub i.",
+        "zh": "后验均值 m 等于 v 乘以 x_0 与各读数 x_i 的精度加权和。"
+      },
+      {
+        "en": "For n equal-variance sensors with sample mean x bar, variance shrinks like sigma squared over n as m locks onto x bar.",
+        "zh": "若 n 个传感器方差均为 σ²，方差按 σ²/n 收缩，m 稳步锁定样本均值 x̄。"
+      }
+    ]
+  },
+  {
+    "id": "s45_gaussian_map_equals_lms_harmony",
+    "act": 6,
+    "kind": "body",
+    "title": "The Gaussian Symmetry Miracle: MAP Equals LMS and Linearity",
+    "tts": "Step back and admire two extraordinary gifts that make Gaussian models the workhorse of engineering. Gift number one resolves our earlier tension between MAP and LMS in a single geometric flash. Recall how on a skewed coin posterior or a bimodal curve, the MAP mode and LMS center of gravity split apart. Every Normal posterior distribution, by contrast, is perfectly symmetric and unimodal around its mean m. Its highest peak and its exact center of gravity sit on the very same coordinate. Therefore, in every Normal-Normal model, the MAP estimate and the LMS estimate coincide identically at m. Gift number two is equally monumental for real-time computation. Look closely at our formula for m: it is a pure linear combination of the prior mean x sub zero and every observed reading x sub i. No nasty multi-dimensional numerical integration is required at runtime, just a few multiplications and additions. That crisp linear structure plants the exact seed for Lecture Twenty Two.",
+    "zh": "退后一步，细品令高斯模型成为工程界中流砥柱的两份非凡馈赠。第一份馈赠在一记几何闪光间化解了先前 MAP 与 LMS 之间的拉锯。回想在偏态硬币后验或双峰曲线上，MAP 峰值与 LMS 重心分道扬镳。相比之下，任何正态后验分布都关于均值 m 完美对称且单峰独秀。它的最高峰与精确重心恰好重合在同一坐标点上。因此在所有正态共轭模型中，MAP 估计与 LMS 估计完全一致，同等于 m。第二份馈赠对实时计算而言同样具有里程碑意义。细看 m 的表达式：它纯粹是先验均值 x_0 与各个实测读数 x_i 的线性组合。运行时无需任何棘手的多维数值积分，区区几次乘加即可瞬间完成。这份利落的线性结构，恰好为第22讲埋下了核心伏笔。",
+    "segments": [
+      {
+        "en": "Step back and admire two extraordinary gifts that make Gaussian models the workhorse of engineering.",
+        "zh": "退后一步，细品令高斯模型成为工程界中流砥柱的两份非凡馈赠。"
+      },
+      {
+        "en": "Gift number one resolves our earlier tension between MAP and LMS in a single geometric flash.",
+        "zh": "第一份馈赠在一记几何闪光间化解了先前 MAP 与 LMS 之间的拉锯。"
+      },
+      {
+        "en": "Recall how on a skewed coin posterior or a bimodal curve, the MAP mode and LMS center of gravity split apart.",
+        "zh": "回想在偏态硬币后验或双峰曲线上，MAP 峰值与 LMS 重心分道扬镳。"
+      },
+      {
+        "en": "Every Normal posterior distribution, by contrast, is perfectly symmetric and unimodal around its mean m.",
+        "zh": "相比之下，任何正态后验分布都关于均值 m 完美对称且单峰独秀。"
+      },
+      {
+        "en": "Its highest peak and its exact center of gravity sit on the very same coordinate.",
+        "zh": "它的最高峰与精确重心恰好重合在同一坐标点上。"
+      },
+      {
+        "en": "Therefore, in every Normal-Normal model, the MAP estimate and the LMS estimate coincide identically at m.",
+        "zh": "因此在所有正态共轭模型中，MAP 估计与 LMS 估计完全一致，同等于 m。"
+      },
+      {
+        "en": "Gift number two is equally monumental for real-time computation.",
+        "zh": "第二份馈赠对实时计算而言同样具有里程碑意义。"
+      },
+      {
+        "en": "Look closely at our formula for m: it is a pure linear combination of the prior mean x sub zero and every observed reading x sub i.",
+        "zh": "细看 m 的表达式：它纯粹是先验均值 x_0 与各个实测读数 x_i 的线性组合。"
+      },
+      {
+        "en": "No nasty multi-dimensional numerical integration is required at runtime, just a few multiplications and additions.",
+        "zh": "运行时无需任何棘手的多维数值积分，区区几次乘加即可瞬间完成。"
+      },
+      {
+        "en": "That crisp linear structure plants the exact seed for Lecture Twenty Two.",
+        "zh": "这份利落的线性结构，恰好为第22讲埋下了核心伏笔。"
+      }
+    ]
+  },
+  {
+    "id": "s46_practical_hurdles_and_llms_preview",
+    "act": 6,
+    "kind": "body",
+    "title": "Why Statisticians Still Have Jobs and the Bridge to Lecture Twenty Two",
+    "tts": "As Lecture Twenty One approaches its close, Tsitsiklis delivers a wonderfully candid reality check. After proving that conditional expectation E of Theta given X is the ultimate MSE estimator, one might think statistics is finished. As Tsitsiklis jokes, if real life were truly that simple, statisticians would all be out of jobs. Outside our clean conjugate Beta and Normal showcases, three stubborn real-world complications strike immediately. First, real applications involve high-dimensional vectors of unknowns Theta and massive vectors of observations X. Second, selecting a realistic prior distribution demands genuine domain judgment so you avoid making silly assumptions. Third, and most pragmatically, the sleek symbol E of Theta given X can conceal brutal multi-dimensional integrals. Computing those integrals on a computer can be painfully slow, and opaque numerics offer almost zero human intuition. What if we trade full nonlinear optimality for a simpler, transparent estimator that stays easy to compute. That exact trade-off launches Lecture Twenty Two: Linear Least Mean Squares estimation, from Section Eight Point Four.",
+    "zh": "随着第21讲步入尾声，Tsitsiklis 给出了一段无比坦诚的现实检验。刚证完条件期望 E[Θ|X] 是终极均方误差估计量，有人或许以为统计学就此完结。正如 Tsitsiklis 幽默调侃的：如果现实真这么省心，统计学家全得失业。一旦走出整洁的共轭贝塔与正态样板，三大棘手的现实难题立刻迎面而来。第一，真实应用涉及高维未知参数向量 Θ 与海量观测数据向量 X。第二，构建合理的先验分布考验深厚的领域洞察，绝不能拍脑袋做荒唐假设。第三，也是最现实的痛点：精巧的记号 E[Θ|X] 背后，往往暗藏算力难以承受的高维积分。用计算机硬算这些高维积分既缓慢吃力，黑箱般的数值结果又几乎无法提供直觉洞察。假如我们舍弃一点非线性极致最优，换取一个简明、透明且易于计算的替代方案呢。正是这一精妙权衡，引出了第22讲的主题：教材 §8.4 的线性最小均方误差估计。",
+    "segments": [
+      {
+        "en": "As Lecture Twenty One approaches its close, Tsitsiklis delivers a wonderfully candid reality check.",
+        "zh": "随着第21讲步入尾声，Tsitsiklis 给出了一段无比坦诚的现实检验。"
+      },
+      {
+        "en": "After proving that conditional expectation E of Theta given X is the ultimate MSE estimator, one might think statistics is finished.",
+        "zh": "刚证完条件期望 E[Θ|X] 是终极均方误差估计量，有人或许以为统计学就此完结。"
+      },
+      {
+        "en": "As Tsitsiklis jokes, if real life were truly that simple, statisticians would all be out of jobs.",
+        "zh": "正如 Tsitsiklis 幽默调侃的：如果现实真这么省心，统计学家全得失业。"
+      },
+      {
+        "en": "Outside our clean conjugate Beta and Normal showcases, three stubborn real-world complications strike immediately.",
+        "zh": "一旦走出整洁的共轭贝塔与正态样板，三大棘手的现实难题立刻迎面而来。"
+      },
+      {
+        "en": "First, real applications involve high-dimensional vectors of unknowns Theta and massive vectors of observations X.",
+        "zh": "第一，真实应用涉及高维未知参数向量 Θ 与海量观测数据向量 X。"
+      },
+      {
+        "en": "Second, selecting a realistic prior distribution demands genuine domain judgment so you avoid making silly assumptions.",
+        "zh": "第二，构建合理的先验分布考验深厚的领域洞察，绝不能拍脑袋做荒唐假设。"
+      },
+      {
+        "en": "Third, and most pragmatically, the sleek symbol E of Theta given X can conceal brutal multi-dimensional integrals.",
+        "zh": "第三，也是最现实的痛点：精巧的记号 E[Θ|X] 背后，往往暗藏算力难以承受的高维积分。"
+      },
+      {
+        "en": "Computing those integrals on a computer can be painfully slow, and opaque numerics offer almost zero human intuition.",
+        "zh": "用计算机硬算这些高维积分既缓慢吃力，黑箱般的数值结果又几乎无法提供直觉洞察。"
+      },
+      {
+        "en": "What if we trade full nonlinear optimality for a simpler, transparent estimator that stays easy to compute.",
+        "zh": "假如我们舍弃一点非线性极致最优，换取一个简明、透明且易于计算的替代方案呢。"
+      },
+      {
+        "en": "That exact trade-off launches Lecture Twenty Two: Linear Least Mean Squares estimation, from Section Eight Point Four.",
+        "zh": "正是这一精妙权衡，引出了第22讲的主题：教材 §8.4 的线性最小均方误差估计。"
+      }
+    ]
+  },
+  {
+    "id": "s47_conjugate_models_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate Three: Conjugate Posteriors Codex",
+    "tts": "Pause on our third archival cotton-paper plate, pairing both conjugate families of Sections Eight Point One and Eight Point Two. Down the left column rests the Beta-Binomial coin model. A Beta alpha beta prior with k heads in n flips updates by exponent addition to Beta alpha plus k, beta plus n minus k. Under Uniform prior, MAP recovers classical k over n, while LMS gives Laplace's Rule of Succession, k plus one over n plus two. As n grows huge, both merge cleanly into k over n, uniting Bayesian and classical answers. Across the right column rises the Normal-Normal sensor fusion engine. Normal prior N of x sub zero, sigma sub zero squared plus independent Normal sensors yields exact Normal posterior N of m and v. Precisions add directly: one over v equals one over sigma sub zero squared plus the sum of one over sigma sub i squared. Because every Normal bell is symmetric, MAP and LMS coincide identically at precision-weighted linear mean m. That linear structure opens the gateway straight into Lecture Twenty Two's Linear LMS.",
+    "zh": "驻足第三张档案棉纸定理卡，将 §8.1 与 §8.2 的两大共轭家族并置典藏。左栏安放着贝塔—二项偏置硬币模型。贝塔(α, β) 先验遇 n 抛 k 正，直接更新为贝塔(α+k, β+n−k)。均匀先验下 MAP 得 k/n，而 LMS 给出拉普拉斯法则 (k+1)/(n+2)。当 n 趋于庞大时，二者汇入 k/n，统一贝叶斯与经典答案。右栏矗立着正态—正态传感器融合引擎。正态先验 N(x_0, σ_0²) 加独立正态观测，产出精确正态后验 N(m, v)。精度直接叠加：1/v = 1/σ_0² + Σ(1/σ_i²)。因正态钟形对称单峰，MAP 与 LMS 在精度加权线性均值 m 完美重合。这份线性结构，正敞开通往第22讲线性 LMS 的门户。",
+    "segments": [
+      {
+        "en": "Pause on our third archival cotton-paper plate, pairing both conjugate families of Sections Eight Point One and Eight Point Two.",
+        "zh": "驻足第三张档案棉纸定理卡，将 §8.1 与 §8.2 的两大共轭家族并置典藏。"
+      },
+      {
+        "en": "Down the left column rests the Beta-Binomial coin model.",
+        "zh": "左栏安放着贝塔—二项偏置硬币模型。"
+      },
+      {
+        "en": "A Beta alpha beta prior with k heads in n flips updates by exponent addition to Beta alpha plus k, beta plus n minus k.",
+        "zh": "贝塔(α, β) 先验遇 n 抛 k 正，直接更新为贝塔(α+k, β+n−k)。"
+      },
+      {
+        "en": "Under Uniform prior, MAP recovers classical k over n, while LMS gives Laplace's Rule of Succession, k plus one over n plus two.",
+        "zh": "均匀先验下 MAP 得 k/n，而 LMS 给出拉普拉斯法则 (k+1)/(n+2)。"
+      },
+      {
+        "en": "As n grows huge, both merge cleanly into k over n, uniting Bayesian and classical answers.",
+        "zh": "当 n 趋于庞大时，二者汇入 k/n，统一贝叶斯与经典答案。"
+      },
+      {
+        "en": "Across the right column rises the Normal-Normal sensor fusion engine.",
+        "zh": "右栏矗立着正态—正态传感器融合引擎。"
+      },
+      {
+        "en": "Normal prior N of x sub zero, sigma sub zero squared plus independent Normal sensors yields exact Normal posterior N of m and v.",
+        "zh": "正态先验 N(x_0, σ_0²) 加独立正态观测，产出精确正态后验 N(m, v)。"
+      },
+      {
+        "en": "Precisions add directly: one over v equals one over sigma sub zero squared plus the sum of one over sigma sub i squared.",
+        "zh": "精度直接叠加：1/v = 1/σ_0² + Σ(1/σ_i²)。"
+      },
+      {
+        "en": "Because every Normal bell is symmetric, MAP and LMS coincide identically at precision-weighted linear mean m.",
+        "zh": "因正态钟形对称单峰，MAP 与 LMS 在精度加权线性均值 m 完美重合。"
+      },
+      {
+        "en": "That linear structure opens the gateway straight into Lecture Twenty Two's Linear LMS.",
+        "zh": "这份线性结构，正敞开通往第22讲线性 LMS 的门户。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l21_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Lecture Twenty One Grand Constellation: From Reality to Posterior Wisdom",
+    "tts": "Pull back across the entire cosmos of Lecture Twenty One and trace every connection we forged today. We began where probability meets reality: banks, polls, drug trials, Netflix, markets, and planetary orbits. We unified system identification and signal recovery under one linear channel, separated hypothesis testing from estimation, and contrasted classical constant theta with Bayesian random variable Theta. We proved estimators Theta hat are always random, mastered four Bayes' rules, and compressed posteriors into point estimates. For discrete choices, MAP minimizes error probability, while for squared error, calculus and iterated expectations crown E of Theta given X. Finally, Beta coin updating and Normal precision addition showed Bayes' rule dancing in exact closed form. Keep Tsitsiklis's closing wisdom front and center whenever you analyze real data. Whenever you can, present the complete posterior distribution rather than hiding uncertainty in one number. And when forced to give one estimate, E of Theta given X shines, opening the door to Linear LMS next lecture.",
+    "zh": "拉远镜头俯瞰第21讲整片星河，细数今日锻造的每一道璀璨连线。我们从概率与现实交汇处启程：银行、民调、药试、网飞、金融与轨道。我们将系统辨识与信号恢复统一于同一线性信道，区分假设检验与估计，并划清经典常数 θ 与贝叶斯随机变量 Θ。我们证清 Θ̂ 恒为随机变量，贯通四式贝叶斯，学会提炼单点估计。离散决策下 MAP 压低出错率，平方误差下重期望定律加冕 E[Θ|X]。最后，贝塔更新与正态精度叠加展现了贝叶斯解析解的曼妙舞步。今后分析任何真实数据时，请把 Tsitsiklis 的收官箴言铭记于心。只要条件许可，请呈现完整后验分布，别把不确定性埋进单个数字。被迫交出唯一估计时，E[Θ|X] 无出其右，更为下讲线性 LMS 铺平道路。",
+    "segments": [
+      {
+        "en": "Pull back across the entire cosmos of Lecture Twenty One and trace every connection we forged today.",
+        "zh": "拉远镜头俯瞰第21讲整片星河，细数今日锻造的每一道璀璨连线。"
+      },
+      {
+        "en": "We began where probability meets reality: banks, polls, drug trials, Netflix, markets, and planetary orbits.",
+        "zh": "我们从概率与现实交汇处启程：银行、民调、药试、网飞、金融与轨道。"
+      },
+      {
+        "en": "We unified system identification and signal recovery under one linear channel,",
+        "zh": "我们将系统辨识与信号恢复统一于同一线性信道，"
+      },
+      {
+        "en": "separated hypothesis testing from estimation, and contrasted classical constant theta with Bayesian random variable Theta.",
+        "zh": "区分假设检验与估计，并划清经典常数 θ 与贝叶斯随机变量 Θ。"
+      },
+      {
+        "en": "We proved estimators Theta hat are always random, mastered four Bayes' rules, and compressed posteriors into point estimates.",
+        "zh": "我们证清 Θ̂ 恒为随机变量，贯通四式贝叶斯，学会提炼单点估计。"
+      },
+      {
+        "en": "For discrete choices, MAP minimizes error probability, while for squared error, calculus and iterated expectations crown E of Theta given X.",
+        "zh": "离散决策下 MAP 压低出错率，平方误差下重期望定律加冕 E[Θ|X]。"
+      },
+      {
+        "en": "Finally, Beta coin updating and Normal precision addition showed Bayes' rule dancing in exact closed form.",
+        "zh": "最后，贝塔更新与正态精度叠加展现了贝叶斯解析解的曼妙舞步。"
+      },
+      {
+        "en": "Keep Tsitsiklis's closing wisdom front and center whenever you analyze real data.",
+        "zh": "今后分析任何真实数据时，请把 Tsitsiklis 的收官箴言铭记于心。"
+      },
+      {
+        "en": "Whenever you can, present the complete posterior distribution rather than hiding uncertainty in one number.",
+        "zh": "只要条件许可，请呈现完整后验分布，别把不确定性埋进单个数字。"
+      },
+      {
+        "en": "And when forced to give one estimate, E of Theta given X shines, opening the door to Linear LMS next lecture.",
+        "zh": "被迫交出唯一估计时，E[Θ|X] 无出其右，更为下讲线性 LMS 铺平道路。"
+      }
+    ]
+  }
+]

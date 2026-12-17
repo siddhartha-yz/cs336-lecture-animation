@@ -1,0 +1,2422 @@
+[
+  {
+    "id": "s01_l19_opening_penguins",
+    "act": 1,
+    "kind": "body",
+    "title": "South Pole Penguins and Limit Theorems",
+    "tts": "Welcome to Lecture Nineteen of MIT Six Zero Four One, where Professor John Tsitsiklis opens a brand new unit on limit theorems. To frame the central question, imagine a vast population of penguins at the South Pole. Pick one penguin uniformly at random and measure its height, capital X. Because every penguin is equally likely, the expected value E of X equals the exact average height across the entire penguin population. Now your boss asks you to find that true expected value. Measuring every single penguin across Antarctica would be impossibly time consuming. Instead, you sample n random penguins and measure X sub one through X sub n. Averaging them yields the sample mean M sub n equals X sub one plus dots plus X sub n over n. Today we prove precisely how and why that simple average captures the true mean.",
+    "zh": "欢迎来到 MIT 6.041 第19讲，John Tsitsiklis 教授将正式开启全新的极限理论单元。为引出核心问题，想象南极生活着一群庞大的企鹅种群。随机等可能地挑出一只企鹅，测出它的身高 X。因为每只企鹅被抽中的机会均等，期望值 E[X]恰好等于整个企鹅种群的真实平均身高。现在老板派你去找出这个真实的期望值。把南极每一只企鹅逐一量遍，显然耗时到不切实际。于是你改用随机抽样，挑出 n 只企鹅量得 X_1 到 X_n。求平均便得到样本均值 M_n = (X_1 + … + X_n)/n。今天我们将严谨证明，这个朴素的样本平均为何能锁定真实均值。",
+    "segments": [
+      {
+        "en": "Welcome to Lecture Nineteen of MIT Six Zero Four One,",
+        "zh": "欢迎来到 MIT 6.041 第19讲，"
+      },
+      {
+        "en": "where Professor John Tsitsiklis opens a brand new unit on limit theorems.",
+        "zh": "John Tsitsiklis 教授将正式开启全新的极限理论单元。"
+      },
+      {
+        "en": "To frame the central question, imagine a vast population of penguins at the South Pole.",
+        "zh": "为引出核心问题，想象南极生活着一群庞大的企鹅种群。"
+      },
+      {
+        "en": "Pick one penguin uniformly at random and measure its height, capital X.",
+        "zh": "随机等可能地挑出一只企鹅，测出它的身高 X。"
+      },
+      {
+        "en": "Because every penguin is equally likely, the expected value E of X",
+        "zh": "因为每只企鹅被抽中的机会均等，期望值 E[X]"
+      },
+      {
+        "en": "equals the exact average height across the entire penguin population.",
+        "zh": "恰好等于整个企鹅种群的真实平均身高。"
+      },
+      {
+        "en": "Now your boss asks you to find that true expected value.",
+        "zh": "现在老板派你去找出这个真实的期望值。"
+      },
+      {
+        "en": "Measuring every single penguin across Antarctica would be impossibly time consuming.",
+        "zh": "把南极每一只企鹅逐一量遍，显然耗时到不切实际。"
+      },
+      {
+        "en": "Instead, you sample n random penguins and measure X sub one through X sub n.",
+        "zh": "于是你改用随机抽样，挑出 n 只企鹅量得 X_1 到 X_n。"
+      },
+      {
+        "en": "Averaging them yields the sample mean M sub n equals X sub one plus dots plus X sub n over n.",
+        "zh": "求平均便得到样本均值 M_n = (X_1 + … + X_n)/n。"
+      },
+      {
+        "en": "Today we prove precisely how and why that simple average captures the true mean.",
+        "zh": "今天我们将严谨证明，这个朴素的样本平均为何能锁定真实均值。"
+      }
+    ]
+  },
+  {
+    "id": "s02_sample_mean_vs_expectation",
+    "act": 1,
+    "kind": "body",
+    "title": "Sample Mean Versus Expected Value",
+    "tts": "Right away, Tsitsiklis draws a sharp line between two averages that sound deceptively similar. The expected value mu equals E of X is the mean across the entire population. The sample mean M sub n averages only the smaller sample of n penguins you caught. Notice the profound mathematical difference between these two objects. The expected value mu is a fixed deterministic number sitting out there in nature. The sample mean M sub n is a random variable, because your collected sample is random. Send two teams to Antarctica and each returns with a slightly different value of M sub n. As sample size n grows toward infinity, intuition suggests M sub n should get close to mu. Yet what does getting close mean for a random variable, in what sense, and is it true. Answering those three questions cleanly is the mission of Chapter Five.",
+    "zh": "一开场，Tsitsiklis 就在两个听起来颇为相似的平均之间划清界线。期望值 μ = E[X] 是横跨整个种群的总体均值。样本均值 M_n 仅对你抽到的那 n 只企鹅求平均。请留意这两个数学对象之间本质的身份差别。期望值 μ 是一个固定不变的确定性常数，静静存在于自然界中。而样本均值 M_n 是随机变量，因为你抽到哪几只企鹅本身是随机的。派两支科考队去南极，各自算出的 M_n 数值也会略有出入。随着样本量 n 趋向无穷，直觉告诉我们 M_n 理应越来越贴近 μ。但对随机变量而言，“逼近”究竟指什么，在哪种意义下成立，又是否属实。把这三个追问彻底讲清，正是第五章的核心使命。",
+    "segments": [
+      {
+        "en": "Right away, Tsitsiklis draws a sharp line between two averages that sound deceptively similar.",
+        "zh": "一开场，Tsitsiklis 就在两个听起来颇为相似的平均之间划清界线。"
+      },
+      {
+        "en": "The expected value mu equals E of X is the mean across the entire population.",
+        "zh": "期望值 μ = E[X] 是横跨整个种群的总体均值。"
+      },
+      {
+        "en": "The sample mean M sub n averages only the smaller sample of n penguins you caught.",
+        "zh": "样本均值 M_n 仅对你抽到的那 n 只企鹅求平均。"
+      },
+      {
+        "en": "Notice the profound mathematical difference between these two objects.",
+        "zh": "请留意这两个数学对象之间本质的身份差别。"
+      },
+      {
+        "en": "The expected value mu is a fixed deterministic number sitting out there in nature.",
+        "zh": "期望值 μ 是一个固定不变的确定性常数，静静存在于自然界中。"
+      },
+      {
+        "en": "The sample mean M sub n is a random variable, because your collected sample is random.",
+        "zh": "而样本均值 M_n 是随机变量，因为你抽到哪几只企鹅本身是随机的。"
+      },
+      {
+        "en": "Send two teams to Antarctica and each returns with a slightly different value of M sub n.",
+        "zh": "派两支科考队去南极，各自算出的 M_n 数值也会略有出入。"
+      },
+      {
+        "en": "As sample size n grows toward infinity, intuition suggests M sub n should get close to mu.",
+        "zh": "随着样本量 n 趋向无穷，直觉告诉我们 M_n 理应越来越贴近 μ。"
+      },
+      {
+        "en": "Yet what does getting close mean for a random variable, in what sense, and is it true.",
+        "zh": "但对随机变量而言，“逼近”究竟指什么，在哪种意义下成立，又是否属实。"
+      },
+      {
+        "en": "Answering those three questions cleanly is the mission of Chapter Five.",
+        "zh": "把这三个追问彻底讲清，正是第五章的核心使命。"
+      }
+    ]
+  },
+  {
+    "id": "s03_why_limit_theorems",
+    "act": 1,
+    "kind": "body",
+    "title": "Why Limit Theorems Transform Probability",
+    "tts": "Before diving into proofs, Tsitsiklis asks why limit theorems matter so deeply across probability. The first reason is purely practical for anyone in the sampling business. You want hard mathematical reassurance that averaging random samples truly gets close to the answer. Yet there is a second, far deeper mathematical miracle behind large numbers. With one or two random variables, probability is completely tractable by hand or computer. You write down a PMF or joint PDF and compute exact answers directly. Now push that exact same problem up to one hundred random variables. The same textbook formulas still apply in principle, yet demand summing over astronomical index combinations. Exact calculation crashes into an intractable computational wall. Miraculously, push even further toward infinity and take limits, and those intractable monster formulas collapse into clean, simple, and deeply useful laws. That simplification miracle is the grand reason limit theorems sit at the summit of probability.",
+    "zh": "动手证明前，Tsitsiklis 先追问：极限理论为何在概率论中如此举足轻重。第一个原因非常务实，关乎一切依赖抽样的科学和工程实践。我们需要铁打的数学保证，确信随机样本的均值真的会逼近真值。然而大数背后还藏着第二个更深邃的数学奇迹。面对一两个随机变量，无论手算还是电脑运算，概率问题都轻而易举。写下概率质量函数或联合概率密度，就能直接算出精确答案。可一旦把同样的问题放大到一百个随机变量，局面陡变。教材里的公式原则上依然适用，却要求对天文数字般的指标组合求和。精确计算瞬间撞上一堵算力彻底崩溃的高墙。奇妙的是，继续把 n 推向无穷大并取极限，那些无从下手的庞杂公式反而坍缩成简洁而极具威力的规律。这份由繁化简的奇迹，正是极限理论高居概率论之巅的根本原因。",
+    "segments": [
+      {
+        "en": "Before diving into proofs, Tsitsiklis asks why limit theorems matter so deeply across probability.",
+        "zh": "动手证明前，Tsitsiklis 先追问：极限理论为何在概率论中如此举足轻重。"
+      },
+      {
+        "en": "The first reason is purely practical for anyone in the sampling business.",
+        "zh": "第一个原因非常务实，关乎一切依赖抽样的科学和工程实践。"
+      },
+      {
+        "en": "You want hard mathematical reassurance that averaging random samples truly gets close to the answer.",
+        "zh": "我们需要铁打的数学保证，确信随机样本的均值真的会逼近真值。"
+      },
+      {
+        "en": "Yet there is a second, far deeper mathematical miracle behind large numbers.",
+        "zh": "然而大数背后还藏着第二个更深邃的数学奇迹。"
+      },
+      {
+        "en": "With one or two random variables, probability is completely tractable by hand or computer.",
+        "zh": "面对一两个随机变量，无论手算还是电脑运算，概率问题都轻而易举。"
+      },
+      {
+        "en": "You write down a PMF or joint PDF and compute exact answers directly.",
+        "zh": "写下概率质量函数或联合概率密度，就能直接算出精确答案。"
+      },
+      {
+        "en": "Now push that exact same problem up to one hundred random variables.",
+        "zh": "可一旦把同样的问题放大到一百个随机变量，局面陡变。"
+      },
+      {
+        "en": "The same textbook formulas still apply in principle, yet demand summing over astronomical index combinations.",
+        "zh": "教材里的公式原则上依然适用，却要求对天文数字般的指标组合求和。"
+      },
+      {
+        "en": "Exact calculation crashes into an intractable computational wall.",
+        "zh": "精确计算瞬间撞上一堵算力彻底崩溃的高墙。"
+      },
+      {
+        "en": "Miraculously, push even further toward infinity and take limits,",
+        "zh": "奇妙的是，继续把 n 推向无穷大并取极限，"
+      },
+      {
+        "en": "and those intractable monster formulas collapse into clean, simple, and deeply useful laws.",
+        "zh": "那些无从下手的庞杂公式反而坍缩成简洁而极具威力的规律。"
+      },
+      {
+        "en": "That simplification miracle is the grand reason limit theorems sit at the summit of probability.",
+        "zh": "这份由繁化简的奇迹，正是极限理论高居概率论之巅的根本原因。"
+      }
+    ]
+  },
+  {
+    "id": "s04_lecture_roadmap_weak_vs_strong",
+    "act": 1,
+    "kind": "body",
+    "title": "Roadmap and Weak Versus Strong Laws",
+    "tts": "To unlock that limiting simplicity, Lecture Nineteen builds a crisp five-step bridge across Chapter Five. First comes a brief digression on tail inequalities linking expectations directly to probabilities. We derive Markov's inequality first, then turn it immediately into Chebyshev's inequality. Next, our second digression defines convergence for random variables by generalizing ordinary real limits. Combining Chebyshev with that definition proves that sample mean M sub n converges to mu. That celebrated theorem is the Weak Law of Large Numbers. Why does it carry the modest label weak. Because there also exists a Strong Law of Large Numbers, sharing the same spirit yet making a more abstract statement. As Tsitsiklis explains, we leave the Strong Law aside today and master the Weak Law completely. Finally, we put it to work on a real poll and open the gateway to the Central Limit Theorem.",
+    "zh": "为了打开这份极限下的简洁，第19讲将在第五章搭起一座五步桥梁。我们先短暂切入尾概率不等式，把期望值与概率直接串联起来。先推导出马尔可夫不等式，随即借它导出切比雪夫不等式。接着第二段铺垫将普通实数极限自然推广，严格定义随机变量的收敛。把切比雪夫不等式与该定义合璧，便能证明样本均值 M_n 收敛到 μ。这条名垂青史的定理，便是弱大数定律。它为何冠以“弱”这个谦逊的定语。因为概率论还有强大数定律，直觉相通，但数学内涵更加抽象深邃。正如 Tsitsiklis 所言，今天暂不涉足强定律，而是全力吃透弱大数定律。最后我们用真实民调检验它，并推开中心极限定理的大门。",
+    "segments": [
+      {
+        "en": "To unlock that limiting simplicity, Lecture Nineteen builds a crisp five-step bridge across Chapter Five.",
+        "zh": "为了打开这份极限下的简洁，第19讲将在第五章搭起一座五步桥梁。"
+      },
+      {
+        "en": "First comes a brief digression on tail inequalities linking expectations directly to probabilities.",
+        "zh": "我们先短暂切入尾概率不等式，把期望值与概率直接串联起来。"
+      },
+      {
+        "en": "We derive Markov's inequality first, then turn it immediately into Chebyshev's inequality.",
+        "zh": "先推导出马尔可夫不等式，随即借它导出切比雪夫不等式。"
+      },
+      {
+        "en": "Next, our second digression defines convergence for random variables by generalizing ordinary real limits.",
+        "zh": "接着第二段铺垫将普通实数极限自然推广，严格定义随机变量的收敛。"
+      },
+      {
+        "en": "Combining Chebyshev with that definition proves that sample mean M sub n converges to mu.",
+        "zh": "把切比雪夫不等式与该定义合璧，便能证明样本均值 M_n 收敛到 μ。"
+      },
+      {
+        "en": "That celebrated theorem is the Weak Law of Large Numbers.",
+        "zh": "这条名垂青史的定理，便是弱大数定律。"
+      },
+      {
+        "en": "Why does it carry the modest label weak.",
+        "zh": "它为何冠以“弱”这个谦逊的定语。"
+      },
+      {
+        "en": "Because there also exists a Strong Law of Large Numbers, sharing the same spirit yet making a more abstract statement.",
+        "zh": "因为概率论还有强大数定律，直觉相通，但数学内涵更加抽象深邃。"
+      },
+      {
+        "en": "As Tsitsiklis explains, we leave the Strong Law aside today and master the Weak Law completely.",
+        "zh": "正如 Tsitsiklis 所言，今天暂不涉足强定律，而是全力吃透弱大数定律。"
+      },
+      {
+        "en": "Finally, we put it to work on a real poll and open the gateway to the Central Limit Theorem.",
+        "zh": "最后我们用真实民调检验它，并推开中心极限定理的大门。"
+      }
+    ]
+  },
+  {
+    "id": "s05_markov_nonnegative_setup",
+    "act": 1,
+    "kind": "body",
+    "title": "Setting Up Markov's Inequality",
+    "tts": "We launch Digression One with Section Five Point One and Markov's inequality. Markov's inequality requires one strict, non-negotiable condition right at the start. Our random variable X must always be nonnegative, taking values greater than or equal to zero. Think of penguin heights, waiting times, or squared errors that can never turn negative. To keep things transparent, Tsitsiklis takes X to be discrete, though integrals give the identical continuous proof. Write the definition of expectation: E of X equals the sum over all nonnegative x of x times p sub X of x. Notice that every term x times p sub X of x is nonnegative, since both factors are at least zero. Now drop a glowing vertical threshold at any strictly positive constant a. That threshold splits the nonnegative axis cleanly into two zones: below a, and at or above a. Just two elementary bounds now turn this partition into Markov's famous tail inequality.",
+    "zh": "我们从教材 §5.1 的马尔可夫不等式开启第一段铺垫。马尔可夫不等式进门就立下一条铁律，容不得半点通融。随机变量 X 必须恒为非负，取值永远大于等于零。想想企鹅身高、等待时长或平方误差，它们绝不会跌到零以下。为让推导清晰，Tsitsiklis 先设 X 离散，换成积分就能得到完全相同的连续证明。写出期望定义：E[X] 等于对所有非负 x 将 x 乘以 p_X(x) 求和。注意每一项 x · p_X(x) 均非负，因为两个因子都大于等于零。现在在任意严格为正的常数 a 处，落下一道发光竖线。这道阈值把非负半轴干净切为两块：小于 a 的左区，与大于等于 a 的右尾。只需两步初等放缩，就能把这次切分化作著名的马尔可夫尾概率不等式。",
+    "segments": [
+      {
+        "en": "We launch Digression One with Section Five Point One and Markov's inequality.",
+        "zh": "我们从教材 §5.1 的马尔可夫不等式开启第一段铺垫。"
+      },
+      {
+        "en": "Markov's inequality requires one strict, non-negotiable condition right at the start.",
+        "zh": "马尔可夫不等式进门就立下一条铁律，容不得半点通融。"
+      },
+      {
+        "en": "Our random variable X must always be nonnegative, taking values greater than or equal to zero.",
+        "zh": "随机变量 X 必须恒为非负，取值永远大于等于零。"
+      },
+      {
+        "en": "Think of penguin heights, waiting times, or squared errors that can never turn negative.",
+        "zh": "想想企鹅身高、等待时长或平方误差，它们绝不会跌到零以下。"
+      },
+      {
+        "en": "To keep things transparent, Tsitsiklis takes X to be discrete, though integrals give the identical continuous proof.",
+        "zh": "为让推导清晰，Tsitsiklis 先设 X 离散，换成积分就能得到完全相同的连续证明。"
+      },
+      {
+        "en": "Write the definition of expectation: E of X equals the sum over all nonnegative x of x times p sub X of x.",
+        "zh": "写出期望定义：E[X] 等于对所有非负 x 将 x 乘以 p_X(x) 求和。"
+      },
+      {
+        "en": "Notice that every term x times p sub X of x is nonnegative, since both factors are at least zero.",
+        "zh": "注意每一项 x · p_X(x) 均非负，因为两个因子都大于等于零。"
+      },
+      {
+        "en": "Now drop a glowing vertical threshold at any strictly positive constant a.",
+        "zh": "现在在任意严格为正的常数 a 处，落下一道发光竖线。"
+      },
+      {
+        "en": "That threshold splits the nonnegative axis cleanly into two zones: below a, and at or above a.",
+        "zh": "这道阈值把非负半轴干净切为两块：小于 a 的左区，与大于等于 a 的右尾。"
+      },
+      {
+        "en": "Just two elementary bounds now turn this partition into Markov's famous tail inequality.",
+        "zh": "只需两步初等放缩，就能把这次切分化作著名的马尔可夫尾概率不等式。"
+      }
+    ]
+  },
+  {
+    "id": "s06_markov_proof_steps",
+    "act": 1,
+    "kind": "body",
+    "title": "Proof and Meaning of Markov's Inequality",
+    "tts": "Start from the full expectation sum running across all nonnegative x. Step one: throw away every term strictly below a, summing only over x greater than or equal to a. Since every discarded term is nonnegative, summing fewer terms can only yield a smaller or equal value. Notice why nonnegativity is vital: if X could be negative, dropping negative terms would raise the sum and break the proof. Step two: inside the surviving tail sum, every x satisfies x greater than or equal to a. Replacing each x with the lower floor a shrinks the sum to a times p sub X of x, summed over x at least a. Factor constant a outside the summation. What stays inside is simply the total probability that X is greater than or equal to a. Dividing by positive a locks Markov's inequality: P of X at least a is at most E of X over a. Small expected value translates directly into small probability of landing far out in the right tail.",
+    "zh": "从遍历全部非负 x 的完整期望求和出发。第一步：丢掉所有严格小于 a 的项，只对 x ≥ a 的部分求和。由于丢弃的每一项都非负，少加一些项只会让总和变小或保持不变。看清非负性为何致命：若 X 能取负值，丢掉负项反而抬高总和，证明瞬间崩塌。第二步：在幸存的右尾求和里，每一个 x 都满足 x ≥ a。把每个 x 统统压低成常数下界 a，总和继续缩为 Σ_(x≥a) a · p_X(x)。把常数因子 a 提取到求和号外。里面剩下的恰好就是事件 X ≥ a 的总概率 P(X ≥ a)。两边同除以正数 a，立得马尔可夫不等式：P(X ≥ a) ≤ E[X]/a。非负变量的期望很小，就必然意味着它落在遥远右尾的概率同样很小。",
+    "segments": [
+      {
+        "en": "Start from the full expectation sum running across all nonnegative x.",
+        "zh": "从遍历全部非负 x 的完整期望求和出发。"
+      },
+      {
+        "en": "Step one: throw away every term strictly below a, summing only over x greater than or equal to a.",
+        "zh": "第一步：丢掉所有严格小于 a 的项，只对 x ≥ a 的部分求和。"
+      },
+      {
+        "en": "Since every discarded term is nonnegative, summing fewer terms can only yield a smaller or equal value.",
+        "zh": "由于丢弃的每一项都非负，少加一些项只会让总和变小或保持不变。"
+      },
+      {
+        "en": "Notice why nonnegativity is vital: if X could be negative, dropping negative terms would raise the sum and break the proof.",
+        "zh": "看清非负性为何致命：若 X 能取负值，丢掉负项反而抬高总和，证明瞬间崩塌。"
+      },
+      {
+        "en": "Step two: inside the surviving tail sum, every x satisfies x greater than or equal to a.",
+        "zh": "第二步：在幸存的右尾求和里，每一个 x 都满足 x ≥ a。"
+      },
+      {
+        "en": "Replacing each x with the lower floor a shrinks the sum to a times p sub X of x, summed over x at least a.",
+        "zh": "把每个 x 统统压低成常数下界 a，总和继续缩为 Σ_(x≥a) a · p_X(x)。"
+      },
+      {
+        "en": "Factor constant a outside the summation.",
+        "zh": "把常数因子 a 提取到求和号外。"
+      },
+      {
+        "en": "What stays inside is simply the total probability that X is greater than or equal to a.",
+        "zh": "里面剩下的恰好就是事件 X ≥ a 的总概率 P(X ≥ a)。"
+      },
+      {
+        "en": "Dividing by positive a locks Markov's inequality: P of X at least a is at most E of X over a.",
+        "zh": "两边同除以正数 a，立得马尔可夫不等式：P(X ≥ a) ≤ E[X]/a。"
+      },
+      {
+        "en": "Small expected value translates directly into small probability of landing far out in the right tail.",
+        "zh": "非负变量的期望很小，就必然意味着它落在遥远右尾的概率同样很小。"
+      }
+    ]
+  },
+  {
+    "id": "s07_markov_squared_deviation",
+    "act": 1,
+    "kind": "body",
+    "title": "Applying Markov to Squared Deviations",
+    "tts": "Markov's inequality is neat, yet limit theorems need a sharper handle than raw distance from zero. We want to control how far any random variable X strays away from its mean mu, left or right. First, raw X itself might take negative values, barring it from Markov directly. Even the centered deviation X minus mu flips between positive and negative values. So Tsitsiklis applies Markov to a specially crafted nonnegative variable. Define a brand new random variable Y equal to X minus mu, quantity squared. Regardless of whether X is positive or negative, squaring guarantees that X minus mu squared is always at least zero. Picture that parabola rising like a luminous three-dimensional bowl centered squarely over mu. Outcomes near mu sit flat at the bowl floor, while distant tails get hoisted high into the air. And the expected value of this squared deviation is by definition the variance of X, sigma squared.",
+    "zh": "马尔可夫不等式很巧妙，但极限理论需要比“远离零”更精准的抓手。我们想控制任意随机变量 X 向左或向右偏离自身均值 μ 的程度。首先，原始 X 本身可能取负值，没法直接送进马尔可夫不等式。就连中心化偏差 X − μ 也会在正负之间来回翻转。于是 Tsitsiklis 把马尔可夫施展到一个特制的非负随机变量上。构造全新随机变量 Y，令它等于偏差的平方 (X − μ)²。无论 X 取正取负，平方总能保证 (X − μ)² 恒大于等于零。想象这道抛物线化作发光的三维碗面，正正托在均值 μ 的上方。靠近 μ 的取值贴在碗底，遥远双尾则被高高托举向空中。而这个平方偏差的期望，按定义恰恰就是 X 的方差 σ²。",
+    "segments": [
+      {
+        "en": "Markov's inequality is neat, yet limit theorems need a sharper handle than raw distance from zero.",
+        "zh": "马尔可夫不等式很巧妙，但极限理论需要比“远离零”更精准的抓手。"
+      },
+      {
+        "en": "We want to control how far any random variable X strays away from its mean mu, left or right.",
+        "zh": "我们想控制任意随机变量 X 向左或向右偏离自身均值 μ 的程度。"
+      },
+      {
+        "en": "First, raw X itself might take negative values, barring it from Markov directly.",
+        "zh": "首先，原始 X 本身可能取负值，没法直接送进马尔可夫不等式。"
+      },
+      {
+        "en": "Even the centered deviation X minus mu flips between positive and negative values.",
+        "zh": "就连中心化偏差 X − μ 也会在正负之间来回翻转。"
+      },
+      {
+        "en": "So Tsitsiklis applies Markov to a specially crafted nonnegative variable.",
+        "zh": "于是 Tsitsiklis 把马尔可夫施展到一个特制的非负随机变量上。"
+      },
+      {
+        "en": "Define a brand new random variable Y equal to X minus mu, quantity squared.",
+        "zh": "构造全新随机变量 Y，令它等于偏差的平方 (X − μ)²。"
+      },
+      {
+        "en": "Regardless of whether X is positive or negative, squaring guarantees that X minus mu squared is always at least zero.",
+        "zh": "无论 X 取正取负，平方总能保证 (X − μ)² 恒大于等于零。"
+      },
+      {
+        "en": "Picture that parabola rising like a luminous three-dimensional bowl centered squarely over mu.",
+        "zh": "想象这道抛物线化作发光的三维碗面，正正托在均值 μ 的上方。"
+      },
+      {
+        "en": "Outcomes near mu sit flat at the bowl floor, while distant tails get hoisted high into the air.",
+        "zh": "靠近 μ 的取值贴在碗底，遥远双尾则被高高托举向空中。"
+      },
+      {
+        "en": "And the expected value of this squared deviation is by definition the variance of X, sigma squared.",
+        "zh": "而这个平方偏差的期望，按定义恰恰就是 X 的方差 σ²。"
+      }
+    ]
+  },
+  {
+    "id": "s08_markov_to_chebyshev",
+    "act": 1,
+    "kind": "body",
+    "title": "Deriving Chebyshev in One Stroke",
+    "tts": "Because X minus mu squared is nonnegative, Markov's inequality applies to it immediately. Feed Y equals X minus mu squared into Markov, using a positive threshold written as a squared. Markov states that E of X minus mu squared is at least a squared times P of X minus mu squared at least a squared. Now simplify both sides cleanly. The left-hand side E of X minus mu squared is simply the variance of X. On the right, examine the event that X minus mu squared is at least a squared. For positive a, squaring exceeds a squared if and only if absolute X minus mu is at least a. Slicing our parabola at height a squared carves out two symmetric rays: below mu minus a and above mu plus a. Substituting yields var of X is greater than or equal to a squared times P of absolute X minus mu at least a. In one clean stroke, Markov delivers Chebyshev's inequality: small variance forces small deviation probabilities.",
+    "zh": "既然 (X − μ)² 恒为非负，马尔可夫不等式立刻对它生效。把 Y = (X − μ)² 代入马尔可夫，并把正阈值顺手记作 a²。马尔可夫立得：E[(X − μ)²] ≥ a² · P((X − μ)² ≥ a²)。现在把左右两翼同步化简。左端的 E[(X − μ)²] 正是 X 的方差 var(X)。右端看概率括号里的事件：(X − μ)² ≥ a²。对正数 a 而言，平方大于等于 a² 充要于绝对值 |X − μ| ≥ a。在高度 a² 处横切抛物线，正好切出两条对称射线：μ − a 左侧与 μ + a 右侧。代入等价事件，立得 var(X) ≥ a² · P(|X − μ| ≥ a)。仅此一笔，马尔可夫便生出切比雪夫不等式：方差小，远离均值的概率就必定小。",
+    "segments": [
+      {
+        "en": "Because X minus mu squared is nonnegative, Markov's inequality applies to it immediately.",
+        "zh": "既然 (X − μ)² 恒为非负，马尔可夫不等式立刻对它生效。"
+      },
+      {
+        "en": "Feed Y equals X minus mu squared into Markov, using a positive threshold written as a squared.",
+        "zh": "把 Y = (X − μ)² 代入马尔可夫，并把正阈值顺手记作 a²。"
+      },
+      {
+        "en": "Markov states that E of X minus mu squared is at least a squared times P of X minus mu squared at least a squared.",
+        "zh": "马尔可夫立得：E[(X − μ)²] ≥ a² · P((X − μ)² ≥ a²)。"
+      },
+      {
+        "en": "Now simplify both sides cleanly.",
+        "zh": "现在把左右两翼同步化简。"
+      },
+      {
+        "en": "The left-hand side E of X minus mu squared is simply the variance of X.",
+        "zh": "左端的 E[(X − μ)²] 正是 X 的方差 var(X)。"
+      },
+      {
+        "en": "On the right, examine the event that X minus mu squared is at least a squared.",
+        "zh": "右端看概率括号里的事件：(X − μ)² ≥ a²。"
+      },
+      {
+        "en": "For positive a, squaring exceeds a squared if and only if absolute X minus mu is at least a.",
+        "zh": "对正数 a 而言，平方大于等于 a² 充要于绝对值 |X − μ| ≥ a。"
+      },
+      {
+        "en": "Slicing our parabola at height a squared carves out two symmetric rays: below mu minus a and above mu plus a.",
+        "zh": "在高度 a² 处横切抛物线，正好切出两条对称射线：μ − a 左侧与 μ + a 右侧。"
+      },
+      {
+        "en": "Substituting yields var of X is greater than or equal to a squared times P of absolute X minus mu at least a.",
+        "zh": "代入等价事件，立得 var(X) ≥ a² · P(|X − μ| ≥ a)。"
+      },
+      {
+        "en": "In one clean stroke, Markov delivers Chebyshev's inequality: small variance forces small deviation probabilities.",
+        "zh": "仅此一笔，马尔可夫便生出切比雪夫不等式：方差小，远离均值的概率就必定小。"
+      }
+    ]
+  },
+  {
+    "id": "s09_chebyshev_continuous_setup",
+    "act": 2,
+    "kind": "body",
+    "title": "First-Principles Continuous Proof Setup",
+    "tts": "We just obtained Chebyshev's inequality in one quick step from Markov. To cement our confidence, Tsitsiklis re-proves it from first principles using the exact same core idea. For variety, let X be a continuous random variable with probability density f sub X of x. The logic works identically across discrete and continuous worlds. By definition, variance sigma squared integrates x minus mu squared times f sub X of x over the entire real line. Everywhere on the axis, both the quadratic weight x minus mu squared and density f sub X are nonnegative. Pick any positive distance c measuring how far from the mean mu we look. Drop two golden vertical walls symmetrically at mu minus c and mu plus c. Dropping the nonnegative central strip between mu minus c and mu plus c can only shrink the integral. What remains is the sum of two outer tail integrals: left of mu minus c and right of mu plus c.",
+    "zh": "刚才我们借马尔可夫一步就拿下了切比雪夫不等式。为筑牢信心，Tsitsiklis 决定沿用同一核心思路，从第一性原理重证一遍。顺手换个画风：这次设 X 是连续随机变量，概率密度为 f_X(x)。这套证明逻辑在离散与连续世界里如出一辙。按定义，方差 σ² 是在全实轴上对 (x − μ)² f_X(x) 积分。整条实轴上，二次权重 (x − μ)² 与密度 f_X(x) 处处非负。任取一个正距离 c，刻画我们关注偏离均值 μ 多远。在 μ − c 与 μ + c 处对称落下两道金色竖墙。丢弃 μ − c 到 μ + c 之间非负的中心地带，积分只会变小或不变。余下的正是两翼外尾积分之和：μ − c 左侧加上 μ + c 右侧。",
+    "segments": [
+      {
+        "en": "We just obtained Chebyshev's inequality in one quick step from Markov.",
+        "zh": "刚才我们借马尔可夫一步就拿下了切比雪夫不等式。"
+      },
+      {
+        "en": "To cement our confidence, Tsitsiklis re-proves it from first principles using the exact same core idea.",
+        "zh": "为筑牢信心，Tsitsiklis 决定沿用同一核心思路，从第一性原理重证一遍。"
+      },
+      {
+        "en": "For variety, let X be a continuous random variable with probability density f sub X of x.",
+        "zh": "顺手换个画风：这次设 X 是连续随机变量，概率密度为 f_X(x)。"
+      },
+      {
+        "en": "The logic works identically across discrete and continuous worlds.",
+        "zh": "这套证明逻辑在离散与连续世界里如出一辙。"
+      },
+      {
+        "en": "By definition, variance sigma squared integrates x minus mu squared times f sub X of x over the entire real line.",
+        "zh": "按定义，方差 σ² 是在全实轴上对 (x − μ)² f_X(x) 积分。"
+      },
+      {
+        "en": "Everywhere on the axis, both the quadratic weight x minus mu squared and density f sub X are nonnegative.",
+        "zh": "整条实轴上，二次权重 (x − μ)² 与密度 f_X(x) 处处非负。"
+      },
+      {
+        "en": "Pick any positive distance c measuring how far from the mean mu we look.",
+        "zh": "任取一个正距离 c，刻画我们关注偏离均值 μ 多远。"
+      },
+      {
+        "en": "Drop two golden vertical walls symmetrically at mu minus c and mu plus c.",
+        "zh": "在 μ − c 与 μ + c 处对称落下两道金色竖墙。"
+      },
+      {
+        "en": "Dropping the nonnegative central strip between mu minus c and mu plus c can only shrink the integral.",
+        "zh": "丢弃 μ − c 到 μ + c 之间非负的中心地带，积分只会变小或不变。"
+      },
+      {
+        "en": "What remains is the sum of two outer tail integrals: left of mu minus c and right of mu plus c.",
+        "zh": "余下的正是两翼外尾积分之和：μ − c 左侧加上 μ + c 右侧。"
+      }
+    ]
+  },
+  {
+    "id": "s10_chebyshev_two_tail_proof",
+    "act": 2,
+    "kind": "body",
+    "title": "Bounding Both Tails to Lock Chebyshev",
+    "tts": "Now focus tightly on those two surviving outer tail regions beyond mu minus c and mu plus c. For any point x in either tail, its distance from mu is at least c. Squaring guarantees that x minus mu squared sits everywhere on or above the flat golden shelf c squared. Replacing x minus mu squared by the constant floor c squared lowers both tail integrals even further. Now factor constant c squared straight outside both integrals. Inside the brackets stays the pure density integral left of mu minus c, plus the density integral right of mu plus c. The left integral equals the probability that X lands at or below mu minus c. The right integral equals the probability that X lands at or above mu plus c. Together, those two disjoint tails give exactly the probability that absolute X minus mu is at least c. Dividing by c squared locks Chebyshev's inequality: P of absolute X minus mu at least c is at most sigma squared over c squared.",
+    "zh": "现在聚焦在 μ − c 左侧与 μ + c 右侧这两片幸存外尾区。对两翼中的任意一点 x，它到均值 μ 的距离 |x − μ| 至少为 c。平方保证 (x − μ)² 在整片外尾处处不低于高度 c² 的金色平台。把两段积分里的 (x − μ)² 统统压成常数下界 c²，总积分值只会进一步减小。现在把常数 c² 直接提取到两个积分号外。括号里剩下的正是纯密度在 (−∞, μ − c] 与 [μ + c, +∞) 两尾上的积分之和。左侧积分等于 X 落在 μ − c 及其左边的概率。右侧积分等于 X 落在 μ + c 及其右边的概率。这两片互斥外尾合起来，恰好等于 P(|X − μ| ≥ c)。两边同除 c²，便锁住切比雪夫不等式：P(|X − μ| ≥ c) ≤ σ²/c²。",
+    "segments": [
+      {
+        "en": "Now focus tightly on those two surviving outer tail regions beyond mu minus c and mu plus c.",
+        "zh": "现在聚焦在 μ − c 左侧与 μ + c 右侧这两片幸存外尾区。"
+      },
+      {
+        "en": "For any point x in either tail, its distance from mu is at least c.",
+        "zh": "对两翼中的任意一点 x，它到均值 μ 的距离 |x − μ| 至少为 c。"
+      },
+      {
+        "en": "Squaring guarantees that x minus mu squared sits everywhere on or above the flat golden shelf c squared.",
+        "zh": "平方保证 (x − μ)² 在整片外尾处处不低于高度 c² 的金色平台。"
+      },
+      {
+        "en": "Replacing x minus mu squared by the constant floor c squared lowers both tail integrals even further.",
+        "zh": "把两段积分里的 (x − μ)² 统统压成常数下界 c²，总积分值只会进一步减小。"
+      },
+      {
+        "en": "Now factor constant c squared straight outside both integrals.",
+        "zh": "现在把常数 c² 直接提取到两个积分号外。"
+      },
+      {
+        "en": "Inside the brackets stays the pure density integral left of mu minus c, plus the density integral right of mu plus c.",
+        "zh": "括号里剩下的正是纯密度在 (−∞, μ − c] 与 [μ + c, +∞) 两尾上的积分之和。"
+      },
+      {
+        "en": "The left integral equals the probability that X lands at or below mu minus c.",
+        "zh": "左侧积分等于 X 落在 μ − c 及其左边的概率。"
+      },
+      {
+        "en": "The right integral equals the probability that X lands at or above mu plus c.",
+        "zh": "右侧积分等于 X 落在 μ + c 及其右边的概率。"
+      },
+      {
+        "en": "Together, those two disjoint tails give exactly the probability that absolute X minus mu is at least c.",
+        "zh": "这两片互斥外尾合起来，恰好等于 P(|X − μ| ≥ c)。"
+      },
+      {
+        "en": "Dividing by c squared locks Chebyshev's inequality: P of absolute X minus mu at least c is at most sigma squared over c squared.",
+        "zh": "两边同除 c²，便锁住切比雪夫不等式：P(|X − μ| ≥ c) ≤ σ²/c²。"
+      }
+    ]
+  },
+  {
+    "id": "s11_chebyshev_variance_and_scale",
+    "act": 2,
+    "kind": "body",
+    "title": "Variance Spread and the k-Sigma Scale",
+    "tts": "Pause and read the geometry singing straight out of sigma squared over c squared. Variance measures how wide a distribution spreads, and Chebyshev turns that intuition into a hard mathematical ceiling. Hold c fixed and shrink sigma squared toward zero: probability mass is forced tighter and tighter around mu. Hold sigma squared fixed and push c outward: the tail ceiling drops quadratically like one over c squared. Next, Tsitsiklis reveals an even more intuitive dimensionless form. Instead of raw units c, measure deviation in multiples of the standard deviation sigma. Plug c equals k times sigma into Chebyshev for any positive number k. The denominator becomes k squared times sigma squared. Top and bottom sigma squared factors cancel identically, leaving pure one over k squared. Thus for ANY finite-variance variable, landing at least k standard deviations from the mean has probability at most one over k squared.",
+    "zh": "驻足倾听 σ²/c² 这道分式里蕴藏的几何律动。方差衡量分布的胖瘦，切比雪夫把这份直觉锻造成刚性的数学上限。固定 c、将 σ² 缩向零：概率质量就被迫越攥越紧地贴回 μ 周围。固定 σ²、将 c 向外推远：尾部天花板按 1/c² 平方级快速回落。紧接着，Tsitsiklis 亮出一种更加直觉的无量纲写法。不再用原始单位 c，改用标准差 σ 的倍数来量度偏离。对任意正数 k，把 c = kσ 代入切比雪夫不等式。分母立刻化为 k²σ²。分子分母的 σ² 干净约去，只剩纯粹的 1/k²。因此对任何方差有限的变量，偏离均值至少 k 个标准差的概率都不超过 1/k²。",
+    "segments": [
+      {
+        "en": "Pause and read the geometry singing straight out of sigma squared over c squared.",
+        "zh": "驻足倾听 σ²/c² 这道分式里蕴藏的几何律动。"
+      },
+      {
+        "en": "Variance measures how wide a distribution spreads, and Chebyshev turns that intuition into a hard mathematical ceiling.",
+        "zh": "方差衡量分布的胖瘦，切比雪夫把这份直觉锻造成刚性的数学上限。"
+      },
+      {
+        "en": "Hold c fixed and shrink sigma squared toward zero: probability mass is forced tighter and tighter around mu.",
+        "zh": "固定 c、将 σ² 缩向零：概率质量就被迫越攥越紧地贴回 μ 周围。"
+      },
+      {
+        "en": "Hold sigma squared fixed and push c outward: the tail ceiling drops quadratically like one over c squared.",
+        "zh": "固定 σ²、将 c 向外推远：尾部天花板按 1/c² 平方级快速回落。"
+      },
+      {
+        "en": "Next, Tsitsiklis reveals an even more intuitive dimensionless form.",
+        "zh": "紧接着，Tsitsiklis 亮出一种更加直觉的无量纲写法。"
+      },
+      {
+        "en": "Instead of raw units c, measure deviation in multiples of the standard deviation sigma.",
+        "zh": "不再用原始单位 c，改用标准差 σ 的倍数来量度偏离。"
+      },
+      {
+        "en": "Plug c equals k times sigma into Chebyshev for any positive number k.",
+        "zh": "对任意正数 k，把 c = kσ 代入切比雪夫不等式。"
+      },
+      {
+        "en": "The denominator becomes k squared times sigma squared.",
+        "zh": "分母立刻化为 k²σ²。"
+      },
+      {
+        "en": "Top and bottom sigma squared factors cancel identically, leaving pure one over k squared.",
+        "zh": "分子分母的 σ² 干净约去，只剩纯粹的 1/k²。"
+      },
+      {
+        "en": "Thus for ANY finite-variance variable, landing at least k standard deviations from the mean has probability at most one over k squared.",
+        "zh": "因此对任何方差有限的变量，偏离均值至少 k 个标准差的概率都不超过 1/k²。"
+      }
+    ]
+  },
+  {
+    "id": "s12_quiz_three_sigma_question",
+    "act": 2,
+    "kind": "question",
+    "title": "Question Hold: Three-Sigma Quiz Scores",
+    "tts": "Right here in Lecture Nineteen, Tsitsiklis puts this dimensionless formula straight to work on a classroom quiz. Suppose an MIT probability quiz has just been graded across a large lecture hall. You are told only two summary numbers: the class mean mu and the class standard deviation sigma. You know nothing at all about the shape of the score distribution. It could be bell shaped, heavily skewed toward one hundred, bimodal, or wildly irregular. Now inspect the blazing coral regions sitting three standard deviations or more away from the mean mu. Recall the exact power of k sitting inside Chebyshev's universal ceiling. Take a calm beat to test both the quadratic exponent and your classroom intuition. Without knowing the histogram's shape, at most what fraction of the class can fall at least three standard deviations from the mean: one third, one ninth, or one twenty-seventh?",
+    "zh": "就在第19讲此刻，Tsitsiklis 立刻把这条无量纲公式用到了课堂测验上。假设一场大型 MIT 概率测验刚刚批改结束。别人只告诉你两个统计量：全班平均分 μ 与标准差 σ。你对成绩分布的具体形状一无所知。它可能呈钟形，可能重度偏斜，可能双峰并立，甚至杂乱无章。现在盯住偏离平均分 μ 至少 3 个标准差的两片珊瑚色外区。回想切比雪夫普适上限中 k 的精确幂次。沉心静气，同时检验一下那个二次幂次与你的直觉判断。在不了解直方图形状的前提下，全班偏离均值至少 3 个标准差的学生比例至多占多少：1/3、1/9 还是 1/27？",
+    "segments": [
+      {
+        "en": "Right here in Lecture Nineteen, Tsitsiklis puts this dimensionless formula straight to work on a classroom quiz.",
+        "zh": "就在第19讲此刻，Tsitsiklis 立刻把这条无量纲公式用到了课堂测验上。"
+      },
+      {
+        "en": "Suppose an MIT probability quiz has just been graded across a large lecture hall.",
+        "zh": "假设一场大型 MIT 概率测验刚刚批改结束。"
+      },
+      {
+        "en": "You are told only two summary numbers: the class mean mu and the class standard deviation sigma.",
+        "zh": "别人只告诉你两个统计量：全班平均分 μ 与标准差 σ。"
+      },
+      {
+        "en": "You know nothing at all about the shape of the score distribution.",
+        "zh": "你对成绩分布的具体形状一无所知。"
+      },
+      {
+        "en": "It could be bell shaped, heavily skewed toward one hundred, bimodal, or wildly irregular.",
+        "zh": "它可能呈钟形，可能重度偏斜，可能双峰并立，甚至杂乱无章。"
+      },
+      {
+        "en": "Now inspect the blazing coral regions sitting three standard deviations or more away from the mean mu.",
+        "zh": "现在盯住偏离平均分 μ 至少 3 个标准差的两片珊瑚色外区。"
+      },
+      {
+        "en": "Recall the exact power of k sitting inside Chebyshev's universal ceiling.",
+        "zh": "回想切比雪夫普适上限中 k 的精确幂次。"
+      },
+      {
+        "en": "Take a calm beat to test both the quadratic exponent and your classroom intuition.",
+        "zh": "沉心静气，同时检验一下那个二次幂次与你的直觉判断。"
+      },
+      {
+        "en": "Without knowing the histogram's shape, at most what fraction of the class",
+        "zh": "在不了解直方图形状的前提下，全班偏离均值至少 3 个标准差的学生比例"
+      },
+      {
+        "en": "can fall at least three standard deviations from the mean: one third, one ninth, or one twenty-seventh?",
+        "zh": "至多占多少：1/3、1/9 还是 1/27？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s13_quiz_three_sigma_resolution",
+    "act": 2,
+    "kind": "body",
+    "title": "One Ninth and the Quadratic Tail Ladder",
+    "tts": "The universal Chebyshev ceiling is one ninth, about eleven point one percent of the class. Plugging k equals three into one over k squared yields one over three squared, which equals one ninth. Check quickly why the other two candidates fail. One third drops the square, confusing Chebyshev with Markov's linear one over a bound. One twenty-seventh cubes k, claiming a third-moment decay we never proved. Now step up Chebyshev's quadratic ladder across successive multiples of sigma. At k equals two, at most one fourth, or twenty-five percent, can land two standard deviations away. At k equals three, the ceiling falls to one ninth, roughly eleven point one percent. At k equals four, at most one sixteenth, or six point two five percent, can venture beyond four sigma. Every rung holds universally for any distribution with finite mean and variance.",
+    "zh": "切比雪夫给出的普适上限正是 1/9，约占全班人数的 11.1%。将 k = 3 代入 1/k²，立得 1/3² = 1/9。顺便看清另外两个选项错在哪里。1/3 丢掉了平方，把切比雪夫错当成马尔可夫的 1/a 线性衰减。1/27 把 k 立方了，那是未经证明的三阶矩衰减。现在沿标准差刻度逐级攀登切比雪夫的平方阶梯。k = 2 时，至多 1/4 即 25% 能落在 2σ 之外。k = 3 时，上限跌至 1/9，约 11.1%。k = 4 时，至多 1/16 即 6.25% 能越出 4σ 边界。每一级台阶都对任意均值与方差有限的分布无条件成立。",
+    "segments": [
+      {
+        "en": "The universal Chebyshev ceiling is one ninth, about eleven point one percent of the class.",
+        "zh": "切比雪夫给出的普适上限正是 1/9，约占全班人数的 11.1%。"
+      },
+      {
+        "en": "Plugging k equals three into one over k squared yields one over three squared, which equals one ninth.",
+        "zh": "将 k = 3 代入 1/k²，立得 1/3² = 1/9。"
+      },
+      {
+        "en": "Check quickly why the other two candidates fail.",
+        "zh": "顺便看清另外两个选项错在哪里。"
+      },
+      {
+        "en": "One third drops the square, confusing Chebyshev with Markov's linear one over a bound.",
+        "zh": "1/3 丢掉了平方，把切比雪夫错当成马尔可夫的 1/a 线性衰减。"
+      },
+      {
+        "en": "One twenty-seventh cubes k, claiming a third-moment decay we never proved.",
+        "zh": "1/27 把 k 立方了，那是未经证明的三阶矩衰减。"
+      },
+      {
+        "en": "Now step up Chebyshev's quadratic ladder across successive multiples of sigma.",
+        "zh": "现在沿标准差刻度逐级攀登切比雪夫的平方阶梯。"
+      },
+      {
+        "en": "At k equals two, at most one fourth, or twenty-five percent, can land two standard deviations away.",
+        "zh": "k = 2 时，至多 1/4 即 25% 能落在 2σ 之外。"
+      },
+      {
+        "en": "At k equals three, the ceiling falls to one ninth, roughly eleven point one percent.",
+        "zh": "k = 3 时，上限跌至 1/9，约 11.1%。"
+      },
+      {
+        "en": "At k equals four, at most one sixteenth, or six point two five percent, can venture beyond four sigma.",
+        "zh": "k = 4 时，至多 1/16 即 6.25% 能越出 4σ 边界。"
+      },
+      {
+        "en": "Every rung holds universally for any distribution with finite mean and variance.",
+        "zh": "每一级台阶都对任意均值与方差有限的分布无条件成立。"
+      }
+    ]
+  },
+  {
+    "id": "s14_distribution_free_power_and_price",
+    "act": 2,
+    "kind": "body",
+    "title": "Universality and the Price of Generality",
+    "tts": "If you remember the normal bell curve from Lecture Eight, eleven point one percent might look surprisingly large. A normal variable places only zero point two seven percent beyond three sigma, forty times smaller than one ninth. Why is Chebyshev so much more conservative than a normal bell. Because Chebyshev ignores distributional shape completely, it must defend against the worst adversary imaginable. Watch that exact worst-case distribution appear on screen. Put probability one over two k squared at mu minus k sigma and at mu plus k sigma, and stack all remaining mass one minus one over k squared dead on mu. By symmetry its mean is mu, and its variance equals two times k squared sigma squared times one over two k squared, which is sigma squared. Its probability of landing at least k sigma away is literally one over k squared, achieving exact equality. Remember this price of universality: it returns dramatically in Act Five when we size an election poll.",
+    "zh": "若你还记得第8讲的正态钟形曲线，11.1% 这个数字也许显得出奇宽松。正态分布落在 3σ 之外的概率只有 0.27%，比 1/9 小了整整四十倍。切比雪夫为何比正态钟形曲线保守这么多。因为切比雪夫完全不假定分布形状，它必须同时顶住最极端的分布对手。看这个最极端分布亲身现身于屏幕上。在 μ − kσ 与 μ + kσ 两点各放 1/(2k²) 的概率，再把余下 1 − 1/k² 的质量全堆在中心 μ 处。由对称性其均值为 μ，方差恰好为 2 · k²σ² · 1/(2k²) = σ²。而它落在 μ ± kσ 之外的概率恰为 1/k²，将切比雪夫顶到严格取等。请铭记这份普适性的代价：第五幕计算民调样本量时，它将戏剧性地再度登场。",
+    "segments": [
+      {
+        "en": "If you remember the normal bell curve from Lecture Eight, eleven point one percent might look surprisingly large.",
+        "zh": "若你还记得第8讲的正态钟形曲线，11.1% 这个数字也许显得出奇宽松。"
+      },
+      {
+        "en": "A normal variable places only zero point two seven percent beyond three sigma, forty times smaller than one ninth.",
+        "zh": "正态分布落在 3σ 之外的概率只有 0.27%，比 1/9 小了整整四十倍。"
+      },
+      {
+        "en": "Why is Chebyshev so much more conservative than a normal bell.",
+        "zh": "切比雪夫为何比正态钟形曲线保守这么多。"
+      },
+      {
+        "en": "Because Chebyshev ignores distributional shape completely, it must defend against the worst adversary imaginable.",
+        "zh": "因为切比雪夫完全不假定分布形状，它必须同时顶住最极端的分布对手。"
+      },
+      {
+        "en": "Watch that exact worst-case distribution appear on screen.",
+        "zh": "看这个最极端分布亲身现身于屏幕上。"
+      },
+      {
+        "en": "Put probability one over two k squared at mu minus k sigma and at mu plus k sigma,",
+        "zh": "在 μ − kσ 与 μ + kσ 两点各放 1/(2k²) 的概率，"
+      },
+      {
+        "en": "and stack all remaining mass one minus one over k squared dead on mu.",
+        "zh": "再把余下 1 − 1/k² 的质量全堆在中心 μ 处。"
+      },
+      {
+        "en": "By symmetry its mean is mu, and its variance equals two times k squared sigma squared times one over two k squared, which is sigma squared.",
+        "zh": "由对称性其均值为 μ，方差恰好为 2 · k²σ² · 1/(2k²) = σ²。"
+      },
+      {
+        "en": "Its probability of landing at least k sigma away is literally one over k squared, achieving exact equality.",
+        "zh": "而它落在 μ ± kσ 之外的概率恰为 1/k²，将切比雪夫顶到严格取等。"
+      },
+      {
+        "en": "Remember this price of universality: it returns dramatically in Act Five when we size an election poll.",
+        "zh": "请铭记这份普适性的代价：第五幕计算民调样本量时，它将戏剧性地再度登场。"
+      }
+    ]
+  },
+  {
+    "id": "s15_markov_vs_chebyshev_contrast",
+    "act": 2,
+    "kind": "body",
+    "title": "Markov Versus Chebyshev Side by Side",
+    "tts": "Closing Digression One, let us compare our two tail weapons side by side. On the left stands Markov's inequality: P of X at least a is at most E of X over a. Markov asks only for the first moment E of X, plus the strict condition that X be nonnegative. In return, it bounds a one-sided right tail with linear one over a decay. On the right stands Chebyshev's inequality: P of absolute X minus mu at least c is at most sigma squared over c squared. Chebyshev drops nonnegativity entirely, applying to any real variable with finite mean and variance. Paying the small price of knowing sigma squared buys symmetric two-sided tails and quadratic one over c squared decay. Both theorems share one unifying soul: small expectations force small tail probabilities. Whenever variance shrinks toward zero, Chebyshev squeezes probability mass straight onto the mean. Now let us pivot into Digression Two and give random convergence a rock-solid definition.",
+    "zh": "第一段铺垫收官之际，把这两件尾概率武器并排端详。左侧屹立马尔可夫不等式：P(X ≥ a) ≤ E[X]/a。马尔可夫只索取一阶矩 E[X]，附加一条硬前提：X 必须非负。作为回报，它给出单侧右尾上界，按 1/a 线性衰减。右侧矗立切比雪夫不等式：P(|X − μ| ≥ c) ≤ σ²/c²。切比雪夫彻底卸下非负要求，适用于任意均值与方差有限的实随机变量。付出多知一个 σ² 的小小代价，换来对称双尾保护与 1/c² 平方级衰减。两条定理共享同一颗灵魂：期望小，尾部概率便必定小。只要方差一路缩向零，切比雪夫就会把概率质量死死压向均值。现在转向第二段铺垫，为随机变量的收敛立下坚如磐石的严格定义。",
+    "segments": [
+      {
+        "en": "Closing Digression One, let us compare our two tail weapons side by side.",
+        "zh": "第一段铺垫收官之际，把这两件尾概率武器并排端详。"
+      },
+      {
+        "en": "On the left stands Markov's inequality: P of X at least a is at most E of X over a.",
+        "zh": "左侧屹立马尔可夫不等式：P(X ≥ a) ≤ E[X]/a。"
+      },
+      {
+        "en": "Markov asks only for the first moment E of X, plus the strict condition that X be nonnegative.",
+        "zh": "马尔可夫只索取一阶矩 E[X]，附加一条硬前提：X 必须非负。"
+      },
+      {
+        "en": "In return, it bounds a one-sided right tail with linear one over a decay.",
+        "zh": "作为回报，它给出单侧右尾上界，按 1/a 线性衰减。"
+      },
+      {
+        "en": "On the right stands Chebyshev's inequality: P of absolute X minus mu at least c is at most sigma squared over c squared.",
+        "zh": "右侧矗立切比雪夫不等式：P(|X − μ| ≥ c) ≤ σ²/c²。"
+      },
+      {
+        "en": "Chebyshev drops nonnegativity entirely, applying to any real variable with finite mean and variance.",
+        "zh": "切比雪夫彻底卸下非负要求，适用于任意均值与方差有限的实随机变量。"
+      },
+      {
+        "en": "Paying the small price of knowing sigma squared buys symmetric two-sided tails and quadratic one over c squared decay.",
+        "zh": "付出多知一个 σ² 的小小代价，换来对称双尾保护与 1/c² 平方级衰减。"
+      },
+      {
+        "en": "Both theorems share one unifying soul: small expectations force small tail probabilities.",
+        "zh": "两条定理共享同一颗灵魂：期望小，尾部概率便必定小。"
+      },
+      {
+        "en": "Whenever variance shrinks toward zero, Chebyshev squeezes probability mass straight onto the mean.",
+        "zh": "只要方差一路缩向零，切比雪夫就会把概率质量死死压向均值。"
+      },
+      {
+        "en": "Now let us pivot into Digression Two and give random convergence a rock-solid definition.",
+        "zh": "现在转向第二段铺垫，为随机变量的收敛立下坚如磐石的严格定义。"
+      }
+    ]
+  },
+  {
+    "id": "s16_tail_bounds_plate",
+    "act": 2,
+    "kind": "body",
+    "title": "Archival Plate: Tail-Bound Codex",
+    "tts": "Pause on our first archival cotton-paper plate, uniting Section Five Point One on one clean folio. Down the left column sits Markov's inequality for nonnegative X and positive threshold a. Dropping nonnegative terms below a and clamping survivors to a locks P of X at least a at most E of X over a. A vermilion margin note guards our red line: negative values break the inequality instantly. Across the right column rests Chebyshev's inequality, proved both via Markov on X minus mu squared and directly by integrating over both outer tails beyond mu plus or minus c. Beneath the ink density curve sits the scale-free k-sigma law: P of absolute X minus mu at least k sigma is at most one over k squared. Our booktabs table archives the quiz benchmarks: twenty-five percent at two sigma, eleven point one at three sigma, six point two five at four sigma. Beside it, the three-spike sketch recalls why Chebyshev is tight in general yet loose for bells. Let this folio settle as we step into Act Three, where limits meet randomness.",
+    "zh": "驻足第一张档案棉纸定理卡，将教材 §5.1 的精华凝练于一页典藏。左栏镌刻着马尔可夫不等式，适用于非负变量 X 与正阈值 a。舍去 a 以下的非负项并把幸存项压至 a，立锁 P(X ≥ a) ≤ E[X]/a。朱红边注守卫着首要红线：一旦允许取负值，不等式立刻失效。右栏矗立着切比雪夫不等式，既可借 (X − μ)² 代入马尔可夫证得，也可直接在 μ ± c 之外的两尾上积分得出。钢笔密度图下方列着无量纲 kσ 法则：偏离均值至少 kσ 的概率 P(|X − μ| ≥ kσ) ≤ 1/k²。三线表定格了测验基准：2σ 处 25%、3σ 处 11.1%、4σ 处 6.25%。一旁的三尖峰草图提醒我们：切比雪夫在一般情形下极紧，面对钟形曲线却偏宽。让这页典藏在心中沉淀，随后迈入第三幕，看极限如何与随机性相遇。",
+    "segments": [
+      {
+        "en": "Pause on our first archival cotton-paper plate, uniting Section Five Point One on one clean folio.",
+        "zh": "驻足第一张档案棉纸定理卡，将教材 §5.1 的精华凝练于一页典藏。"
+      },
+      {
+        "en": "Down the left column sits Markov's inequality for nonnegative X and positive threshold a.",
+        "zh": "左栏镌刻着马尔可夫不等式，适用于非负变量 X 与正阈值 a。"
+      },
+      {
+        "en": "Dropping nonnegative terms below a and clamping survivors to a locks P of X at least a at most E of X over a.",
+        "zh": "舍去 a 以下的非负项并把幸存项压至 a，立锁 P(X ≥ a) ≤ E[X]/a。"
+      },
+      {
+        "en": "A vermilion margin note guards our red line: negative values break the inequality instantly.",
+        "zh": "朱红边注守卫着首要红线：一旦允许取负值，不等式立刻失效。"
+      },
+      {
+        "en": "Across the right column rests Chebyshev's inequality, proved both via Markov on X minus mu squared",
+        "zh": "右栏矗立着切比雪夫不等式，既可借 (X − μ)² 代入马尔可夫证得，"
+      },
+      {
+        "en": "and directly by integrating over both outer tails beyond mu plus or minus c.",
+        "zh": "也可直接在 μ ± c 之外的两尾上积分得出。"
+      },
+      {
+        "en": "Beneath the ink density curve sits the scale-free k-sigma law:",
+        "zh": "钢笔密度图下方列着无量纲 kσ 法则："
+      },
+      {
+        "en": "P of absolute X minus mu at least k sigma is at most one over k squared.",
+        "zh": "偏离均值至少 kσ 的概率 P(|X − μ| ≥ kσ) ≤ 1/k²。"
+      },
+      {
+        "en": "Our booktabs table archives the quiz benchmarks: twenty-five percent at two sigma, eleven point one at three sigma, six point two five at four sigma.",
+        "zh": "三线表定格了测验基准：2σ 处 25%、3σ 处 11.1%、4σ 处 6.25%。"
+      },
+      {
+        "en": "Beside it, the three-spike sketch recalls why Chebyshev is tight in general yet loose for bells.",
+        "zh": "一旁的三尖峰草图提醒我们：切比雪夫在一般情形下极紧，面对钟形曲线却偏宽。"
+      },
+      {
+        "en": "Let this folio settle as we step into Act Three, where limits meet randomness.",
+        "zh": "让这页典藏在心中沉淀，随后迈入第三幕，看极限如何与随机性相遇。"
+      }
+    ]
+  },
+  {
+    "id": "s17_deterministic_sequence_picture",
+    "act": 3,
+    "kind": "body",
+    "title": "Deterministic Sequence Convergence",
+    "tts": "Now begins Digression Two in Lecture Nineteen, unpacking the precise meaning of limits. Our goal is defining what it means for a sequence of random variables to converge to a number. As a warm-up, Tsitsiklis starts with ordinary real numbers: a sequence a sub one, a sub two, a sub three. You already have a picture of saying that a sub n converges to a target number a. As index n increases, the plotted values a sub n move closer and closer to the horizontal line at height a. Crucially, they do not merely drop near a briefly and wander away again. They get close to a and stay close forever afterward. To make closeness visual, draw a golden horizontal band from a minus epsilon up to a plus epsilon. Early values may bounce above or below that strip. Convergence means eventually every term enters the band between a minus epsilon and a plus epsilon and stays inside forever.",
+    "zh": "现在进入第19讲的第二段铺垫，剖析“极限”的精确含义。我们的目标是说清一列随机变量收敛到某个数究竟意味着什么。作为热身，Tsitsiklis 先从普通实数出发：数列 a_1, a_2, a_3, …。对于“a_n 收敛到目标数 a”，你心中早有一幅鲜活画面。随着序号 n 不断增大，各点取值 a_n 愈发贴近高度为 a 的水平目标线。关键在于，它们绝不是偶尔靠近 a 一下又再次跑偏。它们靠近 a 之后，便永远留在 a 的身旁。为把接近具象化，我们在 a − ε 到 a + ε 间涂出一道金色水平走廊。数列早期的项或许会在走廊上下剧烈跳动。所谓收敛，就是最终所有项都会进入 [a − ε, a + ε] 走廊并永驻其中。",
+    "segments": [
+      {
+        "en": "Now begins Digression Two in Lecture Nineteen, unpacking the precise meaning of limits.",
+        "zh": "现在进入第19讲的第二段铺垫，剖析“极限”的精确含义。"
+      },
+      {
+        "en": "Our goal is defining what it means for a sequence of random variables to converge to a number.",
+        "zh": "我们的目标是说清一列随机变量收敛到某个数究竟意味着什么。"
+      },
+      {
+        "en": "As a warm-up, Tsitsiklis starts with ordinary real numbers: a sequence a sub one, a sub two, a sub three.",
+        "zh": "作为热身，Tsitsiklis 先从普通实数出发：数列 a_1, a_2, a_3, …。"
+      },
+      {
+        "en": "You already have a picture of saying that a sub n converges to a target number a.",
+        "zh": "对于“a_n 收敛到目标数 a”，你心中早有一幅鲜活画面。"
+      },
+      {
+        "en": "As index n increases, the plotted values a sub n move closer and closer to the horizontal line at height a.",
+        "zh": "随着序号 n 不断增大，各点取值 a_n 愈发贴近高度为 a 的水平目标线。"
+      },
+      {
+        "en": "Crucially, they do not merely drop near a briefly and wander away again.",
+        "zh": "关键在于，它们绝不是偶尔靠近 a 一下又再次跑偏。"
+      },
+      {
+        "en": "They get close to a and stay close forever afterward.",
+        "zh": "它们靠近 a 之后，便永远留在 a 的身旁。"
+      },
+      {
+        "en": "To make closeness visual, draw a golden horizontal band from a minus epsilon up to a plus epsilon.",
+        "zh": "为把接近具象化，我们在 a − ε 到 a + ε 间涂出一道金色水平走廊。"
+      },
+      {
+        "en": "Early values may bounce above or below that strip.",
+        "zh": "数列早期的项或许会在走廊上下剧烈跳动。"
+      },
+      {
+        "en": "Convergence means eventually every term enters the band between a minus epsilon and a plus epsilon and stays inside forever.",
+        "zh": "所谓收敛，就是最终所有项都会进入 [a − ε, a + ε] 走廊并永驻其中。"
+      }
+    ]
+  },
+  {
+    "id": "s18_deterministic_epsilon_n0",
+    "act": 3,
+    "kind": "body",
+    "title": "The Formal Epsilon and n0 Definition",
+    "tts": "Now translate that crisp corridor picture directly into formal mathematical notation. Working for any band width, no matter how narrow, reads simply: for every epsilon greater than zero. What does the everyday word eventually mean mathematically. Eventually means there exists a cutoff time n sub zero such that for all n at least n sub zero, the rule holds. And staying inside a minus epsilon to a plus epsilon reads: absolute a sub n minus a is at most epsilon. Putting those pieces together yields the exact textbook definition of a deterministic limit. Watch the live trade-off as we pinch epsilon narrower and narrower around a. The sequence still enters and stays inside even the thinnest golden strip. The only price is that vertical cutoff curtain n sub zero slides rightward, so you may have to wait longer. With deterministic convergence crystal clear, we are ready to bring randomness onto the stage.",
+    "zh": "现在把这幅清晰的走廊图直接翻译成严谨的数学符号。无论走廊多窄都能兜住数列，译成数学语言就是：对任意 ε > 0。日常语言里的“最终”在数学上如何精确刻画。“最终”意味着存在某个截止时刻 n_0，使得对一切 n ≥ n_0 条件皆成立。留在 [a − ε, a + ε] 走廊内，简洁写出来便是 |a_n − a| ≤ ε。把这几块拼在一起，教材里的确定性极限定义便严丝合缝地成形。观察我们把 ε 围绕 a 越收越窄时出现的动态权衡。面对细如发丝的金色走廊，数列依然终会进入并留下。唯一的代价是竖幕 n_0 向右滑动，也就是说你可能要多等一会儿。确定性收敛已透彻清晰，现在把随机性正式请上舞台。",
+    "segments": [
+      {
+        "en": "Now translate that crisp corridor picture directly into formal mathematical notation.",
+        "zh": "现在把这幅清晰的走廊图直接翻译成严谨的数学符号。"
+      },
+      {
+        "en": "Working for any band width, no matter how narrow, reads simply: for every epsilon greater than zero.",
+        "zh": "无论走廊多窄都能兜住数列，译成数学语言就是：对任意 ε > 0。"
+      },
+      {
+        "en": "What does the everyday word eventually mean mathematically.",
+        "zh": "日常语言里的“最终”在数学上如何精确刻画。"
+      },
+      {
+        "en": "Eventually means there exists a cutoff time n sub zero such that for all n at least n sub zero, the rule holds.",
+        "zh": "“最终”意味着存在某个截止时刻 n_0，使得对一切 n ≥ n_0 条件皆成立。"
+      },
+      {
+        "en": "And staying inside a minus epsilon to a plus epsilon reads: absolute a sub n minus a is at most epsilon.",
+        "zh": "留在 [a − ε, a + ε] 走廊内，简洁写出来便是 |a_n − a| ≤ ε。"
+      },
+      {
+        "en": "Putting those pieces together yields the exact textbook definition of a deterministic limit.",
+        "zh": "把这几块拼在一起，教材里的确定性极限定义便严丝合缝地成形。"
+      },
+      {
+        "en": "Watch the live trade-off as we pinch epsilon narrower and narrower around a.",
+        "zh": "观察我们把 ε 围绕 a 越收越窄时出现的动态权衡。"
+      },
+      {
+        "en": "The sequence still enters and stays inside even the thinnest golden strip.",
+        "zh": "面对细如发丝的金色走廊，数列依然终会进入并留下。"
+      },
+      {
+        "en": "The only price is that vertical cutoff curtain n sub zero slides rightward, so you may have to wait longer.",
+        "zh": "唯一的代价是竖幕 n_0 向右滑动，也就是说你可能要多等一会儿。"
+      },
+      {
+        "en": "With deterministic convergence crystal clear, we are ready to bring randomness onto the stage.",
+        "zh": "确定性收敛已透彻清晰，现在把随机性正式请上舞台。"
+      }
+    ]
+  },
+  {
+    "id": "s19_random_variable_band_twist",
+    "act": 3,
+    "kind": "body",
+    "title": "Twisting Convergence for Random Variables",
+    "tts": "Now swap each deterministic number a sub n for a random variable capital Y sub n. Immediately we encounter a subtle feature that makes random limits richer than calculus. A deterministic number a sub n sits at one exact dot, either inside a plus or minus epsilon or outside. A random variable Y sub n is NOT a single dot: it carries a full probability distribution across the axis. Many distributions possess tails stretching far beyond any finite band. Even for huge n, those tails still assign tiny nonzero probability outside a plus or minus epsilon. So we cannot demand that the entire distribution fit strictly inside with zero leakage. Instead, Tsitsiklis twists the deterministic word definition by one clean notch. We ask that more and more probability mass concentrates inside the corridor as n increases. Equivalently, the probability of falling outside the band must converge smoothly to zero.",
+    "zh": "现在把每个确定性实数 a_n，替换成一个随机变量 Y_n。我们立刻遇到一处微妙特质，它让随机极限比普通微积分丰富得多。确定数 a_n 只占一个精确点，要么在 a ± ε 走廊内，要么在走廊外。随机变量 Y_n 并非单个点，而是拖着整条铺在实轴上的概率分布曲线。许多概率分布拖着一直伸向远方的尾巴。即便 n 极为庞大，尾部仍给落在 a ± ε 之外留着微小非零概率。因此我们不能苛求整条分布滴水不漏地全塞进走廊内部。相反，Tsitsiklis 把确定性定义精妙地扭转了一个维度。我们要求随着 n 增大，越来越多的概率质量汇聚到走廊里。等价地说，落到走廊外侧的概率必须平稳趋向于零。",
+    "segments": [
+      {
+        "en": "Now swap each deterministic number a sub n for a random variable capital Y sub n.",
+        "zh": "现在把每个确定性实数 a_n，替换成一个随机变量 Y_n。"
+      },
+      {
+        "en": "Immediately we encounter a subtle feature that makes random limits richer than calculus.",
+        "zh": "我们立刻遇到一处微妙特质，它让随机极限比普通微积分丰富得多。"
+      },
+      {
+        "en": "A deterministic number a sub n sits at one exact dot, either inside a plus or minus epsilon or outside.",
+        "zh": "确定数 a_n 只占一个精确点，要么在 a ± ε 走廊内，要么在走廊外。"
+      },
+      {
+        "en": "A random variable Y sub n is NOT a single dot: it carries a full probability distribution across the axis.",
+        "zh": "随机变量 Y_n 并非单个点，而是拖着整条铺在实轴上的概率分布曲线。"
+      },
+      {
+        "en": "Many distributions possess tails stretching far beyond any finite band.",
+        "zh": "许多概率分布拖着一直伸向远方的尾巴。"
+      },
+      {
+        "en": "Even for huge n, those tails still assign tiny nonzero probability outside a plus or minus epsilon.",
+        "zh": "即便 n 极为庞大，尾部仍给落在 a ± ε 之外留着微小非零概率。"
+      },
+      {
+        "en": "So we cannot demand that the entire distribution fit strictly inside with zero leakage.",
+        "zh": "因此我们不能苛求整条分布滴水不漏地全塞进走廊内部。"
+      },
+      {
+        "en": "Instead, Tsitsiklis twists the deterministic word definition by one clean notch.",
+        "zh": "相反，Tsitsiklis 把确定性定义精妙地扭转了一个维度。"
+      },
+      {
+        "en": "We ask that more and more probability mass concentrates inside the corridor as n increases.",
+        "zh": "我们要求随着 n 增大，越来越多的概率质量汇聚到走廊里。"
+      },
+      {
+        "en": "Equivalently, the probability of falling outside the band must converge smoothly to zero.",
+        "zh": "等价地说，落到走廊外侧的概率必须平稳趋向于零。"
+      }
+    ]
+  },
+  {
+    "id": "s20_density_funnel_in_prob",
+    "act": 3,
+    "kind": "body",
+    "title": "Convergence in Probability Defined",
+    "tts": "Enter our three-dimensional density tunnel to watch convergence in probability unfold. Along the depth axis stands index n marching steadily forward. At each n, a glowing density profile f sub Y sub n rises above the y-axis. Two translucent golden glass walls frame our chosen band from a minus epsilon to a plus epsilon. At small n, the density sprawls wide, spilling coral tail area outside both golden walls. As n climbs, probability funnels inward inside the corridor while those outer coral tails drain away. That outer coral area equals the probability that absolute Y sub n minus a is at least epsilon. We say Y sub n converges in probability to a if, for every positive epsilon, this outer probability vanishes. In symbols: the limit as n goes to infinity of P of absolute Y sub n minus a at least epsilon equals zero. Geometrically, the distribution squeezes into arbitrarily narrow bands centered on a.",
+    "zh": "步入三维密度隧道，亲眼见证依概率收敛如何徐徐展开。沿着纵深坐标轴，序号 n 稳步向前推进。在每个 n 处，一条发光密度曲线 f_(Y_n) 从 y 轴优雅升起。两面半透明金色玻璃墙，夹出我们选定的走廊 [a − ε, a + ε]。n 较小时，密度铺得很宽，大片珊瑚色尾部面积溢出金墙之外。随着 n 攀升，概率向走廊内汇聚，墙外珊瑚尾面积渐渐抽干。墙外珊瑚面积恰为外尾概率 P(|Y_n − a| ≥ ε)。若对任意 ε > 0 此外尾概率均归零，便称 Y_n 依概率收敛到 a。写成公式即：lim_(n→∞) P(|Y_n − a| ≥ ε) = 0。几何上，整条分布会挤进围绕 a 的任意狭窄小带之内。",
+    "segments": [
+      {
+        "en": "Enter our three-dimensional density tunnel to watch convergence in probability unfold.",
+        "zh": "步入三维密度隧道，亲眼见证依概率收敛如何徐徐展开。"
+      },
+      {
+        "en": "Along the depth axis stands index n marching steadily forward.",
+        "zh": "沿着纵深坐标轴，序号 n 稳步向前推进。"
+      },
+      {
+        "en": "At each n, a glowing density profile f sub Y sub n rises above the y-axis.",
+        "zh": "在每个 n 处，一条发光密度曲线 f_(Y_n) 从 y 轴优雅升起。"
+      },
+      {
+        "en": "Two translucent golden glass walls frame our chosen band from a minus epsilon to a plus epsilon.",
+        "zh": "两面半透明金色玻璃墙，夹出我们选定的走廊 [a − ε, a + ε]。"
+      },
+      {
+        "en": "At small n, the density sprawls wide, spilling coral tail area outside both golden walls.",
+        "zh": "n 较小时，密度铺得很宽，大片珊瑚色尾部面积溢出金墙之外。"
+      },
+      {
+        "en": "As n climbs, probability funnels inward inside the corridor while those outer coral tails drain away.",
+        "zh": "随着 n 攀升，概率向走廊内汇聚，墙外珊瑚尾面积渐渐抽干。"
+      },
+      {
+        "en": "That outer coral area equals the probability that absolute Y sub n minus a is at least epsilon.",
+        "zh": "墙外珊瑚面积恰为外尾概率 P(|Y_n − a| ≥ ε)。"
+      },
+      {
+        "en": "We say Y sub n converges in probability to a if, for every positive epsilon, this outer probability vanishes.",
+        "zh": "若对任意 ε > 0 此外尾概率均归零，便称 Y_n 依概率收敛到 a。"
+      },
+      {
+        "en": "In symbols: the limit as n goes to infinity of P of absolute Y sub n minus a at least epsilon equals zero.",
+        "zh": "写成公式即：lim_(n→∞) P(|Y_n − a| ≥ ε) = 0。"
+      },
+      {
+        "en": "Geometrically, the distribution squeezes into arbitrarily narrow bands centered on a.",
+        "zh": "几何上，整条分布会挤进围绕 a 的任意狭窄小带之内。"
+      }
+    ]
+  },
+  {
+    "id": "s21_nested_epsilon_prime",
+    "act": 3,
+    "kind": "body",
+    "title": "Unpacking the Nested Epsilon-Prime Quantifiers",
+    "tts": "Inspect the formula we just wrote: the limit as n goes to infinity of P of absolute Y sub n minus a at least epsilon equals zero. Why can we apply an ordinary calculus limit straight to that probability. Because once epsilon and n are fixed, that tail probability is just an ordinary real number. Call this deterministic sequence of tail numbers p sub n. Saying p sub n converges to zero lets us invoke our previous deterministic limit slide directly. Tsitsiklis writes the full expanded definition with a second tolerance, epsilon prime. For every positive epsilon and every positive epsilon prime, there exists an index n sub zero such that for all n at least n sub zero, P of absolute Y sub n minus a at least epsilon is at most epsilon prime. Keep the two knobs sharply distinct: gold epsilon sets your spatial accuracy band around a. Emerald epsilon prime caps the allowable error probability, previewing statistical confidence.",
+    "zh": "细看刚写下的式子：lim_(n→∞) P(|Y_n − a| ≥ ε) = 0。为何这里能直接对一个概率套用普通微积分极限。因为固定 ε 与 n 后，这个尾概率不过是一个普通的实数。把这列确定性的尾概率简记作实数列 p_n。断言实数列 p_n 收敛到 0，正好直接套用刚才那页确定性极限定义。Tsitsiklis 引入第二道容差 ε'，将完整定义一字不差地展开。对任意 ε > 0 与任意 ε' > 0，都存在截止时刻 n_0，使得对一切 n ≥ n_0，均有 P(|Y_n − a| ≥ ε) ≤ ε'。务必把两个旋钮分清：金色 ε 设定围绕 a 的空间精度带。翠绿 ε' 限制容许失误概率，提前呼应了稍后的统计置信度。",
+    "segments": [
+      {
+        "en": "Inspect the formula we just wrote: the limit as n goes to infinity of P of absolute Y sub n minus a at least epsilon equals zero.",
+        "zh": "细看刚写下的式子：lim_(n→∞) P(|Y_n − a| ≥ ε) = 0。"
+      },
+      {
+        "en": "Why can we apply an ordinary calculus limit straight to that probability.",
+        "zh": "为何这里能直接对一个概率套用普通微积分极限。"
+      },
+      {
+        "en": "Because once epsilon and n are fixed, that tail probability is just an ordinary real number.",
+        "zh": "因为固定 ε 与 n 后，这个尾概率不过是一个普通的实数。"
+      },
+      {
+        "en": "Call this deterministic sequence of tail numbers p sub n.",
+        "zh": "把这列确定性的尾概率简记作实数列 p_n。"
+      },
+      {
+        "en": "Saying p sub n converges to zero lets us invoke our previous deterministic limit slide directly.",
+        "zh": "断言实数列 p_n 收敛到 0，正好直接套用刚才那页确定性极限定义。"
+      },
+      {
+        "en": "Tsitsiklis writes the full expanded definition with a second tolerance, epsilon prime.",
+        "zh": "Tsitsiklis 引入第二道容差 ε'，将完整定义一字不差地展开。"
+      },
+      {
+        "en": "For every positive epsilon and every positive epsilon prime, there exists an index n sub zero",
+        "zh": "对任意 ε > 0 与任意 ε' > 0，都存在截止时刻 n_0，"
+      },
+      {
+        "en": "such that for all n at least n sub zero, P of absolute Y sub n minus a at least epsilon is at most epsilon prime.",
+        "zh": "使得对一切 n ≥ n_0，均有 P(|Y_n − a| ≥ ε) ≤ ε'。"
+      },
+      {
+        "en": "Keep the two knobs sharply distinct: gold epsilon sets your spatial accuracy band around a.",
+        "zh": "务必把两个旋钮分清：金色 ε 设定围绕 a 的空间精度带。"
+      },
+      {
+        "en": "Emerald epsilon prime caps the allowable error probability, previewing statistical confidence.",
+        "zh": "翠绿 ε' 限制容许失误概率，提前呼应了稍后的统计置信度。"
+      }
+    ]
+  },
+  {
+    "id": "s22_heavy_spike_example_setup",
+    "act": 3,
+    "kind": "body",
+    "title": "Tsitsiklis's Heavy-Spike Counterexample",
+    "tts": "Before celebrating convergence in probability, Tsitsiklis unveils a deceptively simple discrete example. Consider a sequence of discrete random variables Y sub n taking just two values. With probability one minus one over n, Y sub n lands squarely on zero. With tiny remaining probability one over n, Y sub n leaps out to value n. Watch those two stems evolve across the axis as n climbs from two to twenty-five. The towering cyan stem at zero grows steadily toward height one. Meanwhile, the lone coral stem slides rightward to n while shrinking steadily in height like one over n. Does Y sub n converge in probability to zero. Fix any narrow band from minus epsilon to plus epsilon around zero: once n exceeds epsilon, only the spike at n falls outside. Its probability equals one over n, which tends to zero as n grows, proving cleanly that Y sub n converges in probability to zero.",
+    "zh": "在欢呼依概率收敛前，Tsitsiklis 抛出一道看似朴素的离散小例。考察一列只取两个值的离散随机变量 Y_n。以 1 − 1/n 的高概率，Y_n 稳稳落在 0。仅以 1/n 的微小余概率，Y_n 一跃跳到遥远的取值 n。看实轴上这两根柱子随 n 从 2 涨到 25 时如何演化。原点 0 处高耸的青色概率柱稳步攀向高度 1。同时，孤零零的珊瑚柱向右滑向 n，柱高则按 1/n 不断萎缩。Y_n 究竟有没有依概率收敛到 0。在 0 旁固定任意窄带 [−ε, ε]：一旦 n > ε，带外只剩 n 处的尖峰。其概率恰为 1/n，随 n → ∞ 趋于 0，干脆利落地证明了 Y_n 依概率收敛到 0。",
+    "segments": [
+      {
+        "en": "Before celebrating convergence in probability, Tsitsiklis unveils a deceptively simple discrete example.",
+        "zh": "在欢呼依概率收敛前，Tsitsiklis 抛出一道看似朴素的离散小例。"
+      },
+      {
+        "en": "Consider a sequence of discrete random variables Y sub n taking just two values.",
+        "zh": "考察一列只取两个值的离散随机变量 Y_n。"
+      },
+      {
+        "en": "With probability one minus one over n, Y sub n lands squarely on zero.",
+        "zh": "以 1 − 1/n 的高概率，Y_n 稳稳落在 0。"
+      },
+      {
+        "en": "With tiny remaining probability one over n, Y sub n leaps out to value n.",
+        "zh": "仅以 1/n 的微小余概率，Y_n 一跃跳到遥远的取值 n。"
+      },
+      {
+        "en": "Watch those two stems evolve across the axis as n climbs from two to twenty-five.",
+        "zh": "看实轴上这两根柱子随 n 从 2 涨到 25 时如何演化。"
+      },
+      {
+        "en": "The towering cyan stem at zero grows steadily toward height one.",
+        "zh": "原点 0 处高耸的青色概率柱稳步攀向高度 1。"
+      },
+      {
+        "en": "Meanwhile, the lone coral stem slides rightward to n while shrinking steadily in height like one over n.",
+        "zh": "同时，孤零零的珊瑚柱向右滑向 n，柱高则按 1/n 不断萎缩。"
+      },
+      {
+        "en": "Does Y sub n converge in probability to zero.",
+        "zh": "Y_n 究竟有没有依概率收敛到 0。"
+      },
+      {
+        "en": "Fix any narrow band from minus epsilon to plus epsilon around zero: once n exceeds epsilon, only the spike at n falls outside.",
+        "zh": "在 0 旁固定任意窄带 [−ε, ε]：一旦 n > ε，带外只剩 n 处的尖峰。"
+      },
+      {
+        "en": "Its probability equals one over n, which tends to zero as n grows, proving cleanly that Y sub n converges in probability to zero.",
+        "zh": "其概率恰为 1/n，随 n → ∞ 趋于 0，干脆利落地证明了 Y_n 依概率收敛到 0。"
+      }
+    ]
+  },
+  {
+    "id": "s23_heavy_spike_moments_question",
+    "act": 3,
+    "kind": "question",
+    "title": "Question Hold: Do Expectations Follow Convergence in Probability",
+    "tts": "Now pause and study that exact same two-spike random variable Y sub n. We just proved rigorously that Y sub n converges in probability to zero. By n equals one thousand, ninety-nine point nine percent of its probability mass sits dead on zero. Intuition insists that if Y sub n converges in probability to zero, its expected value ought to converge to zero too. Wait a moment and inspect the balance beam glowing on screen. Mass one minus one over n sits at fulcrum zero, while shrinking mass one over n slides outward to lever arm n. Compute the torque of that receding spike before trusting your first instinct. Since Y sub n equals zero with probability one minus one over n and n with probability one over n, what limit does E of Y sub n approach as n goes to infinity: zero, one, or infinity?",
+    "zh": "现在定格画面，凝视刚才那个一模一样的双尖峰随机变量 Y_n。我们刚刚严谨证明了 Y_n 依概率收敛到 0。到 n = 1000 时，足足 99.9% 的概率质量死死压在 0 上。直觉似乎铁口直断：既然 Y_n 依概率收敛到 0，它的期望值理应也趋向 0。且慢，先盯住屏幕上那根发光的杠杆。原点支点放着 1 − 1/n 的质量，而 1/n 的微弱质量正向力臂 n 滑出。先算清这枚远去尖峰的力矩，再决定要不要轻信第一直觉。既然 Y_n 以 1 − 1/n 取 0、以 1/n 取 n，当 n → ∞ 时，期望 E[Y_n] 趋向哪个极限：0、1 还是 ∞？",
+    "segments": [
+      {
+        "en": "Now pause and study that exact same two-spike random variable Y sub n.",
+        "zh": "现在定格画面，凝视刚才那个一模一样的双尖峰随机变量 Y_n。"
+      },
+      {
+        "en": "We just proved rigorously that Y sub n converges in probability to zero.",
+        "zh": "我们刚刚严谨证明了 Y_n 依概率收敛到 0。"
+      },
+      {
+        "en": "By n equals one thousand, ninety-nine point nine percent of its probability mass sits dead on zero.",
+        "zh": "到 n = 1000 时，足足 99.9% 的概率质量死死压在 0 上。"
+      },
+      {
+        "en": "Intuition insists that if Y sub n converges in probability to zero, its expected value ought to converge to zero too.",
+        "zh": "直觉似乎铁口直断：既然 Y_n 依概率收敛到 0，它的期望值理应也趋向 0。"
+      },
+      {
+        "en": "Wait a moment and inspect the balance beam glowing on screen.",
+        "zh": "且慢，先盯住屏幕上那根发光的杠杆。"
+      },
+      {
+        "en": "Mass one minus one over n sits at fulcrum zero, while shrinking mass one over n slides outward to lever arm n.",
+        "zh": "原点支点放着 1 − 1/n 的质量，而 1/n 的微弱质量正向力臂 n 滑出。"
+      },
+      {
+        "en": "Compute the torque of that receding spike before trusting your first instinct.",
+        "zh": "先算清这枚远去尖峰的力矩，再决定要不要轻信第一直觉。"
+      },
+      {
+        "en": "Since Y sub n equals zero with probability one minus one over n and n with probability one over n,",
+        "zh": "既然 Y_n 以 1 − 1/n 取 0、以 1/n 取 n，"
+      },
+      {
+        "en": "what limit does E of Y sub n approach as n goes to infinity: zero, one, or infinity?",
+        "zh": "当 n → ∞ 时，期望 E[Y_n] 趋向哪个极限：0、1 还是 ∞？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s24_heavy_spike_moments_resolution",
+    "act": 3,
+    "kind": "body",
+    "title": "Why Tail Leverage Defeats Convergence in Probability",
+    "tts": "The shocking answer is one, never zero. Plug directly into expectation: E of Y sub n equals zero times one minus one over n, plus n times one over n. Location n cancels probability one over n identically, locking E of Y sub n at constant one for every single n. Worse yet, Tsitsiklis checks the second moment E of Y sub n squared. That equals zero plus n squared times one over n, simplifying straight to n. As n marches to infinity, E of Y sub n squared explodes to infinity, and variance n minus one blows up too. Absorb the crucial warning inside this tiny two-line paradox. Convergence in probability reveals a lot, yet never the whole story. It certifies that tail probability becomes tiny, yet stays completely silent on how far out that tail acts. A tiny tail acting far away can hijack expectations and explode variances.",
+    "zh": "令人震撼的答案是 1，绝非 0。直接代入期望：E[Y_n] = 0 · (1 − 1/n) + n · (1/n)。位置 n 与概率 1/n 完美抵消，把 E[Y_n] 对所有 n 死死钉在常数 1。更甚者，Tsitsiklis 紧接着算起二阶矩 E[Y_n²]。它等于 0 加上 n² · (1/n)，直接化简成 n。随 n 迈向无穷，E[Y_n²] 冲向 ∞，方差 n − 1 同样发散到无穷大。请深深记下这个两行悖论里藏着的要害警示。依概率收敛告诉我们很多，却绝非全部真相。它只证明尾部概率趋近于零，却丝毫不约束那缕细尾伸到了多远。伸得极远的微小尾部照样能劫持均值并把方差炸向无穷。",
+    "segments": [
+      {
+        "en": "The shocking answer is one, never zero.",
+        "zh": "令人震撼的答案是 1，绝非 0。"
+      },
+      {
+        "en": "Plug directly into expectation: E of Y sub n equals zero times one minus one over n, plus n times one over n.",
+        "zh": "直接代入期望：E[Y_n] = 0 · (1 − 1/n) + n · (1/n)。"
+      },
+      {
+        "en": "Location n cancels probability one over n identically, locking E of Y sub n at constant one for every single n.",
+        "zh": "位置 n 与概率 1/n 完美抵消，把 E[Y_n] 对所有 n 死死钉在常数 1。"
+      },
+      {
+        "en": "Worse yet, Tsitsiklis checks the second moment E of Y sub n squared.",
+        "zh": "更甚者，Tsitsiklis 紧接着算起二阶矩 E[Y_n²]。"
+      },
+      {
+        "en": "That equals zero plus n squared times one over n, simplifying straight to n.",
+        "zh": "它等于 0 加上 n² · (1/n)，直接化简成 n。"
+      },
+      {
+        "en": "As n marches to infinity, E of Y sub n squared explodes to infinity, and variance n minus one blows up too.",
+        "zh": "随 n 迈向无穷，E[Y_n²] 冲向 ∞，方差 n − 1 同样发散到无穷大。"
+      },
+      {
+        "en": "Absorb the crucial warning inside this tiny two-line paradox.",
+        "zh": "请深深记下这个两行悖论里藏着的要害警示。"
+      },
+      {
+        "en": "Convergence in probability reveals a lot, yet never the whole story.",
+        "zh": "依概率收敛告诉我们很多，却绝非全部真相。"
+      },
+      {
+        "en": "It certifies that tail probability becomes tiny, yet stays completely silent on how far out that tail acts.",
+        "zh": "它只证明尾部概率趋近于零，却丝毫不约束那缕细尾伸到了多远。"
+      },
+      {
+        "en": "A tiny tail acting far away can hijack expectations and explode variances.",
+        "zh": "伸得极远的微小尾部照样能劫持均值并把方差炸向无穷。"
+      }
+    ]
+  },
+  {
+    "id": "s25_iid_sample_mean_setup",
+    "act": 4,
+    "kind": "body",
+    "title": "Returning to the i.i.d. Sample Mean",
+    "tts": "With Chebyshev's inequality and convergence in probability ready, we return to our South Pole penguins. Let us set up the exact model of Section Five Point Two. We draw a sequence of random variables X sub one, X sub two, through X sub n. They are independent and identically distributed, each sampled independently from the same population. Each X sub i has a common finite mean mu and common finite variance sigma squared. From these n measurements we form sample mean M sub n equals X sub one plus dots plus X sub n, over n. In principle, we know how to find the exact distribution of M sub n. Just apply our Chapter Four convolution integral over and over, n minus one times. Yet repeated convolution is brutally complicated for large n. So Tsitsiklis bypasses convolution completely and tracks just two numbers: the mean and variance of M sub n.",
+    "zh": "切比雪夫不等式与依概率收敛皆已备齐，现在重返南极企鹅问题。让我们写下教材 §5.2 的标准概率模型。抽取一列随机变量 X_1, X_2, …, X_n。它们独立同分布，即每个样本都彼此独立地出自同一总体分布。每个 X_i 共享相同的有限均值 μ 与有限方差 σ²。由这 n 个观测构造样本均值 M_n = (X_1 + … + X_n)/n。原则上，我们早就知道如何求 M_n 的精确分布。只需把第四章的卷积公式连用 n − 1 遍即可。但 n 很大时，多重卷积繁杂到让人望而生畏。于是 Tsitsiklis 彻底绕开卷积，只盯紧两个量：M_n 的均值与方差。",
+    "segments": [
+      {
+        "en": "With Chebyshev's inequality and convergence in probability ready, we return to our South Pole penguins.",
+        "zh": "切比雪夫不等式与依概率收敛皆已备齐，现在重返南极企鹅问题。"
+      },
+      {
+        "en": "Let us set up the exact model of Section Five Point Two.",
+        "zh": "让我们写下教材 §5.2 的标准概率模型。"
+      },
+      {
+        "en": "We draw a sequence of random variables X sub one, X sub two, through X sub n.",
+        "zh": "抽取一列随机变量 X_1, X_2, …, X_n。"
+      },
+      {
+        "en": "They are independent and identically distributed, each sampled independently from the same population.",
+        "zh": "它们独立同分布，即每个样本都彼此独立地出自同一总体分布。"
+      },
+      {
+        "en": "Each X sub i has a common finite mean mu and common finite variance sigma squared.",
+        "zh": "每个 X_i 共享相同的有限均值 μ 与有限方差 σ²。"
+      },
+      {
+        "en": "From these n measurements we form sample mean M sub n equals X sub one plus dots plus X sub n, over n.",
+        "zh": "由这 n 个观测构造样本均值 M_n = (X_1 + … + X_n)/n。"
+      },
+      {
+        "en": "In principle, we know how to find the exact distribution of M sub n.",
+        "zh": "原则上，我们早就知道如何求 M_n 的精确分布。"
+      },
+      {
+        "en": "Just apply our Chapter Four convolution integral over and over, n minus one times.",
+        "zh": "只需把第四章的卷积公式连用 n − 1 遍即可。"
+      },
+      {
+        "en": "Yet repeated convolution is brutally complicated for large n.",
+        "zh": "但 n 很大时，多重卷积繁杂到让人望而生畏。"
+      },
+      {
+        "en": "So Tsitsiklis bypasses convolution completely and tracks just two numbers: the mean and variance of M sub n.",
+        "zh": "于是 Tsitsiklis 彻底绕开卷积，只盯紧两个量：M_n 的均值与方差。"
+      }
+    ]
+  },
+  {
+    "id": "s26_expected_value_sample_mean",
+    "act": 4,
+    "kind": "body",
+    "title": "Expected Value of the Sample Mean",
+    "tts": "First, compute the expected value of our sample mean M sub n. Write E of M sub n equals E of the sum X sub one through X sub n, divided by n. By linearity of expectation, factor one over n outside and split the sum of expectations. Notice a pleasant bonus: this step does not even require independence. Since every X sub i shares mean mu, the numerator adds n identical copies of mu. That gives n times mu divided by n. Canceling n top and bottom locks exact equality: E of M sub n equals mu. Whether you measure five penguins or five million, M sub n is centered squarely on the true population mean mu. In statistical terminology, M sub n is an unbiased estimator of mu. Yet inside this tiny equation hides a conceptual distinction Tsitsiklis insists we never blur.",
+    "zh": "首先计算样本均值 M_n 的期望值。写出 E[M_n] = E[(X_1 + … + X_n)/n]。由期望线性性，把 1/n 提到外头，再将和的期望拆成期望之和。留意一个漂亮细节：这一步甚至还用不着独立性。因为每个 X_i 均值为 μ，分子恰好把 n 个相同的 μ 加起来。合并后便得到 nμ/n。分子分母约去 n，立得严格等式：E[M_n] = μ。无论测 5 只还是五百万只企鹅，M_n 的期望始终正正对准真实总体均值 μ。用统计学术语来说，M_n 是 μ 的无偏估计量。可这条短短等式里，藏着一处 Tsitsiklis 叮嘱我们万不可模糊的概念分野。",
+    "segments": [
+      {
+        "en": "First, compute the expected value of our sample mean M sub n.",
+        "zh": "首先计算样本均值 M_n 的期望值。"
+      },
+      {
+        "en": "Write E of M sub n equals E of the sum X sub one through X sub n, divided by n.",
+        "zh": "写出 E[M_n] = E[(X_1 + … + X_n)/n]。"
+      },
+      {
+        "en": "By linearity of expectation, factor one over n outside and split the sum of expectations.",
+        "zh": "由期望线性性，把 1/n 提到外头，再将和的期望拆成期望之和。"
+      },
+      {
+        "en": "Notice a pleasant bonus: this step does not even require independence.",
+        "zh": "留意一个漂亮细节：这一步甚至还用不着独立性。"
+      },
+      {
+        "en": "Since every X sub i shares mean mu, the numerator adds n identical copies of mu.",
+        "zh": "因为每个 X_i 均值为 μ，分子恰好把 n 个相同的 μ 加起来。"
+      },
+      {
+        "en": "That gives n times mu divided by n.",
+        "zh": "合并后便得到 nμ/n。"
+      },
+      {
+        "en": "Canceling n top and bottom locks exact equality: E of M sub n equals mu.",
+        "zh": "分子分母约去 n，立得严格等式：E[M_n] = μ。"
+      },
+      {
+        "en": "Whether you measure five penguins or five million, M sub n is centered squarely on the true population mean mu.",
+        "zh": "无论测 5 只还是五百万只企鹅，M_n 的期望始终正正对准真实总体均值 μ。"
+      },
+      {
+        "en": "In statistical terminology, M sub n is an unbiased estimator of mu.",
+        "zh": "用统计学术语来说，M_n 是 μ 的无偏估计量。"
+      },
+      {
+        "en": "Yet inside this tiny equation hides a conceptual distinction Tsitsiklis insists we never blur.",
+        "zh": "可这条短短等式里，藏着一处 Tsitsiklis 叮嘱我们万不可模糊的概念分野。"
+      }
+    ]
+  },
+  {
+    "id": "s27_two_kinds_of_averages",
+    "act": 4,
+    "kind": "body",
+    "title": "One Expedition Versus a Zillion Expeditions",
+    "tts": "Stare at E of M sub n equals mu: two completely different averages live inside those symbols. Expectations represent averages, and the sample mean M sub n is an average too. Here is the sharp conceptual split separating them. Think of one probabilistic experiment as launching a single expedition to the South Pole. During that single expedition, you measure n penguins and average their heights into one number, M sub n. If you happen to meet unusually tall penguins, your M sub n lands a bit high. Now imagine launching a zillion independent expeditions to Antarctica, one after another. Each expedition returns with its own fluctuating random sample mean M sub n. The expected value E of M sub n is the grand average across that imagined infinite ensemble of expeditions. Never forget: M sub n is one expedition's random variable, while E of M sub n is the fixed number mu.",
+    "zh": "凝视 E[M_n] = μ：短短几个符号里藏着两种截然不同的“平均”。期望代表平均，样本均值 M_n 显然也是平均。二者的概念分水岭就在这里。把一次随机试验想成向南极发起的一趟单独科考。在那单趟科考中，你量了 n 只企鹅，算出这批样本的平均身高 M_n。如果恰好碰上一群个头偏高的企鹅，你带回的 M_n 就会略高。现在想象接连派出无穷多支彼此独立的南极科考队。每支科考队都带回各自略有波动的样本均值 M_n。期望 E[M_n] 正是横跨这无穷多趟假想科考再取总平均的结果。切记：M_n 是单次科考的随机变量，而 E[M_n] 是固定常数 μ。",
+    "segments": [
+      {
+        "en": "Stare at E of M sub n equals mu: two completely different averages live inside those symbols.",
+        "zh": "凝视 E[M_n] = μ：短短几个符号里藏着两种截然不同的“平均”。"
+      },
+      {
+        "en": "Expectations represent averages, and the sample mean M sub n is an average too.",
+        "zh": "期望代表平均，样本均值 M_n 显然也是平均。"
+      },
+      {
+        "en": "Here is the sharp conceptual split separating them.",
+        "zh": "二者的概念分水岭就在这里。"
+      },
+      {
+        "en": "Think of one probabilistic experiment as launching a single expedition to the South Pole.",
+        "zh": "把一次随机试验想成向南极发起的一趟单独科考。"
+      },
+      {
+        "en": "During that single expedition, you measure n penguins and average their heights into one number, M sub n.",
+        "zh": "在那单趟科考中，你量了 n 只企鹅，算出这批样本的平均身高 M_n。"
+      },
+      {
+        "en": "If you happen to meet unusually tall penguins, your M sub n lands a bit high.",
+        "zh": "如果恰好碰上一群个头偏高的企鹅，你带回的 M_n 就会略高。"
+      },
+      {
+        "en": "Now imagine launching a zillion independent expeditions to Antarctica, one after another.",
+        "zh": "现在想象接连派出无穷多支彼此独立的南极科考队。"
+      },
+      {
+        "en": "Each expedition returns with its own fluctuating random sample mean M sub n.",
+        "zh": "每支科考队都带回各自略有波动的样本均值 M_n。"
+      },
+      {
+        "en": "The expected value E of M sub n is the grand average across that imagined infinite ensemble of expeditions.",
+        "zh": "期望 E[M_n] 正是横跨这无穷多趟假想科考再取总平均的结果。"
+      },
+      {
+        "en": "Never forget: M sub n is one expedition's random variable, while E of M sub n is the fixed number mu.",
+        "zh": "切记：M_n 是单次科考的随机变量，而 E[M_n] 是固定常数 μ。"
+      }
+    ]
+  },
+  {
+    "id": "s28_sample_mean_variance_collapse",
+    "act": 4,
+    "kind": "body",
+    "title": "Variance Collapse of the Sample Mean",
+    "tts": "Centering on mu across a zillion expeditions is great, yet we only get to run ONE real expedition. How random and noisy is our single sample mean M sub n. To find out, compute the variance of M sub n. Here independence takes center stage: for independent variables, the variance of a sum equals the sum of variances. And recall the quadratic scaling rule: dividing a variable by constant n divides its variance by n squared. Combining both gives var of M sub n equals one over n squared times the sum of var of X sub i. Adding n copies of sigma squared gives n sigma squared over n squared, which simplifies to sigma squared over n. Watch the three-dimensional density ridge pinch tighter along n as variance drops like one over n. Equivalently, the standard deviation shrinks like sigma over square root of n. Taking a large sample literally drains the randomness out of your estimate.",
+    "zh": "跨无穷多次科考平均对准 μ 固然好，可现实中我们只跑得起一趟科考。单次算出的样本均值 M_n 究竟有多大随机抖动。为了弄清这一点，立刻计算 M_n 的方差。此刻独立性登台：对独立变量而言，和的方差等于各自方差之和。别忘了平方缩放律：随机变量除以常数 n，其方差要除以 n²。双律合体得：var(M_n) = (1/n²) · Σ var(X_i)。相加 n 个 σ² 得 nσ²/n²，干净化简成 σ²/n。看三维密度脊面随 n 越收越紧，方差按 1/n 迅速衰减。等价地说，标准差按 σ/√n 不断收缩。扩大样本量，实实在在地把估计里的随机性抽干了。",
+    "segments": [
+      {
+        "en": "Centering on mu across a zillion expeditions is great, yet we only get to run ONE real expedition.",
+        "zh": "跨无穷多次科考平均对准 μ 固然好，可现实中我们只跑得起一趟科考。"
+      },
+      {
+        "en": "How random and noisy is our single sample mean M sub n.",
+        "zh": "单次算出的样本均值 M_n 究竟有多大随机抖动。"
+      },
+      {
+        "en": "To find out, compute the variance of M sub n.",
+        "zh": "为了弄清这一点，立刻计算 M_n 的方差。"
+      },
+      {
+        "en": "Here independence takes center stage: for independent variables, the variance of a sum equals the sum of variances.",
+        "zh": "此刻独立性登台：对独立变量而言，和的方差等于各自方差之和。"
+      },
+      {
+        "en": "And recall the quadratic scaling rule: dividing a variable by constant n divides its variance by n squared.",
+        "zh": "别忘了平方缩放律：随机变量除以常数 n，其方差要除以 n²。"
+      },
+      {
+        "en": "Combining both gives var of M sub n equals one over n squared times the sum of var of X sub i.",
+        "zh": "双律合体得：var(M_n) = (1/n²) · Σ var(X_i)。"
+      },
+      {
+        "en": "Adding n copies of sigma squared gives n sigma squared over n squared, which simplifies to sigma squared over n.",
+        "zh": "相加 n 个 σ² 得 nσ²/n²，干净化简成 σ²/n。"
+      },
+      {
+        "en": "Watch the three-dimensional density ridge pinch tighter along n as variance drops like one over n.",
+        "zh": "看三维密度脊面随 n 越收越紧，方差按 1/n 迅速衰减。"
+      },
+      {
+        "en": "Equivalently, the standard deviation shrinks like sigma over square root of n.",
+        "zh": "等价地说，标准差按 σ/√n 不断收缩。"
+      },
+      {
+        "en": "Taking a large sample literally drains the randomness out of your estimate.",
+        "zh": "扩大样本量，实实在在地把估计里的随机性抽干了。"
+      }
+    ]
+  },
+  {
+    "id": "s29_wlln_chebyshev_proof",
+    "act": 4,
+    "kind": "body",
+    "title": "Three-Line Proof of the Weak Law of Large Numbers",
+    "tts": "Everything built over the past half hour now locks into one gorgeous three-line proof. We want to bound the probability that sample mean M sub n lands epsilon or more away from true mean mu. Line one: apply Chebyshev's inequality directly to M sub n, whose mean is mu. That yields P of absolute M sub n minus mu at least epsilon is at most var of M sub n over epsilon squared. Line two: substitute var of M sub n equals sigma squared over n. Our upper bound immediately becomes sigma squared over n epsilon squared. Line three: hold any positive epsilon fixed and send sample size n to infinity. With sigma squared and epsilon squared constant while n grows without bound, sigma squared over n epsilon squared plunges to zero. Squeezed between zero and a vanishing ceiling, the tail probability P of absolute M sub n minus mu at least epsilon converges to zero. By definition, M sub n converges in probability to mu, proving the Weak Law of Large Numbers.",
+    "zh": "过去半小时铺设的全部积木，此刻合龙成一段惊艳的三行证明。我们要为样本均值 M_n 偏离真均值 μ 至少 ε 的概率找上界。第一行：把切比雪夫不等式直接施加在均值为 μ 的 M_n 上。立得 P(|M_n − μ| ≥ ε) ≤ var(M_n)/ε²。第二行：代入方差坍缩公式 var(M_n) = σ²/n。上界瞬间变为 σ²/(nε²)。第三行：固定任意正精度 ε，让样本量 n 趋向无穷大。σ² 与 ε² 恒定而分母 n 无限增大，于是 σ²/(nε²) 笔直坠向 0。夹在 0 与归零天花板间，尾概率 P(|M_n − μ| ≥ ε) 必然趋向 0。按定义，M_n 依概率收敛到 μ，弱大数定律至此圆满得证。",
+    "segments": [
+      {
+        "en": "Everything built over the past half hour now locks into one gorgeous three-line proof.",
+        "zh": "过去半小时铺设的全部积木，此刻合龙成一段惊艳的三行证明。"
+      },
+      {
+        "en": "We want to bound the probability that sample mean M sub n lands epsilon or more away from true mean mu.",
+        "zh": "我们要为样本均值 M_n 偏离真均值 μ 至少 ε 的概率找上界。"
+      },
+      {
+        "en": "Line one: apply Chebyshev's inequality directly to M sub n, whose mean is mu.",
+        "zh": "第一行：把切比雪夫不等式直接施加在均值为 μ 的 M_n 上。"
+      },
+      {
+        "en": "That yields P of absolute M sub n minus mu at least epsilon is at most var of M sub n over epsilon squared.",
+        "zh": "立得 P(|M_n − μ| ≥ ε) ≤ var(M_n)/ε²。"
+      },
+      {
+        "en": "Line two: substitute var of M sub n equals sigma squared over n.",
+        "zh": "第二行：代入方差坍缩公式 var(M_n) = σ²/n。"
+      },
+      {
+        "en": "Our upper bound immediately becomes sigma squared over n epsilon squared.",
+        "zh": "上界瞬间变为 σ²/(nε²)。"
+      },
+      {
+        "en": "Line three: hold any positive epsilon fixed and send sample size n to infinity.",
+        "zh": "第三行：固定任意正精度 ε，让样本量 n 趋向无穷大。"
+      },
+      {
+        "en": "With sigma squared and epsilon squared constant while n grows without bound, sigma squared over n epsilon squared plunges to zero.",
+        "zh": "σ² 与 ε² 恒定而分母 n 无限增大，于是 σ²/(nε²) 笔直坠向 0。"
+      },
+      {
+        "en": "Squeezed between zero and a vanishing ceiling, the tail probability P of absolute M sub n minus mu at least epsilon converges to zero.",
+        "zh": "夹在 0 与归零天花板间，尾概率 P(|M_n − μ| ≥ ε) 必然趋向 0。"
+      },
+      {
+        "en": "By definition, M sub n converges in probability to mu, proving the Weak Law of Large Numbers.",
+        "zh": "按定义，M_n 依概率收敛到 μ，弱大数定律至此圆满得证。"
+      }
+    ]
+  },
+  {
+    "id": "s30_wlln_meaning_and_precision",
+    "act": 4,
+    "kind": "body",
+    "title": "What the Weak Law Guarantees and What It Does Not",
+    "tts": "Pause and savor both the generality and precision of the Weak Law of Large Numbers. Notice what we NEVER needed to assume about individual penguin heights. They need not be bell shaped, symmetric, continuous, or bounded. All we required was i.i.d. sampling with finite mean mu and finite variance sigma squared. Watch two hundred simulated sample-mean paths march rightward as n grows. Almost every path funnels swiftly inside the golden accuracy strip mu plus or minus epsilon. Yet hold tightly to Tsitsiklis's exact mathematical honesty. At any finite sample size n, the Weak Law never gives a one hundred percent certainty that M sub n lands inside the band. An astronomically unlucky sample picking only giant penguins always remains possible. What the Weak Law promises is convergence in probability: large enough n drives that error probability below any tolerance you specify.",
+    "zh": "驻足细品弱大数定律的强大普适性与严密措辞。注意我们对单只企鹅身高根本不必做什么苛刻假设。它们不必呈钟形，不必对称，不必连续，甚至不必有界。全部前提不过是独立同分布抽样加上有限均值 μ 与有限方差 σ²。看两百条模拟样本均值轨迹随 n 增大一路向右行进。几乎每条轨迹都迅速汇入金色精度走廊 [μ − ε, μ + ε]。但请牢牢守住 Tsitsiklis 严谨的数学分寸。对任何有限 n，弱定律从不承诺 M_n 百分百确定地落在走廊里。倒霉透顶、恰好全挑到巨型企鹅的极端样本在数学上永远可能发生。弱定律保证的是依概率收敛：只要 n 足够大，失误概率就能压到任何指定容差之下。",
+    "segments": [
+      {
+        "en": "Pause and savor both the generality and precision of the Weak Law of Large Numbers.",
+        "zh": "驻足细品弱大数定律的强大普适性与严密措辞。"
+      },
+      {
+        "en": "Notice what we NEVER needed to assume about individual penguin heights.",
+        "zh": "注意我们对单只企鹅身高根本不必做什么苛刻假设。"
+      },
+      {
+        "en": "They need not be bell shaped, symmetric, continuous, or bounded.",
+        "zh": "它们不必呈钟形，不必对称，不必连续，甚至不必有界。"
+      },
+      {
+        "en": "All we required was i.i.d. sampling with finite mean mu and finite variance sigma squared.",
+        "zh": "全部前提不过是独立同分布抽样加上有限均值 μ 与有限方差 σ²。"
+      },
+      {
+        "en": "Watch two hundred simulated sample-mean paths march rightward as n grows.",
+        "zh": "看两百条模拟样本均值轨迹随 n 增大一路向右行进。"
+      },
+      {
+        "en": "Almost every path funnels swiftly inside the golden accuracy strip mu plus or minus epsilon.",
+        "zh": "几乎每条轨迹都迅速汇入金色精度走廊 [μ − ε, μ + ε]。"
+      },
+      {
+        "en": "Yet hold tightly to Tsitsiklis's exact mathematical honesty.",
+        "zh": "但请牢牢守住 Tsitsiklis 严谨的数学分寸。"
+      },
+      {
+        "en": "At any finite sample size n, the Weak Law never gives a one hundred percent certainty that M sub n lands inside the band.",
+        "zh": "对任何有限 n，弱定律从不承诺 M_n 百分百确定地落在走廊里。"
+      },
+      {
+        "en": "An astronomically unlucky sample picking only giant penguins always remains possible.",
+        "zh": "倒霉透顶、恰好全挑到巨型企鹅的极端样本在数学上永远可能发生。"
+      },
+      {
+        "en": "What the Weak Law promises is convergence in probability: large enough n drives that error probability below any tolerance you specify.",
+        "zh": "弱定律保证的是依概率收敛：只要 n 足够大，失误概率就能压到任何指定容差之下。"
+      }
+    ]
+  },
+  {
+    "id": "s31_empirical_frequency_bridge",
+    "act": 4,
+    "kind": "body",
+    "title": "From WLLN to Empirical Frequencies",
+    "tts": "Before our polling example, watch one celebrated special case drop straight out of the Weak Law. Repeat an independent experiment n times and check whether event A occurs on each trial. Let X sub i be the Bernoulli indicator: one if event A happens on trial i, zero otherwise. Each X sub i has mean mu equal to probability p of A, and variance p times one minus p. What does sample mean M sub n represent here. Summing X sub one through X sub n counts hits of event A, so dividing by n yields its empirical frequency. Apply the Weak Law directly to these binary indicators. For any positive epsilon, P of absolute M sub n minus p at least epsilon is at most p times one minus p, over n epsilon squared. Thus empirical frequency converges in probability to true probability p, uniting our axioms with real-world counting. And this exact Bernoulli machine launches Act Five: designing a real national poll.",
+    "zh": "进入民调实例前，先看一个著名特例如何从弱定律中水到渠成。把一项独立试验重复 n 次，记录每次试验中事件 A 是否发生。令 X_i 为伯努利示性变量：第 i 次发生事件 A 记 1，否则记 0。每个 X_i 的均值为 μ = p = P(A)，方差为 p(1 − p)。在这里，样本均值 M_n 究竟代表什么。把 X_1 到 X_n 求和便是事件 A 的命中次数，除以 n 即为经验频率。把弱大数定律直接套用到这列二元示性变量上。对任意 ε > 0，有 P(|M_n − p| ≥ ε) ≤ p(1 − p)/(nε²)。于是经验频率依概率收敛到真概率 p，将公理体系与现实计数牢牢打通。而这台伯努利引擎，正顺势开启第五幕：设计一场真实全国民调。",
+    "segments": [
+      {
+        "en": "Before our polling example, watch one celebrated special case drop straight out of the Weak Law.",
+        "zh": "进入民调实例前，先看一个著名特例如何从弱定律中水到渠成。"
+      },
+      {
+        "en": "Repeat an independent experiment n times and check whether event A occurs on each trial.",
+        "zh": "把一项独立试验重复 n 次，记录每次试验中事件 A 是否发生。"
+      },
+      {
+        "en": "Let X sub i be the Bernoulli indicator: one if event A happens on trial i, zero otherwise.",
+        "zh": "令 X_i 为伯努利示性变量：第 i 次发生事件 A 记 1，否则记 0。"
+      },
+      {
+        "en": "Each X sub i has mean mu equal to probability p of A, and variance p times one minus p.",
+        "zh": "每个 X_i 的均值为 μ = p = P(A)，方差为 p(1 − p)。"
+      },
+      {
+        "en": "What does sample mean M sub n represent here.",
+        "zh": "在这里，样本均值 M_n 究竟代表什么。"
+      },
+      {
+        "en": "Summing X sub one through X sub n counts hits of event A, so dividing by n yields its empirical frequency.",
+        "zh": "把 X_1 到 X_n 求和便是事件 A 的命中次数，除以 n 即为经验频率。"
+      },
+      {
+        "en": "Apply the Weak Law directly to these binary indicators.",
+        "zh": "把弱大数定律直接套用到这列二元示性变量上。"
+      },
+      {
+        "en": "For any positive epsilon, P of absolute M sub n minus p at least epsilon is at most p times one minus p, over n epsilon squared.",
+        "zh": "对任意 ε > 0，有 P(|M_n − p| ≥ ε) ≤ p(1 − p)/(nε²)。"
+      },
+      {
+        "en": "Thus empirical frequency converges in probability to true probability p, uniting our axioms with real-world counting.",
+        "zh": "于是经验频率依概率收敛到真概率 p，将公理体系与现实计数牢牢打通。"
+      },
+      {
+        "en": "And this exact Bernoulli machine launches Act Five: designing a real national poll.",
+        "zh": "而这台伯努利引擎，正顺势开启第五幕：设计一场真实全国民调。"
+      }
+    ]
+  },
+  {
+    "id": "s32_convergence_wlln_plate",
+    "act": 4,
+    "kind": "body",
+    "title": "Archival Plate: Convergence and Weak Law Codex",
+    "tts": "Pause on our second archival cotton-paper plate, uniting Sections Five Point Two and Five Point Three. Down the left column sits the leap from deterministic limits to convergence in probability. Top left contrasts deterministic capture inside a plus or minus epsilon against convergence in probability, where outer tail P of absolute Y sub n minus a at least epsilon tends to zero. Nested quantifiers epsilon and epsilon prime separate spatial band accuracy from allowable failure probability. Bottom left archives the vermilion heavy-spike warning: Y sub n at zero or n converges in probability to zero, yet E of Y sub n stays stuck at one while E of Y sub n squared diverges to infinity. Across the right column shines the complete three-line proof of the Weak Law of Large Numbers. Linearity gives E of M sub n equals mu, and independence gives var of M sub n equals sigma squared over n. Plugging both into Chebyshev seals the tail bound sigma squared over n epsilon squared. Now let us test this theorem's practical sharpness when fifty thousand voters are on the line.",
+    "zh": "驻足第二张档案棉纸定理卡，将教材 §5.2 与 §5.3 的核心理论收归一体。左栏呈现从确定性极限跃升至依概率收敛的严密脉络。左上对照确定性落入 [a − ε, a + ε] 走廊，与依概率收敛：外尾概率 P(|Y_n − a| ≥ ε) → 0。嵌套量词 ε 与 ε' 将空间精度带与容许失误概率分得一清二楚。左下镌刻朱红重尾警示：取 0 或 n 的 Y_n 依概率收敛到 0，可 E[Y_n] 恒为 1，二阶矩 E[Y_n²] 却一路发散向 ∞。右栏闪耀着弱大数定律完整的三行经典证明。线性得 E[M_n] = μ，独立性得 var(M_n) = σ²/n。两者代入切比雪夫，立锁尾概率上界 σ²/(nε²)。现在，让我们在五万名选民的实战民调中检验这条定理的锋芒。",
+    "segments": [
+      {
+        "en": "Pause on our second archival cotton-paper plate, uniting Sections Five Point Two and Five Point Three.",
+        "zh": "驻足第二张档案棉纸定理卡，将教材 §5.2 与 §5.3 的核心理论收归一体。"
+      },
+      {
+        "en": "Down the left column sits the leap from deterministic limits to convergence in probability.",
+        "zh": "左栏呈现从确定性极限跃升至依概率收敛的严密脉络。"
+      },
+      {
+        "en": "Top left contrasts deterministic capture inside a plus or minus epsilon",
+        "zh": "左上对照确定性落入 [a − ε, a + ε] 走廊，"
+      },
+      {
+        "en": "against convergence in probability, where outer tail P of absolute Y sub n minus a at least epsilon tends to zero.",
+        "zh": "与依概率收敛：外尾概率 P(|Y_n − a| ≥ ε) → 0。"
+      },
+      {
+        "en": "Nested quantifiers epsilon and epsilon prime separate spatial band accuracy from allowable failure probability.",
+        "zh": "嵌套量词 ε 与 ε' 将空间精度带与容许失误概率分得一清二楚。"
+      },
+      {
+        "en": "Bottom left archives the vermilion heavy-spike warning: Y sub n at zero or n converges in probability to zero,",
+        "zh": "左下镌刻朱红重尾警示：取 0 或 n 的 Y_n 依概率收敛到 0，"
+      },
+      {
+        "en": "yet E of Y sub n stays stuck at one while E of Y sub n squared diverges to infinity.",
+        "zh": "可 E[Y_n] 恒为 1，二阶矩 E[Y_n²] 却一路发散向 ∞。"
+      },
+      {
+        "en": "Across the right column shines the complete three-line proof of the Weak Law of Large Numbers.",
+        "zh": "右栏闪耀着弱大数定律完整的三行经典证明。"
+      },
+      {
+        "en": "Linearity gives E of M sub n equals mu, and independence gives var of M sub n equals sigma squared over n.",
+        "zh": "线性得 E[M_n] = μ，独立性得 var(M_n) = σ²/n。"
+      },
+      {
+        "en": "Plugging both into Chebyshev seals the tail bound sigma squared over n epsilon squared.",
+        "zh": "两者代入切比雪夫，立锁尾概率上界 σ²/(nε²)。"
+      },
+      {
+        "en": "Now let us test this theorem's practical sharpness when fifty thousand voters are on the line.",
+        "zh": "现在，让我们在五万名选民的实战民调中检验这条定理的锋芒。"
+      }
+    ]
+  },
+  {
+    "id": "s33_polling_coke_pepsi_model",
+    "act": 5,
+    "kind": "body",
+    "title": "Polling Design: Coke Versus Pepsi",
+    "tts": "To see the Weak Law in real action, Tsitsiklis steps straight into the polling business. Suppose you want to know what fraction of a national population prefers Coke over Pepsi. Call that unknown true population fraction f. If twenty million out of one hundred million citizens prefer Coke, then f equals zero point two. Notice that f is an exact deterministic number sitting quietly inside the population. Obviously you cannot interview one hundred million people one by one. Instead, pick a random sample of n people and assign Bernoulli indicator X sub i to respondent i. Record one for each yes to Coke, and zero for each no. Averaging those n answers gives your sample fraction f hat equals X sub one plus dots plus X sub n, over n. Even though f hat is written lowercase, stay alert: f is a number, while f hat is a random variable.",
+    "zh": "为了看弱大数定律的实战威力，Tsitsiklis 带我们直接走进民意调查现场。假设你想了解，全国人口中偏爱可口可乐胜过百事可乐的比例是多少。把这一未知的真实总体比例记作 f。若一亿国民里有两千万人偏爱可乐，那么 f = 0.2。注意 f 是静静藏在总体里的一个精确确定性常数。显然你不可能逐一采访一亿名国民。于是你随机抽取 n 人，为第 i 位受访者记下伯努利变量 X_i。偏爱可乐记为 1，否则记为 0。将这 n 个回答求平均，即得样本比例 f̂ = (X_1 + … + X_n)/n。别被小写字母迷惑：f 是固定常数，而 f̂ 是随机变量。",
+    "segments": [
+      {
+        "en": "To see the Weak Law in real action, Tsitsiklis steps straight into the polling business.",
+        "zh": "为了看弱大数定律的实战威力，Tsitsiklis 带我们直接走进民意调查现场。"
+      },
+      {
+        "en": "Suppose you want to know what fraction of a national population prefers Coke over Pepsi.",
+        "zh": "假设你想了解，全国人口中偏爱可口可乐胜过百事可乐的比例是多少。"
+      },
+      {
+        "en": "Call that unknown true population fraction f.",
+        "zh": "把这一未知的真实总体比例记作 f。"
+      },
+      {
+        "en": "If twenty million out of one hundred million citizens prefer Coke, then f equals zero point two.",
+        "zh": "若一亿国民里有两千万人偏爱可乐，那么 f = 0.2。"
+      },
+      {
+        "en": "Notice that f is an exact deterministic number sitting quietly inside the population.",
+        "zh": "注意 f 是静静藏在总体里的一个精确确定性常数。"
+      },
+      {
+        "en": "Obviously you cannot interview one hundred million people one by one.",
+        "zh": "显然你不可能逐一采访一亿名国民。"
+      },
+      {
+        "en": "Instead, pick a random sample of n people and assign Bernoulli indicator X sub i to respondent i.",
+        "zh": "于是你随机抽取 n 人，为第 i 位受访者记下伯努利变量 X_i。"
+      },
+      {
+        "en": "Record one for each yes to Coke, and zero for each no.",
+        "zh": "偏爱可乐记为 1，否则记为 0。"
+      },
+      {
+        "en": "Averaging those n answers gives your sample fraction f hat equals X sub one plus dots plus X sub n, over n.",
+        "zh": "将这 n 个回答求平均，即得样本比例 f̂ = (X_1 + … + X_n)/n。"
+      },
+      {
+        "en": "Even though f hat is written lowercase, stay alert: f is a number, while f hat is a random variable.",
+        "zh": "别被小写字母迷惑：f 是固定常数，而 f̂ 是随机变量。"
+      }
+    ]
+  },
+  {
+    "id": "s34_negotiating_accuracy_confidence",
+    "act": 5,
+    "kind": "body",
+    "title": "Negotiating Accuracy and Confidence Specs",
+    "tts": "Now your boss asks you to run a poll and report the exact value of f. You explain honestly that unless you ask every single citizen, knowing f exactly is impossible. Your boss relaxes the demand: guarantee an estimate within one percentage point of true f. For instance, if f equals zero point four zero, your answer should fall between zero point three nine and zero point four one. Yet even a one-percent guarantee cannot be promised with one hundred percent certainty. Unlucky sampling could always hand you an unrepresentative group of voters. So pollsters always negotiate two specifications: desired accuracy and desired confidence. Accuracy fixes our error band at epsilon equals zero point zero one. Confidence of ninety-five percent caps the failure probability at one minus zero point nine five, or zero point zero five. Your mandate becomes one clean mathematical inequality: choose sample size n so that P of absolute f hat minus f at least zero point zero one is at most zero point zero five.",
+    "zh": "现在老板吩咐你做次民调，汇报 f 的精确数值。你坦诚回应：除非问遍全体国民，否则精确获知 f 绝无可能。老板松口放宽要求：至少保证估计值落在真实比例 f 的正负 1 个百分点内。例如若真实 f = 0.40，你的结果需落在 0.39 与 0.41 之间。可即便放宽到 1% 误差，也照样无法做出百分百的绝对承诺。坏运气总有可能让你碰上一批毫无代表性的选民。因此民调专家总是敲定双参数指标：目标精度与目标置信度。目标精度定下误差带 ε = 0.01。95% 置信度将失误概率上限锁定在 1 − 0.95 = 0.05。你的工程任务归结为一条简洁的数学不等式：选定样本量 n，使 P(|f̂ − f| ≥ 0.01) ≤ 0.05。",
+    "segments": [
+      {
+        "en": "Now your boss asks you to run a poll and report the exact value of f.",
+        "zh": "现在老板吩咐你做次民调，汇报 f 的精确数值。"
+      },
+      {
+        "en": "You explain honestly that unless you ask every single citizen, knowing f exactly is impossible.",
+        "zh": "你坦诚回应：除非问遍全体国民，否则精确获知 f 绝无可能。"
+      },
+      {
+        "en": "Your boss relaxes the demand: guarantee an estimate within one percentage point of true f.",
+        "zh": "老板松口放宽要求：至少保证估计值落在真实比例 f 的正负 1 个百分点内。"
+      },
+      {
+        "en": "For instance, if f equals zero point four zero, your answer should fall between zero point three nine and zero point four one.",
+        "zh": "例如若真实 f = 0.40，你的结果需落在 0.39 与 0.41 之间。"
+      },
+      {
+        "en": "Yet even a one-percent guarantee cannot be promised with one hundred percent certainty.",
+        "zh": "可即便放宽到 1% 误差，也照样无法做出百分百的绝对承诺。"
+      },
+      {
+        "en": "Unlucky sampling could always hand you an unrepresentative group of voters.",
+        "zh": "坏运气总有可能让你碰上一批毫无代表性的选民。"
+      },
+      {
+        "en": "So pollsters always negotiate two specifications: desired accuracy and desired confidence.",
+        "zh": "因此民调专家总是敲定双参数指标：目标精度与目标置信度。"
+      },
+      {
+        "en": "Accuracy fixes our error band at epsilon equals zero point zero one.",
+        "zh": "目标精度定下误差带 ε = 0.01。"
+      },
+      {
+        "en": "Confidence of ninety-five percent caps the failure probability at one minus zero point nine five, or zero point zero five.",
+        "zh": "95% 置信度将失误概率上限锁定在 1 − 0.95 = 0.05。"
+      },
+      {
+        "en": "Your mandate becomes one clean mathematical inequality:",
+        "zh": "你的工程任务归结为一条简洁的数学不等式："
+      },
+      {
+        "en": "choose sample size n so that P of absolute f hat minus f at least zero point zero one is at most zero point zero five.",
+        "zh": "选定样本量 n，使 P(|f̂ − f| ≥ 0.01) ≤ 0.05。"
+      }
+    ]
+  },
+  {
+    "id": "s35_polling_chebyshev_catch",
+    "act": 5,
+    "kind": "body",
+    "title": "Applying Chebyshev and Hitting the Unknown Variance Catch",
+    "tts": "At this stage in Lecture Nineteen, Chebyshev's inequality is the sole tail weapon in our kit. Let us apply it straight to our sample estimator f hat. Because f hat averages n independent Bernoulli variables, its mean is f and its variance is sigma sub X squared over n. Chebyshev bounds the error event immediately: P of absolute f hat minus f at least zero point zero one is at most sigma sub X squared divided by n times zero point zero one squared. Making that right-hand side at most zero point zero five will certify our boss's specification. Wait a second: right here we strike an awkward circular catch. For a Bernoulli respondent with preference rate f, recall that variance sigma sub X squared equals f times one minus f. Yet f is the very unknown quantity we launched this poll to estimate in the first place. Since we cannot plug an unknown f into sigma sub X squared, we must replace it with a conservative upper bound.",
+    "zh": "在第19讲此刻，切比雪夫不等式是我们手头唯一的尾概率武器。我们立刻把它套用在样本估计量 f̂ 身上。由于 f̂ 是 n 个独立伯努利变量的平均，其均值为 f，方差为 σ_X²/n。切比雪夫立刻框住失误事件：P(|f̂ − f| ≥ 0.01)不超过 σ_X² / (n · 0.01²)。只要把右侧分式压到 0.05 以下，就能兑现对老板的承诺。且慢：就在这一步，我们撞上了一道尴尬的循环死结。偏好比例为 f 的单个伯努利变量，其方差 σ_X² 等于 f(1 − f)。可 f 恰恰是我们兴师动众搞民调想要估计的未知数。既然无法把未知的 f 代入 σ_X²，我们就必须换用一个保守上界来破局。",
+    "segments": [
+      {
+        "en": "At this stage in Lecture Nineteen, Chebyshev's inequality is the sole tail weapon in our kit.",
+        "zh": "在第19讲此刻，切比雪夫不等式是我们手头唯一的尾概率武器。"
+      },
+      {
+        "en": "Let us apply it straight to our sample estimator f hat.",
+        "zh": "我们立刻把它套用在样本估计量 f̂ 身上。"
+      },
+      {
+        "en": "Because f hat averages n independent Bernoulli variables, its mean is f and its variance is sigma sub X squared over n.",
+        "zh": "由于 f̂ 是 n 个独立伯努利变量的平均，其均值为 f，方差为 σ_X²/n。"
+      },
+      {
+        "en": "Chebyshev bounds the error event immediately: P of absolute f hat minus f at least zero point zero one",
+        "zh": "切比雪夫立刻框住失误事件：P(|f̂ − f| ≥ 0.01)"
+      },
+      {
+        "en": "is at most sigma sub X squared divided by n times zero point zero one squared.",
+        "zh": "不超过 σ_X² / (n · 0.01²)。"
+      },
+      {
+        "en": "Making that right-hand side at most zero point zero five will certify our boss's specification.",
+        "zh": "只要把右侧分式压到 0.05 以下，就能兑现对老板的承诺。"
+      },
+      {
+        "en": "Wait a second: right here we strike an awkward circular catch.",
+        "zh": "且慢：就在这一步，我们撞上了一道尴尬的循环死结。"
+      },
+      {
+        "en": "For a Bernoulli respondent with preference rate f, recall that variance sigma sub X squared equals f times one minus f.",
+        "zh": "偏好比例为 f 的单个伯努利变量，其方差 σ_X² 等于 f(1 − f)。"
+      },
+      {
+        "en": "Yet f is the very unknown quantity we launched this poll to estimate in the first place.",
+        "zh": "可 f 恰恰是我们兴师动众搞民调想要估计的未知数。"
+      },
+      {
+        "en": "Since we cannot plug an unknown f into sigma sub X squared, we must replace it with a conservative upper bound.",
+        "zh": "既然无法把未知的 f 代入 σ_X²，我们就必须换用一个保守上界来破局。"
+      }
+    ]
+  },
+  {
+    "id": "s36_worst_case_bernoulli_question",
+    "act": 5,
+    "kind": "question",
+    "title": "Question Hold: Worst-Case Bernoulli Variance",
+    "tts": "To guarantee ninety-five percent confidence no matter what true f happens to be, we take a worst-case bound. Replacing unknown f times one minus f with its largest possible value keeps Chebyshev's ceiling strictly true for every f. Study the smooth cyan parabola plotted across f from zero to one. At f equals zero, nobody chooses Coke and variance f times one minus f vanishes. At f equals one, everyone chooses Coke and variance drops right back to zero. By exact symmetry, the arch reaches its lone golden summit right at midpoint f equals one half. Evaluate f times one minus f right at that symmetric midpoint before locking your answer. Over all fractions f between zero and one, what is the worst-case maximum that Bernoulli variance f times one minus f can ever reach: one half, one fourth, or one?",
+    "zh": "为确保无论真实 f 取何值都能守住 95% 置信度，我们求助于最坏上界。用 f(1 − f) 的最大可能值替代未知方差，切比雪夫上界就对一切 f 依然严格成立。仔细观察 f ∈ [0, 1] 上这条平滑的青色抛物线。当 f = 0 时，无人选可乐，方差 f(1 − f) 为 0。当 f = 1 时，人人选可乐，方差同样回落到 0。凭严格左右对称性，抛物线在中点 f = 1/2 处登上唯一金色峰顶。锁定答案前，请在这个对称中点处算清 f(1 − f) 的数值。在区间 [0, 1] 内所有可能比例 f 中，伯努利方差 f(1 − f) 的最大值是多少：1/2、1/4 还是 1？",
+    "segments": [
+      {
+        "en": "To guarantee ninety-five percent confidence no matter what true f happens to be, we take a worst-case bound.",
+        "zh": "为确保无论真实 f 取何值都能守住 95% 置信度，我们求助于最坏上界。"
+      },
+      {
+        "en": "Replacing unknown f times one minus f with its largest possible value keeps Chebyshev's ceiling strictly true for every f.",
+        "zh": "用 f(1 − f) 的最大可能值替代未知方差，切比雪夫上界就对一切 f 依然严格成立。"
+      },
+      {
+        "en": "Study the smooth cyan parabola plotted across f from zero to one.",
+        "zh": "仔细观察 f ∈ [0, 1] 上这条平滑的青色抛物线。"
+      },
+      {
+        "en": "At f equals zero, nobody chooses Coke and variance f times one minus f vanishes.",
+        "zh": "当 f = 0 时，无人选可乐，方差 f(1 − f) 为 0。"
+      },
+      {
+        "en": "At f equals one, everyone chooses Coke and variance drops right back to zero.",
+        "zh": "当 f = 1 时，人人选可乐，方差同样回落到 0。"
+      },
+      {
+        "en": "By exact symmetry, the arch reaches its lone golden summit right at midpoint f equals one half.",
+        "zh": "凭严格左右对称性，抛物线在中点 f = 1/2 处登上唯一金色峰顶。"
+      },
+      {
+        "en": "Evaluate f times one minus f right at that symmetric midpoint before locking your answer.",
+        "zh": "锁定答案前，请在这个对称中点处算清 f(1 − f) 的数值。"
+      },
+      {
+        "en": "Over all fractions f between zero and one, what is the worst-case maximum",
+        "zh": "在区间 [0, 1] 内所有可能比例 f 中，"
+      },
+      {
+        "en": "that Bernoulli variance f times one minus f can ever reach: one half, one fourth, or one?",
+        "zh": "伯努利方差 f(1 − f) 的最大值是多少：1/2、1/4 还是 1？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s37_parabola_bound_and_50000",
+    "act": 5,
+    "kind": "body",
+    "title": "Worst-Case One Fourth and Solving for Fifty Thousand",
+    "tts": "The exact summit of the variance parabola is one fourth. At a fifty-fifty split, f equals one half, multiplying one half by one half gives exactly one fourth. Without knowing anything about Coke preferences, we know for certain that sigma sub X squared is at most one fourth. Substitute worst-case one fourth straight into Chebyshev's numerator. That produces an always-valid bound: P of absolute f hat minus f at least zero point zero one is at most one over four n times zero point zero one squared. Since zero point zero one squared is ten to the minus four, our bound simplifies neatly to twenty-five hundred over n. Now enforce our boss's confidence ceiling: set twenty-five hundred over n less than or equal to zero point zero five. Solving yields n greater than or equal to twenty-five hundred divided by zero point zero five, which is fifty thousand. Chebyshev certifies that polling fifty thousand voters strictly meets our one-percent, ninety-five percent contract.",
+    "zh": "方差抛物线的精确峰顶正是 1/4。当人群五五开、f = 1/2 时，1/2 乘以 1/2 恰得 1/4。哪怕对可乐偏好一无所知，我们仍可铁板钉钉地断言 σ_X² ≤ 1/4。将最坏上界 1/4 直接代入切比雪夫分子。由此得到恒成立的铁律：P(|f̂ − f| ≥ 0.01)至多为 1 / (4n · 0.01²)。因 0.01² = 10⁻⁴，该上界干脆化简成 2500/n。现在强制满足老板的失误上限：令 2500/n ≤ 0.05。解得 n ≥ 2500 / 0.05 = 50000。切比雪夫保证：采访 50000 名选民，必能兑现 ±1% 精度与 95% 置信度的契约。",
+    "segments": [
+      {
+        "en": "The exact summit of the variance parabola is one fourth.",
+        "zh": "方差抛物线的精确峰顶正是 1/4。"
+      },
+      {
+        "en": "At a fifty-fifty split, f equals one half, multiplying one half by one half gives exactly one fourth.",
+        "zh": "当人群五五开、f = 1/2 时，1/2 乘以 1/2 恰得 1/4。"
+      },
+      {
+        "en": "Without knowing anything about Coke preferences, we know for certain that sigma sub X squared is at most one fourth.",
+        "zh": "哪怕对可乐偏好一无所知，我们仍可铁板钉钉地断言 σ_X² ≤ 1/4。"
+      },
+      {
+        "en": "Substitute worst-case one fourth straight into Chebyshev's numerator.",
+        "zh": "将最坏上界 1/4 直接代入切比雪夫分子。"
+      },
+      {
+        "en": "That produces an always-valid bound: P of absolute f hat minus f at least zero point zero one",
+        "zh": "由此得到恒成立的铁律：P(|f̂ − f| ≥ 0.01)"
+      },
+      {
+        "en": "is at most one over four n times zero point zero one squared.",
+        "zh": "至多为 1 / (4n · 0.01²)。"
+      },
+      {
+        "en": "Since zero point zero one squared is ten to the minus four, our bound simplifies neatly to twenty-five hundred over n.",
+        "zh": "因 0.01² = 10⁻⁴，该上界干脆化简成 2500/n。"
+      },
+      {
+        "en": "Now enforce our boss's confidence ceiling: set twenty-five hundred over n less than or equal to zero point zero five.",
+        "zh": "现在强制满足老板的失误上限：令 2500/n ≤ 0.05。"
+      },
+      {
+        "en": "Solving yields n greater than or equal to twenty-five hundred divided by zero point zero five, which is fifty thousand.",
+        "zh": "解得 n ≥ 2500 / 0.05 = 50000。"
+      },
+      {
+        "en": "Chebyshev certifies that polling fifty thousand voters strictly meets our one-percent, ninety-five percent contract.",
+        "zh": "切比雪夫保证：采访 50000 名选民，必能兑现 ±1% 精度与 95% 置信度的契约。"
+      }
+    ]
+  },
+  {
+    "id": "s38_newspaper_poll_puzzle",
+    "act": 5,
+    "kind": "body",
+    "title": "The Newspaper Poll Reality Check",
+    "tts": "Step back and stare at the sample size we just computed: fifty thousand voters. Tsitsiklis smiles and points toward any ordinary morning newspaper. Whenever a news story reports what fraction of voters hold some opinion, check the fine print below. Typical national polls interview roughly one thousand to twelve hundred likely voters. Look at the dramatic proportional comparison glowing on screen. Chebyshev's coral bar spans fifty thousand people across the entire canvas. Beneath it sits a real twelve-hundred-voter poll, barely two point four percent as wide, over forty times smaller. You will never see a newspaper poll interviewing fifty thousand people: it is simply far too expensive. How do real pollsters get away with roughly one thousand people without cheating the mathematics. Tsitsiklis highlights the exact two places where we can slash that gigantic fifty-thousand bill cleanly and rigorously.",
+    "zh": "退后一步，凝视我们刚刚算出的样本量：五万名选民。Tsitsiklis 微微一笑，指了指任意一份日常晨报。每当新闻报道多少选民支持某项观点时，请留意文末那行小字。常见的全国民调通常只采访约 1000 到 1200 名潜在选民。看屏幕上按精确比例排开的两根进度条。切比雪夫的珊瑚长条横跨整屏，足有五万人之宽。其下真实 1200 人样本的翠绿短条，仅占 2.4% 的宽度，小了四十多倍。你绝不会在报纸上见到五万人的民调，因为成本实在高得离谱。现实民调究竟怎样靠一千来人就过关，却又不违背数学定律。Tsitsiklis 精准点出了既合法又彻底削减这笔五万人账单的两大突破口。",
+    "segments": [
+      {
+        "en": "Step back and stare at the sample size we just computed: fifty thousand voters.",
+        "zh": "退后一步，凝视我们刚刚算出的样本量：五万名选民。"
+      },
+      {
+        "en": "Tsitsiklis smiles and points toward any ordinary morning newspaper.",
+        "zh": "Tsitsiklis 微微一笑，指了指任意一份日常晨报。"
+      },
+      {
+        "en": "Whenever a news story reports what fraction of voters hold some opinion, check the fine print below.",
+        "zh": "每当新闻报道多少选民支持某项观点时，请留意文末那行小字。"
+      },
+      {
+        "en": "Typical national polls interview roughly one thousand to twelve hundred likely voters.",
+        "zh": "常见的全国民调通常只采访约 1000 到 1200 名潜在选民。"
+      },
+      {
+        "en": "Look at the dramatic proportional comparison glowing on screen.",
+        "zh": "看屏幕上按精确比例排开的两根进度条。"
+      },
+      {
+        "en": "Chebyshev's coral bar spans fifty thousand people across the entire canvas.",
+        "zh": "切比雪夫的珊瑚长条横跨整屏，足有五万人之宽。"
+      },
+      {
+        "en": "Beneath it sits a real twelve-hundred-voter poll, barely two point four percent as wide, over forty times smaller.",
+        "zh": "其下真实 1200 人样本的翠绿短条，仅占 2.4% 的宽度，小了四十多倍。"
+      },
+      {
+        "en": "You will never see a newspaper poll interviewing fifty thousand people: it is simply far too expensive.",
+        "zh": "你绝不会在报纸上见到五万人的民调，因为成本实在高得离谱。"
+      },
+      {
+        "en": "How do real pollsters get away with roughly one thousand people without cheating the mathematics.",
+        "zh": "现实民调究竟怎样靠一千来人就过关，却又不违背数学定律。"
+      },
+      {
+        "en": "Tsitsiklis highlights the exact two places where we can slash that gigantic fifty-thousand bill cleanly and rigorously.",
+        "zh": "Tsitsiklis 精准点出了既合法又彻底削减这笔五万人账单的两大突破口。"
+      }
+    ]
+  },
+  {
+    "id": "s39_three_percent_margin_leverage",
+    "act": 5,
+    "kind": "body",
+    "title": "Quadratic Leverage of a Three-Percent Margin",
+    "tts": "First, examine our boss's accuracy requirement: plus or minus one percentage point. In real political journalism, plus or minus one percent is unusually tight. Almost every newspaper poll reports a margin of error of plus or minus three percentage points. Watch what happens inside Chebyshev's denominator when epsilon triples from zero point zero one to zero point zero three. Because epsilon appears squared, tripling the error margin multiplies the denominator by three squared, which equals nine. That quadratic leverage immediately cuts our sample size by a factor of nine, nearly a full order of magnitude. Divide fifty thousand by nine: Chebyshev's guarantee drops cleanly to five thousand five hundred fifty-six voters. Keeping ninety-five percent confidence unchanged, widening the margin to three points saved over forty-four thousand calls. Yet compare five thousand five hundred fifty-six against a real one-thousand-voter newspaper poll. Even at plus or minus three points, Chebyshev is still more than five times too large, pointing to a deeper culprit.",
+    "zh": "首先审视老板定下的精度指标：正负 1 个百分点。在真实政治新闻里，±1% 实在严苛得少见。几乎每份报纸民调公布的误差范围都是 ±3 个百分点。看 ε 从 0.01 放大三倍到 0.03 时，切比雪夫分母发生的变化。因为 ε 带平方，误差容限放大 3 倍，分母便陡增 3² = 9 倍。这股平方杠杆立竿见影地把样本量砍去九分之八，接近整整一个数量级。50000 除以 9，切比雪夫保证瞬间降至 5556 名选民。保持 95% 置信度不变，仅放宽到 ±3% 就省下四万四千多通访谈。可把 5556 与真实报纸的 1000 人民调再一对照。即便放宽到 ±3%，切比雪夫仍大了五倍有余，更深层的症结已浮出水面。",
+    "segments": [
+      {
+        "en": "First, examine our boss's accuracy requirement: plus or minus one percentage point.",
+        "zh": "首先审视老板定下的精度指标：正负 1 个百分点。"
+      },
+      {
+        "en": "In real political journalism, plus or minus one percent is unusually tight.",
+        "zh": "在真实政治新闻里，±1% 实在严苛得少见。"
+      },
+      {
+        "en": "Almost every newspaper poll reports a margin of error of plus or minus three percentage points.",
+        "zh": "几乎每份报纸民调公布的误差范围都是 ±3 个百分点。"
+      },
+      {
+        "en": "Watch what happens inside Chebyshev's denominator when epsilon triples from zero point zero one to zero point zero three.",
+        "zh": "看 ε 从 0.01 放大三倍到 0.03 时，切比雪夫分母发生的变化。"
+      },
+      {
+        "en": "Because epsilon appears squared, tripling the error margin multiplies the denominator by three squared, which equals nine.",
+        "zh": "因为 ε 带平方，误差容限放大 3 倍，分母便陡增 3² = 9 倍。"
+      },
+      {
+        "en": "That quadratic leverage immediately cuts our sample size by a factor of nine, nearly a full order of magnitude.",
+        "zh": "这股平方杠杆立竿见影地把样本量砍去九分之八，接近整整一个数量级。"
+      },
+      {
+        "en": "Divide fifty thousand by nine: Chebyshev's guarantee drops cleanly to five thousand five hundred fifty-six voters.",
+        "zh": "50000 除以 9，切比雪夫保证瞬间降至 5556 名选民。"
+      },
+      {
+        "en": "Keeping ninety-five percent confidence unchanged, widening the margin to three points saved over forty-four thousand calls.",
+        "zh": "保持 95% 置信度不变，仅放宽到 ±3% 就省下四万四千多通访谈。"
+      },
+      {
+        "en": "Yet compare five thousand five hundred fifty-six against a real one-thousand-voter newspaper poll.",
+        "zh": "可把 5556 与真实报纸的 1000 人民调再一对照。"
+      },
+      {
+        "en": "Even at plus or minus three points, Chebyshev is still more than five times too large, pointing to a deeper culprit.",
+        "zh": "即便放宽到 ±3%，切比雪夫仍大了五倍有余，更深层的症结已浮出水面。"
+      }
+    ]
+  },
+  {
+    "id": "s40_why_chebyshev_is_too_loose",
+    "act": 5,
+    "kind": "body",
+    "title": "Why Chebyshev Leaves Huge Slack on the Table",
+    "tts": "Where does that remaining fivefold gap between five thousand five hundred fifty-six and one thousand come from. Recall the lesson we uncovered in Act Two with the worst-case three-spike distribution. Chebyshev's inequality is ONLY a blunt upper bound, forced to protect against every pathological distribution in existence. When we plug our polling fraction f hat into Chebyshev, we discard nearly everything about its true shape. Our sample fraction f hat is NOT some adversarial three-spike monster. It is the average of thousands of independent Bernoulli flips forming a tight Binomial curve. Look at both curves overlaid on screen: Chebyshev's sluggish coral ceiling towers far above the steep emerald Binomial tails. All that dark empty air between them is wasted slack paid in thousands of needless interviews. To close that gap, we need a sharper limit theorem capturing the actual shape of i.i.d. sums. That opens Act Six and the dramatic arrival of the Central Limit Theorem.",
+    "zh": "从 5556 到约 1000 人之间剩下的五倍差距，究竟源自何处。回想第二幕里我们用极端三尖峰分布揭示的那个道理。切比雪夫不等式只是一道粗放上界，必须同时防住世间所有极端病态分布。把民调比例 f̂ 代入切比雪夫时，我们几乎抛弃了它真实形态的全部信息。样本比例 f̂ 绝不是什么刁钻的三尖峰怪物。它是成千上万次独立伯努利试验的平均，构成紧凑的二项分布曲线。看叠在屏幕上的两条曲线：切比雪夫笨重的珊瑚上界，高悬在陡峭翠绿二项尾部上方。两者间大片漆黑空隙全是白白浪费的余量，代价是几千份多余的选民采访。要弥合这道差距，我们需要一条更锋利的极限定理，刻画独立同分布之和的真实形状。这便推开第六幕，迎来中心极限定理的震撼登场。",
+    "segments": [
+      {
+        "en": "Where does that remaining fivefold gap between five thousand five hundred fifty-six and one thousand come from.",
+        "zh": "从 5556 到约 1000 人之间剩下的五倍差距，究竟源自何处。"
+      },
+      {
+        "en": "Recall the lesson we uncovered in Act Two with the worst-case three-spike distribution.",
+        "zh": "回想第二幕里我们用极端三尖峰分布揭示的那个道理。"
+      },
+      {
+        "en": "Chebyshev's inequality is ONLY a blunt upper bound, forced to protect against every pathological distribution in existence.",
+        "zh": "切比雪夫不等式只是一道粗放上界，必须同时防住世间所有极端病态分布。"
+      },
+      {
+        "en": "When we plug our polling fraction f hat into Chebyshev, we discard nearly everything about its true shape.",
+        "zh": "把民调比例 f̂ 代入切比雪夫时，我们几乎抛弃了它真实形态的全部信息。"
+      },
+      {
+        "en": "Our sample fraction f hat is NOT some adversarial three-spike monster.",
+        "zh": "样本比例 f̂ 绝不是什么刁钻的三尖峰怪物。"
+      },
+      {
+        "en": "It is the average of thousands of independent Bernoulli flips forming a tight Binomial curve.",
+        "zh": "它是成千上万次独立伯努利试验的平均，构成紧凑的二项分布曲线。"
+      },
+      {
+        "en": "Look at both curves overlaid on screen: Chebyshev's sluggish coral ceiling towers far above the steep emerald Binomial tails.",
+        "zh": "看叠在屏幕上的两条曲线：切比雪夫笨重的珊瑚上界，高悬在陡峭翠绿二项尾部上方。"
+      },
+      {
+        "en": "All that dark empty air between them is wasted slack paid in thousands of needless interviews.",
+        "zh": "两者间大片漆黑空隙全是白白浪费的余量，代价是几千份多余的选民采访。"
+      },
+      {
+        "en": "To close that gap, we need a sharper limit theorem capturing the actual shape of i.i.d. sums.",
+        "zh": "要弥合这道差距，我们需要一条更锋利的极限定理，刻画独立同分布之和的真实形状。"
+      },
+      {
+        "en": "That opens Act Six and the dramatic arrival of the Central Limit Theorem.",
+        "zh": "这便推开第六幕，迎来中心极限定理的震撼登场。"
+      }
+    ]
+  },
+  {
+    "id": "s41_unscaled_sum_vs_sample_mean",
+    "act": 6,
+    "kind": "body",
+    "title": "Two Degenerate Extremes of i.i.d. Sums",
+    "tts": "Before stating our sharper limit theorem, Tsitsiklis steps back to show the grand geometry of i.i.d. sums. Start with an arbitrary individual density f sub X having positive mean mu and finite variance sigma squared. First, look at the unscaled sum S sub n equals X sub one plus dots plus X sub n. As n grows, mean n mu shifts steadily rightward, while variance n sigma squared spreads wider and wider. In the limit, the density of raw S sub n drifts away and flattens completely to zero height. Now jump to the opposite extreme from our Weak Law: divide S sub n by n to form M sub n. Dividing by n anchors the mean cleanly at mu, yet squeezes variance sigma squared over n down to zero. In the limit, the density of S sub n over n collapses into a razor-thin degenerate spike atop mu. Unscaled flattens out completely, divided by n collapses to a single point. Both extremes end up degenerate, begging for an intermediate scaling sitting right between them.",
+    "zh": "亮出更锋利的极限定理前，Tsitsiklis 先展示独立同分布变量之和的宏大几何全景。从一条任意形状的个体密度 f_X 出发，设其均值 μ > 0、方差 σ² 有限。先看未经任何缩放的原始和 S_n = X_1 + … + X_n。随着 n 增大，均值 nμ 稳步右移，方差 nσ² 则越展越宽。取极限时，原始和 S_n 的密度一路漂远并彻底摊平为零高度。再跳到弱大数定律的另一极端：把 S_n 除以 n 得到样本均值 M_n。除以 n 把均值稳稳钉在 μ，却把方差 σ²/n 一路压向零。取极限时，S_n/n 的密度坍缩成扎在 μ 上方的针尖退化尖峰。不缩放则彻底摊平，除以 n 则彻底坍缩为单点。两个极端皆归于退化，呼唤着介于两者之间的恰当缩放尺度。",
+    "segments": [
+      {
+        "en": "Before stating our sharper limit theorem, Tsitsiklis steps back to show the grand geometry of i.i.d. sums.",
+        "zh": "亮出更锋利的极限定理前，Tsitsiklis 先展示独立同分布变量之和的宏大几何全景。"
+      },
+      {
+        "en": "Start with an arbitrary individual density f sub X having positive mean mu and finite variance sigma squared.",
+        "zh": "从一条任意形状的个体密度 f_X 出发，设其均值 μ > 0、方差 σ² 有限。"
+      },
+      {
+        "en": "First, look at the unscaled sum S sub n equals X sub one plus dots plus X sub n.",
+        "zh": "先看未经任何缩放的原始和 S_n = X_1 + … + X_n。"
+      },
+      {
+        "en": "As n grows, mean n mu shifts steadily rightward, while variance n sigma squared spreads wider and wider.",
+        "zh": "随着 n 增大，均值 nμ 稳步右移，方差 nσ² 则越展越宽。"
+      },
+      {
+        "en": "In the limit, the density of raw S sub n drifts away and flattens completely to zero height.",
+        "zh": "取极限时，原始和 S_n 的密度一路漂远并彻底摊平为零高度。"
+      },
+      {
+        "en": "Now jump to the opposite extreme from our Weak Law: divide S sub n by n to form M sub n.",
+        "zh": "再跳到弱大数定律的另一极端：把 S_n 除以 n 得到样本均值 M_n。"
+      },
+      {
+        "en": "Dividing by n anchors the mean cleanly at mu, yet squeezes variance sigma squared over n down to zero.",
+        "zh": "除以 n 把均值稳稳钉在 μ，却把方差 σ²/n 一路压向零。"
+      },
+      {
+        "en": "In the limit, the density of S sub n over n collapses into a razor-thin degenerate spike atop mu.",
+        "zh": "取极限时，S_n/n 的密度坍缩成扎在 μ 上方的针尖退化尖峰。"
+      },
+      {
+        "en": "Unscaled flattens out completely, divided by n collapses to a single point.",
+        "zh": "不缩放则彻底摊平，除以 n 则彻底坍缩为单点。"
+      },
+      {
+        "en": "Both extremes end up degenerate, begging for an intermediate scaling sitting right between them.",
+        "zh": "两个极端皆归于退化，呼唤着介于两者之间的恰当缩放尺度。"
+      }
+    ]
+  },
+  {
+    "id": "s42_three_scalings_cathedral",
+    "act": 6,
+    "kind": "body",
+    "title": "Searching for the Goldilocks Scaling",
+    "tts": "Stand inside our three-dimensional cathedral of scalings and view both degenerate extremes side by side. Along the left aisle marches unscaled S sub n: its ridge flattens wider with each step in n until it melts into the floor. Along the right aisle rises sample mean S sub n over n: its ridge pinches narrower until it shrinks to a needle. Neither extreme leaves behind a rich, non-degenerate probability curve of finite width. Look down the glowing central aisle standing open between dividing by one and dividing by n. Tsitsiklis poses the pivot question that unlocks the Central Limit Theorem. Can an intermediate scaling freeze the variance as n changes, neither blowing up nor collapsing to zero. If the spread stays rigidly constant while the shape keeps evolving, a magical limiting curve might appear. Pause on our final question hold to pick that exact intermediate divisor yourself.",
+    "zh": "置身这座三维缩放殿堂，左右并排审视方才两座退化极端。左廊行进的是原始和 S_n：每增大一步 n，脊面愈发摊平直至融进底面。右廊耸立的是样本均值 S_n/n：脊面越收越细，终至化作单点细针。两极都没能留下一条真正拥有有限宽度的非退化概率曲线。望向介于“除以 1”与“除以 n”之间敞开的那条明亮中廊。Tsitsiklis 抛出解锁中心极限定理的关键追问。是否存在某个中间尺度，让方差随 n 变化既不炸向无穷，也不塌向零。若宽度恒定不变而形状持续演化，一条神奇的极限曲线便有望浮现。驻足本讲最后一道思考题，亲手挑出那个精确的中间除数。",
+    "segments": [
+      {
+        "en": "Stand inside our three-dimensional cathedral of scalings and view both degenerate extremes side by side.",
+        "zh": "置身这座三维缩放殿堂，左右并排审视方才两座退化极端。"
+      },
+      {
+        "en": "Along the left aisle marches unscaled S sub n: its ridge flattens wider with each step in n until it melts into the floor.",
+        "zh": "左廊行进的是原始和 S_n：每增大一步 n，脊面愈发摊平直至融进底面。"
+      },
+      {
+        "en": "Along the right aisle rises sample mean S sub n over n: its ridge pinches narrower until it shrinks to a needle.",
+        "zh": "右廊耸立的是样本均值 S_n/n：脊面越收越细，终至化作单点细针。"
+      },
+      {
+        "en": "Neither extreme leaves behind a rich, non-degenerate probability curve of finite width.",
+        "zh": "两极都没能留下一条真正拥有有限宽度的非退化概率曲线。"
+      },
+      {
+        "en": "Look down the glowing central aisle standing open between dividing by one and dividing by n.",
+        "zh": "望向介于“除以 1”与“除以 n”之间敞开的那条明亮中廊。"
+      },
+      {
+        "en": "Tsitsiklis poses the pivot question that unlocks the Central Limit Theorem.",
+        "zh": "Tsitsiklis 抛出解锁中心极限定理的关键追问。"
+      },
+      {
+        "en": "Can an intermediate scaling freeze the variance as n changes, neither blowing up nor collapsing to zero.",
+        "zh": "是否存在某个中间尺度，让方差随 n 变化既不炸向无穷，也不塌向零。"
+      },
+      {
+        "en": "If the spread stays rigidly constant while the shape keeps evolving, a magical limiting curve might appear.",
+        "zh": "若宽度恒定不变而形状持续演化，一条神奇的极限曲线便有望浮现。"
+      },
+      {
+        "en": "Pause on our final question hold to pick that exact intermediate divisor yourself.",
+        "zh": "驻足本讲最后一道思考题，亲手挑出那个精确的中间除数。"
+      }
+    ]
+  },
+  {
+    "id": "s43_goldilocks_scaling_question",
+    "act": 6,
+    "kind": "question",
+    "title": "Question Hold: The Constant-Variance Divisor",
+    "tts": "Keep your eyes on the variance scaling formula glowing at center stage. For a sum S sub n of n independent, identically distributed variables, the variance equals n sigma squared. Now suppose we divide S sub n by a positive scaling factor d sub n depending on n. By the variance scaling law, pulling one over d sub n outside var squares it into one over d sub n squared. Thus the variance of S sub n over d sub n equals n sigma squared divided by d sub n squared. Dividing by one sends variance to infinity, while dividing by n crushes variance to zero. We need d sub n squared to cancel n cleanly so variance stays frozen at sigma squared. Which intermediate divisor d sub n keeps the variance of S sub n over d sub n strictly constant for all n: log n, square root of n, or n to the two thirds?",
+    "zh": "目光锁定画布中央闪耀的方差缩放公式。对 n 个独立同分布变量之和 S_n，其方差等于 nσ²。现在设想把 S_n 除以一个随 n 变化的正缩放因子 d_n。由方差缩放律，把 1/d_n 提到方差外头会平方成 1/d_n²。于是 var(S_n / d_n) 恰好等于 nσ² / d_n²。除以 1 让方差冲向 ∞，除以 n 让方差坠向 0。我们需要 d_n² 恰好把分子里的 n 干净约去，让方差恒定在 σ²。究竟哪个中间除数 d_n 能让 S_n/d_n 的方差对所有 n 严格恒定：是 log n、√n，还是 n 的 2/3 次方？",
+    "segments": [
+      {
+        "en": "Keep your eyes on the variance scaling formula glowing at center stage.",
+        "zh": "目光锁定画布中央闪耀的方差缩放公式。"
+      },
+      {
+        "en": "For a sum S sub n of n independent, identically distributed variables, the variance equals n sigma squared.",
+        "zh": "对 n 个独立同分布变量之和 S_n，其方差等于 nσ²。"
+      },
+      {
+        "en": "Now suppose we divide S sub n by a positive scaling factor d sub n depending on n.",
+        "zh": "现在设想把 S_n 除以一个随 n 变化的正缩放因子 d_n。"
+      },
+      {
+        "en": "By the variance scaling law, pulling one over d sub n outside var squares it into one over d sub n squared.",
+        "zh": "由方差缩放律，把 1/d_n 提到方差外头会平方成 1/d_n²。"
+      },
+      {
+        "en": "Thus the variance of S sub n over d sub n equals n sigma squared divided by d sub n squared.",
+        "zh": "于是 var(S_n / d_n) 恰好等于 nσ² / d_n²。"
+      },
+      {
+        "en": "Dividing by one sends variance to infinity, while dividing by n crushes variance to zero.",
+        "zh": "除以 1 让方差冲向 ∞，除以 n 让方差坠向 0。"
+      },
+      {
+        "en": "We need d sub n squared to cancel n cleanly so variance stays frozen at sigma squared.",
+        "zh": "我们需要 d_n² 恰好把分子里的 n 干净约去，让方差恒定在 σ²。"
+      },
+      {
+        "en": "Which intermediate divisor d sub n keeps the variance of S sub n over d sub n",
+        "zh": "究竟哪个中间除数 d_n 能让 S_n/d_n 的方差对所有 n 严格恒定："
+      },
+      {
+        "en": "strictly constant for all n: log n, square root of n, or n to the two thirds?",
+        "zh": "是 log n、√n，还是 n 的 2/3 次方？"
+      }
+    ],
+    "holdFrames": 180
+  },
+  {
+    "id": "s44_sqrt_n_and_standardization",
+    "act": 6,
+    "kind": "body",
+    "title": "Square Root of n and Standardizing Sn into Zn",
+    "tts": "The exact Goldilocks divisor is the square root of n. Verify the variance instantly: var of S sub n over square root of n equals n sigma squared over n, leaving constant sigma squared. As n grows, the distribution reshapes smoothly while keeping constant width. One tiny detail remains whenever individual mean mu is nonzero. Dividing S sub n by square root of n leaves mean square root of n times mu, so the curve still slides rightward. To lock the curve cleanly in place, subtract the mean n mu first, and divide by the exact standard deviation of S sub n, which is sigma square root of n. This standardization creates Z sub n equals S sub n minus n mu, divided by sigma square root of n. Immediately, Z sub n enjoys zero mean and unit variance one for every n. Intuitively, Z sub n tells you literally how many standard deviations away from its mean S sub n has landed.",
+    "zh": "恰到好处的黄金除数正是 √n。立刻验算方差：var(S_n/√n) = nσ²/n = σ²，纹丝不动。随 n 增大，分布曲线从容变形，宽度却始终如一。只要个体均值 μ 非零，还剩一处细节亟待处理。把 S_n 除以 √n 后，均值仍有 √n · μ，曲线依旧会一路向右漂移。为把曲线稳稳钉在原地，我们先减去均值 nμ，再除以 S_n 的精确标准差 σ√n。这套标准化造出了 Z_n = (S_n − nμ) / (σ√n)。对一切 n，Z_n 立刻同时拥有零均值与单位方差 1。直觉上，Z_n 直白地告诉你：总和 S_n 正偏离其均值多少个标准差。",
+    "segments": [
+      {
+        "en": "The exact Goldilocks divisor is the square root of n.",
+        "zh": "恰到好处的黄金除数正是 √n。"
+      },
+      {
+        "en": "Verify the variance instantly: var of S sub n over square root of n equals n sigma squared over n, leaving constant sigma squared.",
+        "zh": "立刻验算方差：var(S_n/√n) = nσ²/n = σ²，纹丝不动。"
+      },
+      {
+        "en": "As n grows, the distribution reshapes smoothly while keeping constant width.",
+        "zh": "随 n 增大，分布曲线从容变形，宽度却始终如一。"
+      },
+      {
+        "en": "One tiny detail remains whenever individual mean mu is nonzero.",
+        "zh": "只要个体均值 μ 非零，还剩一处细节亟待处理。"
+      },
+      {
+        "en": "Dividing S sub n by square root of n leaves mean square root of n times mu, so the curve still slides rightward.",
+        "zh": "把 S_n 除以 √n 后，均值仍有 √n · μ，曲线依旧会一路向右漂移。"
+      },
+      {
+        "en": "To lock the curve cleanly in place, subtract the mean n mu first,",
+        "zh": "为把曲线稳稳钉在原地，我们先减去均值 nμ，"
+      },
+      {
+        "en": "and divide by the exact standard deviation of S sub n, which is sigma square root of n.",
+        "zh": "再除以 S_n 的精确标准差 σ√n。"
+      },
+      {
+        "en": "This standardization creates Z sub n equals S sub n minus n mu, divided by sigma square root of n.",
+        "zh": "这套标准化造出了 Z_n = (S_n − nμ) / (σ√n)。"
+      },
+      {
+        "en": "Immediately, Z sub n enjoys zero mean and unit variance one for every n.",
+        "zh": "对一切 n，Z_n 立刻同时拥有零均值与单位方差 1。"
+      },
+      {
+        "en": "Intuitively, Z sub n tells you literally how many standard deviations away from its mean S sub n has landed.",
+        "zh": "直觉上，Z_n 直白地告诉你：总和 S_n 正偏离其均值多少个标准差。"
+      }
+    ]
+  },
+  {
+    "id": "s45_clt_cdf_convergence",
+    "act": 6,
+    "kind": "body",
+    "title": "The Central Limit Theorem Unveiled",
+    "tts": "Now behold the crowning theorem Tsitsiklis unveils in the closing minutes of Lecture Nineteen. Standardized sum Z sub n shares zero mean and unit variance with standard normal variable Z. At small n, Z sub n can look heavily skewed, bimodal, or discrete. Yet watch three wildly different inputs, a triangle, a bimodal hump, and discrete dice, evolve from n equals one to twenty. All three melt effortlessly into the exact same timeless standard normal bell. This miracle of universality is the Central Limit Theorem. Rigorously, for every real c, the CDF of Z sub n converges to the standard normal CDF Phi of c. In symbols, the limit as n goes to infinity of P of Z sub n at most c equals Phi of c, defined by integrating one over square root of two pi times e to the minus t squared over two from minus infinity to c. For large n, tough multi-variable probabilities for Z sub n reduce to one crisp standard normal table lookup.",
+    "zh": "现在瞻仰 Tsitsiklis 在第19讲尾声揭幕的皇冠定理。标准化和 Z_n 与标准正态变量 Z 共享零均值与单位方差。n 较小时，Z_n 仍可能重度偏斜、呈双峰甚至完全离散。但看三种迥异输入——三角分布、双峰分布与离散骰子——从 n = 1 演化到 20。三者竟不约而同地融化成同一条永恒的标准正态钟形曲线。这一震撼人心的普适奇迹，正是中心极限定理。严谨表述为：对任意实数 c，Z_n 的 CDF 收敛到标准正态 CDF Φ(c)。写成公式即 lim_(n→∞) P(Z_n ≤ c) = Φ(c)，也就是对标准正态密度 (1/√(2π)) exp(−t²/2) 从 −∞ 到 c 积分。大 n 下，棘手的多变量概率 P(Z_n ≤ c) 只需查一次标准正态表便迎刃而解。",
+    "segments": [
+      {
+        "en": "Now behold the crowning theorem Tsitsiklis unveils in the closing minutes of Lecture Nineteen.",
+        "zh": "现在瞻仰 Tsitsiklis 在第19讲尾声揭幕的皇冠定理。"
+      },
+      {
+        "en": "Standardized sum Z sub n shares zero mean and unit variance with standard normal variable Z.",
+        "zh": "标准化和 Z_n 与标准正态变量 Z 共享零均值与单位方差。"
+      },
+      {
+        "en": "At small n, Z sub n can look heavily skewed, bimodal, or discrete.",
+        "zh": "n 较小时，Z_n 仍可能重度偏斜、呈双峰甚至完全离散。"
+      },
+      {
+        "en": "Yet watch three wildly different inputs, a triangle, a bimodal hump, and discrete dice, evolve from n equals one to twenty.",
+        "zh": "但看三种迥异输入——三角分布、双峰分布与离散骰子——从 n = 1 演化到 20。"
+      },
+      {
+        "en": "All three melt effortlessly into the exact same timeless standard normal bell.",
+        "zh": "三者竟不约而同地融化成同一条永恒的标准正态钟形曲线。"
+      },
+      {
+        "en": "This miracle of universality is the Central Limit Theorem.",
+        "zh": "这一震撼人心的普适奇迹，正是中心极限定理。"
+      },
+      {
+        "en": "Rigorously, for every real c, the CDF of Z sub n converges to the standard normal CDF Phi of c.",
+        "zh": "严谨表述为：对任意实数 c，Z_n 的 CDF 收敛到标准正态 CDF Φ(c)。"
+      },
+      {
+        "en": "In symbols, the limit as n goes to infinity of P of Z sub n at most c equals Phi of c,",
+        "zh": "写成公式即 lim_(n→∞) P(Z_n ≤ c) = Φ(c)，"
+      },
+      {
+        "en": "defined by integrating one over square root of two pi times e to the minus t squared over two from minus infinity to c.",
+        "zh": "也就是对标准正态密度 (1/√(2π)) exp(−t²/2) 从 −∞ 到 c 积分。"
+      },
+      {
+        "en": "For large n, tough multi-variable probabilities for Z sub n reduce to one crisp standard normal table lookup.",
+        "zh": "大 n 下，棘手的多变量概率 P(Z_n ≤ c) 只需查一次标准正态表便迎刃而解。"
+      }
+    ]
+  },
+  {
+    "id": "s46_strict_zn_vs_practical_sn",
+    "act": 6,
+    "kind": "body",
+    "title": "Mathematical Rigor on Zn Versus Practical Sn",
+    "tts": "In his closing minutes, Tsitsiklis draws a crisp line between strict mathematics and practical engineering. In real applications, you rarely care about Z sub n directly: you want probabilities for the physical sum S sub n. Inverting standardization writes S sub n as sigma square root of n times Z sub n, plus n mu. Because S sub n is a linear function of Z sub n, probabilities for S sub n translate directly into Z sub n. And from Lecture Ten, every linear function of a normal variable stays normal. So treating Z sub n as approximately standard normal N zero comma one is equivalent to treating S sub n as approximately normal with mean n mu and variance n sigma squared. Here is Tsitsiklis's exact mathematical warning: strictly speaking, the Central Limit Theorem is NOT about raw S sub n. Raw S sub n flattens degenerately as n grows, so rigor belongs strictly to the CDFs of standardized Z sub n. Practically, approximating S sub n as normal is the exact tool Lecture Twenty uses to slash our fifty-thousand poll down to one thousand.",
+    "zh": "在最后几分钟里，Tsitsiklis 在严格数学与工程实战间划出一道清晰分界线。实际问题极少直接关心 Z_n，我们要算的其实是物理总和 S_n 的概率。反解标准化公式，立得 S_n = σ√n · Z_n + nμ。由于 S_n 是 Z_n 的线性函数，S_n 的概率可直接译成 Z_n 的概率。而第10讲早已证明，正态变量的线性函数依然服从正态分布。因此把 Z_n 近似视作标准正态 N(0, 1)，等价于把 S_n 近似视作均值 nμ、方差 nσ² 的正态分布。Tsitsiklis 特别警示：严格数学上，中心极限定理并不直接断言原始 S_n 的极限。原始 S_n 随 n 增大彻底摊平退化，严格极限只属于标准化 Z_n 的累积分布函数。实战中则把 S_n 近似为正态分布，第20讲正将靠它把五万人民调一路劈到约一千人。",
+    "segments": [
+      {
+        "en": "In his closing minutes, Tsitsiklis draws a crisp line between strict mathematics and practical engineering.",
+        "zh": "在最后几分钟里，Tsitsiklis 在严格数学与工程实战间划出一道清晰分界线。"
+      },
+      {
+        "en": "In real applications, you rarely care about Z sub n directly: you want probabilities for the physical sum S sub n.",
+        "zh": "实际问题极少直接关心 Z_n，我们要算的其实是物理总和 S_n 的概率。"
+      },
+      {
+        "en": "Inverting standardization writes S sub n as sigma square root of n times Z sub n, plus n mu.",
+        "zh": "反解标准化公式，立得 S_n = σ√n · Z_n + nμ。"
+      },
+      {
+        "en": "Because S sub n is a linear function of Z sub n, probabilities for S sub n translate directly into Z sub n.",
+        "zh": "由于 S_n 是 Z_n 的线性函数，S_n 的概率可直接译成 Z_n 的概率。"
+      },
+      {
+        "en": "And from Lecture Ten, every linear function of a normal variable stays normal.",
+        "zh": "而第10讲早已证明，正态变量的线性函数依然服从正态分布。"
+      },
+      {
+        "en": "So treating Z sub n as approximately standard normal N zero comma one",
+        "zh": "因此把 Z_n 近似视作标准正态 N(0, 1)，"
+      },
+      {
+        "en": "is equivalent to treating S sub n as approximately normal with mean n mu and variance n sigma squared.",
+        "zh": "等价于把 S_n 近似视作均值 nμ、方差 nσ² 的正态分布。"
+      },
+      {
+        "en": "Here is Tsitsiklis's exact mathematical warning: strictly speaking, the Central Limit Theorem is NOT about raw S sub n.",
+        "zh": "Tsitsiklis 特别警示：严格数学上，中心极限定理并不直接断言原始 S_n 的极限。"
+      },
+      {
+        "en": "Raw S sub n flattens degenerately as n grows, so rigor belongs strictly to the CDFs of standardized Z sub n.",
+        "zh": "原始 S_n 随 n 增大彻底摊平退化，严格极限只属于标准化 Z_n 的累积分布函数。"
+      },
+      {
+        "en": "Practically, approximating S sub n as normal is the exact tool Lecture Twenty uses to slash our fifty-thousand poll down to one thousand.",
+        "zh": "实战中则把 S_n 近似为正态分布，第20讲正将靠它把五万人民调一路劈到约一千人。"
+      }
+    ]
+  },
+  {
+    "id": "s47_polling_scalings_clt_plate",
+    "act": 6,
+    "kind": "body",
+    "title": "Archival Plate: Polling, Three Scalings and CLT Gateway",
+    "tts": "Pause on our third archival cotton-paper plate, uniting polling design with the Central Limit Theorem bridge. Down the left column rests our Coke-versus-Pepsi blueprint from Section Five Point Two. Worst-case Bernoulli variance f times one minus f at most one fourth yields the universal bound P of absolute f hat minus f at least epsilon at most one over four n epsilon squared. At ninety-five percent confidence, one percent demands fifty thousand voters, while three percent divides by nine to five thousand five hundred fifty-six. Across the right column shines our booktabs Three-Scalings table for i.i.d. sums S sub n. Unscaled S sub n has mean n mu and variance n sigma squared, flattening degenerately. WLLN mean S sub n over n has mean mu and variance sigma squared over n, collapsing into a spike. Standardized Z sub n equals S sub n minus n mu over sigma square root of n, converging in CDF to standard normal Phi of c. The ink footnote preserves Tsitsiklis's maxim: strict limit rigor belongs to Z sub n, while practical calculations approximate S sub n as normal with mean n mu and variance n sigma squared.",
+    "zh": "驻足第三张档案棉纸定理卡，将民调样本设计与中心极限定理之桥融为一页。左栏完整收录了教材 §5.2 中可乐对百事的民调蓝图。借伯努利最坏方差上界 f(1 − f) ≤ 1/4，立得普适不等式 P(|f̂ − f| ≥ ε) ≤ 1/(4nε²)。95% 置信度下，±1% 需五万选民，±3% 除以 9 降至 5556 人。右栏闪耀着独立同分布之和 S_n 的三线表三大缩放尺度。原始和 S_n 均值 nμ、方差 nσ²，极限彻底摊平退化。弱定律均值 S_n/n 均值 μ、方差 σ²/n，坍缩成单点尖峰。标准化 Z_n = (S_n − nμ)/(σ√n)，其 CDF 收敛到标准正态 Φ(c)。钢笔脚注铭记教授心法：严格极限属于标准化变量 Z_n，实战近似则把 S_n 视作均值 nμ、方差 nσ² 的正态分布。",
+    "segments": [
+      {
+        "en": "Pause on our third archival cotton-paper plate, uniting polling design with the Central Limit Theorem bridge.",
+        "zh": "驻足第三张档案棉纸定理卡，将民调样本设计与中心极限定理之桥融为一页。"
+      },
+      {
+        "en": "Down the left column rests our Coke-versus-Pepsi blueprint from Section Five Point Two.",
+        "zh": "左栏完整收录了教材 §5.2 中可乐对百事的民调蓝图。"
+      },
+      {
+        "en": "Worst-case Bernoulli variance f times one minus f at most one fourth",
+        "zh": "借伯努利最坏方差上界 f(1 − f) ≤ 1/4，"
+      },
+      {
+        "en": "yields the universal bound P of absolute f hat minus f at least epsilon at most one over four n epsilon squared.",
+        "zh": "立得普适不等式 P(|f̂ − f| ≥ ε) ≤ 1/(4nε²)。"
+      },
+      {
+        "en": "At ninety-five percent confidence, one percent demands fifty thousand voters, while three percent divides by nine to five thousand five hundred fifty-six.",
+        "zh": "95% 置信度下，±1% 需五万选民，±3% 除以 9 降至 5556 人。"
+      },
+      {
+        "en": "Across the right column shines our booktabs Three-Scalings table for i.i.d. sums S sub n.",
+        "zh": "右栏闪耀着独立同分布之和 S_n 的三线表三大缩放尺度。"
+      },
+      {
+        "en": "Unscaled S sub n has mean n mu and variance n sigma squared, flattening degenerately.",
+        "zh": "原始和 S_n 均值 nμ、方差 nσ²，极限彻底摊平退化。"
+      },
+      {
+        "en": "WLLN mean S sub n over n has mean mu and variance sigma squared over n, collapsing into a spike.",
+        "zh": "弱定律均值 S_n/n 均值 μ、方差 σ²/n，坍缩成单点尖峰。"
+      },
+      {
+        "en": "Standardized Z sub n equals S sub n minus n mu over sigma square root of n, converging in CDF to standard normal Phi of c.",
+        "zh": "标准化 Z_n = (S_n − nμ)/(σ√n)，其 CDF 收敛到标准正态 Φ(c)。"
+      },
+      {
+        "en": "The ink footnote preserves Tsitsiklis's maxim: strict limit rigor belongs to Z sub n,",
+        "zh": "钢笔脚注铭记教授心法：严格极限属于标准化变量 Z_n，"
+      },
+      {
+        "en": "while practical calculations approximate S sub n as normal with mean n mu and variance n sigma squared.",
+        "zh": "实战近似则把 S_n 视作均值 nμ、方差 nσ² 的正态分布。"
+      }
+    ]
+  },
+  {
+    "id": "s48_l19_grand_constellation",
+    "act": 6,
+    "kind": "body",
+    "title": "Lecture Nineteen Grand Constellation",
+    "tts": "Survey the complete mathematical journey we traveled across MIT Six Zero Four One Lecture Nineteen. We opened on Antarctic ice, separating a fixed population mean mu from a random sample mean M sub n. In Section Five Point One, Markov bounded nonnegative tails and squaring deviations forged Chebyshev's universal quadratic shield. In Section Five Point Three, deterministic limits evolved into convergence in probability, guarded by the zero-or-n heavy-spike paradox. Combining variance collapse sigma squared over n with Chebyshev yielded Section Five Point Two's three-line proof of the Weak Law of Large Numbers. Testing that law on a Coke-versus-Pepsi poll revealed fifty thousand guaranteed voters and exposed Chebyshev's slack beside real one-thousand-voter surveys. That tension launched Section Five Point Four, balancing flattening and collapse through square-root-of-n standardization Z sub n. Out of arbitrary distributions, the Central Limit Theorem unveiled one universal standard normal CDF Phi of c. Next time in Lecture Twenty, we unleash the Central Limit Theorem on polling and computation. As Professor Tsitsiklis bids a warm farewell, enjoy the road ahead.",
+    "zh": "回望我们携手走过的 MIT 6.041 第19讲完整数学长卷。我们从南极冰原启程，分清了固定的总体均值 μ 与随机的样本均值 M_n。在 §5.1 中，马尔可夫锁住非负右尾，偏差平方随即锻出切比雪夫平方护盾。在 §5.3 中，确定性极限升华为依概率收敛，并由取 0 或 n 的重尾悖论时刻警醒。将方差坍缩 σ²/n 与切比雪夫合体，便诞下 §5.2 的弱大数定律三行经典证明。用可乐百事民调检验弱定律，既见到五万人的铁律保证，也看穿它相对真实千人民调的保守余量。这份张力推开 §5.4 大门，借 √n 标准化 Z_n 平衡了摊平与坍缩两极。在任意分布之上，中心极限定理揭示了唯一普适的标准正态 CDF Φ(c)。下一讲第20讲中，我们将把中心极限定理全面投入民调与概率计算。恰如 Tsitsiklis 教授温暖道别，祝你畅享前方的概率之旅。",
+    "segments": [
+      {
+        "en": "Survey the complete mathematical journey we traveled across MIT Six Zero Four One Lecture Nineteen.",
+        "zh": "回望我们携手走过的 MIT 6.041 第19讲完整数学长卷。"
+      },
+      {
+        "en": "We opened on Antarctic ice, separating a fixed population mean mu from a random sample mean M sub n.",
+        "zh": "我们从南极冰原启程，分清了固定的总体均值 μ 与随机的样本均值 M_n。"
+      },
+      {
+        "en": "In Section Five Point One, Markov bounded nonnegative tails and squaring deviations forged Chebyshev's universal quadratic shield.",
+        "zh": "在 §5.1 中，马尔可夫锁住非负右尾，偏差平方随即锻出切比雪夫平方护盾。"
+      },
+      {
+        "en": "In Section Five Point Three, deterministic limits evolved into convergence in probability, guarded by the zero-or-n heavy-spike paradox.",
+        "zh": "在 §5.3 中，确定性极限升华为依概率收敛，并由取 0 或 n 的重尾悖论时刻警醒。"
+      },
+      {
+        "en": "Combining variance collapse sigma squared over n with Chebyshev yielded Section Five Point Two's three-line proof of the Weak Law of Large Numbers.",
+        "zh": "将方差坍缩 σ²/n 与切比雪夫合体，便诞下 §5.2 的弱大数定律三行经典证明。"
+      },
+      {
+        "en": "Testing that law on a Coke-versus-Pepsi poll revealed fifty thousand guaranteed voters",
+        "zh": "用可乐百事民调检验弱定律，既见到五万人的铁律保证，"
+      },
+      {
+        "en": "and exposed Chebyshev's slack beside real one-thousand-voter surveys.",
+        "zh": "也看穿它相对真实千人民调的保守余量。"
+      },
+      {
+        "en": "That tension launched Section Five Point Four, balancing flattening and collapse through square-root-of-n standardization Z sub n.",
+        "zh": "这份张力推开 §5.4 大门，借 √n 标准化 Z_n 平衡了摊平与坍缩两极。"
+      },
+      {
+        "en": "Out of arbitrary distributions, the Central Limit Theorem unveiled one universal standard normal CDF Phi of c.",
+        "zh": "在任意分布之上，中心极限定理揭示了唯一普适的标准正态 CDF Φ(c)。"
+      },
+      {
+        "en": "Next time in Lecture Twenty, we unleash the Central Limit Theorem on polling and computation.",
+        "zh": "下一讲第20讲中，我们将把中心极限定理全面投入民调与概率计算。"
+      },
+      {
+        "en": "As Professor Tsitsiklis bids a warm farewell, enjoy the road ahead.",
+        "zh": "恰如 Tsitsiklis 教授温暖道别，祝你畅享前方的概率之旅。"
+      }
+    ]
+  }
+]
