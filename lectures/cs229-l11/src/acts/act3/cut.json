@@ -1,0 +1,564 @@
+{
+  "title": "Unsupervised Learning II: EM Algorithm, ELBO / VAE & Principal Components Analysis",
+  "lecture": 11,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l11-40m-act3",
+  "scenes": [
+    {
+      "id": "s21_gmm_estep_bayes",
+      "kind": "body",
+      "title": "s21 gmm estep bayes",
+      "apparatus": "gmm-bayes",
+      "frames": 3082,
+      "stableFrames": [
+        1580,
+        2990
+      ],
+      "cues": {
+        "gmm": 186,
+        "estep": 546,
+        "weight": 870,
+        "posterior": 1308,
+        "focus": 1392,
+        "bayes": 1836,
+        "density": 2022,
+        "prior": 2280,
+        "normalize": 2424,
+        "thousand": 2652,
+        "shifts": 2910,
+        "speechEnd": 3082
+      },
+      "beats": [
+        {
+          "cue": "gmm",
+          "word": "Gaussian",
+          "wordFrame": 186,
+          "kind": "reveal"
+        },
+        {
+          "cue": "estep",
+          "word": "E-step",
+          "wordFrame": 546,
+          "kind": "reveal"
+        },
+        {
+          "cue": "posterior",
+          "word": "posterior",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bayes",
+          "word": "Bayes",
+          "wordFrame": 1836,
+          "kind": "reveal"
+        },
+        {
+          "cue": "thousand",
+          "word": "thousand",
+          "wordFrame": 2652,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s22_multivariate_gaussian_mstep",
+      "kind": "body",
+      "title": "s22 multivariate gaussian mstep",
+      "apparatus": "log-split",
+      "frames": 2839,
+      "stableFrames": [
+        1180,
+        2760
+      ],
+      "cues": {
+        "frozen": 228,
+        "mstep": 342,
+        "means": 576,
+        "cov": 840,
+        "mixing": 1122,
+        "plugging": 1260,
+        "focus": 1290,
+        "splits": 1464,
+        "norm": 1710,
+        "mahal": 2196,
+        "logphi": 2316,
+        "decouples": 2658,
+        "speechEnd": 2839
+      },
+      "beats": [
+        {
+          "cue": "mstep",
+          "word": "M-step",
+          "wordFrame": 342,
+          "kind": "reveal"
+        },
+        {
+          "cue": "plugging",
+          "word": "Plugging",
+          "wordFrame": 1260,
+          "kind": "morph"
+        },
+        {
+          "cue": "norm",
+          "word": "normalization",
+          "wordFrame": 1710,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mahal",
+          "word": "Mahalanobis",
+          "wordFrame": 2196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logphi",
+          "word": "log",
+          "wordFrame": 2316,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s23_mean_and_covariance_updates",
+      "kind": "body",
+      "title": "s23 mean and covariance updates",
+      "apparatus": "grad-cancel",
+      "frames": 2661,
+      "stableFrames": [
+        1560,
+        2590
+      ],
+      "cues": {
+        "diff": 18,
+        "vanishes": 456,
+        "grad": 792,
+        "focus": 1194,
+        "deriv": 1368,
+        "fullRank": 2028,
+        "cancels": 2190,
+        "mean": 2316,
+        "cov": 2484,
+        "speechEnd": 2661
+      },
+      "beats": [
+        {
+          "cue": "vanishes",
+          "word": "vanishes",
+          "wordFrame": 456,
+          "kind": "morph"
+        },
+        {
+          "cue": "grad",
+          "word": "gradient",
+          "wordFrame": 792,
+          "kind": "reveal"
+        },
+        {
+          "cue": "deriv",
+          "word": "derivative",
+          "wordFrame": 1368,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cancels",
+          "word": "cancels",
+          "wordFrame": 2190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "weighted",
+          "wordFrame": 2316,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s24_gmm_mstep_plate",
+      "kind": "body",
+      "title": "s24 gmm mstep plate",
+      "apparatus": "cotton-paper-plate",
+      "frames": 2387,
+      "stableFrames": [
+        1120,
+        2310
+      ],
+      "cues": {
+        "trap": 48,
+        "grouping": 288,
+        "simplex": 972,
+        "focus": 1068,
+        "lagrangian": 1338,
+        "deriv": 1632,
+        "summing": 2022,
+        "recovering": 2172,
+        "speechEnd": 2387
+      },
+      "beats": [
+        {
+          "cue": "grouping",
+          "word": "Grouping",
+          "wordFrame": 288,
+          "kind": "reveal"
+        },
+        {
+          "cue": "simplex",
+          "word": "simplex",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lagrangian",
+          "word": "Lagrangian",
+          "wordFrame": 1338,
+          "kind": "reveal"
+        },
+        {
+          "cue": "deriv",
+          "word": "derivative",
+          "wordFrame": 1632,
+          "kind": "reveal"
+        },
+        {
+          "cue": "recovering",
+          "word": "recovering",
+          "wordFrame": 2172,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s25_when_exact_posterior_breaks",
+      "kind": "body",
+      "title": "s25 when exact posterior breaks",
+      "apparatus": "decoder-manifold-3d",
+      "frames": 2355,
+      "stableFrames": [
+        1200,
+        2330
+      ],
+      "cues": {
+        "cleanest": 168,
+        "disappears": 756,
+        "neural": 1008,
+        "focus": 1062,
+        "latent": 1146,
+        "priorZ": 1446,
+        "genX": 1710,
+        "nonlinear": 2040,
+        "intractable": 2298,
+        "speechEnd": 2355
+      },
+      "beats": [
+        {
+          "cue": "neural",
+          "word": "neural",
+          "wordFrame": 1008,
+          "kind": "reveal"
+        },
+        {
+          "cue": "priorZ",
+          "word": "standard",
+          "wordFrame": 1446,
+          "kind": "reveal"
+        },
+        {
+          "cue": "genX",
+          "word": "Gaussian",
+          "wordFrame": 1710,
+          "kind": "morph"
+        },
+        {
+          "cue": "intractable",
+          "word": "intractable",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s26_variational_family_and_mean_field",
+      "kind": "body",
+      "title": "s26 variational family and mean field",
+      "apparatus": "variational-projection",
+      "frames": 2687,
+      "stableFrames": [
+        1360,
+        2590
+      ],
+      "cues": {
+        "elbo": 378,
+        "anyQ": 558,
+        "varFam": 852,
+        "maxElbo": 1086,
+        "focus": 1200,
+        "meanField": 1638,
+        "factorizes": 1722,
+        "blei": 2304,
+        "speechEnd": 2687
+      },
+      "beats": [
+        {
+          "cue": "varFam",
+          "word": "tractable",
+          "wordFrame": 852,
+          "kind": "reveal"
+        },
+        {
+          "cue": "maxElbo",
+          "word": "maximizing",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "meanField",
+          "word": "mean-field",
+          "wordFrame": 1638,
+          "kind": "reveal"
+        },
+        {
+          "cue": "blei",
+          "word": "Blei",
+          "wordFrame": 2304,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s27_vae_encoder_decoder",
+      "kind": "body",
+      "title": "s27 vae encoder decoder",
+      "apparatus": "vae-flow",
+      "frames": 2625,
+      "stableFrames": [
+        1520,
+        2550
+      ],
+      "cues": {
+        "vae": 402,
+        "amortize": 744,
+        "meanNet": 870,
+        "stdNet": 1026,
+        "focus": 1200,
+        "diagG": 1296,
+        "encoder": 1650,
+        "decoder": 1956,
+        "jointSga": 2322,
+        "speechEnd": 2625
+      },
+      "beats": [
+        {
+          "cue": "vae",
+          "word": "Variational",
+          "wordFrame": 402,
+          "kind": "reveal"
+        },
+        {
+          "cue": "meanNet",
+          "word": "q",
+          "wordFrame": 870,
+          "kind": "reveal"
+        },
+        {
+          "cue": "diagG",
+          "word": "diagonal",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decoder",
+          "word": "decoder",
+          "wordFrame": 1956,
+          "kind": "reveal"
+        },
+        {
+          "cue": "jointSga",
+          "word": "optimize",
+          "wordFrame": 2322,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s28_reparameterization_question",
+      "kind": "question",
+      "title": "s28 reparameterization question",
+      "apparatus": "vae-grad-wall",
+      "frames": 2466,
+      "stableFrames": [
+        1380,
+        2400
+      ],
+      "cues": {
+        "threeGrads": 72,
+        "thetaOk": 462,
+        "passesIn": 888,
+        "focus": 1104,
+        "phiWall": 1524,
+        "wall": 1680,
+        "moves": 1788,
+        "question": 1902,
+        "speechEnd": 2466
+      },
+      "beats": [
+        {
+          "cue": "passesIn",
+          "word": "passes",
+          "wordFrame": 888,
+          "kind": "reveal"
+        },
+        {
+          "cue": "phiWall",
+          "word": "encoder",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "wall",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "How",
+          "wordFrame": 1902,
+          "kind": "reveal"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s29_reparameterization_trick_reveal",
+      "kind": "body",
+      "title": "s29 reparameterization trick reveal",
+      "apparatus": "reparam-graph",
+      "frames": 2868,
+      "stableFrames": [
+        1540,
+        2780
+      ],
+      "cues": {
+        "trick": 102,
+        "identity": 372,
+        "muPlus": 588,
+        "elementwise": 870,
+        "rewrite": 1068,
+        "focus": 1284,
+        "fixedNoise": 1854,
+        "gradInside": 2400,
+        "oneSample": 2706,
+        "speechEnd": 2868
+      },
+      "beats": [
+        {
+          "cue": "trick",
+          "word": "re-parameterization",
+          "wordFrame": 102,
+          "kind": "reveal"
+        },
+        {
+          "cue": "muPlus",
+          "word": "mu",
+          "wordFrame": 588,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rewrite",
+          "word": "rewrite",
+          "wordFrame": 1068,
+          "kind": "morph"
+        },
+        {
+          "cue": "fixedNoise",
+          "word": "fixed",
+          "wordFrame": 1854,
+          "kind": "reveal"
+        },
+        {
+          "cue": "gradInside",
+          "word": "gradients",
+          "wordFrame": 2400,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s30_bridge_probabilistic_to_pca",
+      "kind": "body",
+      "title": "s30 bridge probabilistic to pca",
+      "apparatus": "prob-to-pca-3d",
+      "frames": 2798,
+      "stableFrames": [
+        1560,
+        2720
+      ],
+      "cues": {
+        "arc": 102,
+        "photons": 300,
+        "jensen": 342,
+        "em": 714,
+        "gmm": 960,
+        "focus": 1248,
+        "vae": 1458,
+        "probModel": 1758,
+        "dropProb": 2076,
+        "geometric": 2280,
+        "subspace": 2598,
+        "speechEnd": 2798
+      },
+      "beats": [
+        {
+          "cue": "jensen",
+          "word": "Jensen's",
+          "wordFrame": 342,
+          "kind": "reveal"
+        },
+        {
+          "cue": "em",
+          "word": "EM",
+          "wordFrame": 714,
+          "kind": "reveal"
+        },
+        {
+          "cue": "vae",
+          "word": "Variational",
+          "wordFrame": 1458,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dropProb",
+          "word": "drop",
+          "wordFrame": 2076,
+          "kind": "morph"
+        },
+        {
+          "cue": "subspace",
+          "word": "low-dimensional",
+          "wordFrame": 2598,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
