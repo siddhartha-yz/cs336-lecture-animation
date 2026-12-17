@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome to our lecture on diffusion models. In Stanford CS229, we deliberately introduce diffusion models right after the expectation maximization algorithm that Chris covered last week, because training diffusion models rests directly on variational inference and the evidence lower bound. Diffusion models are today the dominant generative models for natural images, and their reach extends far beyond still pictures. They power modern video generation, and in robotics most vision language action models rely on diffusion to synthesize continuous action trajectories. Researchers, including Stanford professor Stefano Ermon, are even adapting diffusion to language modeling, since generating tokens in parallel can offer significantly faster inference than standard autoregressive decoding.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912010
+  },
+  {
+    "id": "s02",
+    "act": 1,
+    "sub": "",
+    "tts": "Unlike supervised learning, where we predict a target label y from an input x, generative modeling asks us to model the data distribution itself and generate realistic new samples. Using images as our running example, imagine receiving empirical photographs such as ImageNet drawn from an unknown distribution p sub data on R to the d. Before diffusion took over, generative modeling centered on generative adversarial networks and variational autoencoders. Today, denoising diffusion probabilistic models, building from nonequilibrium thermodynamics in Sohl-Dickstein and collaborators in 2015 through Ho, Jain, and Abbeel in 2020 and Song and collaborators in 2021, are so superior that they define the default paradigm.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912020
+  },
+  {
+    "id": "s03",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us establish notation and see the core generative idea at inference time. We denote a clean data point from p sub data by x sub zero, a vector in R to the d. When generating a new image, a diffusion model starts with pure white Gaussian noise, denoted x sub capital T, where every pixel channel is completely random. We then run a learned neural network Markov chain p sub theta backward step by step: from x sub capital T to x sub capital T minus one, continuing all the way down to x sub zero. Blurry static gradually reveals coarse contours and sharpens into a clean photograph.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912030
+  },
+  {
+    "id": "s04",
+    "act": 1,
+    "sub": "",
+    "tts": "That inference chain looks remarkably clean, immediately raising the central challenge of this lecture: how do we train the parameters theta of this reverse Markov chain so its final samples follow p sub data. The foundational insight of diffusion is to invert the task during training. First, we explicitly define a simple, fixed forward noising process q that begins at a clean image x sub zero and progressively injects Gaussian noise to produce x sub one, x sub two, all the way to pure noise x sub capital T. Once that forward corruption chain is specified, training simply asks p sub theta to reverse each tiny corruption step.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912040
+  },
+  {
+    "id": "s05",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us define the exact one-step forward transition of the Markov chain q. Given the previous state x sub t minus one, we shrink the vector slightly by square root of one minus beta sub t, and add fresh isotropic Gaussian noise scaled by square root of beta sub t. In explicit sampling form, x sub t equals square root of one minus beta sub t times x sub t minus one, plus square root of beta sub t times epsilon sub t, where each epsilon sub t is drawn independently from the standard normal distribution. Each noise variance beta sub t lies between zero and one, typically ten to the minus four through ten to the minus two.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912050
+  },
+  {
+    "id": "s06",
+    "act": 1,
+    "sub": "",
+    "tts": "Two notation conventions deserve attention right away so nothing trips us up later. First, following the diffusion literature, beta sub t denotes the Gaussian variance rather than the standard deviation, which is why the update carries square root of beta sub t rather than beta sub t squared. Second, machine learning routinely overloads x sub t to mean either a random variable or a realized value, and writes q of x sub t given x sub t minus one for the conditional density. To stay rigorous, we write N of x sub t with mean mu and covariance Sigma for the density, and Law under q for the distribution.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912060
+  },
+  {
+    "id": "s07",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us pause on our first archival reference plate from Section 14.1 of the CS229 lecture notes to anchor the forward diffusion equations. Starting from clean data x sub zero drawn from p sub data, the forward Markov chain q defines conditional transitions q of x sub t given x sub t minus one as a Gaussian density with mean square root of one minus beta sub t times x sub t minus one and covariance beta sub t times I. Introducing alpha sub t equal to one minus beta sub t gives the compact recursion x sub t equals square root of alpha sub t times x sub t minus one plus square root of beta sub t times epsilon sub t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912070
+  },
+  {
+    "id": "s08",
+    "act": 1,
+    "sub": "",
+    "tts": "Why shrink x sub t minus one by square root of one minus beta sub t instead of simply adding noise directly. Compute the covariance of x sub t to see the exact reason. Because fresh noise epsilon sub t is independent of x sub t minus one, their covariances add cleanly. Because covariance scales quadratically with a scalar multiplier, pulling out the square root leaves one minus beta sub t times Cov of x sub t minus one, plus beta sub t times I. Look at the fixed point: whenever the clean image distribution already has identity covariance, plugging identity into the right side returns identity at every single timestep.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912080
+  },
+  {
+    "id": "s09",
+    "act": 1,
+    "sub": "",
+    "tts": "Real natural images rarely begin with exact identity covariance, because neighboring pixels carry strong spatial correlations across coordinates. Yet Equation 14.4 gives an equally clean geometric guarantee in general. Since alpha sub t equals one minus beta sub t, the two weights alpha sub t and beta sub t sum identically to one. Thus Cov of x sub t is a strict convex linear interpolation between Cov of x sub t minus one and the identity matrix I. Picture a straight line segment linking Cov of x sub zero to I: every step nudges the covariance smoothly toward identity without ever exploding the trace or distorting overall signal scale.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912090
+  },
+  {
+    "id": "s10",
+    "act": 1,
+    "sub": "",
+    "tts": "That covariance recursion confirms our variance-preserving schedule holds signal magnitude completely stable while blending in more isotropic randomness at every step. Yet keeping covariance bounded is only half the picture. For generative sampling to start cleanly from pure white noise, we need a stronger result: the entire distribution of x sub t must converge to the standard spherical Gaussian as t grows large. Even better, we want a closed-form formula jumping directly from x sub zero to x sub t without simulating every intermediate step sequentially. Let us unroll the forward recursion right now.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912100
+  },
+  {
+    "id": "s11",
+    "act": 2,
+    "sub": "",
+    "tts": "Using our shorthand alpha sub t equal to one minus beta sub t, where alpha sub t sits just below one, let us unroll the forward update step by step. Start from x sub t equals square root of alpha sub t times x sub t minus one plus square root of one minus alpha sub t times epsilon sub t. Substituting the identical formula for x sub t minus one produces square root of alpha sub t times alpha sub t minus one multiplying x sub t minus two, plus a weighted combination of epsilon sub t minus one and epsilon sub t. Expanding one more step pulls out alpha sub t minus two and adds another independent Gaussian term.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912110
+  },
+  {
+    "id": "s12",
+    "act": 2,
+    "sub": "",
+    "tts": "Continuing this recursive substitution all the way to timestep zero reveals a clean global pattern. The clean image always collects the product of every shrinkage factor from step one through step t. Define the cumulative product alpha bar sub t as alpha sub one times alpha sub two through alpha sub t. Then x sub t equals square root of alpha bar sub t times x sub zero, plus a weighted linear combination of the independent standard Gaussians epsilon sub one through epsilon sub t. Since any linear combination of independent isotropic Gaussians remains isotropic Gaussian, that entire noise sum collapses into one scalar kappa times a standard normal vector epsilon hat sub t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912120
+  },
+  {
+    "id": "s13",
+    "act": 2,
+    "sub": "",
+    "tts": "Pause here and examine that collapsed expression: x sub t equals square root of alpha bar sub t times x sub zero, plus some unknown positive scalar kappa multiplying a standard normal vector epsilon hat sub t independent of x sub zero. We could grind through the explicit sum of squared weights from step one to step t and watch adjacent product terms telescope away. Yet we already proved something far simpler moments ago about how the forward chain preserves identity covariance. Without expanding a single telescoping sum, how does our covariance invariance immediately determine the exact value of kappa squared?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22912130
+  },
+  {
+    "id": "s14",
+    "act": 2,
+    "sub": "",
+    "tts": "Here is Tengyu Ma's one-line covariance trick. Suppose x sub zero has identity covariance. By our covariance recursion, x sub t must also have exact identity covariance. Take the covariance of square root of alpha bar sub t times x sub zero plus kappa times epsilon hat sub t. By independence, identity equals alpha bar sub t times identity plus kappa squared times identity. Matching scalar coefficients forces kappa squared to equal one minus alpha bar sub t. Checking the telescoping sum confirms the exact same result, yielding Equation 14.5: x sub t equals square root of alpha bar sub t times x sub zero plus square root of one minus alpha bar sub t times epsilon hat sub t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912140
+  },
+  {
+    "id": "s15",
+    "act": 2,
+    "sub": "",
+    "tts": "Notice why we put a hat on epsilon hat sub t rather than writing plain epsilon as many tutorials casually do. The per-step noise vectors epsilon sub one through epsilon sub capital T are truly independent and identically distributed. By contrast, epsilon hat sub t is a cumulative weighted sum of step noises up to time t, so nearby vectors epsilon hat sub t and epsilon hat sub t plus one share almost identical random ingredients. Across different timesteps they are correlated rather than independent, even though each epsilon hat sub t has exact marginal standard normal distribution. Fortunately, training samples only one timestep at a time, so marginal normality is all we need.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912150
+  },
+  {
+    "id": "s16",
+    "act": 2,
+    "sub": "",
+    "tts": "Let us plug real numbers into alpha bar sub t to feel how quickly the clean image dissolves. Each beta sub s is small, typically ten to the minus four ramping up to ten to the minus two, so each alpha sub s sits just below one. Yet multiplying hundreds or one thousand numbers slightly smaller than one drives their cumulative product down exponentially fast. Even with alpha sub s fixed at zero point nine nine, raising it to the power one thousand plunges alpha bar below zero point zero zero zero zero five. The signal weight square root of alpha bar sub t vanishes while the noise weight climbs smoothly toward one.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22912160
+  },
+  {
+    "id": "s17",
+    "act": 2,
+    "sub": "",
+    "tts": "That exponential decay establishes the exact limiting distribution we need. As total horizon capital T grows large and alpha bar sub capital T approaches zero, the conditional distribution q of x sub capital T given x sub zero, which is Gaussian with mean square root of alpha bar sub capital T times x sub zero and covariance one minus alpha bar sub capital T times I, converges to N of zero and I for every clean input x sub zero. Averaging over x sub zero shows the marginal q of x sub capital T is also nearly spherical Gaussian. From here on, we treat q of x sub capital T as exact white Gaussian noise.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912170
+  },
+  {
+    "id": "s18",
+    "act": 2,
+    "sub": "",
+    "tts": "Beyond proving convergence to white noise, Equation 14.5 hands us an enormous computational shortcut during training. Suppose we choose a horizon of capital T equal to one thousand steps and want to train our denoiser at timestep seven hundred. Without our closed-form jump, we would have to simulate seven hundred sequential Gaussian corruptions just to build one noisy training example. Instead, Equation 14.5 lets us draw a single standard Gaussian vector epsilon hat sub t, scale x sub zero by square root of alpha bar sub t, add square root of one minus alpha bar sub t times epsilon hat sub t, and teleport directly to timestep seven hundred in one vectorized operation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912180
+  },
+  {
+    "id": "s19",
+    "act": 2,
+    "sub": "",
+    "tts": "Step back and notice a decisive architectural contrast between diffusion models and older variational autoencoders. In a variational autoencoder, the forward encoder mapping clean images x sub zero to latent codes is a learned neural network with its own weights, trained jointly alongside a learned decoder. In a diffusion model, the entire forward corruption process q from x sub zero to x sub capital T involves zero learning whatsoever. We design the schedule beta sub one through beta sub capital T ourselves, compute its closed-form marginals analytically, and focus one hundred percent of our neural network capacity exclusively on learning the reverse denoising process.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912190
+  },
+  {
+    "id": "s20",
+    "act": 2,
+    "sub": "",
+    "tts": "A sharp question naturally arises right here, just as a student asked in lecture. Since our forward endpoint is simply a standard Gaussian N of zero and I, why bother taking one thousand small noising steps instead of multiplying x sub zero by zero and adding unit Gaussian noise in one shot. The answer lies entirely in how hard the reverse map becomes. Inverting pure white noise straight back to a sharp photograph in a single leap is extraordinarily difficult. Stretching the corruption across a thousand tiny steps decomposes one intractable generative jump into a thousand gentle local denoising problems, each removing only a faint layer of Gaussian blur.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912200
+  },
+  {
+    "id": "s21",
+    "act": 3,
+    "sub": "",
+    "tts": "Now that we understand the fixed forward process q, let us reverse the arrow of time and parameterize the backward chain. Begin with a fundamental theorem about Markov chains: if a joint distribution q over x sub zero through x sub capital T is Markov forward, then that exact same joint distribution also factorizes as a Markov chain in reverse. Explicitly, Equation 14.11 writes q of the full trajectory as the terminal marginal q of x sub capital T times the product over t of q of x sub t minus one given x sub t. Those true reverse kernels exist mathematically, yet remain unknown because they depend on the intractable data distribution.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912210
+  },
+  {
+    "id": "s22",
+    "act": 3,
+    "sub": "",
+    "tts": "Because the true reverse conditionals q of x sub t minus one given x sub t are unknown, we approximate them with a learned reverse Markov chain p sub theta. At the noisy start, we fix the prior p sub theta of x sub capital T to the spherical Gaussian N of zero and I. At each backward step from t down to one, Equation 14.12 defines p sub theta of x sub t minus one given x sub t as a Gaussian with learned mean mu sub theta of x sub t and t, and isotropic covariance sigma sub t squared times I. Multiplying that prior by all capital T transitions gives the full joint trajectory model p sub theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912220
+  },
+  {
+    "id": "s23",
+    "act": 3,
+    "sub": "",
+    "tts": "Examine the two ingredients inside every reverse Gaussian kernel p sub theta of x sub t minus one given x sub t. The mean mu sub theta takes both the current noisy image x sub t and an embedding of the integer timestep t, passing them through a neural network with shared weights theta to output a denoised mean vector in R to the d. By contrast, the scalar variance sigma sub t squared is held fixed throughout our core derivation, set to a specific analytical value we will soon derive from the ELBO. Later work by Nichol and Dhariwal in 2021 demonstrated that learning sigma sub t squared can further improve log likelihood.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912230
+  },
+  {
+    "id": "s24",
+    "act": 3,
+    "sub": "",
+    "tts": "In lecture, another perceptive student noticed that our reverse kernel still uses a diagonal isotropic covariance sigma sub t squared times I, just like a classic variational autoencoder decoder, and asked what actually makes diffusion so much stronger. The decisive advantage is not replacing a diagonal covariance with a full dense matrix. Rather, it is stretching the generative horizon across many tiny incremental steps. When each step is sufficiently small, the true local reverse conditional becomes nearly isotropic Gaussian, tightening our variational approximation dramatically. Even modern few-step samplers that generate in four steps first learn this rich many-step trajectory and then distill it for speed.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912240
+  },
+  {
+    "id": "s25",
+    "act": 3,
+    "sub": "",
+    "tts": "Before we write down a loss function, pause on an apparent paradox raised right on the classroom floor. In the forward process, we corrupted clean structure by adding Gaussian variance beta sub t at every step. Yet in our reverse model p sub theta of x sub t minus one given x sub t, after computing the denoised mean mu sub theta, we still inject fresh Gaussian noise with positive variance sigma sub t squared at every backward step. Wait a second: if our entire goal is removing noise to recover a sharp image, why does the true reverse process remain stochastic and Gaussian instead of being a deterministic inverse mapping?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22912250
+  },
+  {
+    "id": "s26",
+    "act": 3,
+    "sub": "",
+    "tts": "Picture a one-dimensional Brownian random walk unfolding forward in time to resolve that paradox immediately. Every step adds fresh random jitter, fanning jagged trajectories outward across space. Now freeze a single noisy point x sub t on the right and ask where that particle stood one step earlier at time t minus one. Many distinct paths from slightly higher or slightly lower predecessors could all have landed at that exact x sub t. Because the past trajectory is genuinely uncertain given only x sub t, the true reverse conditional q of x sub t minus one given x sub t must remain a probability distribution with positive variance rather than a deterministic point.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912260
+  },
+  {
+    "id": "s27",
+    "act": 3,
+    "sub": "",
+    "tts": "Trajectory ambiguity explains why the reverse kernel stays stochastic, and a deep theorem in stochastic calculus explains why infinitesimal reverse steps are genuinely Gaussian. Pass from our discrete Markov chain to continuous time on zero to capital T. The forward corruption becomes the stochastic differential equation d X sub t equals f of X sub t and t times dt plus g of t times d W sub t, where W sub t is standard Brownian motion, also called a Wiener process. Here f times dt mirrors our deterministic shrinkage increment, while g of t squared times dt matches our discrete forward variance beta sub t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912270
+  },
+  {
+    "id": "s28",
+    "act": 3,
+    "sub": "",
+    "tts": "Pause on our second archival reference plate, uniting Section 14.2 and Theorem 14.4.1 of the CS229 notes, credited to Anderson in 1982. Define the time-reversed process Y sub tau equal to X sub capital T minus tau, so tau advances while original time runs backward. Under mild regularity conditions, Y sub tau is again a diffusion process: d Y sub tau equals minus f plus g squared times the score gradient nabla sub x log p sub capital T minus tau, times d tau, plus g times d W bar sub tau. Because a Brownian increment survives in reverse, small discrete reverse kernels remain Gaussian.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912280
+  },
+  {
+    "id": "s29",
+    "act": 3,
+    "sub": "",
+    "tts": "Inspect the two terms inside Anderson's reverse drift to build clear physical intuition before returning to discrete training. The first term, minus f, simply traverses the deterministic forward drift backward. The crucial second term is the score function, nabla sub x log p sub t, the gradient of the log marginal density. Imagine our one-dimensional Brownian particle landing unusually high in the upper tail at time t. Reaching that extreme altitude from even higher above is far less likely than arriving from the denser bulk below. Therefore, the score gradient pulls the reverse mean downward toward higher probability density, while near the symmetric center that drift naturally vanishes.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912290
+  },
+  {
+    "id": "s30",
+    "act": 3,
+    "sub": "",
+    "tts": "We will study this continuous-time view and score matching in full depth in the next lecture. For today, Anderson's reverse diffusion theorem gives us rigorous mathematical justification for our discrete modeling choice: parameterizing every reverse transition p sub theta of x sub t minus one given x sub t as an isotropic Gaussian is not merely a heuristic shortcut, but reflects the exact local physics of time-reversed diffusion as steps shrink. We now hold both halves of the architecture in hand: a fixed forward chain q and a parameterized Gaussian reverse chain p sub theta. Next, let us derive the variational training objective.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912300
+  },
+  {
+    "id": "s31",
+    "act": 4,
+    "sub": "",
+    "tts": "How do we learn the neural network parameters theta of our reverse process p sub theta. In principle, we want maximum likelihood estimation: given empirical clean images x sub zero, choose theta to maximize the average log likelihood log p sub theta of x sub zero. Yet consider what the marginal density p sub theta of x sub zero actually entails. Our reverse chain specifies a joint density over the entire trajectory x sub zero through x sub capital T. Recovering the marginal on x sub zero alone requires integrating p sub theta over all latent noisy images x sub one through x sub capital T, a high-dimensional integral that is completely intractable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912310
+  },
+  {
+    "id": "s32",
+    "act": 4,
+    "sub": "",
+    "tts": "Whenever maximum likelihood hits an intractable latent integral, we turn straight to the evidence lower bound from Chapter 11 and last week's expectation maximization lecture. Recall Equations 11.9 and 11.10: for any observed x, latent z, and arbitrary distribution Q over z, log p of x under theta is at least the expected log reconstruction p of x given z minus the KL divergence from Q of z to the prior p of z under theta. Now make one clean substitution: identify x with our clean image x sub zero, identify z with the entire noisy path x sub one through capital T, and set Q to our fixed forward path law q given x sub zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912320
+  },
+  {
+    "id": "s33",
+    "act": 4,
+    "sub": "",
+    "tts": "That single dictionary substitution immediately yields Equation 14.15 of the lecture notes. For any clean sample x sub zero, log p sub theta of x sub zero is at least L sub ELBO of x sub zero and q, defined as the expectation over noisy paths from q given x sub zero of log p sub theta of x sub zero given x sub one through capital T, minus the KL divergence from the forward conditional trajectory law q of x sub one through capital T given x sub zero to the reverse model law p sub theta of x sub one through capital T. Remember simply: q and p sub theta are two joint distributions over the same trajectory space.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912330
+  },
+  {
+    "id": "s34",
+    "act": 4,
+    "sub": "",
+    "tts": "Two classroom questions sharpen Equation 14.15 before we expand it. First, why is the fixed forward chain q acting as the variational posterior Q while the reverse model p sub theta acts as the prior. That swap is intentional and completely valid: the ELBO inequality holds for any distribution Q whatsoever, whether learned like a VAE encoder or fixed like our diffusion schedule. Second, why must the negative KL divergence appear at all. Without KL regularization pulling Q toward the generative prior, you could trivially set the latent variable equal to x sub zero for fake perfect reconstruction while learning nothing about generating new data.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912340
+  },
+  {
+    "id": "s35",
+    "act": 4,
+    "sub": "",
+    "tts": "At first glance, Equation 14.15 still looks daunting because both terms span the entire capital T step trajectory. Watch how cleanly the Markov property dismantles it, beginning with the reconstruction expectation. Since our reverse model p sub theta is a Markov chain, the distribution of the final clean image x sub zero given the full history x sub one through x sub capital T depends exclusively on its immediate neighbor x sub one. Therefore, log p sub theta of x sub zero given the full trajectory reduces identically to log p sub theta of x sub zero given x sub one. Naming its negative expectation L sub zero isolates the final clean-up step.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912350
+  },
+  {
+    "id": "s36",
+    "act": 4,
+    "sub": "",
+    "tts": "Now break apart the giant trajectory KL divergence using a crisp, structured proof built on Lemma A.1.4, the chain rule for KL divergence. For any two joint densities over variables x and y, the joint KL divergence between q of x comma y and p of x comma y splits cleanly into two pieces: the marginal KL between q of x and p of x, plus the expected conditional KL between q of y given x and p of y given x averaged under q of x. Applying this two-variable identity recursively backward from x sub capital T down to x sub one decomposes any sequence KL into step-by-step conditional KLs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912360
+  },
+  {
+    "id": "s37",
+    "act": 4,
+    "sub": "",
+    "tts": "Apply that KL chain rule backward from x sub capital T down to x sub one while keeping x sub zero fixed inside q. Because both q given x sub zero and p sub theta are Markov chains, all future states beyond x sub t drop out at step t. The trajectory divergence shatters into Equation 14.16: a boundary term L sub capital T comparing q of x sub capital T given x sub zero to p sub theta of x sub capital T, plus the sum from t equals two to capital T of L sub t minus one, comparing q of x sub t minus one given x sub t and x sub zero to p sub theta.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912370
+  },
+  {
+    "id": "s38",
+    "act": 4,
+    "sub": "",
+    "tts": "Inspect that boundary term L sub capital T at the pure-noise end of the chain: the KL divergence from q of x sub capital T given x sub zero to our reverse prior p sub theta of x sub capital T. Notice two immediate properties. First, p sub theta of x sub capital T is fixed to N of zero and I, and our forward chain q contains zero learnable weights. Hence L sub capital T is completely independent of theta and drops out of gradient optimization. Second, because our variance schedule drives alpha bar sub capital T near zero, q of x sub capital T given x sub zero already approximates N of zero and I, making L sub capital T tiny anyway.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912380
+  },
+  {
+    "id": "s39",
+    "act": 4,
+    "sub": "",
+    "tts": "Dropping the constant term L sub capital T leaves Equation 14.17, our clean decomposition of the diffusion ELBO: log p sub theta of x sub zero is at least minus L sub zero minus the sum from t equals two to capital T of L sub t minus one, written compactly as minus the sum from t equals zero to capital T minus one of L sub t. Behold the probabilistic bridge between generation and denoising: L sub zero handles the final step from x sub one back to x sub zero, while each denoising term L sub one through L sub capital T minus one trains p sub theta to match the exact one-step posterior q given x sub t and x sub zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912390
+  },
+  {
+    "id": "s40",
+    "act": 4,
+    "sub": "",
+    "tts": "Pause right at this turning point of the derivation. Earlier, we stressed that the unconditioned true reverse transition q of x sub t minus one given x sub t is completely intractable because computing it requires averaging over the unknown data distribution p sub data. Yet look closely at every denoising term L sub t minus one inside our decomposed ELBO: the target distribution is no longer q of x sub t minus one given x sub t alone, but instead q of x sub t minus one given both x sub t and x sub zero. Why does conditioning on that single clean training image x sub zero suddenly make this reverse posterior closed-form and easy to compute?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22912400
+  },
+  {
+    "id": "s41",
+    "act": 5,
+    "sub": "",
+    "tts": "Bayes' rule unlocks the magic in a single line. Conditioning every density on the known clean image x sub zero, write q of x sub t minus one given x sub t and x sub zero as q of x sub t given x sub t minus one and x sub zero, times q of x sub t minus one given x sub zero, divided by q of x sub t given x sub zero. By the forward Markov property, once x sub t minus one is known, x sub t ignores x sub zero, so the first factor is simply our one-step forward Gaussian q of x sub t given x sub t minus one. And the other two factors are closed-form Gaussians from Equation 14.5!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912410
+  },
+  {
+    "id": "s42",
+    "act": 5,
+    "sub": "",
+    "tts": "Instead of multiplying three Gaussian densities and completing the square, Lemma A.1.2 in Appendix A gives a faster linear-algebra path. Holding x sub zero fixed, the pair x sub t minus one and x sub t is jointly Gaussian. Their means are square root of alpha bar sub t minus one times x sub zero and square root of alpha bar sub t times x sub zero, with variances one minus alpha bar sub t minus one and one minus alpha bar sub t. Their cross-covariance is square root of alpha sub t times one minus alpha bar sub t minus one times I.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912420
+  },
+  {
+    "id": "s43",
+    "act": 5,
+    "sub": "",
+    "tts": "Plugging those means, variances, and cross-covariance into Lemma A.1.2 with A equal to x sub t minus one and B equal to x sub t yields Equations 14.18 and 14.19 cleanly. The true forward-conditioned reverse posterior q of x sub t minus one given x sub t and x sub zero is an exact isotropic Gaussian: mean mu tilde sub t of x sub t and x sub zero, and covariance beta tilde sub t times I. Both mu tilde sub t and beta tilde sub t are completely explicit, deterministic functions of our hand-chosen alpha and beta schedule, requiring zero approximation whatsoever.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912430
+  },
+  {
+    "id": "s44",
+    "act": 5,
+    "sub": "",
+    "tts": "Inspect the exact posterior variance formula first: beta tilde sub t equals one minus alpha bar sub t minus one divided by one minus alpha bar sub t, all multiplied by beta sub t. Two quick sanity checks clarify its behavior immediately. Since alpha bar sub t equals alpha sub t times alpha bar sub t minus one is strictly smaller than alpha bar sub t minus one, the numerator is always strictly smaller than the denominator. Thus beta tilde sub t stays strictly below the forward step variance beta sub t. At large noisy t, beta tilde sub t nearly equals beta sub t, whereas as t approaches one it shrinks smoothly toward zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912440
+  },
+  {
+    "id": "s45",
+    "act": 5,
+    "sub": "",
+    "tts": "Now inspect the exact posterior mean mu tilde sub t of x sub t and x sub zero in Equation 14.19. It is a clean linear combination of our two known anchors, x sub zero and x sub t. Specifically, x sub zero takes weight square root of alpha bar sub t minus one times beta sub t over one minus alpha bar sub t, while x sub t takes weight square root of alpha sub t times one minus alpha bar sub t minus one over one minus alpha bar sub t. You never need to memorize those fractions to grasp their geometry: given both endpoints, the optimal midpoint estimate for x sub t minus one is a precision-weighted blend.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912450
+  },
+  {
+    "id": "s46",
+    "act": 5,
+    "sub": "",
+    "tts": "Check the two extremes of timestep t to feel how those two linear weights behave. When t is small, the intermediate state x sub t minus one sits right beside the clean origin x sub zero, so one minus alpha bar sub t minus one is tiny compared to beta sub t. The weight on x sub zero dominates, pulling mu tilde sub t sharply toward the clean image. Conversely, when t is large and x sub t is nearly pure noise, alpha bar sub t minus one vanishes while one minus alpha bar sub t minus one nearly equals one minus alpha bar sub t. The clean-image weight fades away and mu tilde sub t stays close to square root of alpha sub t times x sub t.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912460
+  },
+  {
+    "id": "s47",
+    "act": 5,
+    "sub": "",
+    "tts": "Now place our two Gaussians side by side inside the denoising KL term L sub t minus one. On the left sits the exact tractable posterior q of x sub t minus one given x sub t and x sub zero, with mean mu tilde sub t and covariance beta tilde sub t times I. On the right sits our learned reverse transition p sub theta of x sub t minus one given x sub t, with neural mean mu sub theta of x sub t and t and fixed covariance sigma sub t squared times I. Earlier we promised to reveal the natural analytical choice for sigma sub t squared: we set sigma sub t squared equal to beta tilde sub t so both Gaussians share identical covariance.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912470
+  },
+  {
+    "id": "s48",
+    "act": 5,
+    "sub": "",
+    "tts": "Matching the covariance to beta tilde sub t times I unlocks Lemma A.1.3 and Equation 14.20 of the lecture notes. What is the KL divergence between two multivariate Gaussians N of m sub one comma Sigma and N of m sub two comma Sigma sharing the exact same positive definite covariance matrix Sigma. Subtracting their two log densities cancels both normalizing constants and the quadratic term in x transpose Sigma inverse x completely. Taking expectation under the first Gaussian leaves a single crisp quadratic form in the difference of their means: one half times m sub one minus m sub two transpose times Sigma inverse times m sub one minus m sub two.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912480
+  },
+  {
+    "id": "s49",
+    "act": 5,
+    "sub": "",
+    "tts": "Substitute our matched covariance Sigma equal to beta tilde sub t times I and our two means mu tilde sub t and mu sub theta directly into that quadratic identity. Matrix inversion becomes scalar division by beta tilde sub t, producing Equation 14.21: for every t from two through capital T, the denoising loss L sub t minus one equals the expectation under q of one over two beta tilde sub t times the squared L2 distance between mu tilde sub t of x sub t and x sub zero and mu sub theta of x sub t and t. Since the ELBO subtracts every L sub t minus one, maximizing the ELBO reduces directly to minimizing squared mean-prediction error.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912490
+  },
+  {
+    "id": "s50",
+    "act": 5,
+    "sub": "",
+    "tts": "We now have a concrete, differentiable loss function in theta, right where Tengyu Ma closed the whiteboard derivation before previewing one final simplification. Look carefully at the two vectors inside that squared norm in Equation 14.21: our neural network mu sub theta of x sub t and t already receives the noisy state x sub t as input, while the target posterior mean mu tilde sub t is a linear combination of x sub t and x sub zero, which by Equation 14.5 is determined by x sub t and the cumulative noise epsilon hat sub t. Instead of predicting the posterior mean directly, what simpler unknown vector can the network predict so that x sub t cancels out completely?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22912500
+  },
+  {
+    "id": "s51",
+    "act": 6,
+    "sub": "",
+    "tts": "That simpler unknown vector is the exact cumulative Gaussian noise epsilon hat sub t that corrupted x sub zero into x sub t! Let us finish the Section 14.3 derivation from the CS229 lecture notes to watch mean matching collapse into pure noise prediction. Recall our closed-form forward jump in Equation 14.5: x sub t equals square root of alpha bar sub t times x sub zero plus square root of one minus alpha bar sub t times epsilon hat sub t. Inverting this linear relation for the unknown clean image gives x sub zero equals x sub t minus square root of one minus alpha bar sub t times epsilon hat sub t, divided by square root of alpha bar sub t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912510
+  },
+  {
+    "id": "s52",
+    "act": 6,
+    "sub": "",
+    "tts": "Now substitute that formula for x sub zero into mu tilde sub t from Equation 14.19. Applying two simple identities, alpha bar sub t equals alpha sub t times alpha bar sub t minus one and alpha sub t equals one minus beta sub t, merges the coefficients on x sub t into exactly one minus alpha bar sub t, canceling the denominator completely! What survives is Equation 14.22: mu tilde sub t equals one over square root of alpha sub t times the quantity x sub t minus beta sub t over square root of one minus alpha bar sub t times epsilon hat sub t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912520
+  },
+  {
+    "id": "s53",
+    "act": 6,
+    "sub": "",
+    "tts": "Examine Equation 14.22 closely: inside the exact posterior mean mu tilde sub t, the noisy image x sub t is already given as input, and every alpha and beta factor is a known constant. The sole unknown vector is the cumulative noise epsilon hat sub t. Therefore, instead of predicting the full posterior mean directly, we introduce a noise-prediction neural network epsilon sub theta of x sub t and t, and define our reverse mean via the identical linear template in Equation 14.23: mu sub theta equals one over square root of alpha sub t times the quantity x sub t minus beta sub t over square root of one minus alpha bar sub t times epsilon sub theta of x sub t and t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912530
+  },
+  {
+    "id": "s54",
+    "act": 6,
+    "sub": "",
+    "tts": "Let us pause on our third and final archival reference plate from Section 14.3 of the CS229 lecture notes, enshrining the landmark DDPM result of Ho, Jain, and Abbeel in 2020. Subtract Equation 14.23 from Equation 14.22 inside our squared L2 norm: the shared x sub t terms vanish identically! Pulling out the remaining schedule prefactor yields Equation 14.24: for every t at least two, L sub t minus one equals beta sub t squared over two beta tilde sub t alpha sub t times one minus alpha bar sub t, multiplied by the expected squared Euclidean error between the true noise epsilon hat sub t and the network prediction epsilon sub theta of x sub t and t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22912540
+  },
+  {
+    "id": "s55",
+    "act": 6,
+    "sub": "",
+    "tts": "One final boundary check closes the entire derivation: the reconstruction loss L sub zero for the last step from x sub one to x sub zero. Modeling p sub theta of x sub zero given x sub one as a Gaussian with mean mu sub theta of x sub one at step one and variance sigma sub one squared times I gives Equation 14.25: squared reconstruction error scaled by one over two sigma sub one squared plus a constant d over two log two pi sigma sub one squared. Since alpha bar sub one equals alpha sub one, applying the exact same noise parameterization produces Equation 14.26, an identical weighted noise-prediction squared error, with discrete pixel truncation added in practical image systems.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912550
+  },
+  {
+    "id": "s56",
+    "act": 6,
+    "sub": "",
+    "tts": "Every single term in our variational lower bound, from the final reconstruction term L sub zero through every denoising term L sub one up to L sub capital T minus one, now shares the exact same structure: a positive timestep weight multiplying expected squared noise-prediction error. In practice, Ho and collaborators found that dropping those complicated analytical timestep weights and training with the unweighted noise-prediction loss simplifies implementation and produces even sharper visual quality. And recall our note on correlated cumulative noises: because each gradient step samples one independent timestep t, we only ever need one marginal draw epsilon from N of zero and I.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912560
+  },
+  {
+    "id": "s57",
+    "act": 6,
+    "sub": "",
+    "tts": "Look how concise the resulting five-step DDPM training loop in Equations 14.27 and 14.28 becomes. First, draw a clean example x sub zero from your dataset. Second, sample an integer timestep t uniformly from one through capital T. Third, sample a fresh standard Gaussian vector epsilon from N of zero and I. Fourth, jump directly to the corrupted input by setting x sub t equal to square root of alpha bar sub t times x sub zero plus square root of one minus alpha bar sub t times epsilon. Fifth, pass x sub t and t into epsilon sub theta and take one gradient step on the squared norm of epsilon minus epsilon sub theta.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912570
+  },
+  {
+    "id": "s58",
+    "act": 6,
+    "sub": "",
+    "tts": "Once training finishes, test-time generation runs that exact learned denoiser backward in time via Equation 14.29. First, sample an initial pure white noise image x sub capital T from the standard spherical Gaussian N of zero and I. Second, loop backward from t equals capital T down to one. At each step, evaluate the predicted noise epsilon sub theta of x sub t and t, plug it into Equation 14.23 to form the reverse mean mu sub theta, and update x sub t minus one equal to mu sub theta plus sigma sub t times xi, drawing fresh standard normal noise xi for every t above one and setting xi to zero at the final step.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912580
+  },
+  {
+    "id": "s59",
+    "act": 6,
+    "sub": "",
+    "tts": "Step back and admire the unbroken mathematical chain we assembled today. We designed a fixed, variance-preserving forward Markov chain q that nudges any data covariance smoothly toward identity and lets us teleport directly to x sub t in closed form. We invoked Anderson's reverse-time diffusion theorem to justify Gaussian reverse kernels p sub theta. We bridged directly from last week's EM evidence lower bound, shattered the trajectory KL divergence into single-step terms via the KL chain rule, conditioned on x sub zero to make every Gaussian posterior exact through Bayes' rule and Lemma A.1.2, matched covariances, and watched the entire ELBO collapse into pure noise prediction.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912590
+  },
+  {
+    "id": "s60",
+    "act": 6,
+    "sub": "",
+    "tts": "What began as an intractable high-dimensional integral over thousands of latent image variables collapsed into a five-line training loop asking a neural network to inspect a noisy image and guess the exact Gaussian noise added to it. In the next lecture, we will deepen this noise-prediction viewpoint and connect it formally back to Anderson's reverse stochastic differential equation. We will prove how predicting epsilon sub theta is mathematically equivalent to estimating the score function nabla sub x log p sub t, how continuous-time probability flow ordinary differential equations enable deterministic sampling, and how modern samplers compress one thousand denoising steps down to just a handful.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22912600
+  }
+]
