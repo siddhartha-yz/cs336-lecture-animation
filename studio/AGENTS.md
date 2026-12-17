@@ -1,5 +1,7 @@
 # True 3B1B Studio — Agent Execution Protocol (v5 · Zero-Oversight Edition)
 
+**Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
+
 You are building **True 3Blue1Brown v4** mathematical animations (`1920×1080 @ 60fps`) inside this self-contained `studio/` workspace. Follow this **7-step ironclad loop** strictly — every quality rule (including adaptive 2× text sharpness, explicit 1:1 subtitles, 50ms WAV RMS alignment, frame-locked `onAt()` animation sync, and **Mandatory Independent Read-Only Adversarial Reviewer Sign-Off**) is structurally enforced by hard-blocking CLI & GitHub CI gates.
 
 ## 1. The 7-Step Zero-Oversight Workflow
@@ -11,7 +13,7 @@ Run all commands from `studio/` (use `./bin/studio ...`):
    ./bin/studio init <slug> --source <path/to/source.md> --title "<Title>" --acts <N>
    ```
 2. **Author grounded intake WITH MANDATORY explicit 1:1 `segments`** (`projects/<slug>/intake/narration.json` + `storyboard.md`)
-   - **Strict Source Grounding**: Every theorem, proof step, numerical example, and notation MUST trace directly to `intake/source.md` (and real lecture transcript via `yt-dlp` when available). Never fabricate filler metaphors or cram an entire textbook chapter into 15 minutes.
+   - **Strict Source Grounding**: Every theorem, proof step, numerical example, and notation must be checked against the original lecture or text. Record timestamps or edition and pages, edits and visual extensions in `intake/source.md` or the storyboard. A generated summary is not evidence. Never fabricate filler metaphors or cram an entire textbook chapter into 15 minutes.
    - **MANDATORY Explicit 1:1 `"segments"` (`[SUB-SEGMENTS-MISSING]` / `[SUB-SEGMENTS-DRIFT]`)**: Every scene object in `narration.json` MUST author exact 1:1 `{"en": ..., "zh": ...}` subtitle cues from day one — NEVER rely on heuristic Gale–Church splitting!
      ```json
      [

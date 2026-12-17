@@ -1,5 +1,7 @@
 # 通用多学科 3Blue1Brown 金标课程动画 · 导演、声音、原生多 Agent / Swarm 编排与一次过审规范（v6 · True 3B1B v4 Gold）
 
+**所有课程先读 [个人文献阅读器 · 文案与制作规范](studio/EDITORIAL.md)。** 以自己舒服地读原著、跟原课为先，发布合集其次。保留作者原话，只做可追溯的轻编辑和翻译；不由模型创作旁白。
+
 本文件定义 **主控导演 Agent（Gemini / Antigravity）** 在通用多学科 **True 3B1B v4** 金标课程动画流水线中的顶层规划、严格一手真源采集、统一英文 `Orus` 声音全链路、原生多 Agent / Swarm 编排与 **“只审一遍就够（One-Pass Gold）”** 多模态终审签核协议。分幕动画编码规范见 [AGENTS.md](AGENTS.md)、[视觉宪法 v4](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v4.md)、[制作流程 v6](docs/production-flow.md) 与 [Stanford CS229 路线图](docs/cs229-roadmap.md)。
 
 > **True 3B1B v4 核心定版升级（适用于 Stanford CS229、MiniMax-M4 及所有新课程）**：全面沉淀实战检验，永久确立 **True 3B1B v4 Gold Standard** —— **纯英文极简画布（`on_screen_terms: "en"`，零画内中文，中文 100% 放外挂/软封装字幕）**、**4× 超采样无 Hinting 文字精灵引擎（`pipeline/templates/true3b1b/draw.ts`）**、**零抖动锁定 2D 相机（`ampScale=0, ampY=0` + `60-frame static-shimmer = 0`）**、**300gsm 档案棉纸与水彩钢笔原语（`paper-texture.ts` + `PAPER_INK`）**、**统一英文 `Orus`（Vertex AI `global` · `gemini-3.8-flash-tts`）**、**LLM 不参与文字创作（100% 一手原录 + 官方讲义）**、**CS229 Master Edition 深度时长（60 镜 `42–46 min` / L01 40 镜 `30–34 min`）**、**零 Swap 本地优先交付（严禁 GCS 上传）** 与 **一次过审五步签核**。已永久弃用 ChatGPT / Codex 派单（及旧标签 `owner:codex` / `stage:ready-for-codex`），100% 严格保留独立 worktree/分支隔离、全部确定性门禁与 OPEN PR 人工确认合并机制。
@@ -19,7 +21,7 @@
 
 ---
 
-## 2. 阶段 A：顶层规划与严格一手真源逐字纪律（`stage:plan`）
+## 2. 阶段 A：顶层规划与原文轻编辑纪律（`stage:plan`）
 
 ### 铁律：LLM 不参与文字创作（100% 真实原录 + 官方讲义）
 

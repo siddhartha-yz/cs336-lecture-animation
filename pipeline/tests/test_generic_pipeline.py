@@ -444,6 +444,9 @@ class GenericPipelineTests(unittest.TestCase):
             self.assertIn("dominant_trap", b1)
             self.assertNotIn("nash_fixed_point", b1)
             self.assertIn("nash_fixed_point", b2)
+            for brief in (b1, b2):
+                self.assertIn("studio/EDITORIAL.md", brief)
+                self.assertIn("禁止补写旁白", brief)
             self.assertIn("3B1B Canvas 2D API", b1)
             self.assertIn("#345", b1)
 

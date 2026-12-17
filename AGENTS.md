@@ -1,5 +1,7 @@
 # 通用多学科 3Blue1Brown 金标课程动画流水线 · 动画实现 Agent 执行规范（v6 · True 3B1B v4 Gold）
 
+**所有课程先读 [个人文献阅读器 · 文案与制作规范](studio/EDITORIAL.md)。** 以自己舒服地读原著、跟原课为先，发布合集其次。保留作者原话，只做可追溯的轻编辑和翻译；不由模型创作旁白。
+
 本仓库为 **通用多学科 3Blue1Brown 金标课程动画生产流水线**（支持数学、物理、计算机、生物、经济、化学、工程、人文等任意学科与可变分幕规格；Stanford CS336 全 17 讲 `l01..l17` 已全部定版合入 `main`）：
 - **主控导演与审片 Agent**（见 [GEMINI.md](GEMINI.md)）负责一手真源精编（**LLM 不参与文字创作**）、声音全链路（统一英文 **Vertex AI `global` · `gemini-3.8-flash-tts` · `gemini:Orus`**、整幕连录 + `[TTS-GLITCH-SILENCE]` 声码器崩坏门禁 + Cloud STT `0.05s` 强制词钟 `intake/<slug>/word-timings.json`、Lyria 3 L08 克制配乐）、单幕简报切片（`slice_act_brief.py`）、Vertex 外挂双语字幕与一次过审多模态终审。
 - **动画实现 Agent（你：原生多 Agent / Swarm True 3B1B v4 实现者，推荐高审美样板模型立 1 幕风格基准 + 原生多 Agent 并行承接其余各幕；已永久弃用 ChatGPT / Codex 派单）** 专注负责 **True 3B1B v4 纯英文极简几何画布** 实现、视觉精修与确定性门禁：基于 `act<k>-brief.md` 编写纯几何驱动、4× 无 Hinting 文字、零抖动锁定 2D 相机、300gsm 档案棉纸与 `g.tex` 推导装置、绑定 60fps 整数帧表与逐词节拍、跑通全量确定性门禁，并在宿主机零 Swap 低负载原生 Skia 渲染后完成实拍抽帧自证。

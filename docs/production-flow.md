@@ -1,5 +1,7 @@
 # 制作流程 v6 · True 3B1B v4 Gold：一手真源 + 英文 `Orus` + 4× 无 Hinting / 300gsm 棉纸引擎 + 零 Swap 本地交付
 
+**所有课程先读 [个人文献阅读器 · 文案与制作规范](../studio/EDITORIAL.md)。** 以自己舒服地读原著、跟原课为先，发布合集其次。保留作者原话，只做可追溯的轻编辑和翻译；不由模型创作旁白。
+
 本流程将严格一手真源采集（**LLM 不参与文字创作**）、统一英文学者声音导演（Vertex AI `global` · `gemini-3.8-flash-tts` · `gemini:Orus` + `[TTS-GLITCH-SILENCE]` 崩坏拦截 + Cloud STT `0.05s` 词钟）、原生多 Agent / Swarm **True 3B1B v4**（纯英文零汉字画布 + 4× 超采样无 Hinting 文字引擎 + 锁定 2D 相机 + 300gsm 档案棉纸）、零 Swap 低负载原生 Skia 本地渲染（**严禁 GCS 上传**）、Vertex 零断档外挂字幕与 **“只审一遍就够（One-Pass Review Signoff）”** 闭环整合为统一生产线。已永久弃用 OpenAI Codex 派单（原 `dispatch_codex.py` / `orchestrate_40m.py` / [docs/codex-cloud-setup.md](codex-cloud-setup.md) 仅作历史归档与单测兼容保留）。
 
 ```text

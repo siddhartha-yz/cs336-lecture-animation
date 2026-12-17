@@ -168,6 +168,7 @@ def slice_act_brief(
         "",
         f"- **课程 / 学科 / 标题**：`{course}` · `{subject}` · {brief.get('title', slug)}",
         f"- **本幕规模与锁帧**：共 **{len(cut_scenes)} 镜**，`{speech_frames}f` 口播 + `{hold_frames}f` 静默留白 = **`{total_frames}f` ({total_frames / 3600:.2f} min @ 60fps)**",
+        "**个人文献阅读器**：按原课或原著定稿做图，保留作者表达。禁止补写旁白、装饰文案、预告或题设。原例的模拟须标明、可复算，区分实测与理论值；出处不明退回核对。详见 studio/EDITORIAL.md。",
         f"- **本幕提问镜**：{q_summary}",
         f"- **唯一允许改动目录**：`lectures/{slug}/src/acts/act{act_no}/`（严禁改 `id` / `kind` / `frames` / `holdFrames` 或触碰其他幕与 `intake/`）",
         "",
