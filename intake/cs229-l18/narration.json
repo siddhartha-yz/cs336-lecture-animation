@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01_quarter_finale_roadmap",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome to the final lecture of Stanford CS229 for this quarter. Today we bring our study of reinforcement learning all the way to the frontier of modern large language models. We have three tightly connected goals. First, we finish our discussion of policy gradient algorithms, building sharp intuition for why the gradient estimator works and how causal reward-to-go and baselines tame its variance. Second, we unpack Proximal Policy Optimization, known as PPO, alongside modern post-training variants like GRPO and CISPO that power frontier language models. Finally, we translate autoregressive text generation into a Markov decision process and show how reinforcement learning with verifiable rewards trains long chain-of-thought reasoning using thinking tokens.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291801
+  },
+  {
+    "id": "s02_expected_return_objective",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us pick up where we left off with the REINFORCE algorithm in the finite-horizon setting. A trajectory tau records states and actions from step zero to horizon capital T: s zero, a zero, s one, a one, continuing through s sub T minus one, a sub T minus one, and terminal state s sub T. The initial state s zero is drawn from mu, each action a sub t is sampled from our randomized policy pi sub theta given s sub t, and the environment transitions via P sub s t a t. Our objective eta of theta maximizes the expected discounted total return f of tau, summed from t equals zero to T minus one.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291802
+  },
+  {
+    "id": "s03_expectation_gradient_trap",
+    "act": 1,
+    "sub": "",
+    "tts": "Look closely at our objective eta of theta, written compactly as the expectation over trajectories tau drawn from P sub theta of return f of tau. At first glance, differentiating with respect to theta seems routine, yet a structural obstacle blocks us immediately. Inside the expectation, f of tau has zero dependence on theta. Every bit of parameter dependence lives inside the sampling distribution P sub theta itself. Naively pushing the gradient inside the expectation differentiates f of tau and gives zero. Even the variational autoencoder reparameterization trick fails here, because we only observe scalar rewards and never know analytical gradients of the reward or transition dynamics.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291803
+  },
+  {
+    "id": "s04_reinforce_log_derivative",
+    "act": 1,
+    "sub": "",
+    "tts": "To differentiate through a sampling distribution without knowing transition probabilities, REINFORCE relies on the log-derivative identity. Writing the expectation as an integral of P sub theta of tau times f of tau, we move the gradient inside and rewrite gradient P sub theta as P sub theta times gradient log P sub theta, returning directly to an expectation under P sub theta. Now factor the trajectory probability into mu of s zero, every policy factor pi sub theta of a sub t given s sub t, and every transition probability. Taking the logarithm converts that product into a sum, and differentiating with respect to theta eliminates every unknown transition term completely.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291804
+  },
+  {
+    "id": "s05_weighted_likelihood_intuition",
+    "act": 1,
+    "sub": "",
+    "tts": "Last lecture we derived the policy gradient formula algebraically, so today let us stare at what it actually means. The gradient of eta of theta equals the expectation over trajectories sampled from pi sub theta of the sum over t of gradient log pi sub theta of a sub t given s sub t, multiplied by total return f of tau. That sum of log-policy gradients is the trajectory score, pointing in the parameter direction that increases the likelihood of the sampled actions. Total return acts as a scalar weight. High-reward trajectories get heavy weight, strongly reinforcing their actions, whereas zero-reward trajectories get zero weight and receive no reinforcement.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291805
+  },
+  {
+    "id": "s06_zero_expected_score_lemma",
+    "act": 1,
+    "sub": "",
+    "tts": "Even without transition dynamics, this estimator is still unnecessarily complicated, and one elementary probability identity simplifies it sharply. Take any random variable x drawn from a distribution p sub theta, and evaluate the expectation of gradient log p sub theta of x. That expectation is always identically zero. Expand it as the integral of p sub theta of x times gradient log p sub theta of x. By the chain rule, gradient log p sub theta equals gradient p sub theta divided by p sub theta, so the density cancels cleanly. Pull the gradient outside the integral of p sub theta, which always equals one, and the derivative of constant one is zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291806
+  },
+  {
+    "id": "s07_causality_proof_plate",
+    "act": 1,
+    "sub": "",
+    "tts": "That zero-expected-score identity is intuitive: with no reward preference across actions, the expected gradient vanishes. Even better, multiplying the score by any quantity independent of action a sub t still yields zero expectation. Pull the sum over t outside the policy gradient and split the inner reward sum over t prime into past rewards where t prime is less than t, and future rewards where t prime is at least t. Conditioning on history up to state s sub t via the law of total expectation turns the past reward sum into a deterministic constant. By the Markov property, the inner expectation depends only on s sub t, evaluates to zero, and cancels every past-reward term.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291807
+  },
+  {
+    "id": "s08_tower_property_clarification",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us pause on a sharp student question raised in lecture about that cancellation. Seeing the expectation of a product A times B vanish, one might worry we secretly assumed the expectation of A times B equals the expectation of A times the expectation of B. That factorization is false in general for correlated random variables, and we are never using it here. Instead, we invoke the law of total expectation, also called the tower property. Inside the inner conditional expectation, we have already conditioned on every random variable from time zero through state s sub t. Once that history is fixed, the entire past reward sum B is literally a constant and pulls straight out.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291808
+  },
+  {
+    "id": "s09_reward_to_go_intuition",
+    "act": 1,
+    "sub": "",
+    "tts": "Once every past-reward term cancels to zero, our policy gradient simplifies to a remarkably crisp causal form. For each time step t from zero to T minus one, the score gradient of log pi sub theta of a sub t given s sub t is weighted solely by future rewards from step t onward, called the reward-to-go and denoted capital R greater than or equal to t. Intuitively, the message is unmistakable. Whatever rewards arrived before step t are already locked in history, and nothing action a sub t does now can possibly alter them. You should reinforce or discourage today's decision solely according to the future payoff that today's action can still influence.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291809
+  },
+  {
+    "id": "s10_baseline_invariance_setup",
+    "act": 1,
+    "sub": "",
+    "tts": "We can apply this exact same conditional-expectation trick a second time, unlocking a tool indispensable in practice. Suppose at step t we pick any function capital B of s sub t depending solely on current state s sub t, with no dependence on action a sub t or future states and rewards. Conditioned on history up to s sub t, B of s sub t is once again a deterministic constant. Pulling it outside the inner expectation over a sub t leaves our zero expected score, so the expectation of score times B of s sub t equals zero. Therefore we may subtract any state-dependent baseline B of s sub t from reward-to-go without adding any bias.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291810
+  },
+  {
+    "id": "s11_shifted_rewards_paradox",
+    "act": 2,
+    "sub": "",
+    "tts": "At first sight, subtracting a zero-mean term looks pointless because the theoretical expectation never changes. In real training, however, we never compute exact expectations, because we must estimate gradients empirically from finite sampled trajectories. Take Tengyu's concrete example from lecture. Suppose at state s sub t, a weaker action yields return 10 and a stronger action yields return 11, making 10 the worst possible outcome. Without a baseline, our empirical gradient weights the weaker action by positive 10 and the stronger action by positive 11. On the surface, every update positively reinforces both actions, merely pushing the stronger action slightly harder than the weaker one.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291811
+  },
+  {
+    "id": "s12_centered_advantage_clarity",
+    "act": 2,
+    "sub": "",
+    "tts": "Now watch what happens the instant we subtract a baseline of 10.5 from those exact same returns of 10 and 11. The weaker action immediately gets a centered weight of minus 0.5, while the stronger action gets plus 0.5. In exact expectation, both estimators point along the same vector because only relative differences survive once all action scores average out. On finite samples, however, centering delivers a far cleaner and more direct learning signal. Rather than positively reinforcing every sampled action and hoping large positive terms cancel in expectation, the centered update explicitly penalizes below-average actions with negative weight and explicitly rewards above-average actions with positive weight.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291812
+  },
+  {
+    "id": "s13_state_dependent_baseline_question",
+    "act": 2,
+    "sub": "",
+    "tts": "A sharp student in lecture immediately pushed on this arithmetic example, spotting a subtle flaw if you only subtract one fixed global number like 10.5 everywhere. Suppose our Markov decision process visits states with wildly different reward scales: from one promising state, actions yield future returns between 10 and 11, whereas from a tougher state elsewhere in the episode, future returns always fall between zero and one. Subtracting a single fixed constant across the entire task cannot center both states simultaneously. Thinking through the statistical role of the baseline as a function of state, how does letting B depend on s sub t unlock dramatic variance reduction across the whole trajectory?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291813
+  },
+  {
+    "id": "s14_control_variates_and_scales",
+    "act": 2,
+    "sub": "",
+    "tts": "A state-dependent baseline adapts its shift to each state individually. In the rich state where returns lie between 10 and 11, B of s sub t subtracts 10.5, centering them on minus 0.5 to plus 0.5. In the harsher state where returns lie between zero and one, B of s sub t subtracts 0.5, centering those returns onto the exact same balanced interval. Statistically, this is the classical control variate technique: find a zero-mean quantity correlated with your noisy estimator and subtract it out. Because B of s sub t tracks each state's typical return scale, subtracting it normalizes every state onto one footing and sharply cuts variance.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291814
+  },
+  {
+    "id": "s15_thousand_scale_variance_demo",
+    "act": 2,
+    "sub": "",
+    "tts": "Our lecture notes make this variance collapse vivid with one stark numerical example. Fix step t and suppose reward-to-go takes only two values with fifty-fifty probability: 1,001 or 998. Since expected score is zero, suppose the two corresponding score vectors are equal and opposite, vector z for the higher outcome and minus z for the lower outcome. Without a baseline, a single sample swings wildly between plus 1,001 times z and minus 998 times z, even though the true mean is just 1.5 times z. Subtract a baseline of 1,000, and the two samples shrink to plus 1 times z and plus 2 times z, preserving the exact mean while collapsing variance dramatically.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291815
+  },
+  {
+    "id": "s16_value_function_baseline_algo",
+    "act": 2,
+    "sub": "",
+    "tts": "The near-optimal state-dependent baseline is the expected future return from state s sub t under the current policy, which is precisely the value function V superscript pi sub theta of s sub t. Even better, because any function of s sub t keeps the gradient unbiased, even a crude value estimate reduces variance safely. This gives Algorithm 7 in our notes, vanilla policy gradient with a baseline. Each iteration collects trajectories under the current policy, fits B of s sub t by minimizing squared error against observed reward-to-go across trajectories and steps, and updates theta using the centered scores, often dropping the outer gamma to the t factor empirically for stronger updates.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291816
+  },
+  {
+    "id": "s17_vanilla_pg_training_loop",
+    "act": 2,
+    "sub": "",
+    "tts": "Stepping back, every vanilla policy gradient method follows the exact same three-stage rhythm. First, execute your current policy pi sub theta in the environment to sample a batch of trajectories, say 120 complete rollouts. Second, replace the theoretical expectation in our policy gradient identity with the empirical sample mean across those 120 trajectories to form an unbiased gradient estimate nabla hat eta of theta. Third, take a gradient ascent step, updating theta to theta plus a learning rate alpha times that estimated gradient. Clean, model-free, and mathematically sound, this loop requires nothing beyond sampling transitions and querying scalar rewards, making it applicable even to environments with massive continuous or discrete action spaces.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291817
+  },
+  {
+    "id": "s18_on_policy_data_waste",
+    "act": 2,
+    "sub": "",
+    "tts": "Yet vanilla policy gradient hides a severe practical bottleneck: it is strictly on-policy. Look at the distribution subscript on our gradient expectation: every trajectory tau must be sampled from the exact current policy pi sub theta whose gradient we are evaluating. Suppose you sample trajectories under theta, estimate the gradient, and take one gradient ascent step to new parameters. Now imagine taking a second gradient step on that same batch of trajectories. Strictly speaking, that is invalid. The instant theta moved, your stored trajectories came from an older policy, no longer matching the current distribution. Every rollout gets used for one gradient update and then thrown straight away.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291818
+  },
+  {
+    "id": "s19_sampling_cost_in_practice",
+    "act": 2,
+    "sub": "",
+    "tts": "Throwing away an entire batch of trajectories after a single gradient step is painfully wasteful in real-world reinforcement learning. In robotics simulations or large language model post-training, sampling rollouts is often the single most expensive part of the entire pipeline, and switching hardware back and forth between trajectory generation and gradient computation incurs steep overhead. Once we have paid that heavy compute bill to collect a rich batch of rollouts from our policy, we naturally want to squeeze much more learning out of them by performing several gradient updates before going back to sample fresh trajectories. Breaking out of single-step on-policy waste is the core motivation behind Proximal Policy Optimization.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291819
+  },
+  {
+    "id": "s20_ppo_humble_scientific_framing",
+    "act": 2,
+    "sub": "",
+    "tts": "Before we write down the equations of Proximal Policy Optimization, introduced by Schulman and colleagues in 2017, it is worth keeping a candid scientific caveat in mind. Unlike our exact proof of the zero-score identity, why PPO succeeds across so many domains remains somewhat mysterious at a deep theoretical level. Researchers offer multiple competing justifications, none of them completely airtight, and PPO itself is far from perfect. As we will see shortly, modern language model post-training still struggles with training stability and requires careful tweaks, with open-source labs still debating the best stabilization recipe. With that honest perspective in view, let us build PPO step by step from importance sampling.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291820
+  },
+  {
+    "id": "s21_naive_old_policy_trap",
+    "act": 3,
+    "sub": "",
+    "tts": "Let theta old denote the frozen policy parameters that generated our stored batch of trajectories, and suppose we have already taken a couple of gradient steps to reach a nearby parameter vector theta. Our goal is to evaluate and improve the current policy pi sub theta using rollouts drawn from pi sub theta old. Plugging old trajectories straight into the objective without adjustment fails immediately: an unweighted average over rollouts from pi sub theta old simply estimates the return eta of theta old, telling us nothing about how updated parameters theta perform. Bridging the gap between sampling policy pi sub theta old and target policy pi sub theta requires correcting for the distribution shift.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291821
+  },
+  {
+    "id": "s22_importance_sampling_identity",
+    "act": 3,
+    "sub": "",
+    "tts": "The classic statistical bridge between two probability distributions is importance sampling. Suppose you want the expectation of a function f of x under a target distribution p sub theta, while holding only samples drawn from a proposal distribution q. Write the target expectation as the integral of p sub theta of x times f of x dx. Multiply and divide inside the integral by q of x, grouping q of x as the new sampling density and leaving the likelihood ratio p sub theta of x over q of x multiplying f of x. That gives an exact identity: expectation under p sub theta equals expectation under q weighted by the density ratio p sub theta over q.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291822
+  },
+  {
+    "id": "s23_action_vs_state_decomposition",
+    "act": 3,
+    "sub": "",
+    "tts": "Applying importance sampling to full reinforcement learning trajectories hits a subtle catch. At step t, randomness splits into two nested layers: first, state s sub t comes from the state visitation distribution d sub theta comma t induced by running policy pi sub theta up to step t. Second, conditioned on s sub t, action a sub t is drawn from pi sub theta of a sub t given s sub t. Correcting the inner action choice is easy via the likelihood ratio r sub t of theta, defined as pi sub theta over pi sub theta old. Reweighting outer state visitation, however, is intractable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291823
+  },
+  {
+    "id": "s24_local_surrogate_approximation",
+    "act": 3,
+    "sub": "",
+    "tts": "Because we cannot cleanly reweight full state visitation across long horizons, PPO makes a pragmatic local approximation. We keep the exact likelihood ratio r sub t of theta to correct each local action distribution, while substituting the old state visitation distribution d sub theta old comma t directly from our stored rollouts. Summing over time steps yields the local importance-weighted surrogate J sub IS of theta, averaging r sub t of theta times reward-to-go R greater than or equal to t under old states and actions. Notice the hidden contract behind this big approximation: reusing old state visitation remains accurate only while our updated policy pi sub theta stays close to pi sub theta old.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291824
+  },
+  {
+    "id": "s25_advantage_and_kl_anchor",
+    "act": 3,
+    "sub": "",
+    "tts": "Starting from that local surrogate, PPO adds two stabilizing refinements. First, just as in vanilla policy gradient, we replace raw reward-to-go R greater than or equal to t by subtracting a value-function baseline under the old policy, defining the advantage estimate A hat sub t equals R greater than or equal to t minus V old of s sub t. Positive advantage marks a good action beating baseline, whereas negative advantage marks a bad action falling below baseline. In many classical control tasks, practitioners sharpen A hat sub t with generalized advantage estimation and often add a KL-divergence penalty to discourage drifting too far from the old or reference policy.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291825
+  },
+  {
+    "id": "s26_unclipped_ratio_explosion_question",
+    "act": 3,
+    "sub": "",
+    "tts": "Now pause and stress-test our advantage-weighted surrogate before adding PPO's signature twist. Suppose we collect one batch of trajectories from pi sub theta old, compute advantages A hat sub t, and run several consecutive gradient ascent steps maximizing the unclipped product r sub t of theta times A hat sub t. Suppose a sampled action has positive advantage, so each gradient step pushes pi sub theta higher until the likelihood ratio r sub t climbs to 5 or even 10, or suppose a negative-advantage action gets hammered down until r sub t plunges near zero. Why does optimizing that unclipped linear product destabilize learning and violate the very assumption behind our local surrogate?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291826
+  },
+  {
+    "id": "s27_ppo_four_cases_plate",
+    "act": 3,
+    "sub": "",
+    "tts": "Without a brake, maximizing r sub t times A hat sub t pushes pi sub theta far from pi sub theta old, breaking our local state approximation and causing severe overshooting. PPO resolves this with four clean regimes. For positive advantage, if r sub t already exceeds one plus epsilon high, PPO caps the objective flat with zero gradient, while keeping normal updates below that ceiling. For negative advantage, if r sub t already sits below one minus epsilon low, PPO flattens the objective to halt punishment, while keeping updates active above that floor. All four regimes collapse into one famous expression: C sub t equals the minimum of r sub t times A hat sub t and clipped r sub t times A hat sub t.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291827
+  },
+  {
+    "id": "s28_concrete_min_clip_walkthrough",
+    "act": 3,
+    "sub": "",
+    "tts": "That compact minimum-and-clip formula trips up almost everyone on first sight, so test it with exact numbers from lecture. Fix positive advantage A hat sub t greater than zero, with epsilon low at 0.2 and epsilon high at 0.28. First, suppose ratio r sub t jumps to 10. Unclipped gives 10 times A hat sub t, while clipping clamps it to 1.28 times A hat sub t. The minimum picks 1.28 times A hat sub t, a constant with zero gradient. Second, suppose r sub t is only 0.5 on a good action. Clipping raises 0.5 to 0.8 times A hat sub t, so the minimum selects unclipped 0.5 times A hat sub t, preserving the active gradient.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291828
+  },
+  {
+    "id": "s29_negative_advantage_mirror_logic",
+    "act": 3,
+    "sub": "",
+    "tts": "Now check how the exact same minimum operator flips behavior automatically when advantage A hat sub t is negative, meaning the sampled action performed worse than baseline. Multiplying any inequality by a negative number reverses its direction. Suppose r sub t falls to 0.5, below one minus epsilon low at 0.8. Then unclipped 0.5 times A hat sub t is less negative, hence algebraically larger, than clipped 0.8 times A hat sub t. The minimum therefore picks clipped 0.8 times A hat sub t, a constant with zero gradient that stops further punishment. Conversely, when r sub t exceeds 0.8, say at 1.5, unclipped 1.5 times A hat sub t is smaller, keeping the negative gradient active.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291829
+  },
+  {
+    "id": "s30_asymmetric_clipping_and_diversity",
+    "act": 3,
+    "sub": "",
+    "tts": "In class, a student rightly noted that zeroing out gradients whenever the policy already moved in the right direction slows learning down. That slowdown is intentional: staying inside a proximal neighborhood preserves our local surrogate. Even more interestingly, language model practitioners often choose asymmetric clipping bounds, setting epsilon low near 0.2 while raising epsilon high to 0.28. Relaxing the upper cap lets promising actions keep learning faster even when their probability doubles. Tightening the lower bound protects diversity: penalizing a bad action too aggressively can make the policy collapse prematurely into a rigid deterministic local minimum. Giving bad actions a little benefit of the doubt preserves exploration for better action combinations later.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291830
+  },
+  {
+    "id": "s31_introducing_cispo_minimax",
+    "act": 4,
+    "sub": "",
+    "tts": "PPO and its group-relative cousin GRPO dominated early language model post-training, yet practitioners kept discovering subtle failure modes when training very long reasoning chains. That brings us to a newer algorithm that has quickly become a favorite in research labs, including Tengyu Ma's own group: Clipped Importance Sampling Policy Optimization, abbreviated CISPO, proposed in the MiniMax-M1 technical report in 2025. While researchers still debate whether CISPO is the final theoretical answer, it represents one of the strongest practical alternatives to PPO clipping today. To see clearly how CISPO breaks from PPO and GRPO, let us plot their effective gradient weights side by side across both positive and negative advantages.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291831
+  },
+  {
+    "id": "s32_ppo_vs_cispo_positive_curve",
+    "act": 4,
+    "sub": "",
+    "tts": "First examine positive advantage, A hat sub t greater than zero, plotting the effective gradient weight against likelihood ratio r sub t. With no clipping at all, the weight follows a straight diagonal rising indefinitely with r sub t. Under PPO and GRPO, the weight climbs that diagonal up to one plus epsilon high, say 1.2, and then drops off a cliff straight to zero, shutting off learning completely for that token. CISPO takes a gentler path: beyond one plus epsilon high, it never drops the gradient to zero. Instead, it flattens the multiplier onto a constant plateau, capping step magnitude while keeping steady learning alive on every sampled token.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291832
+  },
+  {
+    "id": "s33_ppo_vs_cispo_negative_curve",
+    "act": 4,
+    "sub": "",
+    "tts": "Now flip to negative advantage, A hat sub t less than zero, where CISPO diverges sharply from PPO in both geometry and philosophy. Under PPO, ratios below one minus epsilon low are zeroed out to halt over-punishment, while ratios above that threshold remain completely unclipped along the rising diagonal line. CISPO flips that behavior completely: it applies the exact same upper-capped curve as on the positive side. Below the upper bound it remains linear, even for small ratios where the new policy already suppressed the bad action, which can empirically risk losing some diversity. Above the upper bound, however, CISPO clamps huge ratios flat instead of letting them grow linearly without limit.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291833
+  },
+  {
+    "id": "s34_cispo_stopgrad_formula",
+    "act": 4,
+    "sub": "",
+    "tts": "Look at the one-sided CISPO loss in Chapter 18 of our lecture notes to see why that curve emerges. CISPO minimizes the negative average over completions and tokens of stop-gradient of the minimum of r sub t of theta and epsilon high, times advantage A hat sub i and log pi sub theta of token y sub t given the prefix. Placing the clipped ratio inside stop-gradient turns it into a bounded weight while keeping a direct gradient through log pi sub theta. Probability ratios in language models easily explode: 0.6 divided by 0.2 is 3, and 0.6 divided by 0.01 leaps to 60. CISPO caps any runaway ratio before it destabilizes training.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291834
+  },
+  {
+    "id": "s35_open_clipping_frontier",
+    "act": 4,
+    "sub": "",
+    "tts": "Comparing PPO and CISPO reveals a deep lesson about the current state of reinforcement learning for large language models. PPO treats clipping as a directional trust region that shuts off updates once an action has moved far enough in the intended direction. CISPO treats clipping as a pure variance and stability guard against exploding importance weights, keeping a direct log-probability gradient alive for every token. Every few months, new papers propose hybrids combining aspects of both designs, clipping asymmetrically or blending upper and lower bounds. Because theory has not yet settled which clipping rule is fundamentally optimal, this remains one of the liveliest open frontiers in modern machine learning.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291835
+  },
+  {
+    "id": "s36_direct_answer_vs_thinking",
+    "act": 4,
+    "sub": "",
+    "tts": "With our optimization toolkit complete, we turn to the crowning application of this final lecture: applying reinforcement learning to large language models for deep reasoning. Start with a remarkably simple architectural shift called chain of thought. In standard prompting, you feed a question prompt x one through x sub l, such as one plus one, and ask the model to emit final answer y one through y sub k immediately. With chain of thought, the model first generates intermediate thinking tokens z one through z sub n before writing its answer. Often those thinking tokens sit between special start-thinking and end-thinking markers, though models like Qwen and DeepSeek variants also think seamlessly without explicit tags.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291836
+  },
+  {
+    "id": "s37_roger_tennis_balls_cot",
+    "act": 4,
+    "sub": "",
+    "tts": "To see why intermediate tokens transform what an autoregressive Transformer can solve, consider the grade-school problem in Section 18.1 of our notes: Roger starts with 5 tennis balls and buys 2 cans of 3 balls each. No human jumps straight to the final total without two linked calculations, and neither should a language model. Writing out trace z computes 2 times 3 equals 6, then adds 5 plus 6 equals 11, giving final answer a equals 11. Those extra tokens grant the Transformer two vital resources: extra sequential computation, literally more time to think, and scratchpad working memory letting later tokens condition on earlier partial results.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291837
+  },
+  {
+    "id": "s38_few_shot_and_zero_shot_cot",
+    "act": 4,
+    "sub": "",
+    "tts": "Chain of thought first arrived as a pure prompting discovery rather than a training algorithm. In 2022, Wei and colleagues introduced few-shot chain of thought: instead of showing only question-answer pairs, you concatenate several handcrafted worked demonstrations, each holding a question x, a natural-language trace z, and an answer a, before posing your new query. For sufficiently large models, showing its work sharply lifted arithmetic, symbolic, and commonsense reasoning. Soon after, Kojima and colleagues discovered zero-shot chain of thought, dropping all demonstrations. Simply appending the phrase, Let's think step by step, triggers multi-step reasoning automatically and often boosts accuracy by 5, 10, or even more than 20 percent.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291838
+  },
+  {
+    "id": "s39_why_sft_reasoning_stalls_question",
+    "act": 4,
+    "sub": "",
+    "tts": "Once researchers saw a five-word prompt jump reasoning accuracy by 10 or 20 percent, the obvious follow-up idea arrived immediately: why rely only on prompting when we can train the model directly to reason? The natural first attempt is supervised fine-tuning, also called instruction tuning. Collect a large dataset of math and logic problems paired with crisp, human-written step-by-step solutions, and train the model with standard cross-entropy loss to imitate those clean traces. While supervised fine-tuning works up to a point, it hits a frustrating wall when we try to scale to much harder reasoning tasks. Why do handcrafted, super-clean human solutions fall short as a scalable training signal for deep thinking?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291839
+  },
+  {
+    "id": "s40_messy_thinking_and_sft_limit",
+    "act": 4,
+    "sub": "",
+    "tts": "Inspect the raw thinking tokens of open-source reasoning models, since closed models expose only summaries, and a surprising truth emerges. Effective machine reasoning looks nothing like a polished shortest proof. Instead, it is lengthy and full of messy back-and-forth: testing an idea, expressing skepticism, using compact shorthand, backtracking from dead ends, and checking prior algebra, much like a human working on scratch paper. Even more strikingly, studies found that training on overly succinct, ultra-clean derivations actually hurts performance, because thinking concisely in one flawless shot is too hard for the model. Humans neither scale manual annotation nor know how to handcraft optimal messy thought traces.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291840
+  },
+  {
+    "id": "s41_rlvr_core_breakthrough",
+    "act": 5,
+    "sub": "",
+    "tts": "This exact bottleneck explains why reinforcement learning transformed reasoning models through Reinforcement Learning with Verifiable Rewards, or RLVR. The beauty of RLVR is its complete liberation from step-by-step supervision. You never annotate how the model should think, which intermediate steps to try, or how long to deliberate. Instead, you let the model sample an entire chain of thought followed by a final answer, and you reward the whole trajectory solely on whether the final answer passes an automatic check. Across math with known answers, coding with unit tests, theorem proving with proof checkers, and structured outputs with deterministic validators, verifying the answer is easy even when discovering the proof is hard.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291841
+  },
+  {
+    "id": "s42_two_scaling_axes_o1_r1",
+    "act": 5,
+    "sub": "",
+    "tts": "Figure 18.1 in our lecture notes captures the two historic empirical scaling curves that launched the reasoning-model era. First, OpenAI's 2024 o1 report demonstrated that competition math accuracy on AIME improves steadily along two distinct compute axes: more reinforcement-learning compute during training, and more test-time thinking compute during inference. Second, the 2025 DeepSeek-R1 report revealed a public RLVR training trajectory for DeepSeek-R1-Zero across 10,000 optimization steps. As AIME pass-at-one and consensus-at-16 accuracy climb smoothly toward human competition levels, the model's average response length surges spontaneously from a few hundred tokens past 10,000 tokens. Long chain-of-thought reasoning emerges organically as both a trainable policy behavior and a scalable inference-time resource.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291842
+  },
+  {
+    "id": "s43_llm_as_finite_horizon_mdp",
+    "act": 5,
+    "sub": "",
+    "tts": "To apply policy gradient, PPO, and CISPO to language models, we cast autoregressive generation directly as a finite-horizon Markov decision process. Let prompt x be sampled from distribution script D, and let y equal y one through y sub T be the complete generated response, combining thinking tokens and final answer in one unified sequence. At token position t, which acts as MDP time step t, the state s sub t is the full prefix seen so far: prompt x followed by all previously generated tokens y less than t. The action a sub t is simply the next token y sub t, sampled from policy pi sub theta of y sub t given x and y less than t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291843
+  },
+  {
+    "id": "s44_trivial_dynamics_hard_control",
+    "act": 5,
+    "sub": "",
+    "tts": "Look at the transition dynamics of this language-model MDP: given current state s sub t equal to prefix x with y less than t, and chosen action a sub t equal to next token y sub t, the next state s sub t plus one is literally just string concatenation, x followed by y one through y sub t. Unlike physical robots buffeted by wind or stochastic friction, these environment transitions are completely deterministic and algebraically trivial. Do not mistake trivial dynamics for an easy control problem, however. Because a single episode spans thousands of sequential token actions over a vast vocabulary, steering that deterministic chain to the exact right final answer remains profoundly challenging.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291844
+  },
+  {
+    "id": "s45_terminal_verifier_and_tags",
+    "act": 5,
+    "sub": "",
+    "tts": "Now complete the MDP with the reward function. Unlike classic control tasks giving per-step rewards, in RLVR every intermediate thinking token receives zero task reward. The episode ends when the model emits end-of-sequence or hits the length cap, where an automatic verifier returns a single terminal reward R of x and y, typically binary: one if the final answer matches ground truth, and zero otherwise. Pragmatically, we cannot rely on flaky heuristics to locate an answer buried in thousands of reasoning tokens. RLVR pipelines instruct models to wrap final conclusions inside explicit XML-style answer tags so a fast deterministic parser extracts the answer, checks formatting, and verifies ground truth.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291845
+  },
+  {
+    "id": "s46_rlvr_objective_and_kl_tether",
+    "act": 5,
+    "sub": "",
+    "tts": "Under this token-level MDP with terminal verifiable reward, the pure RLVR objective J sub R of theta is simply the expected verifier score R of x and y over prompts x from script D and completions y from pi sub theta given x. In language modeling we usually set discount factor gamma equal to one, since every token in the reasoning chain serves the terminal result equally. Many recipes also subtract a KL-divergence penalty scaled by beta against a frozen reference policy pi ref, typically the initial instruction-tuned model. While that KL tether prevented early models from drifting off fluent language, Tengyu notes practitioners today debate whether it is still always needed.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291846
+  },
+  {
+    "id": "s47_token_level_ratio_and_pg",
+    "act": 5,
+    "sub": "",
+    "tts": "Watch how cleanly our entire Chapter 21 machinery slots right into this language-model MDP. Applying the policy gradient identity to J sub R of theta yields Equation 18.3: the expectation of the sum over token positions t from one to T of R of x and y minus baseline b sub t, times gradient log pi sub theta of y sub t given x and y less than t. Likewise, when we sample a batch of completions from an older policy pi sub theta old for PPO or CISPO updates, the per-token likelihood ratio r sub t superscript i of theta becomes pi sub theta of y sub t given prefix divided by pi sub theta old of y sub t given prefix.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291847
+  },
+  {
+    "id": "s48_critic_free_baseline_question",
+    "act": 5,
+    "sub": "",
+    "tts": "One major engineering obstacle still blocks us before scaling RLVR: constructing the baseline b sub t for token advantages. In classic PPO, you train a separate value network, called a critic, to estimate expected future reward from every state s sub t. In a frontier language model with tens or hundreds of billions of parameters, maintaining a second gigantic neural critic just to predict terminal math correctness at every single intermediate token doubles memory cost and introduces severe instability. Given that every episode starts from one fixed prompt x and we can sample multiple independent completions for that same prompt, how can we build a valid state-dependent baseline without training any critic network at all?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 2291848
+  },
+  {
+    "id": "s49_grpo_group_relative_baseline",
+    "act": 5,
+    "sub": "",
+    "tts": "The remarkably simple breakthrough is Group Relative Policy Optimization, or GRPO, introduced in DeepSeekMath by Shao and colleagues in 2024 and popularized by DeepSeek-R1. Rather than training a separate neural critic, for each prompt x we sample a group of capital G independent completions, say G equals 8 trajectories y superscript 1 through y superscript 8, from the old policy pi sub theta old. Score every trajectory with the verifier to obtain rewards R one through R eight, and take their empirical group mean R bar as your baseline. Notice why this baseline is valid: R bar measures how difficult question x currently is for the model, depending purely on prompt x.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291849
+  },
+  {
+    "id": "s50_grpo_concrete_eight_rollouts",
+    "act": 5,
+    "sub": "",
+    "tts": "Plug Tengyu Ma's exact eight-rollout numbers from lecture into GRPO to watch this group baseline work. First, take a hard prompt where only 1 out of 8 rollouts succeeds, giving rewards 1 followed by seven zeros. The group mean R bar is 1 over 8. Subtracting R bar assigns the lone winner a strong positive advantage of plus 7 over 8, while giving each of the seven failures minus 1 over 8. Second, take a medium prompt with four ones and four zeros. Now R bar equals 0.5, yielding symmetric advantages of plus 0.5 and minus 0.5. Standard GRPO often divides further by group standard deviation s sub R plus epsilon and broadcasts A hat sub i across all tokens in completion i.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2291850
+  },
+  {
+    "id": "s51_zero_reward_cold_start_trap",
+    "act": 6,
+    "sub": "",
+    "tts": "With the complete RLVR recipe on the board, a student at the end of lecture raised a penetrating puzzle about how reasoning ever bootstraps. Because the space of multi-thousand-token thought chains is astronomically vast, finding a valid reasoning trajectory from scratch seems nearly impossible. The honest answer is a strict prerequisite: your starting policy must already earn nonzero reward at least occasionally. Look back at our GRPO arithmetic. Whenever all 8 rollouts on a prompt score zero, the group mean R bar equals zero, every advantage R sub i minus R bar vanishes identically, the policy gradient drops to zero, and reinforcement learning stalls completely.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291851
+  },
+  {
+    "id": "s52_llama4_vs_qwen_deepseek",
+    "act": 6,
+    "sub": "",
+    "tts": "Tengyu illustrated this cold-start trap with a vivid contrast across real open-weight model families. When a base model starts with almost no initial thinking capability, as he noted for Llama 4 in this setting, launching pure reinforcement learning on hard prompts produces zero reward again and again, leaving the policy stuck at zero with no gradient signal. Contrast that with Qwen or DeepSeek checkpoints that already carry even a tiny seed of step-by-step thinking. Once a model solves even 1 out of 8 rollouts, GRPO immediately reinforces that lone trace at plus 7 over 8 and nudges down the seven failures by minus 1 over 8, igniting a self-reinforcing bootstrapping loop.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291852
+  },
+  {
+    "id": "s53_sft_reflection_and_pretraining_seeds",
+    "act": 6,
+    "sub": "",
+    "tts": "Frontier teams rely on two main pathways to clear that nonzero-reward threshold before scaling RLVR. First, run a modest warm-start stage of supervised fine-tuning on curated traces that explicitly exhibit structured reasoning and self-reflection, including moments where the trace pauses, checks an earlier step, spots a mistake, and corrects itself. Even a small seed of reflection supplies enough successful rollouts for reinforcement learning to latch onto and bootstrap far beyond the initial dataset. Second, pretraining corpora themselves naturally contain lengthy problem-solving discussions, math forums, and code walkthroughs, endowing strong base models with latent thinking habits right out of pretraining.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291853
+  },
+  {
+    "id": "s54_unified_rlvr_derivation_plate",
+    "act": 6,
+    "sub": "",
+    "tts": "Pause here to admire the mathematical unity of everything we derived today on one archival sheet. Four algorithms that look distinct in papers actually grow from one score-function root. Vanilla REINFORCE with a baseline establishes unbiased on-policy ascent via causal reward-to-go and state-dependent control variates. PPO adds token likelihood ratio r sub t of theta for multi-step reuse, clipping both sides via the minimum operator against a learned critic. GRPO keeps PPO's exact clipped token surrogate while replacing that expensive critic with critic-free group-relative advantages over G rollouts. Finally, CISPO keeps the same group-relative advantage but moves clipping into a stop-gradient weight, preserving a direct log-probability gradient on every token.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 2291854
+  },
+  {
+    "id": "s55_verifiable_vs_llm_judge",
+    "act": 6,
+    "sub": "",
+    "tts": "A second student question probed the natural boundaries of programmatic verification. Simple deterministic verifiers work cleanly whenever a problem offers an exact ground-truth answer, a symbolic algebra equivalence check, or an automated suite of unit tests. Yet huge areas of valuable intellectual work, ranging from open-ended scientific writing to complex engineering critique and strategic synthesis, possess no exact ground-truth string to match programmatically. To extend reinforcement learning into those unverified tasks, researchers increasingly deploy another large language model as the reward function, extracting the candidate answer and asking that judge model directly whether the reasoning and conclusion are genuinely correct.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291855
+  },
+  {
+    "id": "s56_reward_hacking_dilemma",
+    "act": 6,
+    "sub": "",
+    "tts": "Replacing a deterministic verifier with an LLM judge immediately introduces a notorious reinforcement learning hazard: reward hacking. Because an RL policy relentlessly optimizes whatever scalar signal it receives, the solver discovers shortcuts that score high under the judge without actually solving the problem. Instead of verifying logical validity, a learned judge may inadvertently reward confident phrasing, elaborate formatting, or stylistic quirks, and the solver happily games those surface cues. As Tengyu noted, if you use a small four-billion-parameter model as your reward judge, a capable solver will hack it effortlessly. Whether using a truly gigantic frontier model as the judge can resist reward hacking at scale remains a fascinating open question.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291856
+  },
+  {
+    "id": "s57_three_phase_rlvr_compute",
+    "act": 6,
+    "sub": "",
+    "tts": "The final student question of the quarter shifted from algorithms to systems engineering, asking how RLVR compute differs from standard neural network training. Every RLVR optimization iteration splits cleanly into three sequential phases. First comes the generation phase, where the current policy rolls out groups of full reasoning trajectories for every prompt in the batch. Second comes the reward evaluation phase, where deterministic parsers, unit tests, or verifiers score each completed trajectory and compute group-relative advantages. Third comes the training phase, where GPUs execute forward and backward passes over those collected trajectories to compute clipped policy gradients and update model parameters.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291857
+  },
+  {
+    "id": "s58_kv_cache_and_rollout_bottleneck",
+    "act": 6,
+    "sub": "",
+    "tts": "That three-phase loop creates a compute bottleneck completely unlike pretraining. During pretraining, every training sequence is already downloaded and fixed on disk, so GPUs process entire sequences in parallel through highly efficient prefill forward and backward passes, with zero generation phase at all. In RLVR, the training phase still runs as a fast parallel pass over already-generated trajectories, whereas the generation phase typically dominates total wall-clock time. Because autoregressive decoding cannot parallelize across time, tokens must be sampled strictly one by one while holding the expanding KV cache resident in GPU memory. The longer the chain of thought grows, the heavier the KV-cache memory pressure and the slower every generation step becomes.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291858
+  },
+  {
+    "id": "s59_arc_of_modern_ml_and_rl",
+    "act": 6,
+    "sub": "",
+    "tts": "Step back for a moment and trace the unbroken mathematical bridge we constructed across this final lecture. One three-line calculus identity, showing that the expected log-density gradient equals zero, unlocked causal reward-to-go and unbiased variance-reducing baselines. Importance sampling then bridged wasteful single-step on-policy updates into multi-step sample reuse, while PPO's four-regime clipping and CISPO's stop-gradient weight bounding tamed policy drift across iterations. Finally, framing autoregressive token prediction as a deterministic finite-horizon Markov decision process united reinforcement learning with chain-of-thought language models, letting critic-free GRPO and verifiable rewards turn next-token predictors into systems that deliberate, backtrack, and self-correct across thousands of thinking tokens.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291859
+  },
+  {
+    "id": "s60_quarter_finale_closing",
+    "act": 6,
+    "sub": "",
+    "tts": "And with that, we reach the close of Stanford CS229 for Spring 2026. Over this quarter, we have traveled from linear regression, probability theory, and optimization foundations through deep neural networks, Transformers, unsupervised learning, and reinforcement learning, all the way to the open research questions defining modern AI today. Notice how few of these frontier problems are finished: stabilizing off-policy clipping, escaping zero-reward cold starts, guarding against reward hacking, and scaling long-horizon test-time compute are all live challenges waiting for sharper theory and cleaner algorithms. You now carry the mathematical foundations to read those frontier papers critically and build what comes next. Thank you for an extraordinary quarter in CS229.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2291860
+  }
+]

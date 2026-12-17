@@ -1,0 +1,316 @@
+{
+  "title": "Reinforcement Learning II & Reasoning in LLMs: PPO, Long Chain-of-Thought & RLVR",
+  "lecture": 18,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l18-40m-act5",
+  "scenes": [
+    {
+      "id": "s41_rlvr_core_breakthrough",
+      "kind": "body",
+      "title": "s41 rlvr core breakthrough",
+      "apparatus": "rlvr-flow",
+      "frames": 2907,
+      "stableFrames": [
+        1350,
+        2640
+      ],
+      "cues": {
+        "rlvr": 528,
+        "liberation": 804,
+        "sample": 1476,
+        "reward": 1728,
+        "verifiers": 2124,
+        "unit": 2262,
+        "proof": 2382,
+        "validators": 2562,
+        "asymmetry": 2712,
+        "speechEnd": 2907
+      },
+      "beats": [
+        { "cue": "rlvr", "word": "RLVR", "wordFrame": 528, "kind": "reveal" },
+        { "cue": "liberation", "word": "liberation", "wordFrame": 804, "kind": "highlight" },
+        { "cue": "sample", "word": "sample", "wordFrame": 1476, "kind": "reveal" },
+        { "cue": "reward", "word": "reward", "wordFrame": 1728, "kind": "highlight" },
+        { "cue": "verifiers", "word": "math", "wordFrame": 2124, "kind": "reveal" },
+        { "cue": "unit", "word": "unit", "wordFrame": 2262, "kind": "highlight" },
+        { "cue": "proof", "word": "proof", "wordFrame": 2382, "kind": "highlight" },
+        { "cue": "validators", "word": "validators", "wordFrame": 2562, "kind": "highlight" },
+        { "cue": "asymmetry", "word": "easy", "wordFrame": 2712, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s42_two_scaling_axes_o1_r1",
+      "kind": "body",
+      "title": "s42 two scaling axes o1 r1",
+      "apparatus": "scaling-3d-dual",
+      "frames": 3216,
+      "stableFrames": [
+        1380,
+        2940
+      ],
+      "cues": {
+        "axes": 204,
+        "o1": 654,
+        "trainCompute": 1164,
+        "testCompute": 1236,
+        "r1": 1500,
+        "accClimb": 2208,
+        "lenSurge": 2484,
+        "emerge": 2862,
+        "speechEnd": 3216
+      },
+      "beats": [
+        { "cue": "axes", "word": "two", "wordFrame": 204, "kind": "reveal" },
+        { "cue": "o1", "word": "o1", "wordFrame": 654, "kind": "reveal" },
+        { "cue": "trainCompute", "word": "training", "wordFrame": 1164, "kind": "highlight" },
+        { "cue": "testCompute", "word": "test-time", "wordFrame": 1236, "kind": "highlight" },
+        { "cue": "r1", "word": "DeepSeek-R1", "wordFrame": 1500, "kind": "reveal" },
+        { "cue": "accClimb", "word": "climb", "wordFrame": 2208, "kind": "highlight" },
+        { "cue": "lenSurge", "word": "surges", "wordFrame": 2484, "kind": "highlight" },
+        { "cue": "emerge", "word": "emerges", "wordFrame": 2862, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s43_llm_as_finite_horizon_mdp",
+      "kind": "body",
+      "title": "s43 llm as finite horizon mdp",
+      "apparatus": "mdp-isomorphism",
+      "frames": 2895,
+      "stableFrames": [
+        1520,
+        2740
+      ],
+      "cues": {
+        "mdp": 564,
+        "prompt": 720,
+        "unified": 1440,
+        "state": 1794,
+        "action": 2310,
+        "policy": 2586,
+        "speechEnd": 2895
+      },
+      "beats": [
+        { "cue": "mdp", "word": "Markov", "wordFrame": 564, "kind": "reveal" },
+        { "cue": "prompt", "word": "prompt", "wordFrame": 720, "kind": "highlight" },
+        { "cue": "unified", "word": "unified", "wordFrame": 1440, "kind": "highlight" },
+        { "cue": "state", "word": "state", "wordFrame": 1794, "kind": "reveal" },
+        { "cue": "action", "word": "action", "wordFrame": 2310, "kind": "reveal" },
+        { "cue": "policy", "word": "policy", "wordFrame": 2586, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s44_trivial_dynamics_hard_control",
+      "kind": "body",
+      "title": "s44 trivial dynamics hard control",
+      "apparatus": "concat-and-tree-3d",
+      "frames": 2562,
+      "stableFrames": [
+        1280,
+        2380
+      ],
+      "cues": {
+        "state": 288,
+        "action": 564,
+        "concat": 966,
+        "deterministic": 1548,
+        "hard": 1842,
+        "horizon": 2016,
+        "steer": 2220,
+        "speechEnd": 2562
+      },
+      "beats": [
+        { "cue": "state", "word": "state", "wordFrame": 288, "kind": "reveal" },
+        { "cue": "action", "word": "action", "wordFrame": 564, "kind": "highlight" },
+        { "cue": "concat", "word": "concatenation", "wordFrame": 966, "kind": "reveal" },
+        { "cue": "deterministic", "word": "deterministic", "wordFrame": 1548, "kind": "highlight" },
+        { "cue": "hard", "word": "control", "wordFrame": 1842, "kind": "reveal" },
+        { "cue": "horizon", "word": "thousands", "wordFrame": 2016, "kind": "highlight" },
+        { "cue": "steer", "word": "steering", "wordFrame": 2220, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s45_terminal_verifier_and_tags",
+      "kind": "body",
+      "title": "s45 terminal verifier and tags",
+      "apparatus": "terminal-parser",
+      "frames": 2654,
+      "stableFrames": [
+        1420,
+        2500
+      ],
+      "cues": {
+        "zero": 564,
+        "eos": 762,
+        "terminal": 1032,
+        "binary": 1320,
+        "tags": 2166,
+        "parser": 2382,
+        "speechEnd": 2654
+      },
+      "beats": [
+        { "cue": "zero", "word": "zero", "wordFrame": 564, "kind": "highlight" },
+        { "cue": "eos", "word": "end-of-sequence", "wordFrame": 762, "kind": "reveal" },
+        { "cue": "terminal", "word": "terminal", "wordFrame": 1032, "kind": "reveal" },
+        { "cue": "binary", "word": "matches", "wordFrame": 1320, "kind": "highlight" },
+        { "cue": "tags", "word": "XML-style", "wordFrame": 2166, "kind": "reveal" },
+        { "cue": "parser", "word": "parser", "wordFrame": 2382, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s46_rlvr_objective_and_kl_tether",
+      "kind": "body",
+      "title": "s46 rlvr objective and kl tether",
+      "apparatus": "kl-tether-field",
+      "frames": 2543,
+      "stableFrames": [
+        1300,
+        2240
+      ],
+      "cues": {
+        "obj": 306,
+        "gamma": 1164,
+        "kl": 1584,
+        "tether": 2118,
+        "debate": 2406,
+        "speechEnd": 2543
+      },
+      "beats": [
+        { "cue": "obj", "word": "objective", "wordFrame": 306, "kind": "reveal" },
+        { "cue": "gamma", "word": "gamma", "wordFrame": 1164, "kind": "highlight" },
+        { "cue": "kl", "word": "KL-divergence", "wordFrame": 1584, "kind": "reveal" },
+        { "cue": "tether", "word": "tether", "wordFrame": 2118, "kind": "highlight" },
+        { "cue": "debate", "word": "debate", "wordFrame": 2406, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s47_token_level_ratio_and_pg",
+      "kind": "body",
+      "title": "s47 token level ratio and pg",
+      "apparatus": "token-ratio-pg",
+      "frames": 2605,
+      "stableFrames": [
+        1350,
+        2380
+      ],
+      "cues": {
+        "pg": 606,
+        "sum": 762,
+        "adv": 1038,
+        "oldPol": 1650,
+        "ratio": 1974,
+        "speechEnd": 2605
+      },
+      "beats": [
+        { "cue": "pg", "word": "18.3", "wordFrame": 606, "kind": "reveal" },
+        { "cue": "sum", "word": "sum", "wordFrame": 762, "kind": "highlight" },
+        { "cue": "adv", "word": "baseline", "wordFrame": 1038, "kind": "highlight" },
+        { "cue": "oldPol", "word": "older", "wordFrame": 1650, "kind": "reveal" },
+        { "cue": "ratio", "word": "ratio", "wordFrame": 1974, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s48_critic_free_baseline_question",
+      "kind": "question",
+      "title": "s48 critic free baseline question",
+      "apparatus": "actor-critic-overhead",
+      "frames": 2665,
+      "stableFrames": [
+        1420,
+        2560
+      ],
+      "cues": {
+        "baseline": 294,
+        "critic": 654,
+        "double": 1602,
+        "promptX": 2046,
+        "question": 2322,
+        "speechEnd": 2665
+      },
+      "beats": [
+        { "cue": "baseline", "word": "baseline", "wordFrame": 294, "kind": "reveal" },
+        { "cue": "critic", "word": "critic", "wordFrame": 654, "kind": "reveal" },
+        { "cue": "double", "word": "doubles", "wordFrame": 1602, "kind": "highlight" },
+        { "cue": "promptX", "word": "prompt", "wordFrame": 2046, "kind": "reveal" },
+        { "cue": "question", "word": "how", "wordFrame": 2322, "kind": "highlight" }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s49_grpo_group_relative_baseline",
+      "kind": "body",
+      "title": "s49 grpo group relative baseline",
+      "apparatus": "grpo-eight-fan",
+      "frames": 2636,
+      "stableFrames": [
+        1480,
+        2460
+      ],
+      "cues": {
+        "grpo": 270,
+        "dissolve": 858,
+        "sample8": 1206,
+        "score": 1716,
+        "mean": 1974,
+        "valid": 2208,
+        "speechEnd": 2636
+      },
+      "beats": [
+        { "cue": "grpo", "word": "GRPO", "wordFrame": 270, "kind": "reveal" },
+        { "cue": "dissolve", "word": "critic", "wordFrame": 858, "kind": "highlight" },
+        { "cue": "sample8", "word": "8", "wordFrame": 1206, "kind": "reveal" },
+        { "cue": "score", "word": "verifier", "wordFrame": 1716, "kind": "highlight" },
+        { "cue": "mean", "word": "mean", "wordFrame": 1974, "kind": "reveal" },
+        { "cue": "valid", "word": "valid", "wordFrame": 2208, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s50_grpo_concrete_eight_rollouts",
+      "kind": "body",
+      "title": "s50 grpo concrete eight rollouts",
+      "apparatus": "grpo-arithmetic",
+      "frames": 2737,
+      "stableFrames": [
+        1420,
+        2600
+      ],
+      "cues": {
+        "hard": 474,
+        "hardMean": 960,
+        "hardAdv": 1266,
+        "med": 1608,
+        "medMean": 1824,
+        "norm": 2340,
+        "broadcast": 2496,
+        "speechEnd": 2737
+      },
+      "beats": [
+        { "cue": "hard", "word": "hard", "wordFrame": 474, "kind": "reveal" },
+        { "cue": "hardMean", "word": "over", "wordFrame": 960, "kind": "highlight" },
+        { "cue": "hardAdv", "word": "7", "wordFrame": 1266, "kind": "reveal" },
+        { "cue": "med", "word": "medium", "wordFrame": 1608, "kind": "reveal" },
+        { "cue": "medMean", "word": "0.5", "wordFrame": 1824, "kind": "highlight" },
+        { "cue": "norm", "word": "deviation", "wordFrame": 2340, "kind": "reveal" },
+        { "cue": "broadcast", "word": "broadcasts", "wordFrame": 2496, "kind": "highlight" }
+      ],
+      "captions": []
+    }
+  ]
+}
