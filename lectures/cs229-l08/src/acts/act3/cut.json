@@ -1,0 +1,340 @@
+{
+  "title": "深度学习 I：神经网络架构与现代核心模块",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l08-40m-act3",
+  "scenes": [
+    {
+      "id": "housing_kink_motivation",
+      "kind": "body",
+      "title": "housing kink motivation",
+      "apparatus": "plot2d",
+      "frames": 2576,
+      "stableFrames": [
+        1120,
+        2490
+      ],
+      "cues": {
+        "axes": 348,
+        "zeroFloor": 720,
+        "scatter": 864,
+        "focus": 1164,
+        "badLine": 1242,
+        "bendKink": 1788,
+        "eqWrite": 1956,
+        "shiftC": 2346,
+        "speechEnd": 2576
+      },
+      "beats": [
+        { "cue": "axes", "word": "plotting", "wordFrame": 348, "kind": "reveal" },
+        { "cue": "zeroFloor", "word": "price", "wordFrame": 720, "kind": "reveal" },
+        { "cue": "scatter", "word": "very", "wordFrame": 864, "kind": "reveal" },
+        { "cue": "focus", "word": "square", "wordFrame": 1164, "kind": "highlight" },
+        { "cue": "badLine", "word": "A", "wordFrame": 1242, "kind": "reveal" },
+        { "cue": "bendKink", "word": "kink", "wordFrame": 1788, "kind": "morph" },
+        { "cue": "eqWrite", "word": "h", "wordFrame": 1956, "kind": "reveal" },
+        { "cue": "shiftC", "word": "plus", "wordFrame": 2346, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "relu_and_bio_inspiration",
+      "kind": "body",
+      "title": "relu and bio inspiration",
+      "apparatus": "split",
+      "frames": 2757,
+      "stableFrames": [
+        1150,
+        2660
+      ],
+      "cues": {
+        "reluEq": 276,
+        "negHalf": 666,
+        "posHalf": 876,
+        "focus": 1230,
+        "bioNeuron": 1584,
+        "threshold": 1806,
+        "synapse": 2004,
+        "depthScale": 2322,
+        "speechEnd": 2757
+      },
+      "beats": [
+        { "cue": "reluEq", "word": "ReLU", "wordFrame": 276, "kind": "reveal" },
+        { "cue": "negHalf", "word": "negative", "wordFrame": 666, "kind": "highlight" },
+        { "cue": "posHalf", "word": "on", "wordFrame": 876, "kind": "reveal" },
+        { "cue": "focus", "word": "mapping", "wordFrame": 1230, "kind": "highlight" },
+        { "cue": "bioNeuron", "word": "biological", "wordFrame": 1584, "kind": "reveal" },
+        { "cue": "threshold", "word": "stimulus", "wordFrame": 1806, "kind": "morph" },
+        { "cue": "synapse", "word": "parameters", "wordFrame": 2004, "kind": "highlight" },
+        { "cue": "depthScale", "word": "modern", "wordFrame": 2322, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "high_dim_single_neuron",
+      "kind": "body",
+      "title": "high dim single neuron",
+      "apparatus": "circuit3d",
+      "frames": 2509,
+      "stableFrames": [
+        1180,
+        2420
+      ],
+      "cues": {
+        "dimVec": 594,
+        "weightVec": 1026,
+        "focus": 1122,
+        "biasAdd": 1314,
+        "innerProd": 1536,
+        "reluGate": 1896,
+        "heroEq": 2016,
+        "speechEnd": 2509
+      },
+      "beats": [
+        { "cue": "dimVec", "word": "multi-dimensional", "wordFrame": 594, "kind": "reveal" },
+        { "cue": "weightVec", "word": "d-dimensional", "wordFrame": 1026, "kind": "reveal" },
+        { "cue": "focus", "word": "in", "wordFrame": 1122, "kind": "highlight" },
+        { "cue": "biasAdd", "word": "scalar", "wordFrame": 1314, "kind": "reveal" },
+        { "cue": "innerProd", "word": "inner", "wordFrame": 1536, "kind": "morph" },
+        { "cue": "reluGate", "word": "ReLU", "wordFrame": 1896, "kind": "morph" },
+        { "cue": "heroEq", "word": "h", "wordFrame": 2016, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "stacking_housing_hidden_units",
+      "kind": "body",
+      "title": "stacking housing hidden units",
+      "apparatus": "graph",
+      "frames": 2288,
+      "stableFrames": [
+        980,
+        2190
+      ],
+      "cues": {
+        "rawFeats": 498,
+        "focus": 1026,
+        "hiddenA1": 1242,
+        "hiddenA2": 1488,
+        "hiddenA3": 1662,
+        "linOut": 1860,
+        "bottomEq": 1962,
+        "speechEnd": 2288
+      },
+      "beats": [
+        { "cue": "rawFeats", "word": "four", "wordFrame": 498, "kind": "reveal" },
+        { "cue": "focus", "word": "imagine", "wordFrame": 1026, "kind": "highlight" },
+        { "cue": "hiddenA1", "word": "family", "wordFrame": 1242, "kind": "reveal" },
+        { "cue": "hiddenA2", "word": "walkability", "wordFrame": 1488, "kind": "reveal" },
+        { "cue": "hiddenA3", "word": "school", "wordFrame": 1662, "kind": "reveal" },
+        { "cue": "linOut", "word": "we", "wordFrame": 1860, "kind": "reveal" },
+        { "cue": "bottomEq", "word": "a", "wordFrame": 1962, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "fully_connected_two_layer",
+      "kind": "body",
+      "title": "fully connected two layer",
+      "apparatus": "graph",
+      "frames": 2302,
+      "stableFrames": [
+        920,
+        2220
+      ],
+      "cues": {
+        "denseGrow": 456,
+        "eqLayer1": 1008,
+        "focus": 1032,
+        "vecA": 1560,
+        "layer2": 1740,
+        "brackets": 2142,
+        "speechEnd": 2302
+      },
+      "beats": [
+        { "cue": "denseGrow", "word": "fully-connected", "wordFrame": 456, "kind": "morph" },
+        { "cue": "eqLayer1", "word": "z", "wordFrame": 1008, "kind": "reveal" },
+        { "cue": "focus", "word": "sub", "wordFrame": 1032, "kind": "highlight" },
+        { "cue": "vecA", "word": "activations", "wordFrame": 1560, "kind": "reveal" },
+        { "cue": "layer2", "word": "second", "wordFrame": 1740, "kind": "reveal" },
+        { "cue": "brackets", "word": "bracketed", "wordFrame": 2142, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "vectorization_and_blas",
+      "kind": "body",
+      "title": "vectorization and blas",
+      "apparatus": "matrix",
+      "frames": 2730,
+      "stableFrames": [
+        1150,
+        2640
+      ],
+      "cues": {
+        "stackMatrix": 450,
+        "biasVec": 918,
+        "focus": 1236,
+        "blasGlow": 1614,
+        "deepChain": 1818,
+        "recursionEq": 1962,
+        "paramCount": 2340,
+        "speechEnd": 2730
+      },
+      "beats": [
+        { "cue": "stackMatrix", "word": "stacking", "wordFrame": 450, "kind": "morph" },
+        { "cue": "biasVec", "word": "biases", "wordFrame": 918, "kind": "reveal" },
+        { "cue": "focus", "word": "W", "wordFrame": 1236, "kind": "highlight" },
+        { "cue": "blasGlow", "word": "fast", "wordFrame": 1614, "kind": "highlight" },
+        { "cue": "deepChain", "word": "Stacking", "wordFrame": 1818, "kind": "reveal" },
+        { "cue": "recursionEq", "word": "a", "wordFrame": 1962, "kind": "reveal" },
+        { "cue": "paramCount", "word": "totaling", "wordFrame": 2340, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "why_not_identity_question",
+      "kind": "question",
+      "title": "why not identity question",
+      "apparatus": "chain",
+      "frames": 2514,
+      "stableFrames": [
+        1060,
+        2440
+      ],
+      "cues": {
+        "chainDraw": 186,
+        "sigmaSpot": 702,
+        "focus": 1122,
+        "dropBias": 1608,
+        "identityMorph": 1716,
+        "hundredLayers": 2106,
+        "speechEnd": 2514
+      },
+      "beats": [
+        { "cue": "chainDraw", "word": "r-layer", "wordFrame": 186, "kind": "reveal" },
+        { "cue": "sigmaSpot", "word": "nonlinear", "wordFrame": 702, "kind": "highlight" },
+        { "cue": "focus", "word": "pause", "wordFrame": 1122, "kind": "highlight" },
+        { "cue": "dropBias", "word": "drop", "wordFrame": 1608, "kind": "morph" },
+        { "cue": "identityMorph", "word": "replace", "wordFrame": 1716, "kind": "morph" },
+        { "cue": "hundredLayers", "word": "stack", "wordFrame": 2106, "kind": "highlight" }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "identity_collapse_proof",
+      "kind": "body",
+      "title": "identity collapse proof",
+      "apparatus": "paper",
+      "frames": 2729,
+      "stableFrames": [
+        1560,
+        2640
+      ],
+      "cues": {
+        "setup": 342,
+        "step1": 558,
+        "step2": 696,
+        "step3": 810,
+        "collapse": 1110,
+        "focus": 1224,
+        "restore": 1620,
+        "phiDef": 2022,
+        "eq737": 2280,
+        "speechEnd": 2729
+      },
+      "beats": [
+        { "cue": "setup", "word": "With", "wordFrame": 342, "kind": "reveal" },
+        { "cue": "step1", "word": "two-layer", "wordFrame": 558, "kind": "reveal" },
+        { "cue": "step2", "word": "times", "wordFrame": 696, "kind": "reveal" },
+        { "cue": "step3", "word": "W", "wordFrame": 810, "kind": "reveal" },
+        { "cue": "collapse", "word": "W", "wordFrame": 1110, "kind": "morph" },
+        { "cue": "focus", "word": "one", "wordFrame": 1224, "kind": "highlight" },
+        { "cue": "restore", "word": "Restoring", "wordFrame": 1620, "kind": "reveal" },
+        { "cue": "phiDef", "word": "learned", "wordFrame": 2022, "kind": "reveal" },
+        { "cue": "eq737", "word": "h", "wordFrame": 2280, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "modern_activation_zoo",
+      "kind": "body",
+      "title": "modern activation zoo",
+      "apparatus": "plot2d",
+      "frames": 3025,
+      "stableFrames": [
+        1300,
+        2940
+      ],
+      "cues": {
+        "axes": 426,
+        "sigTanh": 642,
+        "vanish": 828,
+        "focus": 1362,
+        "reluCurve": 1536,
+        "sharpCorner": 1776,
+        "leakySoft": 2160,
+        "swishSq": 2286,
+        "reluSq": 2442,
+        "geluHero": 2652,
+        "speechEnd": 3025
+      },
+      "beats": [
+        { "cue": "axes", "word": "mapping", "wordFrame": 426, "kind": "reveal" },
+        { "cue": "sigTanh", "word": "Classical", "wordFrame": 642, "kind": "reveal" },
+        { "cue": "vanish", "word": "saturate", "wordFrame": 828, "kind": "highlight" },
+        { "cue": "focus", "word": "inside", "wordFrame": 1362, "kind": "highlight" },
+        { "cue": "reluCurve", "word": "ReLU", "wordFrame": 1536, "kind": "reveal" },
+        { "cue": "sharpCorner", "word": "sharp", "wordFrame": 1776, "kind": "highlight" },
+        { "cue": "leakySoft", "word": "Leaky", "wordFrame": 2160, "kind": "reveal" },
+        { "cue": "swishSq", "word": "Swish", "wordFrame": 2286, "kind": "reveal" },
+        { "cue": "reluSq", "word": "squared", "wordFrame": 2442, "kind": "reveal" },
+        { "cue": "geluHero", "word": "and", "wordFrame": 2652, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "gated_activations_and_dims",
+      "kind": "body",
+      "title": "gated activations and dims",
+      "apparatus": "dual",
+      "frames": 2961,
+      "stableFrames": [
+        1500,
+        2880
+      ],
+      "cues": {
+        "gluBranch": 414,
+        "gluEq": 822,
+        "focus": 1314,
+        "dimFunnel": 1728,
+        "vocab250k": 2034,
+        "rgb256": 2232,
+        "compact2k": 2526,
+        "interior": 2718,
+        "speechEnd": 2961
+      },
+      "beats": [
+        { "cue": "gluBranch", "word": "gated", "wordFrame": 414, "kind": "reveal" },
+        { "cue": "gluEq", "word": "element-wise", "wordFrame": 822, "kind": "reveal" },
+        { "cue": "focus", "word": "Swish", "wordFrame": 1314, "kind": "highlight" },
+        { "cue": "dimFunnel", "word": "dimensions", "wordFrame": 1728, "kind": "reveal" },
+        { "cue": "vocab250k", "word": "250", "wordFrame": 2034, "kind": "highlight" },
+        { "cue": "rgb256", "word": "256-by-256", "wordFrame": 2232, "kind": "highlight" },
+        { "cue": "compact2k", "word": "project", "wordFrame": 2526, "kind": "morph" },
+        { "cue": "interior", "word": "then", "wordFrame": 2718, "kind": "reveal" }
+      ],
+      "captions": []
+    }
+  ]
+}

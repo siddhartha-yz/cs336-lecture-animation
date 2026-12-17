@@ -1,0 +1,706 @@
+{
+  "title": "深度学习 I：神经网络架构与现代核心模块",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l08-40m-act5",
+  "scenes": [
+    {
+      "id": "exploding_activations_problem",
+      "kind": "body",
+      "title": "exploding activations problem",
+      "apparatus": "log-norm-stability-stage",
+      "frames": 2936,
+      "stableFrames": [
+        1540,
+        2860
+      ],
+      "cues": {
+        "stacked": 234,
+        "amplifies": 480,
+        "snowball": 1038,
+        "focus": 1326,
+        "overflow": 1452,
+        "vanish": 1590,
+        "fragile": 1998,
+        "normSolve": 2328,
+        "rescaling": 2592,
+        "speechEnd": 2936
+      },
+      "beats": [
+        {
+          "cue": "stacked",
+          "word": "stacked",
+          "wordFrame": 234,
+          "kind": "reveal"
+        },
+        {
+          "cue": "amplifies",
+          "word": "amplifies",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snowball",
+          "word": "snowball",
+          "wordFrame": 1038,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflows",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vanish",
+          "word": "Conversely",
+          "wordFrame": 1590,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fragile",
+          "word": "weight",
+          "wordFrame": 1998,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normSolve",
+          "word": "Normalization",
+          "wordFrame": 2328,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rescaling",
+          "word": "rescaling",
+          "wordFrame": 2592,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "layernorm_standardize_step",
+      "kind": "body",
+      "title": "layernorm standardize step",
+      "apparatus": "layernorm-standardization-bars",
+      "frames": 2494,
+      "stableFrames": [
+        1420,
+        2420
+      ],
+      "cues": {
+        "lnIntro": 54,
+        "vecZ": 696,
+        "lns": 996,
+        "focus": 1140,
+        "mean": 1200,
+        "sigma": 1524,
+        "subtract": 1908,
+        "divSigma": 2016,
+        "sumSq": 2244,
+        "speechEnd": 2494
+      },
+      "beats": [
+        {
+          "cue": "lnIntro",
+          "word": "Layer",
+          "wordFrame": 54,
+          "kind": "reveal"
+        },
+        {
+          "cue": "vecZ",
+          "word": "vector",
+          "wordFrame": 696,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lns",
+          "word": "LN-S",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Compute",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 1200,
+          "kind": "reveal"
+        },
+        {
+          "cue": "sigma",
+          "word": "sigma",
+          "wordFrame": 1524,
+          "kind": "reveal"
+        },
+        {
+          "cue": "subtract",
+          "word": "Subtracting",
+          "wordFrame": 1908,
+          "kind": "morph"
+        },
+        {
+          "cue": "divSigma",
+          "word": "by",
+          "wordFrame": 2016,
+          "kind": "morph"
+        },
+        {
+          "cue": "sumSq",
+          "word": "m",
+          "wordFrame": 2244,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "layernorm_learnable_affine",
+      "kind": "body",
+      "title": "layernorm learnable affine",
+      "apparatus": "affine-dials-and-dependency-graph",
+      "frames": 2803,
+      "stableFrames": [
+        1180,
+        2730
+      ],
+      "cues": {
+        "rigid": 144,
+        "params": 756,
+        "eqLn": 906,
+        "focus": 1272,
+        "gdTune": 1644,
+        "paramDetail": 2262,
+        "dependZ": 2460,
+        "speechEnd": 2803
+      },
+      "beats": [
+        {
+          "cue": "rigid",
+          "word": "rigidly",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameters",
+          "wordFrame": 756,
+          "kind": "reveal"
+        },
+        {
+          "cue": "eqLn",
+          "word": "LN",
+          "wordFrame": 906,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "strips",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gdTune",
+          "word": "gradient",
+          "wordFrame": 1644,
+          "kind": "morph"
+        },
+        {
+          "cue": "paramDetail",
+          "word": "parameterized",
+          "wordFrame": 2262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dependZ",
+          "word": "mu",
+          "wordFrame": 2460,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "rmsnorm_modern_llms",
+      "kind": "body",
+      "title": "rmsnorm modern llms",
+      "apparatus": "rmsnorm-radial-projection",
+      "frames": 2563,
+      "stableFrames": [
+        1060,
+        2490
+      ],
+      "cues": {
+        "earlyLn": 162,
+        "llms": 594,
+        "rmsnorm": 828,
+        "dropMean": 1134,
+        "focus": 1152,
+        "rmsEq": 1512,
+        "scaleOnly": 2028,
+        "saveCompute": 2304,
+        "speechEnd": 2563
+      },
+      "beats": [
+        {
+          "cue": "earlyLn",
+          "word": "Layer",
+          "wordFrame": 162,
+          "kind": "reveal"
+        },
+        {
+          "cue": "llms",
+          "word": "LLaMA",
+          "wordFrame": 594,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rmsnorm",
+          "word": "RMSNorm",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropMean",
+          "word": "drops",
+          "wordFrame": 1134,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "both",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rmsEq",
+          "word": "root",
+          "wordFrame": 1512,
+          "kind": "reveal"
+        },
+        {
+          "cue": "scaleOnly",
+          "word": "single",
+          "wordFrame": 2028,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saveCompute",
+          "word": "saves",
+          "wordFrame": 2304,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "batchnorm_groupnorm_contrast",
+      "kind": "body",
+      "title": "batchnorm groupnorm contrast",
+      "apparatus": "triple-3d-tensor-cubes",
+      "frames": 2599,
+      "stableFrames": [
+        1220,
+        2520
+      ],
+      "cues": {
+        "family": 198,
+        "bn": 648,
+        "focus": 1170,
+        "gn": 1302,
+        "visionRule": 1842,
+        "lnRule": 2148,
+        "speechEnd": 2599
+      },
+      "beats": [
+        {
+          "cue": "family",
+          "word": "normalization",
+          "wordFrame": 198,
+          "kind": "reveal"
+        },
+        {
+          "cue": "bn",
+          "word": "Batch",
+          "wordFrame": 648,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gn",
+          "word": "Group",
+          "wordFrame": 1302,
+          "kind": "reveal"
+        },
+        {
+          "cue": "visionRule",
+          "word": "BatchNorm",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lnRule",
+          "word": "LayerNorm",
+          "wordFrame": 2148,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "scale_invariance_forward_and_grad",
+      "kind": "body",
+      "title": "scale invariance forward and grad",
+      "apparatus": "scale-invariance-funnel-and-grad-lever",
+      "frames": 2683,
+      "stableFrames": [
+        1220,
+        2610
+      ],
+      "cues": {
+        "prop": 366,
+        "multAlpha": 654,
+        "cancels": 978,
+        "focus": 1206,
+        "compose": 1470,
+        "lastLayer": 2094,
+        "gradCaveat": 2412,
+        "speechEnd": 2683
+      },
+      "beats": [
+        {
+          "cue": "prop",
+          "word": "scale",
+          "wordFrame": 366,
+          "kind": "reveal"
+        },
+        {
+          "cue": "multAlpha",
+          "word": "alpha",
+          "wordFrame": 654,
+          "kind": "morph"
+        },
+        {
+          "cue": "cancels",
+          "word": "cancels",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compose",
+          "word": "LN",
+          "wordFrame": 1470,
+          "kind": "reveal"
+        },
+        {
+          "cue": "lastLayer",
+          "word": "unnormalized",
+          "wordFrame": 2094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradCaveat",
+          "word": "gradients",
+          "wordFrame": 2412,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "conv1d_sliding_filter",
+      "kind": "body",
+      "title": "conv1d sliding filter",
+      "apparatus": "conv1d-sliding-kernel-ribbon",
+      "frames": 2556,
+      "stableFrames": [
+        1680,
+        2490
+      ],
+      "cues": {
+        "convIntro": 210,
+        "conv1ds": 816,
+        "focus": 1146,
+        "filterW": 1164,
+        "padZeros": 1800,
+        "slide": 2088,
+        "speechEnd": 2556
+      },
+      "beats": [
+        {
+          "cue": "convIntro",
+          "word": "convolutional",
+          "wordFrame": 210,
+          "kind": "reveal"
+        },
+        {
+          "cue": "conv1ds",
+          "word": "Conv1D-S",
+          "wordFrame": 816,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filterW",
+          "word": "filter",
+          "wordFrame": 1164,
+          "kind": "reveal"
+        },
+        {
+          "cue": "padZeros",
+          "word": "padding",
+          "wordFrame": 1800,
+          "kind": "reveal"
+        },
+        {
+          "cue": "slide",
+          "word": "local",
+          "wordFrame": 2088,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "conv_vs_dense_params_question",
+      "kind": "question",
+      "title": "conv vs dense params question",
+      "apparatus": "dense-vs-conv-question-stage",
+      "frames": 2582,
+      "stableFrames": [
+        1480,
+        2530
+      ],
+      "cues": {
+        "compare": 60,
+        "denseM2": 708,
+        "mSquared": 1092,
+        "focus": 1158,
+        "blowup": 1614,
+        "question": 1734,
+        "linearM": 2406,
+        "speechEnd": 2582
+      },
+      "beats": [
+        {
+          "cue": "compare",
+          "word": "compare",
+          "wordFrame": 60,
+          "kind": "reveal"
+        },
+        {
+          "cue": "denseM2",
+          "word": "matrix",
+          "wordFrame": 708,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mSquared",
+          "word": "squared",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "O",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blowup",
+          "word": "quadratic",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "How",
+          "wordFrame": 1734,
+          "kind": "reveal"
+        },
+        {
+          "cue": "linearM",
+          "word": "linear",
+          "wordFrame": 2406,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "toeplitz_matrix_sharing",
+      "kind": "body",
+      "title": "toeplitz matrix sharing",
+      "apparatus": "banded-toeplitz-matrix-q",
+      "frames": 2545,
+      "stableFrames": [
+        1520,
+        2480
+      ],
+      "cues": {
+        "reveal": 168,
+        "toeplitz": 540,
+        "zeros": 1140,
+        "focus": 1146,
+        "shiftRight": 1350,
+        "slash": 1782,
+        "shiftInv": 2268,
+        "speechEnd": 2545
+      },
+      "beats": [
+        {
+          "cue": "reveal",
+          "word": "Conv1D-S",
+          "wordFrame": 168,
+          "kind": "reveal"
+        },
+        {
+          "cue": "toeplitz",
+          "word": "Toeplitz",
+          "wordFrame": 540,
+          "kind": "reveal"
+        },
+        {
+          "cue": "zeros",
+          "word": "band",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shiftRight",
+          "word": "same",
+          "wordFrame": 1350,
+          "kind": "morph"
+        },
+        {
+          "cue": "slash",
+          "word": "slashes",
+          "wordFrame": 1782,
+          "kind": "morph"
+        },
+        {
+          "cue": "shiftInv",
+          "word": "shift-invariant",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "multichannel_conv1d_and_conv2d",
+      "kind": "body",
+      "title": "multichannel conv1d and conv2d",
+      "apparatus": "multichannel-conv1d-and-3d-conv2d",
+      "frames": 2716,
+      "stableFrames": [
+        1240,
+        2650
+      ],
+      "cues": {
+        "multiCh": 162,
+        "conv1dEq": 612,
+        "kCC": 846,
+        "focus": 1212,
+        "conv2d": 1344,
+        "slide2d": 1686,
+        "tensor4d": 1902,
+        "vit": 2484,
+        "speechEnd": 2716
+      },
+      "beats": [
+        {
+          "cue": "multiCh",
+          "word": "feature",
+          "wordFrame": 162,
+          "kind": "reveal"
+        },
+        {
+          "cue": "conv1dEq",
+          "word": "summing",
+          "wordFrame": 612,
+          "kind": "reveal"
+        },
+        {
+          "cue": "kCC",
+          "word": "k",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "dense",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conv2d",
+          "word": "Conv2D",
+          "wordFrame": 1344,
+          "kind": "reveal"
+        },
+        {
+          "cue": "slide2d",
+          "word": "slides",
+          "wordFrame": 1686,
+          "kind": "morph"
+        },
+        {
+          "cue": "tensor4d",
+          "word": "4D",
+          "wordFrame": 1902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vit",
+          "word": "modern",
+          "wordFrame": 2484,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

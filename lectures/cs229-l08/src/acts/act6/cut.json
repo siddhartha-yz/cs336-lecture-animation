@@ -1,0 +1,622 @@
+{
+  "title": "深度学习 I：神经网络架构与现代核心模块",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "cs229-l08-40m-act6",
+  "scenes": [
+    {
+      "id": "end_to_end_pipeline_assembly",
+      "kind": "body",
+      "title": "end to end pipeline assembly",
+      "apparatus": "end-to-end-pipeline",
+      "frames": 2927,
+      "stableFrames": [
+        1390,
+        2780
+      ],
+      "cues": {
+        "assemble": 90,
+        "input": 606,
+        "modules": 1056,
+        "focus": 1302,
+        "link": 1596,
+        "loss": 2334,
+        "sgd": 2622,
+        "speechEnd": 2927
+      },
+      "beats": [
+        {
+          "cue": "assemble",
+          "word": "assemble",
+          "wordFrame": 90,
+          "kind": "reveal"
+        },
+        {
+          "cue": "input",
+          "word": "input",
+          "wordFrame": 606,
+          "kind": "reveal"
+        },
+        {
+          "cue": "modules",
+          "word": "compatible",
+          "wordFrame": 1056,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "logit",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "word": "probabilistic",
+          "wordFrame": 1596,
+          "kind": "reveal"
+        },
+        {
+          "cue": "loss",
+          "word": "negative",
+          "wordFrame": 2334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sgd",
+          "word": "mini-batches",
+          "wordFrame": 2622,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "feature_learning_vs_handcrafted",
+      "kind": "body",
+      "title": "feature learning vs handcrafted",
+      "apparatus": "dual-track-feature-learning",
+      "frames": 2740,
+      "stableFrames": [
+        1320,
+        2600
+      ],
+      "cues": {
+        "kernel": 480,
+        "frozen": 792,
+        "focus": 1248,
+        "phiBeta": 1482,
+        "automate": 1944,
+        "blackbox": 2364,
+        "speechEnd": 2740
+      },
+      "beats": [
+        {
+          "cue": "kernel",
+          "word": "kernel",
+          "wordFrame": 480,
+          "kind": "reveal"
+        },
+        {
+          "cue": "frozen",
+          "word": "training",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "activation",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phiBeta",
+          "word": "representation",
+          "wordFrame": 1482,
+          "kind": "morph"
+        },
+        {
+          "cue": "automate",
+          "word": "automates",
+          "wordFrame": 1944,
+          "kind": "reveal"
+        },
+        {
+          "cue": "blackbox",
+          "word": "learned",
+          "wordFrame": 2364,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "anatomy_of_modern_block",
+      "kind": "body",
+      "title": "anatomy of modern block",
+      "apparatus": "modern-block-tower",
+      "frames": 2735,
+      "stableFrames": [
+        1310,
+        2590
+      ],
+      "cues": {
+        "unit": 294,
+        "inputZ": 516,
+        "norm": 756,
+        "focus": 1236,
+        "skip": 1860,
+        "stack": 2274,
+        "speechEnd": 2735
+      },
+      "beats": [
+        {
+          "cue": "unit",
+          "word": "repeating",
+          "wordFrame": 294,
+          "kind": "reveal"
+        },
+        {
+          "cue": "inputZ",
+          "word": "hidden",
+          "wordFrame": 516,
+          "kind": "reveal"
+        },
+        {
+          "cue": "norm",
+          "word": "normalization",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "linear",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "residual",
+          "wordFrame": 1860,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stack",
+          "word": "Repeating",
+          "wordFrame": 2274,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "inductive_bias_matrix_spectrum",
+      "kind": "body",
+      "title": "inductive bias matrix spectrum",
+      "apparatus": "dense-toeplitz-spectrum",
+      "frames": 2541,
+      "stableFrames": [
+        1200,
+        2410
+      ],
+      "cues": {
+        "tradeoff": 294,
+        "dense": 648,
+        "focus": 1140,
+        "conv": 1230,
+        "locality": 1818,
+        "longRange": 2268,
+        "speechEnd": 2541
+      },
+      "beats": [
+        {
+          "cue": "tradeoff",
+          "word": "trade-offs",
+          "wordFrame": 294,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "parameters",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conv",
+          "word": "convolutional",
+          "wordFrame": 1230,
+          "kind": "morph"
+        },
+        {
+          "cue": "locality",
+          "word": "obeys",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longRange",
+          "word": "imposed",
+          "wordFrame": 2268,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "layernorm_scale_invariance_proof",
+      "kind": "body",
+      "title": "layernorm scale invariance proof",
+      "apparatus": "archival-paper-plate-3",
+      "frames": 2856,
+      "stableFrames": [
+        1360,
+        2760
+      ],
+      "cues": {
+        "plate": 90,
+        "proofStart": 558,
+        "pullAlpha": 852,
+        "focus": 1290,
+        "qed": 1578,
+        "rmsnorm": 1806,
+        "ledger": 2118,
+        "conv1d": 2520,
+        "conv2d": 2682,
+        "speechEnd": 2856
+      },
+      "beats": [
+        {
+          "cue": "plate",
+          "word": "archival",
+          "wordFrame": 90,
+          "kind": "reveal"
+        },
+        {
+          "cue": "proofStart",
+          "word": "four-line",
+          "wordFrame": 558,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pullAlpha",
+          "word": "alpha",
+          "wordFrame": 852,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "deviation",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qed",
+          "word": "equals",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rmsnorm",
+          "word": "RMSNorm",
+          "wordFrame": 1806,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ledger",
+          "word": "parameter-sharing",
+          "wordFrame": 2118,
+          "kind": "reveal"
+        },
+        {
+          "cue": "conv1d",
+          "word": "Conv1D",
+          "wordFrame": 2520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conv2d",
+          "word": "Conv2D",
+          "wordFrame": 2682,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "gradient_scale_subtlety_recap",
+      "kind": "body",
+      "title": "gradient scale subtlety recap",
+      "apparatus": "dual-scale-dials",
+      "frames": 2710,
+      "stableFrames": [
+        1310,
+        2580
+      ],
+      "cues": {
+        "forward": 516,
+        "wlast": 1098,
+        "focus": 1248,
+        "chain": 1746,
+        "transfer": 2328,
+        "speechEnd": 2710
+      },
+      "beats": [
+        {
+          "cue": "forward",
+          "word": "Forward",
+          "wordFrame": 516,
+          "kind": "reveal"
+        },
+        {
+          "cue": "wlast",
+          "word": "final",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Yet",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "word": "chain",
+          "wordFrame": 1746,
+          "kind": "reveal"
+        },
+        {
+          "cue": "transfer",
+          "word": "transfers",
+          "wordFrame": 2328,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "high_dim_landscape_recap",
+      "kind": "body",
+      "title": "high dim landscape recap",
+      "apparatus": "three-pillars-3d-landscape",
+      "frames": 2851,
+      "stableFrames": [
+        1370,
+        2720
+      ],
+      "cues": {
+        "nonconvex": 528,
+        "pillars": 900,
+        "focus": 1284,
+        "gpu": 1662,
+        "stabilizers": 2094,
+        "speechEnd": 2851
+      },
+      "beats": [
+        {
+          "cue": "nonconvex",
+          "word": "produce",
+          "wordFrame": 528,
+          "kind": "reveal"
+        },
+        {
+          "cue": "pillars",
+          "word": "three",
+          "wordFrame": 900,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "semi-definite",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "mini-batch",
+          "wordFrame": 1662,
+          "kind": "reveal"
+        },
+        {
+          "cue": "stabilizers",
+          "word": "Third",
+          "wordFrame": 2094,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "depth_width_and_compute_budget",
+      "kind": "body",
+      "title": "depth width and compute budget",
+      "apparatus": "dimension-funnel-blas",
+      "frames": 2902,
+      "stableFrames": [
+        1400,
+        2760
+      ],
+      "cues": {
+        "shapes": 264,
+        "mlp": 558,
+        "focus": 1314,
+        "blas": 1596,
+        "rawInputs": 1878,
+        "repeat": 2436,
+        "speechEnd": 2902
+      },
+      "beats": [
+        {
+          "cue": "shapes",
+          "word": "matrix",
+          "wordFrame": 264,
+          "kind": "reveal"
+        },
+        {
+          "cue": "mlp",
+          "word": "r-layer",
+          "wordFrame": 558,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "one",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blas",
+          "word": "BLAS",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rawInputs",
+          "word": "raw",
+          "wordFrame": 1878,
+          "kind": "reveal"
+        },
+        {
+          "cue": "repeat",
+          "word": "residual",
+          "wordFrame": 2436,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "remaining_question_gradients",
+      "kind": "body",
+      "title": "remaining question gradients",
+      "apparatus": "two-questions-gradient-takeover",
+      "frames": 2676,
+      "stableFrames": [
+        1280,
+        2550
+      ],
+      "cues": {
+        "twoQ": 72,
+        "q1Done": 576,
+        "vocab": 924,
+        "focus": 1194,
+        "hurdle": 1572,
+        "nabla": 2160,
+        "speechEnd": 2676
+      },
+      "beats": [
+        {
+          "cue": "twoQ",
+          "word": "two",
+          "wordFrame": 72,
+          "kind": "reveal"
+        },
+        {
+          "cue": "q1Done",
+          "word": "completely",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vocab",
+          "word": "rectified",
+          "wordFrame": 924,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "activations",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hurdle",
+          "word": "massive",
+          "wordFrame": 1572,
+          "kind": "morph"
+        },
+        {
+          "cue": "nabla",
+          "word": "gradient",
+          "wordFrame": 2160,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "bridge_to_backpropagation",
+      "kind": "body",
+      "title": "bridge to backpropagation",
+      "apparatus": "differentiable-circuit-dag",
+      "frames": 2799,
+      "stableFrames": [
+        1320,
+        2730
+      ],
+      "cues": {
+        "naive": 96,
+        "nextLec": 570,
+        "backprop": 1050,
+        "focus": 1242,
+        "circuit": 1746,
+        "reverseWave": 2292,
+        "speechEnd": 2799
+      },
+      "beats": [
+        {
+          "cue": "naive",
+          "word": "naively",
+          "wordFrame": 96,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nextLec",
+          "word": "Next",
+          "wordFrame": 570,
+          "kind": "morph"
+        },
+        {
+          "cue": "backprop",
+          "word": "backpropagation",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "automatic",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "circuit",
+          "word": "differentiable",
+          "wordFrame": 1746,
+          "kind": "reveal"
+        },
+        {
+          "cue": "reverseWave",
+          "word": "gradient",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}
