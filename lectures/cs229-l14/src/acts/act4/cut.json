@@ -1,0 +1,685 @@
+{
+  "title": "Representation Learning: Contrastive Learning, Semantic Retrieval & RAG",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "cs229-l14-40m-act4",
+  "scenes": [
+    {
+      "id": "s31",
+      "kind": "body",
+      "title": "s31",
+      "apparatus": "matrix-balance-3d",
+      "frames": 2803,
+      "stableFrames": [
+        1350,
+        2680
+      ],
+      "cues": {
+        "matrix": 276,
+        "diag": 438,
+        "offdiag": 714,
+        "imbalance": 1044,
+        "focus": 1272,
+        "yes": 1608,
+        "weak": 2316,
+        "balance": 2598,
+        "speechEnd": 2803
+      },
+      "beats": [
+        {
+          "cue": "matrix",
+          "word": "matrix",
+          "wordFrame": 276,
+          "kind": "enter"
+        },
+        {
+          "cue": "diag",
+          "word": "diagonal",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offdiag",
+          "word": "off-diagonal",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "imbalance",
+          "word": "imbalance",
+          "wordFrame": 1044,
+          "kind": "focus"
+        },
+        {
+          "cue": "focus",
+          "word": "than",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yes",
+          "word": "yes",
+          "wordFrame": 1608,
+          "kind": "reveal"
+        },
+        {
+          "cue": "weak",
+          "word": "weak",
+          "wordFrame": 2316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "balances",
+          "wordFrame": 2598,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s32",
+      "kind": "body",
+      "title": "s32",
+      "apparatus": "embedding-grad-2d",
+      "frames": 2423,
+      "stableFrames": [
+        1180,
+        2320
+      ],
+      "cues": {
+        "warmup": 522,
+        "airplane": 642,
+        "chair": 744,
+        "focus": 1092,
+        "gradient": 1380,
+        "blurry": 2256,
+        "speechEnd": 2423
+      },
+      "beats": [
+        {
+          "cue": "warmup",
+          "word": "warm-up",
+          "wordFrame": 522,
+          "kind": "enter"
+        },
+        {
+          "cue": "airplane",
+          "word": "airplane",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chair",
+          "word": "chair",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "zero",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "gradient",
+          "wordFrame": 1380,
+          "kind": "focus"
+        },
+        {
+          "cue": "blurry",
+          "word": "blurry",
+          "wordFrame": 2256,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s33",
+      "kind": "body",
+      "title": "s33",
+      "apparatus": "hard-neg-funnel-3d",
+      "frames": 2533,
+      "stableFrames": [
+        1480,
+        2490
+      ],
+      "cues": {
+        "mining": 534,
+        "overlap": 918,
+        "focus": 1134,
+        "anchor": 1314,
+        "fifa": 1662,
+        "distraction": 1968,
+        "demanding": 2472,
+        "speechEnd": 2533
+      },
+      "beats": [
+        {
+          "cue": "mining",
+          "word": "mining",
+          "wordFrame": 534,
+          "kind": "enter"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Tengyu",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "anchor",
+          "word": "anchor",
+          "wordFrame": 1314,
+          "kind": "focus"
+        },
+        {
+          "cue": "fifa",
+          "word": "FIFA",
+          "wordFrame": 1662,
+          "kind": "reveal"
+        },
+        {
+          "cue": "distraction",
+          "word": "distraction",
+          "wordFrame": 1968,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demanding",
+          "word": "demanding",
+          "wordFrame": 2472,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s34",
+      "kind": "question",
+      "title": "s34",
+      "apparatus": "similarity-cliff-spectrum",
+      "frames": 2152,
+      "stableFrames": [
+        1050,
+        1980
+      ],
+      "cues": {
+        "closer": 234,
+        "focus": 960,
+        "maximum": 1104,
+        "iteratively": 1254,
+        "failure": 1674,
+        "boundary": 2106,
+        "speechEnd": 2152
+      },
+      "beats": [
+        {
+          "cue": "closer",
+          "word": "closer",
+          "wordFrame": 234,
+          "kind": "enter"
+        },
+        {
+          "cue": "focus",
+          "word": "crank",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximum",
+          "word": "maximum",
+          "wordFrame": 1104,
+          "kind": "focus"
+        },
+        {
+          "cue": "iteratively",
+          "word": "iteratively",
+          "wordFrame": 1254,
+          "kind": "sweep"
+        },
+        {
+          "cue": "failure",
+          "word": "failure",
+          "wordFrame": 1674,
+          "kind": "reveal"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 2106,
+          "kind": "settle"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s35",
+      "kind": "body",
+      "title": "s35",
+      "apparatus": "false-repulsion-physics",
+      "frames": 2411,
+      "stableFrames": [
+        1440,
+        2340
+      ],
+      "cues": {
+        "cliff": 234,
+        "positive": 336,
+        "genuine": 786,
+        "focus": 1068,
+        "tear": 1302,
+        "balancing": 1800,
+        "separate": 2232,
+        "speechEnd": 2411
+      },
+      "beats": [
+        {
+          "cue": "cliff",
+          "word": "cliff",
+          "wordFrame": 234,
+          "kind": "enter"
+        },
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 336,
+          "kind": "reveal"
+        },
+        {
+          "cue": "genuine",
+          "word": "genuine",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Labeling",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tear",
+          "word": "tear",
+          "wordFrame": 1302,
+          "kind": "focus"
+        },
+        {
+          "cue": "balancing",
+          "word": "balancing",
+          "wordFrame": 1800,
+          "kind": "rewind"
+        },
+        {
+          "cue": "separate",
+          "word": "separate",
+          "wordFrame": 2232,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s36",
+      "kind": "body",
+      "title": "s36",
+      "apparatus": "curated-denom-split",
+      "frames": 2217,
+      "stableFrames": [
+        1120,
+        2140
+      ],
+      "cues": {
+        "denom": 180,
+        "simclr": 486,
+        "curated": 942,
+        "focus": 1008,
+        "replacing": 1410,
+        "informative": 2094,
+        "speechEnd": 2217
+      },
+      "beats": [
+        {
+          "cue": "denom",
+          "word": "denominator",
+          "wordFrame": 180,
+          "kind": "enter"
+        },
+        {
+          "cue": "simclr",
+          "word": "SimCLR",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curated",
+          "word": "curated",
+          "wordFrame": 942,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "strong",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replacing",
+          "word": "Replacing",
+          "wordFrame": 1410,
+          "kind": "focus"
+        },
+        {
+          "cue": "informative",
+          "word": "informative",
+          "wordFrame": 2094,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s37",
+      "kind": "body",
+      "title": "s37",
+      "apparatus": "same-source-matrix",
+      "frames": 2469,
+      "stableFrames": [
+        1620,
+        2360
+      ],
+      "cues": {
+        "trick": 276,
+        "buildings": 918,
+        "focus": 1104,
+        "web": 1122,
+        "similar": 1530,
+        "deliberately": 1914,
+        "offdiag": 2190,
+        "speechEnd": 2469
+      },
+      "beats": [
+        {
+          "cue": "trick",
+          "word": "trick",
+          "wordFrame": 276,
+          "kind": "enter"
+        },
+        {
+          "cue": "buildings",
+          "word": "buildings",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "the",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "web",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "similar",
+          "word": "similar",
+          "wordFrame": 1530,
+          "kind": "focus"
+        },
+        {
+          "cue": "deliberately",
+          "word": "deliberately",
+          "wordFrame": 1914,
+          "kind": "reveal"
+        },
+        {
+          "cue": "offdiag",
+          "word": "off-diagonal",
+          "wordFrame": 2190,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s38",
+      "kind": "body",
+      "title": "s38",
+      "apparatus": "code-repo-batching",
+      "frames": 2675,
+      "stableFrames": [
+        1460,
+        2580
+      ],
+      "cues": {
+        "code": 378,
+        "java": 648,
+        "mixes": 924,
+        "cheat": 1152,
+        "focus": 1194,
+        "same": 2142,
+        "repo": 2388,
+        "speechEnd": 2675
+      },
+      "beats": [
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 378,
+          "kind": "enter"
+        },
+        {
+          "cue": "java",
+          "word": "Java",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixes",
+          "word": "mixes",
+          "wordFrame": 924,
+          "kind": "focus"
+        },
+        {
+          "cue": "cheat",
+          "word": "cheat",
+          "wordFrame": 1152,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "contrastive",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 2142,
+          "kind": "reveal"
+        },
+        {
+          "cue": "repo",
+          "word": "repository",
+          "wordFrame": 2388,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s39",
+      "kind": "body",
+      "title": "s39",
+      "apparatus": "multimodal-clip-3d",
+      "frames": 2836,
+      "stableFrames": [
+        1680,
+        2760
+      ],
+      "cues": {
+        "generalizes": 258,
+        "images": 930,
+        "hat": 1200,
+        "focus": 1272,
+        "tilde": 1446,
+        "diag": 1560,
+        "offdiag": 1848,
+        "shared": 2382,
+        "clip": 2694,
+        "speechEnd": 2836
+      },
+      "beats": [
+        {
+          "cue": "generalizes",
+          "word": "generalizes",
+          "wordFrame": 258,
+          "kind": "enter"
+        },
+        {
+          "cue": "images",
+          "word": "images",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hat",
+          "word": "hat",
+          "wordFrame": 1200,
+          "kind": "write"
+        },
+        {
+          "cue": "focus",
+          "word": "and",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tilde",
+          "word": "tilde",
+          "wordFrame": 1446,
+          "kind": "write"
+        },
+        {
+          "cue": "diag",
+          "word": "diagonal",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offdiag",
+          "word": "off-diagonal",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 2382,
+          "kind": "reveal"
+        },
+        {
+          "cue": "clip",
+          "word": "CLIP-style",
+          "wordFrame": 2694,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s40",
+      "kind": "body",
+      "title": "s40",
+      "apparatus": "doc-split-unified",
+      "frames": 2530,
+      "stableFrames": [
+        1520,
+        2450
+      ],
+      "cues": {
+        "docs": 144,
+        "structure": 486,
+        "title": 1026,
+        "focus": 1134,
+        "body": 1308,
+        "positive": 1662,
+        "negative": 2016,
+        "unified": 2112,
+        "speechEnd": 2530
+      },
+      "beats": [
+        {
+          "cue": "docs",
+          "word": "documents",
+          "wordFrame": 144,
+          "kind": "enter"
+        },
+        {
+          "cue": "structure",
+          "word": "structure",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "title",
+          "word": "title",
+          "wordFrame": 1026,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "x",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "body",
+          "word": "body",
+          "wordFrame": 1308,
+          "kind": "reveal"
+        },
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 2016,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unified",
+          "word": "unified",
+          "wordFrame": 2112,
+          "kind": "settle"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
