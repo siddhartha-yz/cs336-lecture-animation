@@ -1,0 +1,602 @@
+[
+  {
+    "id": "s01_autoregressive_llm_era",
+    "act": 1,
+    "sub": "",
+    "tts": "Welcome to our unit on large language models in Stanford CS229. Over the next three or four lectures, with a brief stop in reinforcement learning so we can later understand modern reasoning models, plus a systems machine learning guest lecture by Simran on optimizing Transformers on GPUs, we will unpack how modern language models actually work. Everyone has heard of large language models, a wave that in many ways began when OpenAI released GPT-3 and established the autoregressive paradigm. Rather than revisiting earlier non-autoregressive Transformers, we focus squarely on autoregressive models: systems that model a probability distribution over text by generating tokens one by one, each conditioned on every previous token.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915010
+  },
+  {
+    "id": "s02_text_to_numbers_challenge",
+    "act": 1,
+    "sub": "",
+    "tts": "Before we open the Transformer architecture itself, we have to resolve a basic representation mismatch. Deep neural networks and Transformers are purely numerical machines: they multiply matrices, add vectors, and compute gradients over real numbers. Raw natural language, however, arrives as a string of characters, words, whitespace, and punctuation. A language model does not read a sentence as one monolithic raw string. Instead, a preprocessing rule called a tokenizer first slices raw text into small discrete units called tokens, each treated as a single symbol from a predefined vocabulary V. Every document thus becomes a sequence of discrete token identifiers x 1 through x T, where each x t belongs to V.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915020
+  },
+  {
+    "id": "s03_character_vs_word_tradeoff",
+    "act": 1,
+    "sub": "",
+    "tts": "Choosing the smallest unit of text immediately exposes a classic engineering tradeoff between two naive extremes. At one end sits character-level tokenization, where every single letter, space, or byte is its own token. That keeps the vocabulary V wonderfully tiny, yet it forces even an ordinary paragraph to explode into an enormous number of tokens and sequential steps. At the opposite end sits word-level tokenization, which keeps common sentences compact and short, but fails badly whenever the model encounters long, rare, or brand-new words. Any word missing from a fixed word-level dictionary collapses into an opaque unknown token, discarding all morphological structure inside that string.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915030
+  },
+  {
+    "id": "s04_compositional_generalization",
+    "act": 1,
+    "sub": "",
+    "tts": "Consider Tengyu Ma's first whiteboard example: the long English word internationalization. Under strict word-level tokenization, internationalization receives one isolated symbol completely disconnected from internationalized and completely disconnected from nation. Even if the model has seen internationalized thousands of times and knows exactly what nation means, it cannot automatically transfer that understanding to internationalization without witnessing that exact full word repeatedly in the training corpus. Subword tokenization solves this inefficiency by breaking rare or complex words into reusable building blocks. Once a model learns the meanings of the shared subwords, it can infer the meaning of an unseen combination directly, without needing massive extra data for every inflected form.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915040
+  },
+  {
+    "id": "s05_llmification_and_glioblastoma",
+    "act": 1,
+    "sub": "",
+    "tts": "Two concrete examples from the lecture and notes show how powerfully subword decomposition handles brand-new and specialized language. First, take the newly coined word LLMification, a term virtually nobody wrote before 2020 and still quite rare today. Split into reusable subwords like LLM and ification, or LL, M, and ification depending on the learned merge table, the model immediately combines its deep knowledge of LLMs with the standard English suffix ification. The exact same principle shines across biomedical terminology such as glioblastoma, segmented cleanly into glio, blast, and oma, and in long German compound words where each constituent root carries distinct meaning that composes naturally.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915050
+  },
+  {
+    "id": "s06_vocabulary_and_token_ids",
+    "act": 1,
+    "sub": "",
+    "tts": "In practice, a tokenizer maintains a fixed vocabulary V of subwords, whole common words, punctuation, whitespace, bytes, and special markers, assigning every entry a unique integer identifier. Feed the simple sentence A dog runs period into a modern tokenizer like OpenAI's online playground: A becomes one token, the leading space merged with dog becomes a single token, the leading space merged with runs becomes another token, and the period stands alone as its own token. Each piece maps straight to an integer index, turning raw text into a list of IDs. Even everyday words can split unexpectedly: unhappiness, for instance, can segment into un, h, and appiness.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915060
+  },
+  {
+    "id": "s07_vocabulary_scale_and_pricing",
+    "act": 1,
+    "sub": "",
+    "tts": "Consider the scale of real production vocabularies today. For modern open-weight language models, the vocabulary size typically sits on the order of one hundred thousand tokens or more. Qwen 3.5, for example, uses a vocabulary of 248,320 tokens, a scale that fits cleanly within an 18-bit integer budget while leaving several thousand reserved slots for special control tokens introduced later. Different labs design different proprietary tokenizers, and that engineering choice carries direct economic consequences. If an updated tokenizer becomes finer-grained so that a passage previously costing 1,000 tokens now splits into 1,500 tokens, users billed per token pay more for the exact same underlying text.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915070
+  },
+  {
+    "id": "s08_bpe_greedy_merges",
+    "act": 1,
+    "sub": "",
+    "tts": "To construct that vocabulary V from raw text corpora, modern language models rely on Byte-Pair Encoding, or BPE, introduced to neural NLP by Sennrich and collaborators and widely deployed through tools like SentencePiece. BPE runs a straightforward bottom-up greedy merging loop. Starting from the smallest atomic pieces, such as raw bytes or individual characters, it scans the corpus for the most frequent adjacent pair of pieces and adds a new token representing that merged pair. Repeating this greedy merge loop thousands of times turns common suffixes like ing and tion, along with frequent whole words, into single tokens while rare strings fall back cleanly to smaller subwords.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915080
+  },
+  {
+    "id": "s09_tokenization_formal_plate",
+    "act": 1,
+    "sub": "",
+    "tts": "Let us pause on our first archival derivation plate to lock in the clean formal contract of Section 17.1 from the Stanford CS229 notes. A fixed tokenizer maps any raw document into a discrete sequence x equal to x 1 through x T, with every symbol x t belonging to the finite vocabulary V, identified with indices 1 through the cardinality of V. Modern BPE subword vocabularies sit around 10 to the fifth symbols, such as Qwen 3.5 at 248,320 tokens, balancing the extreme sequence lengths of character models against the out-of-vocabulary breakdowns of word models. Crucially, the choice of tokenizer simultaneously sets both the vocabulary size and the resulting sequence length T.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22915090
+  },
+  {
+    "id": "s10_from_tokens_to_probability",
+    "act": 1,
+    "sub": "",
+    "tts": "Once the tokenizer is chosen and frozen, our entire language modeling problem shifts permanently from raw strings to discrete token sequences. From this moment onward, a document or a stream of concatenated documents is simply an ordered tuple of integers x 1 through x T, where each integer indexes one entry in V, say token number 5 followed by token number 105 and so on. That frees us to ask the central statistical question of Chapter 17: what does it mean to learn the distribution of human language, and how do we build a tractable probabilistic model p of x 1 through x T over all plausible token sequences.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915100
+  },
+  {
+    "id": "s11_astronomical_sequence_space",
+    "act": 2,
+    "sub": "",
+    "tts": "To appreciate why modeling a full sequence distribution directly is impossible, simply count the support of p of x 1 through x T. At the very first position, there are cardinality of V possible tokens. At the second position, there are again cardinality of V choices, and the same holds across all T positions of the sequence. The total number of possible sequences in V to the power T is therefore the vocabulary size raised to the T-th power. With a vocabulary around 248,320 and a context length T easily reaching 10,000 or even one million tokens, V to the power T is an utterly astronomical number far beyond storing one parameter per sequence.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915110
+  },
+  {
+    "id": "s12_chain_rule_question",
+    "act": 2,
+    "sub": "",
+    "tts": "Look squarely at that combinatorial cliff. Treating a length-T document as one giant flat categorical distribution would require assigning a separate probability weight to every one of V to the power T possible sentences, a table that could never fit in the observable universe, let alone be learned from finite text. Yet we do not want to throw away long-range dependencies between words by assuming tokens are independent. Before we write down any neural network architecture, pause and ask yourself: what exact identity from basic probability theory lets us factor one impossible joint distribution over V to the power T sequences into T manageable distributions of size V each?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22915120
+  },
+  {
+    "id": "s13_chain_rule_decomposition",
+    "act": 2,
+    "sub": "",
+    "tts": "The key is the exact chain rule of conditional probability, Equation 17.1 in the lecture notes. Any joint distribution p of x 1 through x T factors with zero approximation into p of x 1, times p of x 2 given x 1, times p of x 3 given x 1 and x 2, all the way to p of x T given x 1 through x T minus 1. Every individual factor p of x t given x 1 through x t minus 1 is now a conditional categorical distribution over just V choices rather than V to the power T. One shared neural network f sub theta can parameterize every conditional.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22915130
+  },
+  {
+    "id": "s14_token_embeddings_row_vectors",
+    "act": 2,
+    "sub": "",
+    "tts": "To feed discrete token indices x 1 through x T into our parameterized network f sub theta, we first map every token ID to a continuous vector called a token embedding. For each token i in the vocabulary, we assign a trainable d-dimensional vector e sub i in Euclidean space, whose numerical entries are unknown parameters learned jointly with the rest of the model during training. Following Tengyu Ma's deliberate convention in Chapter 17, we represent every embedding e sub i as a 1-by-d row vector rather than a column vector. Although pure mathematics papers often prefer columns, stacking row vectors into a V-by-d embedding matrix E matches real Python and PyTorch code directly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915140
+  },
+  {
+    "id": "s15_embedding_lookup_and_bos",
+    "act": 2,
+    "sub": "",
+    "tts": "Converting a discrete token ID x t into its continuous embedding e of x t is a pure table lookup: if x t is the fifth token in V, read the fifth row of E, equivalently multiplying a one-hot indicator row vector on the left of E. Crucially, as Tengyu clarified during lecture, each input embedding depends strictly on that single token x t, never on neighboring tokens. To start the unconditional first factor p of x 1 cleanly, we prepend a fixed beginning-of-sequence token x 0, denoted bottom with embedding e bottom, drawn from reserved special slots, noting some systems instead pack documents using end-of-text separators.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915150
+  },
+  {
+    "id": "s16_transformer_black_box_interface",
+    "act": 2,
+    "sub": "",
+    "tts": "Now let us establish the exact input-output interface of Figure 17.1 while temporarily treating the internal Transformer computation as a clean black box. Into the bottom of the network f sub theta flows the sequence of T plus 1 token embeddings: e of x 0, e of x 1, up through e of x T. Inside the black box live all the parameter weights theta, encompassing both the Transformer layers and the embedding matrix E itself. Out of the top emerges an aligned sequence of T plus 1 logit vectors, u 1, u 2, up through u T plus 1, where every single vector u t lives in R to the cardinality of V.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915160
+  },
+  {
+    "id": "s17_causal_indexing_convention",
+    "act": 2,
+    "sub": "",
+    "tts": "Pay close attention to the index alignment that students carefully verified on the whiteboard during lecture. The first output vector u 1 equals f sub theta of x 0 alone, producing the unnormalized logits for predicting the first real token x 1. The second output u 2 equals f sub theta of x 0 and x 1, producing logits for predicting x 2. In general, u t equals f sub theta of x 0 through x t minus 1: our notation explicitly insists that u t depends strictly on past tokens up to t minus 1 and never peeks at x t or later tokens, separating causal autoregressive Transformers from bidirectional masked language models like BERT.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915170
+  },
+  {
+    "id": "s18_logits_to_softmax_simplex",
+    "act": 2,
+    "sub": "",
+    "tts": "Each output vector u t is an unconstrained vector of real numbers in R to the V, meaning its entries can be positive, negative, arbitrarily large, or arbitrarily small. To convert those raw logits into a valid conditional probability distribution over the vocabulary, we apply the softmax function, Equation 17.3 in the notes. Exponentiating every component and dividing by the sum of all V exponentials maps u t cleanly onto the V-dimensional probability simplex: every entry becomes strictly non-negative, and the sum across all V vocabulary tokens equals exactly one. Thus the entire conditional distribution p sub theta of x t given x 1 through x t minus 1 is simply softmax of u t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915180
+  },
+  {
+    "id": "s19_reading_entry_probabilities",
+    "act": 2,
+    "sub": "",
+    "tts": "During class, a student paused to check what each individual coordinate of that softmax vector physically represents, and Tengyu wrote out the mapping coordinate by coordinate. Take the V-dimensional probability vector softmax of f sub theta of x 0 through x t minus 1. Its very first coordinate gives p sub theta that the next token x t equals token 1 given the prefix x 1 through x t minus 1. Its second coordinate gives the probability that x t equals token 2 given the same prefix, continuing down to coordinate V for the last token in the vocabulary. One forward pass at position t simultaneously scores every single word or subword in the language.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915190
+  },
+  {
+    "id": "s20_two_faces_likelihood_vs_generation",
+    "act": 2,
+    "sub": "",
+    "tts": "Pause and appreciate that we now possess a complete, self-contained specification of an autoregressive probabilistic language model p sub theta, even before opening the black box f sub theta. Notice how this single mathematical object serves two complementary roles. First, during training, we already observe a complete ground-truth sequence x 1 through x T from the corpus, and we evaluate the likelihood that p sub theta assigns to that observed sequence so we can maximize it over theta. Second, during inference or decoding, we have no complete sequence ahead of time, so we must generate brand-new text token by token by repeatedly sampling from our conditional distributions.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915200
+  },
+  {
+    "id": "s21_autoregressive_feedback_loop",
+    "act": 3,
+    "sub": "",
+    "tts": "Let us trace autoregressive generation, Figure 17.2 and Equations 17.4 through 17.7, step by step. Suppose parameters theta are already trained and we want to generate fresh text from scratch. We start with just the beginning-of-sequence token x 0, run the Transformer to obtain logits u 1, apply softmax, and sample a concrete token x 1. Next comes the defining feedback loop: we feed x 1 right back into the Transformer alongside x 0 to compute softmax of f sub theta of x 0 and x 1, sample x 2, feed x 2 back in, and repeat sequentially. Because each generated output becomes the next input, the model is autoregressive.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915210
+  },
+  {
+    "id": "s22_prompt_conditioned_completion",
+    "act": 3,
+    "sub": "",
+    "tts": "In everyday use, of course, we rarely ask a language model to ramble starting from an empty beginning-of-sequence marker alone. Instead, we supply an initial sequence of tokens x 1 through x k called a prompt, which might be a question, a coding specification, or a paragraph awaiting translation. The autoregressive loop adapts without changing a single weight or equation: we lock in the user's prefix x 0 through x k, launch sampling at position k plus 1 from softmax of f sub theta of x 0 through x k, append x k plus 1, and keep rolling forward. This simple insight explains why almost every natural language task can be phrased as conditional completion from a prompt.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915220
+  },
+  {
+    "id": "s23_temperature_scaling_formula",
+    "act": 3,
+    "sub": "",
+    "tts": "At inference time, engineers do not have to sample strictly from the raw unadjusted probabilities produced during training. A universal control knob exposed in almost every LLM API is a positive scalar tau called temperature, written in Equations 17.8 through 17.11 as sampling x t plus 1 from softmax of f sub theta of x 0 through x t divided by tau. Dividing every coordinate of the V-dimensional logit vector by the same positive constant tau never alters the ranking of candidate tokens: whichever token had the largest logit still has the largest logit, and smaller logits remain smaller. What temperature changes dramatically is the relative scale between those logits before exponentiation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915230
+  },
+  {
+    "id": "s24_temperature_sharpness_question",
+    "act": 3,
+    "sub": "",
+    "tts": "Think carefully about what Tengyu asked the class on the whiteboard using a three-token toy logit vector of 2, 1, and minus 1. Suppose we divide those three numbers by a tiny temperature tau equal to 0.01, turning the logit vector into 200, 100, and minus 100. Notice that the rank order has not budged at all: the first token is still strictly larger than the second, and the second is strictly larger than the third. If dividing every logit by a constant preserves the exact ordering of every token in the vocabulary, why does passing the rescaled vector through softmax radically transform the sampled output from varied text into one rigid deterministic choice?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22915240
+  },
+  {
+    "id": "s25_temperature_worked_example",
+    "act": 3,
+    "sub": "",
+    "tts": "The exponential inside softmax turns additive gaps into multiplicative chasms. At tau equal to 1, logits 2, 1, and minus 1 yield e squared, e to the 1, and e to the minus 1, normalizing to roughly 0.705 for the first token, 0.260 for the second, and 0.035 for the third, preserving healthy probability mass on the runner-up. Now divide by tau equal to 0.01 to get logits 200, 100, and minus 100. Because e to the 200 towers over e to the 100 by a factor of e to the 100, both trailing terms become negligible in the denominator, collapsing probabilities to 1, 0, and 0.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915250
+  },
+  {
+    "id": "s26_topk_and_topp_nucleus",
+    "act": 3,
+    "sub": "",
+    "tts": "Temperature therefore sweeps smoothly across a full spectrum of sampling behavior: tau equal to 1 reproduces the exact learned distribution, driving tau toward zero recovers deterministic greedy decoding that always picks the single most probable token, and setting tau above 1 softens the distribution to boost diversity, which is especially valuable when generating varied rollouts for reinforcement learning. Because real vocabularies hold roughly 248,320 tokens, practitioners often combine temperature with two tail-truncation heuristics at inference time. Top-k sampling keeps only the k highest-probability tokens and renormalizes, while top-p or nucleus sampling keeps the smallest top set whose cumulative mass reaches p, commonly p equal to 0.9 with tau between 0.7 and 1.0.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915260
+  },
+  {
+    "id": "s27_mle_negative_log_likelihood",
+    "act": 3,
+    "sub": "",
+    "tts": "Now let us pivot from inference back to pretraining and ask how those billions of parameters theta are actually learned from raw text. The pretraining objective for an autoregressive language model is simply maximum likelihood estimation, the exact same statistical principle we have used throughout CS229. Given a tokenized training sequence x 1 through x T drawn from the corpus, we want parameters theta that maximize the probability p sub theta of observing that entire sequence. Equivalently, and far more convenient numerically, we minimize the length-normalized negative log-likelihood: minus 1 over T times the logarithm of p sub theta of x 1 through x T.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915270
+  },
+  {
+    "id": "s28_product_to_crossentropy_sum",
+    "act": 3,
+    "sub": "",
+    "tts": "Substitute our chain-rule product inside that logarithm and watch the algebra collapse cleanly into Equations 17.12 and 17.13. The log converts the product of T conditional probabilities into a sum from t equal to 1 through capital T of minus log p sub theta of x t given x 0 through x t minus 1. Each summand is the cross-entropy loss comparing predicted logits f sub theta of x 0 through x t minus 1 against the observed token x t, indexing strictly the x t-th coordinate of softmax. As Tengyu clarified in class, this sum trains every single position from 1 to capital T, never just the final token.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915280
+  },
+  {
+    "id": "s29_pretraining_loss_plate",
+    "act": 3,
+    "sub": "",
+    "tts": "Let us pause on our second archival cotton-paper plate to record the complete probabilistic synthesis of Section 17.2 from pages 204 through 207 of the CS229 notes. At the top sits the exact chain-rule factorization and softmax parameterization p sub theta of x t given the prefix equals softmax of f sub theta. In the middle sits temperature-scaled autoregressive decoding with tau greater than zero, bridged by top-k and nucleus truncation strictly at inference time. At the bottom sits the length-normalized negative log-likelihood, collapsing into the average per-token cross-entropy across all T positions, averaged across training sequences and minimized in mini-batches using optimizers like SGD or modern AdamW.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22915290
+  },
+  {
+    "id": "s30_opening_the_black_box",
+    "act": 3,
+    "sub": "",
+    "tts": "Up to this moment, we have treated the neural network f sub theta as a mysterious black box that magically ingests token embeddings e of x 0 through e of x T and emits causally valid next-token logits u 1 through u T plus 1. Everything around that box is now completely specified: tokenization, row-vector embeddings, chain-rule probabilities, temperature decoding, and cross-entropy pretraining. For the second half of our lecture, we pry the lid off that black box and enter Section 17.3. Our goal is to construct the exact arithmetic inside a Transformer, understand why self-attention takes its remarkable form, and trace how it scales to long contexts.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915300
+  },
+  {
+    "id": "s31_alternating_attention_and_mlp",
+    "act": 4,
+    "sub": "",
+    "tts": "Viewed from thirty thousand feet, a Transformer is built by alternating two distinct layers stacked many times in depth: self-attention layers and multi-layer perceptron, or MLP, layers. Every layer takes in a sequence of vectors, one per token position, and outputs a sequence of vectors of the exact same length. The MLP is simply a two- or three-layer feedforward network using smooth activations such as GELU or SwiGLU, sharing identical weights across every position and running completely independently on each token with zero cross-position communication. Attention is the sole mechanism that fuses information across different positions, and because both layers consist purely of differentiable matrix operations, auto-differentiation trains the entire system end to end.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915310
+  },
+  {
+    "id": "s32_why_not_giant_mlp_question",
+    "act": 4,
+    "sub": "",
+    "tts": "A sharp student in lecture pressed on the exact architectural design question every thoughtful machine learning engineer should ask. Clearly, running independent per-position MLPs alone can never understand a sentence because separate token positions never exchange information with one another. Yet why invent an elaborate query-key-value attention mechanism instead of taking one of two far simpler routes: either concatenating all T token vectors into one gigantic flat vector fed into a standard MLP, or simply averaging all token vectors together? Before we reveal the self-attention equations, think about what fundamentally breaks in both simple alternatives when sequence lengths vary from 1,000 tokens up to one million tokens?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22915320
+  },
+  {
+    "id": "s33_inductive_bias_and_fixed_params",
+    "act": 4,
+    "sub": "",
+    "tts": "Tengyu's answer pinpoints the exact sweet spot of architectural inductive bias. Concatenating all T vectors into one giant MLP fails on two fronts: a million-token context would demand million-by-million weight matrices, and even worse, the network's parameter count would change whenever context length shifts from 1,000 to 1,001, preventing one model from generalizing across sequence lengths. At the other extreme, fixed averaging has zero parameters and prescribes far too much rigidity, while convolutional networks restrict each token to a narrow local window. Self-attention hits the golden balance: its parameter count is completely independent of sequence length T, yet every token can dynamically route information from anywhere in the context.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22915330
+  },
+  {
+    "id": "s34_single_head_type_signature",
+    "act": 4,
+    "sub": "",
+    "tts": "Let us build self-attention from the ground up, starting with single-head self-attention, denoted att 1 h in the lecture notes. First lock in its exact type signature. The input is a sequence of T row vectors h 1 in through h T in, where each h t in lives in R to the 1 by d, representing token embeddings or hidden activations. Stacking all T rows yields input matrix H in of shape T by d. Single-head attention outputs T row vectors h 1 out through h T out of shape 1 by d sub h, parameterized by three weight matrices W Q, W K, and W V of shape d by d sub h.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915340
+  },
+  {
+    "id": "s35_qkv_linear_projections",
+    "act": 4,
+    "sub": "",
+    "tts": "Step one of single-head self-attention linearly projects every input row vector into three specialized roles, Equations 17.14 through 17.16. Because each hidden state h t in is a 1-by-d row vector, we multiply by our d-by-d sub h weight matrices on the right-hand side rather than the left. Multiplying h t in by W Q yields query vector q t, multiplying by W K yields key vector k t, and multiplying by W V yields value vector v t. Running this projection across positions 1 through capital T yields three sequences of 1-by-d sub h row vectors: queries q 1 through q T, keys k 1 through k T, and values v 1 through v T.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915350
+  },
+  {
+    "id": "s36_qkv_information_retrieval_intuition",
+    "act": 4,
+    "sub": "",
+    "tts": "Consider why we create three separate linear projections from the exact same input vector h t in. As Tengyu candidly notes in lecture, nobody possesses a complete theory of every emergent circuit inside a trained Transformer, yet the retrieval intuition from Section 17.3 makes the three roles immediately crystal clear. Think of query vector q t at position t as asking what information it is looking for right now. Think of each key vector k j at position j as advertising what kind of information it holds. And think of value vector v j as carrying the actual payload of information to pass forward whenever query t and key j strongly match.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915360
+  },
+  {
+    "id": "s37_dot_product_similarity_scores",
+    "act": 4,
+    "sub": "",
+    "tts": "Step two measures how strongly a target position little t should pay attention to every position across the sequence. Fix query q t, a 1-by-d sub h row vector, and take its inner product with every key vector k 1 through k capital T. Because k j is a row vector, transposing it gives a d sub h by 1 column vector, so q t times k j transpose collapses neatly into a single real scalar. Computing this dot product across all T keys yields a vector of T raw attention logits in R to the capital T. A large positive dot product signals high alignment between what position t seeks and what position j advertises.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915370
+  },
+  {
+    "id": "s38_sqrt_dh_scaling_variance",
+    "act": 4,
+    "sub": "",
+    "tts": "Before feeding those T inner products into softmax, Equation 17.17 divides every dot product by a scaling constant c, set by Vaswani and collaborators to the square root of d sub h. Here is why that square root matters mathematically. Suppose at initialization the coordinates of q and k behave like independent random variables with mean zero and variance 1. Their inner product sums d sub h pairwise products, giving mean zero but variance growing linearly with d sub h. For large head dimensions, unscaled logits grow dangerously large, pushing softmax into flat saturated tails where gradients vanish. Dividing by the square root of d sub h restores unit-order variance.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915380
+  },
+  {
+    "id": "s39_softmax_weights_and_value_mixing",
+    "act": 4,
+    "sub": "",
+    "tts": "Step three turns those T scaled scores into normalized attention weights p t 1 through p t capital T via softmax across all T positions. Every weight p t j is non-negative, and summing p t j from j equal to 1 through capital T equals 1. Step four forms output h t out as the convex combination of value vectors weighted by those probabilities, Equation 17.18: p t 1 times v 1, plus p t 2 times v 2, through p t capital T times v capital T. Whenever p t 2 is large, output position t draws heavily from value v 2, dynamically mixing context across the sequence.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915390
+  },
+  {
+    "id": "s40_end_to_end_learned_routing",
+    "act": 4,
+    "sub": "",
+    "tts": "A natural question arose immediately from the lecture hall about who decides which key matches which query and how we choose W Q, W K, and W V. The beauty of deep learning is that we never hand-engineer those routing rules. Self-attention merely provides a flexible differentiable computational template. Even if all weight matrices started at zero, attention remains a valid neural network, just one with poor loss, until gradient descent tunes W Q, W K, and W V to minimize cross-entropy. Note also from Footnote 2 that pure self-attention is permutation-equivariant, so practical Transformers inject positional signals like sinusoidal or rotary embeddings to encode token order.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915400
+  },
+  {
+    "id": "s41_stacking_qkv_matrices",
+    "act": 5,
+    "sub": "",
+    "tts": "Writing per-index sums over little t and little j quickly clutters the whiteboard, so let us compress single-head self-attention into clean matrix algebra, Equation 17.19. Recall that every query q t, key k t, and value v t is a 1-by-d sub h row vector. Stack all T queries vertically into a T-by-d sub h matrix Q, stack all T keys into K, and stack all T values into V. Because our input states sit stacked as rows inside H in of shape T by d, all T projections collapse into three crisp matrix products: Q equals H in W Q, K equals H in W K, and V equals H in W V.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915410
+  },
+  {
+    "id": "s42_matrix_attention_gpu_parallelism",
+    "act": 5,
+    "sub": "",
+    "tts": "With Q, K, and V stacked as T-by-d sub h matrices, every pairwise dot product, every softmax normalization, and every weighted value blend across all T positions collapses into one iconic equation, Equation 17.20: H out equals row-wise softmax of Q K transpose divided by c, multiplied by V. Check the geometry: Q K transpose is a T-by-T score matrix whose entry in row i and column j is literally q i k j transpose. Applying softmax independently across each row turns every row into a valid probability vector, and multiplying on the right by V executes all T linear combinations of value rows in parallel, explaining why Transformers saturate modern GPU matrix units so effectively.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915420
+  },
+  {
+    "id": "s43_future_leakage_question",
+    "act": 5,
+    "sub": "",
+    "tts": "Stop right here and inspect Equation 17.20 with a skeptical eye, because Tengyu warned the class that we just smuggled in a subtle cheat. Look at row little t of Q K transpose: query q t takes dot products with every single key all the way up to k capital T, and multiplying by V mixes in the future value vector v capital T. That directly shatters our autoregressive contract that output u t may depend solely on tokens x 0 through x t minus 1 and never on future tokens. How can we surgically block every future dependency while still computing all T positions together in one single parallel matrix pass during training?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 1,
+    "seed": 22915430
+  },
+  {
+    "id": "s44_causal_mask_minus_infinity",
+    "act": 5,
+    "sub": "",
+    "tts": "The fix adds just one T-by-T matrix M before softmax, Equation 17.21: H out equals row-wise softmax of Q K transpose over c plus M, times V. We call M the causal mask. On and below the diagonal, wherever j is at most t, we set M t j equal to 0, leaving valid past dot products untouched. Strictly above the diagonal, wherever j exceeds t, we set M t j to minus infinity. Adding minus infinity drives every forbidden future logit to minus infinity, and since e to the minus infinity is 0, softmax zeroes every future weight while automatically renormalizing positions 1 through t to sum to 1.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22915440
+  },
+  {
+    "id": "s45_parallel_train_causal_valid",
+    "act": 5,
+    "sub": "",
+    "tts": "Verify what Equation 17.24 guarantees at every row t: after adding causal mask M, every probability p t j for j strictly greater than t vanishes identically to zero, so output h t out equals the sum from j equal to 1 only up to little t of p t j v j. Position 1 sees only position 1, position 2 sees positions 1 and 2, and no future token ever leaks backward across any layer. That single upper-triangular mask lets us evaluate all T next-token cross-entropy losses in one massively parallel GPU pass during training, and also handles batch padding or block visibility constraints whenever needed.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915450
+  },
+  {
+    "id": "s46_multi_head_parallel_copies",
+    "act": 5,
+    "sub": "",
+    "tts": "With causally masked single-head self-attention att 1 h in hand, real Transformers add one more crucial layer of expressivity: multi-head self-attention. Rather than running a single attention module per layer, we run n sub h single-head modules in parallel on the exact same input sequence h 1 through h T. As Tengyu clarified on the board, these are not literal duplicates with identical weights: each head j from 1 through n sub h owns its own independent projection triplet W Q j, W K j, and W V j. Designers typically choose head count n sub h and head dimension d sub h so their product equals model dimension d.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915460
+  },
+  {
+    "id": "s47_head_concat_and_wo_projection",
+    "act": 5,
+    "sub": "",
+    "tts": "Running n sub h independent heads in parallel produces n sub h separate output sequences, each of length T and width d sub h. To feed cleanly into the next sublayer, however, multi-head attention must return one sequence of T vectors back in model dimension d. Equation 17.25 accomplishes this in two clean steps. At each position t, we first concatenate all n sub h head output vectors side by side into one wide row vector z t of length n sub h d sub h. We then right-multiply z t by trainable output matrix W O of shape n sub h d sub h by d, recombining every head into one d-dimensional output.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915470
+  },
+  {
+    "id": "s48_multi_head_specialization",
+    "act": 5,
+    "sub": "",
+    "tts": "Consider why splitting attention into multiple parallel heads proves so effective in practice. Each head acts as an independent specialist executing its own learned lookup rule simultaneously over the exact same context. As Tengyu illustrated in lecture, one head might track which earlier entity in the passage matters most right now, while a second head tracks passage sentiment, and another monitors syntactic structure, before W O fuses all of those complementary views together. Note also the clarification from class Q and A: all n sub h heads inside a layer execute in parallel, never chained sequentially, and hundred-billion-parameter models can deploy roughly one hundred heads per layer.",
+    "emotion": "E2",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915480
+  },
+  {
+    "id": "s49_shared_prefixes_in_decoding",
+    "act": 5,
+    "sub": "",
+    "tts": "Now connect causally masked multi-head attention back to autoregressive generation, where we sample one token at a time rather than reading a full training sequence at once. Compare two consecutive decoding steps: computing f sub theta of x 0 through x j and later computing f sub theta of x 0 through x k for k greater than j share the exact same prefix x 0 through x j. Because causal masking forbids earlier positions from ever attending to newly appended tokens, past key vectors k 1 through k j and value vectors v 1 through v j never change when token j plus 1 arrives. Recomputing them from scratch every step wastes immense work.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915490
+  },
+  {
+    "id": "s50_kv_cache_mechanism",
+    "act": 5,
+    "sub": "",
+    "tts": "That shared-prefix structure gives rise to one of the core optimizations in modern LLM inference: the KV cache, Equations 17.26 and 17.27. At decoding step t, instead of re-projecting the whole prefix, we store all previously computed keys and values in GPU memory as running matrices K 1 to t and V 1 to t. When token t arrives, we project only its new query q t, key k t, and value v t, append k t and v t onto the cached matrices, and compute h t out as softmax of q t K 1 to t transpose over c times V 1 to t, for every head and layer.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915500
+  },
+  {
+    "id": "s51_residual_and_norm_block",
+    "act": 6,
+    "sub": "",
+    "tts": "We are now ready to assemble a full Transformer block, moving from our simplified sketch of alternating attention and MLP layers to the exact architecture diagrammed in Figure 17.3 of the notes. Simply stacking dozens of bare attention and MLP sublayers back to back makes deep optimization unstable and difficult to train smoothly. Just as we saw earlier in our deep neural network lectures, Transformers stabilize both forward signal magnitude and backward gradient flow by wrapping every attention layer and every MLP layer with two crucial ingredients: residual skip connections that add the sublayer's input directly back to its output, and feature normalization layers, classically LayerNorm and today most often RMSNorm.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915510
+  },
+  {
+    "id": "s52_prenorm_vs_postnorm",
+    "act": 6,
+    "sub": "",
+    "tts": "Chapter 17 contrasts the two mainstream ways to order normalization and residual addition, shown side by side in Figure 17.3. In a PostNorm block, Equations 17.30 and 17.31, you add the residual first and normalize afterward: r t equals LayerNorm of h l t plus attention output, followed by h l plus 1 t equals LayerNorm of r t plus MLP of r t. In a PreNorm block, Equations 17.28 and 17.29, you normalize before each sublayer so the residual highway stays clean: r t equals h l t plus attention of normalized states, then r t plus MLP of normalized r t. Modern LLMs overwhelmingly use PreNorm with RMSNorm.",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915520
+  },
+  {
+    "id": "s53_full_transformer_pipeline",
+    "act": 6,
+    "sub": "",
+    "tts": "Step back now and trace an entire autoregressive Transformer end to end from raw text to next-token prediction. First, the BPE tokenizer slices the prompt or document into discrete IDs x 1 through x T and prepends x 0. Second, row lookup into embedding matrix E maps each ID into a d-dimensional row vector. Third, those vectors climb through a deep stack of PreNorm Transformer blocks, each fusing global past context via causally masked multi-head self-attention and refining every position independently via a shared GELU or SwiGLU MLP with RMSNorm and residual skip highways. Finally, a linear head projects the top hidden states into V-dimensional logits u t, ready for cross-entropy pretraining or temperature-controlled generation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915530
+  },
+  {
+    "id": "s54_quadratic_compute_cost",
+    "act": 6,
+    "sub": "",
+    "tts": "In the closing minutes of lecture, Tengyu examined how compute scales as sequence length capital T grows huge. Scaling with parameter count is linear and straightforward, whereas scaling with context length T hits a steep quadratic wall. Inside each head, all T queries compute T dot products of width d sub h, costing O of T squared d sub h operations per head, or O of T squared d sub h n sub h across n sub h heads, dominating the O of T n sub h d sub h d output projection at large T. At one million tokens, T squared reaches one trillion, explaining why ChatGPT and Claude Code must compact long contexts.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22915540
+  },
+  {
+    "id": "s55_quadratic_memory_wall",
+    "act": 6,
+    "sub": "",
+    "tts": "Alongside quadratic compute sits an equally urgent GPU memory wall during training and prompt prefilling. Look again at Equation 17.21: the raw attention score matrix Q K transpose has capital T rows and capital T columns, containing T squared scalar entries for every single attention head in every single layer. A naive implementation that materializes the entire T-by-T score matrix in GPU memory before applying softmax and multiplying by V therefore consumes O of T squared memory per head. At ten thousand, one hundred thousand, or one million tokens, storing that enormous intermediate grid quickly exhausts GPU memory long before compute finishes, making it look at first glance as though exact self-attention fundamentally requires quadratic memory.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915550
+  },
+  {
+    "id": "s56_flashattention_streaming",
+    "act": 6,
+    "sub": "",
+    "tts": "Remarkably, that quadratic memory requirement turns out to be an artifact of naive implementation rather than a mathematical necessity. As Tengyu explained at the close of class, you never actually have to materialize the full T-by-T matrix Q K transpose in main GPU memory before multiplying by V. Instead, FlashAttention, introduced by Tri Dao and collaborators, tiles Q, K, and V into small blocks, computes partial attention scores on fast on-chip memory, immediately multiplies each block against the matching chunk of V while tracking running softmax statistics, and discards the temporary block before moving on. The result is mathematically identical exact self-attention whose memory footprint drops cleanly from O of T squared down to O of T.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22915560
+  },
+  {
+    "id": "s57_decoding_kv_memory_and_gpu_util",
+    "act": 6,
+    "sub": "",
+    "tts": "Contrast training and prompt prefilling with autoregressive decoding, where two different systems bottlenecks emerge. Generating T tokens sequentially still performs the same O of T squared total order of arithmetic operations, yet because token t plus 1 cannot begin until token t finishes sampling, decoding runs strictly one token at a time, making it far harder to saturate GPU matrix parallelism. Meanwhile, even when FlashAttention eliminates the T-by-T score matrix, autoregressive decoding must still retain the growing KV cache in GPU memory across the entire context, costing O of T d sub h memory per head for a length-T sequence unless you spill part of the cache to much slower CPU memory.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915570
+  },
+  {
+    "id": "s58_transformer_architecture_plate",
+    "act": 6,
+    "sub": "",
+    "tts": "Let us pause on our third and final archival cotton-paper plate to unify the entire Transformer blueprint of Section 17.3 from pages 210 through 213 of the CS229 notes. At the top sits causally masked matrix attention, row-wise softmax of Q K transpose over square root of d sub h plus M times V, paired with multi-head concatenation and output projection W O. Below sit the PreNorm residual updates with RMSNorm wrapping both attention and MLP sublayers. Across the bottom sits the systems complexity ledger: O of T squared d sub h n sub h compute, O of T memory via FlashAttention streaming, and O of T d sub h KV-cache memory per head during sequential decoding.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 1,
+    "seed": 22915580
+  },
+  {
+    "id": "s59_efficiency_vs_expressivity_tradeoff",
+    "act": 6,
+    "sub": "",
+    "tts": "Notice the deep architectural principle Tengyu leaves us with at the end of the hour. Systems algorithms like FlashAttention rewrite the execution schedule on hardware to save memory without altering the mathematical function by a single bit, preserving full expressivity. Going further to tame the T squared compute scaling itself, or shrinking the O of T d sub h KV cache footprint, requires modifying the attention architecture itself. Every such architectural modification introduces a fundamental tradeoff: making the dependency on context length T closer to linear improves speed and memory, yet generally reduces architectural expressivity and can cost modeling quality unless designed with extreme care.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915590
+  },
+  {
+    "id": "s60_bridge_to_systems_and_variants",
+    "act": 6,
+    "sub": "",
+    "tts": "That exact tension between expressivity and efficiency launches the next chapters of our journey into large language models. In the upcoming systems machine learning lecture, Simran will dive deep into making Transformers fly on real GPU hardware. Immediately afterward, we turn to Section 17.4 of the notes to study the modern attention variants reshaping open-weight and frontier models alike: Multi-Query Attention and Grouped-Query Attention for compressing the KV cache, Sliding-Window Attention for bounding active context memory, Query-Key Normalization for stabilizing attention logits, and sparse Mixture-of-Experts layers. With tokenization, autoregressive likelihood, and the full Transformer now firmly in hand, we are ready to build on them.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22915600
+  }
+]
