@@ -1,0 +1,542 @@
+[
+  {
+    "id": "recap_loss_and_sgd",
+    "sub": "",
+    "tts": "In the previous lecture, we introduced neural networks, defined their core modules, and surveyed computer vision architectures, leaving language model architectures for later. Today, Tengyu Ma focuses on the algorithmic heart of deep learning: backpropagation. First, recall our optimization setup. Training minimizes an overall cost J of theta equal to the average of per-example losses J i of theta, such as cross-entropy loss comparing model prediction h sub theta of x i against label y i. In the simplest form of stochastic gradient descent, we sample a random example i sub k and update theta to theta minus eta times the gradient of J i sub k with respect to theta.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299010
+  },
+  {
+    "id": "why_backprop_matters",
+    "sub": "",
+    "tts": "That update rule raises the central technical question of this entire lecture: when h sub theta is a deep multi-layer perceptron combining many matrix multiplications and nonlinear activations, how do we compute the loss gradient with respect to every parameter theta efficiently. Tengyu notes that unlike tuning learning rates or curating datasets, which often involve subjective judgment, backpropagation is one of the most objective technical questions in deep learning and a classic interview topic at frontier labs. Even though PyTorch and TensorFlow automate differentiation under the hood, understanding how backpropagation works guides vital engineering choices in memory, parallelism, and architecture design.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299020
+  },
+  {
+    "id": "differentiable_circuits_intro",
+    "sub": "",
+    "tts": "Rather than focusing solely on multi-layer perceptrons, we begin from a far more general viewpoint. Automatic differentiation is not specific to neural networks at all. It applies to nearly any nonlinear function expressible as a sequence of computable steps in a forward pass. Formally, section 7.4 of the lecture notes introduces a differentiable circuit, also called a differentiable network or computational graph. Such a circuit composes elementary arithmetic operations, including addition, subtraction, multiplication, and division, with elementary differentiable functions such as ReLU, exponential, logarithm, sine, cosine, and sigmoid. Whenever a function can be evaluated by a circuit, its gradient becomes systematically computable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299030
+  },
+  {
+    "id": "circuit_reuse_vs_formula",
+    "sub": "",
+    "tts": "To see how a circuit differs from an expanded algebraic formula, follow Tengyu's concrete whiteboard example. Start with inputs x 1 and x 2 entering a plus gate to produce x 1 plus x 2. Feed that sum with a third input x 3 into a multiplication gate to get x 1 plus x 2 all times x 3. Crucially, the circuit routes a second wire from that exact same intermediate sum into another plus gate with x 4, producing x 1 plus x 2 plus x 4 without ever recomputing x 1 plus x 2. An expanded formula must repeat shared subexpressions, whereas a computational graph reuses intermediate nodes directly.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299040
+  },
+  {
+    "id": "size_scalar_output_setup",
+    "sub": "",
+    "tts": "With this graph picture clear, let us define the quantities needed to state the main complexity theorem cleanly. Define the size N of a differentiable circuit as its total number of elementary arithmetic operations and elementary functions. Assume that each elementary gate and its local partial derivatives take constant O of 1 time, so evaluating the circuit takes O of N time. Next, restrict attention to circuits mapping an l-dimensional input vector in R to the l into a single scalar real output f in R. Checking the type signature, the gradient nabla f is an l-dimensional vector holding one partial derivative per input coordinate.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299050
+  },
+  {
+    "id": "auto_diff_complexity_theorem",
+    "sub": "",
+    "tts": "We now reach Theorem 7.4.1 in the lecture notes, the informal complexity theorem of backpropagation and automatic differentiation. Suppose a differentiable circuit of size N computes a real-valued scalar function f mapping R to the l into R. Then the entire l-dimensional gradient nabla f can be computed in O of N time, and in fact by another differentiable circuit whose size is also O of N. Footnote 5 notes a subtle accounting point: whenever output f does not depend on certain input coordinates, their gradients default to zero without adding runtime, explaining why gradient computation takes O of N time even when N is smaller than l.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299060
+  },
+  {
+    "id": "forward_and_backward_parity",
+    "sub": "",
+    "tts": "Pause and appreciate how profound Theorem 7.4.1 really is. Naive finite differences or differentiating one coordinate at a time would appear to scale with l times N, multiplying circuit size by input dimension. Instead, backpropagation delivers every single coordinate of the gradient in the same O of N time as evaluating the function once. In deep learning terminology, evaluating scalar function f is called the forward pass, and computing its gradient nabla f is called the backward pass. Because matrix multiplications and activations decompose into elementary gates, every standard neural network is a differentiable circuit whose backward pass matches its forward pass in asymptotic runtime.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299070
+  },
+  {
+    "id": "parameters_as_circuit_inputs",
+    "sub": "",
+    "tts": "Let us map Theorem 7.4.1 directly onto neural network training. Here, scalar function f corresponds to the loss J i of theta on example i. The differentiated variable x corresponds to parameter vector theta, so dimension l equals the total number of trainable parameters. Remarkably, for nearly every modern neural architecture, the operation count N needed to evaluate the network is proportional to the number of parameters. Take a d by d matrix-vector product: the weight matrix holds d squared parameters and requires d squared operations. Therefore, both the forward loss evaluation and the full parameter gradient run in O of the number of parameters.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2299080
+  },
+  {
+    "id": "second_order_meta_unrolling",
+    "sub": "",
+    "tts": "Before proving the theorem concretely, Tengyu highlights two striking second-order corollaries that follow because the gradient is itself an O of N circuit. First, any scalar function of a gradient still has an efficiently computable gradient, even though it implicitly involves second derivatives. Start from parameters theta, take one gradient step to theta minus eta times nabla l of theta, and evaluate loss l at that updated point. Computing this composition costs only a constant multiple of N operations. Applying backpropagation twice differentiates straight through gradient descent steps, powering meta-learning, learning-rate tuning, initialization learning, and test-time training.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299090
+  },
+  {
+    "id": "hessian_vector_product_trick",
+    "sub": "",
+    "tts": "The second corollary computes a Hessian-vector product without ever forming the Hessian matrix. Assuming twice-differentiable gates, fix any vector v in R to the l and define scalar function g of x equal to the inner product of nabla f of x with v. Evaluating nabla f takes O of N time and the inner product takes O of l time, so g runs in O of N plus l time. Applying Theorem 7.4.1 to g yields nabla g of x, which by calculus equals the Hessian nabla squared f of x times v, in O of N plus l time rather than forming an N by N matrix. Everyday optimizers rarely need this, yet it anchors second-order optimization.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299100
+  },
+  {
+    "id": "scalar_derivative_shape_convention",
+    "sub": "",
+    "tts": "Having seen the power of Theorem 7.4.1, we now open section 7.4.1 of the notes to build the exact machinery of backpropagation. Everything begins with a strict shape convention for partial derivatives. Whenever a scalar variable J depends on a variable z, whether z is a scalar, vector, matrix, or higher-order tensor, we write partial J over partial z for its partial derivatives and insist that partial J over partial z has the exact same shape as z itself. For example, when z is an m by n matrix, partial J over partial z is also an m by n matrix whose entry i comma j equals partial J over partial z i j.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299110
+  },
+  {
+    "id": "why_avoid_tensor_jacobians",
+    "sub": "",
+    "tts": "Remark 7.4.2 explains the practical discipline behind this convention. When numerator J is a scalar, matching the shape of z keeps every gradient intuitive, compact, and directly compatible with gradient descent updates. By contrast, if both numerator and denominator are non-scalars, say differentiating one matrix with respect to another matrix, the derivative explodes into a third-order or fourth-order tensor. Not only does notation quickly become awkward and error-prone, explicitly constructing such multivariate derivative tensors is prohibitively expensive to compute and store. Both the notes and modern deep learning systems therefore avoid explicit multivariate Jacobians, framing every differentiation step around a final scalar objective J.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299120
+  },
+  {
+    "id": "two_stage_chain_setup",
+    "sub": "",
+    "tts": "Now we recast the classical multivariable chain rule in the perspective that makes backpropagation transparent. Follow equation 7.56 in the notes and Tengyu's diagram on the board. Start with an m-dimensional input vector z in R to the m. Pass z through a module g to obtain an n-dimensional intermediate variable u equals g of z in R to the n. Next, pass u into a downstream function f to produce a single scalar output J equals f of u in R. Think of this as one link inside a deep chain. Our abstract task is clean: given the upstream derivative partial J over partial u, compute partial J over partial z.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299130
+  },
+  {
+    "id": "coordinate_chain_rule_sum",
+    "sub": "",
+    "tts": "Writing this relationship one coordinate at a time yields the standard calculus chain rule, recorded as equation 7.57. Label the entries of u as u 1 through u n, where each u j equals the j-th output g j of z. Pick any input coordinate z i for i from 1 to m. Because nudging z i can affect every intermediate coordinate u j, and each u j shifts the final scalar J, the total partial derivative partial J over partial z i equals the sum over j from 1 to n of partial J over partial u j times partial g j over partial z i. Each input derivative sums sensitivities across all n intermediate channels.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299140
+  },
+  {
+    "id": "transpose_jacobian_linear_map",
+    "sub": "",
+    "tts": "Look closely at the algebraic structure of equation 7.57. The unknown entries partial J over partial z i are simply linear combinations of the given upstream entries partial J over partial u j. Stacking those derivatives into vectors converts the coordinate sum into equation 7.58: a single matrix-vector product. The matrix multiplying partial J over partial u on the left has row i and column j equal to partial g j over partial z i, which is precisely the transpose of the Jacobian matrix of g. Even when g itself depends nonlinearly on z, once z is fixed, mapping partial J over partial u to partial J over partial z is always a linear map.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299150
+  },
+  {
+    "id": "markovian_forgetting_question",
+    "sub": "",
+    "tts": "Pause right here and inspect every symbol inside equation 7.58. On the left we seek partial J over partial z. On the right we multiply the transpose Jacobian of g, evaluated at local input z, against the incoming vector partial J over partial u. Now suppose downstream function f is not a simple expression, but a towering deep network composed of hundreds of nonlinear modules f 1, f 2, f 3, and beyond leading up to scalar loss J. Remarkably, the symbol f never appears anywhere in our formula. Why can the chain rule completely forget the entire downstream architecture f without losing any exact gradient information?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2299160
+  },
+  {
+    "id": "markovian_chain_answer",
+    "sub": "",
+    "tts": "The answer is what Tengyu calls the Markovian property of the chain rule, highlighted in equation 7.60. Everything downstream inside f 1, f 2, f 3, and every later layer up to scalar loss J influences z strictly through the intermediate variable u. Consequently, the single incoming vector partial J over partial u already captures the exact total sensitivity of J to every coordinate of u. Once that vector arrives at the output of module g, you can forget the entire downstream history completely. Computing partial J over partial z requires only local knowledge of g and local value z. That local forgetting is the exact reason backpropagation stays efficient.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299170
+  },
+  {
+    "id": "matrix_index_chain_rule",
+    "sub": "",
+    "tts": "Before wrapping this local step into a clean operator, notice a key subtlety right below equation 7.58. The transpose-Jacobian matrix works smoothly when z and u are both vectors. In neural networks, however, z is frequently an r by s weight matrix or higher-order tensor. Forcing a matrix z into equation 7.58 would require flattening z into a long vector or introducing awkward tensor-matrix contractions. Equation 7.59 stays completely clean by keeping the coordinate sum: for every row i and column k, partial J over partial z i k equals the sum over j from 1 to n of partial J over partial u j times partial g j over partial z i k.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299180
+  },
+  {
+    "id": "backward_operator_definition",
+    "sub": "",
+    "tts": "To modularize this local chain-rule step into a reusable black box, section 7.4.1 introduces a dedicated notation in equations 7.61 through 7.63. We write B of g and z for the backward function of module g evaluated at z, defined so partial J over partial z equals B of g and z applied to partial J over partial u. Acting on any upstream vector v in R to the n, its i-th entry sums partial g j over partial z i times v j, or in vectorized form multiplies the transpose Jacobian of g at z by v. For any fixed z, B of g and z is simply a linear map from R to the n into R to the m.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299190
+  },
+  {
+    "id": "pytorch_module_abstraction",
+    "sub": "",
+    "tts": "This exact operator B of g and z bridges abstract calculus straight into real deep learning software. As Tengyu points out in lecture, every module in PyTorch implements two paired routines: a forward function evaluating u equals g of z, and a backward function computing B of g and z applied to an incoming gradient v. During training, module g stays fixed while input z changes on every step, so the backward routine takes both saved input z and upstream gradient v, returning the exact gradient with respect to z. Because it relies purely on local information about g and z, you can compose arbitrary modules freely.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299200
+  },
+  {
+    "id": "compositional_loss_pipeline",
+    "sub": "",
+    "tts": "Now we enter section 7.4.2 and assemble the general strategy of backpropagation across a whole network. Take the modular viewpoint that an entire neural network plus its loss is a sequential composition of building blocks: matrix multiplication M M, nonlinear activation sigma, two-dimensional convolution, and layer normalization. Even the training loss, whether mean-squared error or cross-entropy, acts as the final module mapping logits to a scalar. Equation 7.64 writes the single-example loss compactly as J equals M k of M k minus 1 all the way down to M 1 of x, with footnote 6 folding the constant target label y inside the final module M k.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299210
+  },
+  {
+    "id": "parameterized_vs_fixed_modules",
+    "sub": "",
+    "tts": "Make that abstract chain concrete using a binary classification multi-layer perceptron from equations 7.39 and 7.40. Module M 1 is the first matrix multiplication with weights W layer 1 and bias b layer 1. Module M 2 is the nonlinear activation sigma. Module M 3 is the second matrix multiplication with W layer 2 and b layer 2, alternating up to M k minus 1 with W layer r and b layer r, followed by M k equal to the logistic loss. Uniformly, we attach parameter set theta layer i to each module M i, noting that theta layer i is simply the empty set for fixed operations like sigma.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299220
+  },
+  {
+    "id": "forward_pass_activations",
+    "sub": "",
+    "tts": "Backpropagation runs in two distinct passes over this sequence of modules: the forward pass and the backward pass. Trace the forward pass first, labeled equation F on page 104 of the notes. Introduce intermediate variables, called activations, at every step along the chain. Initialize u 0 equal to input x. Then evaluate sequentially from i equals 1 through k: compute u 1 equals M 1 of u 0, then u 2 equals M 2 of u 1, stepping forward until the final module outputs scalar loss J equals u k equals M k of u k minus 1. Crucially, the forward pass saves every intermediate activation u i in memory.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299230
+  },
+  {
+    "id": "backward_activation_chain",
+    "sub": "",
+    "tts": "Once the forward pass reaches scalar loss J, the backward pass sweeps back down from the top. Begin with the trivial seed partial J over partial J equals 1, and differentiate final module M k locally to get partial J over partial u k minus 1. To step from any partial J over partial u i down to partial J over partial u i minus 1, invoke our Markovian view: treat everything above M i as unknown outer function f, and treat M i itself as g. Equation B 1, numbered 7.65, states that partial J over partial u i minus 1 equals B of M i and u i minus 1 applied to partial J over partial u i, sweeping back to u 0.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299240
+  },
+  {
+    "id": "parameters_as_second_inputs",
+    "sub": "",
+    "tts": "Hold on, Tengyu notes at the board, spotting an essential gap. Sweeping to partial J over partial u 0 gives the gradient with respect to raw input x, whereas training actually requires gradients with respect to parameters theta 1 through theta k inside the matrix multiplications. The fix is completely unified: treat each parameterized module M i as taking two tensor inputs, activation u i minus 1 and parameter tensor theta i. Hold activation u i minus 1 fixed, view theta i as the differentiated input z, and apply the exact same chain rule to get equation B 2: partial J over partial theta i equals B of M i and theta i applied to partial J over partial u i.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299250
+  },
+  {
+    "id": "modular_backprop_equations",
+    "sub": "",
+    "tts": "Figure 7.5 in the notes lays out this modular blueprint in three aligned columns. On the left, forward equation F climbs from u 0 equals x through modules M 1 to M k, producing activations u 1 through u k minus 1 and scalar loss J. In the middle, equation B 1 descends from partial J over partial J equals 1, calling B of M l and u l minus 1 to map upstream gradient partial J over partial u l down to u l minus 1. On the right, equation B 2 branches horizontally at each layer, calling B of M l and theta l on that same upstream vector to produce parameter gradient partial J over partial theta l.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299260
+  },
+  {
+    "id": "activation_memory_question",
+    "sub": "",
+    "tts": "Look closely at the horizontal arrows crossing from the left column of Figure 7.5 into the middle and right columns. During the forward pass, once module M 2 computes u 2 from u 1, evaluating M 3 through M k never reads u 1 again. From a pure forward perspective, holding every intermediate activation u 1 through u k minus 1 in GPU memory looks completely wasteful, and activation storage dominates training memory on large models. Why does the backward pass fail if we overwrite and discard each intermediate activation u i minus 1 during the forward pass?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2299270
+  },
+  {
+    "id": "interleaving_and_memory_release",
+    "sub": "",
+    "tts": "The arrows in Figure 7.5 expose the exact dependency: at layer i, both backward operators B of M i and u i minus 1 and B of M i and theta i require the saved value u i minus 1 to evaluate their local derivatives. Discard u i minus 1, and you lose the operating point of the Jacobian. Yet notice the systems insight Tengyu highlights: partial J over partial theta i depends only on partial J over partial u i and u i minus 1, never on earlier layers below i. Thus, while activation gradients run sequentially, parameter gradients can interleave or run in parallel branches, cached activations can be freed immediately after layer i finishes, and finished gradients can communicate across GPUs.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299280
+  },
+  {
+    "id": "module_granularity_theorem_proof",
+    "sub": "",
+    "tts": "Remark 7.4.3 connects this modular design directly back to proving Theorem 7.4.1. Why decompose a deep network into small modules in the first place. Because small modules have simple, fast backward functions. At atomic granularity, where each module is a single scalar addition, subtraction, multiplication, division, or scalar ReLU, computing its local backward operator takes the exact same O of 1 time as evaluating the forward gate up to a small constant factor. Viewing any differentiable circuit of size N as a composition of N atomic modules and running our forward-backward strategy proves immediately that the full gradient runs in O of N time.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299290
+  },
+  {
+    "id": "macro_module_engineering",
+    "sub": "",
+    "tts": "In real software systems, however, breaking a billion-parameter model down into scalar additions would create massive graph-scheduling overhead. Remark 7.4.3 observes that engineers instead modularize at a coarser, natural granularity: full matrix multiplications, vector activations sigma, two-dimensional convolutions, and layer normalization blocks. Every module M i can be a distinct operation with its own tailored backward operator B of M i. As we are about to verify by direct derivation, the explicit backward formulas for these macro modules still match their forward asymptotic runtime, delivering both Theorem 7.4.1's complexity bound and clean, hardware-friendly modularity.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299300
+  },
+  {
+    "id": "mm_module_forward_setup",
+    "sub": "",
+    "tts": "With the abstract framework in place, section 7.4.3 derives concrete backward functions for the core modules of deep learning: matrix multiplication, activations, and losses. Begin with affine matrix multiplication u equals M M of z equals W z plus b. Track every dimension carefully: input activation z lies in R to the m, weight matrix W has shape n by m, bias b lies in R to the n, and output u lies in R to the n, feeding downstream into J equals f of u. Because this module accepts three tensor inputs, namely z, W, and b, we need three backward maps carrying upstream gradient v equals partial J over partial u back to z, W, and b.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299310
+  },
+  {
+    "id": "mm_backward_input_derivation",
+    "sub": "",
+    "tts": "First, treat z as the input variable and derive B of M M and z applied to v, which yields partial J over partial z. By equation 7.63, we form the m by n transpose Jacobian whose entry i comma j is the partial derivative of the j-th coordinate of W z plus b with respect to z i. Expand that j-th output explicitly: it equals b j plus the sum over k from 1 to m of W j k times z k. Now differentiate with respect to z i. Bias b j has zero derivative, and every term with k not equal to i vanishes as well. Only the single linear term k equals i survives, leaving the constant coefficient W j i.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299320
+  },
+  {
+    "id": "mm_backward_transpose_reveal",
+    "sub": "",
+    "tts": "Assemble those surviving entries into the m by n matrix of equation 7.66. Row i, column j equals W j i, which is literally row i, column j of the transposed matrix W transpose. The Jacobian calculation collapses cleanly into equation 7.67: B of M M and z applied to v equals W transpose v in R to the m, meaning partial J over partial z equals W transpose times partial J over partial u. Check the dimensions for geometric clarity: W maps R to the m forward into R to the n, while W transpose maps upstream error v from R to the n straight back into R to the m. Backward propagation through a linear layer is simply multiplying by W transpose.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299330
+  },
+  {
+    "id": "mm_backward_bias_identity",
+    "sub": "",
+    "tts": "Next, derive the bias backward map B of MM and b applied to v, given in equation 7.70. Hold W and z fixed and view b in R to the n as the input to W z plus b. Build the n by n transpose Jacobian whose entry i comma j differentiates coordinate j of W z plus b with respect to b i. Because W z does not depend on b, and b j has derivative 1 when i equals j and 0 otherwise, this transpose Jacobian is simply the n by n identity matrix. Multiplying identity by v gives B of MM and b applied to v equals v, so partial J over partial b equals partial J over partial u.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299340
+  },
+  {
+    "id": "mm_weight_tensor_question",
+    "sub": "",
+    "tts": "Now comes the key parameter derivative: computing partial J over partial W for weight matrix W in R to the n by m. Notice why equation 7.63 gets awkward here: because W is a two-dimensional matrix and output u is a vector, stacking all partial derivatives of u with respect to W into one matrix operator would require a fourth-order tensor. Instead, we drop back to the coordinate chain rule of equation 7.62 for a single entry W i j, summing over k from 1 to n. When we expand coordinate k of W z plus b and differentiate with respect to W i j, how many terms survive and what clean matrix operation emerges?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2299350
+  },
+  {
+    "id": "mm_weight_outer_product",
+    "sub": "",
+    "tts": "Follow equation 7.68 to watch the double sum collapse to a single product. For fixed i and j, expand coordinate k of W z plus b as b k plus the sum over s from 1 to m of W k s times z s. Differentiating with respect to W i j kills every term except the single pair k equals i and s equals j, leaving linear coefficient z j. That collapses the outer sum over k as well, leaving only k equals i: entry i comma j equals v i times z j. In vectorized matrix notation, equation 7.69 yields the clean outer product B of MM and W applied to v equals v z transpose in R to the n by m.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299360
+  },
+  {
+    "id": "hebbian_synapse_and_rank_one",
+    "sub": "",
+    "tts": "Tengyu highlights two memorable insights from that crisp formula partial J over partial W i j equals partial J over partial u i times z j. First, draw the bipartite graph linking inputs z 1 through z m to outputs u 1 through u n, where edge W i j connects z j to u i. The gradient on that synaptic edge equals the error at its output endpoint times the raw activation at its input endpoint, echoing biology's Hebbian rule. Second, as an outer product v z transpose, a single example's weight gradient is always a rank-one matrix. Only when you average gradients across multiple examples does the update exceed rank one, a property exploited in modern efficiency optimizations.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299370
+  },
+  {
+    "id": "activation_diagonal_jacobian",
+    "sub": "",
+    "tts": "Next we derive the backward function for an element-wise activation u equals sigma of z, where z lies in R to the m and sigma acts independently on each coordinate. Equation 7.71 writes out its m by m transpose Jacobian. Because output sigma of z j never depends on z i when i differs from j, every off-diagonal entry is identically zero. Only the main diagonal survives, holding one-dimensional derivatives sigma prime of z 1 through sigma prime of z m. Multiplying a diagonal matrix by v simply scales each coordinate by its matching diagonal entry, yielding equation 7.73: B of sigma and z applied to v equals the entrywise Hadamard product of sigma prime of z with v, returning a vector rather than a scalar inner product.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299380
+  },
+  {
+    "id": "complexity_check_and_modern_activations",
+    "sub": "",
+    "tts": "Now run Tengyu's runtime audit to confirm Theorem 7.4.1 concretely. For an n by m matrix multiplication, forward pass W z plus b costs O of m n. Backward activation step W transpose v costs O of m n, and outer product v z transpose also costs O of m n, matching forward time. For activation sigma on R to the m, equation 7.71 looks like O of m squared, yet Hadamard product sigma prime of z entrywise times v drops it to O of m, matching forward evaluation. As Tengyu adds in Q and A, modern networks swap sigmoid for faster scalar activations or gated entrywise products of two linear projections, all preserving O of m runtime.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2299390
+  },
+  {
+    "id": "loss_module_backward_functions",
+    "sub": "",
+    "tts": "To finish section 7.4.3, we derive backward functions for the scalar loss modules sitting at the top of a network. When module M maps vector z to a scalar, equation 7.63 accepts scalar v and outputs partial M over partial z scaled by v. For squared error loss one half times z minus y squared, this gives z minus y times v. For binary logistic loss in equation 7.74, citing equation 2.6, the backward map at logit t gives one over one plus exp of minus t, minus y, times v. For multi-class cross-entropy loss in equation 7.75, citing equation 2.17, it yields phi minus e sub y times v, where phi is softmax of t.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299400
+  },
+  {
+    "id": "mlp_architecture_forward_eqs",
+    "sub": "",
+    "tts": "With every basic backward function derived, section 7.4.4 snaps all the pieces together into full backpropagation for an r-layer multi-layer perceptron with logistic loss. First write the forward pass explicitly as equation 7.76. Starting from input x, also denoted a layer 0, layer 1 computes pre-activation z layer 1 equals M M with W layer 1 and b layer 1 applied to x, followed by post-activation a layer 1 equals sigma of z layer 1. Layer 2 computes z layer 2 from a layer 1 and applies sigma to produce a layer 2. Continuing through all r layers yields final scalar logit z layer r from a layer r minus 1, and scalar loss J equals logistic loss of z layer r and y.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299410
+  },
+  {
+    "id": "mlp_forward_cache_tape",
+    "sub": "",
+    "tts": "Watch closely what the forward pass stores on its activation tape as signals travel upward through all r layers of equation 7.76. At every hidden layer k from 1 to r minus 1, the algorithm retains two distinct vectors in memory: pre-activation z layer k and post-activation a layer k, alongside raw input x equals a layer 0 and final logit z layer r. Why store both z layer k and a layer k. Because during the backward sweep, activation module sigma needs z layer k to evaluate local slope sigma prime of z layer k, while the next linear layer needs a layer k to form the weight outer product with its upstream gradient. Every cached vector serves one exact algebraic role.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299420
+  },
+  {
+    "id": "mlp_backward_seed_logistic",
+    "sub": "",
+    "tts": "Now reverse direction and launch the backward pass from the top of the MLP. Equation 7.77 initializes the recursion by feeding the trivial seed partial J over partial J equals 1 into the logistic loss backward function at z layer r. Substituting v equals 1 directly into equation 7.74 gives Algorithm 3's opening formula, equation 7.80: partial J over partial z layer r equals B of logistic loss at z layer r applied to 1, which equals one over one plus exp of minus z layer r, minus target y. That crisp residual, predicted probability minus ground truth, is the single error signal driving parameter updates through every layer underneath.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299430
+  },
+  {
+    "id": "mlp_activation_recursion_step",
+    "sub": "",
+    "tts": "From partial J over partial z layer r, equation 7.78 sweeps sensitivity downward through every hidden activation and pre-activation pair. To step backward through layer k plus 1's linear module, apply our transposed matrix rule equation 7.67: partial J over partial a layer k equals W layer k plus 1 transpose times partial J over partial z layer k plus 1. Right underneath, to step backward through layer k's activation sigma, apply our Hadamard product rule equation 7.73: partial J over partial z layer k equals sigma prime of z layer k entrywise times partial J over partial a layer k. Alternating transpose multiplications with entrywise gating carries exact gradients smoothly down to z layer 1.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299440
+  },
+  {
+    "id": "mlp_parameter_gradients_step",
+    "sub": "",
+    "tts": "Alongside that activation sweep, equation 7.79 computes the parameter gradients that stochastic gradient descent needs at every layer. As soon as partial J over partial z layer k plus 1 arrives, we invoke equations 7.69 and 7.70 for layer k plus 1's matrix multiplication module. The weight gradient partial J over partial W layer k plus 1 equals the outer product of partial J over partial z layer k plus 1 with cached activation a layer k transpose, where a layer 0 is raw input x. Meanwhile, the bias gradient partial J over partial b layer k plus 1 equals partial J over partial z layer k plus 1 directly. Nothing more is needed.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299450
+  },
+  {
+    "id": "algorithm_3_interleaved_loop",
+    "sub": "",
+    "tts": "Page 111 crystallizes section 7.4 into Algorithm 3, backpropagation for multi-layer neural networks. Step 1 executes the forward pass, storing all a layer k, z layer k, and J. Step 2 seeds the top error partial J over partial z layer r equals sigmoid of z layer r minus y. Step 3 runs one downward loop for k from r minus 1 down to 0. Inside each iteration, line 4 interleaves parameter gradients immediately: weight gradient equals upstream error times a layer k transpose, and bias gradient equals that upstream error. Line 5, whenever k is at least 1, propagates backward through W layer k plus 1 transpose and sigma prime of z layer k.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299460
+  },
+  {
+    "id": "tracing_concrete_three_layer_mlp",
+    "sub": "",
+    "tts": "Trace Algorithm 3 on a concrete three-layer MLP with r equals 3 to verify every shape. Take four-dimensional input x, hidden layer 1 of width 5, hidden layer 2 of width 3, and scalar logit z layer 3. Forward weights have shapes 5 by 4, 3 by 5, and 1 by 3. Starting backward from scalar error at z layer 3, step k equals 2 computes the 1 by 3 gradient for W layer 3 using a layer 2 transpose, then multiplies 3 by 1 W layer 3 transpose for layer 2. Step k equals 1 updates 3 by 5 W layer 2 and reaches five-dimensional layer 1, and k equals 0 finishes 5 by 4 W layer 1 using x transpose.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2299470
+  },
+  {
+    "id": "gradient_flow_and_vanishing_intuition",
+    "sub": "",
+    "tts": "Stepping back from that trace reveals why Tengyu stressed that understanding backpropagation illuminates deep learning design choices. Look at what happens as partial J over partial z layer r travels backward through r layers in Algorithm 3: every layer multiplies by W layer k plus 1 transpose and gates entrywise by sigma prime of z layer k. When an activation like sigmoid saturates near 0 or 1, its slope sigma prime approaches 0, starving early layers of gradient signal across depth. Conversely, poorly scaled weights amplify or shrink backward signals exponentially. Seeing those exact recursive products explains directly why activation choice, residual skip connections, and normalization layers matter so deeply.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299480
+  },
+  {
+    "id": "batch_rank_and_vectorization_question",
+    "sub": "",
+    "tts": "So far, every equation in Algorithm 3 processes a single training example x comma y, producing a strictly rank-one outer product gradient for each weight matrix. In practice, however, mini-batch stochastic gradient descent averages gradients over dozens or thousands of training examples per update. Wrapping Algorithm 3 inside a naive Python loop over single examples forces hardware to run tiny matrix-vector multiplications sequentially, leaving parallel processors nearly idle. How can we pack multiple training examples into unified matrices so the entire mini-batch executes as parallel matrix-matrix operations, and how does batching change the rank of the weight gradient?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 2299490
+  },
+  {
+    "id": "from_single_example_to_batch_parallelism",
+    "sub": "",
+    "tts": "The answer is vectorization over training examples, developed in section 7.5 of the lecture notes. By stacking all examples in a mini-batch together into a single data matrix X, we replace an explicit loop of matrix-vector products with one dense matrix-matrix multiplication that CPUs and GPUs execute in parallel with high arithmetic intensity. Equally important, recall Tengyu's observation on rank: for one example, the weight gradient v z transpose is strictly rank one. Once you sum outer products across a batch of B examples, those B rank-one matrices fuse into one matrix-matrix product whose rank can reach the minimum of B, n, and m, delivering richer parameter updates and massive speedups.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299500
+  },
+  {
+    "id": "bracket_vs_paren_notation",
+    "sub": "",
+    "tts": "To vectorize cleanly without ever confusing layers with samples, section 7.5 first sharpens a notation convention used throughout CS229. Square brackets in a superscript, such as W layer 1, b layer 1, or z layer 1, always denote the layer number inside the network. Parentheses in a superscript, such as x example 1, x example 2, and x example 3, always denote the training example index in the dataset. Given a mini-batch of three examples, their first-layer pre-activations carry both superscripts side by side: z layer 1 example 1 equals W layer 1 times x example 1 plus b layer 1, alongside matching equations for examples 2 and 3.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299510
+  },
+  {
+    "id": "column_stacking_math_form",
+    "sub": "",
+    "tts": "Combine those three layer-one equations into one unified matrix product following equations 7.85 and 7.86 of the notes. Define input matrix X in R to the d by 3 by stacking the three column vectors x example 1, x example 2, and x example 3 side by side as columns. Suppose layer 1 has 4 hidden units, so W layer 1 is 4 by d and bias b layer 1 is 4 by 1. Multiplying W layer 1 onto X produces a 4 by 3 matrix whose columns are W layer 1 x example 1 through W layer 1 x example 3. Adding the bias yields unified matrix Z layer 1 equals W layer 1 X plus b layer 1 in R to the 4 by 3.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 2299520
+  },
+  {
+    "id": "broadcasting_bias_matrix",
+    "sub": "",
+    "tts": "Pause and check the dimensions of equation 7.86 with a strict linear-algebra eye. Product W layer 1 X has shape 4 by 3, while bias vector b layer 1 has shape 4 by 1. Strictly following textbook linear algebra, adding a 4 by 1 vector to a 4 by 3 matrix is undefined. In numerical libraries, however, this addition works cleanly through broadcasting. Conceptually, equation 7.87 forms an intermediate 4 by 3 matrix b tilde layer 1 by repeating column vector b layer 1 three times across columns, then computes Z layer 1 equals W layer 1 X plus b tilde layer 1. In practice, libraries broadcast automatically without ever allocating those duplicated columns in memory.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299530
+  },
+  {
+    "id": "column_vs_row_vectorization_plate",
+    "sub": "",
+    "tts": "Page 113 highlights a famous practical mismatch separating academic papers from PyTorch code. On the left of our archival plate stands the column-major convention of equations 7.85 through 7.87: examples fill columns of X in R to the d by 3, weight W layer 1 is 4 by d, and Z layer 1 equals W layer 1 X plus b tilde layer 1. On the right stands the row-major software convention of equation 7.88 used by PyTorch, TensorFlow, and NumPy: examples fill rows along axis zero, so X is 3 by d, weight W layer 1 is d by m, bias b layer 1 is 1 by m, and Z layer 1 equals X W layer 1 plus b layer 1.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299540
+  },
+  {
+    "id": "transpose_flip_conversion_rule",
+    "sub": "",
+    "tts": "Fortunately, converting any equation between lecture notes and deep learning code follows one exact four-part rule on page 113. Every column vector becomes a row vector, every row vector becomes a column vector, every weight matrix is transposed, and the order of matrix multiplications flips. Applying that identity turns W X into X transpose W transpose, which in row-major notation is simply X W. Why did this split happen. Footnote 7 notes the instructor's candid diagnosis: in mathematics we naturally multiply a matrix onto a column vector from the left, whereas deep learning frameworks stack batch examples along the zeroth dimension so indexing X at i directly selects the i-th example.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299550
+  },
+  {
+    "id": "batched_backward_gemms",
+    "sub": "",
+    "tts": "Vectorizing the forward pass immediately vectorizes the entire backward pass of Algorithm 3 in parallel. In column-major form, stack upstream gradients for all B examples as columns of matrix G equal to partial J over partial Z layer k plus 1. Propagating gradients backward to activations across the batch becomes one dense matrix product W layer k plus 1 transpose times G. Even better, summing all B rank-one outer products for the weight gradient collapses into one matrix multiplication G times A layer k transpose, scaled by one over B when averaging loss, while the bias gradient sums across columns of G. Under row-major conversion, GPU kernels execute the exact transposed equivalents G W transpose and A transpose G.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299560
+  },
+  {
+    "id": "complete_autodiff_systems_view",
+    "sub": "",
+    "tts": "Step back and see how this computational graph powers modern deep learning systems, just as Tengyu emphasized midway through lecture. Every training iteration on a GPU cluster orchestrates this exact dependency graph. Forward batched matrix multiplications stream upward while caching intermediate activations Z and A in high-bandwidth memory. At the top scalar loss, the backward pass reverses direction: the sequential chain of activation gradients flows downward layer by layer, while parameter gradient matrix products branch off in parallel. As soon as layer k finishes computing its weight gradient and hands activation gradients below, its cached activations are released to free memory while finished parameter gradients synchronize across GPUs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299570
+  },
+  {
+    "id": "beyond_mlps_general_circuits",
+    "sub": "",
+    "tts": "Equally important, never mistake our MLP walkthrough for the limit of backpropagation. Recall from Theorem 7.4.1 and section 7.4.2 that this entire framework governs arbitrary differentiable circuits. Add residual skip connections from equation 7.41, where a branch adds input z directly to a nonlinear block, and the backward graph simply sums gradients arriving along both branches. Insert layer normalization from equation 7.43, two-dimensional convolutions, modern gated activations multiplying two linear projections entrywise, or even unrolled gradient steps and Hessian-vector products. As long as each module defines its forward evaluation and local backward operator B of M, automatic differentiation composes the exact gradient in O of N time.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299580
+  },
+  {
+    "id": "four_pillars_of_backprop",
+    "sub": "",
+    "tts": "Let us gather the four interlocking mathematical pillars we proved in this lecture into one clear synthesis. First, Theorem 7.4.1 guarantees that any differentiable circuit of size N computing a scalar loss has an exact gradient computable in O of N time, matching the forward pass and even unlocking second-order Hessian-vector products. Second, the chain rule's Markovian separation compresses all downstream layers into one upstream gradient vector, defining local backward operator B of g and z. Third, deriving concrete modules reveals transposed matrix products W transpose v, rank-one Hebbian outer products v z transpose, and O of m diagonal Hadamard activation products. Fourth, Algorithm 3 and batched vectorization scale these exact equations cleanly onto parallel hardware.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 2299590
+  },
+  {
+    "id": "bridge_to_generalization",
+    "sub": "",
+    "tts": "With neural network architectures from the previous lecture, modular backpropagation from section 7.4, and batched vectorization from section 7.5 now completely in hand, we have closed the entire optimization loop of deep learning. We know how to construct expressive multi-layer networks, evaluate their training loss J of theta across mini-batches, and compute exact gradients with respect to millions or billions of parameters in time proportional to a single forward pass. Yet driving empirical training loss down toward zero is never the ultimate goal of machine learning. That carries us directly into the next major chapter of CS229, generalization: understanding when low training error truly translates into accurate predictions on unseen test data.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 2299600
+  }
+]
