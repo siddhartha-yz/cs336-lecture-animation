@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 try:
@@ -274,6 +275,55 @@ def build_render_env(
     return env
 
 
+def _probe_systemd_user_scope() -> bool:
+    if not sys.platform.startswith("linux") or not shutil.which("systemd-run"):
+        return False
+    try:
+        r = subprocess.run(
+            ["systemd-run", "--user", "--scope", "-p", "CPUWeight=15", "-p", "MemorySwapMax=0", "--", "true"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        )
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
+def build_low_priority_prefix(
+    enable: bool,
+    *,
+    memory_high: str = "4G",
+    cpu_weight: int = 15,
+    io_weight: int = 15,
+    has_systemd_scope: bool | None = None,
+    has_nice: bool | None = None,
+    has_ionice: bool | None = None,
+) -> list[str]:
+    """Return a gentle Linux background-execution prefix (zero swap, low CPU/IO weight, nice 19, ionice idle)."""
+    if not enable:
+        return []
+    prefix: list[str] = []
+    use_sd = _probe_systemd_user_scope() if has_systemd_scope is None else has_systemd_scope
+    if use_sd:
+        prefix += [
+            "systemd-run", "--user", "--scope",
+            "-p", f"CPUWeight={int(cpu_weight)}",
+            "-p", f"IOWeight={int(io_weight)}",
+            "-p", "MemorySwapMax=0",
+            "-p", f"MemoryHigh={memory_high}",
+            "--",
+        ]
+    use_nice = bool(shutil.which("nice")) if has_nice is None else has_nice
+    if use_nice:
+        prefix += ["nice", "-n", "19"]
+    use_ionice = bool(shutil.which("ionice")) if has_ionice is None else has_ionice
+    if use_ionice:
+        prefix += ["ionice", "-c", "3"]
+    return prefix
+
+
 def render_target(
     target: dict,
     worktree: str | None = None,
@@ -288,14 +338,23 @@ def render_target(
     root: Path = ROOT,
     native_workers: int | None = None,
     burn_subtitles: bool | None = None,
+    low_priority: bool | None = None,
 ) -> list[str]:
     lec = target["lecture"].lower()
     lec_dir = resolve_lecture_workdir(lec, worktree=worktree, root=root)
-    workers = concurrency or default_concurrency()
+    use_low_prio = (
+        low_priority
+        if low_priority is not None
+        else (os.environ.get("CS336_LOW_PRIORITY") in ("1", "true"))
+    )
+    workers = concurrency or (min(4, default_concurrency()) if use_low_prio else default_concurrency())
+    eff_nw = native_workers
+    if use_low_prio and eff_nw is None:
+        eff_nw = min(3, DEFAULT_NATIVE_WORKERS)
     env = build_render_env(
         concurrency=workers,
         engine=engine,
-        native_workers=native_workers,
+        native_workers=eff_nw,
         skip_check=skip_check,
         burn_subtitles=burn_subtitles,
         root=root,
@@ -343,15 +402,18 @@ def render_target(
     else:
         raise ValueError(f"未知渲染模式：{kind}")
 
+    if use_low_prio:
+        cmd = build_low_priority_prefix(True) + cmd
     if dry_run:
         return cmd
     gpu_tag = "NVIDIA RTX + Vulkan/NVENC" if has_nvidia_gpu(env) else "CPU fallback"
     nw_tag = env.get("CS336_NATIVE_WORKERS", "auto")
     no_subs = env.get("ANIM_BURN_SUBTITLES") == "0"
     sub_tag = ", subtitles=off" if no_subs else ""
+    prio_tag = ", low-priority(swap=0)" if use_low_prio else ""
     with host_render_lock():
         with _temporary_no_subtitles_patch(lec_dir, enabled=no_subs):
-            print(f"[render_host] (engine={engine}, {gpu_tag}, concurrency={workers}, native_workers={nw_tag}{sub_tag}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
+            print(f"[render_host] (engine={engine}, {gpu_tag}, concurrency={workers}, native_workers={nw_tag}{sub_tag}{prio_tag}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
             subprocess.run(cmd, cwd=lec_dir, env=env, check=True)
     return cmd
 
@@ -376,6 +438,7 @@ def main():
     sub_grp = p.add_mutually_exclusive_group()
     sub_grp.add_argument("--no-subtitles", action="store_true", help="输出干净无硬字幕画面（设置 ANIM_BURN_SUBTITLES=0，兼容 L01–L17 零脏文件临时补丁）")
     sub_grp.add_argument("--burn-subtitles", action="store_true", help="显式开启硬字幕烧录（设置 ANIM_BURN_SUBTITLES=1）")
+    p.add_argument("--low-priority", action="store_true", help="极低优先级模式（systemd 零 swap + CPUWeight=15 + nice 19 + ionice idle，不干扰前台桌面工作）")
     p.add_argument("--dry-run", action="store_true", help="仅打印解析后的命令与环境，不实际执行")
     a = p.parse_args()
 
@@ -421,6 +484,7 @@ def main():
         dry_run=a.dry_run,
         native_workers=a.native_workers,
         burn_subtitles=burn_opt,
+        low_priority=True if a.low_priority else None,
     )
     if a.dry_run:
         print("CMD:", " ".join(cmd))
