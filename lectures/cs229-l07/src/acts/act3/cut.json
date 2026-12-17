@@ -1,0 +1,699 @@
+{
+  "title": "泛化理论、偏差-方差权衡、双重下降、正则化与模型选择",
+  "lecture": 7,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l07-40m-act3",
+  "scenes": [
+    {
+      "id": "s21_regularization_framework",
+      "kind": "body",
+      "title": "s21 regularization framework",
+      "apparatus": "dual-contour-prior",
+      "frames": 2611,
+      "stableFrames": [
+        1220,
+        2440
+      ],
+      "cues": {
+        "loss": 438,
+        "obj": 654,
+        "penalty": 1086,
+        "focus": 1170,
+        "lamZero": 1314,
+        "tieBreak": 1632,
+        "freq": 1818,
+        "bayes": 2166,
+        "modest": 2454,
+        "speechEnd": 2611
+      },
+      "beats": [
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 438,
+          "kind": "reveal"
+        },
+        {
+          "cue": "obj",
+          "word": "objective",
+          "wordFrame": 654,
+          "kind": "reveal"
+        },
+        {
+          "cue": "penalty",
+          "word": "nonnegative",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "scaled",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lamZero",
+          "word": "zero",
+          "wordFrame": 1314,
+          "kind": "morph"
+        },
+        {
+          "cue": "tieBreak",
+          "word": "tie-breaker",
+          "wordFrame": 1632,
+          "kind": "morph"
+        },
+        {
+          "cue": "freq",
+          "word": "frequentist",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bayes",
+          "word": "Bayesian",
+          "wordFrame": 2166,
+          "kind": "reveal"
+        },
+        {
+          "cue": "modest",
+          "word": "modest",
+          "wordFrame": 2454,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s22_ridge_regression_objective",
+      "kind": "body",
+      "title": "s22 ridge regression objective",
+      "apparatus": "ridge-3d-bowl",
+      "frames": 2334,
+      "stableFrames": [
+        1280,
+        2315
+      ],
+      "cues": {
+        "ridge": 192,
+        "resid": 486,
+        "addPen": 672,
+        "focus": 1044,
+        "extZero": 1596,
+        "extInf": 1890,
+        "sweet": 2274,
+        "speechEnd": 2334
+      },
+      "beats": [
+        {
+          "cue": "ridge",
+          "word": "ridge",
+          "wordFrame": 192,
+          "kind": "reveal"
+        },
+        {
+          "cue": "resid",
+          "word": "residuals",
+          "wordFrame": 486,
+          "kind": "reveal"
+        },
+        {
+          "cue": "addPen",
+          "word": "penalty",
+          "wordFrame": 672,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "pulls",
+          "wordFrame": 1044,
+          "kind": "morph"
+        },
+        {
+          "cue": "extZero",
+          "word": "zero",
+          "wordFrame": 1596,
+          "kind": "morph"
+        },
+        {
+          "cue": "extInf",
+          "word": "infinity",
+          "wordFrame": 1890,
+          "kind": "morph"
+        },
+        {
+          "cue": "sweet",
+          "word": "sweet",
+          "wordFrame": 2274,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s23_underdetermined_nullspace_question",
+      "kind": "question",
+      "title": "s23 underdetermined nullspace question",
+      "apparatus": "nullspace-3d-line",
+      "frames": 2559,
+      "stableFrames": [
+        1420,
+        2440
+      ],
+      "cues": {
+        "under": 330,
+        "rankDef": 1020,
+        "focus": 1158,
+        "theta0": 1284,
+        "addV": 1458,
+        "eqIdent": 1710,
+        "ties": 1872,
+        "question": 2232,
+        "speechEnd": 2559
+      },
+      "beats": [
+        {
+          "cue": "under",
+          "word": "underdetermined",
+          "wordFrame": 330,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rankDef",
+          "word": "rank-deficient",
+          "wordFrame": 1020,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "null",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theta0",
+          "word": "solution",
+          "wordFrame": 1284,
+          "kind": "reveal"
+        },
+        {
+          "cue": "addV",
+          "word": "vector",
+          "wordFrame": 1458,
+          "kind": "morph"
+        },
+        {
+          "cue": "eqIdent",
+          "word": "times",
+          "wordFrame": 1710,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ties",
+          "word": "infinitely",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "unique",
+          "wordFrame": 2232,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s24_orthogonality_minimum_norm",
+      "kind": "body",
+      "title": "s24 orthogonality minimum norm",
+      "apparatus": "ortho-3d-pythagoras",
+      "frames": 2512,
+      "stableFrames": [
+        1420,
+        2400
+      ],
+      "cues": {
+        "split": 258,
+        "rowSpace": 462,
+        "nullVec": 576,
+        "ortho": 870,
+        "focus": 1146,
+        "inflates": 1830,
+        "crush": 2094,
+        "pinv": 2388,
+        "speechEnd": 2512
+      },
+      "beats": [
+        {
+          "cue": "split",
+          "word": "Split",
+          "wordFrame": 258,
+          "kind": "reveal"
+        },
+        {
+          "cue": "rowSpace",
+          "word": "row",
+          "wordFrame": 462,
+          "kind": "reveal"
+        },
+        {
+          "cue": "nullVec",
+          "word": "perpendicular",
+          "wordFrame": 576,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ortho",
+          "word": "orthogonal",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "cross-term",
+          "wordFrame": 1146,
+          "kind": "reveal"
+        },
+        {
+          "cue": "inflates",
+          "word": "inflates",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crush",
+          "word": "crushes",
+          "wordFrame": 2094,
+          "kind": "morph"
+        },
+        {
+          "cue": "pinv",
+          "word": "Moore-Penrose",
+          "wordFrame": 2388,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s25_ridge_spectral_shrinkage_plate",
+      "kind": "body",
+      "title": "s25 ridge spectral shrinkage plate",
+      "apparatus": "cotton-paper-plate",
+      "frames": 2419,
+      "stableFrames": [
+        1220,
+        2340
+      ],
+      "cues": {
+        "closedForm": 288,
+        "whyInv": 816,
+        "focus": 1086,
+        "shift": 1410,
+        "fullRank": 1752,
+        "weightDecay": 2058,
+        "speechEnd": 2419
+      },
+      "beats": [
+        {
+          "cue": "closedForm",
+          "word": "closed-form",
+          "wordFrame": 288,
+          "kind": "reveal"
+        },
+        {
+          "cue": "whyInv",
+          "word": "inverse",
+          "wordFrame": 816,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "positive",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shifts",
+          "wordFrame": 1410,
+          "kind": "morph"
+        },
+        {
+          "cue": "fullRank",
+          "word": "guaranteeing",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weightDecay",
+          "word": "Equation",
+          "wordFrame": 2058,
+          "kind": "reveal"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s26_weak_eigenvalues_and_conditioning",
+      "kind": "body",
+      "title": "s26 weak eigenvalues and conditioning",
+      "apparatus": "spectral-conditioning",
+      "frames": 2533,
+      "stableFrames": [
+        1580,
+        2460
+      ],
+      "cues": {
+        "fullRank": 156,
+        "tiny": 504,
+        "focus": 1134,
+        "tenBillion": 1464,
+        "addRho": 1704,
+        "collapse": 2148,
+        "win": 2376,
+        "speechEnd": 2533
+      },
+      "beats": [
+        {
+          "cue": "fullRank",
+          "word": "full",
+          "wordFrame": 156,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "X",
+          "wordFrame": 1134,
+          "kind": "reveal"
+        },
+        {
+          "cue": "tenBillion",
+          "word": "10",
+          "wordFrame": 1464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "addRho",
+          "word": "shift",
+          "wordFrame": 1704,
+          "kind": "morph"
+        },
+        {
+          "cue": "collapse",
+          "word": "drops",
+          "wordFrame": 2148,
+          "kind": "morph"
+        },
+        {
+          "cue": "win",
+          "word": "asymmetry",
+          "wordFrame": 2376,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s27_numerical_precision_and_fp8",
+      "kind": "body",
+      "title": "s27 numerical precision and fp8",
+      "apparatus": "bit-precision-lanes",
+      "frames": 2804,
+      "stableFrames": [
+        1620,
+        2680
+      ],
+      "cues": {
+        "karpathy": 228,
+        "precision": 774,
+        "cond": 936,
+        "focus": 1260,
+        "fp32": 1506,
+        "fp8": 1950,
+        "compound": 2262,
+        "stabilize": 2370,
+        "speechEnd": 2804
+      },
+      "beats": [
+        {
+          "cue": "karpathy",
+          "word": "10",
+          "wordFrame": 228,
+          "kind": "reveal"
+        },
+        {
+          "cue": "precision",
+          "word": "precision",
+          "wordFrame": 774,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cond",
+          "word": "condition",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "classical",
+          "wordFrame": 1260,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fp32",
+          "word": "FP32",
+          "wordFrame": 1506,
+          "kind": "reveal"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compound",
+          "word": "compound",
+          "wordFrame": 2262,
+          "kind": "morph"
+        },
+        {
+          "cue": "stabilize",
+          "word": "Adding",
+          "wordFrame": 2370,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s28_l1_lasso_and_sparsity",
+      "kind": "body",
+      "title": "s28 l1 lasso and sparsity",
+      "apparatus": "l2-l1-contours",
+      "frames": 2511,
+      "stableFrames": [
+        1720,
+        2420
+      ],
+      "cues": {
+        "l2Start": 66,
+        "focus": 1122,
+        "l0": 1200,
+        "l1": 1566,
+        "corners": 2052,
+        "kernel": 2400,
+        "speechEnd": 2511
+      },
+      "beats": [
+        {
+          "cue": "l2Start",
+          "word": "L",
+          "wordFrame": 66,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "coordinates",
+          "wordFrame": 1122,
+          "kind": "reveal"
+        },
+        {
+          "cue": "l0",
+          "word": "pseudo-norm",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l1",
+          "word": "convex",
+          "wordFrame": 1566,
+          "kind": "reveal"
+        },
+        {
+          "cue": "corners",
+          "word": "corners",
+          "wordFrame": 2052,
+          "kind": "morph"
+        },
+        {
+          "cue": "kernel",
+          "word": "compatible",
+          "wordFrame": 2400,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s29_modern_regularizers_toolkit",
+      "kind": "body",
+      "title": "s29 modern regularizers toolkit",
+      "apparatus": "quad-geometry-theater",
+      "frames": 2665,
+      "stableFrames": [
+        1520,
+        2560
+      ],
+      "cues": {
+        "widen": 288,
+        "dropout": 558,
+        "focus": 1206,
+        "layernorm": 1380,
+        "augment": 1632,
+        "cat": 1932,
+        "decay": 2256,
+        "speechEnd": 2665
+      },
+      "beats": [
+        {
+          "cue": "widen",
+          "word": "widens",
+          "wordFrame": 288,
+          "kind": "reveal"
+        },
+        {
+          "cue": "dropout",
+          "word": "dropout",
+          "wordFrame": 558,
+          "kind": "morph"
+        },
+        {
+          "cue": "focus",
+          "word": "Brain",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layernorm",
+          "word": "LayerNorm",
+          "wordFrame": 1380,
+          "kind": "morph"
+        },
+        {
+          "cue": "augment",
+          "word": "augmentation",
+          "wordFrame": 1632,
+          "kind": "reveal"
+        },
+        {
+          "cue": "cat",
+          "word": "cat",
+          "wordFrame": 1932,
+          "kind": "morph"
+        },
+        {
+          "cue": "decay",
+          "word": "almost",
+          "wordFrame": 2256,
+          "kind": "morph"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s30_bayesian_map_equivalence",
+      "kind": "body",
+      "title": "s30 bayesian map equivalence",
+      "apparatus": "bayesian-map-stage",
+      "frames": 2653,
+      "stableFrames": [
+        1660,
+        2540
+      ],
+      "cues": {
+        "bayes": 240,
+        "freq": 570,
+        "prior": 894,
+        "focus": 1194,
+        "mapMode": 1536,
+        "gaussEq": 1938,
+        "ridgeEq": 2262,
+        "speechEnd": 2653
+      },
+      "beats": [
+        {
+          "cue": "bayes",
+          "word": "Bayesian",
+          "wordFrame": 240,
+          "kind": "reveal"
+        },
+        {
+          "cue": "freq",
+          "word": "likelihood",
+          "wordFrame": 570,
+          "kind": "reveal"
+        },
+        {
+          "cue": "prior",
+          "word": "prior",
+          "wordFrame": 894,
+          "kind": "reveal"
+        },
+        {
+          "cue": "focus",
+          "word": "rule",
+          "wordFrame": 1194,
+          "kind": "morph"
+        },
+        {
+          "cue": "mapMode",
+          "word": "mode",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaussEq",
+          "word": "Gaussian",
+          "wordFrame": 1938,
+          "kind": "reveal"
+        },
+        {
+          "cue": "ridgeEq",
+          "word": "exact",
+          "wordFrame": 2262,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

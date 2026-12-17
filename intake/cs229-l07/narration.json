@@ -1,0 +1,542 @@
+[
+  {
+    "id": "s01_central_question",
+    "sub": "",
+    "tts": "Today we confront the central question at the heart of machine learning. Given only a finite, noisy sample of training examples, how do we choose a model that will genuinely generalize to unseen future data. Every time we train on one dataset and deploy on a test set, we want a principled procedure that gives us confidence on data we have never observed before. We begin with the visual tension between underfitting and overfitting, turn those pictures into the exact bias-variance decomposition, and use ridge regression to tame variance. Then we explore two modern twists, double descent and adaptive overfitting on ImageNet-V2, before closing with cross-validation, Hyperband, and Vapnik's sample complexity theory.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971010
+  },
+  {
+    "id": "s02_true_quadratic_forward_model",
+    "sub": "",
+    "tts": "To make overfitting and underfitting crystal clear, let us build a clean forward data-generating model. Imagine there exists a true underlying function in the world, which we write as h star of x, a smooth quadratic curve parameterized by theta zero, theta one, and theta two. In reality we never get to see h star directly. We only glimpse it through noisy observations, where each training output y superscript i equals h star of x superscript i plus an additive observation noise term epsilon superscript i drawn from a zero-mean Gaussian distribution with variance sigma squared. Some sampled points sit tightly against the hidden parabola, while others stray noticeably farther because of random noise.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971020
+  },
+  {
+    "id": "s03_random_training_sets",
+    "sub": "",
+    "tts": "Until now, we have treated the training set as a single fixed table handed to us once. Today we make a decisive mental shift and treat the training set S itself as a random draw from the underlying population distribution. Imagine drawing three independent datasets, S one, S two, and S three, from the exact same hidden quadratic world. On every draw, the true parabola h star never moves, yet the sampled inputs x and the random noise realizations change completely. Judging an algorithm solely on one lucky or unlucky sample is dangerous, because a terrible draw could repeat the same input point over and over. We care about how our procedure behaves across fresh training draws.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971030
+  },
+  {
+    "id": "s04_linear_underfitting_high_bias",
+    "sub": "",
+    "tts": "Now let us fit the simplest model family imaginable, a straight line y equals theta zero plus theta one times x, independently to S one, S two, and S three. Across the three datasets, the fitted line tilts slightly, yet on every single draw it leaves large residual errors on both training and test points. Even if we collected a massive or infinitely large dataset, or stripped away all observation noise entirely, no straight line can ever bend to match a quadratic curve. The error is baked into the model class itself, not caused by data scarcity. We call this structural failure high bias, and the model is underfitting the true relationship in the data.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971040
+  },
+  {
+    "id": "s05_high_degree_overfitting_variance",
+    "sub": "",
+    "tts": "Seeing that a line is too rigid, the natural instinct is to add degrees of freedom and unleash a high-degree polynomial, such as a 5th-degree polynomial in the course notes or a 9th-degree polynomial in lecture. Remember Lagrange interpolation: once your polynomial has at least as many parameters as training points, it can pass cleanly through every single point with zero training error. Yet when we fit that same high-degree family independently to S one, S two, and S three, the curves thrash wildly between data points and look completely unrecognizable from one draw to the next. At the exact same test coordinate x, one draw predicts a huge positive spike while another plunges negative.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971050
+  },
+  {
+    "id": "s06_fitting_noise_not_signal",
+    "sub": "",
+    "tts": "That wild oscillation captures the opposite pathology, high variance and overfitting. The overly powerful polynomial chases sample-specific observation noise rather than the smooth underlying parabola, so training on S one produces huge squared errors on S two. Yet notice a sharp contrast with our linear model: 5th-degree polynomials actually contain every quadratic by setting their cubic, quartic, and quintic weights to zero. Feed that same 5th-degree family an enormous training dataset, and the spurious noise patterns average away, recovering the true parabola cleanly. The culprit here is sensitivity to finite random samples, and the exact same instability intensifies rapidly whenever linear models operate in too many feature dimensions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971060
+  },
+  {
+    "id": "s07_just_right_inductive_bias",
+    "sub": "",
+    "tts": "Between rigid underfitting and wild overfitting sits the balanced middle ground: fitting a quadratic model whose degrees of freedom closely match the underlying curve. Machine learning researchers love calling this the right inductive bias, a professional-sounding phrase Chris Ré jokes you should always ask colleagues to define on the spot. Across S one, S two, and S three, the fitted parabolas stay tight, consistent, and close to the hidden truth h star. Getting the model class just right never guarantees zero error, because every observation still carries random noise and an unlucky draw still nudges the fit slightly. Next we disentangle these three distinct error sources mathematically.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971070
+  },
+  {
+    "id": "s08_classical_u_curve_and_interpolation",
+    "sub": "",
+    "tts": "Putting those three pictures onto one horizontal axis gives the canonical U-shaped bias-variance tradeoff curve. As polynomial degree d climbs toward optimal complexity d star, squared bias drops steeply because the hypothesis class finally gains enough expressive power to capture the parabola. Once d passes d star, bias vanishes for nested polynomials by zeroing higher coefficients, while variance rises as the model chases noise. Right here we name one precise concept: interpolation means fitting every training example with exact zero training loss. Classical intuition warns that interpolating noisy data ends in disaster, yet Ben Recht's Rethinking Generalization showed giant deep networks interpolate training sets and still generalize.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22971080
+  },
+  {
+    "id": "s09_training_vs_test_risk_plate",
+    "sub": "",
+    "tts": "Chapter 8 of the CS229 notes anchors this entire picture in two core equations. During training we minimize empirical risk J of theta, the average squared residual across our n observed training pairs. Yet minimizing training loss is only a proxy for our real objective, the population test error L of theta, defined as the expected squared loss over a fresh unseen example drawn from the true distribution D. The difference between test error and training error is the generalization gap. As a student asks in lecture, high training error primarily flags bias or underfitting, assuming optimization succeeded, whereas test error combines squared bias, variance, and irreducible noise all together.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22971090
+  },
+  {
+    "id": "s10_classification_wiggly_islands",
+    "sub": "",
+    "tts": "Before proving the exact regression algebra, let us verify that the same geometry strikes classification problems too. Imagine a two-dimensional feature plane populated by blue and red class points. An overly flexible classifier achieves zero training error by carving tiny disconnected islands around isolated noisy points, so nudging a test input slightly flips its predicted class abruptly. As a student rightly asks in lecture, even a smooth, well-calibrated classifier flips labels near its true decision surface. The warning sign is not sensitivity at a clean frontier, it is jagged disconnected pockets tailored to random sample noise. With regression and classification intuition aligned, we now derive the exact mathematical identity.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22971100
+  },
+  {
+    "id": "s11_thought_experiment_protocol",
+    "sub": "",
+    "tts": "Every equation in the bias-variance decomposition follows directly from a four-step mathematical thought experiment. First, fix a generic test input x without peeking at any special quirk of the function. Second, draw a random training set S of n labeled pairs x superscript i and y superscript i from the data-generating distribution. Third, run your learning algorithm on S to obtain a trained hypothesis h sub S, whether that algorithm is ordinary least squares, a polynomial regressor, or a deep neural network. Fourth, draw a fresh noisy observation y equals h star of x plus epsilon at our test point x, and measure the squared prediction loss y minus h sub S of x, all squared.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22972010
+  },
+  {
+    "id": "s12_two_independent_randomness_sources",
+    "sub": "",
+    "tts": "Averaging that squared prediction loss over all randomness gives the expected test mean squared error, M S E of x. Exactly two independent random sources enter this expectation. First is the random draw of the entire training set S, fed through stochastic gradient descent, L-BFGS, or matrix inversion over huge datasets, making the learned predictor h sub S a remarkably complicated random variable. Second is the test-time noise epsilon, which by contrast is completely simple: a zero-mean Gaussian with variance sigma squared capturing real physical sensor or measurement error. Because test noise is drawn completely afresh when evaluating the model, epsilon is strictly independent of the training sample S.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22972020
+  },
+  {
+    "id": "s13_no_realizability_assumption_needed",
+    "sub": "",
+    "tts": "Students raise two sharp modeling questions right at this setup in lecture. First, must our hypothesis class actually contain the true function h star so that zero error is attainable. Second, must h star depend on every single coordinate of the input vector x. Remarkably, the mathematical answer to both questions is no. The true function h star can freely ignore half the input coordinates, and our learner can search a misspecified family like straight lines chasing a parabola. All we require is that the expectation and variance of h sub S of x exist. Whenever our hypothesis class misses h star, the algebra automatically bills that penalty to bias.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22972030
+  },
+  {
+    "id": "s14_irreducible_noise_question",
+    "sub": "",
+    "tts": "Pause on a third classroom question before we expand the square. Why include random measurement error epsilon at test time instead of judging directly against noiseless h star of x. Because real-world test measurements come from the exact same noisy sensors as training data. Now substitute y equals h star of x plus epsilon into our expected squared error, yielding E over S and epsilon of the square of epsilon plus h star of x minus h sub S of x. Because epsilon has mean zero and is strictly independent of S, what happens to the cross-term when we expand this square, and can any algorithm drive expected test error below sigma squared?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22972040
+  },
+  {
+    "id": "s15_peeling_off_sigma_squared",
+    "sub": "",
+    "tts": "The CS229 notes answer this cleanly with Claim 8.1.1. For any two independent random variables A and B with E of A equal to zero, expanding the square yields E of A plus B squared equal to E of A squared plus E of B squared, because the cross-term two E of A B factors into zero and vanishes. Setting A to test noise epsilon and B to h star of x minus h sub S of x peels off test noise immediately: expected test M S E equals sigma squared plus E over S of h star of x minus h sub S of x squared. No predictor can beat sigma squared.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22972050
+  },
+  {
+    "id": "s16_long_run_average_predictor",
+    "sub": "",
+    "tts": "With test noise neatly isolated, everything remaining inside the expectation depends solely on the random training set S. To split that prediction gap cleanly, we define the hypothetical long-run average predictor h bar of x, written h average of x in the notes, equal to the expectation over S of h sub S of x. Picture drawing every possible n-point training set from the population, fitting a separate model on each one, and averaging all their predictions at x. As Chris Ré clarifies to a student, h bar averages over n-point draws rather than literally training once on all data, though consistent estimators often match in the large-sample limit.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22972060
+  },
+  {
+    "id": "s17_add_and_subtract_hbar",
+    "sub": "",
+    "tts": "Now comes the classic add-and-subtract maneuver inside the squared prediction gap. Rewrite h star of x minus h sub S of x as the sum of two pieces: h star of x minus h bar of x, plus h bar of x minus h sub S of x. Check each piece with respect to the random training draw S. Because h bar already averaged over S, the first piece c equals h star of x minus h bar of x is a pure constant. The second piece, h bar of x minus h sub S of x, has exact mean zero by definition. Applying the constant corollary of Claim 8.1.1 kills the cross-term cleanly.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22972070
+  },
+  {
+    "id": "s18_three_term_identity",
+    "sub": "",
+    "tts": "This gives Equation 8.7, the complete three-term bias-variance decomposition of expected test error. M S E of x equals sigma squared, plus the square of h star of x minus h bar of x, plus the variance over S of h sub S of x. Every piece matches our opening pictures one-to-one. Sigma squared is unavoidable observation noise. The squared gap between true h star and long-run average h bar is bias squared: fitting straight lines to a parabola a x squared plus b x plus c traps h bar as a line that misses the bend. Variance measures how wildly individual fits h sub S wobble around h bar.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22972080
+  },
+  {
+    "id": "s19_changing_procedure_changes_hbar",
+    "sub": "",
+    "tts": "Two sharp classroom questions deepen this identity. One student asks whether a different estimator outside the average could sit closer to h star. Naturally h star itself is optimal, yet h bar is completely determined by the model class and training procedure you pick. Designing a different training rule creates a new effective procedure with a new h bar that may sit closer to h star or wobble far less. A second student asks whether regularization shifts bias as well as variance. Indeed it does, and Chris Ré states the exact bargain: regularization pays a small extra squared bias to buy a much larger drop in variance.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22972090
+  },
+  {
+    "id": "s20_dev_set_and_bridge_to_regularization",
+    "sub": "",
+    "tts": "Because the true function h star and the hypothetical average h bar are never directly observable in real engineering projects, this three-term identity immediately hands us two practical weapons. First, to estimate the combined sum of noise, bias squared, and variance empirically without contaminating our final test set, we carve out a separate hold-out development set, or dev set, to evaluate candidate models and tune design choices. Second, whenever we want the flexibility of a rich, low-bias model family without letting high variance ruin test accuracy, we add regularization to stabilize the learned parameters. Let us now dissect how regularization reshapes both the objective and the linear algebra underneath.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22972100
+  },
+  {
+    "id": "s21_regularization_framework",
+    "sub": "",
+    "tts": "Chapter 9 introduces regularization through one clean modification to empirical risk. Rather than minimizing training loss J of theta alone, we minimize the regularized objective J sub lambda of theta equals J of theta plus lambda times R of theta, where R of theta is a nonnegative complexity penalty scaled by lambda. Setting lambda to zero recovers unregularized fitting, while tiny positive lambda lets R of theta act as a tie-breaker among equally good fits. From the frequentist perspective, regularization cuts variance faster than it raises squared bias. From the Bayesian perspective, it encodes prior knowledge that plausible parameter vectors should stay modest and smooth rather than exploding.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22973010
+  },
+  {
+    "id": "s22_ridge_regression_objective",
+    "sub": "",
+    "tts": "To see regularization working in closed form, consider ridge regression, or L two regularized least squares. To our familiar sum of squared residuals across n training examples, we add the soft penalty rho times the squared L two norm of theta, for strictly positive rho. Geometrically, this pulls theta smoothly toward the origin: any large weight must earn its keep by shrinking training error substantially. Look at the two extremes. At rho equal to zero we recover ordinary least squares with all its variance hazards. As rho grows toward infinity, the penalty dominates and crushes theta toward zero, causing huge bias. Between them lies the sweet spot.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22973020
+  },
+  {
+    "id": "s23_underdetermined_nullspace_question",
+    "sub": "",
+    "tts": "Consider why penalizing parameter norm stabilizes fitting so dramatically. Take the underdetermined linear setting from lecture, where design matrix X has n rows and d columns with fewer samples than features, n strictly less than d. Now X transpose X is rank-deficient, so X has a nontrivial null space. Start with any solution theta zero that fits the data, and add any vector v in the null space where X times v equals zero. Because X times theta zero plus v equals X times theta zero, infinitely many vectors achieve identical training predictions. Among those infinitely many ties, what unique solution does adding rho times the squared L two norm force optimization to pick?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22973030
+  },
+  {
+    "id": "s24_orthogonality_minimum_norm",
+    "sub": "",
+    "tts": "Orthogonal geometry breaks the tie in one clean line. Split any parameter vector theta into theta zero lying inside the row space of X plus a perpendicular vector v lying inside the null space of X. Because theta zero and v are orthogonal, the inner-product expansion splits the squared norm cleanly with zero cross-term: the squared norm of theta zero plus v equals theta zero squared plus v squared. Inside the ridge objective, the null-space component v buys zero improvement in training predictions yet strictly inflates the penalty by rho times v squared. Every optimal solver therefore crushes v to zero, automatically choosing the unique minimum-norm solution, mirroring the Moore-Penrose pseudoinverse.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22973040
+  },
+  {
+    "id": "s25_ridge_spectral_shrinkage_plate",
+    "sub": "",
+    "tts": "Differentiating the ridge objective with respect to theta and setting the gradient to zero yields the closed-form estimator: theta hat equals the inverse of X transpose X plus rho I, times X transpose y. Why does that matrix inverse always exist whenever rho is positive. Because X transpose X is positive semidefinite, every eigenvalue lambda i is nonnegative. Adding rho I shifts each eigenvalue upward to lambda i plus rho, making every eigenvalue strictly positive and guaranteeing full rank. Meanwhile, running gradient descent on this same L two penalty yields Equation 9.2, weight decay, shrinking theta by one minus eta lambda on every step.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22973050
+  },
+  {
+    "id": "s26_weak_eigenvalues_and_conditioning",
+    "sub": "",
+    "tts": "Even when X transpose X is already full rank, ridge regression slashes variance sharply. Suppose one eigen-direction has a tiny eigenvalue lambda i equal to 10 to the minus 10, so huge motion along that axis barely affects training loss. When ordinary least squares inverts X transpose X, noise along that fragile axis gets multiplied by one over lambda i, a factor of 10 billion, flinging theta wildly. Now add a modest shift rho equal to 0.1. Moving 10 to the minus 10 up to 0.1 introduces tiny bias, yet drops amplification from 10 billion down to 10. That asymmetry drives the bias-variance win.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22973060
+  },
+  {
+    "id": "s27_numerical_precision_and_fp8",
+    "sub": "",
+    "tts": "In class, a student asks how small regularization constants like 10 to the minus 5 behave in practice, prompting Chris Ré to joke about the Karpathy constant for Adam and explain an underappreciated systems reality: numerical precision. When a linear system has a huge condition number, tiny rounding errors get amplified into massive swings in theta. In classical scientific computing with 64-bit floating point, or even 32-bit FP32, those tiny shifts may survive quietly. Modern machine learning, however, increasingly trains in 8-bit floating point, FP8, with far fewer bits of precision. In low precision, ill-conditioned directions compound rounding errors aggressively. Adding small regularization stabilizes both statistical variance and finite-bit hardware arithmetic simultaneously.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22973070
+  },
+  {
+    "id": "s28_l1_lasso_and_sparsity",
+    "sub": "",
+    "tts": "Squared L two norm is not the only useful complexity penalty in practice. Students ask why we penalize weight magnitude rather than polynomial order, and whether fractional norms below one are ever used. When we believe only a handful of features truly drive the label, the ideal sparsity penalty counts nonzero coordinates, the L zero pseudo-norm, yet L zero is discontinuous and non-convex. Instead, we relax it to the convex L one norm, yielding LASSO, whose solution path Trevor Hastie famously analyzed. Geometrically, sharp L one diamond corners push irrelevant weights exactly to zero, whereas L two shrinks smoothly and stays uniquely compatible with the kernel trick.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22973080
+  },
+  {
+    "id": "s29_modern_regularizers_toolkit",
+    "sub": "",
+    "tts": "Step from classical statistics into modern deep learning, and the regularization toolbox widens dramatically. Beyond explicit weight decay, engineers routinely apply dropout, randomly zeroing hidden activations during training, which Percy Liang and collaborators linked directly to adaptive L two regularization, echoing Yann LeCun's historic Optimal Brain Damage paper. Normalization layers such as LayerNorm rescale activations whenever magnitudes grow too large. Data augmentation transforms inputs while preserving labels: rotating or zooming a picture of a cat slightly still keeps it a cat, forcing invariance to nuisance noise. As Chris Ré summarizes, almost any trick preventing a model from trusting single training points too blindly acts as variance-reducing regularization.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22973090
+  },
+  {
+    "id": "s30_bayesian_map_equivalence",
+    "sub": "",
+    "tts": "Section 9.4 uncovers a second derivation of regularization through Bayesian statistics. Frequentist estimation treats theta as an unknown constant and maximizes likelihood p of S given theta. Bayesian estimation instead treats theta as a random variable with prior distribution p of theta, forming the posterior p of theta given S via Bayes' rule. Because high-dimensional posterior integrals are usually intractable, we summarize the posterior by its mode, the Maximum A Posteriori or M A P estimate maximizing likelihood times prior. Choosing a zero-mean Gaussian prior N of zero and tau squared I adds a quadratic log-prior penalty, recovering exact L two regularization for high-dimensional problems like text classification where d vastly exceeds n.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22973100
+  },
+  {
+    "id": "s31_classical_warning_broken",
+    "sub": "",
+    "tts": "Everything we have proved so far is mathematically ironclad classical statistics, the exact canon taught in statistics departments for decades. Yet now comes the modern twist that Chris Ré is most excited to share, because something essential was omitted from the classical U-curve story. Traditional theory warned us not to venture past the point where parameter count exceeds dataset size: once a model interpolates every training example with zero loss, test error ought to explode permanently. Over the past decade, however, machine learning practitioners ignored that warning, trained giant neural networks and language models with vastly more parameters than training examples, watched them memorize training data cleanly, and watched test performance get better and better.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22974010
+  },
+  {
+    "id": "s32_interpolation_paradox_question",
+    "sub": "",
+    "tts": "Pause and feel the full shock of this paradox. Back in our opening example, a high-degree polynomial interpolating 15 noisy points wiggled violently and suffered catastrophic test error. Yet in landmark experiments by Zhang, Bengio, Hardt, Recht, and Vinyals, followed by Mikhail Belkin and collaborators, massive deep networks and kernel machines crossed straight past the interpolation threshold where training loss hits zero, and their test error turned around and dropped again. For much of the last decade, the puzzle was no longer how to avoid overfitting, it was why huge models were not overfitting. What hidden mechanism lets a massively overparameterized model hit zero training loss yet still generalize cleanly?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22974020
+  },
+  {
+    "id": "s33_model_wise_double_descent",
+    "sub": "",
+    "tts": "The answer begins with model-wise double descent, glimpsed by Opper in 1995 and 2001 and popularized by Belkin, Hsu, Ma, and Mandal alongside Hastie, Montanari, Rosset, and Tibshirani. Plot test error against parameter count in Figure 8.10 of the notes. On the left lies the classical U-curve: test error falls as bias drops, then spikes sharply right at the interpolation threshold where parameters barely suffice to fit all n training points with zero loss. Keep scaling parameters far beyond n into the overparameterized regime, however, and test error plunges a second time, often dipping below the best classical model with no second ascent afterward.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22974030
+  },
+  {
+    "id": "s34_sample_wise_double_descent",
+    "sub": "",
+    "tts": "Equally startling is sample-wise double descent, documented by Preetum Nakkiran and illustrated in Figure 8.11 of the notes. Fix linear model dimension at d equals 500, draw isotropic Gaussian inputs with observation noise sigma equal to 0.5 and true signal norm one, and sweep sample size n upward. Common sense insists more training data should always reduce error. Yet unregularized test error climbs and spikes sharply right at n equals d equals 500 before falling again. That spike proves unregularized fitting is badly suboptimal near n approximately d, so badly that discarding points could even help. Optimally tuning ridge parameter lambda for each n erases the spike completely.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22974040
+  },
+  {
+    "id": "s35_norm_vs_parameter_count",
+    "sub": "",
+    "tts": "Figure 8.12 reveals why that interpolation spike happens using random ReLU features on Fashion-MNIST with n equals 500 examples. Plotting test error against raw parameter count displays the double descent peak right at d equals 500. Now inspect the middle panel tracking the L two norm of the learned weights across that same sweep: parameter norm itself spikes dramatically at d equals n, because fitting noisy labels with zero slack forces huge canceling weights, and then shrinks smoothly as d exceeds n. Plot test error against learned parameter norm instead of raw parameter count, and double descent vanishes into a clean monotone complexity story.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22974050
+  },
+  {
+    "id": "s36_implicit_regularization_optimizers",
+    "sub": "",
+    "tts": "That shrinking norm in the overparameterized regime reveals the secret behind the second descent: implicit regularization, also called implicit bias or algorithmic regularization, explored in Section 9.2 of the notes. When a model has far more parameters than training points, infinitely many global minima achieve zero training loss, yet those minima behave completely differently on test data. Some wiggle violently while others stay remarkably smooth. Even with zero explicit penalty in the loss function, the optimization algorithm itself breaks the tie. In linear models with n much smaller than d, gradient descent initialized at zero converges automatically to the minimum L two norm interpolator, exactly like the Moore-Penrose pseudoinverse, steering the model toward smoother functions that generalize.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22974060
+  },
+  {
+    "id": "s37_flat_minima_and_sgd_knobs",
+    "sub": "",
+    "tts": "In deep neural networks, implicit regularization turns optimizer choices into generalization levers. Figure 9.2 of the notes highlights experiments from Woodworth and collaborators and HaoChen and collaborators: on CIFAR-10, two neural networks trained on the exact same regularized loss function both reach zero training error, yet differ dramatically in test accuracy solely because they used different learning-rate schedules. On synthetic tasks, simply changing initialization scale separates generalizing minima from fragile ones. Across many regimes, larger initial learning rates, smaller initializations, smaller mini-batch sizes, and momentum bias stochastic gradient descent toward flatter global minima with smaller curvature. Flatter valleys correspond to smoother, more Lipschitz predictors, though fully characterizing implicit bias remains a vibrant open research frontier.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22974070
+  },
+  {
+    "id": "s38_adaptive_overfitting_and_fda_trials",
+    "sub": "",
+    "tts": "Now let us turn to Chris Ré's second modern surprise: adaptive overfitting across an entire scientific community. To see why statisticians worried deeply about this, consider Stanford professor John Ioannidis, who helped persuade the FDA to require pre-registration of clinical drug trials before results are seen, curbing p-hacking and making approved medicines measurably safer. Machine learning benchmarks looked dangerously vulnerable to the exact same trap. For an entire decade after Fei-Fei Li and collaborators created ImageNet, thousands of papers hammered the same public test benchmark, labs won funding by leaderboard rank, and major companies were even banned for trying to peek at test bits. Surely a decade of collective tuning had secretly overfit ImageNet's quirks.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22974080
+  },
+  {
+    "id": "s39_imagenet_v2_linear_ranking",
+    "sub": "",
+    "tts": "To test that fear head-on, Ben Recht, Rebecca Roelofs, Ludwig Schmidt, and Vaishaal Shankar undertook a painstaking experiment ten years later: they replicated the entire ImageNet collection, scraping, and human cleaning pipeline from scratch to build a brand-new test set called ImageNet-V2. Plotting dozens of classic and modern models with original ImageNet accuracy horizontally and new ImageNet-V2 accuracy vertically delivered a stunning scatter plot. Every model dropped by a nearly uniform 11 percentage points because imaging habits and dataset construction shifted slightly over a decade. Yet every single point lined up along a crisp straight line: the relative ranking of models stayed virtually unchanged, showing that adaptive leaderboard overfitting had not derailed computer vision progress.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 4,
+    "seed": 22974090
+  },
+  {
+    "id": "s40_open_frontier_generalization",
+    "sub": "",
+    "tts": "Step back and appreciate the twin lessons of double descent and ImageNet-V2 side by side. First, even modest shifts in how test data are collected can cost double-digit accuracy points, reminding every practitioner that real-world out-of-distribution robustness remains genuinely fragile and vital. Second, across both massive overparameterization and ten years of fierce benchmark competition, modern learning architectures proved far more resilient than classical worst-case warnings predicted. Do not mistake machine learning for a closed, finished textbook subject. Foundational discoveries from just the past several years keep rewriting how we understand generalization, making disciplined empirical validation and principled model selection more indispensable today than ever before.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22974100
+  },
+  {
+    "id": "s41_sacred_test_set_and_splits",
+    "sub": "",
+    "tts": "That brings us straight to the practical craft of model and hyperparameter selection in Section 9.3 of the notes. In any real project, we face a set of competing candidates M one through M d: choosing polynomial degree zero through ten, tuning ridge weight rho, selecting a locally weighted regression bandwidth tau, setting an S V M margin parameter C, or comparing logistic regression against neural networks. The golden discipline is keeping three separate partitions. Your training set fits model parameters, your development or validation set selects hyperparameters and compares candidates, and your test set stays strictly sacred. Every unauthorized peek at the test set leaks information and inflates your estimate of real-world performance.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22975010
+  },
+  {
+    "id": "s42_data_allocation_tension",
+    "sub": "",
+    "tts": "Splitting data into train, dev, and test partitions immediately creates a practical tug-of-war. Experience across machine learning consistently shows that cramming more labeled examples into the training set produces stronger models. Yet shrinking the validation set too aggressively makes your validation error estimate noisy and unreliable, risking a poor hyperparameter pick. In classical medium-sized problems, practitioners typically reserve between one quarter and one third of the data for hold-out validation, with 30 percent serving as a standard default. When datasets grow enormous, however, only the absolute count of validation examples matters for tight confidence: on ImageNet's roughly one million training images, a 50,000-image validation set is only 5 percent yet already rock solid.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22975020
+  },
+  {
+    "id": "s43_holdout_cross_validation_algo",
+    "sub": "",
+    "tts": "Simple hold-out cross-validation turns that three-way split into a crisp three-step algorithm. First, randomly divide dataset S into a training subset S train containing 70 percent of the points and a hold-out validation subset S c v containing the remaining 30 percent. Second, train each candidate model M i exclusively on S train to produce its hypothesis h i. Third, score every h i on unseen S c v and pick the candidate minimizing validation error epsilon hat on S c v. Optionally, once the winning model class is chosen, retrain it on 100 percent of S so no examples go unused, unless the method is fragile to small perturbations.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22975030
+  },
+  {
+    "id": "s44_kfold_cross_validation",
+    "sub": "",
+    "tts": "Hold-out validation works smoothly when data is abundant, yet wasting 30 percent of your samples hurts badly when data is scarce, say with only 20 examples. Even after retraining, you chose architectures based on 0.7 n samples instead of n. Classical statistics fixes this via k-fold cross-validation. Randomly split S into k disjoint equal folds S one through S k, such as 5 folds in lecture or k equals 10 in the notes. For each candidate M i, train k times on all folds except S j, score on held-out S j, average the k validation errors, pick the lowest average, and retrain that winner on all of S.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22975040
+  },
+  {
+    "id": "s45_leave_one_out_cv",
+    "sub": "",
+    "tts": "When labeled samples are extraordinarily scarce, we can push k-fold cross-validation all the way to its extreme limit by setting k equal to dataset size n, a procedure called leave-one-out cross-validation. On every round, you train your candidate model on n minus 1 examples and test it on the single held-out point, repeating across all n points and averaging those n validation losses. Leave-one-out holds back the smallest possible sliver of training data per fit, at the steep computational price of running training n separate times per candidate. Beyond choosing models, cross-validation also gives a clean, unbiased way to evaluate and report any single newly invented learning algorithm.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22975050
+  },
+  {
+    "id": "s46_why_not_pick_on_train_question",
+    "sub": "",
+    "tts": "Before tackling the computational cost of tuning modern models, pause on what Chris Ré calls the single key conceptual question of model selection. Suppose you have a family of candidate models M one through M d, such as polynomial degrees zero through ten or eight different ridge regularization weights rho one through rho eight. Setting aside a separate validation fold feels wasteful of precious labels, and running k-fold cross-validation multiplies total training cost by k. Why can you not simply train every candidate model M i on your full training set S and pick whichever fitted hypothesis h i achieves the smallest training error on S?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 22975060
+  },
+  {
+    "id": "s47_compute_bottleneck_and_hyperband",
+    "sub": "",
+    "tts": "Because minimizing training error always rewards the most flexible, zero-regularization model that memorizes training noise all the way down to zero loss, guaranteeing high variance on unseen test points. Holding out validation data cleanly solves that statistical trap, yet modern deep learning hits a brutal second wall: compute cost. Suppose training one large candidate model to completion takes 2 full days, and you want to bake off 8 hyperparameter configurations. Running all 8 to completion burns 16 compute-days. To solve compute-efficient tuning, Lisha Li, Kevin Jamieson, Giulia DeSalvo, Afshin Rostamizadeh, and Ameet Talwalkar introduced Successive Halving and Hyperband, an elegant, theoretically grounded tournament algorithm that Chris Ré uses constantly in practice.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22975070
+  },
+  {
+    "id": "s48_successive_halving_tournament",
+    "sub": "",
+    "tts": "Watch how cleanly Successive Halving orchestrates a bake-off across 8 hyperparameter configurations labeled A through H, say eight octaves of ridge weight rho. In round one, launch all 8 configurations in parallel for a short initial step budget, score each one on the dev set, and eliminate the worst half immediately. Here A, C, E, and G achieve the lowest validation errors and advance, while B, D, F, and H stop early. In round two, run those 4 survivors for twice as many steps. Because half as many models train for twice as long, every round spends equal total compute while promising models receive exponentially more.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22975080
+  },
+  {
+    "id": "s49_continuing_runs_and_compute_budget",
+    "sub": "",
+    "tts": "Crucially, as a student checks in lecture, survivors never restart from scratch in round two, they simply continue training straight from their saved checkpoints so validation losses descend monotonically. Already by the end of round two, surviving configuration A has received three times the compute invested in eliminated configuration B. Scoring the four survivors shows A and C outperforming E and G, so E and G drop out while A and C run for double budget again, until A emerges as the lone winner. Although some compute naturally goes to eliminated trials, a large share flows directly into the winning model with near-optimal efficiency and simple implementation.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22975090
+  },
+  {
+    "id": "s50_data_vs_compute_efficiency_map",
+    "sub": "",
+    "tts": "Step back and see how cleanly the two halves of practical model selection complement one another. When labeled samples are scarce, k-fold and leave-one-out cross-validation maximize statistical data efficiency out of every example. When data is plentiful yet GPU days are scarce, Successive Halving and Hyperband maximize compute efficiency by terminating weak hyperparameter trials early. Notice also one subtle question raised in lecture about picking rho when features x and targets y span wildly different numerical scales: standardization and data whitening normalize feature scales up front, a technique we will explore soon under unsupervised learning. Now let us close the theoretical loop and prove mathematically when training accuracy guarantees generalization.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22975100
+  },
+  {
+    "id": "s51_from_intuition_to_guarantees",
+    "sub": "",
+    "tts": "At the start of lecture, we asked when training on a finite sample can provably guarantee strong future test performance. Section 8.3 of the notes gives the classical learning-theory answer under the Probably Approximately Correct, or P A C, assumptions. Focus on binary classification with labels zero and one, where n training pairs are drawn independently and identically from the same distribution D tested later. Define empirical training error epsilon hat of h as the fraction of training mistakes, and generalization error epsilon of h as the true probability of misclassifying a fresh draw from D. Empirical Risk Minimization, or E R M, outputs h hat minimizing training error over hypothesis class H.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22976010
+  },
+  {
+    "id": "s52_two_lemmas_hoeffding_union",
+    "sub": "",
+    "tts": "Some of the deepest theorems in learning theory grow from just two elementary probability lemmas. First is the Union Bound: for any k events A one through A k, independent or not, the probability that at least one occurs is at most the sum of their individual probabilities. Second is Hoeffding's inequality, also called the Chernoff bound: toss a biased coin with heads probability phi n independent times and compute the empirical mean phi hat. Then the probability that phi hat deviates from phi by more than gamma is at most two exp of minus two gamma squared n, decaying exponentially fast as sample size n grows.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22976020
+  },
+  {
+    "id": "s53_finite_hypothesis_uniform_convergence",
+    "sub": "",
+    "tts": "Now combine both lemmas on a finite hypothesis class H containing k classifiers h one through h k. For any single fixed h i, each training error indicator is an independent Bernoulli coin flip with mean epsilon of h i, so Hoeffding bounds the chance of error gap exceeding gamma by two exp of minus two gamma squared n. Since E R M searches all k classifiers, apply the union bound across all k bad events: with probability at least one minus two k exp of minus two gamma squared n, training and test error stay within gamma simultaneously for every h in H. Crucially, sample complexity grows only logarithmically in k.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22976030
+  },
+  {
+    "id": "s54_erm_excess_risk_triangle",
+    "sub": "",
+    "tts": "Once uniform convergence holds within tolerance gamma across H, a three-line chain compares E R M's chosen classifier h hat to the best classifier in H, h star minimizing epsilon of h. Uniform convergence gives epsilon of h hat at most epsilon hat of h hat plus gamma. Because h hat minimizes training error, that is at most epsilon hat of h star plus gamma. Applying uniform convergence once more gives epsilon of h hat at most epsilon of h star plus two gamma. Enlarging H lowers best-in-class error epsilon of h star, reducing bias, while raising the square-root log 2 k over delta over 2 n variance penalty.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22976040
+  },
+  {
+    "id": "s55_vc_uniform_convergence_plate",
+    "sub": "",
+    "tts": "What happens when hypothesis class H is infinite, such as all real-valued linear classifiers in d dimensions. The notes first share an instructive heuristic: on a computer using 64-bit IEEE doubles, d real parameters yield at most k equals two to the 64 d distinct hypotheses, so our finite bound gives sample complexity linear in d. Yet counting parameters can easily mislead: rewriting each weight theta i as u i squared minus v i squared doubles parameters from d plus 1 to 2 d plus 2 without changing the classifier family at all. To measure true intrinsic complexity independent of parameterization, we introduce the Vapnik-Chervonenkis dimension.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 22976050
+  },
+  {
+    "id": "s56_shattering_and_vc_dimension",
+    "sub": "",
+    "tts": "Geometrically, a hypothesis class H shatters a set of D points if H can realize every one of the two to the D binary labelings with zero training error. The V C dimension of H is the largest set size H can shatter. Test two-dimensional linear classifiers on three non-collinear points forming a triangle: straight lines separate all 8 possible labelings cleanly. Three collinear points cannot be shattered when the middle label disagrees with the ends, yet merely one shattered triple proves V C dimension is at least 3. Because no four points in the plane can ever be shattered by a line, V C of H equals 3.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22976060
+  },
+  {
+    "id": "s57_vapnik_theorem_linear_scaling",
+    "sub": "",
+    "tts": "Using V C dimension D, Vladimir Vapnik proved a landmark theorem of classical learning theory. With probability at least one minus delta, simultaneously for every h in H, training and generalization error differ by at most order square root of D over n times log n over D plus one over n times log one over delta. Thus n of order D examples suffice for E R M to approach the best classifier in H within two gamma. Since V C dimension typically scales linearly with parameter count d, classical sample complexity scales linearly in d, while highlighting why overparameterized non-E R M neural networks rely on implicit bias beyond worst-case uniform convergence.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 22976070
+  },
+  {
+    "id": "s58_unifying_classical_and_modern",
+    "sub": "",
+    "tts": "Zoom out now and see how all six pieces of generalization lock into one unified map. On the left side of the interpolation threshold, where training examples outnumber parameters, classical theory rules with precision: the three-term bias-variance identity isolates noise, structural bias, and sample variance, ridge regression lifts weak eigenvalues to stabilize inversion, and Vapnik's V C dimension proves linear sample complexity for empirical risk minimization. Cross the threshold into the modern overparameterized regime where d vastly exceeds n, and raw parameter count stops being the right complexity ruler. Instead, weight norms, explicit and implicit optimizer regularization, flatter loss valleys, and empirical robustness checks like ImageNet-V2 govern how models generalize in the real world.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22976080
+  },
+  {
+    "id": "s59_practitioner_diagnostic_playbook",
+    "sub": "",
+    "tts": "Distill all of this theory into a crisp engineering workflow you can deploy on every real machine learning project. Always view your training dataset as one noisy random sample drawn from a wider population. Compare training error against a clean hold-out dev set to separate high-bias underfitting from high-variance overfitting. When variance dominates, regularize deliberately through weight decay, L one sparsity, dropout, normalization, data augmentation, or well-tuned stochastic gradient descent schedules. Guard your final test set as strictly sacred, never pick hyperparameters by training error, use k-fold cross-validation when labeled samples are scarce, and deploy Successive Halving or Hyperband whenever GPU compute is your bottleneck.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22976090
+  },
+  {
+    "id": "s60_closing_and_horizon",
+    "sub": "",
+    "tts": "We began with one deceptively simple question: how do we learn from a finite, noisy sample and trust our predictions on unseen data. From quadratic curves and three-term error decompositions, through positive semidefinite eigenvalue shifts and Bayesian priors, to double descent, ImageNet-V2, Hyperband, and Vapnik's shattering geometry, every concept we built today answers a different facet of that question. Remember Chris Ré's parting reminder: foundational ideas like double descent and implicit bias emerged only within the past decade, and major mysteries of generalization remain wide open today. Keep both the classical mathematical foundations and the modern empirical surprises sharp as we move forward into the next chapters of CS229.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 22976100
+  }
+]

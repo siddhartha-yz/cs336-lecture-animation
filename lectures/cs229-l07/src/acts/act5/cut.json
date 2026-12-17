@@ -1,0 +1,396 @@
+{
+  "title": "泛化理论、偏差-方差权衡、双重下降、正则化与模型选择",
+  "lecture": 7,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "cs229-l07-40m-act5",
+  "scenes": [
+    {
+      "id": "s41_sacred_test_set_and_splits",
+      "kind": "body",
+      "title": "s41 sacred test set and splits",
+      "apparatus": "partitions",
+      "frames": 2925,
+      "stableFrames": [
+        1420,
+        2790
+      ],
+      "cues": {
+        "craft": 120,
+        "candidates": 642,
+        "poly": 822,
+        "ridge": 990,
+        "lwr": 1140,
+        "focus": 1332,
+        "nn": 1518,
+        "three": 1770,
+        "train": 1908,
+        "dev": 2070,
+        "sacred": 2388,
+        "leak": 2676,
+        "speechEnd": 2925
+      },
+      "beats": [
+        { "cue": "craft", "word": "craft", "wordFrame": 120, "kind": "reveal" },
+        { "cue": "candidates", "word": "candidates", "wordFrame": 642, "kind": "reveal" },
+        { "cue": "poly", "word": "polynomial", "wordFrame": 822, "kind": "highlight" },
+        { "cue": "ridge", "word": "ridge", "wordFrame": 990, "kind": "highlight" },
+        { "cue": "lwr", "word": "locally", "wordFrame": 1140, "kind": "highlight" },
+        { "cue": "focus", "word": "an", "wordFrame": 1332, "kind": "highlight" },
+        { "cue": "nn", "word": "logistic", "wordFrame": 1518, "kind": "highlight" },
+        { "cue": "three", "word": "three", "wordFrame": 1770, "kind": "morph" },
+        { "cue": "train", "word": "training", "wordFrame": 1908, "kind": "reveal" },
+        { "cue": "dev", "word": "development", "wordFrame": 2070, "kind": "reveal" },
+        { "cue": "sacred", "word": "test", "wordFrame": 2388, "kind": "highlight" },
+        { "cue": "leak", "word": "leaks", "wordFrame": 2676, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s42_data_allocation_tension",
+      "kind": "body",
+      "title": "s42 data allocation tension",
+      "apparatus": "slider",
+      "frames": 2888,
+      "stableFrames": [
+        1380,
+        2740
+      ],
+      "cues": {
+        "tug": 312,
+        "moreTrain": 576,
+        "shrinkVal": 852,
+        "noisy": 1104,
+        "focus": 1284,
+        "classic": 1572,
+        "thirty": 1848,
+        "enormous": 2022,
+        "absolute": 2160,
+        "imagenet": 2412,
+        "fiftyK": 2604,
+        "speechEnd": 2888
+      },
+      "beats": [
+        { "cue": "tug", "word": "tug-of-war", "wordFrame": 312, "kind": "reveal" },
+        { "cue": "moreTrain", "word": "cramming", "wordFrame": 576, "kind": "morph" },
+        { "cue": "shrinkVal", "word": "shrinking", "wordFrame": 852, "kind": "morph" },
+        { "cue": "noisy", "word": "noisy", "wordFrame": 1104, "kind": "highlight" },
+        { "cue": "focus", "word": "hyperparameter", "wordFrame": 1284, "kind": "highlight" },
+        { "cue": "classic", "word": "reserve", "wordFrame": 1572, "kind": "morph" },
+        { "cue": "thirty", "word": "30", "wordFrame": 1848, "kind": "highlight" },
+        { "cue": "enormous", "word": "datasets", "wordFrame": 2022, "kind": "reveal" },
+        { "cue": "absolute", "word": "absolute", "wordFrame": 2160, "kind": "reveal" },
+        { "cue": "imagenet", "word": "ImageNet's", "wordFrame": 2412, "kind": "reveal" },
+        { "cue": "fiftyK", "word": "50", "wordFrame": 2604, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s43_holdout_cross_validation_algo",
+      "kind": "body",
+      "title": "s43 holdout cross validation algo",
+      "apparatus": "pipeline",
+      "frames": 2787,
+      "stableFrames": [
+        1360,
+        2620
+      ],
+      "cues": {
+        "split": 396,
+        "sTrain": 603,
+        "sCv": 918,
+        "train": 1170,
+        "focus": 1266,
+        "hyp": 1506,
+        "score": 1662,
+        "pick": 1902,
+        "eps": 2034,
+        "retrain": 2352,
+        "speechEnd": 2787
+      },
+      "beats": [
+        { "cue": "split", "word": "randomly", "wordFrame": 396, "kind": "reveal" },
+        { "cue": "sTrain", "word": "S", "wordFrame": 603, "kind": "reveal" },
+        { "cue": "sCv", "word": "S", "wordFrame": 918, "kind": "reveal" },
+        { "cue": "train", "word": "train", "wordFrame": 1170, "kind": "reveal" },
+        { "cue": "focus", "word": "model", "wordFrame": 1266, "kind": "highlight" },
+        { "cue": "hyp", "word": "hypothesis", "wordFrame": 1506, "kind": "reveal" },
+        { "cue": "score", "word": "score", "wordFrame": 1662, "kind": "reveal" },
+        { "cue": "pick", "word": "pick", "wordFrame": 1902, "kind": "highlight" },
+        { "cue": "eps", "word": "epsilon", "wordFrame": 2034, "kind": "reveal" },
+        { "cue": "retrain", "word": "retrain", "wordFrame": 2352, "kind": "morph" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s44_kfold_cross_validation",
+      "kind": "body",
+      "title": "s44 kfold cross validation",
+      "apparatus": "matrix",
+      "frames": 2490,
+      "stableFrames": [
+        1220,
+        2410
+      ],
+      "cues": {
+        "waste": 204,
+        "scarce": 414,
+        "sevenN": 720,
+        "kfold": 1044,
+        "focus": 1098,
+        "folds5": 1476,
+        "trainK": 1788,
+        "scoreJ": 2004,
+        "avg": 2118,
+        "retrain": 2346,
+        "speechEnd": 2490
+      },
+      "beats": [
+        { "cue": "waste", "word": "wasting", "wordFrame": 204, "kind": "highlight" },
+        { "cue": "scarce", "word": "scarce", "wordFrame": 414, "kind": "reveal" },
+        { "cue": "sevenN", "word": "0.7", "wordFrame": 720, "kind": "highlight" },
+        { "cue": "kfold", "word": "k-fold", "wordFrame": 1044, "kind": "morph" },
+        { "cue": "focus", "word": "Randomly", "wordFrame": 1098, "kind": "highlight" },
+        { "cue": "folds5", "word": "5", "wordFrame": 1476, "kind": "reveal" },
+        { "cue": "trainK", "word": "train", "wordFrame": 1788, "kind": "reveal" },
+        { "cue": "scoreJ", "word": "score", "wordFrame": 2004, "kind": "reveal" },
+        { "cue": "avg", "word": "average", "wordFrame": 2118, "kind": "highlight" },
+        { "cue": "retrain", "word": "retrain", "wordFrame": 2346, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s45_leave_one_out_cv",
+      "kind": "body",
+      "title": "s45 leave one out cv",
+      "apparatus": "matrix",
+      "frames": 2457,
+      "stableFrames": [
+        1190,
+        2330
+      ],
+      "cues": {
+        "scarce": 126,
+        "extreme": 360,
+        "loocv": 630,
+        "round": 798,
+        "single": 1062,
+        "focus": 1116,
+        "repeat": 1128,
+        "average": 1260,
+        "sliver": 1560,
+        "steep": 1710,
+        "unbiased": 2160,
+        "speechEnd": 2457
+      },
+      "beats": [
+        { "cue": "scarce", "word": "scarce", "wordFrame": 126, "kind": "reveal" },
+        { "cue": "extreme", "word": "extreme", "wordFrame": 360, "kind": "morph" },
+        { "cue": "loocv", "word": "leave-one-out", "wordFrame": 630, "kind": "reveal" },
+        { "cue": "round", "word": "round", "wordFrame": 798, "kind": "reveal" },
+        { "cue": "single", "word": "single", "wordFrame": 1062, "kind": "highlight" },
+        { "cue": "focus", "word": "point", "wordFrame": 1116, "kind": "highlight" },
+        { "cue": "repeat", "word": "repeating", "wordFrame": 1128, "kind": "morph" },
+        { "cue": "average", "word": "averaging", "wordFrame": 1260, "kind": "reveal" },
+        { "cue": "sliver", "word": "sliver", "wordFrame": 1560, "kind": "highlight" },
+        { "cue": "steep", "word": "computational", "wordFrame": 1710, "kind": "highlight" },
+        { "cue": "unbiased", "word": "unbiased", "wordFrame": 2160, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s46_why_not_pick_on_train_question",
+      "kind": "question",
+      "title": "s46 why not pick on train question",
+      "apparatus": "bars",
+      "frames": 2101,
+      "stableFrames": [
+        1060,
+        2070
+      ],
+      "cues": {
+        "pause": 192,
+        "family": 528,
+        "poly": 702,
+        "focus": 966,
+        "wasteful": 1200,
+        "costK": 1380,
+        "whyNot": 1524,
+        "smallest": 1992,
+        "speechEnd": 2101
+      },
+      "beats": [
+        { "cue": "pause", "word": "pause", "wordFrame": 192, "kind": "reveal" },
+        { "cue": "family", "word": "family", "wordFrame": 528, "kind": "reveal" },
+        { "cue": "poly", "word": "polynomial", "wordFrame": 702, "kind": "reveal" },
+        { "cue": "focus", "word": "rho", "wordFrame": 966, "kind": "highlight" },
+        { "cue": "wasteful", "word": "wasteful", "wordFrame": 1200, "kind": "highlight" },
+        { "cue": "costK", "word": "multiplies", "wordFrame": 1380, "kind": "highlight" },
+        { "cue": "whyNot", "word": "Why", "wordFrame": 1524, "kind": "morph" },
+        { "cue": "smallest", "word": "smallest", "wordFrame": 1992, "kind": "highlight" }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "s47_compute_bottleneck_and_hyperband",
+      "kind": "body",
+      "title": "s47 compute bottleneck and hyperband",
+      "apparatus": "split",
+      "frames": 2503,
+      "stableFrames": [
+        1200,
+        2380
+      ],
+      "cues": {
+        "rewards": 120,
+        "memorize": 312,
+        "highVar": 522,
+        "wall": 894,
+        "focus": 1128,
+        "eight": 1356,
+        "sixteen": 1590,
+        "solve": 1692,
+        "halving": 2100,
+        "speechEnd": 2503
+      },
+      "beats": [
+        { "cue": "rewards", "word": "rewards", "wordFrame": 120, "kind": "reveal" },
+        { "cue": "memorize", "word": "memorizes", "wordFrame": 312, "kind": "highlight" },
+        { "cue": "highVar", "word": "high", "wordFrame": 522, "kind": "reveal" },
+        { "cue": "wall", "word": "deep", "wordFrame": 894, "kind": "reveal" },
+        { "cue": "focus", "word": "training", "wordFrame": 1128, "kind": "highlight" },
+        { "cue": "eight", "word": "8", "wordFrame": 1356, "kind": "reveal" },
+        { "cue": "sixteen", "word": "16", "wordFrame": 1590, "kind": "highlight" },
+        { "cue": "solve", "word": "solve", "wordFrame": 1692, "kind": "morph" },
+        { "cue": "halving", "word": "Successive", "wordFrame": 2100, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s48_successive_halving_tournament",
+      "kind": "body",
+      "title": "s48 successive halving tournament",
+      "apparatus": "tournament",
+      "frames": 2055,
+      "stableFrames": [
+        1020,
+        1980
+      ],
+      "cues": {
+        "eight": 180,
+        "rho": 426,
+        "round1": 510,
+        "scoreDev": 744,
+        "elim": 846,
+        "focus": 936,
+        "drop": 1200,
+        "round2": 1338,
+        "equal": 1770,
+        "exp": 1932,
+        "speechEnd": 2055
+      },
+      "beats": [
+        { "cue": "eight", "word": "8", "wordFrame": 180, "kind": "reveal" },
+        { "cue": "rho", "word": "ridge", "wordFrame": 426, "kind": "reveal" },
+        { "cue": "round1", "word": "round", "wordFrame": 510, "kind": "morph" },
+        { "cue": "scoreDev", "word": "score", "wordFrame": 744, "kind": "reveal" },
+        { "cue": "elim", "word": "eliminate", "wordFrame": 846, "kind": "highlight" },
+        { "cue": "focus", "word": "Here", "wordFrame": 936, "kind": "highlight" },
+        { "cue": "drop", "word": "B", "wordFrame": 1200, "kind": "highlight" },
+        { "cue": "round2", "word": "round", "wordFrame": 1338, "kind": "morph" },
+        { "cue": "equal", "word": "spends", "wordFrame": 1770, "kind": "reveal" },
+        { "cue": "exp", "word": "receive", "wordFrame": 1932, "kind": "highlight" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s49_continuing_runs_and_compute_budget",
+      "kind": "body",
+      "title": "s49 continuing runs and compute budget",
+      "apparatus": "curves",
+      "frames": 2454,
+      "stableFrames": [
+        1180,
+        2330
+      ],
+      "cues": {
+        "never": 192,
+        "continue": 360,
+        "mono": 540,
+        "endR2": 750,
+        "threeX": 960,
+        "focus": 1110,
+        "acWin": 1314,
+        "egDrop": 1470,
+        "round3": 1614,
+        "winnerA": 1752,
+        "share": 2112,
+        "speechEnd": 2454
+      },
+      "beats": [
+        { "cue": "never", "word": "never", "wordFrame": 192, "kind": "reveal" },
+        { "cue": "continue", "word": "continue", "wordFrame": 360, "kind": "morph" },
+        { "cue": "mono", "word": "validation", "wordFrame": 540, "kind": "reveal" },
+        { "cue": "endR2", "word": "end", "wordFrame": 750, "kind": "highlight" },
+        { "cue": "threeX", "word": "three", "wordFrame": 960, "kind": "highlight" },
+        { "cue": "focus", "word": "configuration", "wordFrame": 1110, "kind": "highlight" },
+        { "cue": "acWin", "word": "A", "wordFrame": 1314, "kind": "highlight" },
+        { "cue": "egDrop", "word": "E", "wordFrame": 1470, "kind": "highlight" },
+        { "cue": "round3", "word": "run", "wordFrame": 1614, "kind": "morph" },
+        { "cue": "winnerA", "word": "emerges", "wordFrame": 1752, "kind": "highlight" },
+        { "cue": "share", "word": "large", "wordFrame": 2112, "kind": "reveal" }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s50_data_vs_compute_efficiency_map",
+      "kind": "body",
+      "title": "s50 data vs compute efficiency map",
+      "apparatus": "compass",
+      "frames": 2684,
+      "stableFrames": [
+        1290,
+        2560
+      ],
+      "cues": {
+        "halves": 144,
+        "scarce": 402,
+        "kfold": 420,
+        "dataEff": 642,
+        "plentiful": 846,
+        "halving": 978,
+        "compEff": 1140,
+        "focus": 1212,
+        "subtle": 1476,
+        "scales": 1842,
+        "whiten": 1962,
+        "loop": 2382,
+        "speechEnd": 2684
+      },
+      "beats": [
+        { "cue": "halves", "word": "halves", "wordFrame": 144, "kind": "reveal" },
+        { "cue": "scarce", "word": "scarce", "wordFrame": 402, "kind": "reveal" },
+        { "cue": "kfold", "word": "k-fold", "wordFrame": 420, "kind": "highlight" },
+        { "cue": "dataEff", "word": "data", "wordFrame": 642, "kind": "highlight" },
+        { "cue": "plentiful", "word": "plentiful", "wordFrame": 846, "kind": "reveal" },
+        { "cue": "halving", "word": "Successive", "wordFrame": 978, "kind": "highlight" },
+        { "cue": "compEff", "word": "compute", "wordFrame": 1140, "kind": "highlight" },
+        { "cue": "focus", "word": "terminating", "wordFrame": 1212, "kind": "highlight" },
+        { "cue": "subtle", "word": "subtle", "wordFrame": 1476, "kind": "reveal" },
+        { "cue": "scales", "word": "scales", "wordFrame": 1842, "kind": "highlight" },
+        { "cue": "whiten", "word": "data", "wordFrame": 1962, "kind": "morph" },
+        { "cue": "loop", "word": "theoretical", "wordFrame": 2382, "kind": "reveal" }
+      ],
+      "captions": []
+    }
+  ]
+}
