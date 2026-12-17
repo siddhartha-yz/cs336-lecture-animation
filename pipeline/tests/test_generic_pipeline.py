@@ -396,6 +396,30 @@ class GenericPipelineTests(unittest.TestCase):
                 self.assertEqual(seg, seg.strip(), f"Inline space split left trailing/leading whitespace: {segs!r}")
             self.assertTrue(any("第 11 段" in seg for seg in segs), f"'第 11 段' was torn apart: {segs!r}")
 
+    def test_e08_reference_only_in_spring_2026_cs229_briefs(self):
+        reference = "pipeline/examples/cs229-e08/README.md"
+        self.assertTrue((slice_act_brief.ROOT / reference).is_file())
+        for slug in ("cs229-s26-e01", "cs229-s26-e17", "cs229-l09", "l09"):
+            with self.subTest(slug=slug), tempfile.TemporaryDirectory() as tmp:
+                wt = Path(tmp)
+                intake = wt / "intake" / slug
+                act = wt / "lectures" / slug / "src/acts/act1"
+                intake.mkdir(parents=True)
+                act.mkdir(parents=True)
+                (intake / "brief.json").write_text('{"acts":1}', encoding="utf-8")
+                (intake / "storyboard.md").write_text("## Act 1", encoding="utf-8")
+                (intake / "narration.json").write_text('[{"id":"a","tts":"","sub":""}]', encoding="utf-8")
+                (act / "cut.json").write_text(
+                    '{"scenes":[{"id":"a","kind":"prose","frames":60}]}', encoding="utf-8"
+                )
+                path = slice_act_brief.slice_act_brief(slug, 1, worktree_root=wt, out_path=wt / "brief.md")
+                brief = path.read_text(encoding="utf-8")
+                if slug in ("cs229-s26-e01", "cs229-s26-e17"):
+                    self.assertIn(reference, brief)
+                    self.assertIn("禁用辉光", brief)
+                else:
+                    self.assertNotIn(reference, brief)
+
     def test_slice_act_brief_and_codex_quota_saving_defaults(self):
         with tempfile.TemporaryDirectory() as tmp:
             wt = Path(tmp)

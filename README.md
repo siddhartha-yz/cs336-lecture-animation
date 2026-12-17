@@ -49,7 +49,7 @@ npm ci
 | :--- | :--- | :--- |
 | **True 3B1B Studio（可复用独立框架）** | **已发布并合入 `main`** | [`studio/`](studio/) · [studio/README.md](studio/README.md) |
 | **Stanford CS336 全 17 讲（`L01–L17`）** | **已全系列过审并合入 `main`**（1,428 镜 / ~13h） | `lectures/l01/` … `lectures/l17/` · `intake/l01/` … `intake/l17/` · `reviews/` |
-| **Stanford CS229 机器学习（`L01–L18`）** | **`L01–L02` 已合入 `main`；`L03–L18` 全部出片待逐讲审片** | `lectures/cs229-l01/` · `lectures/cs229-l02/` · [CS229 路线图](docs/cs229-roadmap.md) |
+| **Stanford CS229 机器学习（`L01–L18`）** | **`L01–L02` 已合入 `main`；`L03–L18` 全部出片待逐讲审片** | `lectures/cs229-l01/` · `lectures/cs229-l02/` · [旧版路线图](docs/cs229-roadmap.md) · [Spring 2026 重制视觉基准与样片](pipeline/examples/cs229-e08/README.md) |
 | **MiniMax-M4 论文精讲（上集 §1–§5）** | **7/7 幕完工 · OPEN PR `#198`** | [全库状态快照](PIPELINE_STATE.md) |
 | **历史早期归档（L12 Cairo / L15 上）** | **只读封存** | [LECTURE12.md](LECTURE12.md) · [`lectures/l15-upper/`](lectures/l15-upper/) |
 

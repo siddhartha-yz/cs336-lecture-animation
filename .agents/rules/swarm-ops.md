@@ -2,6 +2,8 @@
 
 本规则沉淀自 CS336 L01–L17 全系列金标满贯实战与 `-75%` 省额工程经验，适用于本仓库**所有学科课程（CS336 及任意新开数学/物理/生物/经济/工程/人文/CS 课程）**的全部本地与云端会话及 Swarm 成员（Coordinator / `@infra*` / `@prod*` / `@reviewer*`）。
 
+> **CS229 Spring 2026 分幕**：[E08-motion 视觉基准与 20 秒重放](../../pipeline/examples/cs229-e08/README.md)。交接简报时附上此基准，禁用辉光和沿线光点。不得沿用旧版片头、预告与算例。
+
 ## 红线 0 · 文字稿、字幕、问号锁与一手真源保真（最高优先级）
 1. **严禁擅自魔改定稿与无依据编造**：`source_mode: "transcript"` 必须 100% 锚定 `local/transcripts/<slug>/` 真实课堂原录与随堂代码；`source_mode: "curated"`（无录像课程）必须逐条锚定 `intake/<slug>/sources.md` 中的一手经典教材页码、定理推导与原始论文数据；对已定稿的 `narration.json` 与 `storyboard.md`，绝不允许重编英文 `tts` 或注水鸡汤。
 2. **1:1 逐句译全 + 提问镜问号锁 + 零首尾空格**：

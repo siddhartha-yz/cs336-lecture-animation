@@ -7,6 +7,8 @@ description: 把 Stanford CS336 指定讲次做成忠实于课堂原录、英文
 
 先找一个观众需要亲眼见到的变化，再决定画什么。交付时，观众能看片，下一位剪辑者能用同一时钟重画一镜、重拼成片。
 
+> **CS229 Spring 2026 入口**：[E08-motion 视觉基准与 20 秒重放](../../pipeline/examples/cs229-e08/README.md)。该重制版采用英文画布与 v4，再按此基准校准。以下 CS336 的 v2 样片不作为重制版画风参考。
+
 ## 接到任务先选入口
 
 - **开新讲**：先读 [视觉宪法 v2](references/VISUAL_CONSTITUTION_v2.md)，再走 [Remotion 开工与交付](references/new-lecture.md)。以 `init_lecture.py … --renderer remotion`（默认即为 `remotion`）创建工程；它会把 v2、色板、门禁和可运行的短片一并装好。

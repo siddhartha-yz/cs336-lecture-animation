@@ -4,6 +4,8 @@
 - **主控导演与审片 Agent**（见 [GEMINI.md](GEMINI.md)）负责一手真源精编（**LLM 不参与文字创作**）、声音全链路（统一英文 **Vertex AI `global` · `gemini-3.8-flash-tts` · `gemini:Orus`**、整幕连录 + `[TTS-GLITCH-SILENCE]` 声码器崩坏门禁 + Cloud STT `0.05s` 强制词钟 `intake/<slug>/word-timings.json`、Lyria 3 L08 克制配乐）、单幕简报切片（`slice_act_brief.py`）、Vertex 外挂双语字幕与一次过审多模态终审。
 - **动画实现 Agent（你：原生多 Agent / Swarm True 3B1B v4 实现者，推荐高审美样板模型立 1 幕风格基准 + 原生多 Agent 并行承接其余各幕；已永久弃用 ChatGPT / Codex 派单）** 专注负责 **True 3B1B v4 纯英文极简几何画布** 实现、视觉精修与确定性门禁：基于 `act<k>-brief.md` 编写纯几何驱动、4× 无 Hinting 文字、零抖动锁定 2D 相机、300gsm 档案棉纸与 `g.tex` 推导装置、绑定 60fps 整数帧表与逐词节拍、跑通全量确定性门禁，并在宿主机零 Swap 低负载原生 Skia 渲染后完成实拍抽帧自证。
 
+> **CS229 Spring 2026 重制专用**：开镜、分幕和审片先看 [E08-motion 视觉基准与 20 秒重放](pipeline/examples/cs229-e08/README.md)，单幕简报也不例外。亮色连续面、同一数学对象贯穿图与式，禁止辉光和沿线光点。该基准优先于通用风格建议；文案与算例仅用可定位的课堂实录或教材。
+
 动手前可参阅：[视觉宪法 v4（True 3B1B v4 Gold Standard）](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v4.md)、[制作流程 v6](docs/production-flow.md)、[新课程快速上手指南](docs/new-course-quickstart.md)、[Stanford CS229 路线图](docs/cs229-roadmap.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。**在单幕预切片任务中，直接以 `act<k>-brief.md` 与本集视觉样板幕为真源即可，无需重复通读全部大文档。**
 
 ---
@@ -49,7 +51,7 @@
      - 支持 `g.paper(...)`、`g.watercolor(...)`、`g.inkLine(...)`、`g.inkBezier(...)`、`g.booktabsRule(...)` 与 `PAPER_INK` 14 色档案墨水常量（由 `check_palette.py` 与 `check-act-frames.ts` 严格核验；纸卡跨幕间距须 `>= 5 分钟`）。
    - **全部金标 Hard Bans 与 Cinema 质感**：
      - 0 PPT 标题/角标药丸、0 顶部闪烁横幅、0 `g.glass()`、0 灰线占位框、0 `"Act N"`/`"Next:"` 报幕、0 手动横拼 `g.tex`、0 同位公式交接重叠（用 `phaseSwap`）、0 非零 `write:` 底值（`[TEX-WRITE-FLOOR]`）、0 `g.tex` 含中文（`[TEX-CJK]`）、0 非 `mono` 裸 ASCII 公式（`[TEX-RAW]`）、0 边缘裁边（`x ∈ [48, 1872]`）、0 底部字幕区侵入（`y = 890..1080` 净空）、0 非提问镜 `?`/`？`、`#345` 自然阿拉伯数字。
-     - 完整保留 `cinema3d.ts` 3D 数学舞台、`g.gradRect` 渐变、焦点克制 `glow`、`g.zoomRibbon([xLeft, xRight, y])`/`g.bezier`/`g.poly` 流带与双层交叉渐变变色（禁阈值三元式）、`src/hard-cuts.ts` `0 unexpected hard cuts`。
+     - 完整保留 `cinema3d.ts` 3D 数学舞台、`g.gradRect` 渐变、焦点克制 `glow`（CS229 Spring 2026 禁用）、`g.zoomRibbon([xLeft, xRight, y])`/`g.bezier`/`g.poly` 流带与双层交叉渐变变色（禁阈值三元式）、`src/hard-cuts.ts` `0 unexpected hard cuts`。
 4. **本地零 Swap 原生渲染、外挂字幕与 Local-Only 交付政策**：
    - 宿主机出片强制零 Swap 低负载无硬字幕参数：`--engine native --low-priority --native-workers 3 --no-subtitles`（底层以 `systemd-run --user --scope -p CPUWeight=15 -p IOWeight=15 -p MemorySwapMax=0 -p MemoryHigh=4G -- nice -n 19 ionice -c 3` 运行；复杂命令写成独立 `.sh` 脚本执行，**严禁**用 `bash -c "..."` 传 `$VAR`）。
    - 本机 `/tmp` 为内存盘（tmpfs），一切临时目录、抽帧 PNG 与 `TMPDIR` 必须放在 NVMe `local/tmp/`，审毕即删。

@@ -171,6 +171,16 @@ def slice_act_brief(
         f"- **本幕提问镜**：{q_summary}",
         f"- **唯一允许改动目录**：`lectures/{slug}/src/acts/act{act_no}/`（严禁改 `id` / `kind` / `frames` / `holdFrames` 或触碰其他幕与 `intake/`）",
         "",
+    ]
+    if slug.startswith("cs229-s26-"):
+        lines += [
+            "## Spring 2026 · E08-motion 视觉基准（优先于下方通用 API 示例）",
+            "先看 `pipeline/examples/cs229-e08/README.md` 与 20 秒重放：共享量拆合、矩阵行列与边联动。",
+            "纯黑底、明亮连续色面、英文画布；同一量从图中移入整式。禁用辉光、沿线光点、全组压暗和公式划线翻页。",
+            "所有教学文字、数字、公式和算例须能定位到实录或教材，禁止 LLM 补写。先对照片段审运动与停帧，再铺开。",
+            "",
+        ]
+    lines += [
         COMPACT_API_REFERENCE,
         "",
         "## 金标零返工硬红线（`#345` / `#346` / `#449`）",

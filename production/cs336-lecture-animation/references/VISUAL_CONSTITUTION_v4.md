@@ -6,6 +6,8 @@
 
 ---
 
+> **CS229 Spring 2026 特例**：[E08-motion 视觉基准与 20 秒重放](../../../pipeline/examples/cs229-e08/README.md)。同一量在图与式之间连续变化。以样片的主体尺度与实际亮度为准，不为追求下方留白比例缩小主体；禁用辉光、沿线光点和拖尾。
+
 ## 铁律 1：True 3B1B v4 纯英文极简画布（零画内中文 · 纯几何优先）
 
 1. **零画内中文（`on_screen_terms: "en"` · `[V4-NO-ON-SCREEN-CJK]` 阻塞门禁）**：
@@ -19,7 +21,7 @@
    - **0 画内长句解说**：非纸卡 `g.text(...)` / `safeText(...)` 字符串字面量严禁超过 **48 字符**（`[V4-TEXT-CLUTTER]` 阻塞门禁；代码 `font: 'mono'`、出处 `'source'` 与 `PAPER_INK` 档案引文除外）。画布仅保留 **大尺度鲜活几何装置、清晰 `g.tex` MathJax 数学公式，以及极稀疏的 1–3 词 / 2–4 字符英文标签**。
 3. **保留鲜活 3B1B 电影质感（绝不过度扁平化）**：
    - `#000000` 纯黑丝绒底色 + 16+1 锁定色板（`src/theme/palette.ts`）+ 55%–70% 呼吸负空间。
-   - 积极善用 `src/cinema3d.ts`（3D 旋转损失碗 $J(\theta)$、最大间隔超平面、高斯混合密度面、PCA 椭球、核空间抬升）、`g.gradRect` 平滑渐变、焦点曲线/粒子克制 `glow` 辉光、`g.zoomRibbon([xLeft, xRight, y])` / `g.bezier` / `g.poly` 视觉流带与双区联动推演。
+   - 积极善用 `src/cinema3d.ts`（3D 旋转损失碗 $J(\theta)$、最大间隔超平面、高斯混合密度面、PCA 椭球、核空间抬升）、`g.gradRect` 平滑渐变、焦点曲线/粒子克制 `glow` 辉光（CS229 Spring 2026 禁用）、`g.zoomRibbon([xLeft, xRight, y])` / `g.bezier` / `g.poly` 视觉流带与双区联动推演。
 4. **继承全部零容忍金标防回归红线**：
    - 0 手动横拼拆散的 `g.tex` 公式（必须单条 `g.tex` 用 `\textcolor` / `\quad` / `aligned` 排版）；
    - 0 同位公式/标签交接重叠（严格相位互斥 `phaseSwap`，先降 `a = 0` 再淡入）；

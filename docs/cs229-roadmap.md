@@ -1,5 +1,7 @@
 # Stanford CS229（Autumn 2018 · Andrew Ng）3Blue1Brown 金标动画生产路线图（True 3B1B v4 Gold）
 
+> **Spring 2026 重制版**从 [E08-motion 视觉基准与可重放样片](../pipeline/examples/cs229-e08/README.md) 开始。以下为 Autumn 2018 旧版路线，不用旧讲号、旧预告或旧画面给重制版定调。
+
 本路线图规划 **Stanford CS229: Machine Learning（Autumn 2018，Andrew Ng 主讲，全 20 讲 + 1 节 Learning Theory Discussion Section，共 21 集）** 的全链路 **True 3B1B v4** 动画制作方案，全面执行 [VISUAL_CONSTITUTION_v4.md](../production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v4.md)（纯英文极简几何画布 + 4× 无 Hinting 文字引擎 + 300gsm 档案棉纸 + 英文 `Orus` 学者原声 + Master Edition 深度时长 + 本地优先零 GCS 交付），目标做到 **Pilot 先行定调、后续各集一次过审（“只审一遍就够”）**。
 
 ---
