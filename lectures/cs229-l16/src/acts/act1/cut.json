@@ -1,0 +1,257 @@
+{
+  "title": "Large Language Models II: Attention Variants, Mixture-of-Experts, Prompting & SFT",
+  "lecture": 16,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l16-40m-act1",
+  "scenes": [
+    {
+      "id": "s01_lecture_roadmap_and_codesign",
+      "kind": "body",
+      "title": "s01 lecture roadmap and codesign",
+      "apparatus": "lanes",
+      "frames": 2667,
+      "stableFrames": [
+        1246,
+        2267
+      ],
+      "cues": {
+        "focus": 1206,
+        "speechEnd": 2667
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "physical",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s02_single_head_qkv_recap",
+      "kind": "body",
+      "title": "s02 single head qkv recap",
+      "apparatus": "lanes",
+      "frames": 2392,
+      "stableFrames": [
+        1114,
+        2033
+      ],
+      "cues": {
+        "focus": 1074,
+        "speechEnd": 2392
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Intuitively",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s03_causal_triangle_and_matrix_form",
+      "kind": "body",
+      "title": "s03 causal triangle and matrix form",
+      "apparatus": "lanes",
+      "frames": 2588,
+      "stableFrames": [
+        1204,
+        2200
+      ],
+      "cues": {
+        "focus": 1164,
+        "speechEnd": 2588
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "K",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s04_multi_head_parallel_replicas",
+      "kind": "body",
+      "title": "s04 multi head parallel replicas",
+      "apparatus": "lanes",
+      "frames": 2411,
+      "stableFrames": [
+        1126,
+        2049
+      ],
+      "cues": {
+        "focus": 1086,
+        "speechEnd": 2411
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "queries",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s05_quadratic_compute_linear_memory",
+      "kind": "body",
+      "title": "s05 quadratic compute linear memory",
+      "apparatus": "lanes",
+      "frames": 2625,
+      "stableFrames": [
+        1222,
+        2231
+      ],
+      "cues": {
+        "focus": 1182,
+        "speechEnd": 2625
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "big",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s06_why_kv_cache_drops_queries",
+      "kind": "body",
+      "title": "s06 why kv cache drops queries",
+      "apparatus": "lanes",
+      "frames": 2333,
+      "stableFrames": [
+        1084,
+        1983
+      ],
+      "cues": {
+        "focus": 1044,
+        "speechEnd": 2333
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "waste",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s07_batch_size_bottleneck",
+      "kind": "body",
+      "title": "s07 batch size bottleneck",
+      "apparatus": "lanes",
+      "frames": 2232,
+      "stableFrames": [
+        1042,
+        1897
+      ],
+      "cues": {
+        "focus": 1002,
+        "speechEnd": 2232
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "heads",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s08_arithmetic_intensity_and_mfu",
+      "kind": "body",
+      "title": "s08 arithmetic intensity and mfu",
+      "apparatus": "lanes",
+      "frames": 2556,
+      "stableFrames": [
+        1192,
+        2173
+      ],
+      "cues": {
+        "focus": 1152,
+        "speechEnd": 2556
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "a",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s09_kv_cache_wall_plate",
+      "kind": "body",
+      "title": "s09 kv cache wall plate",
+      "apparatus": "lanes",
+      "frames": 2597,
+      "stableFrames": [
+        1240,
+        2207
+      ],
+      "cues": {
+        "focus": 1200,
+        "speechEnd": 2597
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "quadratic",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "s10_motivating_kv_compression",
+      "kind": "body",
+      "title": "s10 motivating kv compression",
+      "apparatus": "lanes",
+      "frames": 2442,
+      "stableFrames": [
+        1132,
+        2076
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2442
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
