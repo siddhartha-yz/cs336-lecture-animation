@@ -1,16 +1,5 @@
 import {Clock, Stage, P, cue, ink, field, tile, trace, tick, mix} from './ink';
 
-// Keep policy indices attached to their own pi in both the paper and its
-// derivative. Stage text positions refer to glyph centres in stage space.
-type Run = [value:string, width:number, script?:'sub'|'sup'];
-function math(g:Stage, x:number, y:number, runs:Run[], size:number, color:string, a:number) {
-  let pos=x-runs.reduce((sum,r)=>sum+r[1],0)/2;
-  for(const [value,width,script] of runs){
-    ink(g,value,pos+width/2,y+(script==='sub'?.27:script==='sup'?-.38:0)*size,
-      script ? Math.max(22,size*.65) : size,color,a,'formula');
-    pos+=width;
-  }
-}
 export function residual(g: Stage,b: Clock) {
   const tilt=cue(b,'objective'), identity=cue(b,'identity',66);
   const live=cue(b,'swap',48), square=cue(b,'square',72);
@@ -49,8 +38,17 @@ export function gradient(g:Stage,b:Clock) {
   g.tex('\\tau\\log Z(x) \\approx \\bar{r}', 1334, 304, 38, 'formula', {color: P.gold, a: mean});
   ink(g,'Eq. 3',341,467,32,P.lightCyan,diff);
   g.glass([478,410,1195,113],P.purple);
-  g.tex('\\bigl\\langle (r - \\bar{r})\\nabla\\log\\pi_\\theta', 858, 468, 36, 'formula', {color: P.white, a: diff});
-  g.tex('-\\, \\frac{\\tau}{2}\\nabla\\ell^2 \\bigr\\rangle', 1287, 468, 34, 'formula', {color: P.gold, a: penalty});
+  const prePen = diff * Math.max(0, Math.min(1, 1 - penalty * 2.4));
+  const postPen = Math.max(0, Math.min(1, (penalty - 0.52) * 2.2));
+  g.tex('\\bigl\\langle (r - \\bar{r})\\nabla\\log\\pi_\\theta \\bigr\\rangle', 1075, 468, 36, 'formula', {color: P.white, a: prePen});
+  g.tex(
+    `\\bigl\\langle (r - \\bar{r})\\nabla\\log\\pi_\\theta \\textcolor{${P.gold}}{\\,-\\, \\frac{\\tau}{2}\\nabla\\ell^2} \\bigr\\rangle`,
+    1075,
+    468,
+    36,
+    'formula',
+    {color: P.white, a: postPen},
+  );
   ink(g,'平方约束 · Quadratic −(τ/2)∇ℓ²',1301,580,27,P.gold,penalty);
   g.tex('\\ell = \\log\\frac{\\pi_\\theta}{\\pi_i}', 1302, 636, 26, 'formula', {color: P.white, a: penalty});
   const shared=cue(b,'baseline');

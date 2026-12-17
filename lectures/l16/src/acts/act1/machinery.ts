@@ -133,8 +133,10 @@ export function returns(g: Stage, b: Clock) {
   anchor(g,'广义优势 · GAE γ = λ = 1',640,169,32);
   g.glass([249,207,905,95],P.blue,.67);
   g.tex('\\delta_t = r_t + \\gamma V(s_{t+1}) - V(s_t)', 711, 255, 38, 'formula', {color: P.white});
-  g.tex('\\sum_l (\\gamma\\lambda)^l \\delta_{t+l}', 1442, 254, 34, 'formula', {color: P.lightCyan, a: 1 - set});
-  g.tex('\\gamma = \\lambda = 1', 1442, 254, 36, 'formula', {color: P.gold, a: set});
+  const preSet = Math.max(0, Math.min(1, 1 - set * 2.4));
+  const postSet = Math.max(0, Math.min(1, (set - 0.52) * 2.2));
+  g.tex('\\sum_l (\\gamma\\lambda)^l \\delta_{t+l}', 1442, 254, 34, 'formula', {color: P.lightCyan, a: preSet});
+  g.tex('\\gamma = \\lambda = 1', 1442, 254, 36, 'formula', {color: P.gold, a: postSet});
   g.glass([246,323,1428,132],P.blue);
   // Adjacent columns are successive residuals. Keep the outer value and rewards;
   // only equal-and-opposite intermediate values meet at the cancellation point.
