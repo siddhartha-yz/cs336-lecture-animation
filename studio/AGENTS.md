@@ -2,6 +2,8 @@
 
 **Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
 
+For course work follow the [approved reading edition](READING.md): one focal action, cumulative derivations, then Chinese math above verbatim spoken English on a separate burned-in copy. Keep the clean master and its caption tracks.
+
 You are building **True 3Blue1Brown v4** mathematical animations (`1920×1080 @ 60fps`) inside this self-contained `studio/` workspace. Follow this **7-step ironclad loop** strictly — every quality rule (including adaptive 2× text sharpness, explicit 1:1 subtitles, 50ms WAV RMS alignment, frame-locked `onAt()` animation sync, and **Mandatory Independent Read-Only Adversarial Reviewer Sign-Off**) is structurally enforced by hard-blocking CLI & GitHub CI gates.
 
 ## 1. The 7-Step Zero-Oversight Workflow
@@ -86,6 +88,7 @@ Run all commands from `studio/` (use `./bin/studio ...`):
    ```
    - `render` runs inside Linux `systemd-run --user --scope` (`MemoryMax=4G`, `MemorySwapMax=0`, `CPUWeight=10`, `IOWeight=10`, `--workers 1`) with NVENC `p6 vbr cq 16 spatial-aq` and automatically refuses to start unless `check`, `preview`, AND cryptographic `signoff` all pass!
    - Open the decoded-MP4 QA frames from `studio qa` (plus a 3× English font crop & embedded `mov_text` spot-check) before delivering to the user.
+   - For courses, finish the [reading copy and decoded bilingual QA](READING.md) after the master passes. Never put the Chinese line into the scene painter.
 
 ## 2. True 3B1B v4 Non-Negotiable Visual & Engine Rules (Full spec in `VISUAL_CONSTITUTION.md`)
 

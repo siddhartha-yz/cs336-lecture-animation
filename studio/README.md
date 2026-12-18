@@ -2,13 +2,15 @@
 
 **Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
 
+For course work follow the [approved reading edition](READING.md): one focal action, cumulative derivations, then Chinese math above verbatim spoken English on a separate burned-in copy. Keep the clean master and its caption tracks.
+
 A self-contained, **agent-agnostic** framework for producing **True 3Blue1Brown v4** mathematical & scientific animations (`1920×1080 @ 60fps`) — engineered so any fresh coding agent (Neon, Claude Code, Codex, Gemini CLI) can reliably reproduce museum-grade visual quality **zero-shot**, without relying on hidden chat history.
 
 ## Key Capabilities
 
 - **Zero-Bloat Native Skia Renderer**: Runs directly on `@napi-rs/canvas` + `mathjax-full` + `esbuild` + `ffmpeg` (zero Remotion, zero headless Chromium). Installs in ~5 seconds.
 - **True 3B1B v4 Visual Engine (`core/`)**:
-  - **Pure-English Minimalist Canvas**: Velvet-black (`#000000`) stage, single color-coded `g.tex` equations, living visual metaphors (`core/visuals.ts`, zero flowchart box-slop), and sparse 1–3 word anchors — zero PPT banners or visual clutter.
+  - **Pure-English Minimalist Canvas**: Velvet-black (`#000000`) stage, aligned color-coded `g.tex` steps, living visual metaphors (`core/visuals.ts`, zero flowchart box-slop), and sparse 1–3 word anchors — zero PPT banners or visual clutter.
   - **Adaptive 2× Supersampled Unhinted Text + Latin Modern Roman**: Exact `0.5×` downscale (`pickTextBakeSize`) eliminates thin-serif hairline breakage while keeping sub-pixel motion silky smooth, paired with NVENC `p6 vbr cq 16 spatial-aq` constant-quality encoding.
   - **3D Mathematical Stage (`cinema3d.ts`)**: Orbiting perspective cameras, shaded parametric surfaces, contour slices, and 3D vector/curve rendering.
   - **300gsm Archival Cotton-Paper Plates (`paper-texture.ts` + `PAPER_INK`)**: Tactile cream paper, Prussian/vermilion/emerald fountain-pen inks, soft watercolor washes, and booktabs rules for formal derivations.

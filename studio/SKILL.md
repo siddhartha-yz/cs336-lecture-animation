@@ -7,6 +7,8 @@ description: End-to-end True 3Blue1Brown v4 mathematical animation production fr
 
 **Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
 
+For course work follow the [approved reading edition](READING.md): one focal action, cumulative derivations, then Chinese math above verbatim spoken English on a separate burned-in copy. Keep the clean master and its caption tracks.
+
 Follow `AGENTS.md` in this `studio/` directory as the single source of truth.
 
 ## Quick 7-Step Zero-Oversight Sequence
