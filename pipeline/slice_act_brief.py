@@ -20,7 +20,7 @@ CN_ACT_NUM = {
 }
 
 COMPACT_API_REFERENCE = """## 3B1B Canvas 2D API 极简速查（无需通读整套历史源码与大文档）
-- **画布与安全区**：`1920 × 1080 @ 60fps`；主视觉区严格保持 `y <= 885`（底部 `y = 930..1060` 留给单行中文字幕）；`stableFrames` 处主装置占安全区 `62%–86%` 宽、`46%–72%` 高；一切相邻文字/公式/框线/箭尖净空 `>= 18px`，框内文字左右留白 `>= 18px`。
+- **画布与安全区**：`1920 × 1080 @ 60fps`；主视觉区严格保持 `y <= 885`（`y >= 890` 保持净空，供后期合成中英字幕）；`stableFrames` 处主装置占安全区 `62%–86%` 宽、`46%–72%` 高；一切相邻文字/公式/框线/箭尖净空 `>= 18px`，框内文字左右留白 `>= 18px`。
 - **标准 16+1 色板（`PALETTE as P` + `PAPER_EDGE`）**：`P.bg` (`#000000`), `P.paper` (`#F2F1EC`, 边框 `PAPER_EDGE` `#C8C6BE`, 跨幕间距 `>= 5 分钟`), `P.white`, `P.axis` (`#666666`), `P.gloss` (`#B0B8C4`), `P.cyan`, `P.blue`, `P.lightCyan`, `P.gold`, `P.yellow`, `P.green`, `P.orange`, `P.coral`, `P.magenta`, `P.pink`, `P.purple`。禁止任何裸色值、阴影或背景渐变。
 - **`Stage` 图元方法（`src/stage.ts`）**：
   - `g.rect([x, y, w, h], line=P.axis, width=2, a=1, main=false, dashed=false)`
@@ -157,11 +157,14 @@ def slice_act_brief(
     hold_frames = sum(int(s.get("holdFrames") or 0) for s in cut_scenes)
     total_frames = speech_frames + hold_frames
     q_scenes = [
-        f"s{i:02d} `{s['id']}` (frames={s['frames']}, holdFrames={s.get('holdFrames', 180)})"
+        f"s{i:02d} `{s['id']}` (frames={s['frames']}, holdFrames={s['holdFrames']})"
         for i, s in enumerate(cut_scenes, 1)
-        if s.get("kind") == "question"
+        if s.get("kind") == "question" and int(s.get("holdFrames") or 0) > 0
     ]
-    q_summary = ", ".join(q_scenes) if q_scenes else "本幕无提问镜"
+    timer_note = (
+        "仅复现旧版已锁定的计时镜，口播期禁转，只在原有 hold 内倒计时：" + ", ".join(q_scenes)
+        if q_scenes else "本幕不设计时器。"
+    )
 
     lines = [
         f"# {course.upper()} `{slug}` · Act {act_no}/{total_acts} 自包含切片简报（唯一真源 · 严禁联网搜论文）",
@@ -169,7 +172,8 @@ def slice_act_brief(
         f"- **课程 / 学科 / 标题**：`{course}` · `{subject}` · {brief.get('title', slug)}",
         f"- **本幕规模与锁帧**：共 **{len(cut_scenes)} 镜**，`{speech_frames}f` 口播 + `{hold_frames}f` 静默留白 = **`{total_frames}f` ({total_frames / 3600:.2f} min @ 60fps)**",
         "**个人文献阅读器**：按原课或原著定稿做图，保留作者表达。禁止补写旁白、装饰文案、预告或题设。原例的模拟须标明、可复算，区分实测与理论值；出处不明退回核对。详见 studio/EDITORIAL.md。",
-        f"- **本幕提问镜**：{q_summary}",
+        "**原课原声**：新课沿用连续原声时钟，默认降噪原声加动态配乐，另留无配乐音轨。讲解跟词，静默书写跟原片落笔，保留上一步；等回答时稳住画面，不加金环或强制停顿。缺少板书时间就回查原片，不凭静音猜。详见 studio/READING.md。",
+        timer_note,
         f"- **唯一允许改动目录**：`lectures/{slug}/src/acts/act{act_no}/`（严禁改 `id` / `kind` / `frames` / `holdFrames` 或触碰其他幕与 `intake/`）",
         "",
         COMPACT_API_REFERENCE,
@@ -177,10 +181,10 @@ def slice_act_brief(
         "## 金标零返工硬红线（`#345` / `#346` / `#449`）",
         "1. **彻底离线禁搜 + 零 PIL 看图循环**：严禁调用任何 web / arXiv / GitHub 工具；严禁手写 PIL 拼图或 `view_image` 循环看图自审；一切事实以本简报与 `intake/"
         + slug
-        + "/sources.md` 为准。",
+        + "/sources.md` 及其中标明的原课片段为准。",
         "2. **`#345` 画面自然阿拉伯数字铁律**：画面 `.ts` 内一切小数、百分比、参数规模、容量与单位**必须使用自然阿拉伯数字**（如 `0.98`、`7B`、`67B`、`25%`、`80.2%`、`372 TB`、`10⁻²`），**严禁把数字拼写成汉字**（如 `零点九八`、`七 B`、`百分之二十五`、`八成零二`，即使分镜草稿写了汉字拼数也必须转成阿拉伯数字！）；严禁截断中文残词，严禁使用 Unicode 组合帽号（`\\u0302`）。",
         "3. **LaTeX 矢量公式与 3B1B `Write` 铁律（`[TEX-RAW]` / `[TEX-CJK]`）**：一切数学公式、分数、上下标、求和与根号必须走 `g.tex(latex, ...)`（中英混排走 `texWithGloss`），严禁在非 `mono` `g.text()` 中残留裸 ASCII 上下标（如 `N_exp`、`H_I = 16`、`f^κ`），且 `g.tex()` 内严禁含汉字；核心主展示方程推荐配 `write: on(b, '<cue>', 48)` 触发 3B1B 书写动画。",
-        "4. **提问镜与字幕铁律**：`kind === 'question'` 口播期严禁提前旋转金色圆弧，口播结束后定格画面并挂载 `180f`（`3.0s`）金色倒计时圆弧；每条字幕 `txt === txt.trim()`（零首尾空格），拼接后与 `sub` 100% 一致，单行宽度 `< 1689.6px`，`tail_gap = 0`。",
+        "4. **字幕与停顿**：保留真实停顿，按分镜里的板书时间同步，不能提前写完。旧版字幕 `txt === txt.trim()`，拼接与 `sub` 一致，单行宽度 `< 1689.6px`，`tail_gap = 0`。",
         "",
         f"## 1. 分镜切片（Act {act_no}/{total_acts}）",
         sb_slice,

@@ -2,7 +2,7 @@
 
 **Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
 
-For course work follow the [approved reading edition](READING.md): one focal action, cumulative derivations, then Chinese math above verbatim spoken English on a separate burned-in copy. Keep the clean master and its caption tracks.
+**Recorded lectures default to the [original-audio reading edition](READING.md#原课原声与板书同步).** Lock the continuous recording before animation. Follow speech and actual board work, including silent writing. Deliver both the clean master and bilingual viewing copy with a voice-responsive score and an alternate denoised voice-only track.
 
 A self-contained, **agent-agnostic** framework for producing **True 3Blue1Brown v4** mathematical & scientific animations (`1920×1080 @ 60fps`) — engineered so any fresh coding agent (Neon, Claude Code, Codex, Gemini CLI) can reliably reproduce museum-grade visual quality **zero-shot**, without relying on hidden chat history.
 
@@ -37,7 +37,11 @@ npm ci
 ### 1. Run the Clean-Room Zero-Shot Benchmark
 Open a fresh coding-agent session with workspace root set directly to `studio/` and paste the single prompt from [benchmarks/eigenvalues-geometry/PROMPT.md](benchmarks/eigenvalues-geometry/PROMPT.md).
 
-### 2. Create Your Own Animation
+### 2. Adapt a recorded lecture
+
+Use [the continuous recording workflow](AGENTS.md#1-choose-the-clock-before-starting-the-seven-steps). The commands below build a synthetic or dubbed clock. Do not feed a classroom recording to `web-import`: it adds silence and moves board cues.
+
+### 3. Create a separately approved dubbed animation
 ```bash
 # 1. Initialize a project from a grounded primary source
 ./bin/studio init my-topic --source path/to/source.md --title "My Topic" --acts 1

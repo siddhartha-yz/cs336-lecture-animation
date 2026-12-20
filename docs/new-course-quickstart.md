@@ -2,11 +2,19 @@
 
 **所有课程先读 [个人文献阅读器 · 文案与制作规范](../studio/EDITORIAL.md)。** 以自己舒服地读原著、跟原课为先，发布合集其次。保留作者原话，只做可追溯的轻编辑和翻译；不由模型创作旁白。
 
-本仓库为 **通用多学科 True 3B1B v4 金标课程动画流水线**，支持数学、物理、计算机、生物、经济、化学、工程、人文等任意学科、可变篇幅（10–65 分钟）与任意分幕/分镜规格（如 `4 幕 × 6 镜 = 24 镜`、`5 幕 × 8 镜 = 40 镜`、`6 幕 × 10 镜 = 60 镜` 或经典 `7 幕 × 12 镜 = 84 镜`），采用 **原生多 Agent / Swarm 协作 + `VISUAL_CONSTITUTION_v4.md`（纯英文零汉字画布 + 4× 无 Hinting 文字引擎 + 锁定 2D 相机 + 300gsm 档案棉纸）+ Vertex `Orus` 英文原声 + 零 Swap 本地优先渲染（严禁 GCS 上传）**，并对已合入 `main` 的 Stanford CS336 全 17 讲（`l01..l17`）保持 100% 零冲突兼容。
+**新课和重制默认走[原课原声与板书同步](../studio/READING.md#原课原声与板书同步)。** 有可用原录音就保留连续讲授，先降噪，复用配乐并随人声动态让位，另留无配乐音轨。说话跟词，写字跟笔，等回答不加金环。下文的合成、分段和固定停顿只适用于另行批准的配音流程或旧版复现。
 
-> 如制作 **Stanford CS229（Autumn 2018 · Andrew Ng · 英文 `Orus` · Master Edition）**，请先阅读 [docs/cs229-roadmap.md](cs229-roadmap.md)。
+本仓库为 **通用多学科 True 3B1B v4 金标课程动画流水线**，支持数学、物理、计算机、生物、经济、化学、工程、人文等任意学科、可变篇幅（10–65 分钟）与任意分幕/分镜规格（如 `4 幕 × 6 镜 = 24 镜`、`5 幕 × 8 镜 = 40 镜`、`6 幕 × 10 镜 = 60 镜` 或经典 `7 幕 × 12 镜 = 84 镜`），采用 **原生多 Agent / Swarm 协作 + `VISUAL_CONSTITUTION_v4.md`（纯英文零汉字画布 + 4× 无 Hinting 文字引擎 + 锁定 2D 相机 + 300gsm 档案棉纸）+ 连续课堂原声 + 零 Swap 本地优先渲染（严禁 GCS 上传）**，并对已合入 `main` 的 Stanford CS336 全 17 讲（`l01..l17`）保持 100% 零冲突兼容。
+
+> 如复现旧版 **Stanford CS229（Autumn 2018 · Andrew Ng · 英文 `Orus` · Master Edition）**，请先阅读 [docs/cs229-roadmap.md](cs229-roadmap.md)。
 
 ---
+
+## 有课堂录音时，先试一段真实推导
+
+1. 选一段老师讲解、停下来写、再开口的原片。记录原片起点，把词帧、板书动作和双语字幕排在同一条时间线上。
+2. 对听原录音、降噪干声和动态配乐版。按正常速度看老师停顿时写了什么；核对下一句开始时，画面能否直接指到刚写完的内容。
+3. 沿用这条时钟做完整讲，逐段复核停顿。按[出片检查](../studio/READING.md#出片检查)验收母版和内嵌版。这条路线不运行下方的配音示例。
 
 ## 目录与交付约定速览
 
@@ -16,13 +24,13 @@
 | **一手原录与讲义目录** | `local/transcripts/<slug>/`（`yt-dlp` 原录）与 `local/sources/<course>/`（官方讲义/PDF，不进 Git） | `local/sources/cs229/main_notes.pdf` |
 | **定稿源包目录** | `intake/<slug>/`（纯文本进 Git，**LLM 不参与文字创作**，100% 忠于一手真源） | `intake/cs229-l02/` |
 | **Remotion 工程目录** | `lectures/<slug>/`（`scaffold_40m.py` 自动装配 `pipeline/templates/true3b1b/` v4 引擎 + `__skiaCreateCanvas` + `showCaps`） | `lectures/cs229-l02/` |
-| **音频与画布语言** | 统一英文 **Vertex AI `global` · `gemini-3.8-flash-tts` · `gemini:Orus`** + 纯英文零汉字画布（`on_screen_terms: "en"`） | `audio_language: "en"` |
+| **旧版配音配置示例** | 英文 **Vertex AI `global` · `gemini-3.8-flash-tts` · `gemini:Orus`** + 纯英文零汉字画布（`on_screen_terms: "en"`） | `audio_language: "en"` |
 | **字幕解耦模式** | 默认 `"subtitle_mode": "external"`（`--no-subtitles` 母片 + Vertex `--workers 3` 外挂 `.zh.srt`/`.en.srt`/`.zh.vtt` + 1s `mov_text`） | `subtitles.py build --workers 3 --soft-mux` |
 | **渲染交付政策** | **Local-Only Render Delivery（严禁 GCS 上传）**：成片与外挂字幕保留在本地 `local/renders/<slug>/` | `local/renders/cs229-l02/` |
 
 ---
 
-## 完整 4 步实操演示（以 `phys101-l01` 或 `cs229-l02` 为例）
+## 仅限另行批准的配音版：4 步实操演示（以 `phys101-l01` 或 `cs229-l02` 为例）
 
 ### 第 1 步：采集一手真源、初始化 Intake 源包并完成零编造定稿
 
