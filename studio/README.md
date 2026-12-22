@@ -2,7 +2,7 @@
 
 **Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
 
-**Recorded lectures default to the [original-audio reading edition](READING.md#原课原声与板书同步).** Lock the continuous recording before animation. Follow speech and actual board work, including silent writing. Deliver both the clean master and bilingual viewing copy with a voice-responsive score and an alternate denoised voice-only track.
+**Recorded lectures default to the [original-audio reading edition](READING.md#原课原声与板书同步).** Lock the continuous recording before animation. Follow speech and actual board work. Keep natural chalk sounds in the denoised recording; never add them. Both the clean master and bilingual viewing copy need two tracks: the recording with music that yields to speech and writing, and the same recording without music.
 
 A self-contained, **agent-agnostic** framework for producing **True 3Blue1Brown v4** mathematical & scientific animations (`1920×1080 @ 60fps`) — engineered so any fresh coding agent (Neon, Claude Code, Codex, Gemini CLI) can reliably reproduce museum-grade visual quality **zero-shot**, without relying on hidden chat history.
 

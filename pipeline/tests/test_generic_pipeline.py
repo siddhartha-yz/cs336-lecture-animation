@@ -449,6 +449,7 @@ class GenericPipelineTests(unittest.TestCase):
                 self.assertIn("禁止补写旁白", brief)
                 self.assertIn("studio/READING.md", brief)
                 self.assertIn("静默书写跟原片落笔", brief)
+                self.assertIn("有粉笔声就用它核对笔迹，不补音效", brief)
                 self.assertIn("不加金环或强制停顿", brief)
             self.assertIn("`dominant_trap` (frames=240, holdFrames=180)", b1)
             self.assertIn("本幕不设计时器", b2)

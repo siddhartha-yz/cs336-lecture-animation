@@ -2,7 +2,7 @@
 
 **Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
 
-**Recorded lectures default to the [original-audio reading edition](READING.md#原课原声与板书同步).** Lock the continuous recording before animation. Follow speech and actual board work, including silent writing. Deliver both the clean master and bilingual viewing copy with a voice-responsive score and an alternate denoised voice-only track.
+**Recorded lectures default to the [original-audio reading edition](READING.md#原课原声与板书同步).** Lock the continuous recording before animation. Follow speech and actual board work. Keep natural chalk sounds in the denoised recording; never add them. Both the clean master and bilingual viewing copy need two tracks: the recording with music that yields to speech and writing, and the same recording without music.
 
 You are building **True 3Blue1Brown v4** mathematical animations (`1920×1080 @ 60fps`) inside this self-contained `studio/` workspace. Follow this **7-step ironclad loop** strictly — every quality rule (including adaptive 2× text sharpness, explicit 1:1 subtitles, 50ms WAV RMS alignment, frame-locked `onAt()` animation sync, and **Mandatory Independent Read-Only Adversarial Reviewer Sign-Off**) is structurally enforced by hard-blocking CLI & GitHub CI gates.
 
