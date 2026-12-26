@@ -11,7 +11,7 @@
 需要 Git、Node.js 22 和 npm。只取动画引擎和课程源码，不需要下载课堂视频、音轨或模型。
 
 ```sh
-git clone --depth 1 --filter=blob:none --sparse --branch feat/course-reader https://github.com/siddhartha-yz/cs336-lecture-animation.git
+git clone --depth 1 --filter=blob:none --sparse --branch main https://github.com/siddhartha-yz/cs336-lecture-animation.git
 cd cs336-lecture-animation
 git sparse-checkout set studio mit6041
 npm ci --prefix studio --no-audit --no-fund
