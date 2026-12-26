@@ -1,12 +1,16 @@
 # True 3B1B Studio (`studio/`)
 
+**Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
+
+**Recorded lectures default to the [original-audio reading edition](READING.md#原课原声与板书同步).** Lock the continuous recording before animation. Follow speech and actual board work. Keep natural chalk sounds in the denoised recording; never add them. Both the clean master and bilingual viewing copy need two tracks: the recording with music that yields to speech and writing, and the same recording without music.
+
 A self-contained, **agent-agnostic** framework for producing **True 3Blue1Brown v4** mathematical & scientific animations (`1920×1080 @ 60fps`) — engineered so any fresh coding agent (Neon, Claude Code, Codex, Gemini CLI) can reliably reproduce museum-grade visual quality **zero-shot**, without relying on hidden chat history.
 
 ## Key Capabilities
 
 - **Zero-Bloat Native Skia Renderer**: Runs directly on `@napi-rs/canvas` + `mathjax-full` + `esbuild` + `ffmpeg` (zero Remotion, zero headless Chromium). Installs in ~5 seconds.
 - **True 3B1B v4 Visual Engine (`core/`)**:
-  - **Pure-English Minimalist Canvas**: Velvet-black (`#000000`) stage, single color-coded `g.tex` equations, living visual metaphors (`core/visuals.ts`, zero flowchart box-slop), and sparse 1–3 word anchors — zero PPT banners or visual clutter.
+  - **Pure-English Minimalist Canvas**: Velvet-black (`#000000`) stage, aligned color-coded `g.tex` steps, living visual metaphors (`core/visuals.ts`, zero flowchart box-slop), and sparse 1–3 word anchors — zero PPT banners or visual clutter.
   - **Adaptive 2× Supersampled Unhinted Text + Latin Modern Roman**: Exact `0.5×` downscale (`pickTextBakeSize`) eliminates thin-serif hairline breakage while keeping sub-pixel motion silky smooth, paired with NVENC `p6 vbr cq 16 spatial-aq` constant-quality encoding.
   - **3D Mathematical Stage (`cinema3d.ts`)**: Orbiting perspective cameras, shaded parametric surfaces, contour slices, and 3D vector/curve rendering.
   - **300gsm Archival Cotton-Paper Plates (`paper-texture.ts` + `PAPER_INK`)**: Tactile cream paper, Prussian/vermilion/emerald fountain-pen inks, soft watercolor washes, and booktabs rules for formal derivations.
@@ -33,7 +37,11 @@ npm ci
 ### 1. Run the Clean-Room Zero-Shot Benchmark
 Open a fresh coding-agent session with workspace root set directly to `studio/` and paste the single prompt from [benchmarks/eigenvalues-geometry/PROMPT.md](benchmarks/eigenvalues-geometry/PROMPT.md).
 
-### 2. Create Your Own Animation
+### 2. Adapt a recorded lecture
+
+Use [the continuous recording workflow](AGENTS.md#1-choose-the-clock-before-starting-the-seven-steps). The commands below build a synthetic or dubbed clock. Do not feed a classroom recording to `web-import`: it adds silence and moves board cues.
+
+### 3. Create a separately approved dubbed animation
 ```bash
 # 1. Initialize a project from a grounded primary source
 ./bin/studio init my-topic --source path/to/source.md --title "My Topic" --acts 1
@@ -54,6 +62,19 @@ Open a fresh coding-agent session with workspace root set directly to `studio/` 
 ./bin/studio render my-topic --workers 1
 ./bin/studio qa my-topic
 ```
+
+### Voice-only ZIP for Gemini web
+
+After checking the script against the original passages per [EDITORIAL.md](EDITORIAL.md), run
+`./bin/studio clock <slug> --mode web-zip` instead of `web-export` if you prefer a single upload.
+It checks the bilingual segments and writes `projects/<slug>/audio/web-tts/<slug>-web-audio-pack.zip`
+locally. Each run replaces that export. Only the two prompts and verbatim English scene texts are
+included. Source verification is editorial, not automatic.
+
+Upload it yourself if appropriate and ask Gemini to follow `GEMINI_TASK_MODE_PROMPT.txt`.
+Check the returned filenames and audition the WAVs before placing them in
+`projects/<slug>/audio/web-tts/raw/`. Keep BGM separate. Import as above in the **new version**:
+`web-import` rebuilds the clock and may run local alignment. Do not import over a locked cut.
 
 ## Directory Layout
 

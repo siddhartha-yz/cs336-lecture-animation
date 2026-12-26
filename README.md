@@ -1,5 +1,13 @@
 # True 3B1B Studio & Lecture Animation Pipeline (`cs336-lecture-animation`)
 
+**[MIT 6.041 概率系统分析与应用概率 · 全 25 讲动画源码](mit6041/)**　从第 9 讲的回形针实验开始，自己渲染一帧。
+
+**所有课程先读 [个人文献阅读器 · 文案与制作规范](studio/EDITORIAL.md)。** 以自己舒服地读原著、跟原课为先，发布合集其次。保留作者原话，只做可追溯的轻编辑和翻译；不由模型创作旁白。
+
+**新课和重制默认走[原课原声与板书同步](studio/READING.md#原课原声与板书同步)。** 有可用原录音就保留连续讲授，先降噪，复用配乐并随人声动态让位，另留无配乐音轨。说话跟词，写字跟笔，等回答不加金环。以下合成时钟示例用于基准测试。
+
+**[跟教授的语气走](studio/READING.md#跟教授的语气走)**：推导留住上一步，教授打趣才接笑点。少标题，用亮色和同一对象的变化讲清关系。用曲前核对[音乐授权范围与每集署名](studio/MUSIC.md)。
+
 一个面向多学科的 **True 3Blue1Brown v4 数学与课程动画开源框架（[`studio/`](studio/)）** 与 **全栈课程制作流水线**：
 - **可复用的 Agent-Agnostic 动画框架（[`studio/`](studio/)）**：自包含、无 Remotion/Chromium 依赖、开箱即用的原生 Skia `1080p60` 渲染引擎与硬性质量门禁（`0.25s` 全片碰撞 X 光、像素净空与 `60f` 零抖动校验），任何新开的 Coding Agent（Neon / Claude Code / Codex / Gemini CLI）只需把工作区指向 `studio/` 即可 **zero-shot 稳定复现 True 3B1B v4 视觉品质**。
 - **全长课程生产流水线（`pipeline/` + `lectures/` + `intake/`）**：忠实于一手课堂原录与官方讲义（LLM 不参与文字创作），支持纯英文极简画布、3D 数学舞台、300gsm 档案棉纸推导卡、可插拔配音与离线零云费中英双语软字幕封装。

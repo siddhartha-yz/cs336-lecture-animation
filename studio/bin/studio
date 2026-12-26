@@ -3,7 +3,7 @@
 
 Commands:
   studio init     <slug> --source <path> [--title "..."] [--acts 1]
-  studio clock    <slug> [--mode synthetic|web-export|web-import]
+  studio clock    <slug> [--mode synthetic|web-export|web-zip|web-import]
   studio align    <slug> [--model small.en]
   studio scaffold <slug>
   studio check    <slug>
@@ -27,6 +27,7 @@ STUDIO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(STUDIO_ROOT))
 
 from audio.clock import build_synthetic_clock, export_web_tts_blocks, import_web_tts  # noqa: E402
+from audio.web_zip import export_voice_zip  # noqa: E402
 from audio.subtitles import build_offline_subtitles, soft_mux_subtitles  # noqa: E402
 from checks.check_review_signoff import record_review_signoff, verify_review_signoff  # noqa: E402
 from checks.check_static import check_project_static  # noqa: E402
@@ -92,6 +93,12 @@ def cmd_clock(args: argparse.Namespace) -> None:
     elif args.mode == "web-export":
         pack = export_web_tts_blocks(pdir)
         print(f"[clock:web-export] Wrote Web TTS speech pack: {pack}")
+    elif args.mode == "web-zip":
+        try:
+            pack = export_voice_zip(pdir)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        print(f"[clock:web-zip] Voice only: {pack}")
     elif args.mode == "web-import":
         m = import_web_tts(pdir)
         print(f"[clock:web-import] Imported {m['total_scenes']} scenes, {m['total_frames']} frames ({m['total_sec']/60:.2f} min @ 60fps)")
@@ -417,7 +424,7 @@ def main() -> None:
 
     p_clock = sub.add_parser("clock", help="Build 60fps locked manifest & word-timings")
     p_clock.add_argument("slug")
-    p_clock.add_argument("--mode", choices=["synthetic", "web-export", "web-import"], default="synthetic")
+    p_clock.add_argument("--mode", choices=["synthetic", "web-export", "web-zip", "web-import"], default="synthetic")
     p_clock.set_defaults(func=cmd_clock)
 
     p_align = sub.add_parser("align", help="Run local zero-GCP faster-whisper 0.05s word-clock aligner + RMS collapse healer")

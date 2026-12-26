@@ -1,5 +1,7 @@
 # v0.1.0：配乐与素材
 
+阅读版另见 [Vincent Rubinetti 配乐的使用范围与署名](../studio/MUSIC.md)。
+
 当前中文全片的[图像、数据与连续配乐表](../editions/zh-v3/数据与配乐.md)按镜头列出。下面的三首曲子属于早期精剪版。
 
 课程出处：[Stanford CS336 · Spring 2025 · Lecture 12: Evaluation](https://cs336.stanford.edu/spring2025/)。本项目用自行绘制的几何动画和讲解重建课程中的问题。课程讲义全文、作为美术参照的第三方视频和录音不随仓库分发。

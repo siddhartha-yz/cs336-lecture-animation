@@ -1,8 +1,18 @@
 # True 3B1B Studio — Agent Execution Protocol (v5 · Zero-Oversight Edition)
 
+**Before any course work, read [the editorial standard](EDITORIAL.md).** This is a personal reader first. Edit and translate the original author’s words lightly; never generate new narration from a summary.
+
+**Recorded lectures default to the [original-audio reading edition](READING.md#原课原声与板书同步).** Lock the continuous recording before animation. Follow speech and actual board work. Keep natural chalk sounds in the denoised recording; never add them. Both the clean master and bilingual viewing copy need two tracks: the recording with music that yields to speech and writing, and the same recording without music.
+
+**[跟教授的语气走](READING.md#跟教授的语气走)**：推导留住上一步，教授打趣才接笑点。少标题，用亮色和同一对象的变化讲清关系。用曲前核对[音乐授权范围与每集署名](MUSIC.md)。
+
 You are building **True 3Blue1Brown v4** mathematical animations (`1920×1080 @ 60fps`) inside this self-contained `studio/` workspace. Follow this **7-step ironclad loop** strictly — every quality rule (including adaptive 2× text sharpness, explicit 1:1 subtitles, 50ms WAV RMS alignment, frame-locked `onAt()` animation sync, and **Mandatory Independent Read-Only Adversarial Reviewer Sign-Off**) is structurally enforced by hard-blocking CLI & GitHub CI gates.
 
-## 1. The 7-Step Zero-Oversight Workflow
+## 1. Choose the clock before starting the seven steps
+
+**Original lecture:** work from the source video, transcript and continuous audio in postproduction. Keep the source-to-frame map, paired captions, real word timings, 50 ms voice levels and a log of board actions during pauses. Use ordinary scenes with no extra holds. Do not run Web TTS, insert gaps, remove natural questions or trigger timers. The TTS-specific schema, punctuation, timing and command examples below are for dubbed projects, not an original-audio importer. Preserve the shared visual checks, independent review, sign-off and decoded QA. Check alignment against the continuous track instead of per-scene WAVs.
+
+**Approved dubbing or benchmarks:** use the CLI sequence below. Never replace a missing recording with TTS without approval.
 
 Run all commands from `studio/` (use `./bin/studio ...`):
 
@@ -11,7 +21,7 @@ Run all commands from `studio/` (use `./bin/studio ...`):
    ./bin/studio init <slug> --source <path/to/source.md> --title "<Title>" --acts <N>
    ```
 2. **Author grounded intake WITH MANDATORY explicit 1:1 `segments`** (`projects/<slug>/intake/narration.json` + `storyboard.md`)
-   - **Strict Source Grounding**: Every theorem, proof step, numerical example, and notation MUST trace directly to `intake/source.md` (and real lecture transcript via `yt-dlp` when available). Never fabricate filler metaphors or cram an entire textbook chapter into 15 minutes.
+   - **Strict Source Grounding**: Every theorem, proof step, numerical example, and notation must be checked against the original lecture or text. Record timestamps or edition and pages, edits and visual extensions in `intake/source.md` or the storyboard. A generated summary is not evidence. Never fabricate filler metaphors or cram an entire textbook chapter into 15 minutes.
    - **MANDATORY Explicit 1:1 `"segments"` (`[SUB-SEGMENTS-MISSING]` / `[SUB-SEGMENTS-DRIFT]`)**: Every scene object in `narration.json` MUST author exact 1:1 `{"en": ..., "zh": ...}` subtitle cues from day one — NEVER rely on heuristic Gale–Church splitting!
      ```json
      [
@@ -30,25 +40,26 @@ Run all commands from `studio/` (use `./bin/studio ...`):
      ]
      ```
    - **Segment rules**: Concatenating EN tokens (`[A-Za-z0-9']+`) across `segments` MUST match `tts` (and `word-timings.json`) 100% verbatim; keep each cue ~7–24 EN words / ~10–44 ZH chars; ZERO orphan `< 5`-char Chinese stubs paired with `>= 7` EN words (never split `"由定义，"` or `"确实，"` alone).
-   - `kind`: `"body"` or `"question"` (`kind: "question"` automatically gets a `180f / 3.0s` `#FFD43B` countdown hold; NEVER put `?` in non-question `tts`).
-   - Plan at least: 1 `cinema3d` 3D mathematical stage, 1 archival 300gsm cotton-paper derivation plate (`g.paper`, 1 per 15–20 min), and 1–3 `kind: "question"` pause scenes.
+   - Legacy dubbed cuts only: `kind`: `"body"` or `"question"` (`kind: "question"` automatically gets a `180f / 3.0s` `#FFD43B` countdown hold; NEVER put `?` in non-question `tts`).
+   - Use 3D when spatial structure matters and a paper plate when it helps compare a derivation. Do not impose a question quota.
 3. **Lock 60fps Audio Clock (+ Natural Breathing Gaps) & Local `faster-whisper` 0.05s Word Alignment**
    ```bash
    # For real narrated episodes (Zero-GCP Web TTS + local faster-whisper):
    ./bin/studio clock <slug> --mode web-export
+   # Or: ./bin/studio clock <slug> --mode web-zip  # manual Gemini voice-only ZIP, after source review
    # Drop WAVs into projects/<slug>/audio/web-tts/raw/ + optional audio/bgm.wav, then:
    ./bin/studio clock <slug> --mode web-import    # Adds +0.65s mid-act / +1.60s act / +1.50s finale breathing gaps!
    ./bin/studio align <slug>                      # Runs local faster-whisper + auto 50ms WAV-RMS collapse healer!
    ./bin/studio scaffold <slug>
    ```
-   > **Pluggable Audio**: Use `--mode synthetic` ONLY for clean-room visual benchmarks. For real episodes, ALWAYS run `studio align <slug>` BEFORE authoring `acts/act*/scenes.ts` so every animation trigger is anchored to REAL spoken word frames from the very first draft!
+   > Use `--mode synthetic` only for clean-room visual benchmarks. Align real audio before authoring scenes; use `studio align` for the Web TTS workflow.
 4. **Implement Frame-Locked Scenes (`projects/<slug>/acts/act<k>/scenes.ts`)**
    - **Read all 4 Golden Patterns first**: `patterns/01_3d_surface.ts`, `patterns/02_cotton_paper_plate.ts`, `patterns/03_question_hold.ts`, `patterns/04_phase_swap_derivation.ts`.
    - **STRICT TIMING SYNC (`[V4-NO-BT-TIMING]` — NEVER ahead of narration!)**:
      - Normalized `b.t` and `b.frame / row.frames` triggers are **HARD-BANNED**.
-     - Anchor EVERY formula write-on, highlight, morph, answer reveal, and phase transition via `onAt(b, exactWordFrame, dur)` directly from `intake/word-timings.json` so visuals land **ON or slightly AFTER (`-6f..+15f`)** the narrator speaks that concept — NEVER spoiling early!
-     - Finish all scene animations strictly `<= speechFrames - 15` so trailing breath silence holds calmly.
-     - On `kind: "question"`, set `const freezeF = row.frames - 15;` (NEVER `row.frames - holdFrames`), finish final question reveal strictly before `freezeF`, and keep `(880..1040, 770..885)` spotless `#000000`.
+     - Use `onAt(b, cueFrame, dur)` with actual word frames for spoken cues and observed source frames for writing, pointing or erasing. Never pre-reveal a result.
+     - Only for added breath gaps in dubbed cuts, finish animation by `speechFrames - 15`. Silence in a recording may contain a full derivation.
+     - For an already locked legacy `kind: "question"`, set `const freezeF = row.frames - 15;` (NEVER `row.frames - holdFrames`), finish final question reveal strictly before `freezeF`, and keep `(880..1040, 770..885)` spotless `#000000`.
      - On 300gsm paper plates, settle ALL animations strictly `< Math.floor(frames * 0.67)` (`60-frame static-shimmer = 0`).
    - NEVER modify locked `id`, `kind`, `frames`, or `holdFrames` in `cut.json`.
 5. **Run ALL 6 Deterministic Hard Gates & Visual Preview Inspection**
@@ -66,8 +77,8 @@ Run all commands from `studio/` (use `./bin/studio ...`):
    - **Mandatory Visual Self-Review**: Open EVERY exported 1080p PNG from `preview` via `read_file`.
 6. **MANDATORY Independent Read-Only Adversarial Reviewer Sign-Off (Structurally Enforced!)**
    - **NO SELF-APPROVAL**: Before rendering, spawn a fresh **read-only adversarial reviewer subagent** (must NOT edit files) that independently audits ALL 4 pillars:
-     1. All subtitle cues vs. `narration.json`, `word-timings.json`, and 50ms WAV RMS across every scene WAV;
-     2. Animation triggers (`onAt`) in all acts vs. real spoken frames in `word-timings.json` (zero premature spoilers);
+     1. All subtitle cues vs. `narration.json`, `word-timings.json`, and 50ms RMS of the denoised lecture or each dubbed WAV;
+     2. Animation triggers (`onAt`) in all acts vs. real spoken frames and the board-action log, including the start, middle and end of pauses (zero premature spoilers);
      3. Fresh 1080p preview PNGs + 3× zoomed English `g.text` sharpness crop across all acts;
      4. `draw.ts` (adaptive 2× text supersampling) & `render_native.mjs` (NVENC `p6 vbr cq 16 spatial-aq` + full cache salt).
    - Fix EVERY blocker returned (`HOLD`) and re-verify with the independent reviewer until it explicitly signs off **`PASS`**.
@@ -83,6 +94,7 @@ Run all commands from `studio/` (use `./bin/studio ...`):
    ```
    - `render` runs inside Linux `systemd-run --user --scope` (`MemoryMax=4G`, `MemorySwapMax=0`, `CPUWeight=10`, `IOWeight=10`, `--workers 1`) with NVENC `p6 vbr cq 16 spatial-aq` and automatically refuses to start unless `check`, `preview`, AND cryptographic `signoff` all pass!
    - Open the decoded-MP4 QA frames from `studio qa` (plus a 3× English font crop & embedded `mov_text` spot-check) before delivering to the user.
+   - For courses, finish the [reading copy and decoded bilingual QA](READING.md) after the master passes. Listen to both tracks across speech, writing pauses and music transitions. Never put the Chinese line into the scene painter.
 
 ## 2. True 3B1B v4 Non-Negotiable Visual & Engine Rules (Full spec in `VISUAL_CONSTITUTION.md`)
 
@@ -102,4 +114,4 @@ Run all commands from `studio/` (use `./bin/studio ...`):
 
 ## 4. Scaling to 45–60 min Multi-Act Lectures
 
-Run Steps 1–3 once as Coordinator (`web-import` + `studio align` BEFORE coding scenes!), then build `acts/act<k>/` in batches of **at most 3 concurrent workers** (kill each batch immediately upon completion to protect host RAM), run Steps 5–6 (`studio check`, `studio preview`, and **Mandatory Independent Read-Only Adversarial Reviewer** + `studio signoff`), and finish with single-worker `studio render <slug> --workers 1` + `studio qa <slug>`.
+Run Steps 1–3 once as Coordinator (share one locked audio timeline and board-action log across acts; Web TTS import only for approved dubbing), then build `acts/act<k>/` in batches of **at most 3 concurrent workers** (kill each batch immediately upon completion to protect host RAM), run Steps 5–6 (`studio check`, `studio preview`, and **Mandatory Independent Read-Only Adversarial Reviewer** + `studio signoff`), and finish with single-worker `studio render <slug> --workers 1` + `studio qa <slug>`.

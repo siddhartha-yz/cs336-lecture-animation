@@ -444,6 +444,30 @@ class GenericPipelineTests(unittest.TestCase):
             self.assertIn("dominant_trap", b1)
             self.assertNotIn("nash_fixed_point", b1)
             self.assertIn("nash_fixed_point", b2)
+            for brief in (b1, b2):
+                self.assertIn("studio/EDITORIAL.md", brief)
+                self.assertIn("禁止补写旁白", brief)
+                self.assertIn("studio/READING.md", brief)
+                self.assertIn("静默书写跟原片落笔", brief)
+                self.assertIn("有粉笔声就用它核对笔迹，不补音效", brief)
+                self.assertIn("不加金环或强制停顿", brief)
+            self.assertIn("`dominant_trap` (frames=240, holdFrames=180)", b1)
+            self.assertIn("本幕不设计时器", b2)
+            self.assertNotIn("倒计时", b2)
+
+            # The spoken question is real, but this cut has no added time.
+            cut_path = wt / "lectures/econ-gt-01/src/acts/act1/cut.json"
+            cut_path.parent.mkdir(parents=True)
+            cut_path.write_text(json.dumps({"scenes": [
+                {"id": c["id"], "kind": c["kind"], "frames": 240, "holdFrames": 0} for c in nar[:2]
+            ]}), encoding="utf-8")
+            natural = slice_act_brief.slice_act_brief(
+                "econ-gt-01", 1, worktree_root=wt, out_path=out_dir / "natural.md"
+            ).read_text(encoding="utf-8")
+            self.assertIn(nar[1]["tts"], natural)
+            self.assertIn("本幕不设计时器", natural)
+            self.assertNotIn("倒计时", natural)
+            self.assertNotIn("holdFrames=180", natural)
             self.assertIn("3B1B Canvas 2D API", b1)
             self.assertIn("#345", b1)
 
